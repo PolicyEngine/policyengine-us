@@ -690,3 +690,169 @@
       f1: {<<: *months_alone1, state_code: {2026: LA}}
   output:
     la_ccap: 8_316.0000
+
+- name: Case 47, benefits entered under different names side by side.
+  # No family's entry may hide another's. Each of the first seven parents gets or
+  # qualifies for a benefit for a disability (509.A.5.a). At most $24,000 + $6,000
+  # or $2,000 + $994 of SSI a month: $2,994 is 44% of $6,869.59, no fee, so
+  # 22 x $31.50. The last family enters zeros and a no.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security_disability_reported: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, social_security_disability: {2026: 6_000}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, meets_ssi_disability_criteria: {2026: true}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *parent, person_id: {2026: 11}, parent_1_id: {2026: 10}, ssi: 500}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *parent, person_id: {2026: 14}, parent_1_id: {2026: 13}, social_security: {2026: 6_000}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+      g6: {<<: *grandparent, person_id: {2026: 16}}
+      p6: {<<: *parent, person_id: {2026: 17}, parent_1_id: {2026: 16}, social_security_dependents: {2026: 6_000}}
+      c6: {<<: *child, person_id: {2026: 18}, parent_1_id: {2026: 17}}
+      g7: {<<: *grandparent, person_id: {2026: 19}}
+      p7: {<<: *parent, person_id: {2026: 20}, parent_1_id: {2026: 19}, social_security_survivors: {2026: 6_000}}
+      c7: {<<: *child, person_id: {2026: 21}, parent_1_id: {2026: 20}}
+      g8: {<<: *grandparent, person_id: {2026: 22}}
+      p8: {<<: *parent, person_id: {2026: 23}, parent_1_id: {2026: 22}, social_security_disability_reported: {2026: 0}, meets_ssi_disability_criteria: {2026: false}, social_security: {2026: 0}}
+      c8: {<<: *child, person_id: {2026: 24}, parent_1_id: {2026: 23}}
+    tax_units: &names
+      f1: &names1 {members: [g1, p1, c1]}
+      f2: &names2 {members: [g2, p2, c2]}
+      f3: &names3 {members: [g3, p3, c3]}
+      f4: &names4 {members: [g4, p4, c4]}
+      f5: &names5 {members: [g5, p5, c5]}
+      f6: &names6 {members: [g6, p6, c6]}
+      f7: &names7 {members: [g7, p7, c7]}
+      f8: &names8 {members: [g8, p8, c8]}
+    spm_units: *names
+    households:
+      f1: {<<: *names1, state_code: {2026: LA}}
+      f2: {<<: *names2, state_code: {2026: LA}}
+      f3: {<<: *names3, state_code: {2026: LA}}
+      f4: {<<: *names4, state_code: {2026: LA}}
+      f5: {<<: *names5, state_code: {2026: LA}}
+      f6: {<<: *names6, state_code: {2026: LA}}
+      f7: {<<: *names7, state_code: {2026: LA}}
+      f8: {<<: *names8, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 0.0000]
+
+- name: Case 48, the same families in reverse.
+  # 22 x $31.50 for all but the family with zeros, as before.
+  period: 2026-06
+  input:
+    people:
+      g8: {<<: *grandparent, person_id: {2026: 22}}
+      p8: {<<: *parent, person_id: {2026: 23}, parent_1_id: {2026: 22}, social_security_disability_reported: {2026: 0}, meets_ssi_disability_criteria: {2026: false}, social_security: {2026: 0}}
+      c8: {<<: *child, person_id: {2026: 24}, parent_1_id: {2026: 23}}
+      g7: {<<: *grandparent, person_id: {2026: 19}}
+      p7: {<<: *parent, person_id: {2026: 20}, parent_1_id: {2026: 19}, social_security_survivors: {2026: 6_000}}
+      c7: {<<: *child, person_id: {2026: 21}, parent_1_id: {2026: 20}}
+      g6: {<<: *grandparent, person_id: {2026: 16}}
+      p6: {<<: *parent, person_id: {2026: 17}, parent_1_id: {2026: 16}, social_security_dependents: {2026: 6_000}}
+      c6: {<<: *child, person_id: {2026: 18}, parent_1_id: {2026: 17}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *parent, person_id: {2026: 14}, parent_1_id: {2026: 13}, social_security: {2026: 6_000}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *parent, person_id: {2026: 11}, parent_1_id: {2026: 10}, ssi: 500}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, meets_ssi_disability_criteria: {2026: true}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, social_security_disability: {2026: 6_000}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security_disability_reported: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &names_reversed
+      f8: &names_reversed8 {members: [g8, p8, c8]}
+      f7: &names_reversed7 {members: [g7, p7, c7]}
+      f6: &names_reversed6 {members: [g6, p6, c6]}
+      f5: &names_reversed5 {members: [g5, p5, c5]}
+      f4: &names_reversed4 {members: [g4, p4, c4]}
+      f3: &names_reversed3 {members: [g3, p3, c3]}
+      f2: &names_reversed2 {members: [g2, p2, c2]}
+      f1: &names_reversed1 {members: [g1, p1, c1]}
+    spm_units: *names_reversed
+    households:
+      f8: {<<: *names_reversed8, state_code: {2026: LA}}
+      f7: {<<: *names_reversed7, state_code: {2026: LA}}
+      f6: {<<: *names_reversed6, state_code: {2026: LA}}
+      f5: {<<: *names_reversed5, state_code: {2026: LA}}
+      f4: {<<: *names_reversed4, state_code: {2026: LA}}
+      f3: {<<: *names_reversed3, state_code: {2026: LA}}
+      f2: {<<: *names_reversed2, state_code: {2026: LA}}
+      f1: {<<: *names_reversed1, state_code: {2026: LA}}
+  output:
+    la_ccap: [0.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000]
+
+- name: Case 49, only the total of Social Security.
+  # $6,000 a year can be a disabled grown child's benefit, so 22 x $31.50. The
+  # second family enters $0 and has no other activity.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, social_security: {2026: 0}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    tax_units: &totals
+      f1: &totals1 {members: [g1, p1, c1]}
+      f2: &totals2 {members: [g2, p2, c2]}
+    spm_units: *totals
+    households:
+      f1: {<<: *totals1, state_code: {2026: LA}}
+      f2: {<<: *totals2, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 0.0000]
+
+- name: Case 50, a parent who meets the disability criteria of SSI, alone.
+  # 22 x $31.50, as beside the family that enters an SSI amount.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, meets_ssi_disability_criteria: {2026: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &criteria
+      f1: &criteria1 {members: [g1, p1, c1]}
+    spm_units: *criteria
+    households:
+      f1: {<<: *criteria1, state_code: {2026: LA}}
+  output:
+    la_ccap: 693.0000
+
+- name: Case 51, a retirement benefit is not one for a disability.
+  # Grown daughters claim a parent of 63 and that parent's child of 4. A
+  # retirement benefit leaves the 20 hours due, a benefit for a disability
+  # doesn't: $0 and 22 x $31.50.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}, parent_1_id: {2026: 2}, age: {2026: 30}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 0}, age: {2026: 63}, social_security_retirement: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}, parent_1_id: {2026: 5}, age: {2026: 30}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 0}, age: {2026: 63}, social_security_disability: {2026: 6_000}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    tax_units: &retired
+      f1: &retired1 {members: [g1, p1, c1]}
+      f2: &retired2 {members: [g2, p2, c2]}
+    spm_units: *retired
+    households:
+      f1: {<<: *retired1, state_code: {2026: LA}}
+      f2: {<<: *retired2, state_code: {2026: LA}}
+  output:
+    la_ccap: [0.0000, 693.0000]

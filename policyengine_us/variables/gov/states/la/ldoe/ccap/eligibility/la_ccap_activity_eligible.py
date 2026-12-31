@@ -104,6 +104,9 @@ def idle_claimed_parents(person, period, hours, required, estimated):
     # These entries leave open whether the parent meets or needs the test:
     # training or study, work without usual hours, and a disability, which
     # receipt of SSDI, SSI or a high veterans' rating establishes (509.A.5.a).
+    # Benefits for a disability on a parent's record stand under dependents or
+    # survivors. Another home's entry of a calculated amount stores zero here, so
+    # read every name.
     unsettled = person("ssi", period) > 0
     for name in ("is_in_work_program", "is_snap_work_program_participant"):
         unsettled |= own_report(person, name, period)
@@ -113,8 +116,14 @@ def idle_claimed_parents(person, period, hours, required, estimated):
         "medicaid_community_engagement_work_program_hours",
         "medicaid_community_engagement_less_than_half_time_education_hours",
         "social_security_disability",
+        "social_security_disability_reported",
+        "social_security_dependents",
+        "social_security_survivors",
     ):
         unsettled |= person(name, year) > 0
+    # A total alone doesn't say what it is paid for. A retirement benefit does.
+    total = person("social_security", year)
+    unsettled |= total > person("social_security_retirement", year)
     for name in (
         "is_full_time_student",
         "is_full_time_college_student",
@@ -131,6 +140,7 @@ def idle_claimed_parents(person, period, hours, required, estimated):
         "is_permanently_disabled_veteran",
         "is_permanently_and_totally_disabled",
         "is_incapable_of_self_care",
+        "meets_ssi_disability_criteria",
     ):
         unsettled |= person(name, year)
     has_work = np.zeros(person.count, dtype=bool)
