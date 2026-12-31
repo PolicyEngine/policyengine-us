@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.tax.income.credits.plan_529.mn_529_contribution_credit import (
+    maximum_529_credit,
+)
 
 
 class mn_claims_529_credit(Variable):
@@ -19,6 +22,8 @@ class mn_claims_529_credit(Variable):
         agi = tax_unit("adjusted_gross_income", period)
         # Follow Schedule M1529's guidance when the filer gives no choice.
         default_credit = (agi > 0) & (agi <= p.reduction_start)
-        elected = choice == choice.possible_values.CREDIT
+        # A filer whose income leaves no credit may still take the subtraction.
+        eligible = maximum_529_credit(tax_unit, period, parameters) > 0.005
+        elected = eligible & (choice == choice.possible_values.CREDIT)
         unspecified = choice == choice.possible_values.NOT_STATED
         return ~dependent & (elected | (unspecified & default_credit))

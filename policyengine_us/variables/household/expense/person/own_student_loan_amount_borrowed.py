@@ -6,8 +6,9 @@ class own_student_loan_amount_borrowed(Variable):
     entity = Person
     label = "Original student loan amount for own higher education"
     documentation = (
-        "Total originally borrowed on qualified loans for your own higher "
-        "education, before any principal repayments."
+        "Total originally borrowed on qualified loans for your own degree "
+        "program at a public or nonprofit college, before any principal "
+        "repayments. Exclude loans for a for-profit college."
     )
     unit = USD
     definition_period = YEAR

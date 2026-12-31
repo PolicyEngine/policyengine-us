@@ -6,9 +6,10 @@ class own_student_loan_payments(Variable):
     entity = Person
     label = "Student loan payments for own higher education"
     documentation = (
-        "Principal and interest paid this year on loans for your own higher "
-        "education, less tax-free employer repayments. Exclude payments on "
-        "a child's loan."
+        "Principal and interest paid this year on loans for your own degree "
+        "program at a public or nonprofit college, less tax-free employer "
+        "repayments. Exclude payments on loans for a for-profit college and "
+        "on a child's loan."
     )
     unit = USD
     definition_period = YEAR

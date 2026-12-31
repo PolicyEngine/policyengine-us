@@ -15390,39 +15390,6 @@ candidates:
     - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt.py
     prs: []
   state: unreviewed
-- id: us-mn:529-joint-reduction-floor
-  program: income-tax
-  years:
-    from: 2018
-    to: 2018
-    type: tax
-  question: >-
-    At which income does the first reduction of a joint return's 529 credit
-    end in 2018?
-  sources:
-  - kind: statute
-    citation: Minn. Stat. 290.0684, subd. 2(d)(1)
-    url: https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2
-  - kind: form
-    citation: 2018 Schedule M1529, line 5 worksheet
-    url: https://www.revenue.state.mn.us/sites/default/files/2018-11/m1529_18.pdf#page=2
-  readings:
-    statute: >-
-      The reduction of 1% above the threshold runs "until the maximum credit
-      amount equals $250". With the 2018 threshold of $76,490 that is $101,490.
-    other: >-
-      The worksheet prints $101,990 as the end of the reduction, where 1% of
-      the excess leaves $245.
-  example: >-
-    A couple with $101,990 of adjusted gross income in 2018 that pays $5,000
-    into a plan has a credit of $250 under the statute and $245 under the
-    worksheet.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/states/mn/tax/income/credits/plan_529/mn_529_contribution_credit.py
-    prs: []
-  state: unreviewed
 - id: us-mn:student-loan-earned-income
   program: income-tax
   years:
