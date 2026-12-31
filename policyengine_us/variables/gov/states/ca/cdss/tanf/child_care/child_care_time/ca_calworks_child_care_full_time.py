@@ -1,8 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
     billed_time_category,
+    certified_hours,
     reports_no_care,
-    weekly_care_hours,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 
 
@@ -27,29 +30,39 @@ class ca_calworks_child_care_full_time(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
-        category = billed_time_category(person, period, parameters)
-        hours = weekly_care_hours(person, period, parameters, category == "MONTHLY")
-        threshold = where(
-            category == "WEEKLY",
-            p.weekly_care.weekly_child_care_hours_threshold,
-            p.monthly_care.weekly_child_care_hours_threshold,
+        return calculated_full_time(person, period, parameters)
+
+
+def calculated_full_time(person, period, parameters):
+    category = billed_time_category(person, period, parameters)
+    hours, full_time = certified_hours(person, period, parameters, category)
+    # The rule covers one day of July 2028, so read it on the month's last day.
+    month_end = parameters(period.stop).gov.states.ca.cdss.tanf.child_care
+    if month_end.child_care_time.stage_one.paid_by_certified_hours:
+        # The state authorizes full-time Stage One care unless the family asks
+        # for part-time care, and pays for the authorized hours.
+        stage_one = person.spm_unit("ca_calworks_child_care_eligible", period.this_year)
+        full_time |= (
+            (hours == 0)
+            & stage_one
+            & person("ca_calworks_child_care_child_age_eligible", period.this_year)
+            & ~person("ca_calworks_child_care_requests_part_time", period)
+            & ~reports_no_care(person, period)
         )
-        full_time = hours >= threshold
-        # The rule covers one day of July 2028, so read it on the month's last day.
-        month_end = parameters(period.stop).gov.states.ca.cdss.tanf.child_care
-        if month_end.child_care_time.stage_one.paid_by_certified_hours:
-            # The state authorizes full-time Stage One care unless the family asks
-            # for part-time care, and pays for the authorized hours.
-            stage_one = person.spm_unit(
-                "ca_calworks_child_care_eligible", period.this_year
-            )
-            full_time |= (
-                (hours == 0)
-                & stage_one
-                & person("ca_calworks_child_care_child_age_eligible", period.this_year)
-                & ~person("ca_calworks_child_care_requests_part_time", period)
-                & ~reports_no_care(person, period)
-            )
-        # Daily care is always full-time, and hourly care never is.
-        return where(category == "HOURLY", False, full_time | (category == "DAILY"))
+    # Daily care is always full-time, and hourly care never is.
+    return where(category == "HOURLY", False, full_time | (category == "DAILY"))
+
+
+def child_full_time(person, period, parameters):
+    """The full-time status entered for each child, or the calculated one.
+
+    When it is entered for one child, Core gives the others False and skips the
+    formula.
+    """
+    name = "ca_calworks_child_care_full_time"
+    full_time = person(name, period)
+    entered = reported(person, name, period)
+    if entered.all() or not entered.any():
+        return full_time
+    calculated = calculated_full_time(person, period, parameters)
+    return where(entered | full_time, full_time, calculated)

@@ -18,9 +18,10 @@ class ca_calworks_child_care_time_coefficient(Variable):
         hours_per_day = person("childcare_hours_per_day", period.this_year)
         days_per_month = person("childcare_attending_days_per_month", period.this_year)
         days_per_week = person("childcare_days_per_week", period.this_year)
-        # Weekly billing covers each week of the month; care reported through
-        # either shared attendance input implies care every week.
-        in_care = (days_per_week > 0) | (days_per_month > 0)
+        hours_per_week = person("childcare_hours_per_week", period.this_year)
+        # Weekly billing covers each week of the month. Days or weekly hours
+        # entered for the child imply care every week.
+        in_care = (days_per_week > 0) | (days_per_month > 0) | (hours_per_week > 0)
         weeks_per_month = in_care * WEEKS_IN_YEAR / MONTHS_IN_YEAR
 
         coefficient = select(

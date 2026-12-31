@@ -8,31 +8,39 @@ from policyengine_us.variables.gov.states.ne.dhhs.child_care_subsidy.rates.ne_ch
 
 
 def reports_no_care(person, period):
-    """Whether zero hours a week or zero days of care are entered for the child.
+    """Whether zero hours or zero days of care are entered for the child.
 
     If a branch replaces everyone's hours, a zero there for a child who had no
     entry before, beside one who had, can't be told from a missing entry.
     """
     year = period.this_year
+    weekly_hours = person("childcare_hours_per_week", year)
+    hours_per_day = person("childcare_hours_per_day", year)
+    days_per_week = person("childcare_days_per_week", year)
+    days_per_month = person("childcare_attending_days_per_month", year)
 
-    def enters_zero(name):
-        amount = person(name, year)
-        return input_rows(person, name, year, amount) & (amount == 0)
+    def enters_zero(name, amount):
+        return (amount == 0) & input_rows(person, name, year, amount)
 
+    no_hours = enters_zero("childcare_hours_per_week", weekly_hours) | (
+        (weekly_hours == 0) & enters_zero("childcare_hours_per_day", hours_per_day)
+    )
     no_days = (
-        (person("childcare_hours_per_week", year) == 0)
-        & (person("childcare_days_per_week", year) == 0)
-        & (person("childcare_attending_days_per_month", year) == 0)
+        (weekly_hours == 0)
+        & (days_per_week == 0)
+        & (days_per_month == 0)
         & (
-            enters_zero("childcare_days_per_week")
-            | enters_zero("childcare_attending_days_per_month")
+            enters_zero("childcare_days_per_week", days_per_week)
+            | enters_zero("childcare_attending_days_per_month", days_per_month)
         )
     )
     # A child with no certified hours can still have an extra shift or day of
     # care, which is paid by the hour or the day (5 CCR 18075(a)(2) and (b)(2)).
     category = entered_time_category(person, period)
-    extra_care = np.isin(category, ["HOURLY", "DAILY"])
-    return no_days | (enters_zero("childcare_hours_per_week") & ~extra_care)
+    extra_care = (days_per_month > 0) & (
+        (category == "DAILY") | ((category == "HOURLY") & (hours_per_day > 0))
+    )
+    return no_days | (no_hours & ~extra_care)
 
 
 def entered_time_category(person, period):
@@ -67,6 +75,18 @@ def weekly_care_hours(person, period, parameters, averages_month=False):
     )
 
 
+def certified_hours(person, period, parameters, category):
+    """The child's hours a week, and whether they make the care full-time."""
+    p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
+    hours = weekly_care_hours(person, period, parameters, category == "MONTHLY")
+    threshold = where(
+        category == "WEEKLY",
+        p.weekly_care.weekly_child_care_hours_threshold,
+        p.monthly_care.weekly_child_care_hours_threshold,
+    )
+    return hours, hours >= threshold
+
+
 def billed_time_category(person, period, parameters):
     """The time category entered, or the one that the hours of care call for."""
     p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
@@ -92,11 +112,8 @@ def billed_time_category(person, period, parameters):
     # The tables of 2018 give 0 for part-time license-exempt care by the week or
     # month, because the state set no such ceiling. The ceiling is then the hourly
     # one times the hours of certified need (5 CCR 18074.2(a)(3)).
-    part_time = (
-        np.isin(category, ["WEEKLY", "MONTHLY"])
-        & (weekly_hours > 0)
-        & (weekly_hours < p.weekly_care.weekly_child_care_hours_threshold)
-    )
+    hours, full_time = certified_hours(person, period, parameters, category)
+    part_time = np.isin(category, ["WEEKLY", "MONTHLY"]) & (hours > 0) & ~full_time
     if part_time.any():
         ceiling = rate_ceiling(person, period, parameters, "PART_TIME_WEEKLY")
         category = np.where(part_time & (ceiling == 0), "HOURLY", category)

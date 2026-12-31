@@ -1,0 +1,163 @@
+"""One household's California child care result doesn't depend on another's entries.
+
+When one household enters a variable, Core gives the others its default and
+skips its formula. Each case adds a household with one entry.
+"""
+
+import pytest
+
+from policyengine_us import Simulation
+
+GROUPS = ("tax_units", "spm_units", "families", "marital_units")
+MONTHS = ("2021-02", "2026-02")
+
+
+def every_year(value):
+    return {2021: value, 2026: value}
+
+
+CATEGORY = "ca_calworks_child_care_time_category"
+PROVIDER = "ca_calworks_child_care_provider_category"
+FULL_WEEK = {"age": 3, "childcare_days_per_week": 5, "childcare_hours_per_day": 8}
+# Each home's children and county.
+HOMES = {
+    "weekly": ([FULL_WEEK], {"county": "FRESNO_COUNTY_CA"}),
+    "days_a_month": (
+        [
+            {
+                "age": 1,
+                CATEGORY: "MONTHLY",
+                "childcare_attending_days_per_month": 20,
+                "childcare_hours_per_day": 6,
+            }
+        ],
+        {"county_fips": "06019"},
+    ),
+    "relative_by_the_hour": (
+        [
+            {
+                **FULL_WEEK,
+                CATEGORY: "HOURLY",
+                PROVIDER: "LICENSE_EXEMPT",
+                "childcare_attending_days_per_month": 20,
+            }
+        ],
+        {},
+    ),
+    "no_hours": ([{"age": 5.5, "childcare_days_per_week": 5}], {}),
+    "after_school": (
+        [{"age": 8, CATEGORY: "MONTHLY", "childcare_hours_per_week": 15}],
+        {"county_str": "KINGS_COUNTY_CA"},
+    ),
+    "long_week": (
+        [
+            {
+                "age": 3,
+                CATEGORY: "HOURLY",
+                "childcare_days_per_week": 5,
+                "childcare_hours_per_day": 12,
+                "childcare_attending_days_per_month": 21,
+            }
+        ],
+        {},
+    ),
+    "daily": (
+        [
+            {
+                "age": 3,
+                CATEGORY: "DAILY",
+                "childcare_hours_per_day": 8,
+                "childcare_attending_days_per_month": 20,
+            }
+        ],
+        {},
+    ),
+    "one_child_in_care": (
+        [
+            {"age": 3, CATEGORY: "MONTHLY", "childcare_hours_per_day": 0},
+            {"age": 4, CATEGORY: "MONTHLY", "childcare_hours_per_week": 40},
+        ],
+        {},
+    ),
+}
+CHILD_ENTRIES = [
+    ("childcare_hours_per_week", 40),
+    ("childcare_hours_per_week", 0),
+    ("childcare_hours_per_day", 0),
+    ("childcare_days_per_week", 0),
+    ("childcare_attending_days_per_month", 20),
+    ("childcare_attending_days_per_month", 0),
+    (CATEGORY, "DAILY"),
+    (PROVIDER, "FAMILY_CHILD_CARE_HOME"),
+    ("ca_calworks_child_care_full_time", True),
+    ("ca_calworks_child_care_full_time", False),
+    ("ca_calworks_child_care_requests_part_time", True),
+    ("ca_calworks_child_care_in_school_age_classroom", True),
+    ("ca_calworks_child_care_factor_category", "EVENING_AND_WEEKEND_I"),
+    ("childcare_provider_county", "ALAMEDA_COUNTY_CA"),
+    ("pre_subsidy_childcare_expenses", 6_000),
+    ("pre_subsidy_childcare_expenses", 0),
+    ("monthly_age", 5.9),
+]
+HOUSEHOLD_ENTRIES = [
+    ("county", "ALAMEDA_COUNTY_CA"),
+    ("county_str", "ALAMEDA_COUNTY_CA"),
+    ("county_fips", "06001"),
+]
+
+
+def simulate(homes):
+    people, units, households = {}, {}, {}
+    for name, (children, household) in homes.items():
+        members = [f"{name}_parent"]
+        people[members[0]] = {"age": every_year(30)}
+        for i, child in enumerate(children):
+            members.append(f"{name}_child_{i}")
+            people[members[-1]] = {key: every_year(v) for key, v in child.items()}
+        units[name] = {"members": members}
+        households[name] = {
+            "members": members,
+            "state_code": every_year("CA"),
+            **{key: every_year(v) for key, v in household.items()},
+        }
+    spm_units = {
+        name: {
+            **unit,
+            "ca_calworks_child_care_eligible": every_year(True),
+            "spm_unit_pre_subsidy_childcare_expenses": every_year(24_000),
+        }
+        for name, unit in units.items()
+    }
+    situation = {group: units for group in GROUPS}
+    situation.update(people=people, spm_units=spm_units, households=households)
+    simulation = Simulation(situation=situation)
+    return {
+        name: [
+            float(simulation.calculate("ca_calworks_child_care", month)[i])
+            for month in MONTHS
+        ]
+        for i, name in enumerate(homes)
+    }
+
+
+@pytest.fixture(scope="module")
+def alone():
+    return {name: simulate({name: home})[name] for name, home in HOMES.items()}
+
+
+def test_every_home_gets_a_payment(alone):
+    assert all(max(amounts) > 0 for amounts in alone.values())
+
+
+@pytest.mark.parametrize(
+    "where, name, value",
+    [("child", *entry) for entry in CHILD_ENTRIES]
+    + [("household", *entry) for entry in HOUSEHOLD_ENTRIES],
+)
+def test_another_households_entry_changes_nothing(alone, where, name, value):
+    child = dict(FULL_WEEK)
+    household = {}
+    (child if where == "child" else household)[name] = value
+    together = simulate({**HOMES, "neighbor": ([child], household)})
+    for home, amounts in alone.items():
+        assert together[home] == pytest.approx(amounts, abs=0.01), home
