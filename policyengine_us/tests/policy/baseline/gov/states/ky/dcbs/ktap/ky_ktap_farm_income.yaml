@@ -258,7 +258,7 @@
 - name: Child earns farm profit at 17
   period: 2026
   input: {<<: *home, people: {p: *head, a: {age: 17, farm_operations_income: 6_000}, b: *child}}
-  output: *reduced  # No secondary school entry, 6 × 55% × (468.50 + 306).
+  output: *full  # A child's own profit stays out, 12 × 341.
 
 - name: Child earns farm profit at 18
   period: 2026
@@ -283,3 +283,48 @@
     <<: *mixed
     people: {p: *farmer, a: {age: 8}, b: {age: 5}, q: *head, c: *student, d: *child}
   output: {ky_ktap: [2_555.8500, 4_092.0000]}  # Same grants in reverse order.
+
+- name: A pupil of 11 earns farm profit without a school entry
+  period: 2026
+  input: {<<: *home, people: {p: *head, a: &pupil {age: 11, farm_operations_income: 4_800}, b: *child}}
+  output: *full  # 12 × 341
+
+- name: The parent earns the same farm profit
+  period: 2026
+  input: {<<: *home, people: {p: {age: 46, farm_operations_income: 4_800}, a: {age: 11}, b: *child}}
+  output: {ky_ktap: 3_050.8500}  # 400 - 175 = 225. 6 × 55% × ((631 - 112.50) + (631 - 225))
+
+- name: A pupil of 17 earns farm profit in 2024 without a school entry
+  period: 2024
+  input: {<<: *home, people: {p: *head, a: {age: 17, farm_operations_income: 7_200}, b: *child}}
+  output: {ky_ktap: 6_288.0000}  # 12 × 524
+
+- name: Farming pupil first and farming parent second
+  period: 2026
+  input: {<<: *two, people: {p: *head, a: *pupil, b: *child, q: *farmer, c: {age: 8}, d: {age: 5}}}
+  output: {ky_ktap: [4_092.0000, 2_555.8500]}  # 12 × 341 and 6 × 55% × (468.50 + 306)
+
+- name: Farming parent first and farming pupil second
+  period: 2026
+  input: {<<: *two, people: {p: *farmer, a: {age: 8}, b: {age: 5}, q: *head, c: *pupil, d: *child}}
+  output: {ky_ktap: [2_555.8500, 4_092.0000]}  # The same two grants
+
+- name: A monthly total that already holds the farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: &total {age: 35, farm_operations_income: 7_200, tanf_gross_earned_income: {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}}}}
+  output: {ky_ktap: 2_060.8500}  # 600 - 175 = 425. 6 × 55% × ((631 - 212.50) + (631 - 425))
+
+- name: A monthly total that already holds the farm rent
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_rent_income: 3_600, tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}}}}
+  output: {ky_ktap: 2_184.6000}  # 12 × 55% × (631 - 300)
+
+- name: A total in the first family leaves the second family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *total, q: *farmer}}
+  output: {ky_ktap: [2_060.8500, 2_555.8500]}  # 6 × 55% × 624.50 and × 774.50
+
+- name: A total in the second family leaves the first family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *farmer, q: *total}}
+  output: {ky_ktap: [2_555.8500, 2_060.8500]}  # The same two grants

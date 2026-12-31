@@ -129,7 +129,7 @@
   input: {<<: *home, people: {<<: *family, p: {age: 35, tanf_gross_earned_income: *monthly}}}
   output: *paid  # 12 × (513 - 400 / 4)
 
-- name: Zero monthly total leaves farm profit countable
+- name: Entered zeroes stand beside farm profit
   period: 2026
   input:
     <<: *home
@@ -150,7 +150,7 @@
           2026-10: 0
           2026-11: 0
           2026-12: 0
-  output: *paid  # 12 × (513 - 4,800 / 12 / 4)
+  output: *full  # The entered totals hold for each month. Pay 12 × 513.
 
 - name: Missing school entries first
   period: 2026

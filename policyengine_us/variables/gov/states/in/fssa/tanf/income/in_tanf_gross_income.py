@@ -18,10 +18,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def is_clear_member(person, year):
-    """Count income for minors, the head and the spouse in a clear case.
+    """Count income for the head and the spouse in a clear case.
 
-    Everyone else keeps the earlier result, including the whole household
-    when a grown child could have been classified as the spouse.
+    Everyone else keeps the earlier result, such as a pupil, whose earnings
+    are disregarded, and the whole household when a grown child could have
+    been classified as the spouse.
     """
     age = person("age", year)
     head = person("is_tax_unit_head", year)
@@ -29,7 +30,27 @@ def is_clear_member(person, year):
     home = person.spm_unit
     head_age = home.max(where(head, age, 0))
     possible_child = spouse & (age <= head_age - PARENT_AGE_GAP)
-    return ((age < 18) | head | spouse) & ~home.any(possible_child)
+    return (head | spouse) & ~home.any(possible_child)
+
+
+def counted_profit(person, period):
+    """The month's profit, unless entered totals of earnings already hold it.
+
+    A month's own total does. So do the totals of other months if they reach
+    the year's profit, as FSSA 3410.10 leaves seasonal profit in its season.
+    """
+    year = period.this_year
+    name = "tanf_gross_earned_income"
+    profit = farm_and_partnership_profit(person, year)
+    if not np.any(profit > 0):
+        return profit
+    total = np.zeros(person.count)
+    for month in year.get_subperiods(MONTH):
+        if has_input_for_period(person.simulation, name, month):
+            total += where(reported(person, name, month), person(name, month), 0)
+    # Totals in whole cents can stay some cents below the year's amount.
+    held = reported(person, name, period) | ((total > 0) & (total >= profit - 1))
+    return where(is_clear_member(person, year) & ~held, profit, 0) / MONTHS_IN_YEAR
 
 
 def is_full_time_pupil(person, period, parameters):
@@ -61,15 +82,7 @@ def is_full_time_pupil(person, period, parameters):
 
 def counted_earnings(person, period, parameters):
     """Monthly earnings, farm and partnership profit included."""
-    year = period.this_year
-    name = "tanf_gross_earned_income"
-    earned = person(name, period)
-    profit = farm_and_partnership_profit(person, year)
-    if np.any(profit > 0):
-        # An entered total of the month's earnings already holds the profit.
-        entered = reported(person, name, period) & (earned > 0)
-        profit = where(is_clear_member(person, year) & ~entered, profit, 0)
-    earned = earned + profit / MONTHS_IN_YEAR
+    earned = person("tanf_gross_earned_income", period) + counted_profit(person, period)
     # 470 IAC 10.3-4-4(a)(9), filed on October 31, 2007.
     if period.start < (2007, 12, 1):
         return earned
