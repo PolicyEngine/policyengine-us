@@ -12,6 +12,7 @@ class al_ssp_temporary_nursing_stay_start(Variable):
     reference = "https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=74"
     documentation = (
         "Enter the first month of the current certified stay as YYYYMM. "
-        "Update it when a new stay begins, even if payments are continuous. "
+        "Enter it when a new stay begins, even if payments are continuous. "
+        "It holds for that month and the next two. "
         "Omit it or enter -1 to use the consecutive payment history."
     )

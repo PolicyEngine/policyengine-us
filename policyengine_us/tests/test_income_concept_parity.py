@@ -516,7 +516,7 @@ RULED_READS = {
         "ssi",
         "ssi_if_takes_up",
     },
-    "al_ssp": {"employment_income", "ssi"},
+    "al_ssp": {"ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement

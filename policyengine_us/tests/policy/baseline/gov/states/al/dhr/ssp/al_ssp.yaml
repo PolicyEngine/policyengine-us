@@ -1705,3 +1705,137 @@
       2026-01: 1190
       2026-12: 1190
     al_ssp: 0
+
+- name: Pretax health premiums do not lower a March member's wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      premiums: &worker
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        employment_income: 18000
+        pre_tax_health_insurance_premiums: 2400
+        ssi_receives_outside_shelter_support: true
+      plain:
+        <<: *worker
+        pre_tax_health_insurance_premiums: 0
+      paid: {<<: *worker, employment_income: 18108}
+      unpaid: {<<: *worker, employment_income: 18120}
+      a: &spouse {age: 80, social_security_retirement: 6420, ssi_receives_outside_shelter_support: true}
+      b: *spouse
+      c: *spouse
+      d: *spouse
+    marital_units: &worker_units
+      first: {members: [premiums, a]}
+      second: {members: [plain, b]}
+      third: {members: [paid, c]}
+      fourth: {members: [unpaid, d]}
+    tax_units: *worker_units
+    households:
+      first: {members: [premiums, a], state_code: AL}
+      second: {members: [plain, b], state_code: AL}
+      third: {members: [paid, c], state_code: AL}
+      fourth: {members: [unpaid, d], state_code: AL}
+  output:
+    # The spouse's $535 stays below $497 + $60. Free shelter adds
+    # $994 / 3 + $20, less the $20 exclusion, so $331.33.
+    # ($1,500 - $65) / 2 + $331.33 = $1,048.83. $60 less round($54.83) is $5.
+    # $1,509 a month gives $59.33 of excess, so $1. $1,510 gives $59.83, so $0.
+    al_ssp_countable_income: [1048.83, 1048.83, 1053.33, 1053.83, 0, 0, 0, 0]
+    al_ssp: [5, 5, 1, 0, 0, 0, 0, 0]
+
+- name: Two three-month stays beside a neighbor whose stay starts in May
+  period: 2026
+  input: &stays
+    people:
+      resident: &two_stays
+        age: 80
+        al_ssp_care_setting:
+          2026-01: NURSING_FACILITY
+          2026-02: NURSING_FACILITY
+          2026-03: NURSING_FACILITY
+          2026-04: NURSING_FACILITY
+          2026-05: NURSING_FACILITY
+          2026-06: NURSING_FACILITY
+          2026-07: NONE
+          2026-08: NONE
+        al_ssp_temporary_nursing_stay_amount:
+          2025-12: 0
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+          2026-05: 60
+          2026-06: 60
+          2026-07: 0
+          2026-08: 0
+        al_ssp_temporary_nursing_stay_start: {2026-01: 202601, 2026-04: 202604}
+      neighbor: &one_stay
+        age: 80
+        al_ssp_care_setting:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NURSING_FACILITY
+          2026-06: NURSING_FACILITY
+          2026-07: NURSING_FACILITY
+          2026-08: NONE
+        al_ssp_temporary_nursing_stay_amount:
+          2025-12: 0
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 60
+          2026-06: 60
+          2026-07: 60
+          2026-08: 0
+        al_ssp_temporary_nursing_stay_start: {2026-05: 202605}
+    marital_units: &stay_units
+      a: &resident_unit {members: [resident]}
+      b: &neighbor_unit {members: [neighbor]}
+    tax_units: *stay_units
+    households:
+      a: &resident_home {members: [resident], state_code: AL}
+      b: &neighbor_home {members: [neighbor], state_code: AL}
+  output:
+    # Three months for each stay: 6 x $60 and 3 x $60, as alone.
+    al_ssp:
+      2026-04: [60, 0]
+      2026-05: [60, 60]
+      2026-06: [60, 60]
+      2026-07: [0, 60]
+      "2026": [360, 180]
+
+- name: The neighbor whose stay starts in May comes first
+  period: 2026
+  input:
+    people:
+      neighbor: *one_stay
+      resident: *two_stays
+    marital_units: &swapped_units
+      b: *neighbor_unit
+      a: *resident_unit
+    tax_units: *swapped_units
+    households:
+      b: *neighbor_home
+      a: *resident_home
+  output:
+    al_ssp:
+      "2026": [180, 360]  # 3 x $60 and 6 x $60.
+
+- name: A fourth month without a new start is not paid beside a neighbor's entry
+  period: 2026
+  input:
+    <<: *stays
+    people:
+      resident: {<<: *two_stays, al_ssp_temporary_nursing_stay_start: {2026-01: 202601}}
+      neighbor: *one_stay
+  output:
+    al_ssp:
+      2026-03: [60, 0]
+      2026-04: [0, 0]
+      "2026": [180, 180]  # 3 x $60 each.

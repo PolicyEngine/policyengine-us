@@ -47,14 +47,10 @@ def _income_cents(person, period, parameters):
     def cents(name):
         return _annual_cents(person(name, year))
 
+    # DHR 12210(C)(1) counts wages "before any deductions".
     earned = 0
     for name in sources.earned:
         earned = earned + cents(name)
-    if "employment_income" in sources.earned:
-        earned -= min_(
-            max_(cents("employment_income"), 0),
-            max_(cents("pre_tax_health_insurance_premiums"), 0),
-        )
     unearned = 0
     for name in sources.unearned:
         unearned = unearned + cents(name)
@@ -94,13 +90,15 @@ def _nursing_award(person, period, parameters):
     # DHR 11225(A) allows three months per certified stay. Without a
     # recent valid start, use the consecutive payment history.
     if np.any(temporary > 0):
-        start = person("al_ssp_temporary_nursing_stay_start", period)
-        month = start % 100
-        elapsed = (period.start.year - start // 100) * MONTHS_IN_YEAR
-        elapsed += period.start.month - month
-        recent = (
-            (month >= 1) & (month <= MONTHS_IN_YEAR) & (elapsed >= 0) & (elapsed < 3)
-        )
+        # Another home's entry blanks this month here, so read the two before it.
+        recent = np.zeros(person.count, dtype=bool)
+        for offset in (0, -1, -2):
+            start = person("al_ssp_temporary_nursing_stay_start", period.offset(offset))
+            month = start % 100
+            elapsed = (period.start.year - start // 100) * MONTHS_IN_YEAR
+            elapsed += period.start.month - month
+            valid = (month >= 1) & (month <= MONTHS_IN_YEAR)
+            recent |= valid & (elapsed >= 0) & (elapsed < 3)
         continued = np.ones(person.count, dtype=bool)
         for offset in (-1, -2, -3):
             continued &= (
