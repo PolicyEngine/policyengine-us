@@ -147,3 +147,86 @@
   output:
     nd_ccap_base_subsidy: 100
     nd_ccap: 125
+
+- name: A positive itemized bill establishes attendance without a schedule from 2026.
+  period: 2026
+  input: &itemized
+    people:
+      parent: &worker {age: 36, employment_income: 18_000}
+      younger: &billed
+        <<: &scheduled {age: 4, childcare_hours_per_week: 40}
+        pre_subsidy_childcare_expenses: 9_600
+      older: &unscheduled {age: 8, pre_subsidy_childcare_expenses: 4_800}
+    spm_units:
+      family: {members: &members [parent, younger, older], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: *members, state_code: ND}
+  output:
+    nd_ccap_child_in_care: {2026-01: [false, true, true]}
+    nd_ccap_time_category: {2026-01: [FULL_TIME, FULL_TIME, FULL_TIME]}
+    # 12 * (800 + 400), both charges below the full-time ceilings.
+    nd_ccap: 14_400
+
+- name: A reported zero without hours supplies no attendance.
+  period: 2026
+  input:
+    <<: *itemized
+    people:
+      parent: *worker
+      younger: *billed
+      older: {age: 8, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      family: {members: *members, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+  output:
+    nd_ccap_child_in_care: {2026-01: [false, true, false]}
+    nd_ccap: 9_600
+
+- name: Automatic shares of a pooled bill cannot establish attendance.
+  period: 2026
+  input:
+    <<: *itemized
+    people: {parent: *worker, younger: *scheduled, older: {age: 8}}
+  output:
+    nd_ccap_child_in_care: {2026-01: [false, true, false]}
+    # 12 * min(1,200, 940).
+    nd_ccap: 11_280
+
+- name: A parent's family payment cannot establish attendance.
+  period: 2026
+  input:
+    <<: *itemized
+    people:
+      parent: {<<: *worker, pre_subsidy_childcare_expenses: 14_400}
+      younger: *scheduled
+      older: {age: 8}
+  output:
+    nd_ccap_child_in_care: {2026-01: [false, true, false]}
+    nd_ccap: 11_280
+
+- name: Itemizing in another family cannot change who attends in the first.
+  period: 2026-01
+  input:
+    people:
+      parent1: *worker
+      younger1: *scheduled
+      older1: {age: 8}
+      parent2: *worker
+      younger2: *billed
+      older2: *unscheduled
+    spm_units:
+      pooled: {members: &first [parent1, younger1, older1], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      billed: {members: &second [parent2, younger2, older2], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home1: {members: *first, state_code: ND}
+      home2: {members: *second, state_code: ND}
+  output:
+    nd_ccap_child_in_care: [false, true, false, false, true, true]
+
+- name: A bill alone does not change attendance before the 2026 schedule.
+  period: 2025-12
+  input:
+    state_code: ND
+    age: 8
+    pre_subsidy_childcare_expenses: 4_800
+  output:
+    nd_ccap_child_in_care: false

@@ -3,8 +3,7 @@
 # with a disabled caretaker covered by another active caretaker), where a
 # caretaker is whoever claims the eligible child, their spouse, or a minor parent,
 # meets_ccdf_activity_test (SPMUnit/YEAR), is_tanf_enrolled (SPMUnit),
-# is_homeless (Household), and a protective-care child (foster care or
-# receiving/needing protective services, restricted to an eligible child).
+# is_homeless (Household), and an approved protective-services activity waiver.
 # Each disjunct is tested in isolation so an OR-to-AND flip is caught.
 
 - name: No qualifying activity is not activity-eligible.
@@ -95,7 +94,7 @@
   output:
     nv_ccdp_activity_eligible: true
 
-- name: A foster child is activity-eligible without a working caretaker.
+- name: A foster placement needs caretaker activity or an approved waiver.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
@@ -117,11 +116,10 @@
         state_code: NV
         is_homeless: false
   output:
-    # Protective care (foster placement) for an eligible child satisfies the
-    # need-for-care test independent of caretaker activity.
-    nv_ccdp_activity_eligible: true
+    # Zero approved activities and zero approved waivers.
+    nv_ccdp_activity_eligible: false
 
-- name: A child needing protective services is activity-eligible without a working caretaker.
+- name: A protective-services flag alone does not satisfy the activity test.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
@@ -143,7 +141,8 @@
         state_code: NV
         is_homeless: false
   output:
-    nv_ccdp_activity_eligible: true
+    # Zero approved activities and zero approved waivers.
+    nv_ccdp_activity_eligible: false
 
 - name: Protective services for a non-eligible child is not activity-eligible.
   period: 2025-01

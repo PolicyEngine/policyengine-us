@@ -1,44 +1,52 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.sd.dss.cca.income.sd_cca_countable_income import (
+    excluded_minor,
+)
 
 
-def annual_cents(person, source, year):
-    amount = person(source, year).astype(np.float64)
+def stored_cents(amount):
+    """Undo float32 storage error only when the nearest cent round-trips."""
+    amount = amount.astype(np.float64)
     cents = np.rint(amount * 100)
-    # From $131,072, neighboring cents can have the same stored float32.
-    # Select the lowest cent that rounds to that value.
-    previous = ((cents - 1) / 100).astype(np.float32)
-    return cents - (previous == amount)
+    return where((cents / 100).astype(np.float32) == amount, cents, amount * 100)
 
 
-def income_within_limit(spm_unit, period, p, annual_limit):
-    for name in ("sd_cca_countable_income", "sd_cca_gross_income"):
-        holder = spm_unit.get_holder(name)
-        if period in holder.get_input_periods(spm_unit.simulation.branch_name):
-            monthly_limit = annual_limit.astype(np.float32) / MONTHS_IN_YEAR
-            return spm_unit("sd_cca_countable_income", period) <= monthly_limit
-
+def annual_income(spm_unit, period, p):
+    """Return countable and gross income in hundredths of an annual cent."""
     person = spm_unit.members
     year = period.this_year
-    excluded = (person("age", year) < p.child_earned_income_exclusion_age) & ~person(
-        "is_tax_unit_head_or_spouse", year
-    )
+    excluded = excluded_minor(person, period, p)
     earned = 0
-    other = -annual_cents(person, "child_support_expense", year)
+    other = 0
     for source in p.sources:
-        cents = annual_cents(person, source, year)
+        cents = stored_cents(person(source, year))
         if source in ("employment_income", "sd_cca_self_employment_income"):
             earned = earned + cents
         else:
             other = other + cents
     counted = spm_unit.sum(where(excluded, 0, earned))
-    # Keep the fractional cents from the disregard. Both sides are whole
-    # hundredths of a cent, including when the SMI ceiling splits a cent.
+    gross = spm_unit.sum(earned + other)
+    # A holder can contain defaults for other families in the same month.
+    gross_name = "sd_cca_gross_income"
+    supplied = reported(spm_unit, gross_name, period)
+    if supplied.any():
+        monthly = stored_cents(spm_unit(gross_name, period))
+        gross = where(supplied, monthly * MONTHS_IN_YEAR, gross)
+    support = stored_cents(person("child_support_expense", year))
+    # Preserve fractional cents from the disregard through the limit comparison.
     disregard_percent = np.rint(p.earned_income_disregard * 100)
-    adjusted = (counted + spm_unit.sum(other)) * 100 - max_(
-        counted, 0
-    ) * disregard_percent
-    return adjusted <= np.rint(annual_limit * 10_000)
+    adjusted = (gross - spm_unit.sum(excluded * earned + support)) * 100
+    adjusted = adjusted - max_(counted, 0) * disregard_percent
+    name = "sd_cca_countable_income"
+    supplied = reported(spm_unit, name, period)
+    if supplied.any():
+        monthly = stored_cents(spm_unit(name, period))
+        adjusted = where(supplied, monthly * MONTHS_IN_YEAR * 100, adjusted)
+    return max_(adjusted, 0), gross * 100
 
 
 def income_eligible(spm_unit, period, parameters, smi_period):
@@ -51,7 +59,8 @@ def income_eligible(spm_unit, period, parameters, smi_period):
         "sd_cca_at_redetermination", period
     )
     limit = where(continuing, smi_limit, min_(fpg_limit, smi_limit))
-    return income_within_limit(spm_unit, period, p, limit)
+    adjusted, _ = annual_income(spm_unit, period, p)
+    return adjusted <= np.rint(limit * 10_000)
 
 
 class sd_cca_income_eligible(Variable):

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 
 
 class mn_msa_eligible_person(Variable):
@@ -19,7 +22,9 @@ class mn_msa_eligible_person(Variable):
         # or qualified noncitizen; in a qualifying living arrangement.
         age = person("age_in_month", period)
         p = parameters(period).gov.states.mn.dhs.msa.eligibility
-        aged = age >= parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        aged = (
+            age >= parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        ) & ssi_age_reached(person, period, parameters)
         blind = person("is_blind", period.this_year)
         disabled_adult = (age >= p.disabled_minimum_age) & person(
             "is_ssi_disabled", period.this_year
