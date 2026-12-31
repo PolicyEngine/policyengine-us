@@ -1,4 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.va.dss.tanf.eligibility.va_tanf_child_immigration_eligible import (
+    _exempt_status,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.waiting_period.is_snap_alien_military_connected import (
+    military_connected,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 def five_year_barred(person, period, parameters):
@@ -13,18 +25,26 @@ def five_year_barred(person, period, parameters):
 
     # The SNAP age thresholds first apply on January 20, 2001. Before
     # the first full year, use the statutory family connection as in AR TEA.
-    if year.start.year >= 2002 or has_input_for_period(
-        person.simulation, "is_snap_alien_military_connected", year
-    ):
-        military = person("is_snap_alien_military_connected", year)
+    served = person("is_veteran", year) | person("is_military", year)
+    if year.start.year >= 2002:
+        military = military_connected(person, year, parameters)
     else:
-        served = person("is_veteran", year) | person("is_military", year)
         filer_served = person.tax_unit.any(
             served & person("is_tax_unit_head_or_spouse", year)
         )
         military = person.marital_unit.any(served) | (
             person("is_tax_unit_dependent", year) & filer_served
         )
+    # FSSA 2402.20.45 covers a veteran's child, whoever claims the child.
+    for parent in co_resident_parent_indices(person, year):
+        military = military | (
+            person("is_child", year) & (parent >= 0) & served[parent]
+        )
+    # Core stores "no" for everybody else once one home enters the connection.
+    entered = reported(person, "is_snap_alien_military_connected", year)
+    if entered.any():
+        entry = person("is_snap_alien_military_connected", year)
+        military = where(entered, entry, military)
 
     # 8 USC 1613(b)(3) and 22 USC 7105 also cover Compact residents
     # and trafficking survivors outside the federal TANF parameter list.
@@ -37,6 +57,16 @@ def five_year_barred(person, period, parameters):
         | (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION)
         | military
     )
+    # FSSA 2402.20.05.05: an exempt status goes on after the change to permanent
+    # residence. A year entered only for other homes reads as CITIZEN here.
+    resident = status == statuses.LEGAL_PERMANENT_RESIDENT
+    holder = person.simulation.get_holder("immigration_status")
+    for prior in holder.get_input_periods(person.simulation.branch_name):
+        if prior.start < year.start:
+            earlier = person("immigration_status", prior)
+            exempt |= resident & (
+                _exempt_status(earlier) | (earlier == statuses.COFA_RESIDENT)
+            )
     return in_first_years & ~exempt
 
 

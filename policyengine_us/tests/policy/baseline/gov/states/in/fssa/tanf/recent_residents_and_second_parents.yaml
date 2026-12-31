@@ -7,10 +7,10 @@
       a2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
       a3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
       b1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
-      b2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
+      b2: {age: 6, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
       b3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4.99}
       c1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
-      c2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      c2: {age: 6, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
       c3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
       d1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT}
       d2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT}

@@ -261,9 +261,12 @@ class in_tanf_unearned_income(Variable):
             & person.spm_unit.any(person("is_parent", year))
         )
         grandparent_home &= presumed
-        # FSSA 3450.45.05: a spouse of a participating parent. In the
-        # absence of links use the participating spouse of a presumed parent.
+        # FSSA 3450.45.05: a parent's spouse, also when the parent is outside
+        # the grant and the spouse isn't taken for the other parent. In the
+        # absence of links use the participating spouse of a presumed parent,
+        # but no grandparent whose grown child at home can be the parent.
         married = partner >= 0
+        has_grown_child = linked_child_count(person, year, ~minor) > 0
         stepparent = (
             outside
             & ~minor
@@ -271,7 +274,11 @@ class in_tanf_unearned_income(Variable):
             & married
             & (
                 (participating & parent)[partner]
-                | (unlinked_couple & (participating & ~minor)[partner])
+                | (~presumed & (outside & parent)[partner])
+                | (
+                    unlinked_couple
+                    & (participating & ~minor & ~has_grown_child)[partner]
+                )
             )
         )
         # A minor parent cannot also be their own dependent.
