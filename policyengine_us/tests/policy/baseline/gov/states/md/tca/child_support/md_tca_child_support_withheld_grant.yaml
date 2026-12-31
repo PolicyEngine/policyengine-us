@@ -442,3 +442,96 @@
     tanf: [6_900, 2_587.50]
     snap_countable_tanf: {2024-07: [575, 0]}
     snap: [5_061, 5_739]
+
+# July 2022, four people. The full grant is $870, with $652.50 paid
+# after the 25% sanction. When Core fills in false or zero for July,
+# the annual cash fallback is 11 x $652.50 / 12 = $598.125.
+# $835 - ceil(.30 x ($598 - $184)) = $710, plus $125 emergency SNAP.
+- name: July 2022 isolation with another family's enrollment entry.
+  period: 2022
+  input: &mixed22
+    people:
+      adult: {age: 32}
+      child: {age: 7}
+      sibling: {age: 9}
+      brother: {age: 11}
+      adult2: {age: 32}
+      child2: {age: 7}
+    tax_units: &units22
+      four: &four22 {members: *family_of_four}
+      two: &two22 {members: [adult2, child2]}
+    families: *units22
+    spm_units:
+      four: &reported22
+        <<: *four22
+        receives_tanf: *yes22
+        md_tca_child_support_noncooperation: *yes22
+      two: &enrollment22
+        <<: *two22
+        is_tanf_enrolled: {2022-07: true}
+    households:
+      four: &home4 {<<: *four22, state_code: MD}
+      two: &home2 {<<: *two22, state_code: MD}
+  output: &fallback22
+    spm_units:
+      four:
+        snap: {2022-07: 835}
+        snap_countable_tanf: {2022-07: 598.1250}
+
+- name: July 2022 isolation with the enrollment entry first.
+  period: 2022
+  input: &reversed22
+    <<: *mixed22
+    tax_units: &reverse_units22
+      two: *two22
+      four: *four22
+    families: *reverse_units22
+    spm_units:
+      two: *enrollment22
+      four: *reported22
+    households:
+      two: *home2
+      four: *home4
+  output: *fallback22
+
+- name: July 2022 isolation with another family's cash entry.
+  period: 2022
+  input:
+    <<: *mixed22
+    spm_units:
+      four: &enrolled22
+        <<: *four22
+        is_tanf_enrolled: *yes22
+        md_tca_child_support_noncooperation: *yes22
+      two: &cash22
+        <<: *two22
+        md_tca: {2022-07: 431.25}
+  output: *fallback22
+
+- name: July 2022 isolation with the cash entry first.
+  period: 2022
+  input:
+    <<: *reversed22
+    spm_units:
+      two: *cash22
+      four: *enrolled22
+  output: *fallback22
+
+- name: July 2022 isolation with the sanctioned family alone.
+  period: 2022
+  input:
+    people:
+      adult: {age: 32}
+      child: {age: 7}
+      sibling: {age: 9}
+      brother: {age: 11}
+    tax_units:
+      four: *four22
+    spm_units:
+      four: *reported22
+    households:
+      four: *home4
+  output:
+    # $835 - ceil(.30 x ($870 - $184)) = $629, plus $206 emergency SNAP.
+    snap: {2022-07: 835}
+    snap_countable_tanf: {2022-07: 870}
