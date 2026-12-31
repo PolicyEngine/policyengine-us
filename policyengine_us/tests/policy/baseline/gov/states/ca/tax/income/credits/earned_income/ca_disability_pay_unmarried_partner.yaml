@@ -291,7 +291,7 @@
         disability_benefits: 5_199
         disability_benefits_before_minimum_retirement_age: 5_199
       child: *toddler
-      other_head: *youth
+      other_head: {age: 24}
       other_partner:
         age: 23
         disability_benefits: 5_200
@@ -309,11 +309,12 @@
       sixth: {members: [other_child]}
     households: *two_homes
   output:
-    # $5,199 < $5,200 stays out. $5,200 isn't below the limit, so it counts and gives a
-    # CalEITC, and with it the foster youth credit.
+    # $5,199 < $5,200 stays out. $5,200 isn't below the limit, so that partner can't be a
+    # dependent. They are the filer, and the older adult without income is the dependent.
+    # The second family has no former foster youth, so it gets no foster youth credit.
     ca_eitc_earned_income: [0, 5_200]
     ca_yctc: [1_189, 1_189]
-    ca_foster_youth_tax_credit: [0, 1_189]
+    ca_foster_youth_tax_credit: [0, 0]
 
 - name: A parent's pay counts although a dependent grandmother is older
   period: 2025
