@@ -29,6 +29,14 @@ def case_stands(person, period):
     return eligible & ~(spouse_stands & (spouse < np.arange(person.count)))
 
 
+def counted_cases(person, period, income):
+    """One adult of each case below its maximum, or of every case if none is."""
+    stands = case_stands(person, period)
+    maximum = person("ca_ala_general_assistance_case_maximum", period)
+    paid = stands & (income < maximum)
+    return where(person.spm_unit.any(paid), paid, stands)
+
+
 def case_grant(person, period, parameters):
     """Grant on each case member's row, including both spouses' income."""
     p = parameters(period).gov.local.ca.ala.general_assistance.amount

@@ -766,3 +766,109 @@
     marital_units: *two_units
   # 12 x ($336 - $1,200 / 12) = $2,832 and 12 x ($336 - $300) = $432.
   output: {ca_ala_general_assistance: [2832, 432]}
+
+# An income entered for the unit beside the members' own incomes. If it is what
+# the formula adds up from them, each case keeps its own income.
+- name: Unit income equal to the wages of one of two cases
+  period: 2025
+  input: &wages_and_unit
+    people:
+      a: *senior
+      b: &earner {age: 35, employment_income_before_lsr: 3600}
+    households: {one: {<<: *home, members: [a, b]}}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
+    tax_units: &each_alone
+      first: {members: [a]}
+      second: {members: [b]}
+    families: *each_alone
+    marital_units: *each_alone
+  # At 64 $336 for twelve months, at 35 $336 - $300 = $36 for three.
+  # 12 x $336 + 3 x $36 = $4,140.
+  output:
+    ca_ala_general_assistance: {2025-03: 372, 2025-04: 336, 2025: 4140}
+
+- name: Unit income two cents above the wages of one of two cases
+  period: 2025
+  input:
+    <<: *wages_and_unit
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2025-01: 300.02}
+  # Not what the wages add up to, so the two share it as before.
+  # 2 x ($336 - $300.02 / 2) = $371.98.
+  output: {ca_ala_general_assistance: {2025-01: 371.98}}
+
+- name: Unit income of zero, as computed when the parents are over their maximum
+  period: 2025
+  input:
+    people:
+      a: {age: 58, taxable_private_pension_income: 24000}
+      b: {age: 56}
+      c: {age: 30}
+    households: {one: {<<: *home, members: [a, b, c]}}
+    spm_units:
+      one:
+        members: [a, b, c]
+        ca_ala_general_assistance_countable_income: {2025-01: 0}
+    tax_units: &parents_and_child
+      parents: {members: [a, b]}
+      child: {members: [c]}
+    marital_units: *parents_and_child
+  # The parents' $24,000 / 12 = $2,000 is above $548. The child gets $336.
+  output: {ca_ala_general_assistance: {2025-01: 336}}
+
+- name: Unit income of zero against a pension decides for a single adult
+  period: 2025
+  input:
+    <<: *single
+    age: 64
+    taxable_private_pension_income: 24000
+    ca_ala_general_assistance_countable_income: 0
+  # The formula would add up $2,000 a month, so the entry replaces it. 12 x $336.
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Unit income equal to the wages in the first of two families
+  period: 2025
+  input:
+    people:
+      a: *senior
+      b: *earner
+      c: *senior
+      d: &low_earner {age: 35, employment_income_before_lsr: 1200}
+    households: &two_pairs
+      one: {<<: *home, members: [a, b]}
+      two: {<<: *home, members: [c, d]}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
+      two: {members: [c, d]}
+    tax_units: &four_cases
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families: *four_cases
+    marital_units: *four_cases
+  # 12 x $336 + 3 x ($336 - $300) = $4,140.
+  # 12 x $336 + 3 x ($336 - $100) = $4,740.
+  output: {ca_ala_general_assistance: [4140, 4740]}
+
+- name: Unit income equal to the wages in the second of two families
+  period: 2025
+  input:
+    people:
+      a: *senior
+      b: *low_earner
+      c: *senior
+      d: *earner
+    households: *two_pairs
+    spm_units:
+      one: {members: [a, b]}
+      two: {members: [c, d], ca_ala_general_assistance_countable_income: 3600}
+    tax_units: *four_cases
+    families: *four_cases
+    marital_units: *four_cases
+  # 12 x $336 + 3 x ($336 - $100) = $4,740.
+  # 12 x $336 + 3 x ($336 - $300) = $4,140.
+  output: {ca_ala_general_assistance: [4740, 4140]}

@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.local.ca.ala.ga._case import case_stands
+from policyengine_us.variables.gov.local.ca.ala.ga._case import counted_cases
 
 
 class ca_ala_general_assistance_case_counts(Variable):
@@ -16,8 +16,5 @@ class ca_ala_general_assistance_case_counts(Variable):
     reference = "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=22"
 
     def formula(person, period, parameters):
-        stands = case_stands(person, period)
         income = person("ca_ala_general_assistance_case_income", period)
-        maximum = person("ca_ala_general_assistance_case_maximum", period)
-        paid = stands & (income < maximum)
-        return where(person.spm_unit.any(paid), paid, stands)
+        return counted_cases(person, period, income)
