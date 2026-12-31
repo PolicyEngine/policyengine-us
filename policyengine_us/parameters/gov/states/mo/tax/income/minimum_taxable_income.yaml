@@ -9,6 +9,7 @@ values:
   2023-01-01: 1_207
   2024-01-01: 1_273
   2025-01-01: 1_313
+  2026-01-01: 1_348
 metadata:
   reference:
     - title: Missouri Department of Revenue 2025 Individual Income Tax Year Changes (This reference should be updated once the 2025 tax form comes out)
@@ -19,6 +20,8 @@ metadata:
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=26
     - title: 2025 MO-1040 Book - Individual Income Tax Long Form
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=26
+    - title: 2026 MO-1040 Book - Individual Income Tax Long Form, 2026 Tax Chart, Section A
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf#page=21
     - title: 2023 Individual Income Tax Long Form MO-1040 Instructions
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2023.pdf#page=26
     - title: 2022 Individual Income Tax Long Form MO-1040 Instructions

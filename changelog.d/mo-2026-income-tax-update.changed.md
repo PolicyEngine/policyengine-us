@@ -1,0 +1,1 @@
+Update Missouri for 2026 with the new Working Family Tax Credit investment income limit and zero-tax ceiling, an $8,000 529 subtraction cap for surviving spouses, and property tax credit columns that match the 2026 charts.

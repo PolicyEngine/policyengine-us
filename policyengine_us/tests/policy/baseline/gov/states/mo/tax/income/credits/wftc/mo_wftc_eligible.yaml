@@ -133,6 +133,27 @@
     # $4,401 is below the federal EITC investment income limit ($11,950 in
     # 2025) but above Missouri's $4,400 limit.
     mo_wftc_eligible: false
+- name: Investment income exactly at the 2026 limit remains eligible
+  period: 2026
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    eitc: 100
+    eitc_relevant_investment_income: 4_500
+  output:
+    # 2026 Form MO-WFTC, line 3: "investment income greater than $4,500"
+    # stops the filer, so $4,500 itself qualifies.
+    mo_wftc_eligible: true
+- name: Investment income above the 2026 limit is disqualifying
+  period: 2026
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    eitc: 100
+    eitc_relevant_investment_income: 4_501
+  output:
+    # $4,501 is greater than the 2026 Form MO-WFTC line 3 limit of $4,500.
+    mo_wftc_eligible: false
 
 - name: 2025 married couple filing combined is not stopped by a claimable spouse (the claimable spouse is the head)
   period: 2025

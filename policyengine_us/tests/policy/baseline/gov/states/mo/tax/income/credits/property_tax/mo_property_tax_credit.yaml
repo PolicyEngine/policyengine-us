@@ -262,10 +262,12 @@
         members: [person1]
         state_code: MO
   output:
-    # Rent equivalent 1,200 capped at 1,055, increment 1,031-1,055 midpoint
-    # 1,043; one 495 increment, bracket 14,301-14,795 midpoint 14,547.5;
-    # 1,043 less ceil(0.0625% x 14,547.5) = 10 gives 1,033.
-    mo_property_tax_credit: 1_033
+    # 2026 MO-PTS rented chart, row 14,301-14,795, column 1,051-1,075: 1,046.
+    # Rent equivalent 1,200 capped at 1,055 falls in the 1,051-1,075
+    # increment, computed at the 1,055 cap; one 495 increment, bracket
+    # 14,301-14,795 midpoint 14,547.5; 1,055 - 0.0625% x 14,547.5 = 1,045.91,
+    # nearest dollar 1,046.
+    mo_property_tax_credit: 1_046
 
 - name: 2026 single renter at the 38,200 income limit keeps a plateau credit
   period: 2026
@@ -286,9 +288,11 @@
         state_code: MO
   output:
     # 49 increments cap the rate at 2%; final bracket 38,061-38,555 is
-    # clipped at the 38,200 limit, midpoint 38,130; 1,043 payment midpoint
-    # less ceil(2% x 38,130) = 763 gives 280.
-    mo_property_tax_credit: 280
+    # clipped at the 38,200 limit, midpoint 38,130; the 1,051-1,075 column
+    # is computed at the 1,055 cap: 1,055 - 2% x 38,130 = 292.40, nearest
+    # dollar 292. (The 2026 chart prints 457 for its flat 29,646-41,000 row;
+    # see us-mo:property-tax-credit-top-income-row.)
+    mo_property_tax_credit: 292
 
 - name: 2026 single renter above the 38,200 income limit gets nothing
   period: 2026
@@ -459,7 +463,8 @@
         state_code: MO
   output:
     mo_ptc_taxunit_eligible: true
-    mo_property_tax_credit: 280
+    # Same computation as the 38,200 case above: 1,055 - 2% x 38,130 = 292.40.
+    mo_property_tax_credit: 292
 
 - name: 2026 income rounds above the upper eligibility limit
   period: 2026
@@ -544,9 +549,10 @@
         members: [person1]
         state_code: MO
   output:
-    # First increment: payment midpoint 1,043 less ceil(0.0625% x 14,547.5)
-    # = 10 gives 1,033.
-    mo_property_tax_credit: 1_033
+    # First increment, column 1,051-1,075 computed at the 1,055 cap:
+    # 1,055 - 0.0625% x 14,547.5 = 1,045.91, nearest dollar 1,046 (2026
+    # MO-PTS rented chart, row 14,301-14,795).
+    mo_property_tax_credit: 1_046
 
 - name: 2025 DOR chart cell, row 14,901-15,200, column 726-750
   period: 2025
@@ -641,3 +647,279 @@
     # 14,901-15,200 and 726-750 gives 709: payment midpoint 738 less
     # ceil(3 x 0.0625% x 15,050) = 29.
     mo_property_tax_credit: 709
+
+- name: 2026 rented chart cell, row 14,796-15,290, column 1,026-1,050 (line 13 = 1,040)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        rent: 5_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 15_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS rented chart (booklet p.54): 1,019. Line 13 = 20% x 5,200
+    # = 1,040, in the 1,026-1,050 increment (midpoint 1,037.50). Two 495
+    # increments: rate 0.125%, bracket 14,796-15,290 midpoint 15,042.5.
+    # 1,037.50 - 0.00125 x 15,042.5 = 1,037.50 - 18.80 = 1,018.70 -> 1,019.
+    mo_property_tax_credit: 1_019
+
+- name: 2026 rented chart cell, row 14,796-15,290, column 1,026-1,050 (line 13 = 1,030)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        rent: 5_150
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 15_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # Line 13 = 20% x 5,150 = 1,030, also in the 1,026-1,050 column, so the
+    # same chart cell: 1,037.50 - 18.80 = 1,018.70 -> 1,019.
+    mo_property_tax_credit: 1_019
+
+- name: 2026 rented chart cell, row 14,301-14,795, lowest column 1-25
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        rent: 100
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 14_400
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS rented chart: 3. Line 13 = 20% x 100 = 20, increment 1-25
+    # (midpoint 12.50); 12.50 - 0.0625% x 14,547.5 = 12.50 - 9.09 = 3.41 -> 3.
+    mo_property_tax_credit: 3
+
+- name: 2026 rented chart cell, row 20,241-20,735, column 476-500
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        rent: 2_450
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 20_500
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS rented chart: 321. Line 13 = 20% x 2,450 = 490, increment
+    # 476-500 (midpoint 487.50). 13 increments: rate 0.8125%, bracket
+    # 20,241-20,735 midpoint 20,487.5; 0.008125 x 20,487.5 = 166.46.
+    # 487.50 - 166.46 = 321.04 -> 321.
+    mo_property_tax_credit: 321
+
+- name: 2026 rented chart cell, top row 29,646-41,000, top column 1,051-1,075
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        rent: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS rented chart: 457. Income 30,000 is in the 32nd increment
+    # (29,646-30,140, midpoint 29,892.5), where the rate reaches 2%. The
+    # top column is computed at the 1,055 cap: 1,055 - 0.02 x 29,892.5 =
+    # 1,055 - 597.85 = 457.15 -> 457.
+    mo_property_tax_credit: 457
+
+- name: 2026 owned chart cell, row 14,301-14,795, top column 1,526-1,550
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        real_estate_taxes: 1_540
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 14_400
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS owned and occupied chart (booklet p.50): 1,528. Increment
+    # 1,526-1,550 midpoint 1,537.50; 1,537.50 - 0.0625% x 14,547.5 =
+    # 1,537.50 - 9.09 = 1,528.41 -> 1,528 (us-mo:property-tax-credit-rounding).
+    mo_property_tax_credit: 1_528
+
+- name: 2026 owned chart cell, row 14,301-14,795, lowest column 1-25
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        real_estate_taxes: 20
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 14_400
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS owned chart: 3. 12.50 - 9.09 = 3.41 -> 3.
+    mo_property_tax_credit: 3
+
+- name: 2026 owned chart cell, row 20,241-20,735, column 726-750
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        real_estate_taxes: 740
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 20_500
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS owned chart: 571. 737.50 - 0.008125 x 20,487.5 =
+    # 737.50 - 166.46 = 571.04 -> 571.
+    mo_property_tax_credit: 571
+
+- name: 2026 owned chart cell, row 22,716-23,210, column 1,151-1,175
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        real_estate_taxes: 1_160
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 23_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS owned chart: 904. 18 increments: rate 1.125%, bracket
+    # 22,716-23,210 midpoint 22,962.5; 0.01125 x 22,962.5 = 258.33.
+    # 1,162.50 - 258.33 = 904.17 -> 904.
+    mo_property_tax_credit: 904
+
+- name: 2026 owned chart cell, top row 29,646-48,000, column 1,526-1,550, in its first increment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        real_estate_taxes: 1_550
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # 2026 MO-PTS owned chart: 940. 32nd increment 29,646-30,140 (midpoint
+    # 29,892.5) at 2%: 1,537.50 - 597.85 = 939.65 -> 940.
+    mo_property_tax_credit: 940
+
+- name: 2026 owner at 40,000 follows the statute's 495 increments past the chart's flat last row
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        real_estate_taxes: 1_550
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 40_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # RSMo 135.030.3(1)-(2): income in 495 increments up to the maximum upper
+    # limit, computed at each increment's midpoint, rate capped at 2%.
+    # Increment 52: bracket 39,546-40,040, midpoint 39,792.5; 2% x 39,792.5 =
+    # 795.85; 1,537.50 - 795.85 = 741.65 -> 742. The 2026 chart's flat row
+    # 29,646-48,000 prints 940 (us-mo:property-tax-credit-top-income-row).
+    mo_property_tax_credit: 742
+
+- name: 2026 renter at 35,000 follows the statute's 495 increments past the chart's flat last row
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        rent: 5_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mo_ptc_gross_income: 35_000
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # Line 13 = 1,040, column 1,026-1,050 (midpoint 1,037.50). Increment 42:
+    # bracket 34,596-35,090, midpoint 34,842.5; 2% x 34,842.5 = 696.85;
+    # 1,037.50 - 696.85 = 340.65 -> 341. The 2026 rented chart's flat row
+    # 29,646-41,000 prints 440 (us-mo:property-tax-credit-top-income-row).
+    mo_property_tax_credit: 341

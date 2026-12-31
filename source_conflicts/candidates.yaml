@@ -15731,7 +15731,7 @@ candidates:
   program: income-tax
   years:
     from: 2017
-    to: 2025
+    to: 2026
     type: tax
   question: Does the section 1341 credit reduce Missouri's federal tax deduction under the statutory all-credits
     rule, or leave it unchanged as the chart implies?
@@ -15743,6 +15743,10 @@ candidates:
     citation: 2025 MO-1040 instructions, federal tax deduction chart, PDF p.7 (also 2017, 2018, 2020, 2021 and 2024
       charts)
     url: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=7
+  - kind: worksheet
+    citation: 2026 MO-1040 instructions, line 9 federal tax chart, PDF p.7 (subtracts only Form 1040 lines 27a, 29 and 30,
+      Schedule 2 line 3 and Schedule 3 Part 2 line 9; no section 1341 credit)
+    url: https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf#page=7
   readings:
     statute: Subtract the credit unless it falls within the statutory overpayment-credit exception.
     other: The chart omits Schedule 3 line 13b, leaving deductible federal tax unchanged.
@@ -16339,7 +16343,7 @@ candidates:
   program: property-tax-credit
   years:
     from: 2025
-    to: 2025
+    to: 2026
     type: tax
   question: Is the property tax credit rounded to the nearest dollar under the statute or down under the DOR chart?
   sources:
@@ -16352,20 +16356,78 @@ candidates:
   - kind: calculator
     citation: Missouri DOR Property Tax Claim Chart 2025
     url: https://dor.mo.gov/forms/Property%20Tax%20Claim%20Chart_2025.pdf#page=1
+  - kind: calculator
+    citation: 2026 MO-PTS Property Tax Credit Chart, owned and occupied (PDF pages 1-4) and rented (PDF pages 5-7); the
+      same charts are on 2026 MO-1040 instructions PDF pages 50-56
+    url: https://dor.mo.gov/forms/MO-PTS%20Claim%20Chart_2026.pdf#page=1
   readings:
     statute: Round to the nearest whole dollar.
     other: Round credit down and phase-out up.
-  example: The chart row $14,901-$15,200 gives $709; the supplied rounding-conflict estimate is at most $1 per claim.
+  example: 'The 2025 chart row $14,901-$15,200 gives $709; the supplied rounding-conflict estimate is at most $1 per
+    claim. 2026 owned chart, row $14,301-$14,795, column $1,526-$1,550: $1,528, where $1,538 (the column''s whole-dollar
+    midpoint) less 0.0625% x $14,547.50 = $1,528.91 rounds to $1,529. The 2026 rented chart''s top column
+    ($1,051-$1,075, computed at the $1,055 cap) shows $1,046 in the same row: $1,055 - $9.09 = $1,045.91, rounded to
+    the nearest dollar.'
   pe_us:
-    follows: conflicting-source
+    follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/mo/tax/income/credits/property_tax/mo_property_tax_credit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9214
   state: unreviewed
-  note: 'PE-US follows the DOR charts: the formula reproduces the published charts, which its comment says round
-    the credit down and the phase-out up, although the statute says the nearest whole dollar (mo_property_tax_credit.py).
-    The statute-first rule requires nearest-dollar rounding; verify other chart years before extending beyond 2025.'
+  note: 'From the 2026 update the formula rounds to the nearest whole dollar, as the statute says, and takes each $25
+    property tax increment''s midpoint as its top less $12.50 ($1,537.50 for the $1,526-$1,550 column), the same
+    convention it uses for income increments ($14,547.50 for $14,301-$14,795). That reproduces the 2025 chart cells
+    in the tests and all 3,102 cells of the 2026 MO-PTS and MO-PTC charts below the flat last row (see
+    us-mo:property-tax-credit-top-income-row), including the 2026 rented top column, which a round-down reading
+    misses by $1 in some rows. The two readings differ only in the midpoint: the statute does not say whether a $25
+    increment is whole dollars ($1,526-$1,550, midpoint $1,538) or continuous ($1,525-$1,550, midpoint $1,537.50),
+    and the charts fill that gap. For columns that end at or below the cap the result equals the earlier round-down
+    formula''s.'
+- id: us-mo:property-tax-credit-top-income-row
+  program: property-tax-credit
+  years:
+    from: 2026
+    type: tax
+  question: Above $29,645 of net household income, does the Missouri property tax credit keep falling with each $495
+    income increment at the 2% rate up to the maximum upper limit, as RSMo 135.030.3 describes, or stay at the
+    $29,646-$30,140 increment's value up to the limit, as the 2026 DOR charts' single last row prints?
+  sources:
+  - kind: statute
+    citation: RSMo 135.030.3(1)-(2)
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=135.030
+  - kind: calculator
+    citation: 2026 MO-PTS Property Tax Credit Chart, owned and occupied last row $29,646-$48,000 (PDF pages 1-4) and
+      rented last row $29,646-$41,000 (PDF pages 5-7)
+    url: https://dor.mo.gov/forms/MO-PTS%20Claim%20Chart_2026.pdf#page=1
+  - kind: calculator
+    citation: 2026 MO-PTC Property Tax Credit Chart, same rows (PDF pages 1-7)
+    url: https://dor.mo.gov/forms/MO-PTC%20Claim%20Chart_2026.pdf#page=1
+  - kind: instructions
+    citation: 2026 MO-1040 instructions, property tax credit charts, owned last row PDF page 50, rented last row PDF
+      page 54
+    url: https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf#page=50
+  readings:
+    statute: 'The table uses income "in increments of four hundred ninety-five dollars" with the credit "computed on
+      the basis of the property tax and income at the midpoints of each increment", the percent rising "1/16
+      percent accumulative per $495 ... from 0 percent to 2 percent" for income over the minimum base and not over
+      the maximum upper limit, so each $495 increment above $30,140 has its own midpoint at 2%.'
+    other: The charts print one row from $29,646 to the income limit ($48,000 owners filing combined, $41,000 renters
+      filing combined), computed at the midpoint of $29,646-$30,140 ($29,892.50).
+  example: 'Owner, MO-PTS line 13 = $1,550, net household income $40,000: statute $1,537.50 - 2% x $39,792.50 =
+    $741.65, so $742; chart $940. Renter, line 13 = $1,040, income $35,000: statute $1,037.50 - 2% x $34,842.50 =
+    $340.65, so $341; chart $440.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mo/tax/income/credits/property_tax/mo_property_tax_credit.py
+    prs: []
+  state: unreviewed
+  note: Before 2026 the rate never reached its 4% maximum below the income limits, so every row was its own
+    increment and no flat row existed. The 2026 charts flatten all income above the 32nd increment, where the rate
+    reaches 2%. The model keeps the statute's $495 increments and clips the final one at the claimant's income
+    limit. Tests in mo_property_tax_credit.yaml pin chart cells in the $29,646-$30,140 increment and the
+    statute reading at $35,000 and $40,000.
 - id: us-mo:property-tax-credit-veteran-exception-scope
   program: property-tax-credit
   years:

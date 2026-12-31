@@ -39,3 +39,39 @@
     investment_in_529_plan_indv: 0
   output:
     mo_529_deduction: 0
+
+- name: Case 5, qualifying surviving spouse with contribution above cap in 2026.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: MO
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 12_000
+  output:
+    # RSMo 166.435.1 gives $16,000 only to married individuals filing a joint
+    # return; the 2026 MO-A line 12 instructions (p.15) give $8,000 to single
+    # individuals. min(12,000, 8,000) = 8,000.
+    mo_529_deduction: 8_000
+
+- name: Case 6, qualifying surviving spouse with contribution above cap in 2021.
+  period: 2021
+  absolute_error_margin: 0.1
+  input:
+    state_code: MO
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 9_000
+  output:
+    # Same RSMo 166.435.1 rule since the 2021 amendment: min(9,000, 8,000).
+    mo_529_deduction: 8_000
+
+- name: Case 7, joint filer with contribution above cap in 2026.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: MO
+    filing_status: JOINT
+    investment_in_529_plan_indv: 20_000
+  output:
+    # $16,000 for married couples filing a combined return: min(20,000, 16,000).
+    mo_529_deduction: 16_000
+
