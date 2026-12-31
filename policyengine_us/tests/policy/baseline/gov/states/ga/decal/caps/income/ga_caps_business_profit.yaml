@@ -347,3 +347,79 @@
   output:
     ga_caps_countable_income: [3000.0000, 1500.0000]
     ga_caps: [708.6667, 843.0000]
+
+# CAPS/00-5, 5.4.3: a parent aged 17 or younger and their child form
+# their own family unit. The grandmother's profit is outside that unit.
+- name: Minor parent named by the baby on the grandmother's return.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &generations
+      grandmother: &filer {<<: *grandmother, age: 45, person_id: 1, own_children_in_household: 1}
+      parent: &minor
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        immigration_status: CITIZEN
+      child: &baby {<<: *child, age: 1, person_id: 3, parent_1_id: 2}
+    tax_units:
+      tax: &shared_return {members: [grandmother, parent, child]}
+    spm_units:
+      unit: *unit_of_three
+    households:
+      home: *home_of_three
+  output:
+    # No income or fee. The full bill is covered, 11,000 / 12.
+    ga_caps_countable_income: 0.0000
+    ga_caps_family_fee: 0.0000
+    ga_caps: 916.6667
+
+- name: Minor parent before an unrelated family reporting is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *generations
+      c: &reporting_parent {<<: *practice, person_id: 4, is_parent: true}
+      d: &other_child {<<: *child, person_id: 5}
+    tax_units:
+      tax: *shared_return
+      two: *cd
+    spm_units:
+      unit: *unit_of_three
+      two: *second
+    households:
+      home: *home_of_three
+      two: *two
+  output:
+    # Only the enrolled family pays floor(36,000 * 7% / 52) = 48 weekly.
+    # Income = 36,000 / 12. Fee = 48 * 52 / 12. Aid = 11,000 / 12 - 208.
+    ga_caps_countable_income: [0.0000, 3000.0000]
+    ga_caps_family_fee: [0.0000, 208.0000]
+    ga_caps: [916.6667, 708.6667]
+
+- name: Minor parent after an unrelated family reporting is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *reporting_parent
+      d: *other_child
+      grandmother: *filer
+      parent: *minor
+      child: *baby
+    tax_units:
+      two: *cd
+      tax: *shared_return
+    spm_units:
+      two: *second
+      unit: *unit_of_three
+    households:
+      two: *two
+      home: *home_of_three
+  output:
+    # Reversing the families leaves the same $48 and $0 weekly fees.
+    ga_caps_countable_income: [3000.0000, 0.0000]
+    ga_caps_family_fee: [208.0000, 0.0000]
+    ga_caps: [708.6667, 916.6667]
