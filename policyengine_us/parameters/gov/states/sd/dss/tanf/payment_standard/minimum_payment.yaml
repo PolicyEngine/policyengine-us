@@ -1,0 +1,12 @@
+description: South Dakota withholds monthly Temporary Assistance for Needy Families payments below this amount after rounding down to whole dollars.
+values:
+  2009-12-21: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: South Dakota TANF minimum monthly payment
+  reference:
+    - title: ARSD 67:10:05:02 - Amount of assistance
+      href: https://sdlegislature.gov/api/Rules/67%3A10%3A05%3A02.html
+    - title: ARSD 67:10:05:02 - Amount of assistance (archived)
+      href: https://sdlegislature.gov/api/Rules/Archived/14007.pdf#page=1

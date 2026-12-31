@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
 )
 
@@ -38,9 +39,32 @@ class sd_tanf_parent_of_dependent_child(Variable):
         multiple = unit.sum(adult) > 1
         units = unit.reference_entity.members_entity_id
         linked = np.zeros(person.count, dtype=bool)
-        for index in co_resident_parent_indices(person, year):
+        first, second = co_resident_parent_indices(person, year)
+        for index in (first, second):
             local = child & (index >= 0) & (units[index] == units)
             linked[index[local]] = True
+
+        # Only a reported couple in this unit establishes a stepparent.
+        # A named parent can also be raising a grandchild.
+        marital = person.marital_unit
+        reported_couple = ~marital("is_couple_inferred_from_ages", year)
+        rows = np.arange(person.count)
+        stepparent = np.zeros(person.count, dtype=bool)
+        for other in group_member_indices(marital):
+            related = (
+                (first == other)
+                | (second == other)
+                | (first[other] == rows)
+                | (second[other] == rows)
+            )
+            stepparent |= (
+                reported_couple
+                & (other >= 0)
+                & (other != rows)
+                & (units[other] == units)
+                & linked[other]
+                & ~related
+            )
 
         reported = (person("own_children_in_household", year) > 0) & (
             unit.sum(child) > child.astype(int)
@@ -61,4 +85,6 @@ class sd_tanf_parent_of_dependent_child(Variable):
             & ~unit.any(child & has_parent_ids(person, year))
             & ~unit.any(reported & (adult | child))
         )
-        return linked | ((adult | child) & ~multiple & (reported | inferred))
+        return (
+            linked | stepparent | ((adult | child) & ~multiple & (reported | inferred))
+        )

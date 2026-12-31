@@ -294,9 +294,10 @@
       child: {age: 8, person_id: 11, parent_1_id: 10}
     households: *home
   output:
-    # December keeps $200. The other 11 months share $1,240 of excess.
-    # $6,990 - ($2,400 - $1,440) = $6,030.
-    sd_tanf: 6_030
+    # December keeps $200. The other 11 months share $1,240 of excess, so
+    # $200 - $112.73 = $87.27 of interest counts in each. Payments are whole
+    # dollars: 6 x $476 (of $476.73) + 5 x $513 (of $513.73) + $601 = $6,022.
+    sd_tanf: 6_022
 
 - name: Interest with no source entry remains countable
   period: 2026

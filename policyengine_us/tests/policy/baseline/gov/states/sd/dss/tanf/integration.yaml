@@ -161,13 +161,13 @@
     # Countable earned: $688 x 0.80 = $550.4
     # Payment standard (independent): $701
     # Eligibility: $550.4 <= $701 = true
-    # Benefit: $701 - $550.4 = $150.6
+    # ARSD 67:10:05:02. $701 - ($778 - $90) x 80% = $150.60, rounded down to $150.
     is_person_demographic_tanf_eligible: [false, true, true]
     sd_tanf_countable_earned_income: 550.4
     sd_tanf_countable_income: 550.4
     sd_tanf_payment_standard: 701
     sd_tanf_eligible: true
-    sd_tanf: 150.6
+    sd_tanf: 150
 
 - name: Scenario 4b - Shared living with same income, ineligible.
   # Same family and income as 4a, but shared living reduces payment standard
@@ -1076,7 +1076,8 @@
     households:
       home: {members: [parent, child, spouse], state_code: {2026: SD}}
   output:
-    sd_tanf_uses_earlier_rules: {2026: true}
+    # The reported marriage resolves the spouse link. Three members get $672.
+    sd_tanf_uses_earlier_rules: {2026: false}
     sd_tanf: 672
 
 - name: Explicit shared living still applies when parentage is unresolved
@@ -1637,3 +1638,105 @@
     # Naming both absent parents excludes the aunt's wages. 12 x $432 = $5,184.
     sd_tanf_parent_of_dependent_child: {2024-01: [true, false, false, false, false, false]}
     sd_tanf: [1_536, 0, 5_184, 0]
+
+- name: A named parent raising a grandchild lives with a reported spouse.
+  period: 2024
+  input:
+    people: &sd_parent_family
+      parent: {age: 50, person_id: 41, is_grandparent_raising_grandchild: true, employment_income_before_lsr: 5_100}
+      spouse: {age: 51, person_id: 42}
+      child: {age: 8, person_id: 43, parent_1_id: 41, parent_2_id: 91}
+      grandchild: {age: 5, person_id: 44, parent_1_id: 92, parent_2_id: 93}
+    marital_units: &sd_parent_marriages
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+      youngest: {members: [grandchild]}
+    spm_units:
+      family: {members: [parent, spouse, child, grandchild]}
+    households:
+      home: {members: [parent, spouse, child, grandchild], state_code: SD}
+  output:
+    # ($5,100 / 12 - $90) x 80% = $268. Four members get 12 x ($775 - $268).
+    sd_tanf_countable_income: {2024-01: 268}
+    sd_tanf_is_shared_living: {2024-01: false}
+    sd_tanf: 6_084
+
+- name: A nonparent shares housing with the reported couple and two children.
+  period: 2024
+  input:
+    people:
+      <<: *sd_parent_family
+      parent: {age: 50, person_id: 41, is_grandparent_raising_grandchild: true}
+      other: {age: 22, person_id: 45}
+    marital_units:
+      <<: *sd_parent_marriages
+      single: {members: [other]}
+    spm_units:
+      family: {members: [parent, spouse, child, grandchild, other]}
+    households:
+      home: {members: [parent, spouse, child, grandchild, other], state_code: SD}
+  output:
+    # Four members in shared housing get 12 x $581.
+    sd_tanf_is_assistance_unit_member: {2024-01: [true, true, true, true, false]}
+    sd_tanf_is_shared_living: {2024-01: true}
+    sd_tanf: 6_972
+
+- name: Either parent ID links a stepparent only within the child's own home.
+  period: 2024
+  input:
+    people:
+      <<: *sd_parent_family
+      second_parent: {age: 50, person_id: 51, is_grandparent_raising_grandchild: true}
+      second_spouse: {age: 51, person_id: 52}
+      second_child: {age: 8, person_id: 53, parent_1_id: 94, parent_2_id: 51}
+      second_grandchild: {age: 5, person_id: 54, parent_1_id: 95, parent_2_id: 96}
+      other: {age: 22, person_id: 55}
+    marital_units:
+      <<: *sd_parent_marriages
+      second_couple: {members: [second_parent, second_spouse]}
+      second_minor: {members: [second_child]}
+      second_youngest: {members: [second_grandchild]}
+      single: {members: [other]}
+    tax_units:
+      first: {members: &sd_first [parent, spouse, child, grandchild]}
+      second: {members: &sd_second [second_parent, second_spouse, second_child, second_grandchild, other]}
+    spm_units:
+      first: {members: *sd_first}
+      second: {members: *sd_second}
+    households:
+      home: {members: *sd_first, state_code: SD}
+      second_home: {members: *sd_second, state_code: SD}
+  output:
+    sd_tanf_uses_earlier_rules: [false, false]
+    sd_tanf: [6_084, 6_972]
+
+- name: Support leaves nine dollars each month on both 2026 parent schedules.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 41}
+      child:
+        age: 8
+        person_id: 42
+        parent_1_id: 41
+        parent_2_id: 91
+        sd_tanf_child_support_received:
+          2026-01: 555
+          2026-02: 555
+          2026-03: 555
+          2026-04: 555
+          2026-05: 555
+          2026-06: 555
+          2026-07: 592
+          2026-08: 592
+          2026-09: 592
+          2026-10: 592
+          2026-11: 592
+          2026-12: 592
+    households:
+      home: {members: [parent, child], state_code: SD}
+  output:
+    # Both $564 - $555 and $601 - $592 fall below the $10 minimum.
+    sd_tanf_payment_standard: {2026-06: 564, 2026-07: 601}
+    sd_tanf_eligible: {2026-06: true, 2026-07: true}
+    sd_tanf: 0
