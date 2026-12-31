@@ -1,3 +1,12 @@
+## [2.301.26] - 2026-12-31
+
+### Fixed
+
+- Set the CTC linear phase-out reform's default end for separate filers to $240,000. It was $175,000, below the $200,000 start, which removed the whole credit $1 above the start.
+- Kentucky's child care aid now counts protective services and foster care for the whole family even when a child or parent lives in another SPM unit. Children in different units count as one family only if they all name the same parent. In 2025, a parent earning $72,000 with children aged 4 and 8 in full-time care gets $18,720 instead of $3,660 when the older child receives protective services in a separate SPM unit.
+- New York and Minnesota SSI supplements no longer count a spouse who lived apart all year as a housemate (New York still counts one under 65 in the armed forces unless a separation is entered), raising annual payments for two eligible spouses living alone in 2025 from $552 to $2,088 in New York and from $0 to $1,944 in Minnesota. SSI again counts the pay and savings of a spouse or parent under 65 away on active military duty, reducing a claimant's 2025 SSI from $11,604 to $0 when the spouse earns $36,000, unless the entries say that the couple separated.
+
+
 ## [2.301.25] - 2026-12-31
 
 ### Fixed
