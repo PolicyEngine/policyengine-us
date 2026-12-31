@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class mt_income_tax_before_non_refundable_credits_joint(Variable):
@@ -47,11 +50,12 @@ class mt_income_tax_before_non_refundable_credits_joint(Variable):
             )
         )
 
-        # Assume all other ordinary income is from Montana. Both gross
-        # income and the gain removed by mt_regular_income_tax_joint
-        # cover only the head and spouse.
+        # Assume all other ordinary income is from Montana. Gross income
+        # holds the filers' own gains, so take out their own net long-term
+        # gain. An entered net_capital_gains total changes neither.
         gross = person("irs_gross_income", period).astype(np.float64)
-        net_gain = tax_unit("mt_net_long_term_capital_gain", period)
+        lines = filer_schedule_d_lines(tax_unit, period)
+        net_gain = max_(0, min_(lines.line_15, lines.line_15 + lines.line_7))
         total = (
             tax_unit.sum(filer * gross)
             - tax_unit("loss_ald", period)

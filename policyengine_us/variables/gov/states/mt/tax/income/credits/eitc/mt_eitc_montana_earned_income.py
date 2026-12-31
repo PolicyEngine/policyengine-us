@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class mt_eitc_montana_earned_income(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Montana earned income on Form 2 Worksheet A line 4"
+    label = "Earned income in Montana while a resident for the state EITC"
     unit = USD
     definition_period = YEAR
     default_value = -1
