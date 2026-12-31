@@ -16,10 +16,12 @@ class ok_faculty_preceptor_credit_carryover(Variable):
     )
     unit = USD
     definition_period = YEAR
-    # An entry counts in its own year only.
-    calculate_output = calculate_output_divide
     reference = (
         "https://www.oscn.net/applications/OCISWeb/DeliverDocument.asp?CiteID=495803",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/tax-credits/511-CR.pdf#page=1",
     )
     defined_for = StateCode.OK
+
+    def calculate_output(simulation, variable_name, period):
+        # Core carries no entry into a later year for inputs with an output hook.
+        return simulation.calculate(variable_name, period)

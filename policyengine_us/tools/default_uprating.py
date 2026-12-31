@@ -162,9 +162,6 @@ NO_DEFAULT_UPRATING_DATED_FLOWS = {
     "me_tanf_cash_gifts",
     "me_tanf_workers_compensation_lump_sum",
     "me_tanf_workers_compensation_withholding",
-    # Oklahoma preceptor awards and unused balances apply only in the year entered.
-    "ok_faculty_preceptor_credit_awarded",
-    "ok_faculty_preceptor_credit_carryover",
 }
 
 
@@ -175,6 +172,9 @@ DATA_YEAR_AMOUNTS = {
     "social_security_retirement_data_year_reported",
     # The income reported for one Washington property tax assessment year.
     "wa_pte_reported_combined_disposable_income",
+    # Oklahoma preceptor awards and unused balances apply only in the year entered.
+    "ok_faculty_preceptor_credit_awarded",
+    "ok_faculty_preceptor_credit_carryover",
 }
 
 # These amounts classify dispositions reported for a specific tax year.
