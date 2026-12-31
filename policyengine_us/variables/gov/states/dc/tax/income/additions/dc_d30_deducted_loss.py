@@ -14,7 +14,10 @@ class dc_d30_deducted_loss(Variable):
         "business separately for gross income over $12,000 and apply the "
         "exclusions in section 47-1808.01, including personal services over "
         "80% when capital is not a material income-producing factor. Enter "
-        "zero if none qualify. Leave blank to estimate from net losses."
+        "zero if none qualify. Leave blank to estimate from net losses. On a "
+        "joint return, the estimate stays until each spouse with a net loss has "
+        "an entry. Enter profit that was taxed on Form D-30 in "
+        "dc_other_subtractions."
     )
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1805.02",

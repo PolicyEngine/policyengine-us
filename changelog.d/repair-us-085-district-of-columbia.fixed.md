@@ -1,1 +1,1 @@
-DC Schedule I now adds back the loss entered for unincorporated businesses that have to file Form D-30, up to the net business loss deducted on the federal return.
+DC Schedule I now adds back the loss entered in `dc_d30_deducted_loss` for unincorporated businesses that have to file Form D-30, up to the federal limit on business losses. Without an entry for each filer with a business loss, the earlier estimate stays.

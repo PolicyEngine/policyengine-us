@@ -35,8 +35,8 @@ class dc_self_employment_loss_addition(Variable):
         business_loss_in_ald = min_(
             person.tax_unit("limited_business_loss", period), loss_ald
         )
-        # Net income alone cannot establish D-30 liability. Keep the prior
-        # estimate for a filer who did not report qualifying losses.
+        # Net income alone cannot establish D-30 liability. Keep this estimate
+        # until every filer with a net loss has reported qualifying losses.
         effective_loss = min_(loss_taxunit, business_loss_in_ald)
         p = parameters(period).gov.states.dc.tax.income.additions
         addition_taxunit = max_(0, effective_loss - p.self_employment_loss.threshold)
@@ -49,13 +49,18 @@ class dc_self_employment_loss_addition(Variable):
         addition_fraction = where(is_joint, loss_fraction, 1)
         estimate = is_head_or_spouse * addition_taxunit * addition_fraction
 
-        # Line 6 takes the full qualifying deduction. If the reported amounts
-        # exceed the federal business deduction, scale both filers together.
+        # Line 6 takes the full qualifying deduction. Profit from another business
+        # can hide part of it in net income, so the federal business deduction is
+        # a cap only if section 461(l) or an entered loss_ald left out some loss.
+        # If the reported amounts exceed it there, scale both filers together.
         reported = person("dc_d30_deducted_loss", period)
         qualifying = is_head_or_spouse * max_(0, reported)
         total = person.tax_unit.sum(qualifying)
         cap = max_(0, business_loss_in_ald)
-        scale = np.divide(cap, total, out=np.ones_like(total), where=total > cap)
-        # A spouse's estimate can use only the remaining federal deduction.
-        remaining = max_(0, cap - total)
-        return where(reported >= 0, qualifying * scale, min_(estimate, remaining))
+        capped = (person.tax_unit("excess_business_loss", period) > 0) | (
+            loss_taxunit - cap >= 1
+        )
+        over = capped & (total > cap)
+        scale = np.divide(cap, total, out=np.ones_like(total), where=over)
+        unanswered = person.tax_unit.any((loss_person > 0) & (reported < 0))
+        return where(unanswered, estimate, qualifying * scale)
