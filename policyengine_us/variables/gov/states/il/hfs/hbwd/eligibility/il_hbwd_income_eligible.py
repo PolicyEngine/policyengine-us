@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.il.hfs.hbwd.income.il_hbwd_countable_income import (
     dependent_child,
 )
@@ -24,7 +25,11 @@ class il_hbwd_income_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.hfs.hbwd.eligibility
         earned, other = yearly_countable_income(
-            person, period, parameters, senior=False
+            person,
+            period,
+            parameters,
+            senior=False,
+            hbwd_eligibility=period.start >= HBWD_TABLE_START,
         )
         unit = person.spm_unit.reference_entity
         child = dependent_child(person, period)
@@ -35,10 +40,20 @@ class il_hbwd_income_eligible(Variable):
         income = hbwd_input_cents(
             unit, name, period, unit.project(income) + own, project=True
         )
-        fpg = person.spm_unit("spm_unit_fpg", period.this_year).astype(float)
-        limit = fpg * p.income.limit
+        guideline = person.spm_unit("spm_unit_fpg", period.this_year).astype(float)
+        limit = guideline * p.income.limit
         if period.start < HBWD_TABLE_START:
             return income <= limit * 100
-        # PM 06-24-06 and WAG 15-04-03 examples 1-4 drop cents only
-        # from the final monthly budget, leaving the limit intact.
+        # Section 120.510(f) lists no parental income for a child applicant.
+        # An entered family budget therefore applies only to the adult test.
+        if child.any():
+            year = period.this_year
+            group = person.household("state_group_str", year)
+            income = where(child, earned + other, income)
+            limit = where(
+                child, fpg(1, group, year, parameters) * p.income.limit, limit
+            )
+        # PM 06-24-06 and WAG 15-04-03 examples 1-4 drop cents from each
+        # monthly source and expense. An entered budget is one amount.
+        # Compare whole dollars to the full 350% limit.
         return np.floor(income / MONTH_TO_YEAR_CENTS) <= limit / 12

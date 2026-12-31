@@ -69,6 +69,7 @@ HOUSEHOLD_ONLY = {
     "ca_care": "utility bill discount",
     "ca_fera": "utility bill discount",
     "ca_la_ez_save": "utility bill discount",
+    "lifeline": "phone and internet bill discount",
     "ga_power_iqd": "utility bill discount",
     "ca_riv_share_payment": "utility bill credit",
     # The SPM values housing assistance at a capped amount of its own.
