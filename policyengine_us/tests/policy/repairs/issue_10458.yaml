@@ -62,3 +62,50 @@
     # uses only one disregard, (21,400 - 6,744) / 2.
     medicaid_optional_senior_or_disabled_countable_income: [3956, 3956, 7328, 7328]
     is_optional_senior_or_disabled_income_eligible: [true, true, false, false]
+
+- name: The split counts the same when the couple reporting only a total comes second.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ssi_unearned_income: 21_400}
+      b: {age: 70, ssi_unearned_income: 0}
+      c: {age: 70, ssi_marital_unearned_income: 21_400}
+      d: {age: 70, ssi_marital_unearned_income: 21_400}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+  output:
+    # (21,400 - 6,744) / 2, then (21,400 - 13,488) / 2.
+    medicaid_optional_senior_or_disabled_countable_income: [7328, 7328, 3956, 3956]
+    is_optional_senior_or_disabled_income_eligible: [false, false, true, true]
+
+- name: One pension just below and just above Connecticut's couple limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, social_security_retirement: 20_593}
+      b: {age: 70, social_security_retirement: 0}
+      c: {age: 70, social_security_retirement: 20_594}
+      d: {age: 70, social_security_retirement: 0}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+  output:
+    # The couple limit is 64% x $21,640 = $13,849.60.
+    # $20,593 - $6,744 = $13,849 and $20,594 - $6,744 = $13,850.
+    medicaid_optional_senior_or_disabled_countable_income: [6924.50, 6924.50, 6925, 6925]
+    is_optional_senior_or_disabled_income_eligible: [true, true, false, false]

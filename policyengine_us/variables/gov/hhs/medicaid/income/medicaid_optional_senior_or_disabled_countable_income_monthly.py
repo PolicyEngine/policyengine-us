@@ -60,35 +60,12 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         )
         earned_income = max_(0, person("ssi_marital_earned_income", period) - exclusion)
 
-        couple_computation = person("ssi_couple_computation_applies", period)
-        state = person.household("state_code_str", period)
-        p = parameters(
-            period
-        ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income
-        individual = p.disregard.individual[state]
-        income_disregard = where(
-            couple_computation, p.disregard.couple[state], individual
-        )
-        marital = medicaid_senior_or_disabled_marital_unearned_income(person, period)
-        # UPM 5030.15 A and 5045.10 E. A supplied marital total does
-        # not identify either spouse's share, so retain the couple
-        # disregard for that entry. Core pads other rows with zeros.
-        separate = couple_computation & np.isin(state, p.disregard.per_member)
-        if separate.any():
-            name = "ssi_marital_unearned_income"
-            if monthly_input(person, period, name) is not None:
-                if has_input_for_period(person.simulation, name, period):
-                    separate &= ~has_entry(person, name, period)
-                else:
-                    # A reform neutralized or abolished the marital amount.
-                    separate = person.filled_array(False)
-        if separate.any():
-            own = person("medicaid_senior_or_disabled_unearned_income", period)
-            applied = _ssi_couple_total(person, period, max_(own - individual, 0))
-            marital = where(separate, applied, marital)
-            # The shared exclusions must not deduct the disregard again.
-            income_disregard = where(separate, 0, income_disregard)
-        total_unearned_income = marital + add(
+        # A couple's unearned income is combined as SSI combines it. It holds
+        # the interest and dividends SSI excludes where the state counts them.
+        # A supplied ssi_marital_unearned_income is used as given.
+        total_unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
+            person, period
+        ) + add(
             person,
             period,
             [
@@ -97,6 +74,43 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             ],
         )
 
+        couple_computation = person("ssi_couple_computation_applies", period)
+        state = person.household("state_code_str", period)
+        p = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income
+        income_disregard = where(
+            couple_computation,
+            p.disregard.couple[state],
+            p.disregard.individual[state],
+        )
+        # UPM 5030.15 A and 5045.10 E take each spouse's disregard from that
+        # spouse's own income. A supplied marital total does not identify
+        # either spouse's share, so that entry keeps the couple disregard.
+        separate = couple_computation & np.isin(state, p.disregard.per_member)
+        name = "ssi_marital_unearned_income"
+        if separate.any() and monthly_input(person, period, name) is not None:
+            if has_input_for_period(person.simulation, name, period):
+                separate &= ~has_entry(person, name, period)
+            else:
+                # A reform neutralized or abolished the marital amount.
+                separate = person.filled_array(False)
+        if separate.any():
+            own = person("medicaid_senior_or_disabled_unearned_income", period)
+            applied = _ssi_couple_total(
+                person, period, max_(own - p.disregard.individual[state], 0)
+            )
+            # Another couple's supplied total leaves zeros in these rows.
+            combined = medicaid_senior_or_disabled_marital_unearned_income(
+                person, period
+            )
+            total_unearned_income = where(
+                separate,
+                applied + (total_unearned_income - combined),
+                total_unearned_income,
+            ).astype(total_unearned_income.dtype)
+            # The shared exclusions must not deduct the disregard again.
+            income_disregard = where(separate, 0, income_disregard)
         personal_countable = (
             _apply_medicaid_optional_senior_or_disabled_exclusions(
                 earned_income * MONTHS_IN_YEAR,
