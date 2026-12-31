@@ -97,6 +97,14 @@ def daily_care_hours(person, period, parameters):
     return where(entered_hours > 0, entered_hours, average_hours)
 
 
+def monthly_care_days(person, period):
+    """The child's days of care a month, or zero if the entries don't tell."""
+    days_per_month = person("childcare_attending_days_per_month", period.this_year)
+    days_per_week = person("childcare_days_per_week", period.this_year)
+    average_days = days_per_week * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    return where(days_per_month > 0, days_per_month, average_days)
+
+
 def certified_hours(person, period, parameters, category):
     """The child's hours a week, and whether they make the care full-time."""
     p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
@@ -115,7 +123,7 @@ def billed_time_category(person, period, parameters):
     category = entered_time_category(person, period)
     weekly_hours = weekly_care_hours(person, period, parameters)
     hours_per_day = daily_care_hours(person, period, parameters)
-    days_per_month = person("childcare_attending_days_per_month", period.this_year)
+    days_per_month = monthly_care_days(person, period)
     # Hourly care has a limit on its hours. Longer care is paid by the day if
     # it is on a few long days a month, and by the week otherwise.
     too_long = (hours_per_day >= p.hourly_care.daily_child_care_hours_limit) | (

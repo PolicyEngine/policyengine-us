@@ -72,6 +72,17 @@ HOMES = {
         ],
         {"county": "SANTA_CLARA_COUNTY_CA"},
     ),
+    "one_long_day": (
+        [
+            {
+                "age": 3,
+                CATEGORY: "HOURLY",
+                "childcare_hours_per_week": 9,
+                "childcare_days_per_week": 1,
+            }
+        ],
+        {},
+    ),
     "daily": (
         [
             {

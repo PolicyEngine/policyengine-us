@@ -594,3 +594,23 @@
     # 152.49 * 52 / 12. Four are paid by the hour: 16 * 52 / 12 * 13.22.
     # Eight on 13 days a month are paid by the day: 13 * 62.25.
     ca_calworks_child_care_payment: [0, 660.79, 660.79, 916.59, 809.25]
+
+- name: Days a month follow from the days a week when they aren't entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      one_long_day: {age: 3, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_week: 9, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 24_000}
+      three_long_days: {age: 3, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_day: 8, childcare_days_per_week: 3, pre_subsidy_childcare_expenses: 24_000}
+      four_long_days: {age: 3, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_day: 6, childcare_days_per_week: 4, pre_subsidy_childcare_expenses: 24_000}
+      daily: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 8, childcare_days_per_week: 2, pre_subsidy_childcare_expenses: 24_000}
+      daily_too_often: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 6, childcare_days_per_week: 4, pre_subsidy_childcare_expenses: 24_000}
+    spm_units:
+      spm_unit: {members: [parent, one_long_day, three_long_days, four_long_days, daily, daily_too_often], ca_tanf: 100}
+    households:
+      household: {members: [parent, one_long_day, three_long_days, four_long_days, daily, daily_too_often], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Long days are paid by the day, up to 14 a month: 52 / 12 * 73.99, three
+    # and two times that. Four days a week are more: 227.58 * 52 / 12.
+    ca_calworks_child_care_payment: [0, 320.62, 961.87, 986.18, 641.25, 986.18]
