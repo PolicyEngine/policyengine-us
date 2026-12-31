@@ -11,9 +11,9 @@ class medicaid_coverage_months_if_enrolled(Variable):
     definition_period = YEAR
     documentation = (
         "The annual model assumes a full year for categories without a "
-        "monthly test. Buy-In adds purchased months after family coverage. "
-        "The annual category priority and Medicaid take-up decision still "
-        "apply to the year as a whole."
+        "monthly test. A working disabled Buy-In covers its eligible months "
+        "after any family Medicaid months. The annual category priority and "
+        "Medicaid take-up decision still apply to the year as a whole."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t42/s1396r-6/",
@@ -25,17 +25,10 @@ class medicaid_coverage_months_if_enrolled(Variable):
     def formula(person, period, parameters):
         category = person("medicaid_category", period)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-        months = np.full(category.shape, MONTHS_IN_YEAR, dtype=int)
-        if buy_in.any():
-            purchased = np.zeros_like(months)
-            for month in period.get_subperiods(MONTH):
-                purchased = purchased + (
-                    person("is_working_disabled_buy_in_for_medicaid_monthly", month)
-                    & person("takes_up_medicaid_buy_in", month)
-                )
-            # With no purchase, the separate part-year family route applies.
-            covered = where(
-                purchased > 0, purchased + transitional_months(person, period), 0
-            )
-            months = where(buy_in, covered, months)
-        return months
+        if not buy_in.any():
+            return np.full(category.shape, MONTHS_IN_YEAR)
+        # ADD counts the months. A plain yearly read returns December alone.
+        months = transitional_months(person, period) + person(
+            "is_working_disabled_buy_in_for_medicaid_monthly", period, options=[ADD]
+        )
+        return where(buy_in, months, MONTHS_IN_YEAR)
