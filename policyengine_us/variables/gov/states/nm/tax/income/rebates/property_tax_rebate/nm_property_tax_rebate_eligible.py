@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income._separate_returns import (
-    joint_return_amount,
+    property_rebate_income,
 )
 
 
@@ -34,7 +34,5 @@ class nm_property_tax_rebate_eligible(Variable):
             "spouse_is_dependent_elsewhere", period
         )
         age_eligible = head_eligible | spouse_eligible
-        income = joint_return_amount(
-            tax_unit, period, tax_unit("nm_modified_gross_income", period)
-        )
+        income = property_rebate_income(tax_unit, period, parameters)
         return age_eligible & (income <= p.income_threshold)

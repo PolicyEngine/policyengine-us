@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
     msp_tier_limits,
 )
@@ -33,16 +36,20 @@ class is_qi_eligible(Variable):
         # QMB, SLMB and QI are federal Medicaid benefits, so the federal Medicaid
         # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
         # applies. State-funded Medicaid coverage does not open them.
-        immigration_eligible = person(
-            "is_federal_medicaid_immigration_status_eligible", period.this_year
+        immigration_eligible = federal_medicaid_immigration_status_eligible(
+            person, period, parameters
         )
         asset_eligible = person("msp_asset_eligible", period)
 
+        # The state's own limits apply where they are higher. Income at the SLMB
+        # limit falls into QI (42 CFR 435.124(b) and 435.125(b)).
         qmb, slmb, qi = msp_tier_limits(person, period, parameters)
         income_eligible = qi & ~qmb & ~slmb
 
         # QI excludes those eligible for other Medicaid coverage
-        medicaid_eligible = person("is_medicaid_eligible", period.this_year)
+        medicaid_eligible = person("is_medicaid_eligible", period.this_year) & ~person(
+            "pa_spouse_without_medicaid_as_couple", period
+        )
 
         return (
             part_a_entitled

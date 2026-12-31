@@ -1,4 +1,23 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wv.tax.income.credits.sctc.wv_sctc_eligible import (
+    _family_unit_size,
+)
+
+
+def _qualifies_for_heptc(tax_unit, period, parameters, poverty_guideline):
+    federal_agi = tax_unit("adjusted_gross_income", period)
+    senior_credit = tax_unit("wv_sctc", period)
+    property_tax = add(tax_unit, period, ["real_estate_taxes"])
+    gross_household_income = tax_unit("wv_gross_household_income", period)
+    p = parameters(period).gov.states.wv.tax.income.credits.heptc.rate
+    income_eligible = federal_agi <= p.fpg * poverty_guideline
+    income_offset = max_(p.household_income * gross_household_income, 0)
+    return (
+        income_eligible
+        & (property_tax > 0)
+        & (property_tax - senior_credit > income_offset)
+    )
 
 
 class wv_homestead_excess_property_tax_credit_eligible(Variable):
@@ -7,6 +26,8 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
     label = "Eligible for the West Virginia homestead excess property tax credit"
     reference = (
         "https://code.wvlegislature.gov/11-21-23/",
+        # PDF pages 11, 21
+        "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11",
         "https://tax.wv.gov/Documents/TaxForms/2021/it140.pdf#page=13",
         "https://tax.wv.gov/Documents/PIT/2022/PersonalIncomeTaxFormsAndInstructions.2022.pdf#page=14",
     )
@@ -14,18 +35,20 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
     defined_for = StateCode.WV
 
     def formula(tax_unit, period, parameters):
-        federal_agi = tax_unit("adjusted_gross_income", period)
-        wv_sctc = tax_unit("wv_sctc", period)
-        property_tax = add(tax_unit, period, ["real_estate_taxes"])
-        wv_ghi = tax_unit("wv_gross_household_income", period)
-        wv_tax_unit_fpg = tax_unit("tax_unit_fpg", period)
-        p = parameters(period).gov.states.wv.tax.income.credits.heptc.rate
-        low_income_guidelines = p.fpg * wv_tax_unit_fpg
-        lig_eligible = federal_agi <= low_income_guidelines
-        # Must have positive property taxes to be eligible
-        has_property_tax = property_tax > 0
-        property_tax_value = property_tax - wv_sctc
-        # Don't allow negative household income to create eligibility
-        ghi_amount = max_(p.household_income * wv_ghi, 0)
-        property_tax_eligible = property_tax_value > ghi_amount
-        return lig_eligible & has_property_tax & property_tax_eligible
+        tax_unit_fpg = tax_unit("tax_unit_fpg", period)
+        return _qualifies_for_heptc(tax_unit, period, parameters, tax_unit_fpg)
+
+    def formula_2025_01_01(tax_unit, period, parameters):
+        # W. Va. Code 11-21-23(h)(2) counts the family unit residing in the home.
+        family_size = _family_unit_size(tax_unit, period)
+        state_group = tax_unit.household("state_group_str", period)
+        family_fpg = fpg(family_size, state_group, period, parameters)
+        # Missing covered tax leaves the computed senior credit at zero. With
+        # separate $10 refund minima, that can increase the amount applied by
+        # just under $20 when both actual credits would fall below the minima.
+        qualifies = _qualifies_for_heptc(tax_unit, period, parameters, family_fpg)
+        amt = tax_unit("alternative_minimum_tax", period)
+        dv_claim = tax_unit("wv_sctc_disabled_veteran_credit_claim_status", period)
+        dv_claimed = dv_claim == dv_claim.possible_values.CLAIMED
+        co_owner_bar = tax_unit("wv_heptc_co_owner_over_income_limit", period)
+        return qualifies & (amt == 0) & ~dv_claimed & ~co_owner_bar

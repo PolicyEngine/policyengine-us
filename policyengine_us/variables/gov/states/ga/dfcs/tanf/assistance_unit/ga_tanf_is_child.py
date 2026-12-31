@@ -36,7 +36,7 @@ class ga_tanf_is_child(Variable):
         # A partner on the return whom no entry names as a parent is one if a
         # child lives with both parents and nobody else can be the second.
         is_parent = person("is_parent", period.this_year) | is_second_parent_of(
-            person, period.this_year, minor
+            person, period.this_year, person("ga_tanf_child_age_eligible", period)
         )
         return (parent_in_unit & minor) | (
             (parent_in_unit | tax_dependent) & ~is_parent

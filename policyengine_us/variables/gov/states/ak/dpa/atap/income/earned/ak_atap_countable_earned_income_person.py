@@ -21,12 +21,13 @@ class ak_atap_countable_earned_income_person(Variable):
             established_months >= 0, established_months, history_months
         )
 
-        # During a reported break in unit payments, keep the applicant
-        # deduction unless the worker's earnings count establishes a tier.
-        if (recent_receipt & (established_months < 0)).any():
-            recent_receipt = recent_receipt & (
-                (established_months >= 0) | ~_receipt_gap(person, period)
-            )
+        later_rates = p.work_incentive.later_rates
+        established = established_months >= 0
+        if later_rates.thresholds:
+            established |= history_months >= later_rates.thresholds[0]
+        # An established count preserves recent receipt, but cannot create it.
+        if (recent_receipt & ~established).any():
+            recent_receipt &= established | ~_receipt_gap(person, period)
 
         # Under 7 AAC 45.480(a)(1)(B), the $90 deduction tests need
         # after four months without payment. For an enrolled family's
@@ -37,7 +38,6 @@ class ak_atap_countable_earned_income_person(Variable):
         )
 
         rate = p.work_incentive.rate
-        later_rates = p.work_incentive.later_rates
         if later_rates.thresholds:
             rate = where(
                 qualifying_months >= later_rates.thresholds[0],

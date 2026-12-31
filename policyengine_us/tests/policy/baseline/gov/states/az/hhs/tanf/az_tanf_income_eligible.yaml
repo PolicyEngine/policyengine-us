@@ -216,9 +216,9 @@
     spm_units: {unit: {members: [aunt, niece]}}
     households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
   output:
-    # $21,640 × 130% = $28,132. Floor($204.30 × 63%) = $128.
+    # $21,640 × 130% = $28,132. Child-only A1 applies without rent. Floor($204.30) = $204.
     az_tanf_income_eligible: true
-    az_tanf: 128
+    az_tanf: 204
 
 - name: A pension one dollar above the relative limit fails
   period: 2026-07

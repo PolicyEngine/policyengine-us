@@ -1,0 +1,12 @@
+description: West Virginia refunds the part of the homestead excess property tax credit left after it offsets income tax only when that part is at least this amount.
+# The $10 minimum has been law since 2008. The model applies it from 2025; earlier
+# model years refund the whole credit.
+values:
+  2025-01-01: 10
+metadata:
+  period: year
+  unit: currency-USD
+  label: West Virginia HEPTC refund minimum
+  reference:
+    - title: W. Va. Code 11-21-23(b)
+      href: https://code.wvlegislature.gov/11-21-23/

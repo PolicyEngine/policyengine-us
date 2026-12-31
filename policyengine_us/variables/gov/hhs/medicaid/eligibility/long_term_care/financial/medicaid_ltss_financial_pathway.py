@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
+from policyengine_us.variables.gov.hhs.medicare.eligibility.is_medicare_eligible import (
+    medicare_status_allowed,
+)
 
 
 class MedicaidLTSSFinancialPathway(Enum):
@@ -3550,7 +3553,9 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             mc_status = person("immigration_status", ri_yr_sp)
             mc_statuses = mc_status.possible_values
-            mc_allowed = np.isin(mc_status.decode_to_str(), mc_p.immigration_statuses)
+            mc_allowed = medicare_status_allowed(
+                person, ri_yr_sp, mc_status, mc_p.immigration_statuses
+            )
             mc_lpr = (mc_status == mc_statuses.LEGAL_PERMANENT_RESIDENT) & (
                 person("years_since_us_entry", ri_yr_sp)
                 >= mc_p.permanent_resident_years

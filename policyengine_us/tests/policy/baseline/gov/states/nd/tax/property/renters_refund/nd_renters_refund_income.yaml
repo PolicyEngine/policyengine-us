@@ -1327,3 +1327,209 @@
       b: {members: [b_parent, b_student], state_code: ND}
   output:
     nd_renters_refund_income: [28_300, 28_300]
+
+- name: The deduction is the larger of recorded bills and the dependent payment
+  # NDCC 57-02-08.1(5)(c) and (2)(b). Income = 30,000 - max(bills, payment).
+  # Refund = 1,600 - 4% of income. In d, 30,000 - 500.01 = 29,499.99
+  # gives 420.0004. In e and f, 30,000 - 1,200 = 28,800 gives 448
+  # whether the recorded bills are 500 or zero.
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a_parent: &bill_parent {age: 68, employment_income: 30_000, rent: 8_000}
+      a_student: &bill_student
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        other_medical_expenses: 500
+      b_parent: {<<: *bill_parent}
+      b_student: {<<: *bill_student}
+      c_parent: {<<: *bill_parent}
+      c_student: {<<: *bill_student}
+      d_parent: {<<: *bill_parent}
+      d_student: {<<: *bill_student}
+      e_parent: {<<: *bill_parent}
+      e_student: {<<: *bill_student}
+      f_parent: {<<: *bill_parent}
+      f_student: {<<: *bill_student, other_medical_expenses: 0}
+    tax_units:
+      a:
+        members: [a_parent, a_student]
+        tax_unit_dependent_paid_other_medical_expenses: 300
+      b:
+        members: [b_parent, b_student]
+        tax_unit_dependent_paid_other_medical_expenses: 499.99
+      c:
+        members: [c_parent, c_student]
+        tax_unit_dependent_paid_other_medical_expenses: 500
+      d:
+        members: [d_parent, d_student]
+        tax_unit_dependent_paid_other_medical_expenses: 500.01
+      e:
+        members: [e_parent, e_student]
+        tax_unit_dependent_paid_other_medical_expenses: 1_200
+      f:
+        members: [f_parent, f_student]
+        tax_unit_dependent_paid_other_medical_expenses: 1_200
+    households:
+      a: {members: [a_parent, a_student], state_code: ND}
+      b: {members: [b_parent, b_student], state_code: ND}
+      c: {members: [c_parent, c_student], state_code: ND}
+      d: {members: [d_parent, d_student], state_code: ND}
+      e: {members: [e_parent, e_student], state_code: ND}
+      f: {members: [f_parent, f_student], state_code: ND}
+  output:
+    itemized_medical_expenses: [200, 0.01, 0, 0, 0, 0]
+    nd_renters_refund_income: [29_500, 29_500, 29_500, 29_499.99, 28_800, 28_800]
+    nd_renters_refund: [420, 420, 420, 420.0004, 448, 448]
+
+- name: Only a supplied Schedule A subtotal omits the full dependent payment without recorded bills
+  # NDCC 57-02-08.1(5)(c) and (2)(b). Income = 30,000 - 200 - 1,200
+  # in a and 30,000 - 200 in b. Refund = 1,600 - 1,144 or 1,600 - 1,192.
+  period: 2025
+  input:
+    people:
+      a_parent: &subtotal_parent {age: 68, employment_income: 30_000, rent: 8_000}
+      a_student: &subtotal_student {age: 20, is_full_time_student: true, is_tax_unit_dependent: true}
+      b_parent: {<<: *subtotal_parent}
+      b_student: {<<: *subtotal_student}
+    tax_units:
+      a:
+        members: [a_parent, a_student]
+        itemized_medical_expenses: 200
+        itemized_medical_expenses_is_schedule_a: true
+        tax_unit_dependent_paid_other_medical_expenses: 1_200
+      b:
+        members: [b_parent, b_student]
+        itemized_medical_expenses: 200
+        itemized_medical_expenses_is_schedule_a: false
+        itemized_medical_expenses_filer_only: true
+        tax_unit_dependent_paid_other_medical_expenses: 1_200
+    households:
+      a: {members: [a_parent, a_student], state_code: ND}
+      b: {members: [b_parent, b_student], state_code: ND}
+  output:
+    nd_renters_refund_income: [28_600, 29_800]
+    nd_renters_refund: [456, 408]
+
+- name: A dependent payment alone brings income below the 2025 limit just like a recorded bill
+  # NDCC 57-02-08.1. Income = 70,001 - payment. At or below 70,000
+  # the refund reaches the 600 cap because 3,400 - 4% of 70,000 = 600.
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      a: &limit_head {age: 68, employment_income: 70_001, rent: 17_000, medicare_part_b_enrolled: false}
+      ac: &limit_child {age: 16, is_tax_unit_dependent: true}
+      b: {<<: *limit_head}
+      bc: {<<: *limit_child, other_medical_expenses: 1_200}
+      c: {<<: *limit_head}
+      cc: {<<: *limit_child}
+      d: {<<: *limit_head}
+      dc: {<<: *limit_child}
+      e: {<<: *limit_head}
+      ec: {<<: *limit_child}
+    tax_units:
+      a: {members: [a, ac], tax_unit_dependent_paid_other_medical_expenses: 1_200}
+      b: {members: [b, bc], tax_unit_dependent_paid_other_medical_expenses: 1_200}
+      c: {members: [c, cc], tax_unit_dependent_paid_other_medical_expenses: 1.01}
+      d: {members: [d, dc], tax_unit_dependent_paid_other_medical_expenses: 1}
+      e: {members: [e, ec], tax_unit_dependent_paid_other_medical_expenses: 0.99}
+    households:
+      a: {members: [a, ac], state_code: ND}
+      b: {members: [b, bc], state_code: ND}
+      c: {members: [c, cc], state_code: ND}
+      d: {members: [d, dc], state_code: ND}
+      e: {members: [e, ec], state_code: ND}
+  output:
+    nd_renters_refund_income: [68_801, 68_801, 69_999.99, 70_000, 70_000.01]
+    nd_renters_refund: [600, 600, 600, 600, 0]
+
+- name: A dependent payment with or without a patient bill qualifies the renter in 2026
+  period: 2026
+  input:
+    people:
+      a: {<<: *limit_head}
+      ac: {<<: *limit_child}
+      b: {<<: *limit_head}
+      bc: {<<: *limit_child, other_medical_expenses: 1_200}
+    tax_units:
+      a: {members: [a, ac], tax_unit_dependent_paid_other_medical_expenses: 1_200}
+      b: {members: [b, bc], tax_unit_dependent_paid_other_medical_expenses: 1_200}
+    households:
+      a: {members: [a, ac], state_code: ND}
+      b: {members: [b, bc], state_code: ND}
+  output:
+    nd_renters_refund_income: [68_801, 68_801]
+    nd_renters_refund: [600, 600]
+
+- name: A second dependent without a recorded bill does not limit the payment
+  # 30,000 - max(500, 1,200) = 28,800. Refund = 1,600 - 1,152.
+  period: 2025
+  input:
+    people:
+      parent: &partial_head {age: 68, employment_income: 30_000, rent: 8_000}
+      older: &partial_older {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 500}
+      younger: &partial_younger {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &partial_unit
+        members: [parent, older, younger]
+        tax_unit_dependent_paid_other_medical_expenses: 1_200
+    households:
+      home: &partial_home {members: [parent, older, younger], state_code: ND}
+  output:
+    nd_renters_refund_income: 28_800
+    nd_renters_refund: 448
+
+- name: Unrelated renters with missing and partial bills each deduct their own payments
+  # 9,700 x 20% - (41,000 - 2,000) x 4% = 380.
+  period: 2025
+  input:
+    people:
+      renter: {age: 68, employment_income: 41_000, rent: 9_700}
+      child: {age: 16, is_tax_unit_dependent: true}
+      parent: {<<: *partial_head}
+      older: {<<: *partial_older}
+      younger: {<<: *partial_younger}
+    tax_units:
+      first: {members: [renter, child], tax_unit_dependent_paid_other_medical_expenses: 2_000}
+      second: {<<: *partial_unit}
+    households:
+      first: {members: [renter, child], state_code: ND}
+      second: {<<: *partial_home}
+  output:
+    nd_renters_refund_income: [39_000, 28_800]
+    nd_renters_refund: [380, 448]
+
+- name: Missing bills near the refund limits and explicit zeros
+  # 20% of rent less 4% of 29,000 (1,160), capped at 600.
+  # With zero or omitted payments the income charge is 1,200.
+  period: 2025
+  input:
+    people:
+      a: {<<: *partial_head, rent: 6_000}
+      ac: {<<: *limit_child}
+      b: {<<: *partial_head, rent: 6_025}
+      bc: {<<: *limit_child}
+      c: {<<: *partial_head, rent: 9_000}
+      cc: {<<: *limit_child}
+      d: {<<: *partial_head, other_medical_expenses: 0}
+      dc: {<<: *limit_child, other_medical_expenses: 0}
+      e: {<<: *partial_head}
+      ec: {<<: *limit_child}
+    tax_units:
+      a: {members: [a, ac], tax_unit_dependent_paid_other_medical_expenses: 1_000}
+      b: {members: [b, bc], tax_unit_dependent_paid_other_medical_expenses: 1_000}
+      c: {members: [c, cc], tax_unit_dependent_paid_other_medical_expenses: 1_000}
+      d: {members: [d, dc], tax_unit_dependent_paid_other_medical_expenses: 0}
+      e: {members: [e, ec]}
+    households:
+      a: {members: [a, ac], state_code: ND}
+      b: {members: [b, bc], state_code: ND}
+      c: {members: [c, cc], state_code: ND}
+      d: {members: [d, dc], state_code: ND}
+      e: {members: [e, ec], state_code: ND}
+  output:
+    nd_renters_refund_income: [29_000, 29_000, 29_000, 30_000, 30_000]
+    nd_renters_refund: [40, 45, 600, 400, 400]

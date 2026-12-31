@@ -1,0 +1,2054 @@
+- name: A student on a separate return needs a parent link for the child worksheet
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 20
+        employment_income: 80812
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_2_id: 101
+      parent_1:
+        age: 45
+        employment_income: 20000
+        is_tax_unit_head: true
+        person_id: 101
+      worker_2:
+        age: 20
+        employment_income: 80820
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_2_id: 102
+      parent_2:
+        age: 45
+        employment_income: 20000
+        is_tax_unit_head: true
+        person_id: 102
+      worker_3:
+        age: 20
+        employment_income: 80812
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+        is_full_time_student: true
+      parent_3:
+        age: 45
+        employment_income: 20000
+        is_tax_unit_head: true
+      worker_4:
+        age: 20
+        employment_income: 6000
+        meets_ssi_disability_criteria: true
+        child_support_received: 18000
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_2_id: 104
+      parent_4:
+        age: 45
+        employment_income: 20000
+        is_tax_unit_head: true
+        person_id: 104
+    marital_units:
+      worker_1_unit:
+        members: [worker_1]
+      parent_1_unit:
+        members: [parent_1]
+      worker_2_unit:
+        members: [worker_2]
+      parent_2_unit:
+        members: [parent_2]
+      worker_3_unit:
+        members: [worker_3]
+      parent_3_unit:
+        members: [parent_3]
+      worker_4_unit:
+        members: [worker_4]
+      parent_4_unit:
+        members: [parent_4]
+    tax_units:
+      worker_1_return:
+        members: [worker_1]
+      parent_1_return:
+        members: [parent_1]
+      worker_2_return:
+        members: [worker_2]
+      parent_2_return:
+        members: [parent_2]
+      worker_3_return:
+        members: [worker_3]
+      parent_3_return:
+        members: [parent_3]
+      worker_4_return:
+        members: [worker_4]
+      parent_4_return:
+        members: [parent_4]
+    households:
+      home_1:
+        members: [worker_1, parent_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, parent_2]
+        state_code: CA
+      home_3:
+        members: [worker_3, parent_3]
+        state_code: CA
+      home_4:
+        members: [worker_4, parent_4]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # After May (80,812 - 1,020) / 24 = 3,324.67 < 3,325.
+        ca_wdp_eligible: true
+      worker_2:
+        # After May (80,820 - 1,020) / 24 = 3,325 exactly.
+        ca_wdp_eligible: false
+      worker_3:
+        # Without a link MC 338 rounds 3,324.67 to 3,325.
+        ca_wdp_eligible: false
+      worker_4:
+        # 18,000 x 2/3 - 240 = 11,760 < 14,807.28.
+        ca_wdp_eligible: true
+
+- name: A disabled minor on a separate return lives with a parent
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 17
+        employment_income: 24000
+        meets_ssi_disability_criteria: true
+        child_support_received: 21000
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_2_id: 101
+      parent_1:
+        age: 45
+        employment_income: 21000
+        is_tax_unit_head: true
+        person_id: 101
+      worker_2:
+        age: 17
+        employment_income: 24000
+        meets_ssi_disability_criteria: true
+        child_support_received: 19600
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_2_id: 102
+      parent_2:
+        age: 45
+        employment_income: 21000
+        is_tax_unit_head: true
+        person_id: 102
+      worker_3:
+        age: 17
+        employment_income: 6000
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_2_id: 103
+      parent_3:
+        age: 45
+        employment_income: 53000
+        is_tax_unit_head: true
+        person_id: 103
+    marital_units:
+      worker_1_unit:
+        members: [worker_1]
+      parent_1_unit:
+        members: [parent_1]
+      worker_2_unit:
+        members: [worker_2]
+      parent_2_unit:
+        members: [parent_2]
+      worker_3_unit:
+        members: [worker_3]
+      parent_3_unit:
+        members: [parent_3]
+    tax_units:
+      worker_1_return:
+        members: [worker_1]
+      parent_1_return:
+        members: [parent_1]
+      worker_2_return:
+        members: [worker_2]
+      parent_2_return:
+        members: [parent_2]
+      worker_3_return:
+        members: [worker_3]
+      parent_3_return:
+        members: [parent_3]
+    households:
+      home_1:
+        members: [worker_1, parent_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, parent_2]
+        state_code: CA
+      home_3:
+        members: [worker_3, parent_3]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 21,000 x 2/3 - 240 = 13,760 > 13,095.24.
+        ca_wdp_eligible: false
+      worker_2:
+        # 19,600 x 2/3 - 240 = 12,826.67 < 13,095.24.
+        ca_wdp_eligible: true
+      worker_3:
+        # (53,000 - 1,020) / 2 - 11,928 - 240 = 13,822 > 13,095.24.
+        ca_wdp_eligible: false
+
+- name: A student uses the last 60 dollars of the exclusion in May
+  period: 2025
+  input:
+    people:
+      worker_1:
+        age: 21
+        employment_income: 80812
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+      parent_1:
+        age: 45
+        employment_income: 20000
+        is_tax_unit_head: true
+      worker_2:
+        age: 21
+        employment_income: 79269
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+      parent_2:
+        age: 45
+        employment_income: 20000
+        is_tax_unit_head: true
+    marital_units:
+      worker_1_unit:
+        members: [worker_1]
+      parent_1_unit:
+        members: [parent_1]
+      worker_2_unit:
+        members: [worker_2]
+      parent_2_unit:
+        members: [parent_2]
+    tax_units:
+      family_1:
+        members: [worker_1, parent_1]
+      family_2:
+        members: [worker_2, parent_2]
+    households:
+      home_1:
+        members: [worker_1, parent_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, parent_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 3,324.67 less 1,175 passes four months. May 3,294.67 > 3,260.42.
+        ca_wdp_eligible: false
+      worker_2:
+        # (79,269 - 1,020) / 24 = 3,260.375 < 39,125 / 12 all year.
+        ca_wdp_eligible: true
+
+- name: Two high months leave ten qualifying months
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_1:
+        age: 45
+        employment_income: 60000
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 3200
+          2026-04: 3200
+          2026-05: 3200
+          2026-06: 3200
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 10 months at (3,200 - 85) / 2 = 1,557.50 < 2,098.83. The other 2 at 6,957.50 fail.
+        ca_wdp_eligible: true
+
+- name: Annual wages alone give a level budget
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_1:
+        age: 45
+        employment_income: 20000
+      worker_2:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_2:
+        age: 45
+        employment_income: 60000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (50,000 - 1,020) / 2 = 24,490 < 54,100. Spouse alone leaves 9,490.
+        ca_wdp_eligible: true
+      worker_2:
+        # (60,000 - 1,020) / 24 = 2,457.50 > 2,098.83.
+        ca_wdp_eligible: false
+
+- name: Monthly earnings apply person by person and seven months are needed
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_1:
+        age: 45
+        employment_income: 60000
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 3200
+          2026-04: 3200
+          2026-05: 3200
+          2026-06: 3200
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+      worker_2:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_2:
+        age: 45
+        employment_income: 92400
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 14000
+          2026-04: 14000
+          2026-05: 14000
+          2026-06: 3200
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+      worker_3:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_3:
+        age: 45
+        employment_income: 103200
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 14000
+          2026-04: 14000
+          2026-05: 14000
+          2026-06: 14000
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+      worker_4:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_4:
+        age: 45
+        employment_income: 20000
+      worker_5:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_5:
+        age: 45
+        employment_income: 60000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      couple_4:
+        members: [worker_4, spouse_4]
+      couple_5:
+        members: [worker_5, spouse_5]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+      family_4:
+        members: [worker_4, spouse_4]
+      family_5:
+        members: [worker_5, spouse_5]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      home_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+      home_4:
+        members: [worker_4, spouse_4]
+        state_code: CA
+      home_5:
+        members: [worker_5, spouse_5]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # 10 months at (3,200 - 85) / 2 = 1,557.50 < 2,098.83. The other 2 at 6,957.50 fail.
+        ca_wdp_eligible: true
+      worker_2:
+        # 7 months at (3,200 - 85) / 2 = 1,557.50 < 2,098.83. The other 5 at 6,957.50 fail.
+        ca_wdp_eligible: true
+      worker_3:
+        # 6 months at (3,200 - 85) / 2 = 1,557.50 < 2,098.83. The other 6 at 6,957.50 fail.
+        ca_wdp_eligible: false
+      worker_4:
+        # (50,000 - 1,020) / 2 = 24,490 < 54,100. Spouse alone leaves 9,490.
+        ca_wdp_eligible: true
+      worker_5:
+        # Yearly spouse still leaves 2,457.50 > 2,098.83.
+        ca_wdp_eligible: false
+
+- name: Zero monthly inputs and false SSI answers leave annual wages in place
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income: &id001
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        is_ssi_aged_blind_disabled: false
+        is_ssi_spousal_deeming_applies: false
+        medicaid_ltss_irwe_monthly_payments: &id002
+          2026-03: 0
+        medicaid_ltss_blind_work_expenses: &id003
+          2026-03: 0
+      spouse_1:
+        age: 45
+        employment_income: 20000
+        ssi_earned_income: *id001
+        is_ssi_aged_blind_disabled: false
+        is_ssi_spousal_deeming_applies: false
+        medicaid_ltss_irwe_monthly_payments: *id002
+        medicaid_ltss_blind_work_expenses: *id003
+      worker_2:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income: &id004
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        is_ssi_aged_blind_disabled: false
+        is_ssi_spousal_deeming_applies: false
+        medicaid_ltss_irwe_monthly_payments: &id005
+          2026-03: 0
+        medicaid_ltss_blind_work_expenses: &id006
+          2026-03: 0
+      spouse_2:
+        age: 45
+        employment_income: 60000
+        ssi_earned_income: *id004
+        is_ssi_aged_blind_disabled: false
+        is_ssi_spousal_deeming_applies: false
+        medicaid_ltss_irwe_monthly_payments: *id005
+        medicaid_ltss_blind_work_expenses: *id006
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (20,000 - 1,020) / 24 = 790.83 against 2,098.83.
+        ca_wdp_eligible: true
+      worker_2:
+        # (60,000 - 1,020) / 24 = 2,457.50 against 2,098.83.
+        ca_wdp_eligible: false
+
+- name: A March work expense reduces only the March budget
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        employment_income: 60000
+        meets_ssi_disability_criteria: true
+        medicaid_ltss_irwe_monthly_payments:
+          2026-03: 3000
+        medicaid_ltss_irwe_working_when_paid:
+          2026-03: true
+      spouse_1:
+        age: 45
+        employment_income: 51000
+      worker_2:
+        age: 45
+        employment_income: 58200
+        meets_ssi_disability_criteria: true
+        medicaid_ltss_irwe_monthly_payments:
+          2026-03: 3000
+        medicaid_ltss_irwe_working_when_paid:
+          2026-03: true
+      spouse_2:
+        age: 45
+        employment_income: 51000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # Outside March (111,000 - 1,020) / 24 = 4,582.50 against 4,508.33.
+        ca_wdp_eligible: false
+      worker_2:
+        # Outside March (109,200 - 1,020) / 24 = 4,507.50 against 4,508.33.
+        ca_wdp_eligible: true
+
+- name: An SSI denial for earnings does not settle WDP deeming
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 35
+        employment_income: 82500
+        meets_ssi_disability_criteria: true
+        pre_tax_health_insurance_premiums: 3600
+        is_ssi_spousal_deeming_applies: false
+      spouse_1:
+        age: 45
+        employment_income: 60000
+        is_ssi_spousal_deeming_applies: false
+      worker_2:
+        age: 35
+        employment_income: 82500
+        meets_ssi_disability_criteria: true
+        pre_tax_health_insurance_premiums: 3600
+        is_ssi_spousal_deeming_applies: false
+      spouse_2:
+        age: 45
+        employment_income: 30000
+        is_ssi_spousal_deeming_applies: false
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (82,500 - 3,600 + 60,000 - 1,020) / 2 = 68,940 against 54,100.
+        ca_wdp_eligible: false
+      worker_2:
+        # (82,500 - 3,600 + 30,000 - 1,020) / 2 = 53,940 against 54,100.
+        ca_wdp_eligible: true
+
+- name: Separate majorities cannot qualify a worker in only two joint months
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 45
+        employment_income: 61000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 8000
+          2026-02: 8000
+          2026-03: 8000
+          2026-04: 8000
+          2026-05: 8000
+          2026-06: 3000
+          2026-07: 3000
+          2026-08: 3000
+          2026-09: 3000
+          2026-10: 3000
+          2026-11: 3000
+          2026-12: 3000
+      spouse_1:
+        age: 45
+        employment_income: 51000
+        ssi_earned_income:
+          2026-01: 3000
+          2026-02: 3000
+          2026-03: 3000
+          2026-04: 3000
+          2026-05: 3000
+          2026-06: 6000
+          2026-07: 6000
+          2026-08: 6000
+          2026-09: 6000
+          2026-10: 6000
+          2026-11: 3000
+          2026-12: 3000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # Five months at (11,000 - 85) / 2 fail poverty. Five at (6,000 - 85) / 2 fail SSI. Only two pass both.
+        ca_wdp_eligible: false
+        ca_wdp_income_eligible: false
+        ca_wdp_ssi_ssp_income_eligible: true
+
+- name: The published two-person poverty guideline is 16,020
+  period: 2016
+  input:
+    people:
+      worker_1:
+        age: 45
+        employment_income: 64000
+        meets_ssi_disability_criteria: true
+      spouse_1:
+        age: 68
+        employment_income: 0
+        social_security_retirement: 8704
+      worker_2:
+        age: 45
+        employment_income: 64000
+        meets_ssi_disability_criteria: true
+      spouse_2:
+        age: 68
+        employment_income: 0
+        social_security_retirement: 8679
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (64,000 - 780) / 2 + 8,704 - 240 = 40,074 against 40,050.
+        ca_wdp_income_eligible: false
+      worker_2:
+        # (64,000 - 780) / 2 + 8,679 - 240 = 40,049 against 40,050.
+        ca_wdp_income_eligible: true
+
+- name: Monthly pay starts the work period separately for each family
+  period: 2026
+  input:
+    people:
+      december:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 90000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 90000
+      march:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 20000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 2000
+          2026-09: 2000
+          2026-10: 2000
+          2026-11: 2000
+          2026-12: 2000
+      annual:
+        age: 35
+        meets_ssi_disability_criteria: true
+        employment_income: 84000
+        ssi_earned_income: 84000
+      spouse:
+        age: 35
+        employment_income: 2400
+        ssi_earned_income:
+          2026-01: 200
+          2026-02: 200
+          2026-03: 200
+          2026-04: 200
+          2026-05: 200
+          2026-06: 200
+          2026-07: 200
+          2026-08: 200
+          2026-09: 200
+          2026-10: 200
+          2026-11: 200
+          2026-12: 200
+    marital_units:
+      single_1:
+        members: [december]
+      single_2:
+        members: [march]
+      couple:
+        members: [annual, spouse]
+    tax_units:
+      return_1:
+        members: [december]
+      return_2:
+        members: [march]
+      return_3:
+        members: [annual, spouse]
+    households:
+      home_1:
+        members: [december]
+        state_code: CA
+      home_2:
+        members: [march]
+        state_code: CA
+      home_3:
+        members: [annual, spouse]
+        state_code: CA
+  output:
+    people:
+      december:
+        # The only paid month leaves ($90,000 - $85) / 2 > $3,325.
+        ca_wdp_eligible: false
+      march:
+        # Ten months at ($2,000 - $85) / 2 < $3,325.
+        ca_wdp_eligible: true
+      annual:
+        # ($84,000 / 12 - $85) / 2 = $3,457.50 > $3,325.
+        ca_wdp_eligible: false
+
+- name: A student with a baby and a married minor each live with a parent
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_head: true
+        is_full_time_student: true
+        parent_1_id: 101
+        employment_income: 30000
+        child_support_received: 24000
+        meets_ssi_disability_criteria: true
+      baby:
+        age: 0
+        is_tax_unit_dependent: true
+      mother:
+        person_id: 101
+        age: 45
+        is_tax_unit_head: true
+      married:
+        age: 17
+        is_tax_unit_head: true
+        parent_1_id: 102
+        employment_income: 6000
+        pension_income: 14160
+        meets_ssi_disability_criteria: true
+      spouse:
+        age: 18
+        is_tax_unit_spouse: true
+      parent:
+        person_id: 102
+        age: 45
+        is_tax_unit_head: true
+    marital_units:
+      single:
+        members: [student]
+      infant:
+        members: [baby]
+      older:
+        members: [mother]
+      couple:
+        members: [married, spouse]
+      relative:
+        members: [parent]
+    tax_units:
+      family:
+        members: [student, baby]
+      mother_return:
+        members: [mother]
+      joint:
+        members: [married, spouse]
+      parent_return:
+        members: [parent]
+    households:
+      home_1:
+        members: [student, baby, mother]
+        state_code: CA
+      home_2:
+        members: [married, spouse, parent]
+        state_code: CA
+  output:
+    people:
+      student:
+        # Support belongs to the baby. Wages alone leave at most $1,207.50.
+        ca_wdp_eligible: true
+      married:
+        # $1,180 - $20 = $1,160, below the adult standard of $1,233.94.
+        ca_wdp_eligible: true
+
+- name: Support paid to a dependent student with a younger sibling belongs to the student
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income: 30000
+        child_support_received: 24000
+        meets_ssi_disability_criteria: true
+      sibling:
+        age: 8
+        is_tax_unit_dependent: true
+      mother:
+        age: 45
+        is_tax_unit_head: true
+    marital_units:
+      first:
+        members: [student]
+      second:
+        members: [sibling]
+      third:
+        members: [mother]
+    tax_units:
+      family:
+        members: [mother, student, sibling]
+    households:
+      home:
+        members: [mother, student, sibling]
+        state_code: CA
+  output:
+    people:
+      student:
+        # $2,000 * 2/3 - $20 = $1,313.33 exceeds the $1,233.94 adult level.
+        ca_wdp_eligible: false
+
+- name: Pay entered for the year and by month in one calculation
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_1:
+        age: 45
+        ssi_earned_income: 60000
+      worker_2:
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_2:
+        age: 45
+        ssi_earned_income: 51000
+      worker_3:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_3:
+        age: 45
+        employment_income: 60000
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 3200
+          2026-04: 3200
+          2026-05: 3200
+          2026-06: 3200
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+      worker_4:
+        age: 40
+        employment_income: 70300
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 1550
+          2026-02: 1550
+          2026-03: 1550
+          2026-04: 1550
+          2026-05: 1550
+          2026-06: 1550
+          2026-07: 1550
+          2026-08: 11890
+          2026-09: 11890
+          2026-10: 11890
+          2026-11: 11890
+          2026-12: 11890
+      worker_5:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_5:
+        age: 45
+        employment_income: 103200
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 14000
+          2026-04: 14000
+          2026-05: 14000
+          2026-06: 14000
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+      couple_2:
+        members: [worker_2, spouse_2]
+      couple_3:
+        members: [worker_3, spouse_3]
+      couple_4:
+        members: [worker_4]
+      couple_5:
+        members: [worker_5, spouse_5]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+      family_2:
+        members: [worker_2, spouse_2]
+      family_3:
+        members: [worker_3, spouse_3]
+      family_4:
+        members: [worker_4]
+      family_5:
+        members: [worker_5, spouse_5]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+      home_2:
+        members: [worker_2, spouse_2]
+        state_code: CA
+      home_3:
+        members: [worker_3, spouse_3]
+        state_code: CA
+      home_4:
+        members: [worker_4]
+        state_code: CA
+      home_5:
+        members: [worker_5, spouse_5]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (60,000 - 1,020) / 24 = 2,457.50 > 2,098.83.
+        ca_wdp_eligible: false
+      worker_2:
+        # (51,000 - 1,020) / 24 = 2,082.50 < 2,098.83.
+        ca_wdp_eligible: true
+      worker_3:
+        # 10 months at (3,200 - 85) / 2 = 1,557.50 < 2,098.83.
+        ca_wdp_eligible: true
+      worker_4:
+        # January to July at (1,550 - 85) / 2 = 732.50 < 3,325: seven months, with January.
+        ca_wdp_eligible: true
+      worker_5:
+        # The spouse's 14,000 in January fails too: 6,957.50 > 2,098.83. Only six months pass.
+        ca_wdp_eligible: false
+
+- name: The same family with pay entered for the year alone
+  period: 2026
+  input:
+    people:
+      worker_1:
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse_1:
+        age: 45
+        ssi_earned_income: 60000
+    marital_units:
+      couple_1:
+        members: [worker_1, spouse_1]
+    tax_units:
+      family_1:
+        members: [worker_1, spouse_1]
+    households:
+      home_1:
+        members: [worker_1, spouse_1]
+        state_code: CA
+  output:
+    people:
+      worker_1:
+        # (60,000 - 1,020) / 24 = 2,457.50 > 2,098.83.
+        ca_wdp_eligible: false
+
+- name: The same families with pay entered by month alone
+  period: 2026
+  input:
+    people:
+      worker_4:
+        age: 40
+        employment_income: 70300
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 1550
+          2026-02: 1550
+          2026-03: 1550
+          2026-04: 1550
+          2026-05: 1550
+          2026-06: 1550
+          2026-07: 1550
+          2026-08: 11890
+          2026-09: 11890
+          2026-10: 11890
+          2026-11: 11890
+          2026-12: 11890
+      worker_5:
+        age: 45
+        employment_income: 30000
+        meets_ssi_disability_criteria: true
+        ssi_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      spouse_5:
+        age: 45
+        employment_income: 103200
+        ssi_earned_income:
+          2026-01: 14000
+          2026-02: 14000
+          2026-03: 14000
+          2026-04: 14000
+          2026-05: 14000
+          2026-06: 14000
+          2026-07: 3200
+          2026-08: 3200
+          2026-09: 3200
+          2026-10: 3200
+          2026-11: 3200
+          2026-12: 3200
+    marital_units:
+      couple_1:
+        members: [worker_4]
+      couple_2:
+        members: [worker_5, spouse_5]
+    tax_units:
+      family_1:
+        members: [worker_4]
+      family_2:
+        members: [worker_5, spouse_5]
+    households:
+      home_1:
+        members: [worker_4]
+        state_code: CA
+      home_2:
+        members: [worker_5, spouse_5]
+        state_code: CA
+  output:
+    people:
+      worker_4:
+        # January to July at (1,550 - 85) / 2 = 732.50 < 3,325: seven months, with January.
+        ca_wdp_eligible: true
+      worker_5:
+        # The spouse's 14,000 in January fails too: 6,957.50 > 2,098.83. Only six months pass.
+        ca_wdp_eligible: false
+
+- name: A small January pay counts beside a family with pay entered for the year
+  period: 2026
+  input:
+    people:
+      one_dollar:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77001
+        ssi_earned_income:
+          2026-01: 1
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      one_dollar_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      unpaid:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      unpaid_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      below_twelve:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77011.99
+        ssi_earned_income:
+          2026-01: 11.99
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      below_twelve_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      twelve:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77012
+        ssi_earned_income:
+          2026-01: 12
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      twelve_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      above_twelve:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77012.01
+        ssi_earned_income:
+          2026-01: 12.01
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      above_twelve_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      rounded_total:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77001
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 7000.05
+          2026-03: 7000.05
+          2026-04: 7000.05
+          2026-05: 7000.05
+          2026-06: 7000.05
+          2026-07: 7000.05
+          2026-08: 7000.05
+          2026-09: 7000.05
+          2026-10: 7000.05
+          2026-11: 7000.05
+          2026-12: 7000.05
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      rounded_total_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      seven_months:
+        age: 35
+        employment_income: 57001
+        ssi_earned_income:
+          2026-01: 1
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        meets_ssi_disability_criteria: true
+      yearly:
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      yearly_spouse:
+        age: 45
+        ssi_earned_income: 60000
+    marital_units:
+      marital_unit_1:
+        members: [one_dollar]
+      marital_unit_2:
+        members: [one_dollar_parent]
+      marital_unit_3:
+        members: [unpaid]
+      marital_unit_4:
+        members: [unpaid_parent]
+      marital_unit_5:
+        members: [below_twelve]
+      marital_unit_6:
+        members: [below_twelve_parent]
+      marital_unit_7:
+        members: [twelve]
+      marital_unit_8:
+        members: [twelve_parent]
+      marital_unit_9:
+        members: [above_twelve]
+      marital_unit_10:
+        members: [above_twelve_parent]
+      marital_unit_11:
+        members: [rounded_total]
+      marital_unit_12:
+        members: [rounded_total_parent]
+      marital_unit_13:
+        members: [seven_months]
+      marital_unit_14:
+        members: [yearly, yearly_spouse]
+    tax_units:
+      family_1:
+        members: [one_dollar, one_dollar_parent]
+      family_2:
+        members: [unpaid, unpaid_parent]
+      family_3:
+        members: [below_twelve, below_twelve_parent]
+      family_4:
+        members: [twelve, twelve_parent]
+      family_5:
+        members: [above_twelve, above_twelve_parent]
+      family_6:
+        members: [rounded_total, rounded_total_parent]
+      family_7:
+        members: [seven_months]
+      family_8:
+        members: [yearly, yearly_spouse]
+    households:
+      home_1:
+        members: [one_dollar, one_dollar_parent]
+        state_code: CA
+      home_2:
+        members: [unpaid, unpaid_parent]
+        state_code: CA
+      home_3:
+        members: [below_twelve, below_twelve_parent]
+        state_code: CA
+      home_4:
+        members: [twelve, twelve_parent]
+        state_code: CA
+      home_5:
+        members: [above_twelve, above_twelve_parent]
+        state_code: CA
+      home_6:
+        members: [rounded_total, rounded_total_parent]
+        state_code: CA
+      home_7:
+        members: [seven_months]
+        state_code: CA
+      home_8:
+        members: [yearly, yearly_spouse]
+        state_code: CA
+  output:
+    people:
+      one_dollar:
+        # January's $1 passes. February's (7,000 - 85) / 2 = 3,457.50 > 3,325 doesn't.
+        # Cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      unpaid:
+        # No month counts before the first paid one, and 3,457.50 > 3,325.
+        ca_wdp_eligible: false
+      below_twelve:
+        # January's $11.99 pass, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      twelve:
+        # January's $12 pass, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      above_twelve:
+        # January's $12.01 pass, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      rounded_total:
+        # Eleven months of 7,000.05 are 77,000.55. The other 45 cents of the wages are rounding.
+        ca_wdp_eligible: false
+      seven_months:
+        # January and six months at (2,000 - 85) / 2 = 957.50 < 3,325 make seven.
+        ca_wdp_eligible: true
+      yearly:
+        # (60,000 - 1,020) / 24 = 2,457.50 > 2,098.83.
+        ca_wdp_eligible: false
+
+- name: The same workers without that family
+  period: 2026
+  input:
+    people:
+      one_dollar:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77001
+        ssi_earned_income:
+          2026-01: 1
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      one_dollar_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      unpaid:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      unpaid_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      below_twelve:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77011.99
+        ssi_earned_income:
+          2026-01: 11.99
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      below_twelve_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      twelve:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77012
+        ssi_earned_income:
+          2026-01: 12
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      twelve_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      above_twelve:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77012.01
+        ssi_earned_income:
+          2026-01: 12.01
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      above_twelve_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      rounded_total:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 77001
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 7000.05
+          2026-03: 7000.05
+          2026-04: 7000.05
+          2026-05: 7000.05
+          2026-06: 7000.05
+          2026-07: 7000.05
+          2026-08: 7000.05
+          2026-09: 7000.05
+          2026-10: 7000.05
+          2026-11: 7000.05
+          2026-12: 7000.05
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      rounded_total_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      seven_months:
+        age: 35
+        employment_income: 57001
+        ssi_earned_income:
+          2026-01: 1
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      marital_unit_1:
+        members: [one_dollar]
+      marital_unit_2:
+        members: [one_dollar_parent]
+      marital_unit_3:
+        members: [unpaid]
+      marital_unit_4:
+        members: [unpaid_parent]
+      marital_unit_5:
+        members: [below_twelve]
+      marital_unit_6:
+        members: [below_twelve_parent]
+      marital_unit_7:
+        members: [twelve]
+      marital_unit_8:
+        members: [twelve_parent]
+      marital_unit_9:
+        members: [above_twelve]
+      marital_unit_10:
+        members: [above_twelve_parent]
+      marital_unit_11:
+        members: [rounded_total]
+      marital_unit_12:
+        members: [rounded_total_parent]
+      marital_unit_13:
+        members: [seven_months]
+    tax_units:
+      family_1:
+        members: [one_dollar, one_dollar_parent]
+      family_2:
+        members: [unpaid, unpaid_parent]
+      family_3:
+        members: [below_twelve, below_twelve_parent]
+      family_4:
+        members: [twelve, twelve_parent]
+      family_5:
+        members: [above_twelve, above_twelve_parent]
+      family_6:
+        members: [rounded_total, rounded_total_parent]
+      family_7:
+        members: [seven_months]
+    households:
+      home_1:
+        members: [one_dollar, one_dollar_parent]
+        state_code: CA
+      home_2:
+        members: [unpaid, unpaid_parent]
+        state_code: CA
+      home_3:
+        members: [below_twelve, below_twelve_parent]
+        state_code: CA
+      home_4:
+        members: [twelve, twelve_parent]
+        state_code: CA
+      home_5:
+        members: [above_twelve, above_twelve_parent]
+        state_code: CA
+      home_6:
+        members: [rounded_total, rounded_total_parent]
+        state_code: CA
+      home_7:
+        members: [seven_months]
+        state_code: CA
+  output:
+    people:
+      one_dollar:
+        # January's $1 passes. February's (7,000 - 85) / 2 = 3,457.50 > 3,325 doesn't.
+        # Cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      unpaid:
+        # No month counts before the first paid one, and 3,457.50 > 3,325.
+        ca_wdp_eligible: false
+      below_twelve:
+        # January's $11.99 pass, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      twelve:
+        # January's $12 pass, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      above_twelve:
+        # January's $12.01 pass, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+      rounded_total:
+        # Eleven months of 7,000.05 are 77,000.55. The other 45 cents of the wages are rounding.
+        ca_wdp_eligible: false
+      seven_months:
+        # January and six months at (2,000 - 85) / 2 = 957.50 < 3,325 make seven.
+        ca_wdp_eligible: true
+
+- name: A spouse's yearly zero does not take away January's pay
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 59000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        meets_ssi_disability_criteria: true
+      spouse:
+        age: 45
+        ssi_earned_income: 0
+      later_start:
+        age: 35
+        employment_income: 57000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      marital_unit_1:
+        members: [worker, spouse]
+      marital_unit_2:
+        members: [later_start]
+    tax_units:
+      family_1:
+        members: [worker, spouse]
+      family_2:
+        members: [later_start]
+    households:
+      home_1:
+        members: [worker, spouse]
+        state_code: CA
+      home_2:
+        members: [later_start]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # January to July at 957.50 < 3,325: seven months, with January.
+        ca_wdp_eligible: true
+      later_start:
+        # The months add up to the wages, so January is unpaid. Six months pass.
+        ca_wdp_eligible: false
+
+- name: Wages that no monthly entry covers count before the first one
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income: 38000
+        ssi_earned_income:
+          2026-11: 9000
+          2026-12: 9000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      marital_unit_1:
+        members: [worker]
+    tax_units:
+      family_1:
+        members: [worker]
+    households:
+      home_1:
+        members: [worker]
+        state_code: CA
+  output:
+    people:
+      worker:
+        # 20,000 of the wages came before November: work started in January.
+        # Only January, November and December are too high.
+        ca_wdp_eligible: true

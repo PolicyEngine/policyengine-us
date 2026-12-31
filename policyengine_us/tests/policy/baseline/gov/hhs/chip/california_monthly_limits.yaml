@@ -291,3 +291,56 @@
   output:
     is_medicaid_eligible: [false, false]
     is_chip_fcep_eligible_person: [false, false]
+
+# 322% of the rounded monthly guideline is $5,808.88, rounded up to
+# $5,809. The inclusive annual ceiling is 12 × $5,809 = $69,708.
+
+- name: Santa Clara child with income of 69707.99
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69708
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69708.01
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01}
+  output: {ca_cchip_eligible: false}
+
+- name: Santa Clara child with income of 69708.01, chip_income_level of 3.0
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01, chip_income_level: 3.0}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69707.99, chip_income_level of 3.5
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99, chip_income_level: 3.5}
+  output: {ca_cchip_eligible: false}
+
+- name: Santa Clara child with income of 69708.01, medicaid_income_level of 3.0
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01, medicaid_income_level: 3.0}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69707.99, medicaid_income_level of 3.5
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99, medicaid_income_level: 3.5}
+  output: {ca_cchip_eligible: false}
+
+- name: A CHIP level in one family leaves the other family's over-limit level intact
+  period: 2026
+  input:
+    people:
+      first: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01, chip_income_level: 3.0}
+      second: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99, chip_income_level: 3.5}
+    families:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      second_home: {members: [second], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    ca_cchip_eligible: [true, false]

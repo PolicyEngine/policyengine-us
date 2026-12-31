@@ -22,4 +22,7 @@ class ny_safety_net_assistance_parent_or_caretaker(Variable):
         )
         caretaker = person.tax_unit.any(child) & (head | (spouse & married_to_head))
         dependent = person("is_tax_unit_dependent", period)
-        return ~dependent & (caretaker | is_parent_of_any(person, period, child))
+        pregnant = person("is_pregnant", period)
+        return ~dependent & (
+            pregnant | caretaker | is_parent_of_any(person, period, child)
+        )

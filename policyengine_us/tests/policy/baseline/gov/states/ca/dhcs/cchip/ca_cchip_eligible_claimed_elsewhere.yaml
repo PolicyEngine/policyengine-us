@@ -1,0 +1,134 @@
+# 2026 DHCS ACWDL 26-01, Enclosure 1. Round monthly FPL up first.
+# Two: ceil(21,640 / 12) = 1,804. At 266% and 322%, round up to
+# 4,799 and 5,809, then multiply by 12 for 57,588 and 69,708.
+# Three: 27,320 / 12 rounds up to 2,277, giving 72,684 and 87,984.
+# Under 42 CFR 435.603(f)(3), the younger child counts all three.
+- name: Santa Clara at $57587.99 with the younger child claimed elsewhere.
+  period: 2026
+  input: &home
+    people: &people
+      mother: &mother {age: 35, person_id: 1, employment_income: 57587.99}
+      younger: {age: 5, parent_1_id: 1, claimed_as_dependent_on_another_return: true}
+      older: {age: 9, parent_1_id: 1}
+    marital_units:
+      mother: {members: [mother]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+    tax_units:
+      unit: &all {members: [mother, younger, older]}
+    families:
+      family: *all
+    spm_units:
+      unit: *all
+    households:
+      home: {<<: *all, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, true, true]
+    ca_cchip_eligible: [false, false, false]
+    chip: [0, 0, 0]
+
+- name: Santa Clara at $57588.00 with the younger child claimed elsewhere.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 57588.00}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, true, true]
+    ca_cchip_eligible: [false, false, false]
+    chip: [0, 0, 0]
+
+- name: Santa Clara at $57588.01 with the younger child claimed elsewhere.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 57588.01}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, true, false]
+    ca_cchip_eligible: [false, false, true]
+    chip: [0, 0, 4128]
+
+- name: Santa Clara at $60000.00 with the younger child claimed elsewhere.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 60000.00}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, true, false]
+    ca_cchip_eligible: [false, false, true]
+    chip: [0, 0, 4128]
+
+- name: Santa Clara at $69707.99 with the younger child claimed elsewhere.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 69707.99}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, true, false]
+    ca_cchip_eligible: [false, false, true]
+    chip: [0, 0, 4128]
+
+- name: Santa Clara at $69708.00 with the younger child claimed elsewhere.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 69708.00}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, true, false]
+    ca_cchip_eligible: [false, false, true]
+    chip: [0, 0, 4128]
+
+- name: Santa Clara at $69708.01 with the younger child claimed elsewhere.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 69708.01}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, true, false]
+    ca_cchip_eligible: [false, false, false]
+    chip: [0, 0, 0]
+
+- name: Santa Clara at $87981.80 with the younger child claimed elsewhere.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 87981.80}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    is_medicaid_eligible: [false, false, false]
+    ca_cchip_eligible: [false, true, false]
+    chip: [0, 4128, 0]
+
+- name: Santa Clara at $87981.80 with both children claimed at home.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 87981.80}
+      younger: {age: 5, parent_1_id: 1}
+  output:
+    medicaid_household_size: [3, 3, 3]
+    is_medicaid_eligible: [false, false, false]
+    ca_cchip_eligible: [false, true, true]
+    chip: [0, 4128, 4128]

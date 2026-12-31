@@ -816,7 +816,7 @@
           min: 674.24
           max: 674.25
   output:
-    # 93 x $7.25 = $674.25. In October, 93 x 7 / 31 = 21 hours per week.
+    # 93 x $7.25 = $674.25. Once pay qualifies, the usual 40 hours decide.
     # $674.24 falls short even though the annual wages meet the annual floor.
     ut_ccap_activity_eligible: [false, true]
 
@@ -910,3 +910,69 @@
           max: 645
   output:
     ut_ccap_activity_eligible: [false, true]
+
+- name: When one parent averages 15 hours the other needs 30 even in a long month.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        ut_ccap_employment_hours: {2026-10: 135}
+        ut_ccap_employment_pay: {2026-10: 1_350}
+      other:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        employment_income: {2026: 7_800}
+      child: *work_route_child
+    spm_units:
+      family: {members: [parent, other, child]}
+    households:
+      home: {members: [parent, other, child], state_code: {2026: UT}}
+    axes:
+      - - name: weekly_hours_worked_before_lsr
+          period: "2026"
+          count: 3
+          min: 29
+          max: 31
+        - name: employment_income_before_lsr
+          period: "2026"
+          count: 3
+          min: 15080
+          max: 16120
+  output:
+    ut_ccap_activity_eligible: [false, true, true]
+
+- name: Protection begins in April 2026 and applies only to the unit between reviews.
+  period: 2026-08
+  input:
+    people:
+      parent: &short_pay
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        employment_income: {2026: 7_800}
+        ut_ccap_employment_hours: {2026-07: 65, 2026-08: 65}
+        ut_ccap_employment_pay: {2026-07: 471.24, 2026-08: 471.24}
+      child: *work_route_child
+      other: *short_pay
+      second_child: *work_route_child
+    spm_units:
+      family: &active_family
+        members: [parent, child]
+        meets_ccdf_activity_test: {2026: false}
+        ut_ccap_enrolled: {2026-07: true, 2026-08: true}
+      second:
+        <<: *active_family
+        members: [other, second_child]
+        ut_ccap_at_redetermination: {2026-08: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: UT}}
+      other_home: {members: [other, second_child], state_code: {2026: UT}}
+  output:
+    # Both earn $471.24, one cent below 65 x $7.25. Under manual 330-2
+    # both are protected from April until the second family's August review.
+    ut_ccap_activity_eligible:
+      2026-07: [true, true]
+      2026-08: [true, false]

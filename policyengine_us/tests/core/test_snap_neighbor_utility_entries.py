@@ -150,3 +150,106 @@ def test_chart_keeps_each_households_entries():
     }
     units = {"first": {**bill, **flags}, "second": bill}
     assert snap(units, rent=3_606, axes=[[axis]]) == [1_224, 291, 684, 291]
+
+
+def utility_entries(answers):
+    return {
+        ENTRY: answers,
+        "heat_expense_included_in_rent": {YEAR: True},
+        "has_heating_expense": {YEAR: False},
+        "has_cooling_expense": {YEAR: False},
+        "water_expense": {YEAR: 480},
+        "sewage_expense": {YEAR: 480},
+    }
+
+
+# With $80 of bills, net income is 831 then 819, giving 48 then 60.
+# With the heating allowance it is 523 then 497, giving 141 then 156.
+# Swapping one month changes 612 or 1,737 by 93 before October, 96 after.
+@pytest.mark.parametrize(
+    "month, year_answer, expected",
+    [
+        ("2026-01", True, 1_644),
+        ("2026-01", False, 705),
+        ("2026-07", True, 1_644),
+        ("2026-07", False, 705),
+        ("2026-11", True, 1_641),
+        ("2026-11", False, 708),
+    ],
+)
+@pytest.mark.parametrize("neighbor", ["none", "year", "months"])
+def test_month_overrides_year_for_one_renter(month, year_answer, expected, neighbor):
+    units = {"first": utility_entries({YEAR: year_answer, month: not year_answer})}
+    amounts = [expected]
+    if neighbor != "none":
+        periods = [YEAR] if neighbor == "year" else MONTHS
+        units["second"] = utility_entries(dict.fromkeys(periods, year_answer))
+        amounts.append(1_737 if year_answer else 612)
+    assert snap(units, rent=7_806) == amounts
+
+
+def test_january_overrides_year_without_bills():
+    # At 1,200 a month and rent of 520.50, heating gives 124 then 140.
+    # Without it the minimum applies: 24 then 25.
+    # 124 + 8 x 24 + 3 x 25 = 391; 24 + 8 x 124 + 3 x 140 = 1,436.
+    units = {
+        name: {
+            ENTRY: answers,
+            "heat_expense_included_in_rent": {YEAR: True},
+            "has_heating_expense": {YEAR: False},
+            "has_cooling_expense": {YEAR: False},
+        }
+        for name, answers in {
+            "january": {YEAR: False, MONTHS[0]: True},
+            "rest": {YEAR: True, MONTHS[0]: False},
+            "year": {YEAR: False},
+            "months": dict.fromkeys(MONTHS, True),
+        }.items()
+    }
+    simulation = renters(units, rent=6_246)
+    simulation.set_input("social_security_retirement", YEAR, [14_400] * len(units))
+    assert simulation.calculate("snap", 2026).tolist() == [391, 1_436, 291, 1_536]
+
+
+def test_income_chart_preserves_overrides_and_missing_months():
+    # At 1,350 a month January net is 673, giving 298 - 202 = 96.
+    # Other months pay the minimum: 96 + 8 x 24 + 3 x 25 = 363.
+    # Both incomplete neighbors keep the basic allowance.
+    units = {
+        "first": utility_entries({YEAR: False, MONTHS[0]: True}),
+        "partial": utility_entries({MONTHS[0]: True}),
+        "missing": utility_entries({YEAR: -1, MONTHS[0]: False}),
+    }
+    axis = {
+        "name": "social_security_retirement",
+        "period": YEAR,
+        "index": 0,
+        "min": 15_000,
+        "max": 16_200,
+        "count": 2,
+    }
+    assert snap(units, rent=7_806, axes=[[axis]]) == [
+        705,
+        1_533,
+        1_533,
+        363,
+        1_533,
+        1_533,
+    ]
+
+
+def test_family_without_utility_entries_keeps_previous_calculation():
+    situation = {
+        "people": {
+            "adult": {
+                "age": {YEAR: 35},
+                "employment_income": {YEAR: 24_000},
+                "rent": {YEAR: 12_000},
+            },
+            "child": {"age": {YEAR: 6}},
+        },
+        "households": {
+            "home": {"members": ["adult", "child"], "state_code": {YEAR: "KY"}}
+        },
+    }
+    assert Simulation(situation=situation).calculate("snap", 2026).tolist() == [2_688]

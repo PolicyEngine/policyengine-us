@@ -1,1 +1,0 @@
-Correct Maine TANF grants from October 2019 for households with SSI recipients and other excluded people. Apply the child-only rates, reserve income for supported SSI recipients, recognize student parents aged 18 or older and withhold housing payments when nobody participates.

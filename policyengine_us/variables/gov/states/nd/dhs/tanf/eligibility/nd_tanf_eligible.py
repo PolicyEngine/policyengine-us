@@ -20,9 +20,10 @@ class nd_tanf_eligible(Variable):
         # A caretaker still can when the only child, under 18, receives SSI.
         person = spm_unit.members
         ssi = person("nd_tanf_receives_ssi", period)
-        is_caretaker = person("nd_tanf_is_caretaker", period)
+        failed = person("nd_tanf_family_resources_ineligible", period)
+        is_caretaker = person("nd_tanf_is_caretaker", period) & ~failed
         immigration_status = person("is_citizen_or_legal_immigrant", period.this_year)
-        qualifies = person("is_person_demographic_tanf_eligible", period)
+        qualifies = person("is_person_demographic_tanf_eligible", period) & ~failed
         is_child = qualifies & ~is_caretaker
         is_minor = person("age_in_month", period) < 18
         # A child with two able parents at home isn't a dependent child. Such a child
@@ -55,7 +56,7 @@ class nd_tanf_eligible(Variable):
             spm_unit.any(qualifies & ~ssi & ~young_caretaker & counts)
             | (sole_child_on_ssi & caretaker)
         )
-        left_out = ssi | other_adult | left_out_child
+        left_out = failed | ssi | other_adult | left_out_child
         immigration_eligible = spm_unit.any(immigration_status & ~left_out)
         income_eligible = spm_unit("nd_tanf_income_eligible", period)
         resources_eligible = spm_unit("nd_tanf_resources_eligible", period)

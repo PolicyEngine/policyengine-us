@@ -10,9 +10,15 @@ class ca_wdp_income_eligible(Variable):
     label = "California 250 Percent Working Disabled Program income eligible"
     definition_period = YEAR
     documentation = (
+        "Both income tests must pass together in more than six months. "
+        "With monthly pay, counting starts in the first paid month. "
+        "Under 19, passing both tests carries through the rest of the year "
+        "or through the month of the 19th birthday. "
         "Whether this person passes the California 250% Working Disabled "
-        "Program net family income test. This first-pass model uses the "
-        "applicant's income plus spouse income only when SSI spousal deeming "
+        "Program net family income test. If both tests pass separately in a "
+        "majority of months but not together, this test returns false. "
+        "The model uses the "
+        "applicant's income plus spouse income only when WDP spousal deeming "
         "applies or both spouses apply, and caps the FPL unit at the "
         "applicant plus spouse. What is left of the parents' income after "
         "SSI's allowances counts for an applicant under 18, unless a parent "
@@ -31,6 +37,7 @@ class ca_wdp_income_eligible(Variable):
         "another one."
     )
     reference = (
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xml/CFR-2025-title42-vol4-sec435-926.xml",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=1",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2",

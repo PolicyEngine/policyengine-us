@@ -14,7 +14,8 @@
     la_general_relief_eligible: true
     la_general_relief_base_amount: 199
   output:
-    la_general_relief_housing_subsidy_base_amount_eligible: false
+    # One participant despite the marriage flag. $199 covers the $100 contribution.
+    la_general_relief_housing_subsidy_base_amount_eligible: true
 
 - name: Single Eligible
   period: 2022-01
@@ -33,3 +34,59 @@
     la_general_relief_base_amount: 99
   output:
     la_general_relief_housing_subsidy_base_amount_eligible: false
+
+- name: Monthly grant must cover the full scheduled contribution
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below_a: {age: {2026: 40}}
+      below_b: {age: {2026: 40}}
+      at_a: {age: {2026: 40}}
+      at_b: {age: {2026: 40}}
+      above_a: {age: {2026: 40}}
+      above_b: {age: {2026: 40}}
+      single_low_a: {age: {2026: 40}}
+      single_at_a: {age: {2026: 40}}
+      single_high_a: {age: {2026: 40}}
+    families:
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+      single_low: {members: [single_low_a]}
+      single_at: {members: [single_at_a]}
+      single_high: {members: [single_high_a]}
+    tax_units:
+      below_a: {members: [below_a]}
+      below_b: {members: [below_b]}
+      at_a: {members: [at_a]}
+      at_b: {members: [at_b]}
+      above_a: {members: [above_a]}
+      above_b: {members: [above_b]}
+      single_low_a: {members: [single_low_a]}
+      single_at_a: {members: [single_at_a]}
+      single_high_a: {members: [single_high_a]}
+    marital_units:
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+      single_low_a: {members: [single_low_a]}
+      single_at_a: {members: [single_at_a]}
+      single_high_a: {members: [single_high_a]}
+    spm_units:
+      below: {members: [below_a, below_b], la_general_relief_base_amount: {2026-06: 199.99}, la_general_relief_eligible: {2026: true}}
+      at: {members: [at_a, at_b], la_general_relief_base_amount: {2026-06: 200}, la_general_relief_eligible: {2026: true}}
+      above: {members: [above_a, above_b], la_general_relief_base_amount: {2026-06: 200.01}, la_general_relief_eligible: {2026: true}}
+      single_low: {members: [single_low_a], la_general_relief_base_amount: {2026-06: 99.99}, la_general_relief_eligible: {2026: true}}
+      single_at: {members: [single_at_a], la_general_relief_base_amount: {2026-06: 100}, la_general_relief_eligible: {2026: true}}
+      single_high: {members: [single_high_a], la_general_relief_base_amount: {2026-06: 100.01}, la_general_relief_eligible: {2026: true}}
+    households:
+      below: {members: [below_a, below_b], in_la: {2026: true}, state_code: {2026: CA}}
+      at: {members: [at_a, at_b], in_la: {2026: true}, state_code: {2026: CA}}
+      above: {members: [above_a, above_b], in_la: {2026: true}, state_code: {2026: CA}}
+      single_low: {members: [single_low_a], in_la: {2026: true}, state_code: {2026: CA}}
+      single_at: {members: [single_at_a], in_la: {2026: true}, state_code: {2026: CA}}
+      single_high: {members: [single_high_a], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # DPSS 46-103 requires $200 for two participants or $100 for one.
+    la_general_relief_housing_subsidy_base_amount_eligible: [false, true, true, false, true, true]

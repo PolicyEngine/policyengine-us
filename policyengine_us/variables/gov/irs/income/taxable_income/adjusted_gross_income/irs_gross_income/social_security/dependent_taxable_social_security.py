@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    amount_in_whole_cents,
+)
 
 
 def taxable_social_security_amount(
@@ -38,11 +41,18 @@ def taxable_social_security_amount(
     )
 
 
-def dependent_taxable_social_security_amount(person, period, parameters, modified_agi):
+def dependent_taxable_social_security_amount(
+    person, period, parameters, modified_agi, *, whole_cents=False
+):
     """A dependent's taxable Social Security under IRC 86 for a given modified
     AGI, on the dependent's own marital circumstances."""
     p = parameters(period).gov.irs.social_security.taxability
-    gross_ss = max_(0, person("social_security", period))
+    benefits = (
+        amount_in_whole_cents(person, period, parameters, "social_security")
+        if whole_cents
+        else person("social_security", period)
+    )
+    gross_ss = max_(0, benefits)
     lives_with_spouse = person("dependent_lives_with_spouse", period)
     base_amount = where(
         lives_with_spouse,

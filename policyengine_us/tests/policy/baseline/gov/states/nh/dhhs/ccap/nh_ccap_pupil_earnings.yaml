@@ -1,0 +1,641 @@
+- name: A parent reports both children with $93,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 93000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: &care14560 {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000}
+    tax_units: &returns3
+      unit: {members: [parent, child, pupil]}
+    spm_units: *returns3
+    households: &homes3
+      home: {members: [parent, child, pupil], state_code: NH}
+  output:
+    nh_ccap: 8044.99
+
+- name: One absent parent ID leaves the other parent slot open with $93,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 93000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care14560
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000, parent_1_id: 99}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 8044.99
+
+- name: Unresolved residence preserves the original award with $93,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 93000, weekly_hours_worked_before_lsr: 40}
+      child: *care14560
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 7204.34
+
+- name: A parent reports both children with $24,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 24500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care14560
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 13000}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 14560
+
+- name: One absent parent ID leaves the other parent slot open with $24,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 24500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care14560
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 13000, parent_1_id: 99}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 14560
+
+- name: Unresolved residence preserves the original award with $24,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      child: *care14560
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 13000}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 14300
+
+- name: A parent reports both children with $23,299 of adult wages in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 23299, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: &care13000 {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 13000}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2260}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 13000
+
+- name: One absent parent ID leaves the other parent slot open with $23,299 of adult wages in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 23299, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2260, parent_1_id: 99}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 13000
+
+- name: Unresolved residence preserves the original award with $23,299 of adult wages in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 23299, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2260}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 13000
+
+- name: A parent reports both children with $92,786 of adult wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 92786, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2506}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 6499.98
+
+- name: One absent parent ID leaves the other parent slot open with $92,786 of adult wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 92786, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2506, parent_1_id: 99}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 6499.98
+
+- name: Unresolved residence preserves the original award with $92,786 of adult wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 92786, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2506}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 6324.42
+
+- name: A parent reports both children with $96,094 of adult wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 96094, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2748}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 3134.12
+
+- name: One absent parent ID leaves the other parent slot open with $96,094 of adult wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 96094, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2748, parent_1_id: 99}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 3134.12
+
+- name: Unresolved residence preserves the original award with $96,094 of adult wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 96094, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 2748}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 6075.73
+
+- name: Both parents report the two children in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 27988, weekly_hours_worked_before_lsr: 10, own_children_in_household: 2}
+      second: {age: 38, employment_income: 4000, weekly_hours_worked_before_lsr: 10, own_children_in_household: 2}
+      child: &care5200 {age: 4, childcare_hours_per_week: 10, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 5200}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 13897}
+    tax_units: &returns4
+      unit: {members: [parent, second, child, pupil]}
+    spm_units: *returns4
+    households: &homes4
+      home: {members: [parent, second, child, pupil], state_code: NH}
+  output:
+    nh_ccap: 5200
+
+- name: Neither parent reports a count in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 27988, weekly_hours_worked_before_lsr: 10}
+      second: {age: 38, employment_income: 4000, weekly_hours_worked_before_lsr: 10}
+      child: *care5200
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 13897}
+    tax_units: *returns4
+    spm_units: *returns4
+    households: *homes4
+  output:
+    nh_ccap: 1985.58
+
+- name: Tax dependency alone leaves residence unresolved with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
+      child: &dependent_child {<<: *care13000, tax_unit_role_input: DEPENDENT}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 10302.93
+
+- name: A dependent lives with a specified relative with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
+      child: *dependent_child
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT, nh_ccap_specified_relative_status: LIVES_WITH_RELATIVE}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 12740
+
+- name: A dependent is covered by the parent count with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2, tax_unit_role_input: HEAD}
+      child: *dependent_child
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 12740
+
+- name: A dependent reports no relative with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
+      child: *dependent_child
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, tax_unit_role_input: DEPENDENT, nh_ccap_specified_relative_status: NO_RELATIVE}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 10302.93
+
+- name: Everyone explicitly enters unknown with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, nh_ccap_specified_relative_status: UNKNOWN}
+      child: {<<: *care13000, nh_ccap_specified_relative_status: UNKNOWN}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000, nh_ccap_specified_relative_status: UNKNOWN}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 10302.93
+
+- name: One own child does not identify both children with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 4000}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 10302.93
+
+- name: Both children name the resident parent with $98,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 98000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000, person_id: 3, parent_1_id: 1}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 6134.72
+
+- name: A linked part-time pupil keeps countable wages with $98,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 98000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000, person_id: 3, parent_1_id: 1, is_full_time_student: false}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 0
+
+- name: No evidence identifies the working pupil with $98,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 98000, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 0
+
+- name: An absent parent ID does not identify a grandparent with $25,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 61, employment_income: 25000, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 13000, parent_1_id: 99}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 10337.95
+
+- name: The grandchild reports living with a relative with $25,000 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 61, employment_income: 25000, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 13000, parent_1_id: 99, nh_ccap_specified_relative_status: LIVES_WITH_RELATIVE}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 13000
+
+- name: A pupil business loss keeps the previous schedule with $38,500 of adult wages in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 38500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, self_employment_income: -2500}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 10478.06
+
+- name: A pupil business loss keeps the previous schedule with $38,500 of adult wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 38500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, self_employment_income: -2500}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 12740
+
+- name: A pupil business loss keeps the previous schedule with $38,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 38500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, self_employment_income: -2500}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 12740
+
+- name: A full-time secondary pupil of 19 qualifies with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 19, weekly_hours_worked_before_lsr: 12, employment_income: 4000, is_full_time_student: true, is_in_secondary_school: true}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 12740
+
+- name: A full-time secondary pupil of 20 keeps countable wages with $34,500 of adult wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 34500, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: *care13000
+      pupil: {age: 20, weekly_hours_worked_before_lsr: 12, employment_income: 4000, is_full_time_student: true, is_in_secondary_school: true}
+    tax_units: *returns3
+    spm_units: *returns3
+    households: *homes3
+  output:
+    nh_ccap: 10302.93
+
+- name: The old zero fee applies at exactly 100 percent with $19,720 of adult wages in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 19720, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+    tax_units: &returns2
+      unit: {members: [parent, child]}
+    spm_units: *returns2
+    households: &homes2
+      home: {members: [parent, child], state_code: NH}
+  output:
+    nh_ccap: 13000
+
+- name: The old flat fee applies at exactly 138 percent with $27,213.6 of adult wages in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 27213.6, weekly_hours_worked_before_lsr: 40}
+      child: *care13000
+    tax_units: *returns2
+    spm_units: *returns2
+    households: *homes2
+  output:
+    nh_ccap: 12740
+
+- name: Tax roles alone leave the working student’s wages in July income.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 28}
+        tax_unit_role_input: {2026: HEAD}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 24_000}
+        child_support_received: {2026: 1_200}
+      spouse:
+        age: {2026: 29}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 6_000}
+      child:
+        age: {2026: 4}
+        tax_unit_role_input: {2026: DEPENDENT}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 20}
+        nh_ccap_provider_type: {2026: LICENSED_CENTER}
+        pre_subsidy_childcare_expenses: {2026: 6_240}
+      student:
+        age: {2026: 16}
+        tax_unit_role_input: {2026: DEPENDENT}
+        is_in_k12_school: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 12_000}
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, child, student]
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, child, student]
+    households:
+      household:
+        members: [parent, spouse, child, student]
+        state_code: {2026: NH}
+  output:
+    # ($31,200 + $12,000) / 12. The $5 weekly share reduces $520 by $5 * 52 / 12.
+    nh_ccap_countable_income: 3600
+    nh_ccap_cost_share: 5
+    nh_ccap: 498.33
+
+- name: An explicit no in one home leaves other pupils' residence unknown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &adult {age: 39, weekly_hours_worked_before_lsr: 40, employment_income: 93000, own_children_in_household: 2}
+      b: *care14560
+      c: &student {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000}
+      d: {<<: *adult, own_children_in_household: 0}
+      e: *care14560
+      f: *student
+      g: *adult
+      h: *care14560
+      i: {<<: *student, nh_ccap_specified_relative_status: NO_RELATIVE}
+    spm_units: &three
+      counted: {members: [a, b, c]}
+      unresolved: {members: [d, e, f]}
+      unrelated: {members: [g, h, i]}
+    tax_units: *three
+    households:
+      first: {members: [a, b, c], state_code: NH}
+      second: {members: [d, e, f], state_code: NH}
+      third: {members: [g, h, i], state_code: NH}
+  output:
+    # Only the third home loses the first six months at $105,000.
+    nh_ccap_student_earnings_unsettled: [false, true, false]
+    nh_ccap: [8044.99, 7204.34, 3602.17]
+
+- name: An entered January income changes only that month and that family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &unknown_parent {<<: *adult, own_children_in_household: 0}
+      b: *care14560
+      c: *student
+      d: *unknown_parent
+      e: *care14560
+      f: *student
+    spm_units:
+      entered: {members: [a, b, c], nh_ccap_countable_income: {2026-01: 8750}}
+      calculated: {members: [d, e, f]}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: NH}
+      second: {members: [d, e, f], state_code: NH}
+  output:
+    # $8,750 exceeds January's limit. The other 11 months pay the prior award.
+    nh_ccap: [6603.98, 7204.34]
+
+- name: A count must also cover grown children at least 15 years younger.
+  period: 2026
+  input:
+    people:
+      worker: *adult
+      child: *care14560
+      pupil: *student
+      other: {age: 23}
+    spm_units: &four_members
+      family: {members: [worker, child, pupil, other]}
+    tax_units: *four_members
+    households:
+      home: {members: [worker, child, pupil, other], state_code: NH}
+    axes:
+      - - name: age
+          period: 2026
+          index: 3
+          min: 23
+          max: 25
+          count: 3
+  output:
+    # A 39-year-old's count of two falls short at gaps of 16 and 15 years.
+    nh_ccap_student_earnings_unsettled: [true, true, false]
+
+- name: Two absent parent IDs rule out the count as evidence.
+  period: 2026
+  input:
+    people:
+      worker: *adult
+      child: *care14560
+      pupil: {<<: *student, parent_1_id: 98, parent_2_id: 99}
+    spm_units: &three_members
+      family: {members: [worker, child, pupil]}
+    tax_units: *three_members
+    households:
+      home: {members: [worker, child, pupil], state_code: NH}
+  output:
+    nh_ccap_student_earnings_unsettled: true
+
+- name: A student living alone has no older adult to identify.
+  period: 2026
+  input:
+    state_code: NH
+    age: 17
+    employment_income: 12000
+  output:
+    nh_ccap_student_earnings_unsettled: false
+    nh_ccap_countable_income: 12000

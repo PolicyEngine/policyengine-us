@@ -53,3 +53,58 @@
   output:
     # 7,799.99 < 1.5 x 5,200 = 7,800, so not monetarily eligible.
     ut_ui_max_weeks: 0
+
+- name: Wages above $65,536 with cents, exactly at 26 weeks and one cent less
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [19_630, 19_630]
+    ut_ui_base_period_wages: [72_222.23, 72_222.22]
+    ut_ui_quarters_with_wages: [4, 4]
+  output:
+    # WBA = floor(19,630 / 26) - 5 = 750; 26 x 750 = 19,500.
+    # .27 x 72,222.23 = 19,500.0021 -> 19,500; 19,500 / 750 = 26.
+    # .27 x 72,222.22 = 19,499.9994 -> 19,499; 19,499 / 750 = 25.99 -> 25.
+    ut_ui_max_weeks: [26, 25]
+
+- name: Wages with cents one cent short of a whole number of weeks
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [4_961, 4_961]
+    ut_ui_base_period_wages: [8_907.40, 8_907.41]
+    ut_ui_quarters_with_wages: [2, 2]
+  output:
+    # WBA = floor(4,961 / 26) - 5 = 190 - 5 = 185; 13 x 185 = 2,405.
+    # .27 x 8,907.40 = 2,404.998 -> 2,404; 2,404 / 185 = 12.99 -> 12.
+    # .27 x 8,907.41 = 2,405.0007 -> 2,405; 2,405 / 185 = 13.
+    ut_ui_max_weeks: [12, 13]
+
+- name: Low wages with cents exactly at 26 weeks and one cent less, and higher wages in fewer quarters
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [2_444, 2_444, 30_000, 40_000]
+    ut_ui_base_period_wages: [8_570.38, 8_570.37, 80_000, 63_000]
+    ut_ui_quarters_with_wages: [4, 4, 3, 2]
+  output:
+    # WBA = floor(2,444 / 26) - 5 = 89; 26 x 89 = 2,314. .27 x 8,570.38 = 2,314.0026 ->
+    # 2,314, and .27 x 8,570.37 = 2,313.9999 -> 2,313: 26 weeks and 25.99 -> 25.
+    # At the $806 maximum: .27 x 80,000 = 21,600; / 806 = 26.8, capped at 26.
+    # .27 x 63,000 = 17,010; / 806 = 21.1 -> 21.
+    ut_ui_max_weeks: [26, 25, 26, 21]
+
+- name: Wages with cents just below a whole number of weeks, and one cent more
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [17_836, 17_836, 18_675.13, 18_675.13]
+    ut_ui_base_period_wages: [65_577.77, 65_577.78, 42_251.85, 42_251.86]
+    ut_ui_quarters_with_wages: [4, 4, 4, 4]
+  output:
+    # WBA = floor(17,836 / 26) - 5 = 681; 26 x 681 = 17,706. .27 x 65,577.77 = 17,705.9979
+    # -> 17,705, so 25 weeks; .27 x 65,577.78 = 17,706.0006 -> 17,706, so 26. In single
+    # precision, 100 times 65,577.77 ends in half a cent, which must not go up.
+    # WBA = floor(18,675.13 / 26) - 5 = 713; 16 x 713 = 11,408. .27 x 42,251.85 =
+    # 11,407.9995 -> 11,407, so 15 weeks; .27 x 42,251.86 = 11,408.0022, so 16.
+    ut_ui_max_weeks: [25, 26, 15, 16]

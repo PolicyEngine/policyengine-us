@@ -12,6 +12,8 @@ class id_iccp_outside_family(Variable):
         "16.06.12.104, such as a partner with no child in common, a grown "
         "child who is not a dependent, another relative or a friend. Do not "
         "enter yes for the child's other parent or a parent without lawful "
-        "status. No means no information was supplied."
+        "status. No means no information was supplied. A yes is unnecessary "
+        "when parent IDs for every child at home already show that this "
+        "person is outside the family."
     )
     reference = "https://adminrules.idaho.gov/rules/current/16/160612.pdf"

@@ -1,7 +1,8 @@
 from policyengine_us.model_api import *
 
-# Amounts of the return that the model splits between the spouses by their
-# share, so that a spouse's part need not be a whole number of cents.
+# Spousal shares can include fractions of a cent. Recombine care benefits
+# and entered taxable benefits, but recover modeled Social Security from
+# the return before allocation loses cents.
 SPLIT_BETWEEN_SPOUSES = ("taxable_social_security", "taxable_dependent_care_benefits")
 
 
@@ -51,33 +52,80 @@ class me_529_plan_subtraction_agi_eligible(Variable):
         def cents(name):
             return np.round(stored(name), 2)
 
-        wages = cents("employment_income")
+        # Even where float32 spacing exceeds a cent, wages are certain
+        # if neither adjacent cent maps to the same stored value.
+        def unique_cents(amount):
+            value = amount.astype(np.float32)
+            return ((amount - 0.01).astype(np.float32) != value) & (
+                (amount + 0.01).astype(np.float32) != value
+            )
+
+        stored_wages = stored("employment_income")
+        wages = np.round(stored_wages, 2)
+        unique_wages = unique_cents(wages)
+        wages_known = unique_wages
         gross_income = -cents("excluded_medicaid_waiver_payments")
         split_income = np.zeros_like(wages)
-        largest = wages
+        filer = ~person("is_tax_unit_dependent", period)
+        taxable_ss = 0
+        use_return = not any(
+            has_input_for_period(tax_unit.simulation, name, period)
+            for name in ("taxable_social_security", "tax_unit_taxable_social_security")
+        )
+        largest = np.zeros_like(wages)
         for source in parameters(period).gov.irs.gross_income.sources:
             if source in SPLIT_BETWEEN_SPOUSES:
                 amount = max_(0, stored(source))
-                split_income = split_income + amount
+                if source == "taxable_social_security" and use_return:
+                    # At the income limit, IRC 86(a)(2)(B) generally caps
+                    # taxable benefits. Round half up once on the joint cents.
+                    rate = parameters(period).gov.irs.social_security.taxability.rate
+                    benefits = tax_unit.sum(
+                        filer * np.round(stored("social_security") * 100)
+                    )
+                    cap = np.floor(benefits * rate.additional.benefit_cap + 0.5) / 100
+                    total = tax_unit("tax_unit_taxable_social_security", period).astype(
+                        np.float64
+                    )
+                    taxable_ss = where(abs(cap - total) < 0.02, cap, np.round(total, 2))
+                else:
+                    split_income = split_income + amount
             elif source == "irs_employment_income":
-                amount = max_(0, wages - cents("pre_tax_contributions"))
-                gross_income = gross_income + amount
+                contributions = cents("pre_tax_contributions")
+                pay = max_(0, wages - contributions)
+                gross_income = gross_income + pay
+                wages_known = wages_known & unique_cents(pay)
+                continue
             else:
                 amount = max_(0, cents(source))
                 gross_income = gross_income + amount
             largest = max_(largest, amount)
-        filer = ~person("is_tax_unit_dependent", period)
         deductions = tax_unit("above_the_line_deductions", period).astype(np.float64)
         agi_to_the_cent = np.round(
             tax_unit.sum(filer * gross_income)
             + np.round(tax_unit.sum(filer * split_income), 2)
+            + taxable_ss
             - np.round(deductions, 2),
             2,
         )
-        # When adjacent cents share a stored value, retain the prior result
-        # at the boundary (no subtraction in 2015, federal AGI from 2023).
-        cents_known = np.spacing(tax_unit.max(largest).astype(np.float32)) < 0.01
+        other_known = np.spacing(tax_unit.max(largest).astype(np.float32)) < 0.01
+        cents_known = tax_unit.all(wages_known) & other_known
         fallback = np.round(agi, 2) <= limit
         if period.start.year == 2015:
-            fallback = agi_to_the_cent < limit
+            # Below two cents of spacing, only the next cent can be higher
+            # and still store as the observed wage. Require a cent match
+            # for every filer before applying the inclusive limit at equality.
+            observed = stored_wages.astype(np.float32)
+            bounded = (np.spacing(abs(observed)) < 0.02) & (
+                wages.astype(np.float32) == observed
+            )
+            higher = (wages + 0.01).astype(np.float32) == observed
+            upper_wages = where(higher, wages + 0.01, wages)
+            upper_pay = max_(0, upper_wages - contributions)
+            extra_pay = np.round(tax_unit.sum(filer * (upper_pay - pay)), 2)
+            ambiguous = ~tax_unit.all(~filer | unique_wages)
+            safe = ambiguous & other_known & tax_unit.all(~filer | bounded)
+            fallback = (agi_to_the_cent < limit) | (
+                (agi_to_the_cent == limit) & safe & (extra_pay == 0)
+            )
         return where(cents_known, agi_to_the_cent <= limit, fallback)

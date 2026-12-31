@@ -487,3 +487,420 @@
   output:
     # March to June: 4 x ($1,526 - ($1,450 - $20)) = 4 x $96 = $384.
     sc_ssi_state_supplement: [384]
+
+- name: Sole earner receives SSI after June
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 994
+          2026-08: 994
+          2026-09: 994
+          2026-10: 994
+          2026-11: 994
+          2026-12: 994
+        employment_income: 48_000
+        ssi_marital_earned_income:
+          2026-01: 8_000
+          2026-02: 8_000
+          2026-03: 8_000
+          2026-04: 8_000
+          2026-05: 8_000
+          2026-06: 8_000
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      spouse:
+        age: 70
+        is_in_residential_care_facility: false
+        ssi: 11_928
+        ssi_marital_earned_income:
+          2026-01: 8_000
+          2026-02: 8_000
+          2026-03: 8_000
+          2026-04: 8_000
+          2026-05: 8_000
+          2026-06: 8_000
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    tax_units:
+      couple:
+        members: [resident, spouse]
+    marital_units:
+      couple:
+        members: [resident, spouse]
+    spm_units:
+      couple:
+        members: [resident, spouse]
+    households:
+      home:
+        members: [resident, spouse]
+        state_code: SC
+  output:
+    # ($8,000 - $85) / 2 = $3,957.50 exceeds $1,804 through June.
+    # July onward pays 6 x min($1,804 - $994, $810) and allows 6 x $85.
+    sc_ssi_state_supplement: [4_860, 0]
+    sc_ssi_state_supplement_pna: [510, 0]
+
+- name: Sole pensioner receives SSI after June
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 994
+          2026-08: 994
+          2026-09: 994
+          2026-10: 994
+          2026-11: 994
+          2026-12: 994
+        pension_income: 24_000
+        ssi_marital_unearned_income:
+          2026-01: 4_000
+          2026-02: 4_000
+          2026-03: 4_000
+          2026-04: 4_000
+          2026-05: 4_000
+          2026-06: 4_000
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      spouse:
+        age: 70
+        is_in_residential_care_facility: false
+        ssi: 11_928
+        ssi_marital_unearned_income:
+          2026-01: 4_000
+          2026-02: 4_000
+          2026-03: 4_000
+          2026-04: 4_000
+          2026-05: 4_000
+          2026-06: 4_000
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    tax_units:
+      couple:
+        members: [resident, spouse]
+    marital_units:
+      couple:
+        members: [resident, spouse]
+    spm_units:
+      couple:
+        members: [resident, spouse]
+    households:
+      home:
+        members: [resident, spouse]
+        state_code: SC
+  output:
+    # $4,000 - $20 = $3,980 exceeds $1,804 through June.
+    # July onward pays 6 x min($1,804 - $994, $810) and allows 6 x $85.
+    sc_ssi_state_supplement: [4_860, 0]
+    sc_ssi_state_supplement_pna: [510, 0]
+
+- name: Reduced SSI after seasonal wages still leaves the ordinary cap
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 745.5
+          2026-08: 745.5
+          2026-09: 745.5
+          2026-10: 745.5
+          2026-11: 745.5
+          2026-12: 745.5
+        employment_income: 48_000
+        ssi_marital_earned_income:
+          2026-01: 8_000
+          2026-02: 8_000
+          2026-03: 8_000
+          2026-04: 8_000
+          2026-05: 8_000
+          2026-06: 8_000
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      spouse:
+        age: 70
+        is_in_residential_care_facility: false
+        ssi: 11_928
+        ssi_marital_earned_income:
+          2026-01: 8_000
+          2026-02: 8_000
+          2026-03: 8_000
+          2026-04: 8_000
+          2026-05: 8_000
+          2026-06: 8_000
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    tax_units:
+      couple:
+        members: [resident, spouse]
+    marital_units:
+      couple:
+        members: [resident, spouse]
+    spm_units:
+      couple:
+        members: [resident, spouse]
+    households:
+      home:
+        members: [resident, spouse]
+        state_code: SC
+  output:
+    # ($8,000 - $85) / 2 = $3,957.50 exceeds $1,804 through June.
+    # July onward pays 6 x min($1,804 - $745.5, $810) and allows 6 x $85.
+    sc_ssi_state_supplement: [4_860, 0]
+    sc_ssi_state_supplement_pna: [510, 0]
+
+- name: Three months of wages reduce payment only in those months
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        employment_income: 7_500
+        ssi_marital_earned_income:
+          2026-01: 2_500
+          2026-02: 2_500
+          2026-03: 2_500
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      spouse:
+        age: 70
+        is_in_residential_care_facility: false
+        ssi: 11_928
+        ssi_marital_earned_income:
+          2026-01: 2_500
+          2026-02: 2_500
+          2026-03: 2_500
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    tax_units:
+      couple:
+        members: [resident, spouse]
+    marital_units:
+      couple:
+        members: [resident, spouse]
+    spm_units:
+      couple:
+        members: [resident, spouse]
+    households:
+      home:
+        members: [resident, spouse]
+        state_code: SC
+  output:
+    # ($2,500 - $85) / 2 = $1,207.50. Pay 3 x $596.50 + 9 x $810.
+    # Allow 3 x $105 + 9 x $85.
+    sc_ssi_state_supplement: [9_079.50, 0]
+    sc_ssi_state_supplement_pna: [1_080, 0]
+
+- name: A January payment alone raises only the January allowance
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_marital_unearned_income:
+          2026-01: 500
+    households:
+      home:
+        members: [resident]
+        state_code: SC
+  output:
+    # $480 countable leaves $1,324, capped at $810. Allow $105 + 11 x $85.
+    sc_ssi_state_supplement: [9_720]
+    sc_ssi_state_supplement_pna: [1_040]
+
+- name: An annual pension alone counts in every month
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 18_000
+    households:
+      home:
+        members: [resident]
+        state_code: SC
+  output:
+    # 12 x ($1,804 - $1,500 + $20) and 12 x $105.
+    sc_ssi_state_supplement: [3_888]
+    sc_ssi_state_supplement_pna: [1_260]
+
+- name: A neighbor’s missing January keeps the annual pension
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_marital_unearned_income:
+          2026-01: 500
+      neighbor:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 18_000
+    tax_units:
+      first:
+        members: [resident]
+      second:
+        members: [neighbor]
+    marital_units:
+      first:
+        members: [resident]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [resident]
+      second:
+        members: [neighbor]
+    households:
+      home:
+        members: [resident, neighbor]
+        state_code: SC
+  output:
+    # Each resident keeps the payment and allowance calculated alone.
+    sc_ssi_state_supplement: [9_720, 3_888]
+    sc_ssi_state_supplement_pna: [1_040, 1_260]
+
+- name: A neighbor’s explicit January zero replaces only that month
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        ssi_marital_unearned_income:
+          2026-01: 500
+      neighbor:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 0
+        pension_income: 18_000
+        ssi_marital_unearned_income:
+          2026-01: 0
+    tax_units:
+      first:
+        members: [resident]
+      second:
+        members: [neighbor]
+    marital_units:
+      first:
+        members: [resident]
+      second:
+        members: [neighbor]
+    spm_units:
+      first:
+        members: [resident]
+      second:
+        members: [neighbor]
+    households:
+      home:
+        members: [resident, neighbor]
+        state_code: SC
+  output:
+    # The pensioner gets $810 + 11 x $324 and $85 + 11 x $105.
+    sc_ssi_state_supplement: [9_720, 4_374]
+    sc_ssi_state_supplement_pna: [1_040, 1_240]
+
+- name: Both spouses in care have their own evidence of other income
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 11_928
+        pension_income: 120
+      spouse:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi: 9_528
+        ssi_countable_income: 2_400
+    tax_units:
+      couple:
+        members: [resident, spouse]
+    marital_units:
+      couple:
+        members: [resident, spouse]
+    spm_units:
+      couple:
+        members: [resident, spouse]
+    households:
+      home:
+        members: [resident, spouse]
+        state_code: SC
+  output:
+    # $10 is disregarded and $794 + $200 = $994. Both get 12 x $810 and 12 x $105.
+    sc_ssi_state_supplement: [9_720, 9_720]
+    sc_ssi_state_supplement_pna: [1_260, 1_260]

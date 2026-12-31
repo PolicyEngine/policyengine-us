@@ -14,7 +14,9 @@ def _unearned_income(spm_unit, period, counted_support):
         | person("nd_tanf_is_outside_household", period)
     )
     own_income = where(outside, 0, gross - support + counted_support)
-    return spm_unit.sum(own_income + person("nd_tanf_stepparent_income", period))
+    failed = person("nd_tanf_family_resources_ineligible", period)
+    income = own_income + person("nd_tanf_stepparent_income", period)
+    return spm_unit.sum(where(failed, 0, income))
 
 
 class nd_tanf_countable_unearned_income(Variable):

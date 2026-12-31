@@ -1,0 +1,410 @@
+- name: Nebraska ADC applicant retains Head Start despite a dependent student's wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &applicant
+    people:
+      parent: &parent {age: 30, social_security: 5_820}
+      child: &child {age: 4}
+      student: &student
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income_before_lsr: 48_000
+    spm_units:
+      unit: &unit {members: [parent, child, student], is_tanf_enrolled: false}
+    households:
+      home: &home {members: [parent, child, student], state_code: NE}
+  output:
+    # The student is outside ADC. $897 x 55% - $5,820 / 12 = $8.35 withheld.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    tanf: 0
+    # Nebraska spending of $40,894,736.96 / 2,859 children.
+    head_start: [0, 14_303.86, 0]
+
+- name: Nebraska ADC applicant retains WIC above the ordinary income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *applicant
+    people:
+      parent: *parent
+      child: *child
+      student: {<<: *student, employment_income_before_lsr: 60_000}
+  output:
+    # $8.35 withheld. The 12 indexed child packages less embedded vouchers
+    # total $413.91. Add 9 x $26 and 3 x $27 for fresh produce.
+    wic: [0, 728.91, 0]
+
+- name: Nebraska ADC applicant with a young child qualifies for cooling
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *child
+    spm_units:
+      unit: {members: [parent, child], has_cooling_expense: true}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $485 = $8.35 withheld. Under 6 and below 70% of poverty
+    # gives the first single-family cooling bracket.
+    ne_liheap_cooling: 700
+
+- name: Nebraska ADC applicant above the reduced-price limit gets free meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *applicant
+    people:
+      parent: *parent
+      child: {age: 9}
+      student: *student
+  output:
+    # $493.35 - $485 = $8.35 withheld. One pupil x 180 days x ($4.16 + $2.06).
+    free_school_meals: 1_119.60
+    reduced_price_school_meals: 0
+
+- name: Nebraska ADC applicant in the reduced-price band gets free meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, social_security: 6_960}
+      child: *child
+      pupil: {age: 9}
+      student: *student
+    spm_units:
+      unit: {members: [parent, child, pupil, student]}
+    households:
+      home: {members: [parent, child, pupil, student], state_code: NE}
+  output:
+    # $1,067 x 55% - $580 = $6.85 withheld. One pupil gets 180 x $6.22
+    # in free meals in place of 180 x $5.52 in reduced-price meals.
+    free_school_meals: 1_119.60
+    reduced_price_school_meals: 0
+
+- name: Nebraska half-time college parent meets the SNAP TANF exception
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent, is_part_time_college_student: true}
+      child: {age: 9}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $485 = $8.35 withheld. Receipt satisfies exception 6.
+    meets_snap_non_parent_student_exception: {2026-01: [true, false]}
+    is_snap_ineligible_student: {2026-01: [false, false]}
+
+- name: Declining Nebraska ADC without enrollment gives no Head Start preference
+  period: 2026
+  input:
+    <<: *applicant
+    spm_units:
+      unit: {<<: *unit, takes_up_tanf_if_eligible: false}
+  output:
+    # $493.35 - $485 = $8.35 potential grant, but no grant case.
+    ne_adc_has_unissued_grant: {2026-01: false}
+    head_start: [0, 0, 0]
+
+- name: Nebraska ADC applicant at the cash minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, social_security: 5_800.20}
+      child: *child
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $483.35 = $10.00 paid.
+    ne_adc_calculated_grant: 10
+    ne_adc_has_unissued_grant: false
+    ne_adc: 10
+
+- name: Nebraska ADC applicant one cent below the cash minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, social_security: 5_800.32}
+      child: *child
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $493.35 - $483.36 = $9.99 withheld.
+    ne_adc_calculated_grant: 9.99
+    ne_adc_has_unissued_grant: true
+    ne_adc: 0
+
+- name: Nebraska applicant before an unrelated Iowa family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      student: *student
+      adult: *parent
+      pupil: {age: 9}
+      sibling: *student
+    tax_units:
+      ne: {members: [parent, child, student]}
+      ia: {members: [adult, pupil, sibling]}
+    families:
+      ne: {members: [parent, child, student]}
+      ia: {members: [adult, pupil, sibling]}
+    spm_units:
+      ne: *unit
+      ia: {members: [adult, pupil, sibling]}
+    households:
+      ne: *home
+      ia: {members: [adult, pupil, sibling], state_code: IA}
+  output:
+    # Only Nebraska has the $8.35 grant and $40,894,736.96 / 2,859
+    # Head Start benefit. Iowa's $53,820 exceeds 185% of $27,320.
+    ne_adc_has_unissued_grant: {2026-01: [true, false]}
+    head_start: [0, 14_303.86, 0, 0, 0, 0]
+    free_school_meals: [0, 0]
+
+- name: Nebraska applicant after an unrelated Iowa family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: *parent
+      pupil: {age: 9}
+      sibling: *student
+      parent: *parent
+      child: *child
+      student: *student
+    tax_units:
+      ia: {members: [adult, pupil, sibling]}
+      ne: {members: [parent, child, student]}
+    families:
+      ia: {members: [adult, pupil, sibling]}
+      ne: {members: [parent, child, student]}
+    spm_units:
+      ia: {members: [adult, pupil, sibling]}
+      ne: *unit
+    households:
+      ia: {members: [adult, pupil, sibling], state_code: IA}
+      ne: *home
+  output:
+    # Only Nebraska has the $8.35 grant and $40,894,736.96 / 2,859
+    # Head Start benefit. Iowa's $53,820 exceeds 185% of $27,320.
+    ne_adc_has_unissued_grant: {2026-01: [false, true]}
+    head_start: [0, 0, 0, 0, 14_303.86, 0]
+    free_school_meals: [0, 0]
+
+- name: A withheld Nebraska grant does not cover a grown student outside the ADC unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 41, social_security: 5_820}
+      child: {age: 8}
+      daughter:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        employment_income_before_lsr: 6_000
+        weekly_hours_worked_before_lsr: 10
+    spm_units:
+      unit: {members: [parent, child, daughter]}
+    households:
+      home: {members: [parent, child, daughter], state_code: NE}
+  output:
+    # $897 x 55% - $485 = $8.35 withheld for the parent and the child.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    ne_adc_unit_member: {2026-01: [true, true, false]}
+    meets_snap_non_parent_student_exception: {2026-01: [false, false, false]}
+    # SNAP for two: $546 - 30% x ($485 - $209) = $463 for nine months and
+    # $562 - 30% x ($485 - $217) = $481 for three.
+    snap: 5_610
+
+- name: A withheld Nebraska grant gives no SNAP by category beside a working adult daughter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {person_id: 1, age: 41, social_security: 5_820}
+      child: {person_id: 2, parent_1_id: 1, age: 8}
+      daughter:
+        person_id: 3
+        parent_1_id: 1
+        age: 20
+        employment_income_before_lsr: 40_800
+        weekly_hours_worked_before_lsr: 40
+        pre_subsidy_rent: 24_000
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [daughter]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      third: {members: [daughter]}
+    spm_units:
+      unit: {members: [parent, child, daughter]}
+    households:
+      home: {members: [parent, child, daughter], state_code: NE}
+  output:
+    # Gross income of $485 + $3,400 = $3,885 a month exceeds the limit for
+    # three, and the daughter receives neither ADC nor SSI.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    meets_snap_categorical_eligibility: {2026-01: false, 2026-10: false}
+    snap: 0
+
+- name: A withheld Nebraska grant gives no cooling aid for a young child on SSI outside it
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, social_security: 5_820}
+      child: {age: 9}
+      young_child: {age: 4, ssi: 11_928}
+    spm_units:
+      unit: {members: [parent, child, young_child], has_cooling_expense: true}
+    households:
+      home: {members: [parent, child, young_child], state_code: NE}
+  output:
+    # $493.35 - $485 = $8.35 withheld for the parent and the older child.
+    ne_adc_has_unissued_grant: {2026-01: true}
+    ne_adc_unit_member: {2026-01: [true, true, false]}
+    ne_liheap_cooling: 0
+
+- name: A sliver of a cent is no withheld Nebraska grant, a cent is
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 9}
+      other_parent: {age: 30}
+      other_child: {age: 9}
+    tax_units: &two_homes
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    families: *two_homes
+    spm_units:
+      first: {members: [parent, child], ne_adc_calculated_grant: 0.00003}
+      second: {members: [other_parent, other_child], ne_adc_calculated_grant: 0.01}
+    households:
+      first: {members: [parent, child], state_code: NE}
+      second: {members: [other_parent, other_child], state_code: NE}
+  output:
+    ne_adc_has_unissued_grant: [false, true]
+
+- name: SNAP excludes the savings of a parent covered by withheld Nebraska ADC
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &working_daughter_home
+    people:
+      parent: &covered_parent
+        person_id: 1
+        age: 41
+        social_security_disability: 5_820
+        ssi: 0
+        bank_account_assets: 5_500
+      child: &covered_child {person_id: 2, parent_1_id: 1, age: 8}
+      daughter: &working_daughter
+        person_id: 3
+        parent_1_id: 1
+        age: 20
+        employment_income_before_lsr: 40_800
+        weekly_hours_worked_before_lsr: 40
+        pre_subsidy_rent: 31_200
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [daughter]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      third: {members: [daughter]}
+    spm_units:
+      unit: {members: [parent, child, daughter], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child, daughter], state_code: NE}
+  output: &parent_savings
+    # $5,500 passes ADC's $6,000 limit. $897 x 55% - $5,820 / 12 = $8.35 < $10.
+    ne_adc_calculated_grant: {2026-01: 8.35, 2026-10: 8.35}
+    ne_adc_has_unissued_grant: {2026-01: true, 2026-10: true}
+    ne_adc: 0
+    meets_snap_categorical_eligibility: {2026-01: false, 2026-10: false}
+    is_snap_resource_excluded_person:
+      2026-01: [true, true, false]
+      2026-10: [true, true, false]
+    snap_countable_resources: {2026-01: 0, 2026-10: 0}
+    # $485 + 80% x $3,400 - $209 = $2,996. Uncapped shelter deduction
+    # $2,600 - $1,498 = $1,102 leaves $1,894. $785 - ceil($568.20) = $216.
+    # October: $2,988 - ($2,600 - $1,494) = $1,882. $808 - ceil($564.60)
+    # = $243. Nine months at $216 plus three at $243 give $2,673.
+    snap: {2026-01: 216, 2026-10: 243, 2026: 2_673}
+
+- name: SNAP counts the working daughter's savings outside withheld Nebraska ADC
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_daughter_home
+    people:
+      parent: {<<: *covered_parent, bank_account_assets: 0}
+      child: *covered_child
+      daughter: {<<: *working_daughter, bank_account_assets: 5_500}
+  output:
+    <<: *parent_savings
+    # ADC disregards her account. SNAP counts it above both $4,500 and $4,750.
+    snap_countable_resources: {2026-01: 5_500, 2026-10: 5_500}
+    snap: {2026-01: 0, 2026-10: 0, 2026: 0}
+
+- name: Each Nebraska parent's savings are excluded only in that family's withheld month
+  period: 2026
+  input:
+    people:
+      parent: &saver {age: 41, bank_account_assets: 5_500, ssi: 0}
+      child: {age: 8, ssi: 0}
+      other_parent: *saver
+      other_child: {age: 8, ssi: 0}
+    tax_units: *two_homes
+    families: *two_homes
+    spm_units:
+      first:
+        members: [parent, child]
+        tanf: 0
+        receives_tanf: false
+        ne_adc_has_unissued_grant: {2026-01: true, 2026-02: false}
+      second:
+        members: [other_parent, other_child]
+        tanf: 0
+        receives_tanf: false
+        ne_adc_has_unissued_grant: {2026-01: false, 2026-02: true}
+    households:
+      first: {members: [parent, child], state_code: NE}
+      second: {members: [other_parent, other_child], state_code: NE}
+  output:
+    snap_countable_resources:
+      2026-01: [0, 5_500]
+      2026-02: [5_500, 0]
+
+- name: SNAP counts savings of an ADC unit member barred from the Nebraska grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        <<: *saver
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        snap_alien_qualifying_quarters: 0
+      child: {age: 8}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0, receives_tanf: false, ne_adc_has_unissued_grant: true}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # One year and zero quarters fail both the five-year and 40-quarter tests.
+    ne_adc_unit_member: [true, true]
+    is_snap_resource_excluded_person: [false, true]
+    snap_countable_resources: 5_500
