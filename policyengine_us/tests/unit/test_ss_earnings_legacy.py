@@ -97,8 +97,9 @@ def lawful_aime(person, position, payment_year, names, usually_left_out=5):
     anchor = max(eligible - 2, FIRST_YEAR)
     indexed = []
     for year in range(FIRST_YEAR, payment_year):
+        # 42 U.S.C. 411(b)(2): a loss is no self-employment income.
         cents = sum(
-            round(100 * float(person(name, period(str(year)))[position]))
+            max(round(100 * float(person(name, period(str(year)))[position])), 0)
             for name in names
         )
         cents = min(cents, 100 * (20_000 + (year - FIRST_YEAR) * 1_000))

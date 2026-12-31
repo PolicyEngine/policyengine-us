@@ -23,14 +23,15 @@ class ss_aime(Variable):
     documentation = (
         "Average Indexed Monthly Earnings for Social Security "
         "benefit calculation. Uses ss_aime_input when provided, "
-        "otherwise computes whole dollars from the covered earnings of every "
-        "year before the year asked for. Earnings of a year count from the "
+        "otherwise computes whole dollars from the earnings entered for "
+        "earlier years. Earnings of a year count from the "
         "next January on. The year of eligibility is the one that ss_pia "
         "uses. Somebody eligible before 62 counts as a disabled worker."
     )
     unit = USD
     reference = (
         "https://www.ssa.gov/OACT/COLA/Benefits.html#aime",
+        "https://uscode.house.gov/us/usc/t42/s411/#b",
         "https://uscode.house.gov/us/usc/t42/s415/#b",
         "https://www.ecfr.gov/current/title-20/section-404.211",
     )
@@ -78,7 +79,11 @@ def _compute_aime(person, period, parameters, additional_earnings_variable=None)
     for earnings_year in range(max(first_entry, FIRST_BASE_YEAR), year):
         year_period = period.this_year.offset(earnings_year - year)
         employment_income = person("employment_income", year_period).astype(float)
-        self_employment_income = person("total_self_employment_income", year_period)
+        # 42 U.S.C. 411(b)(2): a loss is no self-employment income, so it takes
+        # nothing off the wages.
+        self_employment_income = max_(
+            person("total_self_employment_income", year_period), 0
+        )
         total_earnings = employment_income + self_employment_income
         if additional_earnings_variable is not None:
             total_earnings = total_earnings + person(

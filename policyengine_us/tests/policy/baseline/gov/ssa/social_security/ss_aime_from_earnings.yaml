@@ -48,6 +48,124 @@
     ss_aime: [1000, 1039]
     ss_pia: [1103.70, 935.10]
 
+- name: An entered year of disability counts before 62
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      disabled_in_2022: {age: 60, social_security_disability_worker_eligibility_year: 2022, employment_income: &half_2014_to_2021 {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 0, 2023: 0, 2024: 0}}
+      no_entry: {age: 60, employment_income: *half_2014_to_2021}
+      disabled_next_year: {age: 60, social_security_disability_worker_eligibility_year: 2025, employment_income: *half_2014_to_2021}
+      sixty_one: {age: 61, social_security_disability_worker_eligibility_year: 2022, employment_income: *half_2014_to_2021}
+      sixty_two: {age: 62, social_security_disability_worker_eligibility_year: 2022, employment_income: *half_2014_to_2021}
+      sixty_two_with_retirement_entry: {age: 62, social_security_disability_worker_eligibility_year: 2022, social_security_retirement_worker_eligibility_year: 2022, employment_income: *half_2014_to_2021}
+    households:
+      home_1: {members: [disabled_in_2022]}
+      home_2: {members: [no_entry]}
+      home_3: {members: [disabled_next_year]}
+      home_4: {members: [sixty_one]}
+      home_5: {members: [sixty_two]}
+      home_6: {members: [sixty_two_with_retirement_entry]}
+  output:
+    # Half the average wage from 2014 to 2021. Eligible in 2022, indexed to
+    # 2020: 224,987.68. In 2024, indexed to 2022: 255,180.56.
+    # 60, disabled in 2022: 1986 to 2021 are 36 years less 5: / 372 = 604.81.
+    # 90% x 604 = 543.60, 8.7% 590.80, 3.2% 609.70.
+    # 60, no entry or 2025: 1986 to 2023 are 38 years less 5: / 396 = 644.40.
+    # 90% x 644 = 579.60.
+    # 61, disabled in 2022: 37 years less 5: / 384 = 585.91. 90% x 585 =
+    # 526.50, 8.7% 572.30, 3.2% 590.60.
+    # 62: the disability entry doesn't say whether the disability lasted, so
+    # the year of turning 62 counts: 40 years less 5: / 420 = 607.57. 90% x 607
+    # = 546.30. With the retirement entry it is 2022, before 62: 1984 to 2021
+    # are 38 years less 5: 224,987.68 / 396 = 568.15. 90% x 568 = 511.20,
+    # 8.7% 555.60, 3.2% 573.30.
+    ss_aime: [604, 644, 644, 585, 607, 568]
+    ss_pia: [609.70, 579.60, 579.60, 590.60, 546.30, 573.30]
+
+- name: A year of disability entered in the second family leaves the first family alone
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      no_entry: {age: 60, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 0, 2023: 0, 2024: 0}}
+      disabled_in_2022: {age: 60, social_security_disability_worker_eligibility_year: 2022, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 0, 2023: 0, 2024: 0}}
+    households:
+      home_1: {members: [no_entry]}
+      home_2: {members: [disabled_in_2022]}
+  output:
+    # Worked out in the case above.
+    ss_aime: [644, 604]
+    ss_pia: [579.60, 609.70]
+
+- name: A year of disability entered in the first family leaves the second family alone
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      disabled_in_2022: {age: 60, social_security_disability_worker_eligibility_year: 2022, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 0, 2023: 0, 2024: 0}}
+      no_entry: {age: 60, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 0, 2023: 0, 2024: 0}}
+    households:
+      home_1: {members: [disabled_in_2022]}
+      home_2: {members: [no_entry]}
+  output:
+    ss_aime: [604, 644]
+    ss_pia: [609.70, 579.60]
+
+- name: A business loss takes nothing off the average
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      loss_year: {age: 62, employment_income: &wages_to_2024 {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 70_770, 2025: 0, 2026: 0}, self_employment_income: {2025: -42_000, 2026: 0}}
+      sstb_loss_year: {age: 62, employment_income: *wages_to_2024, sstb_self_employment_income: {2025: -42_000, 2026: 0}}
+      no_business: {age: 62, employment_income: *wages_to_2024}
+      small_profit: {age: 62, employment_income: *wages_to_2024, self_employment_income: {2025: 400, 2026: 0}}
+      loss_beside_wages: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 0, 2025: 70_770, 2026: 0}, self_employment_income: {2025: -42_000, 2026: 0}}
+    households:
+      home_1: {members: [loss_year]}
+      home_2: {members: [sstb_loss_year]}
+      home_3: {members: [no_business]}
+      home_4: {members: [small_profit]}
+      home_5: {members: [loss_beside_wages]}
+  output:
+    # 42 U.S.C. 411(b)(2): net earnings under $400 are no self-employment
+    # income, so a loss counts as zero. Half the average wage from 2014 to
+    # 2023, indexed to 2024: 349,232.90. With wages of 70,770:
+    # 420,002.90 / 420 = 1,000.01. 90% x 1,000 = 900.00.
+    # A profit of $400: 420,402.90 / 420 = 1,000.96, the same whole dollars.
+    ss_aime: [1000, 1000, 1000, 1000, 1000]
+    ss_pia: [900, 900, 900, 900, 900]
+
+- name: Older earnings entered in the second family leave the first family's loss at zero
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      loss_year: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 70_770, 2025: 0, 2026: 0}, self_employment_income: {2025: -42_000, 2026: 0}}
+      older_earnings: {birth_year: 1957, age: 69, ss_aime_input: 1_000, employment_income: {1991: 21_811.60, 1992: 0}}
+    households:
+      home_1: {members: [loss_year]}
+      home_2: {members: [older_earnings]}
+  output:
+    # The first worker as in the case above, the second as in ss_aime.yaml.
+    ss_aime: [1000, 1000]
+    ss_pia: [900, 1103.70]
+
+- name: Older earnings entered in the first family leave the second family's loss at zero
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      older_earnings: {birth_year: 1957, age: 69, ss_aime_input: 1_000, employment_income: {1991: 21_811.60, 1992: 0}}
+      loss_year: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 70_770, 2025: 0, 2026: 0}, self_employment_income: {2025: -42_000, 2026: 0}}
+    households:
+      home_1: {members: [older_earnings]}
+      home_2: {members: [loss_year]}
+  output:
+    ss_aime: [1000, 1000]
+    ss_pia: [1103.70, 900]
+
 - name: The year of eligibility is never later than the year asked for
   period: 2026
   absolute_error_margin: 0.001
