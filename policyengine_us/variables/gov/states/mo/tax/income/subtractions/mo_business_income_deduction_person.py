@@ -20,6 +20,8 @@ def business_deduction(person, period, parameters, include_farms):
             ordinary != 0,
             service != 0,
             pass_through != 0,
+            person("partnership_income", period) != 0,
+            person("s_corp_income", period) != 0,
             farm != 0,
             farm_rent != 0,
             person("rental_income", period) != 0,
