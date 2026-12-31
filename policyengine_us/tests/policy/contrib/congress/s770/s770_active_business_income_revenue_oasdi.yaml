@@ -10,6 +10,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 100_000
     s770_active_taxable_base: 100_000
@@ -35,6 +36,7 @@
     s_corp_income: 20_000
     niit_magi: 230_000
     filing_status: SINGLE
+    state_code: TX
   output:
     # NII still takes 20,000 of the shared 30,000 MAGI excess first.
     s770_nii_taxable_base: 20_000
@@ -60,6 +62,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     net_investment_income_tax: 32_400
     s770_existing_niit_revenue_oasdi: 0

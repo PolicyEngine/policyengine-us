@@ -28,6 +28,7 @@
     passive_partnership_s_corp_income: 100_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     partnership_s_corp_income: 300_000
     net_investment_income: 100_000
@@ -79,6 +80,7 @@
     s_corp_income: 100_000
     niit_magi: 199_999
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 0
     s770_active_taxable_base: 0
@@ -95,6 +97,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_addon_tax: 0
     s770_active_business_income_tax: 0
@@ -111,6 +114,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 100_000
     s770_active_taxable_base: 0
@@ -131,6 +135,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 100_000
     s770_active_taxable_base: 100_000
@@ -151,6 +156,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 100_000
     s770_active_taxable_base: 100_000
@@ -195,6 +201,7 @@
     s_corp_income: -10_000
     niit_magi: 250_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_base: 20_000
     s770_active_business_income: -10_000
@@ -233,6 +240,7 @@
     s_corp_income: -10_000
     niit_magi: 250_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 20_000
     s770_active_taxable_base: 0
@@ -289,6 +297,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_addon_tax: 0
     s770_active_business_income_tax: 0
@@ -508,6 +517,7 @@
     s770_passive_se_income: 40_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     # N = 100,000 - 40,000; A = 300,000 - 100,000 - (150,000 - 40,000).
     s770_nii_base: 60_000
@@ -624,6 +634,7 @@
     s770_passive_se_income:
       2024: 100_000
     filing_status: SINGLE
+    state_code: TX
   output:
     # All the passive income is also self-employment income: 50,000 is left.
     s770_nii_base: 50_000

@@ -690,5 +690,8 @@
         # The minimum QBI deduction counts the 2,000 of rental income but not
         # the passive farm rental loss, so the deduction is 400 instead of 0.
         # Tax falls by 24% x 400 = 96, from 40330.20703125.
-        income_tax_before_refundable_credits: 40234.20703125
+        # Form 8960 line 9b then takes off the income tax share allocable to
+        # investment income: 12,011.92 x 1,853.41 / 234,414.20 = 94.97, so
+        # NIIT falls by 3.8% x 94.97 = 3.61, from 40234.20703125.
+        income_tax_before_refundable_credits: 40230.598
         state_income_tax_before_refundable_credits: 11919.0576171875

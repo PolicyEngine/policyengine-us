@@ -10,6 +10,7 @@
     s_corp_income: 20_000
     niit_magi: 230_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 20_000
     s770_active_taxable_base: 10_000
@@ -30,6 +31,7 @@
     s_corp_income: 20_000
     niit_magi: 230_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_taxable_base: 20_000
     s770_active_taxable_base: 10_000
@@ -70,6 +72,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_addon_tax: 12_400
     s770_active_business_income_tax: 0
@@ -87,6 +90,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_nii_addon_tax: 0
     s770_active_business_income_tax: 16_200

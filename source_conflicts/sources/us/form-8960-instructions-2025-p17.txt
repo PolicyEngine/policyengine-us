@@ -1,0 +1,124 @@
+Source: https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=17
+Pages 17-17, text extracted with pdftotext (poppler), reading order.
+
+fiduciaries’ fees and expenses of litigation, which are
+ordinary and necessary in connection with the
+performance of the duties of administration if properly
+deducted on your return when calculating your U.S.
+regular income tax under section 67(e).
+Section 212 expenses deductible in computing
+adjusted gross income. For individuals, the deductions
+under section 212 for ordinary and necessary expenses
+would typically be classified as miscellaneous itemized
+deductions; however, section 62(a)(4) defines AGI as
+gross income less allowable (above-the-line) deductions
+under section 212, relating to expenses for the production
+of income attributable to property held for the production
+of rents or royalties. Regulations section 1.1411-4(f)(2)
+allows section 62(a)(4) deductions for individuals with an
+activity related to property held for the production of rents
+or royalties. Individuals are allowed an above-the-line
+deduction for expenses related to that activity (even if the
+activity related to property held for the production of rents
+or royalties doesn't rise to the level of a trade or business).
+Allowable deductions attributable to property held for
+the production of rents or royalties also includes depletion
+under section 611.
+A section 62(a)(4) above-the-line deduction includes
+section 212 amounts paid for tax advice related to
+property held for the production of rents or royalties, for
+example, preparation of Schedule E, and amounts paid for
+resolving an asserted tax deficiency related to property
+held for the production of rents or royalties, and are
+allowed in figuring adjusted gross income. Note, however,
+that expenses to perfect or defend Title are not allowed
+under Regulations section 1.263(a)-2(e).
+If you have more than one of the deductions described
+above, you may use a different method of allocation for
+each one. The reasonable method of allocation may differ
+from year to year.
+Examples of reasonable methods of allocation include,
+but aren’t limited to, an allocation of the deduction based
+on the ratio of the amount of a taxpayer’s gross investment
+income (Form 8960, line 8) to the amount of the taxpayer’s
+AGI. In the case of an estate or trust, an allocation of a
+deduction under Regulations section 1.652(b)-3(b), and in
+the case of an ESBT, Regulations section 1.641(c)-1(h), is
+also a reasonable method.
+Example. An example will illustrate a reasonable
+method of allocation.
+Deductions taken into account in figuring net
+investment income (NII) can include adjustments to
+income and itemized deductions. The itemized deduction
+for state and local income taxes under section 164(a)(3) is
+an allowable deduction listed in Regulations section
+1.1411-4(f)(3)(iii) that specifically requires application of
+the Regulations section 1.1411-4(g)(1) allocation rules.
+Deductions that are allocable to both NII and excluded
+income may be determined by using any reasonable
+method, per Regulations section 1.1411-4(g)(1). For
+illustrative purposes, one reasonable method may be an
+allocation of a deduction based on an NII-to-gross income
+ratio.
+Assume a taxpayer, who is an unmarried individual and
+a U.S. citizen, earns $100,000 in wages and $60,000 of
+Instructions for Form 8960 (2025)
+
+Schedule E (Form 1040) net rental income. Total income
+is $160,000 ($60,000 + $100,000). Wages are not subject
+to the net investment income tax (NIIT) under Regulations
+section 1.1411-1(d)(4)(ii), but the Schedule E income is
+subject to NIIT under section 1411(c)(1)(A) and (B). The
+Schedule E income makes up 38% of gross income
+($60,000/$160,000).
+Taxpayer reports $10,000 on Schedule A (Form 1040)
+for section 164(a)(3) state and local income taxes,
+allowable under Regulations section 1.1411-4(f)(3)(iii).
+Under the NII-to-gross income ratio, the taxpayer allocates
+38% of the $10,000 deduction ($3,800) to NII and 62% of
+the $10,000 deduction ($6,200) to excluded income
+(wages). Taxpayer has no other allowable deductions.
+The taxpayer’s NII is $56,200 ($60,000 - $3,800).
+Note: If an estate or trust allocates expenses for regular
+income tax purposes under Regulations section
+1.652(b)-3(b) or 1.641(c)-1(h), any deviation from that
+allocation may not be a reasonable allocation method for
+NIIT purposes.
+Items not deductible in calculating net investment income. Unless a deduction is specifically identified as
+properly allocable to NII in the section 1411 regulations, or
+in supplemental guidance issued by the IRS in the Internal
+Revenue Bulletin, the deduction isn’t permitted.
+
+Line 9a—Investment Interest Expense
+Investment interest expense is excepted from
+miscellaneous itemized deductions under section 67(b)(1)
+and is a properly allocable expense for purposes of
+figuring NII.
+Enter on Form 8960, line 9a, interest expense you paid
+or accrued during the tax year deducted on Schedule A
+(Form 1040), line 9. Estates and trusts enter the amount
+from Form 4952, line 8 (if not required to file Form 4952,
+use the form as a worksheet). For individuals filing a Form
+1040-NR, include only the amount of investment interest
+expense deduction for your U.S. residency period.
+Note: If Form 4952 includes investment interest expense
+that’s deducted on Schedule E (Form 1040) and already
+taken into account on line 4a, don’t include the same
+amount on line 9a.
+Note: If you own a CFC or QEF for which a section
+1.1411-10(g) election isn’t in effect, you may calculate
+your section 163(d) investment expense deduction for
+NIIT purposes differently than for regular income tax
+purposes. See Regulations section 1.1411-10(c)(5) for
+additional guidance. Any modification to your section
+163(d) investment expense deduction for NIIT purposes is
+taken into account on line 6.
+
+Line 9b—State, Local, and Foreign Income Tax
+Include state, local, and foreign income taxes you paid for
+the tax year that are attributable to NII. Include also state,
+local, and foreign real property taxes paid for the tax year,
+as well as state and local personal property taxes paid
+that are attributable to NII. See the Instructions for
+17
+
