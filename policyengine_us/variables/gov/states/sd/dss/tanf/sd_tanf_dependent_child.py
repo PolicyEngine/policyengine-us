@@ -23,9 +23,17 @@ def is_full_time_secondary(person, period, monthly, *, for_earnings=False):
         "is_in_secondary_school", year
     )
     full_month = monthly == SDTANFSchoolAttendance.FULL_TIME_SECONDARY
-    # Wages use monthly attendance first. Dependency uses the annual entry first.
+    # Wages use the monthly entries if the pupil has any in the year.
+    # Dependency uses the annual entry first.
     if for_earnings:
-        unspecified = monthly == SDTANFSchoolAttendance.BELOW_HALF_TIME
+        unspecified = np.all(
+            [
+                person("sd_tanf_school_attendance", month)
+                == SDTANFSchoolAttendance.BELOW_HALF_TIME
+                for month in year.get_subperiods(MONTH)
+            ],
+            axis=0,
+        )
         return full_month | (unspecified & (full_year | (unknown & general)))
     return full_year | (unknown & (full_month | general))
 
@@ -53,7 +61,10 @@ class sd_tanf_dependent_child(Variable):
         # Ignore monthly attendance for dependency only, preserving annual inputs.
         unresolved = unit.any((age < NON_STUDENT_AGE_LIMIT) & ~settled)
         attendance = person("sd_tanf_school_attendance", period).copy()
-        attendance[unresolved] = SDTANFSchoolAttendance.BELOW_HALF_TIME.index
+        meets_conditions = person("sd_tanf_meets_child_dependency_conditions", period)
+        attendance[unresolved | ~meets_conditions] = (
+            SDTANFSchoolAttendance.BELOW_HALF_TIME.index
+        )
         full_time_secondary = is_full_time_secondary(person, period, attendance)
         return age < where(
             full_time_secondary, FULL_TIME_SECONDARY_AGE_LIMIT, NON_STUDENT_AGE_LIMIT

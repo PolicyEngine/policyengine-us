@@ -9,6 +9,19 @@
         person_id: 11
         parent_1_id: 10
         parent_2_id: 99
+        sd_tanf_meets_child_dependency_conditions: &dependent
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
         sd_tanf_school_attendance: &spring
           2026-01: FULL_TIME_SECONDARY
           2026-02: FULL_TIME_SECONDARY
@@ -81,19 +94,7 @@
           2026-10: 400
           2026-11: 400
           2026-12: 400
-        sd_tanf_meets_child_dependency_conditions: &dependent
-          2026-01: true
-          2026-02: true
-          2026-03: true
-          2026-04: true
-          2026-05: true
-          2026-06: true
-          2026-07: true
-          2026-08: true
-          2026-09: true
-          2026-10: true
-          2026-11: true
-          2026-12: true
+        sd_tanf_meets_child_dependency_conditions: *dependent
     households: *home
   output:
     # Exempt wages leave 6 x $564 + 6 x $601 = $6,990.
@@ -276,6 +277,7 @@
         person_id: 11
         is_tax_unit_dependent: true
         sd_tanf_school_attendance: *spring
+        sd_tanf_meets_child_dependency_conditions: *dependent
       brother: &eight {<<: *four, age: 8}
   output:
     # ($3,000 - $90) x 0.8 = $2,328 exceeds both rates. 12 x $0 = $0.
@@ -440,3 +442,188 @@
   output:
     # ($400 - $90) x 0.8 = $248. $6,990 - 12 x $248 = $4,014.
     sd_tanf: 4_014
+
+- name: Monthly school with two working parents and no support entry in 2024
+  period: 2024
+  input: &parents
+    people: &family_2024
+      parent: &first_parent {<<: *one_child, employment_income_before_lsr: 2_400}
+      partner: &second_parent
+        age: 34
+        person_id: 11
+        own_children_in_household: 1
+        employment_income_before_lsr: 1_200
+      pupil: &pupil_2024
+        age: 18
+        person_id: 12
+        parent_1_id: 10
+        parent_2_id: 11
+        sd_tanf_school_attendance: &year_2024
+          2024-01: FULL_TIME_SECONDARY
+          2024-02: FULL_TIME_SECONDARY
+          2024-03: FULL_TIME_SECONDARY
+          2024-04: FULL_TIME_SECONDARY
+          2024-05: FULL_TIME_SECONDARY
+          2024-06: FULL_TIME_SECONDARY
+          2024-07: FULL_TIME_SECONDARY
+          2024-08: FULL_TIME_SECONDARY
+          2024-09: FULL_TIME_SECONDARY
+          2024-10: FULL_TIME_SECONDARY
+          2024-11: FULL_TIME_SECONDARY
+          2024-12: FULL_TIME_SECONDARY
+    tax_units: &returns
+      <<: *pair
+      separate: {members: [partner]}
+    marital_units: &unmarried
+      one: {members: [parent]}
+      two: {members: [partner]}
+      three: {members: [pupil]}
+    spm_units:
+      family: &parents_unit {members: [parent, partner, pupil]}
+    households:
+      home: &parents_home {<<: *parents_unit, state_code: SD}
+  output:
+    # No qualifying month without evidence of lost support. 12 x $0 = $0.
+    sd_tanf: 0.0000
+
+- name: Monthly school with support conditions explicitly false in 2024
+  period: 2024
+  input:
+    <<: *parents
+    people:
+      <<: *family_2024
+      pupil:
+        <<: *pupil_2024
+        sd_tanf_meets_child_dependency_conditions:
+          2024-01: false
+          2024-02: false
+          2024-03: false
+          2024-04: false
+          2024-05: false
+          2024-06: false
+          2024-07: false
+          2024-08: false
+          2024-09: false
+          2024-10: false
+          2024-11: false
+          2024-12: false
+  output:
+    # Neither parent has stopped providing support. 12 x $0 = $0.
+    sd_tanf: 0.0000
+
+- name: Monthly school with two working parents and no support entry in 2026
+  period: 2026
+  input:
+    <<: *parents
+    people: &family_2026
+      <<: *family_2024
+      pupil: &pupil_2026 {<<: *pupil_2024, sd_tanf_school_attendance: *year}
+  output:
+    # No qualifying month without evidence of lost support. 12 x $0 = $0.
+    sd_tanf: 0.0000
+
+- name: Monthly school with an incapacitated parent in 2026
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      <<: *family_2026
+      pupil: &supported
+        <<: *pupil_2026
+        sd_tanf_meets_child_dependency_conditions: *dependent
+  output:
+    # 6 x $631 + 6 x $672 - 12 x ($88 + $8) = $6,666.
+    sd_tanf: 6_666.0000
+
+- name: Monthly school qualifies the pupil when a parent leaves in June
+  period: 2026
+  input:
+    <<: *only_child
+    people:
+      parent: *parent
+      pupil:
+        <<: *graduate
+        sd_tanf_school_attendance: *year
+        sd_tanf_meets_child_dependency_conditions:
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    # 5 x $0 + $564 + 6 x $601 = $4,170.
+    sd_tanf: 4_170.0000
+
+- name: Monthly school exempts a dependent 18-year-old's wages throughout 2024
+  period: 2024
+  input:
+    <<: *only_child
+    people:
+      parent: *parent
+      pupil:
+        <<: *paid_pupil
+        parent_1_id: 10
+        parent_2_id: 99
+        employment_income_before_lsr: 6_000
+        sd_tanf_school_attendance: *year_2024
+  output:
+    # All $500 per month is exempt. 12 x $627 = $7,524.
+    sd_tanf: 7_524.0000
+
+- name: Monthly school ending in May limits the wage exemption at 17
+  period: 2026
+  input:
+    <<: *only_child
+    people:
+      parent: *parent
+      pupil: {<<: *teen, parent_2_id: 99, sd_tanf_school_attendance: *spring}
+  output:
+    # ($400 - $90) x 0.8 = $248 counts from June.
+    # 5 x $564 + ($564 - $248) + 6 x ($601 - $248) = $5,254.
+    sd_tanf: 5_254.0000
+
+- name: Monthly school qualifies only the second family with an incapacitated parent
+  period: 2026
+  input: &two_homes
+    people:
+      <<: *family_2026
+      adult: &other_first {<<: *first_parent, person_id: 20}
+      coparent: &other_second {<<: *second_parent, person_id: 21}
+      student: &other_pupil {<<: *supported, person_id: 22, parent_1_id: 20, parent_2_id: 21}
+    tax_units:
+      <<: *returns
+      other: {members: [adult, student]}
+      single: {members: [coparent]}
+    marital_units:
+      <<: *unmarried
+      four: {members: [adult]}
+      five: {members: [coparent]}
+      six: {members: [student]}
+    spm_units:
+      first: *parents_unit
+      second: &other_unit {members: [adult, coparent, student]}
+    households:
+      first: *parents_home
+      second: &other_home {<<: *other_unit, state_code: SD}
+  output:
+    # 12 x $0 and 6 x ($631 + $672) - 12 x ($88 + $8) = $6,666.
+    sd_tanf: [0.0000, 6_666.0000]
+
+- name: Monthly school qualifies only the first family with an incapacitated parent
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      adult: *other_first
+      coparent: *other_second
+      student: *other_pupil
+      parent: *first_parent
+      partner: *second_parent
+      pupil: *pupil_2026
+    spm_units: {first: *other_unit, second: *parents_unit}
+    households: {first: *other_home, second: *parents_home}
+  output:
+    # 6 x ($631 + $672) - 12 x ($88 + $8) = $6,666 and 12 x $0.
+    sd_tanf: [6_666.0000, 0.0000]
