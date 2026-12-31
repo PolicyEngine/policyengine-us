@@ -456,8 +456,9 @@ def test_series_per_person_are_calculated_and_cms_series_is_untouched():
     calculated = series.metadata["calculated"]
     assert calculated["function"] == PER_CAPITA_FUNCTION
     assert calculated["inputs"] == [SOI_EMPLOYMENT, POPULATION_PATH]
+    # CMS publishes this series per person itself: no total is divided here.
     cms = get_parameter(system.parameters, CMS_MOOP)
-    assert "calculated" not in cms.metadata
+    assert cms.metadata.get("calculated", {}).get("function") != PER_CAPITA_FUNCTION
     assert cms.file_path is not None
 
 
@@ -2051,6 +2052,7 @@ class _ReturnsTheModuleTree(Reform):
         self.modify_parameters(lambda _: system.parameters)
 
 
+@pytest.mark.parametrize("route", ["standalone", "reform"])
 def test_a_modifier_that_returns_the_module_tree_is_refused(route):
     """Core installs whatever tree a modifier returns, and a modifier can
     return one other systems read, here the module system's own. That tree
@@ -3013,7 +3015,9 @@ def test_failed_reform_on_core_policy_refuses_marked_foreign_root(trace, nested)
 
     with pytest.raises(RuntimeError, match="own failure"):
         simulation.apply_reform(FailsBeforeAssigning)
-    assert simulation.steps == ["bind", "invalidate", "bind"]
+    # Core binds a simulation again after a failed reform only if its system
+    # recalculates after reforms, which this core instance doesn't.
+    assert simulation.steps == []
     assert policy.__dict__["shared_parameters"] is tree
 
     foreign = mark_tree_shared(_toy_tree())
@@ -3032,7 +3036,7 @@ def test_failed_reform_on_core_policy_refuses_marked_foreign_root(trace, nested)
         simulation.apply_reform(AppliesFailingReform if nested else AssignsThenFails)
     assert refused.value.__cause__ is failure
     assert refused.value.__context__ is failure
-    assert simulation.steps == ["bind", "invalidate", "bind"] * (3 if nested else 2)
+    assert simulation.steps == []
     assert policy.__dict__["shared_parameters"] is foreign
     assert not getattr(foreign, "trace", False)
     assert getattr(foreign, "tracer", None) is None

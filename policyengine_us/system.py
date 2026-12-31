@@ -4906,6 +4906,10 @@ class OwnParameterTreeReformMixin:
     for it too, with its own error as the cause. Discard a simulation
     refused for its tree. Core applies each member of a tuple through
     ``apply_reform`` again, so each member is checked.
+
+    On a simulation that runs on a core ``Reform`` instance, which registers
+    a reform's variables without ``load_variable``, it then points each input
+    that grows with a national total at the total's series per person.
     """
 
     def apply_reform(self, reform):
@@ -4919,6 +4923,10 @@ class OwnParameterTreeReformMixin:
             refuse_tree_after_failure(error, refuse_unowned_tree, policy, tree)
             raise
         refuse_unowned_tree(policy, tree)
+        if not isinstance(self.tax_benefit_system, CountryTaxBenefitSystem):
+            # A core ``Reform`` instance registers the reform's variables
+            # through core's loader, not ``load_variable``.
+            _point_supplied_inputs_at_per_capita_series(self.tax_benefit_system)
         return result
 
 
