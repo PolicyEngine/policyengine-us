@@ -111,7 +111,7 @@ def is_relative_not_parent(person, period, is_parent, counted, guardian):
     names_two = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
     settled = np.zeros(person.count, dtype=int)
     is_grandparent = np.zeros(person.count, dtype=bool)
-    other_child = np.zeros(person.count, dtype=bool)
+    other_children = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.spm_unit):
         child = (member >= 0) & (member != own_index) & preschool[member]
         named = np.zeros(person.count, dtype=bool)
@@ -134,7 +134,7 @@ def is_relative_not_parent(person, period, is_parent, counted, guardian):
         settled += child & names_two[member]
         is_grandparent |= child & grandparent
         # A child who names this person is already in linked_child_count.
-        other_child |= (
+        other_children += (
             (member >= 0)
             & ~named
             & ~(preschool | names_two)[member]
@@ -153,17 +153,14 @@ def is_relative_not_parent(person, period, is_parent, counted, guardian):
         return on_return | (at_home & relative[spouse])
 
     # Without entered roles the return can take the child's other parent for the
-    # spouse of a relative. A child count that no other person at home can
-    # explain shows this, and so do an age close to the known parent's and a
-    # sibling who seems to be the spouse.
+    # spouse of a relative. If linked children and all other possible children
+    # together fall short of the reported count, it must include a preschooler.
     relative = every_child & ~guardian
-    unexplained = person("own_children_in_household", period) > linked_child_count(
-        person, period
-    )
+    explained = linked_child_count(person, period) + other_children
     may_be_parent = (settled < children) & (
         ~married_to(relative & is_grandparent)
         | (age < oldest_parent + PARENT_AGE_GAP)
-        | (unexplained & ~other_child)
+        | (person("own_children_in_household", period) > explained)
     )
     relatives_spouse = married_to(relative) & ~named_by_child & ~may_be_parent
     return (sibling & ~is_parent) | every_child | relatives_spouse
