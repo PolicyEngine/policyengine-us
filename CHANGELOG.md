@@ -1,3 +1,10 @@
+## [2.302.3] - 2026-12-31
+
+### Fixed
+
+- For Washington's senior property tax exemption, enter an unmarried partner's Social Security in `wa_pte_cotenant_disposable_income` with the partner's other income. Since 2.301.24, a partner entered with `is_related_to_head_or_spouse: false` is off the owner's federal return, so the estimate no longer adds those benefits by itself.
+
+
 ## [2.302.2] - 2026-12-31
 
 ### Fixed
