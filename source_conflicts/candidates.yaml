@@ -29213,7 +29213,7 @@ candidates:
   program: liheap
   years:
     from: 2026
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does every eligible Washington household receive the plan's $250 minimum regular heating benefit, or
     does the award follow the worksheet's share of the annual heat cost?
@@ -29242,7 +29242,8 @@ candidates:
   note: PE-US applies the plan minimum and maximum, then caps the award at the reported annual heating cost, as chosen
     on 2026-10-06; no Washington source states the cap. A household whose heat is included in rent, with a known fuel
     and no reported cost, now receives the $250 minimum with no cost cap, because the surrogate heat cost schedule
-    is not published.
+    is not published. The FY2027 plan (section 2.6, page 10) keeps the $250 minimum, and the FY2027 benefit matrix
+    workbook prints no minimum.
 - id: us-wa:liheap-plan-agency-income-items
   program: liheap
   years:

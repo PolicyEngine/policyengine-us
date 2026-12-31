@@ -1819,8 +1819,8 @@ programs:
         full_name: Washington Low Income Home Energy Assistance Program
         variable: wa_liheap
         parameter_prefix: gov.states.wa.commerce.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
       - state: WI
         status: partial
         name: Wisconsin WHEAP
