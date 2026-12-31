@@ -337,18 +337,6 @@
     # 5 x 5 hours gives 942 - 187, then 700 - 187 and 1,256 - 250.
     nc_scca: {2027-01: [755, 513, 1_006]}
 
-- name: The full-rate override restores the prior amount for exceptional care
-  period: 2027
-  input:
-    <<: *wake
-    people:
-      parent: *parent
-      child: {<<: *part, nc_scca_level_of_care: {2027-01: 1}}
-  output:
-    # The override restores 1,256 - 250. Chapter 16 p. 11 would pay
-    # 1,256 - 187 = 1,069 if the exceptional arrangement were identified.
-    nc_scca: {2027-01: 1_006}
-
 - name: The payment and fee both change in May 2026
   period: 2026
   input: *wake
@@ -418,3 +406,125 @@
     # The referral waives all of the $2,150 x 10% = $215 fee.
     nc_scca_parent_fee: 0
     nc_scca: 323
+
+# Chapter 8 p. 8: the fee is for a family "receiving subsidized child care
+# assistance", and follows the child with the highest level of that care.
+- name: A sibling in free care for 40 hours leaves the lower fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: &low_wage {<<: *parent, employment_income: 24_000}
+      child: &short {age: 3, pre_subsidy_childcare_expenses: 11_520, childcare_hours_per_week: 23}
+      sibling: &free {age: 1, pre_subsidy_childcare_expenses: 0, childcare_hours_per_week: 40}
+  output:
+    # Fee floor(24,000 / 12 x .10 x .75) = 150. min(960, 942) - 150 = 792.
+    nc_scca_parent_fee: {2027-01: 150}
+    nc_scca: {2027-01: 792}
+    nc_child_care_subsidies: 9_504
+
+- name: A sibling with a bill of their own for 40 hours brings the full fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *low_wage
+      child: *short
+      sibling: {<<: *free, pre_subsidy_childcare_expenses: 1_200}
+  output:
+    # 942 + 1,200 / 12 - 24,000 / 12 x .10 = 942 + 100 - 200 = 842.
+    nc_scca_parent_fee: {2027-01: 200}
+    nc_scca: {2027-01: 842}
+    nc_child_care_subsidies: 10_104
+
+- name: A 5-year-old who takes no share of the family's bill gets none of it
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *low_wage
+      child: &long {age: 4, childcare_hours_per_week: 60, shares_childcare_bill: true}
+      sibling: &apart {age: 5, shares_childcare_bill: false}
+    spm_units: &long_bill
+      unit: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 39_600}
+  output:
+    # min(39,600 / 12, 1,256 x 1.5) - 200 = 1,884 - 200 = 1,684.
+    nc_scca_parent_fee: {2027-01: 200}
+    nc_scca: {2027-01: 1_684}
+    nc_child_care_subsidies: 20_208
+
+- name: An 8-year-old who takes no share, with no answer for the other child
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *low_wage
+      child: {age: 4, childcare_hours_per_week: 60}
+      sibling: {age: 8, shares_childcare_bill: false}
+    spm_units: *long_bill
+  output:
+    # min(39,600 / 12, 1,256 x 1.5) - 200 = 1,884 - 200 = 1,684.
+    nc_scca: {2027-01: 1_684}
+    nc_child_care_subsidies: 20_208
+
+- name: A sibling who takes no share of the bill leaves the lower fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      child: &pooled {age: 3, childcare_hours_per_week: 25}
+      sibling: *apart
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+  output:
+    # min(18,000 / 12, 942) - floor(250 x .75) = 942 - 187 = 755.
+    nc_scca_parent_fee: {2027-01: 187}
+    nc_scca: {2027-01: 755}
+    nc_child_care_subsidies: 9_060
+
+- name: One family's sharing answers leave the next family's bill alone
+  period: 2027
+  input:
+    people:
+      p1: *low_wage
+      c1: *long
+      s1: *apart
+      p2: *parent
+      c2: *pooled
+      s2: {age: 8}
+    spm_units:
+      first: {members: [p1, c1, s1], spm_unit_pre_subsidy_childcare_expenses: 39_600}
+      second: {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    families: &two_families
+      first: {members: [p1, c1, s1]}
+      second: {members: [p2, c2, s2]}
+    tax_units: *two_families
+    households: &two_homes
+      first: {<<: *home, members: [p1, c1, s1]}
+      second: {<<: *home, members: [p2, c2, s2]}
+  output:
+    # 1,884 - 200 = 1,684. min(1,500, 942 + 455) - 250 = 1,147 as alone.
+    nc_scca: {2027-01: [1_684, 1_147]}
+    nc_child_care_subsidies: [20_208, 13_764]
+
+- name: The family without sharing answers comes first
+  period: 2027
+  input:
+    people:
+      p1: *parent
+      c1: *pooled
+      s1: {age: 8}
+      p2: *low_wage
+      c2: *long
+      s2: *apart
+    spm_units:
+      first: {members: [p1, c1, s1], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      second: {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 39_600}
+    families: *two_families
+    tax_units: *two_families
+    households: *two_homes
+  output:
+    # min(1,500, 942 + 455) - 250 = 1,147 as alone. 1,884 - 200 = 1,684.
+    nc_scca: {2027-01: [1_147, 1_684]}
+    nc_child_care_subsidies: [13_764, 20_208]

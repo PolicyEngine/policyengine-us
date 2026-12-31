@@ -1,10 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.states.nc.ncdhhs.scca.nc_scca_level_of_care import (
-    weekly_care_hours,
+from policyengine_us.variables.gov.states.nc.ncdhhs.scca._payment import (
+    nc_scca_child_bills,
 )
-from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
-    reports_childcare_charge,
+from policyengine_us.variables.gov.states.nc.ncdhhs.scca.nc_scca_level_of_care import (
+    nc_scca_level_of_care,
+    weekly_care_hours,
 )
 
 
@@ -27,21 +28,11 @@ def _monthly_fee_income(spm_unit, period, sources):
 
 
 def _in_care(spm_unit, year):
-    person = spm_unit.members
-    charge = person("pre_subsidy_childcare_expenses", year)
-    reported = reports_childcare_charge(person, year) & (person("age", year) < 18)
-    has_own_bill = reported & spm_unit.project(spm_unit.any(reported & (charge > 0)))
-    own_bill = where(has_own_bill, charge, 0)
-    family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-    own_cents = spm_unit.sum(np.rint(own_bill.astype(np.float64) * 100))
-    family_cents = np.rint(family_bill.astype(np.float64) * 100)
+    own_bill, rest, can_share = nc_scca_child_bills(spm_unit, year)
     # Without a complete itemization, a sibling may share the family bill.
-    itemized = (own_cents > 0) & (own_cents >= family_cents)
-    return (
-        (weekly_care_hours(person, year) > 0)
-        | (own_bill > 0)
-        | ~spm_unit.project(itemized)
-    )
+    open_bill = (rest > 0) | (spm_unit.sum(own_bill) == 0)
+    hours = weekly_care_hours(spm_unit.members, year)
+    return (own_bill > 0) | (can_share & ((hours > 0) | spm_unit.project(open_bill)))
 
 
 class nc_scca_parent_fee(Variable):
@@ -74,7 +65,7 @@ class nc_scca_parent_fee(Variable):
         fee = round_fee(max_(monthly_income, 0) * p.parent_fee_rate.value)
         if period.start >= (2026, 5, 1):
             counts = covered & ~fee_waived & _in_care(spm_unit, period.this_year)
-            level = person("nc_scca_level_of_care", period)
+            level = nc_scca_level_of_care(person, period, parameters)
             part_time = spm_unit.any(counts) & ~spm_unit.any(counts & (level >= 1))
             fee = where(part_time, np.floor(fee * p.part_time_parent_fee_rate), fee)
         # The waiver covers the referred child's care. A sibling's care bears the fee.
