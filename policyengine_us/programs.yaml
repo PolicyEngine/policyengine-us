@@ -2774,7 +2774,7 @@ programs:
     coverage: NY
     variable: ny_mbi_wpd_eligible
     parameter_prefix: gov.states.ny.hhs.medicaid.mbi_wpd
-    notes: Working and medically improved groups under the current premium moratorium
+    notes: The Basic Coverage group. New York currently collects no premium
 
   - id: il_ihwap
     name: Illinois IHWAP

@@ -1,5 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_infrequent_exclusion import (
+    ssi_infrequent_exclusion,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
+    ssi_student_earnings,
+    ssi_student_exclusion,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -14,17 +21,14 @@ def basic_disability(person, period):
     # A worker can meet the disability standard above substantial gainful activity.
     return (
         person("meets_ssi_disability_criteria", period.this_year)
+        | person("is_disabled", period.this_year)
         | person("is_blind", period.this_year)
         | (person("social_security_disability", period) > 0)
     )
 
 
 def ssi_related(person, period):
-    return (
-        basic_disability(person, period)
-        | person("ny_mbi_wpd_medically_improved", period)
-        | person("is_ssi_aged", period.this_year)
-    )
+    return basic_disability(person, period) | person("is_ssi_aged", period.this_year)
 
 
 def monthly_limit(person, period, parameters, size, rate):
@@ -73,106 +77,36 @@ def child_allocations(person, period):
     return total
 
 
-def default_earnings(person, period):
-    return add(
-        person,
-        period,
-        [
-            "ssi_earned_income",
-            "farm_operations_income",
-            "partnership_self_employment_net_earnings",
-        ],
-    )
-
-
-def earnings(person, period):
-    amount = person("ny_mbi_wpd_earned_income", period)
-    entered = person("ny_mbi_wpd_earned_income_entered", period)
-    if not entered.any():
-        return amount
-    return where(entered, amount, default_earnings(person, period))
-
-
-def default_gross_pay(person, period):
-    wages = max_(person("employment_income", period), 0)
-    pretax = max_(person("pre_tax_health_insurance_premiums", period), 0)
-    return max_(earnings(person, period) + min_(wages, pretax), wages)
-
-
-def _limited_share(amount, prior, cap, joint, index):
-    """Share one limit across a couple without counting either amount twice."""
-    total = amount + where(joint, amount[index], 0)
-    allowed = min_(total, max_(cap - prior, 0))
-    return amount * np.divide(
-        allowed, total, out=np.zeros_like(total, dtype=float), where=total > 0
-    )
-
-
 def budget_income(person, period, parameters):
     """Deduct irregular income and student earnings before the ordinary disregards."""
-    p = parameters(period).gov.ssa.ssi.income.exclusions
-    spouse = _ssi_spouse_index(person, period.this_year)
-    index = np.maximum(spouse, 0)
-    couple = (spouse >= 0) & ~person("receives_ssi", period)[index]
-    related = ssi_related(person, period)
-    joint = couple & related & related[index]
-
-    def irregular(month, source, cap):
-        amount = max_(person(source, month), 0)
-        if not amount.any():
-            return 0
-        prior = np.zeros(person.count)
-        for offset in range(1, (month.start.month - 1) % 3 + 1):
-            used = max_(person(source, month.offset(-offset)), 0)
-            prior = prior + used + where(couple, used[index], 0)
-        return _limited_share(amount, prior, cap, couple, index)
+    p = parameters(period).gov.ssa.ssi.income.exclusions.infrequent_or_irregular
 
     def wages(month):
-        adjusted = earnings(person, month) - person(
-            "self_employment_tax_ald_person", month
-        )
-        one_time = irregular(
+        irregular = ssi_infrequent_exclusion(
+            person,
             month,
             "medicaid_ltss_infrequent_or_irregular_earned_income",
-            p.infrequent_or_irregular.earned_quarterly_cap,
+            p.earned_quarterly_cap,
         )
-        return max_(adjusted - one_time, 0)
+        tax = person("self_employment_tax_ald_person", month)
+        return max_(person("ny_mbi_wpd_earned_income", month) - tax - irregular, 0)
 
-    student = p.blind_or_disabled_working_student
-
-    def attends(month):
-        regular = person("medicaid_ltss_is_ssi_regularly_attending_student", month)
-        explicit = person(
-            "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker", month
-        )
-        enrolled = regular | (
-            ~explicit & person("is_full_time_student", month.this_year)
-        )
-        return enrolled & (person("age_in_month", month) < student.age_limit)
-
-    earned = wages(period)
-    attending = attends(period)
-    if attending.any():
-        # SI 00820.510 E. A student deemor has a separate limit. Two
-        # SSI-related workers share the monthly and calendar-year limits.
-        prior = np.zeros(person.count)
-        for month in period.this_year.get_subperiods(MONTH)[: period.start.month - 1]:
-            eligible = attends(month)
-            if eligible.any():
-                amounts = where(eligible, wages(month), 0)
-                prior = prior + min_(
-                    amounts + where(joint, amounts[index], 0), student.amount
-                )
-        cap = min_(student.amount, max_(student.cap - prior, 0))
-        earned = earned - _limited_share(
-            where(attending, earned, 0), 0, cap, joint, index
-        )
-    irregular_unearned = irregular(
+    # SI 00820.510. A student spouse or parent gets the exclusion too, and an
+    # SSI couple shares one limit.
+    student = ssi_student_exclusion(
+        person,
+        period,
+        parameters,
+        lambda month: ssi_student_earnings(person, month, parameters, wages(month)),
+    )
+    irregular = ssi_infrequent_exclusion(
+        person,
         period,
         "medicaid_ltss_infrequent_or_irregular_unearned_income",
-        p.infrequent_or_irregular.unearned_quarterly_cap,
+        p.unearned_quarterly_cap,
     )
-    return earned, max_(person("ssi_unearned_income", period) - irregular_unearned, 0)
+    unearned = max_(person("ssi_unearned_income", period) - irregular, 0)
+    return wages(period) - student, unearned
 
 
 def work_expenses(person, period):

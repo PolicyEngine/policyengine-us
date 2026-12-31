@@ -82,14 +82,14 @@
     medicaid_working_disabled_buy_in_premium: 0
     medicaid_premium: 0
 
-- name: Illinois worker first eligible in July purchases only August to December.
+- name: An Illinois worker who starts the Buy-In in August pays five months of premiums.
   period: 2026
   input:
     state_code: IL
     age: 40
     employment_income_before_lsr: 54_000
     il_hbwd_eligible:
-      2026-07: true
+      2026-07: false
       2026-08: true
       2026-09: true
       2026-10: true
@@ -102,13 +102,11 @@
       2026-10: 94
       2026-11: 94
       2026-12: 94
-    takes_up_medicaid_buy_in:
-      2026-07: false
-      2026-08: true
     medicaid_cost_if_enrolled: 12_000
   output:
     is_working_disabled_buy_in_for_medicaid: true
     medicaid_enrolled: true
+    # 5 x $94, and 5/12 of $12,000.
     medicaid_working_disabled_buy_in_premium: 470
     medicaid: 5_000
 
@@ -148,7 +146,7 @@
     medicaid_working_disabled_buy_in_premium: 1_800
     medicaid_premium: 1_800
 
-- name: Illinois preserves a full year of family coverage when Buy-In is declined.
+- name: An Illinois worker with a full year of family coverage pays no Buy-In premium.
   period: 2026
   input: &family_extension
     people:
@@ -162,19 +160,6 @@
         bank_account_assets: 21_000
         medicaid_transitional_coverage_months: 12
         medicaid_cost_if_enrolled: 12_000
-        takes_up_medicaid_buy_in:
-          2026-01: false
-          2026-02: false
-          2026-03: false
-          2026-04: false
-          2026-05: false
-          2026-06: false
-          2026-07: false
-          2026-08: false
-          2026-09: false
-          2026-10: false
-          2026-11: false
-          2026-12: false
       child: &child {age: 8}
     tax_units:
       family: {members: [worker, child]}
@@ -190,7 +175,7 @@
         medicaid: 12_000
     medicaid_working_disabled_buy_in_premium: 0
 
-- name: Declining Buy-In after six family months leaves those six months covered.
+- name: An Illinois worker eligible for the Buy-In through July pays only for July after six family months.
   period: 2026
   input:
     <<: *family_extension
@@ -198,24 +183,7 @@
       worker:
         <<: *disabled_parent
         medicaid_transitional_coverage_months: 6
-      child: *child
-  output:
-    people:
-      worker:
-        medicaid_part_year_family_coverage: true
-        medicaid_enrolled_for_any_month: true
-        medicaid: 6_000
-    medicaid_working_disabled_buy_in_premium: 0
-
-- name: An Illinois worker pays only for July after six family months and declines from August.
-  period: 2026
-  input:
-    <<: *family_extension
-    people:
-      worker:
-        <<: *disabled_parent
-        medicaid_transitional_coverage_months: 6
-        takes_up_medicaid_buy_in:
+        il_hbwd_eligible:
           2026-08: false
           2026-09: false
           2026-10: false
@@ -232,10 +200,10 @@
 
 # Countable earnings are ($4,500 - $50 - $65) / 2 = $2,192.50 a month. The
 # premium is 5% of that, rounded down to $109.
-- name: A Mississippi worker with advance payments for January pays for the Buy-In months from February.
+- name: A Mississippi worker on the Marketplace in January pays for the Buy-In from February.
   period: 2026
   absolute_error_margin: 0.01
-  input: &advance_payment_worker
+  input: &buy_in_worker
     state_code: MS
     age: 40
     is_disabled: true
@@ -243,22 +211,22 @@
     weekly_hours_worked: 40
     hours_worked_last_week: 40
     employment_income_before_lsr: 54_000
-    aca_advance_ptc_paid_on_eligible_estimate: true
-    takes_up_medicaid_buy_in: {2026-01: false, 2026-02: true}
+    ms_wd_eligible: {2026-01: false}
   output:
     medicaid_category: WORKING_DISABLED_BUY_IN
-    medicaid_enrolled: false
+    medicaid_enrolled: true
     is_aca_marketplace_enrollee: true
     medicaid_working_disabled_buy_in_premium_person: {2026-01: 0, 2026-02: 109}
     # 11 x $109.
     medicaid_working_disabled_buy_in_premium: 1_199
 
-- name: A Mississippi worker with advance payments who declined no month pays no Buy-In premium.
+- name: A Mississippi worker whose Marketplace plan got advance payments pays no Buy-In premium.
   period: 2026
   absolute_error_margin: 0.01
   input:
-    <<: *advance_payment_worker
-    takes_up_medicaid_buy_in: true
+    <<: *buy_in_worker
+    ms_wd_eligible: true
+    aca_advance_ptc_paid_on_eligible_estimate: true
   output:
     medicaid_enrolled: false
     medicaid_working_disabled_buy_in_premium: 0

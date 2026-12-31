@@ -104,7 +104,6 @@
     age: 19
     monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 19, 2026-11: 19, 2026-12: 19}
     employment_income_before_lsr: 50_000
-    medicaid_household_income_monthly: {2026-09: 4_167, 2026-10: 0}
     tx_medicaid_family_medically_needy_income: {2026-09: 4_167, 2026-10: 0}
     medicaid_family_medically_needy_expenses: {2026-09: 4_300}
     slcsp: 8_400

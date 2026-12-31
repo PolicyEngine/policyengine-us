@@ -66,6 +66,7 @@ def family_coverage(person, period, parameters):
         person, period
     )
     family_months = transitional_months(person, period)
+    no_tx_chip = in_tx & ~person("tx_medicaid_medically_needy_chip_eligible", period)
     pregnant = groups.pregnant[state].astype(bool) & person("is_pregnant", period)
     protected = np.zeros(state.shape, dtype=bool)
     direct = np.zeros(state.shape, dtype=bool)
@@ -75,10 +76,8 @@ def family_coverage(person, period, parameters):
             person("age_in_month", month) < groups.child.age_limit[state]
         )
         florida = in_fl & person("fl_medicaid_family_medically_needy_eligible", month)
-        texas = (
-            in_tx
-            & ~person("tx_medicaid_medically_needy_chip_eligible", month)
-            & person("tx_medicaid_family_medically_needy_eligible", month)
+        texas = no_tx_chip & person(
+            "tx_medicaid_family_medically_needy_eligible", month
         )
         qualifies = (
             (child | parent | pregnant)

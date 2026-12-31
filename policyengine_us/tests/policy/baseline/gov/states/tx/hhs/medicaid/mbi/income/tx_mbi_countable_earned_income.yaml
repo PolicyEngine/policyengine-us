@@ -1,4 +1,4 @@
-- name: Case 1, Texas deducts verified credits and work expenses in the M-6100 order.
+- name: Case 1, Texas deducts work expenses before halving the remainder.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -7,13 +7,11 @@
     meets_ssi_disability_criteria: true
     employment_income: 36_000
     social_security_disability: 18_000
-    tx_mbi_verified_tax_credits: 1_200
     medicaid_ltss_impairment_related_work_expenses: 200
-    tx_mbi_pass_earned_income: 30
   output:
-    # ($3,000 - $100 - $20 - $65 - $200) / 2 - $30.
+    # ($3,000 - $20 - $65 - $200) / 2.
     # Unearned income does not consume the general exclusion here.
-    tx_mbi_countable_earned_income: 1_277.5
+    tx_mbi_countable_earned_income: 1_357.5
 
 - name: Case 2, the working student exclusion reaches the annual cap during May.
   period: 2026

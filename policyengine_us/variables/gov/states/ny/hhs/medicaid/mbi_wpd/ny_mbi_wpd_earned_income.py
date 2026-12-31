@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ny.hhs.medicaid.mbi_wpd._ny_mbi_wpd_budget import (
-    default_earnings,
-)
 
 
 class ny_mbi_wpd_earned_income(Variable):
@@ -17,5 +14,8 @@ class ny_mbi_wpd_earned_income(Variable):
         "https://healthweb-back.health.ny.gov/health_care/medicaid/program/buy_in/docs/working_people_with_disabilities.pdf#page=6",
     )
 
-    def formula(person, period, parameters):
-        return default_earnings(person, period)
+    adds = [
+        "ssi_earned_income",
+        "farm_operations_income",
+        "partnership_self_employment_net_earnings",
+    ]

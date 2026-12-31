@@ -20,28 +20,16 @@ class tx_medicaid_family_medically_needy_resources(Variable):
     )
 
     def formula(person, period, parameters):
-        return default_resources(person, period, parameters)
-
-
-def default_resources(person, period, parameters):
-    # The default covers identifiable liquid assets. Supply a net amount
-    # for additional countable property, multiple vehicles or exclusions
-    # requiring the source of funds. Household vehicle totals cannot
-    # identify the highest-valued exempt vehicle or its owner.
-    assets = add(
-        person,
-        period.this_year,
-        ["bank_account_assets", "stock_assets", "bond_assets"],
-    )
-    ssi_recipient = person("receives_ssi", period) | (person("ssi", period) > 0)
-    return tx_medically_needy_budget(
-        person, period, where(ssi_recipient, 0, assets), parameters
-    )
-
-
-def current_resources(person, period, parameters):
-    amount = person("tx_medicaid_family_medically_needy_resources", period)
-    entered = person("tx_medicaid_family_medically_needy_resources_entered", period)
-    if not entered.any():
-        return amount
-    return where(entered, amount, default_resources(person, period, parameters))
+        # The default covers identifiable liquid assets. Supply a net amount
+        # for additional countable property, multiple vehicles or exclusions
+        # requiring the source of funds. Household vehicle totals cannot
+        # identify the highest-valued exempt vehicle or its owner.
+        assets = add(
+            person,
+            period.this_year,
+            ["bank_account_assets", "stock_assets", "bond_assets"],
+        )
+        ssi_recipient = person("receives_ssi", period) | (person("ssi", period) > 0)
+        return tx_medically_needy_budget(
+            person, period, where(ssi_recipient, 0, assets), parameters
+        )

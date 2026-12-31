@@ -1,9 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
-    current_medicaid_household_income,
-)
-from policyengine_us.variables.gov.states.tx.hhs.medicaid.medically_needy._family_budget import (
-    tx_monthly_guideline,
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    medicaid_income_eligible,
 )
 
 
@@ -11,7 +8,7 @@ class tx_medicaid_medically_needy_chip_eligible(Variable):
     value_type = bool
     entity = Person
     label = "Texas CHIP eligibility before family Medicaid spenddown"
-    definition_period = MONTH
+    definition_period = YEAR
     defined_for = StateCode.TX
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs",
@@ -23,41 +20,28 @@ class tx_medicaid_medically_needy_chip_eligible(Variable):
     def formula(person, period, parameters):
         # A-1359.1 screens CHIP first. Final CHIP eligibility itself reads
         # Medicaid, so leave out the enrollment this test helps determine.
-        hhs = parameters(period).gov.hhs
-        chip = hhs.chip
+        chip = parameters(period).gov.hhs.chip
         disqualifying = [
             source
             for source in chip.disqualifying_health_coverage
             if source != "medicaid_enrolled"
         ]
-        year = period.this_year
-        insured = add(person, year, disqualifying) > 0
-        state = person.household("state_code", year)
-        tx = parameters(period).gov.states.tx.hhs
-        disregard = tx.medicaid.parent.income_limit.fpl_disregard
-        income = current_medicaid_household_income(person, period)
-
-        def within_limit(rate, size):
-            # TA 84 and TA 85 use the chart in effect for the budget month.
-            # The national percentages already include the five-point disregard.
-            standard, deduction = tx_monthly_guideline(
-                person, period, parameters, size, np.round(rate - disregard, 6)
-            )
-            return np.round(income, 2) <= np.round(standard + deduction, 2)
-
-        chip_size = person("chip_household_size", year)
+        insured = add(person, period, disqualifying) > 0
         child = (
-            (person("age_in_month", period) < chip.child.max_age)
-            & person("is_chip_immigration_status_eligible", year)
-            & within_limit(chip.child.income_limit[state], chip_size)
+            (person("age", period) < chip.child.max_age)
+            & person("is_chip_immigration_status_eligible", period)
+            & medicaid_income_eligible(
+                person, period, parameters, chip.child.income_limit.TX, chip=True
+            )
         )
-        household = tx.chip.perinatal.household
-        size = (
-            person("medicaid_household_size", year)
-            if household.counts_other_members_expected_children
-            else chip_size
-        )
-        perinatal = person("is_pregnant", year) & within_limit(
-            chip.fcep.income_limit[state], size
+        # The perinatal program takes the Medicaid household's size once it
+        # counts every member's expected children.
+        household = parameters(period).gov.states.tx.hhs.chip.perinatal.household
+        perinatal = person("is_pregnant", period) & medicaid_income_eligible(
+            person,
+            period,
+            parameters,
+            chip.fcep.income_limit.TX,
+            chip=not household.counts_other_members_expected_children,
         )
         return (child | perinatal) & ~insured

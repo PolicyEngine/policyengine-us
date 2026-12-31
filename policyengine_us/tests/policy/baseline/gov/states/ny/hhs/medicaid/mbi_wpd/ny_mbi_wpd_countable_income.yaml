@@ -20,7 +20,7 @@
       2026-02: true
       2026-03: false
 
-- name: Case 2, general and work deductions precede the approved set-aside.
+- name: Case 2, general and work deductions precede health insurance premiums.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -31,10 +31,9 @@
     ssi_unearned_income: 12_000
     medicaid_ltss_impairment_related_work_expenses: 150
     medicaid_eligibility_health_insurance_premiums: 1_200
-    ny_mbi_wpd_pass_income: 250
   output:
-    # $980 unearned + ($2,785 - $1,393) earned - $100 premiums - $250 PASS.
-    ny_mbi_wpd_countable_income: 2_022
+    # $980 unearned + ($2,785 - $1,393) earned - $100 premiums.
+    ny_mbi_wpd_countable_income: 2_272
 
 - name: Case 3, blind expenses follow the half deduction.
   period: 2026-01
@@ -192,38 +191,6 @@
     medicaid_cost_if_enrolled: 12_000
   output:
     ny_mbi_wpd_countable_income: {2026-03: 3_320}
-    ny_mbi_wpd_eligible: {2026-03: true}
-    medicaid: 1_000
-
-- name: Student exclusion after age 22.
-  period: 2026
-  input:
-    state_code: NY
-    age: 21
-    monthly_age: {2026-02: 22, 2026-03: 22, 2026-04: 22, 2026-05: 22, 2026-06: 22, 2026-07: 22, 2026-08: 22, 2026-09: 22, 2026-10: 22, 2026-11: 22, 2026-12: 22}
-    is_full_time_student: true
-    meets_ssi_disability_criteria: true
-    employment_income_before_lsr: 81_060
-    medicaid_cost_if_enrolled: 12_000
-  output:
-    ny_mbi_wpd_countable_income: {2026-01: 2_130, 2026-05: 3_335, 2026-06: 3_335}
-    ny_mbi_wpd_eligible: {2026-03: false, 2026-06: false}
-    medicaid_coverage_months_if_enrolled: 1
-    medicaid: 1_000
-
-- name: Part-time college student meeting the SSI regular-attendance test in March.
-  period: 2026
-  input:
-    state_code: NY
-    age: 20
-    is_full_time_student: false
-    is_part_time_college_student: true
-    medicaid_ltss_is_ssi_regularly_attending_student: {2026-03: true}
-    meets_ssi_disability_criteria: true
-    employment_income_before_lsr: 81_060
-    medicaid_cost_if_enrolled: 12_000
-  output:
-    ny_mbi_wpd_countable_income: {2026-03: 2_130}
     ny_mbi_wpd_eligible: {2026-03: true}
     medicaid: 1_000
 
