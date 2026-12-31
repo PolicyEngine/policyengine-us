@@ -25,9 +25,9 @@ class ca_eitc_earned_income(Variable):
         )
         income = _net_income(tax_unit, period)
         total = income + disability_pay
-        # The Form 3514 credit table starts at $1, so a total below it
-        # leaves disability pay out.
-        return where(total >= 1, total, max_(0, income))
+        # Form 3514 is in whole dollars and its credit table starts at $1.
+        # A total that rounds to less leaves disability pay out.
+        return where(total >= 0.5, total, max_(0, income))
 
     def formula(tax_unit, period, parameters):
         return max_(0, _net_income(tax_unit, period))

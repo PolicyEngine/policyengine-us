@@ -224,8 +224,9 @@
   output:
     ca_eitc: [193, 3_739]
 
-# Form 3514 starts at $1. Step 10 requires a positive CalEITC for FYTC.
-- name: A loss leaving fifty cents falls below the first table row in 2022
+# The Form 3514 table starts at $1, and 49 cents are $0 on a return in whole dollars.
+# Step 10 requires a positive CalEITC for FYTC.
+- name: A loss leaving forty-nine cents falls below the first table row in 2022
   period: 2022
   input: &below_table
     state_code: CA
@@ -233,20 +234,20 @@
     was_in_foster_care: true
     disability_benefits: 12_000
     disability_benefits_before_minimum_retirement_age: 12_000
-    self_employment_income: -11_999.50
+    self_employment_income: -11_999.51
   output: *no_credit
 
-- name: A loss leaving fifty cents falls below the first table row in 2023
+- name: A loss leaving forty-nine cents falls below the first table row in 2023
   period: 2023
   input: *below_table
   output: *no_credit
 
-- name: A loss leaving fifty cents falls below the first table row in 2024
+- name: A loss leaving forty-nine cents falls below the first table row in 2024
   period: 2024
   input: *below_table
   output: *no_credit
 
-- name: A loss leaving fifty cents falls below the first table row in 2025
+- name: A loss leaving forty-nine cents falls below the first table row in 2025
   period: 2025
   input: *below_table
   output: *no_credit
