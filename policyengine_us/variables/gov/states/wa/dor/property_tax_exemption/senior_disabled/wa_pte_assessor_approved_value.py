@@ -22,8 +22,5 @@ class wa_pte_assessor_approved_value(Variable):
         "https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-140",  # (7)
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve the approved valuation before applying the exemption rate.
-        # Reforms using update_variable must repeat this override to keep float64.
-        self.dtype = np.float64
+    # Preserve the approved valuation before applying the exemption rate.
+    dtype = np.float64

@@ -1,0 +1,1007 @@
+# ($5,000 - $85) / 2 x 12 = $29,490 before $60,000 in expenses.
+# Wages exceed 2.5 x $15,650 = $39,125. DACA has no federal match.
+# $29,490 - $60,000 falls below $21,600. The emergency condition
+# and failed immigration test still qualify under 42 CFR 435.139.
+- name: State coverage preserves emergency eligibility and the premium credit.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+    has_emergency_medical_condition: true
+  output:
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    is_basic_health_program_eligible: false
+    medicaid_category: MEDICALLY_NEEDY
+    is_emergency_medicaid_eligible: true
+    medicaid_federal_share: 0
+    # 398% of the ACA guideline gives 8.45%. State-funded spenddown
+    # alone does not bar the credit: $7,932 - 8.45% x $60,000 = $2,862.
+    aca_ptc: 2_862
+
+# 12 x ceil(1.38 x $15,650 / 12) = $21,600.
+# $29,490 - $21,600 = $7,890 required.
+- name: Medical expenses must cover the full excess.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 7_889.99
+      person2:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 7_890.00
+      person3:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 7_890.01
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+      household3:
+        members: [person3]
+        state_code: NY
+  output:
+    is_medicaid_eligible: [false, true, true]
+    ny_non_magi_daca_medicaid_eligible: [false, true, true]
+    medicaid_category: [NONE, MEDICALLY_NEEDY, MEDICALLY_NEEDY]
+
+# At $39,125 the plan includes exactly 250% of poverty. One cent more
+# still leaves ($39,125.01 - 12 x $85) / 2 = $19,052.505 < $21,600.
+- name: Only the household above the Essential Plan ceiling gets Medicaid.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_125.00
+      person2:
+        age: 30
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_125.01
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+  output:
+    is_medicaid_eligible: [false, true]
+    ny_non_magi_daca_medicaid_eligible: [false, true]
+    is_basic_health_program_eligible: [true, false]
+    medicaid_category: [MEDICALLY_NEEDY, MEDICALLY_NEEDY]
+
+# $39,125 - $0.01 falls within the income limit.
+- name: One cent below the ceiling stays in the plan.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 39_124.99
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: true
+
+# $60,000 exceeds the adult and plan limits.
+- name: Medical expenses alone do not establish disability.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: false
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: false
+    medicaid_category: NONE
+
+# ($1,250 - $20) x 12 = $14,760, between $12,833 and $21,600.
+- name: Medicare prevents Essential Plan enrollment.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_ssi_disabled: true
+    social_security_disability: 15_000
+    is_medicare_eligible: true
+  output:
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    is_basic_health_program_eligible: false
+    medicaid_category: MEDICALLY_NEEDY
+
+# $19,052.50 is below the $21,600 medically needy limit.
+- name: Employer coverage prevents enrollment at the plan ceiling.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 39_125
+    has_esi: true
+  output:
+    is_medicaid_eligible: true
+    ny_non_magi_daca_medicaid_eligible: true
+    is_basic_health_program_eligible: false
+
+# January 1 precedes the August 2024 change.
+- name: The immigration route still applies in 2024.
+  period: 2024
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+  output:
+    is_ny_medicaid_immigration_status_eligible: true
+    ny_non_magi_daca_medicaid_eligible: false
+    is_medicaid_eligible: true
+
+# ($2,500 - $85) / 2 x 12 = $14,490 < 12 x $1,836 = $22,032.
+# $30,000 <= 250% x $15,960 = $39,900 with no other coverage.
+# The January 1 plan list excludes DACA and the July transition comes later.
+- name: Within the limit neither program covers this adult on January 1, 2026.
+  period: 2026
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 30_000
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: false
+    medicaid_category: MEDICALLY_NEEDY
+
+# Zero is below 138% of poverty. The adult group takes precedence.
+- name: Blind adults with no wages stay in the adult group.
+  period: 2025
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 0
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: true
+    medicaid_category: ADULT
+
+# Zero income still qualifies for the MAGI adult category.
+- name: The adult group remains outside both routes in 2026.
+  period: 2026
+  input:
+    state_code: NY
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 0
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: false
+    medicaid_category: ADULT
+
+# All four spend down to zero. The age bracket ends at 65.
+- name: Only ages 19 through 64 use the new route.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 18
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+      person2:
+        age: 19
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+      person3:
+        age: 64
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+      person4:
+        age: 65
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 60_000
+        other_medical_expenses: 60_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+      tax_unit4:
+        members: [person4]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+      marital_unit4:
+        members: [person4]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+      household3:
+        members: [person3]
+        state_code: NY
+      household4:
+        members: [person4]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [false, true, true, false]
+    is_ny_medicaid_immigration_status_eligible: [true, false, false, true]
+    is_medicaid_eligible: [true, true, true, true]
+
+# The same $60,000 spenddown cannot confer New York coverage.
+- name: New Jersey has no New York route.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 30
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 60_000
+    other_medical_expenses: 60_000
+  output:
+    is_medicaid_eligible: false
+    ny_non_magi_daca_medicaid_eligible: false
+    is_basic_health_program_eligible: false
+
+# Medicare bars the plan. $12,833 = 0.82 x $15,650, with $20 per
+# month excluded from disability income. A cent over moves to spenddown.
+- name: The senior or disabled group also qualifies.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: DACA
+        is_ssi_disabled: true
+        social_security_disability: 13_072.99
+        is_medicare_eligible: true
+      person2:
+        age: 30
+        immigration_status: DACA
+        is_ssi_disabled: true
+        social_security_disability: 13_073.00
+        is_medicare_eligible: true
+      person3:
+        age: 30
+        immigration_status: DACA
+        is_ssi_disabled: true
+        social_security_disability: 13_073.01
+        is_medicare_eligible: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1]
+        state_code: NY
+      household2:
+        members: [person2]
+        state_code: NY
+      household3:
+        members: [person3]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [true, true, true]
+    medicaid_category: [SENIOR_OR_DISABLED, SENIOR_OR_DISABLED, MEDICALLY_NEEDY]
+
+# ($40,000 - 12 x $85) / 2 = $19,490. The NY disability cost is
+# $42,922.92 x (16,486 / 15,474) x 0.89 = $40,699.77 if enrolled.
+# $40,000 / $15,060 truncates to 265%, so the contribution is 4.60%.
+# $7,932 - $1,840 = $6,092. Net income is $32,727.10 + $6,092.
+- name: State spenddown preserves the Marketplace credit with or without Medicaid take-up.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrolled:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+        takes_up_medicaid_if_eligible: true
+      declined:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      enrolled_tax_units:
+        members: [enrolled]
+      declined_tax_units:
+        members: [declined]
+    marital_units:
+      enrolled_marital_units:
+        members: [enrolled]
+      declined_marital_units:
+        members: [declined]
+    families:
+      enrolled_families:
+        members: [enrolled]
+      declined_families:
+        members: [declined]
+    spm_units:
+      enrolled_spm_units:
+        members: [enrolled]
+      declined_spm_units:
+        members: [declined]
+    households:
+      enrolled_households:
+        members: [enrolled]
+        state_code: NY
+      declined_households:
+        members: [declined]
+        state_code: NY
+  output:
+    is_medicaid_eligible: [true, true]
+    medicaid_enrolled: [true, false]
+    medicaid_cost: [40_699.77, 0]
+    aca_ptc: [6_092, 6_092]
+    used_aca_ptc: [6_092, 6_092]
+    household_net_income: [38_819.10, 38_819.10]
+
+# Only the first household reports qualifying coverage. The second keeps
+# the $7,932 - 4.60% x $40,000 credit.
+- name: Reported qualifying coverage bars only the family reporting it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+        has_qualifying_non_marketplace_health_coverage_at_interview: true
+      other:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+    tax_units:
+      covered_tax_units:
+        members: [covered]
+      other_tax_units:
+        members: [other]
+    marital_units:
+      covered_marital_units:
+        members: [covered]
+      other_marital_units:
+        members: [other]
+    families:
+      covered_families:
+        members: [covered]
+      other_families:
+        members: [other]
+    spm_units:
+      covered_spm_units:
+        members: [covered]
+      other_spm_units:
+        members: [other]
+    households:
+      covered_households:
+        members: [covered]
+        state_code: NY
+      other_households:
+        members: [other]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [true, true]
+    is_aca_marketplace_enrollee: [false, true]
+    aca_ptc: [0, 6_092]
+
+# 2 x $21,600 + 12 x $85 = $44,220 before medical expenses.
+- name: The last cent of earnings allowed without medical bills is included.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_219.99
+      limit:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_220
+      above:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_220.01
+    tax_units:
+      below_tax_units:
+        members: [below]
+      limit_tax_units:
+        members: [limit]
+      above_tax_units:
+        members: [above]
+    marital_units:
+      below_marital_units:
+        members: [below]
+      limit_marital_units:
+        members: [limit]
+      above_marital_units:
+        members: [above]
+    families:
+      below_families:
+        members: [below]
+      limit_families:
+        members: [limit]
+      above_families:
+        members: [above]
+    spm_units:
+      below_spm_units:
+        members: [below]
+      limit_spm_units:
+        members: [limit]
+      above_spm_units:
+        members: [above]
+    households:
+      below_households:
+        members: [below]
+        state_code: NY
+      limit_households:
+        members: [limit]
+        state_code: NY
+      above_households:
+        members: [above]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [true, true, false]
+    is_medicaid_eligible: [true, true, false]
+
+# The 2025 plan stops at $39,125. Countable income reaches $21,600
+# at 2 x $21,600 + $1,020 = $44,220.
+- name: Workers at the income boundaries in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_124.99
+      worker2:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_125
+      worker3:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_125.01
+      worker4:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_219.99
+      worker5:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_220
+      worker6:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_220.01
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+      unit6: {members: [worker6]}
+    marital_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+      unit6: {members: [worker6]}
+    families:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+      unit6: {members: [worker6]}
+    spm_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+      unit6: {members: [worker6]}
+    households:
+      unit1: {members: [worker1], state_code: NY}
+      unit2: {members: [worker2], state_code: NY}
+      unit3: {members: [worker3], state_code: NY}
+      unit4: {members: [worker4], state_code: NY}
+      unit5: {members: [worker5], state_code: NY}
+      unit6: {members: [worker6], state_code: NY}
+  output:
+    medicaid_cost: [0, 0, 40699.77, 40699.77, 40699.77, 0]
+    is_basic_health_program_eligible: [true, true, false, false, false, false]
+
+# 250% x $15,960 = $39,900. Only earnings above that ceiling
+# open this route, even though the plan excludes DACA on January 1.
+- name: Workers at the income boundaries in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 31_300
+      worker2:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_899.99
+      worker3:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_900
+      worker4:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 39_900.01
+      worker5:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 41_000
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+    marital_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+    families:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+    spm_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+      unit5: {members: [worker5]}
+    households:
+      unit1: {members: [worker1], state_code: NY}
+      unit2: {members: [worker2], state_code: NY}
+      unit3: {members: [worker3], state_code: NY}
+      unit4: {members: [worker4], state_code: NY}
+      unit5: {members: [worker5], state_code: NY}
+  output:
+    medicaid_cost: [0, 0, 0, 42793.31, 42793.31]
+    is_basic_health_program_eligible: [false, false, false, false, false]
+
+- name: The 2026 worker above both limits keeps the same net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 41_000
+  output:
+    medicaid_cost: 42_793.31
+    household_net_income: 33_544.18
+
+# Medicaid counts both spouses ($54,000 > $52,875 in the first case).
+# Each applicant's own return stays below $39,125. The unrelated worker
+# exceeds both limits and has ($41,000 - $1,020) / 2 = $19,990 countable.
+- name: Separate returns keep the plan alongside a worker who gains Medicaid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant1:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 25000
+        other_medical_expenses: 22_000
+      spouse1:
+        age: 34
+        employment_income: 29000
+      applicant2:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 25000
+        other_medical_expenses: 22_000
+      spouse2:
+        age: 34
+        employment_income: 41000
+      applicant3:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 36000
+        other_medical_expenses: 22_000
+      spouse3:
+        age: 34
+        employment_income: 29000
+      applicant4:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 36000
+        other_medical_expenses: 22_000
+      spouse4:
+        age: 34
+        employment_income: 41000
+      worker:
+        age: 35
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 41_000
+    tax_units:
+      applicant1: {members: [applicant1], cohabitating_spouses: true}
+      spouse1: {members: [spouse1], cohabitating_spouses: true}
+      applicant2: {members: [applicant2], cohabitating_spouses: true}
+      spouse2: {members: [spouse2], cohabitating_spouses: true}
+      applicant3: {members: [applicant3], cohabitating_spouses: true}
+      spouse3: {members: [spouse3], cohabitating_spouses: true}
+      applicant4: {members: [applicant4], cohabitating_spouses: true}
+      spouse4: {members: [spouse4], cohabitating_spouses: true}
+      worker: {members: [worker]}
+    marital_units:
+      couple1: {members: [applicant1, spouse1]}
+      couple2: {members: [applicant2, spouse2]}
+      couple3: {members: [applicant3, spouse3]}
+      couple4: {members: [applicant4, spouse4]}
+      worker: {members: [worker]}
+    families:
+      couple1: {members: [applicant1, spouse1]}
+      couple2: {members: [applicant2, spouse2]}
+      couple3: {members: [applicant3, spouse3]}
+      couple4: {members: [applicant4, spouse4]}
+      worker: {members: [worker]}
+    spm_units:
+      couple1: {members: [applicant1, spouse1]}
+      couple2: {members: [applicant2, spouse2]}
+      couple3: {members: [applicant3, spouse3]}
+      couple4: {members: [applicant4, spouse4]}
+      worker: {members: [worker]}
+    households:
+      couple1: {members: [applicant1, spouse1], state_code: NY}
+      couple2: {members: [applicant2, spouse2], state_code: NY}
+      couple3: {members: [applicant3, spouse3], state_code: NY}
+      couple4: {members: [applicant4, spouse4], state_code: NY}
+      worker: {members: [worker], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [true, true, true, false, true, true, true, false, false]
+    medicaid_cost: [0, 0, 0, 0, 0, 0, 0, 0, 40_699.77]
+    aca_ptc: [0, 0, 0, 5_931.20, 0, 0, 0, 5_931.20, 5_931.20]
+    household_net_income: [46_665.08, 61_531.72, 54_967.90, 69_834.55, 39_402.92]
+
+# The student's $40,500 exceeds $39,125 but $49,500 <= $52,875
+# for the tax family under 42 CFR 600.5.
+- name: The aunt's return keeps the student in the plan.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt:
+        person_id: 1
+        age: 50
+        employment_income: 9_000
+      student:
+        person_id: 2
+        parent_1_id: 3
+        age: 22
+        is_full_time_college_student: true
+        is_blind: true
+        immigration_status: DACA
+        employment_income: 40_500
+    marital_units:
+      aunt: {members: [aunt]}
+      student: {members: [student]}
+    tax_units:
+      return1: {members: [aunt, student]}
+    households:
+      home: {members: [aunt, student], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [true, true]
+    medicaid_cost: [0, 0]
+    household_net_income: 49_875.29
+
+# $7,932 - 4.88% x $41,000 = $5,931.20.
+- name: Inferred state enrollment alone leaves Lifeline and the credit unchanged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 41_000
+    broadband_cost: 480
+  output:
+    medicaid_cost: 40_699.77
+    aca_ptc: 5_931.20
+    household_net_income: 39_402.92
+    lifeline: 0
+
+# $9.25 per month for 12 months.
+- name: Reported Medicaid enrollment still counts toward Lifeline.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 41_000
+    broadband_cost: 480
+    medicaid_enrolled: true
+  output:
+    lifeline: 111
+
+# ($24,000 - $1,020) / 2 = $11,490 below $12,833. Plan income is $41,000.
+- name: Interest puts income over both ceilings while preserving the credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 24_000
+    taxable_interest_income: 17_000
+  output:
+    medicaid_category: SENIOR_OR_DISABLED
+    medicaid_cost: 40_699.77
+    aca_ptc: 5_931.20
+    household_net_income: 40_769.38
+
+# ($54,000 - $1,020) / 2 - $8,000 = $18,490 below $21,600.
+- name: Full coverage after spenddown leaves emergency eligibility intact.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 54_000
+    other_medical_expenses: 8_000
+    has_emergency_medical_condition: true
+  output:
+    medicaid_cost: 40_699.77
+    is_emergency_medicaid_eligible: true
+
+# Countable earnings are $15,490 and employer coverage is in force.
+- name: An enrolled worker receives secondary Medicaid coverage.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: true
+  output:
+    medicaid_cost: 8_953.95
+
+# $1,200 / $32,000 = 3.75%. No enrollment and income is within the limit.
+- name: Declining an affordable offer does not confer Medicaid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: false
+    offered_esi: true
+    esi_provides_minimum_value: true
+    esi_self_only_required_contribution: 1_200
+  output:
+    is_aca_eshi_eligible: true
+    is_medicaid_eligible: false
+    medicaid_cost: 0
+
+# 36 months exceeds the 24-month wait. $15,000 - $240 = $14,760.
+- name: Disability benefits lasting three years establish Medicare coverage.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    meets_ssi_disability_criteria: true
+    social_security_disability: 15_000
+    months_receiving_social_security_disability: 36
+  output:
+    is_medicare_eligible: true
+    medicaid_cost: 8_441.97
+
+# Countable earnings are $15,490 and employer coverage is in force.
+- name: An enrolled worker receives secondary Medicaid coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: true
+  output:
+    medicaid_cost: 9_414.53
+
+# $1,200 / $32,000 = 3.75%. No enrollment and income is within the limit.
+- name: Declining an affordable offer does not confer Medicaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: false
+    offered_esi: true
+    esi_provides_minimum_value: true
+    esi_self_only_required_contribution: 1_200
+  output:
+    is_aca_eshi_eligible: true
+    is_medicaid_eligible: false
+    medicaid_cost: 0
+
+# 36 months exceeds the 24-month wait. $15,000 - $240 = $14,760.
+- name: Disability benefits lasting three years establish Medicare coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    meets_ssi_disability_criteria: true
+    social_security_disability: 15_000
+    months_receiving_social_security_disability: 36
+  output:
+    is_medicare_eligible: true
+    medicaid_cost: 8_876.21
+
+# $56,000 exceeds $52,875. ($56,000 - $1,020) / 2 - $14,000
+# leaves $13,490. Inferred state enrollment alone does not establish WIC.
+- name: A breastfeeding mother gains only Medicaid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 35
+        is_female: true
+        is_breastfeeding: true
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 56_000
+        other_medical_expenses: 14_000
+      infant:
+        person_id: 2
+        parent_1_id: 1
+        age: 0
+    marital_units:
+      mother: {members: [mother]}
+      infant: {members: [infant]}
+    tax_units:
+      family: {members: [mother, infant]}
+    households:
+      home: {members: [mother, infant], state_code: NY}
+  output:
+    medicaid_cost: [40_699.77, 0]
+    wic: [0, 0]

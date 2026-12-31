@@ -1,0 +1,16 @@
+description: Minnesota counts untaxed Social Security as income for the K-12 Education Credit when this is in effect.
+values:
+  2021-01-01: true
+  2023-01-01: false
+
+metadata:
+  period: year
+  unit: bool
+  label: Minnesota K-12 Education Credit counts untaxed Social Security
+  reference:
+  - title: 2021 Schedule M1ED, household income
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed_21.pdf
+  - title: 2022 Schedule M1ED, household income
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed_22.pdf
+  - title: 2023 Schedule M1ED, adjusted gross income
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed-23.pdf
