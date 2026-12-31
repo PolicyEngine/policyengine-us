@@ -437,7 +437,8 @@
     dc_tanf: [9_636, 9_636, 7_548, 7_548]
 
 - name: Case 13, a parent whose spouse files separately may stay out of the unit.
-  # The spouse isn't a parent of the child (D.C. Code 4-205.15(a)(1)).
+  # 1: the spouse isn't a parent of the child (D.C. Code 4-205.15(a)(1)).
+  # 2: the child names both spouses. Without counts, one may be a stepparent.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -445,19 +446,28 @@
       parent: {age: 36, person_id: 11, disability_benefits: 9_600}
       stepparent: {age: 35, person_id: 12}
       child: {age: 8, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 91}
+      parent2: {age: 36, person_id: 21, disability_benefits: 9_600}
+      stepparent2: {age: 35, person_id: 22}
+      child2: {age: 8, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22}
     marital_units:
       couple: {members: [parent, stepparent]}
       single: {members: [child]}
+      couple2: {members: [parent2, stepparent2]}
+      single2: {members: [child2]}
     tax_units:
       return1: {members: [parent, child]}
       return2: {members: [stepparent]}
+      return3: {members: [parent2, child2]}
+      return4: {members: [stepparent2]}
     spm_units:
       unit1: {members: [parent, stepparent, child], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [parent2, stepparent2, child2], dc_tanf_meets_work_requirements: true}
     households:
       home1: {members: [parent, stepparent, child], state_code: DC}
+      home2: {members: [parent2, stepparent2, child2], state_code: DC}
   output:
     # $803 a month for everybody at home.
-    dc_tanf: 9_636
+    dc_tanf: [9_636, 9_636]
 
 - name: Case 14, a child in another SPM unit of the household doesn't make somebody a parent in this one.
   # 1: two sisters. The first has a $900 pension, and her child lives in unit 2 with
@@ -561,3 +571,150 @@
     # Two General Assistance units (ESA Policy Manual, PDF page 93), which the model
     # pays as one.
     dc_tanf_countable_disability_benefits: [0, 0, 0]
+
+- name: Case 18, an entry that makes somebody no parent leaves the payment alone.
+  # 1: an aunt with is_parent as false claims two nieces, who may be cousins. She has
+  # $800 a month and one niece $100.
+  # 2: a relative with 0 own children claims a child.
+  # 3: a grandparent raises a grandchild and counts the child as an own one.
+  # 4: a child names a parent and a stepparent, who has 0 own children and $800.
+  # 5: as 4, but without the counts. The ids alone don't tell who is the stepparent.
+  # 6: an aunt with $800 claims a child. The child names the mother, who lives here too.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt1: {age: 40, is_parent: false, disability_benefits: 9_600}
+      first_niece1: {age: 9, is_tax_unit_dependent: true, disability_benefits: 1_200}
+      second_niece1: {age: 7, is_tax_unit_dependent: true}
+      relative2: {age: 54, own_children_in_household: 0, disability_benefits: 7_812}
+      child2: {age: 13, is_tax_unit_dependent: true}
+      grandparent3: {age: 62, is_grandparent_raising_grandchild: true, own_children_in_household: 1, disability_benefits: 9_600}
+      child3: {age: 10, is_tax_unit_dependent: true}
+      parent4: {age: 36, person_id: 41, own_children_in_household: 1}
+      stepparent4: {age: 35, person_id: 42, own_children_in_household: 0, disability_benefits: 9_600}
+      child4: {age: 8, person_id: 43, is_tax_unit_dependent: true, parent_1_id: 41, parent_2_id: 42}
+      parent5: {age: 36, person_id: 51}
+      stepparent5: {age: 35, person_id: 52, disability_benefits: 9_600}
+      child5: {age: 8, person_id: 53, is_tax_unit_dependent: true, parent_1_id: 51, parent_2_id: 52}
+      aunt6: {age: 40, person_id: 61, disability_benefits: 9_600}
+      mother6: {age: 36, person_id: 62}
+      child6: {age: 8, person_id: 63, is_tax_unit_dependent: true, parent_1_id: 62}
+    tax_units:
+      return1: {members: [aunt1, first_niece1, second_niece1]}
+      return2: {members: [relative2, child2]}
+      return3: {members: [grandparent3, child3]}
+      return4: {members: [parent4, stepparent4, child4]}
+      return5: {members: [parent5, stepparent5, child5]}
+      return6: {members: [aunt6, child6]}
+      return7: {members: [mother6]}
+    spm_units:
+      unit1: {members: [aunt1, first_niece1, second_niece1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [relative2, child2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [grandparent3, child3], dc_tanf_meets_work_requirements: true}
+      unit4: {members: [parent4, stepparent4, child4], dc_tanf_meets_work_requirements: true}
+      unit5: {members: [parent5, stepparent5, child5], dc_tanf_meets_work_requirements: true}
+      unit6: {members: [aunt6, mother6, child6], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [aunt1, first_niece1, second_niece1], state_code: DC}
+      home2: {members: [relative2, child2], state_code: DC}
+      home3: {members: [grandparent3, child3], state_code: DC}
+      home4: {members: [parent4, stepparent4, child4], state_code: DC}
+      home5: {members: [parent5, stepparent5, child5], state_code: DC}
+      home6: {members: [aunt6, mother6, child6], state_code: DC}
+  output:
+    dc_tanf_countable_disability_benefits: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    # The payment for everybody at home: $629 for two people, $803 for three. By law
+    # the adult with the pension isn't in the unit or may stay out (D.C. Code
+    # 4-205.15(a)(1) and (d)): the child alone gets $504 in homes 2 to 5, and the
+    # mother and child $629 in home 6.
+    dc_tanf: [9_636, 7_548, 7_548, 9_636, 9_636, 9_636]
+
+- name: Case 19, parent ids and counts together show whether both spouses are parents.
+  # 1: the second parent has $200 a month.
+  # 2: each spouse has one of the two children, and the ids of both children name both
+  # spouses. One spouse has $200 a month and the first child $100.
+  # 3: a home without any of these entries.
+  # 4: two parents and a grown child on one tax return, without an entry that the grown
+  # child is a dependent. The second parent has $200 a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first1: {age: 36, person_id: 11, own_children_in_household: 1}
+      second1: {age: 35, person_id: 12, own_children_in_household: 1, disability_benefits: 2_400}
+      child1: {age: 8, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 12}
+      parent2: {age: 36, person_id: 21, own_children_in_household: 1}
+      stepparent2: {age: 35, person_id: 22, own_children_in_household: 1, disability_benefits: 2_400}
+      first_child2: {age: 8, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22, disability_benefits: 1_200}
+      second_child2: {age: 6, person_id: 24, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22}
+      parent3: {age: 40, person_id: 31, disability_benefits: 2_400}
+      child3: {age: 10, person_id: 32, is_tax_unit_dependent: true}
+      first4: {age: 41, person_id: 41}
+      second4: {age: 40, person_id: 42, disability_benefits: 2_400}
+      grown_child4: {age: 20, person_id: 43}
+      child4: {age: 8, person_id: 44, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [first1, second1, child1]}
+      return2: {members: [parent2, stepparent2, first_child2, second_child2]}
+      return3: {members: [parent3, child3]}
+      return4: {members: [first4, second4, grown_child4, child4]}
+    spm_units:
+      unit1: {members: [first1, second1, child1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [parent2, stepparent2, first_child2, second_child2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [parent3, child3], dc_tanf_meets_work_requirements: true}
+      unit4: {members: [first4, second4, grown_child4, child4], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [first1, second1, child1], state_code: DC}
+      home2: {members: [parent2, stepparent2, first_child2, second_child2], state_code: DC}
+      home3: {members: [parent3, child3], state_code: DC}
+      home4: {members: [first4, second4, grown_child4, child4], state_code: DC}
+  output:
+    dc_tanf_countable_disability_benefits: [0, 2_400, 0, 0, 0, 0, 0, 2_400, 0, 0, 2_400, 0, 0]
+    # $803 - $200, $983, $629 - $200 and $983 - $200 a month. By law the second home is
+    # two units, $629 - $100 and $629 - $200, and the grown child isn't in the unit.
+    dc_tanf: [7_236, 11_796, 5_148, 9_396]
+
+- name: Case 20, a school entry in one home doesn't take a teenager in another one out of school.
+  # Both children of 17 have $200 a month. The first one has left school.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 40}
+      child1: {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false, disability_benefits: 2_400}
+      parent2: {age: 40}
+      child2: {age: 17, is_tax_unit_dependent: true, disability_benefits: 2_400}
+    tax_units:
+      return1: {members: [parent1, child1]}
+      return2: {members: [parent2, child2]}
+    spm_units:
+      unit1: {members: [parent1, child1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [parent2, child2], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [parent1, child1], state_code: DC}
+      home2: {members: [parent2, child2], state_code: DC}
+  output:
+    dc_tanf_countable_disability_benefits: [0, 0, 0, 2_400]
+    # $629 and $629 - $200 a month.
+    dc_tanf: [7_548, 5_148]
+
+- name: Case 21, a minor who lives alone with a baby is the head of their unit.
+  # The minor of 17 has a tax return of their own, claims the baby and has $200 a month
+  # (ESA Policy Manual, PDF page 97).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor: {age: 17, disability_benefits: 2_400}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [minor, baby]}
+    spm_units:
+      unit1: {members: [minor, baby], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [minor, baby], state_code: DC}
+  output:
+    dc_tanf_countable_disability_benefits: [2_400, 0]
+    # $629 - $200 = $429 a month.
+    dc_tanf: 5_148
