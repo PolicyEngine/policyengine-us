@@ -733,3 +733,18 @@
       2024-01: 2_079
     va_ag:
       2024-01: 1_223 # 2,079 + 87 - 943
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: VA
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    va_ag_certified: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    va_ag_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

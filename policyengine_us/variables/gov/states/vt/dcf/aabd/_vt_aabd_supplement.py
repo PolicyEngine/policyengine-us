@@ -36,4 +36,6 @@ def vt_aabd_supplement(person, period, parameters, state_administered):
         # SSA's rounding and $1 minimum apply only to payments SSA makes.
         federal_payment_rules=not state_administered,
         joint=joint,
+        # Every arrangement waits for the first month that SSI pays.
+        federal_payment_timing=True,
     )

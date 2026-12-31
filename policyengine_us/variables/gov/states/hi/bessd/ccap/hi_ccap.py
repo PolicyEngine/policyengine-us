@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap._exhibits_before_2020 import (
+    months_of_care,
+)
 
 
 class hi_ccap(Variable):
@@ -19,13 +22,17 @@ class hi_ccap(Variable):
         person = spm_unit.members
         year = period.this_year
         rate = person("hi_ccap_maximum_monthly_rate", period)
-        in_care = (
-            person("is_child", year) | person("hi_ccap_eligible_child", period)
-        ) & (
+        child = person("is_child", year) | person("hi_ccap_eligible_child", period)
+        in_care = child & (
             (person("childcare_hours_per_week", year) > 0)
             | (person("hi_ccap_monthly_care_hours", period) > 0)
             | (rate > 0)
         )
+        bill_months = MONTHS_IN_YEAR
+        exhibits = parameters(period).gov.states.hi.bessd.ccap.exhibits_before_2020
+        if exhibits.in_effect:
+            has_care, bill_months = months_of_care(person, year)
+            in_care = in_care | (child & has_care)
         # Allocate the unit bill across children in care in exact integer
         # annual cents before dividing by 12 so float32 monthly residuals do
         # not assign phantom charges to omitted siblings.
@@ -94,7 +101,7 @@ class hi_ccap(Variable):
         )
         child_charge = where(
             n_omitted > 0, partial_allocation_cents, full_allocation_cents
-        ) / (MONTHS_IN_YEAR * 100)
+        ) / (bill_months * 100)
 
         # HAR 17-798.2-13(b)(2) and 17-798.3-16(a)(4): compare each eligible
         # child's provider charge against the child's maximum monthly rate.
@@ -111,9 +118,13 @@ class hi_ccap(Variable):
         waiver = spm_unit.sum(
             where(is_qualifying, min_(child_charge, float(p.waiver_amount)), 0.0)
         )
-        remaining_copay = max_(
-            spm_unit("hi_ccap_copay", period).astype(np.float64) - waiver, 0.0
-        )
+        copay = spm_unit("hi_ccap_copay", period).astype(np.float64)
+        if exhibits.in_effect:
+            # Hawaii CCDF Plan FFY 2019–2021, p. 154, applies the share
+            # to each child's payment after limiting it to the actual bill.
+            share = spm_unit("hi_ccap_copay_rate", period)
+            copay = min_(copay, share * capped_expenses)
+        remaining_copay = max_(copay - waiver, 0.0)
 
         # HAR 17-798.3-16(b)(3): in a mixed-provider family, do not collect any
         # remaining copay beyond the computed payments for nonqualifying children.
