@@ -67,7 +67,11 @@ def dependent_uc_exclusion(person, period, parameters):
     ):
         return person.filled_array(0.0)
     received = max_(0, person("total_unemployment_compensation", period))
-    recipient = person("is_tax_unit_dependent", period) & (received > 0)
+    recipient = (
+        person("is_tax_unit_dependent", period)
+        & ~person("is_tax_unit_head_or_spouse", period)
+        & (received > 0)
+    )
     if not recipient.any():
         return person.filled_array(0.0)
     cutoff = where(
