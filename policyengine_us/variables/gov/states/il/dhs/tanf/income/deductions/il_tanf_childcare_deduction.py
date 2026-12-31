@@ -1,6 +1,9 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_childcare_bill,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
@@ -30,7 +33,7 @@ class il_tanf_childcare_deduction(Variable):
             "is_incapable_of_self_care", period.this_year
         )
         age = person("age_in_month", period)
-        annual_bill = spm_unit("childcare_expenses", period.this_year)
+        annual_bill = il_tanf_annual_care_bill(spm_unit, period, parameters)
         limit = p.calc(age)
 
         # PM 08-01-02-d. At intake and on the regular roll, the state
@@ -85,6 +88,19 @@ def il_tanf_family_bill_paid_directly(spm_unit, period):
     )
 
 
+def il_tanf_annual_care_bill(spm_unit, period, parameters):
+    """Before the subsidy list begins, use the gross bill unless net care was entered."""
+    year = period.this_year
+    ccdf = parameters(year).gov.hhs.ccdf
+    if getattr(
+        ccdf, "child_care_subsidy_programs", None
+    ) is None and not has_input_for_period(
+        spm_unit.simulation, "childcare_expenses", year
+    ):
+        return get_childcare_bill(spm_unit, year, minors_only=True)
+    return spm_unit("childcare_expenses", year)
+
+
 def il_tanf_monthly_charge(annual):
     # Recover annual cents from float32 storage before dividing.
     return np.round(annual.astype(np.float64), 2) / MONTHS_IN_YEAR
@@ -119,9 +135,8 @@ def il_tanf_intake_care(spm_unit, period, parameters):
     p = parameters(period).gov.states.il.dhs.tanf.income.child_care_deduction
     limit = p.calc(person("age_in_month", period))
     total_limit = spm_unit.sum(limit * (dependent | incapacitated_adult))
-    expenses = spm_unit("childcare_expenses", period) + add(
-        spm_unit, period, ["care_expenses"]
-    )
+    bill = il_tanf_annual_care_bill(spm_unit, period, parameters)
+    expenses = bill / MONTHS_IN_YEAR + add(spm_unit, period, ["care_expenses"])
     return min_(expenses, total_limit)
 
 

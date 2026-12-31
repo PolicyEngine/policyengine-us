@@ -189,3 +189,34 @@
     il_tanf_qualifying_childcare_expenses: 200
   output:
     il_tanf_childcare_deduction: 175
+
+# The model backdates the January 2021 subsidy list to January 2015.
+# Under 89 Ill. Adm. Code 112.143(b), each bill here is below $175.
+- name: Subsidy list absent in December 2014
+  period: 2014-12
+  input:
+    state_code: {2014: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2014: true}
+    age: {2014: 14}
+    pre_subsidy_childcare_expenses: {2014: 1800}
+  output:
+    il_tanf_childcare_deduction: 150.0000 # $1800 / 12 without a subsidy
+
+- name: Subsidy list starts in January 2015
+  period: 2015-01
+  input: &first_subsidy
+    state_code: {2015: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2015: true}
+    age: {2015: 14}
+    pre_subsidy_childcare_expenses: {2015: 1800}
+    child_care_subsidies: {2015: 600}
+  output:
+    il_tanf_childcare_deduction: 100.0000 # ($1800 - $600) / 12
+
+- name: Subsidy list still applies in February 2015
+  period: 2015-02
+  input: *first_subsidy
+  output:
+    il_tanf_childcare_deduction: 100.0000 # ($1800 - $600) / 12
