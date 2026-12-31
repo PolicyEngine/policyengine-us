@@ -26,12 +26,23 @@ def has_countable_months_left(person, period, parameters):
         known = entry >= 0
         used = where(known, entry, 0)
     else:
-        return False
-    if not known.any():
+        known = np.zeros(person.count, dtype=bool)
+        used = np.zeros(person.count)
+    # 7 CFR 273.24(b)(3): when a State's own 36-month period starts, nobody
+    # there has used a month of it, whatever the count before.
+    state_code = person.household("state_code_str", year)
+    starts = [
+        np.isin(state_code, abawd(month).fixed_period_start_states)
+        for month in [*months, period]
+    ]
+    if not (known.any() or np.any(starts)):
         return False
     # From January upward: each month then finds the earlier ones stored.
-    for month in months:
-        used = used + person("is_snap_abawd_countable_month", month)
+    for month, start in zip(months, starts):
+        used = where(start, 0, used) + person("is_snap_abawd_countable_month", month)
+        known = known | start
+    known = known | starts[-1]
+    used = where(starts[-1], 0, used)
     return known & (used < abawd(period).countable_month_limit)
 
 
@@ -47,7 +58,9 @@ class meets_snap_abawd_work_requirements(Variable):
         "before January in the State's 36-month period. The model adds "
         "countable months of SNAP receipt earlier in the year. A blank or "
         "-1 assumes all three months are used. In July 2023 the count "
-        "starts at zero for everyone under P.L. 116-127, section 2301(b). "
+        "starts at zero for everyone under P.L. 116-127, section 2301(b), "
+        "and it starts at zero again when a State's own 36-month period "
+        "starts (fixed_period_start_states). "
         "The work test compares average weekly hours "
         "(worked plus work program) times 52 / 12 with 80 hours a month, the "
         "7 CFR 273.24(a)(1)(i) definition of 20 hours a week averaged "
