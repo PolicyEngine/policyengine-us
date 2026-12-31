@@ -301,3 +301,88 @@
     is_tax_unit_dependent: [false, false, false, true]
     filing_status: [JOINT, SINGLE]
     income_tax: [850, 2171.50]
+
+# The older spouse's $2,500 is below the couple's $3,000 limit and above the
+# individual's $2,000. SSI pays 12 x $967 = $11,604 in 2025 if the two are a
+# couple. The relationship entry for 2026 must not bring in a year without
+# their ages, in which a neighbor's entry makes everybody 40.
+- name: A later relationship entry and a neighbor's age leave the couple
+  period: 2025
+  input:
+    people:
+      younger: &younger {age: {2025: 61}, is_related_to_head_or_spouse: {2026: true}}
+      older: &older {age: {2025: 67}, bank_account_assets: 2_500}
+      neighbor: &neighbor {age: {2026: 40}}
+    tax_units: &couple_first
+      couple: {members: [younger, older]}
+      single: {members: [neighbor]}
+    spm_units: *couple_first
+    families: *couple_first
+    households:
+      home: {members: [younger, older], state_name: TX}
+      other_home: {members: [neighbor], state_name: TX}
+  output:
+    is_tax_unit_head: [false, true, true]
+    is_tax_unit_spouse: [true, false, false]
+    ssi: [0, 11_604, 0]
+
+- name: The neighbor listed first leaves the couple too
+  period: 2025
+  input:
+    people:
+      neighbor: *neighbor
+      younger: *younger
+      older: *older
+    tax_units: &couple_last
+      single: {members: [neighbor]}
+      couple: {members: [younger, older]}
+    spm_units: *couple_last
+    families: *couple_last
+    households:
+      other_home: {members: [neighbor], state_name: TX}
+      home: {members: [younger, older], state_name: TX}
+  output:
+    is_tax_unit_head: [true, false, true]
+    is_tax_unit_spouse: [false, true, false]
+    ssi: [0, 0, 11_604]
+
+- name: The couple without a neighbor
+  period: 2025
+  input:
+    people:
+      younger: *younger
+      older: *older
+    tax_units:
+      couple: {members: [younger, older]}
+    households:
+      home: {members: [younger, older], state_name: TX}
+  output:
+    ssi: [0, 11_604]
+
+- name: A relationship entry from before the age limits begin
+  period: 2025
+  input:
+    people:
+      filer: {age: {2025: 48}, employment_income: 40000}
+      adult: {age: {2025: 32}, is_related_to_head_or_spouse: {1953: true}}
+    tax_units: *one_return
+    households: *tx
+  output: *tx_joint
+
+- name: A false entry for its own year beside a neighbor's later age
+  period: 2025
+  input:
+    people:
+      filer: {age: {2025: 48}, employment_income: 40000}
+      adult: {age: {2025: 32}, is_related_to_head_or_spouse: {2025: false}}
+      neighbor: *neighbor
+    tax_units:
+      unit: {members: [filer, adult]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [filer, adult], state_name: TX}
+      other_home: {members: [neighbor], state_name: TX}
+  output:
+    is_tax_unit_spouse: [false, false, false]
+    filing_status: [SINGLE, SINGLE]
+    income_tax: [2171.50, 0]

@@ -976,11 +976,14 @@ def _fallback_years(members, people, default_period):
 
     An undated input lands in the default period, so it names that year. The
     default period alone doesn't: Simulation's default input year can differ
-    from the year a payload's inputs are dated for.
+    from the year a payload's inputs are dated for. Nor does a relationship
+    input: in a year without ages, defaults would settle the couple.
     """
     years = set()
     for name in members:
         for variable in _FALLBACK_INPUTS + ("monthly_age",):
+            if variable == "is_related_to_head_or_spouse":
+                continue
             for start, _ in _dated_values(people[name], variable, default_period):
                 if start is not None:
                     years.add(start.year)
