@@ -2,4 +2,4 @@ North Dakota TANF now gives each independent family in a shared home its own inc
 
 A couple raising relatives’ children can confirm that their own child lives with both able parents all year. The grant then covers only the relatives’ children, even if the couple’s child gets support, which may be arrears. For a family raising two nieces, that prevents $7,668 in excess payments in 2026.
 
-Enter both parent IDs for each child. One ID alone means that the other parent lives elsewhere.
+Enter both parent IDs for each child. With one ID alone, this grant counts the other parent as living elsewhere.
