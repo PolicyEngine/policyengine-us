@@ -10914,3 +10914,59 @@
     sd_ui_meets_requalifying_test: [true, true, true, true]
     sd_ui_monetarily_eligible: [true, false, true, false]
     sd_ui: [280, 0, 5_530, 0]
+
+- name: Case 50, a claim that continues keeps the wages of the year it began.
+  period: 2026
+  input:
+    people:
+      below:
+        sd_ui_high_quarter_wages: {2025: 15_000}
+        sd_ui_base_period_wages: {2025: 26_059.99}
+        weeks_unemployed: {2026: 27}
+        unemployment_insurance_benefit_year_start_day: {2026: -60}
+      at:
+        sd_ui_high_quarter_wages: {2025: 15_000}
+        sd_ui_base_period_wages: {2025: 26_060}
+        weeks_unemployed: {2026: 27}
+        unemployment_insurance_benefit_year_start_day: {2026: -60}
+      below_no_day:
+        sd_ui_high_quarter_wages: {2025: 15_000}
+        sd_ui_base_period_wages: {2025: 26_059.99}
+        weeks_unemployed: {2026: 27}
+      meets_4_times:
+        sd_ui_high_quarter_wages: {2025: 10_400}
+        sd_ui_base_period_wages: {2025: 20_000}
+        unemployment_insurance_has_prior_benefit_year: {2025: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 1_600}
+        weeks_unemployed: {2026: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: -60}
+      falls_short:
+        sd_ui_high_quarter_wages: {2025: 15_600}
+        sd_ui_base_period_wages: {2025: 30_100}
+        sd_ui_high_quarter_wages_after_removal: {2025: 1_300}
+        sd_ui_base_period_wages_after_removal: {2025: 2_500}
+        unemployment_insurance_has_prior_benefit_year: {2025: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 100}
+        weeks_unemployed: {2026: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: -60}
+    households:
+      household:
+        members:
+          - below
+          - at
+          - below_no_day
+          - meets_4_times
+          - falls_short
+        state_code: {2025: SD, 2026: SD}
+  output:
+    # Day -60 of 2026 is November 2, 2025, when the maximum was 553. The wages are
+    # entered for 2025 only and stay as they are. 20 x 553 = 11,060 is needed outside the
+    # highest quarter: the first has 11,059.99 there and gets nothing. The second has
+    # 11,060 and gets the smaller of 26 x 553 and 26,060 / 3, 8,686. The third has no
+    # start day, so its wages grow by 1.047042, as for a new claim: 27,285.90 / 3 =
+    # 9,095. The fourth needs 4 x (10,400 / 26 = 400) = 1,600 of pay since the earlier
+    # year and has it: 10 x 400 = 4,000. With grown wages it would need 4 x 418. The
+    # fifth falls short of 4 x 553 and is paid on the wages left: 10 x (1,300 / 26 = 50).
+    sd_ui_meets_requalifying_test: [true, true, true, true, false]
+    sd_ui_monetarily_eligible: [false, true, true, true, true]
+    sd_ui: [0, 8_686, 9_095, 4_000, 500]
