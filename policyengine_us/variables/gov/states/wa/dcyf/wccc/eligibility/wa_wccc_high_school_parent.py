@@ -68,7 +68,8 @@ def qualifying_claim(person, period, parent, first, second):
     # An is_parent answer without a count shows one child.
     unit = person.spm_unit
     count = max_(person("own_children_in_household", year), 1)
-    minor = child | person("is_child", year)
+    # The age itself: another home's is_child entry stores false for this one.
+    minor = child | (person("age", year) < 18)
     unlinked = unit.sum(minor & (first == 0) & (second == 0))
     remaining = parent & (count - linked_child_count(person, year) >= unlinked)
     sole_parent = where(

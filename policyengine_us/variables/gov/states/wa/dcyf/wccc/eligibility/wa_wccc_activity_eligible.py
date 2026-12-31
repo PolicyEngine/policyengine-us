@@ -39,7 +39,7 @@ class wa_wccc_activity_eligible(Variable):
             | is_disabled
             | person("wa_wccc_high_school_parent", period)
         )
-        # RCW 43.216.814(1) approves equivalency training through age 21. A
+        # RCW 43.216.814(2) approves equivalency training through age 21. A
         # relative who isn't the parent needs no activity at all.
         if period.start.year >= FIRST_MODELED_YEAR:
             # The start date and the age limit have no value before then.

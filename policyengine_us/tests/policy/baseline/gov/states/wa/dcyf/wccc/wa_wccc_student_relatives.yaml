@@ -56,7 +56,7 @@
     axes:
       - - {name: age, period: "2026", index: 0, count: 2, min: 21, max: 22}
   output:
-    # RCW 43.216.814(1) stops at 21. A parent of 22 without work needs hours.
+    # RCW 43.216.814(2) stops at 21. A parent of 22 without work needs hours.
     wa_wccc_activity_eligible: [true, false]
 
 # Two sisters with a child each. $90,000 is over the ordinary limit of four
@@ -158,3 +158,65 @@
   output:
     # The grown child uses one of the two. The other is the child in care.
     wa_wccc: 9600
+
+# The two mothers with an older child of 13 to 17, beside another family that
+# enters is_child. Core then stores false for everybody who didn't enter it.
+# $90,000 is over 60% for four people ($83,587.80, from October $88,089.60).
+- name: A teenager stays a child beside a family that enters is_child
+  period: 2026
+  input:
+    people:
+      worker: &working_mother {<<: *mother, age: 38}
+      sister: *pupil
+      older: {<<: *older, age: 15}
+      toddler: *toddler
+      neighbor: &neighbor {age: 40, person_id: 5}
+      neighbors_child: &neighbors_child {age: 10, is_child: true, person_id: 6}
+    spm_units:
+      home: &four_in_care {<<: *care, members: *four}
+      next_door: &next_door {members: [neighbor, neighbors_child], spm_unit_assets: 0, snap: 0}
+    tax_units: &three_returns
+      worker: {members: [worker, older]}
+      sister: {members: [sister, toddler]}
+      neighbor: {members: [neighbor, neighbors_child]}
+    households:
+      home: &four_at_home {<<: *king, members: *four}
+      next_door: &beside {members: [neighbor, neighbors_child], state_code: WA}
+  output:
+    # Two children and a count of one: the sister's claim on the toddler stands.
+    wa_wccc: [9600, 0]
+
+- name: The family that enters is_child comes first
+  period: 2026
+  input: &neighbor_first
+    people:
+      neighbor: *neighbor
+      neighbors_child: *neighbors_child
+      worker: *working_mother
+      sister: *pupil
+      older: {<<: *older, age: 17}
+      toddler: *toddler
+    spm_units:
+      next_door: *next_door
+      home: *four_in_care
+    tax_units: *three_returns
+    households:
+      next_door: *beside
+      home: *four_at_home
+  output:
+    wa_wccc: [0, 9600]
+
+- name: A count of two still covers both children beside that family
+  period: 2026
+  input:
+    <<: *neighbor_first
+    people:
+      neighbor: *neighbor
+      neighbors_child: *neighbors_child
+      worker: {<<: *working_mother, own_children_in_household: 2}
+      sister: *pupil
+      older: {<<: *older, age: 15}
+      toddler: *toddler
+  output:
+    # The sister is an aunt, and $90,000 is over the ordinary limit.
+    wa_wccc: [0, 0]
