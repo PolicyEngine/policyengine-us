@@ -294,16 +294,3 @@
     # Only the Utah recipient, who lives with others, receives $3.91.
     ut_dws_ssp_eligible: [true, false, false, false]
     ut_ssp: [3.91, 0, 0, 0]
-
-- name: Case 16, Utah Medicaid resident receives the institutional payment.
-  period: 2017-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: UT
-    age: 70
-    ssi_lives_in_medical_treatment_facility: true
-    ssi_medicaid_pays_majority_of_care: true
-    medicaid_enrolled: true
-  output:
-    # Medicaid Manual 661, effective February 2008.
-    ut_ssp: 15

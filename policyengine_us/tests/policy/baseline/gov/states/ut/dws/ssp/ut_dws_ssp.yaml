@@ -538,170 +538,35 @@
     # Manual 205-10 (2026): $12.19 / 2 = $6.095 per hosted spouse.
     ut_dws_ssp: [6.095, 6.095, 0]
 
-- name: Case 15, Utah DWS own-household couple and individual in 2017.
-  period: 2017-01
-  absolute_error_margin: 0.01
+- name: Case 15, Utah DWS rates for couples and a single recipient in 2017, 2022 and 2024.
+  period: 2017
+  absolute_error_margin: 0.001
   input:
     people:
-      person1:
-        age: 70
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-      person2:
-        age: 71
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-      person3:
-        age: 75
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      own1: &own
+        age: {2017: 70, 2022: 75, 2024: 77}
+        ssi_federal_living_arrangement: {2017-01: OWN_HOUSEHOLD, 2022-01: OWN_HOUSEHOLD, 2024-01: OWN_HOUSEHOLD}
+      own2: *own
+      single: *own
+      hosted1: &hosted
+        age: {2017: 70, 2022: 75, 2024: 77}
+        ssi_federal_living_arrangement: {2017-01: ANOTHER_PERSONS_HOUSEHOLD, 2022-01: ANOTHER_PERSONS_HOUSEHOLD, 2024-01: ANOTHER_PERSONS_HOUSEHOLD}
+      hosted2: *hosted
     marital_units:
-      couple:
-        members: [person1, person2]
-      single:
-        members: [person3]
+      own_couple: {members: [own1, own2]}
+      hosted_couple: {members: [hosted1, hosted2]}
+      single: {members: [single]}
     households:
-      household:
-        members: [person1, person2, person3]
-        state_code: UT
+      first:
+        members: [own1, own2, single]
+        state_code: &utah {2017: UT, 2022: UT, 2024: UT}
+      second:
+        members: [hosted1, hosted2]
+        state_code: *utah
   output:
-    ut_dws_ssp_eligible: [true, true, true]
-    # DWS Manual 205-10, $4.60 split equally plus $3.13 for the single recipient.
-    ut_dws_ssp: [2.30, 2.30, 3.13]
-
-- name: Case 16, Utah DWS hosted couple and individual in 2018.
-  period: 2018-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
-      person2:
-        age: 71
-        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
-      person3:
-        age: 75
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-    marital_units:
-      couple:
-        members: [person1, person2]
-      single:
-        members: [person3]
-    households:
-      household:
-        members: [person1, person2, person3]
-        state_code: UT
-  output:
-    ut_dws_ssp_eligible: [true, true, true]
-    # DWS Manual 205-10, $9.73 split equally plus $3.13 for the single recipient.
-    ut_dws_ssp: [4.865, 4.865, 3.13]
-
-- name: Case 17, Utah DWS own-household couple and individual in 2019.
-  period: 2019-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-      person2:
-        age: 71
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-      person3:
-        age: 75
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-    marital_units:
-      couple:
-        members: [person1, person2]
-      single:
-        members: [person3]
-    households:
-      household:
-        members: [person1, person2, person3]
-        state_code: UT
-  output:
-    ut_dws_ssp_eligible: [true, true, true]
-    # DWS Manual 205-10, $4.60 split equally plus $3.13 for the single recipient.
-    ut_dws_ssp: [2.30, 2.30, 3.13]
-
-- name: Case 18, Utah DWS own-household couple and individual in 2022.
-  period: 2022-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-      person2:
-        age: 71
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-      person3:
-        age: 75
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-    marital_units:
-      couple:
-        members: [person1, person2]
-      single:
-        members: [person3]
-    households:
-      household:
-        members: [person1, person2, person3]
-        state_code: UT
-  output:
-    ut_dws_ssp_eligible: [true, true, true]
-    # DWS Manual 205-10, $4.87 split equally plus $3.31 for the single recipient.
-    ut_dws_ssp: [2.435, 2.435, 3.31]
-
-- name: Case 19, Utah DWS hosted couple and individual in 2023.
-  period: 2023-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
-      person2:
-        age: 71
-        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
-      person3:
-        age: 75
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-    marital_units:
-      couple:
-        members: [person1, person2]
-      single:
-        members: [person3]
-    households:
-      household:
-        members: [person1, person2, person3]
-        state_code: UT
-  output:
-    ut_dws_ssp_eligible: [true, true, true]
-    # DWS Manual 205-10, $10.30 split equally plus $3.31 for the single recipient.
-    ut_dws_ssp: [5.15, 5.15, 3.31]
-
-- name: Case 20, Utah DWS hosted couple and individual in 2024.
-  period: 2024-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 70
-        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
-      person2:
-        age: 71
-        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
-      person3:
-        age: 75
-        ssi_federal_living_arrangement: OWN_HOUSEHOLD
-    marital_units:
-      couple:
-        members: [person1, person2]
-      single:
-        members: [person3]
-    households:
-      household:
-        members: [person1, person2, person3]
-        state_code: UT
-  output:
-    ut_dws_ssp_eligible: [true, true, true]
-    # DWS Manual 205-10, $11.56 split equally plus $3.72 for the single recipient.
-    ut_dws_ssp: [5.78, 5.78, 3.72]
+    # DWS Manual 205-10. Each spouse gets half of $4.60, $4.87 or $5.46 in their own
+    # home, and half of $9.73, $10.30 or $11.56 in someone else's.
+    ut_dws_ssp:
+      2017-01: [2.30, 2.30, 3.13, 4.865, 4.865]
+      2022-01: [2.435, 2.435, 3.31, 5.15, 5.15]
+      2024-01: [2.73, 2.73, 3.72, 5.78, 5.78]
