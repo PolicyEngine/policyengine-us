@@ -2,28 +2,48 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     CHILD_AGE_LIMIT,
     PARENT_AGE_GAP,
-    dc_tanf_parent_entries,
     dc_tanf_receives_ssi,
     dc_tanf_unrelated_child,
+    dc_tanf_unrelated_dependent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
+    household_member_indices,
 )
 
 
-def lives_with(person, group, people):
-    """Whether one of these people is in each person's home and in their group.
+def count_at_home(person, group, people):
+    """How many of these people are in each person's home and in their group.
 
     A tax return can hold somebody who lives elsewhere, such as a child who is
     claimed by the other parent.
     """
     homes = person.spm_unit.reference_entity.members_entity_id
-    found = np.zeros(person.count, dtype=bool)
+    count = np.zeros(person.count)
     for member in group_member_indices(group):
-        found |= (member >= 0) & (homes[member] == homes) & people[member]
-    return found
+        count += (member >= 0) & (homes[member] == homes) & people[member]
+    return count
+
+
+def outside_every_unit(person, period, parameters):
+    """Whether somebody is on SSI, or a teenager who has left school.
+
+    Neither one can be in a unit (4-205.15(c) and (e)(1)), but a child like that can
+    still give the parents one (ESA Policy Manual, PDF page 103).
+    """
+    p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
+    year = period.this_year
+    child = person("dc_pap_eligible_child", period)
+    # is_in_k12_school is true at these ages without an entry.
+    attends = (
+        person("is_in_k12_school", year)
+        | person("is_in_secondary_school", year)
+        | (person("dc_pap_full_time_secondary_student", period) == 1)
+    )
+    left_school = child & (person("age", year) >= p.school_attendance) & ~attends
+    return dc_tanf_receives_ssi(person, period) | left_school
 
 
 def ids_name(person, period, children):
@@ -37,13 +57,13 @@ def ids_name(person, period, children):
     return named
 
 
-def ids_show_one_unit(person, period, children):
+def ids_show_one_unit(person, period, children, outside):
     """Whether parent ids show that all these children at home belong to one unit.
 
     A child who shares a parent with each of the others and names every parent at
-    home ties them together. A child on SSI isn't in the unit, and the others may be
-    two families without them. So the ids show one unit if a child without SSI ties
-    everybody together, or if every child does.
+    home ties them together. Somebody outside every unit can't tie the others: they
+    may be two families. So the ids show one unit if another child ties everybody
+    together, or if every child does.
     """
     year = period.this_year
     home = person.spm_unit
@@ -59,8 +79,7 @@ def ids_show_one_unit(person, period, children):
         named += here & parents[member] & ((first == member) | (second == member))
     count = home.sum(children)
     ties = children & (siblings == count) & (named == home.sum(parents))
-    without_ssi = ~dc_tanf_receives_ssi(person, period)
-    return home.any(ties & without_ssi) | (home.sum(ties) == count)
+    return home.any(ties & ~outside) | (home.sum(ties) == count)
 
 
 class dc_tanf_countable_disability_benefits(Variable):
@@ -70,11 +89,12 @@ class dc_tanf_countable_disability_benefits(Variable):
     documentation = (
         "The part of disability_benefits that counts as unearned income. TANF "
         "counts it for the children, their parents, and a pregnant person "
-        "without children at home, but not for anyone on SSI. It counts nothing "
+        "without children at home, but not for anyone on SSI or a child of 16 or 17 "
+        "who has left school. It counts nothing "
         "if the home may hold two assistance units. The ids of both natural or "
         "adoptive parents of every child show who the parents are. Without them, "
-        "own_children_in_household shows a parent if it covers everybody at home "
-        "who is at least 15 years younger. With neither, an adult who claims the "
+        "own_children_in_household shows a parent if it covers everybody in the "
+        "household who is at least 15 years younger. With neither, an adult who claims the "
         "children is taken for a parent. Only an id shows a parent who is less than "
         "15 years older than one of the children. "
         "General Assistance for Children counts the child's own benefits if no "
@@ -108,26 +128,40 @@ class dc_tanf_countable_disability_benefits(Variable):
         child = person("dc_pap_eligible_child", period)
         unrelated_child = dc_tanf_unrelated_child(person, period)
         related_child = child & ~unrelated_child
-        old_enough, parent, _, _ = dc_tanf_parent_entries(person, period, related_child)
+        outside = outside_every_unit(person, period, parameters)
         filer = person("is_tax_unit_head_or_spouse", period)
-        claims = filer & lives_with(person, person.tax_unit, related_child)
+        claims = filer & (count_at_home(person, person.tax_unit, related_child) > 0)
+        # Somebody too close in age to a child isn't taken for a parent without an id.
         # A teenager can be the parent of a baby at home, too.
-        possible_parent = old_enough & ~claims
+        age = person("age", year)
+        youngest_child = home.min(where(related_child, age, np.inf))
+        oldest_child = home.max(where(related_child, age, -np.inf))
+        old_enough_for_all = age - oldest_child >= PARENT_AGE_GAP
+        possible_parent = (age - youngest_child >= PARENT_AGE_GAP) & ~claims
+
+        # own_children_in_household also counts grown children, and children in another
+        # SPM unit of the household. So a count shows a parent only if it covers
+        # everybody in the household who is young enough.
+        younger = np.zeros(person.count)
+        unrelated = dc_tanf_unrelated_dependent(person, period)
+        for member in household_member_indices(person):
+            far_younger = age - age[member] >= PARENT_AGE_GAP
+            younger += (member >= 0) & ~unrelated[member] & far_younger
+        own_children = person("own_children_in_household", year)
+        covers_all = (own_children >= younger) & (
+            own_children >= home.sum(related_child)
+        )
+        counted_children = own_children > 0
+        linked = ids_name(person, period, related_child)
+        parent = linked | (~child & counted_children & covers_all & old_enough_for_all)
+        entered = home.any(counted_children | linked)
 
         # Without entries, an adult who claims the children is taken for a parent,
         # unless somebody else at home could be that adult's child and their parent.
-        age = person("age", year)
         youngest_possible_parent = home.min(where(possible_parent, age, np.inf))
         may_be_grandparent = age - youngest_possible_parent >= PARENT_AGE_GAP
-        counted_children = person("own_children_in_household", year) > 0
-        linked = ids_name(person, period, related_child)
-        entered = home.any(counted_children | linked)
         # A count can mean another child, so ids that name both parents of every
-        # child come first. Without ids, somebody too close in age to one of the
-        # children isn't taken for a parent.
-        oldest_child = home.max(where(related_child, age, -np.inf))
-        old_enough_for_all = age - oldest_child >= PARENT_AGE_GAP
-        parent = linked | (parent & counted_children & old_enough_for_all)
+        # child come first.
         both_ids = (person("parent_1_id", year) != 0) & (
             person("parent_2_id", year) != 0
         )
@@ -137,12 +171,15 @@ class dc_tanf_countable_disability_benefits(Variable):
             all_named, linked, where(entered, parent, looks_like_parent)
         )
         # A parent who is married to somebody without a child in common may choose
-        # to stay out of the unit (4-205.15(a)(1)). Another relative can't join it
-        # while a parent lives in the home (4-205.15(d)).
-        other_filer = filer & ~is_parent
-        may_stay_out = filer & lives_with(person, person.tax_unit, other_filer)
-        other_adult = ~child & ~is_parent
-        may_stay_out |= lives_with(person, person.marital_unit, other_adult)
+        # to stay out of the unit (4-205.15(a)(1)), also if the spouse lives elsewhere.
+        # Another relative can't join it while a parent lives in the home
+        # (4-205.15(d)).
+        tax_unit, couple = person.tax_unit, person.marital_unit
+        parents_on_return = count_at_home(person, tax_unit, filer & is_parent)
+        parents_in_couple = count_at_home(person, couple, ~child & is_parent)
+        may_stay_out = (filer & (tax_unit.sum(filer) > parents_on_return)) | (
+            couple.sum(~child) > parents_in_couple
+        )
         parent_in_unit = is_parent & ~may_stay_out
 
         # Children who share no parent are two units, unless a child in common or a
@@ -159,16 +196,15 @@ class dc_tanf_countable_disability_benefits(Variable):
         )
         one_family = where(
             home.any(related_child & has_parent_ids(person, year)),
-            ids_show_one_unit(person, period, related_child),
+            ids_show_one_unit(person, period, related_child, outside),
             where(home.any(counted_children), home.any(parent), looks_like_one),
         )
         several = home.sum(related_child) > 1
         # A minor with a tax return of their own isn't among the children here. By law
         # the minor can still be a child of somebody's unit, and the minor's own child
         # may be left out of it (ESA Policy Manual, PDF pages 97 and 104).
-        minor_filer = home.any(filer & (age < CHILD_AGE_LIMIT)) & home.any(
-            age >= CHILD_AGE_LIMIT
-        )
+        # Alone with the child, the minor is the head of the unit.
+        minor_filer = home.any(filer & (age < CHILD_AGE_LIMIT)) & (home.sum(~child) > 1)
         # A pregnant person beside another family is a unit of their own.
         pregnant = person("is_pregnant", year)
         two_units = (
@@ -186,8 +222,6 @@ class dc_tanf_countable_disability_benefits(Variable):
         # In General Assistance for Children only siblings share a unit.
         in_gac_unit = unrelated_child & (
             (home.sum(unrelated_child) == 1)
-            | ids_show_one_unit(person, period, unrelated_child)
+            | ids_show_one_unit(person, period, unrelated_child, outside)
         )
-        # An SSI recipient isn't in the unit (4-205.15(e)(1)).
-        counts = (in_tanf_unit | in_gac_unit) & ~dc_tanf_receives_ssi(person, period)
-        return benefits * counts
+        return benefits * ((in_tanf_unit | in_gac_unit) & ~outside)
