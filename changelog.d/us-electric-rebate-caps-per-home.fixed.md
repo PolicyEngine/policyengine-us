@@ -1,0 +1,1 @@
+An electric stove and a heat pump clothes dryer now share one $840 cap under the home electrification rebate. Tax returns in one home share each item’s cap and the $14,000 total cap. A family buying both appliances can receive up to $840 instead of $1,680, and two partners splitting the cost of a $12,000 heat pump can receive up to $8,000 instead of $12,000.
