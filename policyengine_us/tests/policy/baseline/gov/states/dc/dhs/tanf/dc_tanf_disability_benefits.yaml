@@ -390,3 +390,71 @@
       home1: {members: [adult, first_child, child_on_ssi, third_child], state_code: DC}
   output:
     dc_tanf_countable_disability_benefits: [0, 0, 0, 0]
+
+- name: Case 12, a minor's tax return and a second unit in the household don't settle who is in the unit.
+  # 1: a parent of 40, a daughter of 17 and the daughter's baby, who has $800. The
+  # daughter has a tax return of her own and claims the baby. The unit may leave the
+  # baby out.
+  # 2: a parent with $400 a month, a child of 8, and a niece of 16 with a tax return
+  # of her own.
+  # 3 and 4: one household with two SPM units. An adult with $800 lives with a niece.
+  # The adult's own child is in the other unit, with the child's other parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 40, person_id: 11, own_children_in_household: 1}
+      daughter1: {age: 17, person_id: 12, own_children_in_household: 1, parent_1_id: 11, parent_2_id: 91}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 12, parent_2_id: 92, disability_benefits: 9_600}
+      parent2: {age: 40, person_id: 21, disability_benefits: 4_800}
+      child2: {age: 8, person_id: 22, is_tax_unit_dependent: true}
+      niece2: {age: 16, person_id: 23}
+      adult3: {age: 45, person_id: 31, disability_benefits: 9_600}
+      niece3: {age: 9, person_id: 32, is_tax_unit_dependent: true, parent_1_id: 93, parent_2_id: 94}
+      parent4: {age: 44, person_id: 41}
+      child4: {age: 10, person_id: 42, is_tax_unit_dependent: true, parent_1_id: 31, parent_2_id: 41}
+    tax_units:
+      return1: {members: [parent1]}
+      return2: {members: [daughter1, baby1]}
+      return3: {members: [parent2, child2]}
+      return4: {members: [niece2]}
+      return5: {members: [adult3, niece3]}
+      return6: {members: [parent4, child4]}
+    spm_units:
+      unit1: {members: [parent1, daughter1, baby1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [parent2, child2, niece2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [adult3, niece3], dc_tanf_meets_work_requirements: true}
+      unit4: {members: [parent4, child4], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [parent1, daughter1, baby1], state_code: DC}
+      home2: {members: [parent2, child2, niece2], state_code: DC}
+      home3: {members: [adult3, niece3, parent4, child4], state_code: DC}
+  output:
+    dc_tanf_countable_disability_benefits: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    # The payment for everybody in the SPM unit: $803, $803, $629 and $629 a month. By
+    # law the first home gets $629 for the parent and the daughter, and the second
+    # $229 for the parent and child and up to $504 for the niece.
+    dc_tanf: [9_636, 9_636, 7_548, 7_548]
+
+- name: Case 13, a parent whose spouse files separately may stay out of the unit.
+  # The spouse isn't a parent of the child (D.C. Code 4-205.15(a)(1)).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 36, person_id: 11, disability_benefits: 9_600}
+      stepparent: {age: 35, person_id: 12}
+      child: {age: 8, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 91}
+    marital_units:
+      couple: {members: [parent, stepparent]}
+      single: {members: [child]}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [stepparent]}
+    spm_units:
+      unit1: {members: [parent, stepparent, child], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [parent, stepparent, child], state_code: DC}
+  output:
+    # $803 a month for everybody at home.
+    dc_tanf: 9_636
