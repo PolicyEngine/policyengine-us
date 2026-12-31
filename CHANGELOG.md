@@ -1,3 +1,17 @@
+## [2.302.8] - 2026-12-31
+
+### Changed
+
+- Update Florida LIHEAP to the FY2027 payment matrix, with a $250 older adult addition and a $100 addition for an energy burden above 14%.
+- Update Idaho LIHEAP heating benefits to the FY2027 benefit chart.
+- Update Washington LIHEAP heating benefits to the FY2027 worksheet constants and household adjusters.
+
+### Fixed
+
+- Keep every cent of North Dakota's and South Dakota's unemployment insurance wages, so that a claimant exactly at a wage test, or at a line between two numbers of weeks in North Dakota, reaches it and one a cent short does not, if the wages are entered for that year. Use Delaware's maximum weekly benefit of the day the benefit year began, if that day is entered. Turn a minimum or threshold that a reform sets in cents into whole cents before comparing wages with it in Alaska, Arizona, California, Idaho, New York, South Carolina and Wyoming. In D.C., accept pay of ten times the highest possible earlier weekly amount when that amount is not entered. In Delaware, D.C., Kansas, North Dakota and South Dakota, take any other figure left blank from the full record when the total of the wages left equals the full total.
+- Round Washington LIHEAP heating benefits up to a whole dollar, as the state's worksheet does.
+
+
 ## [2.302.7] - 2026-12-31
 
 ### Fixed
