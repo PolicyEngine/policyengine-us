@@ -113,10 +113,13 @@ def activity_parents(spm_unit, period):
     )
     use_links = spm_unit.any(care) & ~spm_unit.any(care & ~settled)
     parents = where(spm_unit.project(use_links), parents, fallback)
-    # He-C 6910.07(s) asks a guardian too. Parent IDs can't show one, but an
-    # adult entered as a member of the group can be.
-    guardian = fallback & _entered_or(
-        person, "nh_ccap_assistance_group_member", year, False
+    # He-C 6910.07(s) also requires a guardian to qualify. For a resident
+    # parent or child, membership alone does not establish guardianship.
+    related = (first >= 0) | (second >= 0) | (linked_child_count(person, year) > 0)
+    guardian = (
+        fallback
+        & ~related
+        & _entered_or(person, "nh_ccap_assistance_group_member", year, False)
     )
     return member & (parents | guardian)
 

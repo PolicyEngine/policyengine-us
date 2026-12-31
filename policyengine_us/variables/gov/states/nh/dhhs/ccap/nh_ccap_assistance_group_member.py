@@ -33,7 +33,7 @@ def belongs_to_family(person, period):
     # Keep the whole unit unless every minor names two distinct
     # parents and lives with at least one of them.
     partner = person("is_unmarried_partner_of_household_head", period)
-    adult = person("is_adult", period)
+    adult = _entered_or(person, "is_adult", period, person("age", period) >= 18)
     first, second = co_resident_parent_indices(person, period)
     one = person("parent_1_id", period)
     two = person("parent_2_id", period)
@@ -48,7 +48,10 @@ def belongs_to_family(person, period):
     # A grown child stays in the group. A child of either age
     # can establish the partner's relationship to the family.
     parent = (linked_child_count(person, period) > 0) | person("is_parent", period)
-    identified = person("person_id", period) != 0
+    # Without person_id inputs, row numbers can match a child's parent IDs.
+    identified = has_input_for_period(person.simulation, "person_id", period) & (
+        person("person_id", period) != 0
+    )
     return ~(partner & adult & identified & resolved & ~linked & ~parent)
 
 
@@ -59,6 +62,13 @@ class nh_ccap_assistance_group_member(Variable):
     definition_period = YEAR
     defined_for = StateCode.NH
     label = "Member of the New Hampshire child care scholarship assistance group"
+    documentation = (
+        "Leave this out if parent IDs show the family. Enter true for a parent's "
+        "partner or another adult who is the child's legal guardian or caretaker "
+        "relative. An adult filing as head or spouse without a parent or child "
+        "link in the home then needs work or another qualifying activity. Enter "
+        "false for someone outside the family."
+    )
     reference = "https://www.gc.nh.gov/rules/state_agencies/he-c6900.html"
 
     def formula_2024(person, period, parameters):

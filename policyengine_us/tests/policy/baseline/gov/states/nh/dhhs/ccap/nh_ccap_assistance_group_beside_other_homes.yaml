@@ -192,3 +192,157 @@
     # $59.2764 a week, and 52 x ($200 - $59.2764) = $7,317.6290.
     nh_ccap_countable_income: {2026-01: [2_333.33, 3_666.67]}
     nh_ccap: [10_140, 7_317.63]
+
+# He-C 6910.07(q), (s): only the parent needs an activity in the first
+# three homes. At $30,000 for three, He-C 6910.18 sets a $5 weekly share
+# in both halves of 2026. Full-time care pays 52 x ($200 - $5) = $10,140.
+- name: Family membership alone does not make a retired grandparent a guardian
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent, age: 40, parent_1_id: 2}
+      relative: {age: 62, person_id: 2, nh_ccap_assistance_group_member: true}
+      child: *child
+    tax_units: &separate_returns
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+    spm_units: &three_people
+      family: {members: [parent, relative, child]}
+    households: &three_at_home
+      home: {members: [parent, relative, child], state_code: NH}
+  output:
+    nh_ccap: 10_140.0000
+
+- name: Family membership alone does not make a grown child a guardian
+  period: 2026
+  input:
+    people:
+      parent: &working_parent {<<: *parent, age: 40}
+      relative: &grown_child {age: 20, person_id: 2, parent_1_id: 1, nh_ccap_assistance_group_member: true}
+      child: *child
+    tax_units: *separate_returns
+    spm_units: *three_people
+    households: *three_at_home
+  output:
+    nh_ccap: 10_140.0000
+
+- name: Family membership alone does not let a pupil's hours limit care
+  period: 2026
+  input:
+    people:
+      parent: {<<: *working_parent, tax_unit_role_input: HEAD}
+      relative:
+        <<: *grown_child
+        age: 17
+        parent_2_id: 98
+        employment_income: 5_200
+        weekly_hours_worked_before_lsr: 10
+        tax_unit_role_input: HEAD
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+    tax_units: *separate_returns
+    spm_units: *three_people
+    households: *three_at_home
+  output:
+    # The pupil's $5,200 is excluded and the parent's 40 hours apply.
+    nh_ccap: 10_140.0000
+
+- name: Family membership identifies a guardian partner without an activity
+  period: 2026
+  input:
+    people:
+      parent: *working_parent
+      relative: *guardian
+      child: *child
+    tax_units: *separate_returns
+    spm_units: *three_people
+    households: *three_at_home
+  output:
+    # He-C 6910.07(s) requires the guardian to qualify too.
+    nh_ccap: 0.0000
+
+# He-C 6910.07(j), (s): both parents must qualify. The second has no
+# activity, so the award is zero. The other home has no child care.
+- name: Family membership cannot use row numbers after another home
+  period: 2026
+  input:
+    people:
+      first: &entered_member {age: 35, nh_ccap_assistance_group_member: true}
+      second: *entered_member
+      parent: &no_id {age: 40, employment_income: 21_150, weekly_hours_worked_before_lsr: 40}
+      partner: &co_parent {age: 28, is_unmarried_partner_of_household_head: true}
+      child: &no_id_child
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nh_ccap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 10_400
+    tax_units: &other_first
+      other: {members: [first, second]}
+      family: {members: [parent, child]}
+      separate: {members: [partner]}
+    spm_units: &units_first
+      other: {members: [first, second]}
+      family: {members: [parent, partner, child]}
+    households: &homes_first
+      other: {members: [first, second], state_code: NH}
+      family: {members: [parent, partner, child], state_code: NH}
+  output:
+    nh_ccap: [0.0000, 0.0000]
+
+- name: Family membership cannot use row numbers before another home
+  period: 2026
+  input:
+    people:
+      parent: *no_id
+      partner: *co_parent
+      child: *no_id_child
+      first: *entered_member
+      second: *entered_member
+    tax_units: &other_last
+      family: {members: [parent, child]}
+      separate: {members: [partner]}
+      other: {members: [first, second]}
+    spm_units: &units_last
+      family: {members: [parent, partner, child]}
+      other: {members: [first, second]}
+    households: &homes_last
+      family: {members: [parent, partner, child], state_code: NH}
+      other: {members: [first, second], state_code: NH}
+  output:
+    nh_ccap: [0.0000, 0.0000]
+
+# He-C 6910.07(j) excludes the unrelated partner and the $100,000.
+# $18,328 is below both two-person guidelines. At zero share the award
+# is 52 x $200 = $10,400. The other home has no child care.
+- name: Family membership uses age after another home enters adult status
+  period: 2026
+  input:
+    people:
+      first: &adult_entry {age: 35, person_id: 4, is_adult: true}
+      second: &other_adult {age: 36, person_id: 5}
+      parent: *low_paid
+      partner: &high_earner {<<: *partner, employment_income: 100_000, weekly_hours_worked_before_lsr: 40}
+      child: *child
+    tax_units: *other_first
+    spm_units: *units_first
+    households: *homes_first
+  output:
+    nh_ccap: [0.0000, 10_400.0000]
+
+- name: Family membership uses age before another home enters adult status
+  period: 2026
+  input:
+    people:
+      parent: *low_paid
+      partner: *high_earner
+      child: *child
+      first: *adult_entry
+      second: *other_adult
+    tax_units: *other_last
+    spm_units: *units_last
+    households: *homes_last
+  output:
+    nh_ccap: [10_400.0000, 0.0000]
