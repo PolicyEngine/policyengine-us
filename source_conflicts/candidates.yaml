@@ -19570,7 +19570,8 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/states/ne/dhhs/aabd/standard_of_need/independent.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14678
   state: open
   note: The model uses Title 477's amounts. Neb. Rev. Stat. 68-1006 and 469 NAC 3-003.01 set no amounts. From 2021 through 2026 the standards for one and two people were $230 and $304 below the federal SSI amounts. Both 2027 tables keep those gaps, so they differ only in the federal amounts. A person whose income is too high for SSI could get $1 a month less than under Title 469.
 - id: us-ne:adc-payment-maximum
