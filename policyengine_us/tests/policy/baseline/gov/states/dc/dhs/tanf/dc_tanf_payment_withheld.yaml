@@ -217,3 +217,53 @@
       d2: *seven
       d3: *seven
   output: {dc_tanf_payment_withheld: {2026-10: [true, true, true]}}
+
+- name: Two student families enter a zero payment for different months
+  period: 2026
+  input: &students
+    <<: *neighbors
+    people:
+      parent: &student {age: 40, is_full_time_college_student: true, pension_income: 7488}
+      child: &teen {<<: *child, age: 13}
+      other: *student
+      sibling: *teen
+    households: {home: *dc, away: *also_dc}
+    spm_units:
+      u: {<<: *pair, dc_tanf: {2026-01: 0}}
+      v: {<<: *second, dc_tanf: {2026-02: 0}}
+  output:
+    # 629 - 624 = 5 is withheld in each month without an entry of the family's own.
+    dc_tanf_payment_withheld: {2026-01: [false, true], 2026-02: [true, false], 2026-03: [true, true]}
+    # SNAP for two is 546 - .3 x (624 - 209) = 421, and 439 from October. In the month
+    # entered the student gets none, and the child's own amount is 298.
+    # 298 + 8 x 421 + 3 x 439.
+    snap: {2026: [4983, 4983], 2026-01: [298, 421], 2026-02: [421, 298]}
+
+- name: The two student families in the other order
+  period: 2026
+  input:
+    <<: *students
+    spm_units:
+      u: {<<: *pair, dc_tanf: {2026-02: 0}}
+      v: {<<: *second, dc_tanf: {2026-01: 0}}
+  output:
+    dc_tanf_payment_withheld: {2026-01: [true, false], 2026-02: [false, true], 2026-03: [true, true]}
+    snap: {2026: [4983, 4983], 2026-01: [421, 298], 2026-02: [298, 421]}
+
+- name: A payment of zero for the whole year beside a family without an entry
+  period: 2026
+  input: &whole_year
+    <<: *students
+    spm_units: {u: {<<: *pair, dc_tanf: 0}, v: *second}
+  output:
+    dc_tanf_payment_withheld: {2026-10: [false, true]}
+    is_tanf_recipient_paid_or_withheld: [false, true]
+
+- name: A family without an entry beside a payment of zero for the whole year
+  period: 2026
+  input:
+    <<: *whole_year
+    spm_units: {u: *pair, v: {<<: *second, dc_tanf: 0}}
+  output:
+    dc_tanf_payment_withheld: {2026-10: [true, false]}
+    is_tanf_recipient_paid_or_withheld: [true, false]

@@ -32,8 +32,9 @@
   input:
     people: {p: &pregnant {age: 30, is_pregnant: true}}
     households: {h: {members: [p], state_code: DC}}
-  # One person, no income.
-  output: {dc_tanf: {2026-10: 504}}
+  # The manual pays her only when she is due within four months (part IV, 6.3), and
+  # is_pregnant covers the whole year. The hours test stays, as before.
+  output: {dc_tanf: {2026-10: 0}}
 
 - name: Ten hours in October 2024
   period: 2024
@@ -230,8 +231,8 @@
   input:
     <<: *working
     people: {p: *pregnant, c: {age: 31}}
-  # The model includes both adults, 629 - 0.
-  output: *full_pair
+  # No entry tells when she is due, so the hours test stays, as before.
+  output: *zero
 
 - name: Both adults report parenthood
   period: 2026
@@ -421,8 +422,9 @@
 - name: Grown child and parent on SSI with IMPOSED
   period: 2027
   input: {<<: *case61, spm_units: *grown_imposed}
-  # 9 x 316 + 3 x 252.
-  output: {dc_tanf: 3600}
+  # 803 - 1399 / 3 = 336.67 drops to 336. 336 x .94 = 315.84 and 336 x .75 = 252.
+  # 9 x 315 + 3 x 252.
+  output: {dc_tanf: 3591}
 
 - name: Zero general assistance entry
   period: 2026
@@ -441,13 +443,14 @@
   # 11 x 629.
   output: {dc_tanf: 6919}
 
-- name: POWER can pay a withheld TANF grant
+- name: POWER stays open beside a withheld TANF grant
   period: 2026
   input:
     <<: *five
     people: {p: {<<: *five_parent, dc_power_head_or_spouse_eligible: true}, c: *eight}
-  # POWER pays 12 x (629 - 624).
-  output: {dc_tanf: 0, dc_power: 60}
+  # 629 - 624 = 5 is withheld. The family stays eligible for POWER, whose own
+  # minimum decides about its payment.
+  output: {dc_tanf: 0, dc_power_eligible: {2026-10: true}}
 
 - name: Only the first family enters general assistance
   period: 2026
@@ -564,3 +567,79 @@
     people: {<<: *people, p: {age: 30, weekly_hours_worked: 20}}
   # 803 without an inferred reduction.
   output: {dc_tanf: {2026-10: 803}}
+
+- name: Pregnant applicant with a child needs no paid hours
+  period: 2026
+  input:
+    <<: *working
+    people: {p: *pregnant, c: *child}
+  # The child makes the unit. Two people, 629 - 0.
+  output: *full_pair
+
+- name: Pregnant applicants at the test of thirty hours
+  period: 2026
+  input:
+    people:
+      p: {<<: *pregnant, weekly_hours_worked: 29}
+      q: {<<: *pregnant, weekly_hours_worked: 30}
+    tax_units: &alone {t: {members: [p]}, s: {members: [q]}}
+    spm_units: *alone
+    households: {h: {members: [p], state_code: DC}, g: {members: [q], state_code: DC}}
+  # 29 hours are too few, and 30 give one person's 504, both as before.
+  output: {dc_tanf: {2026-10: [0, 504]}}
+
+- name: An aunt who claims the child and lives with three more relatives
+  period: 2026
+  input:
+    <<: *many
+    people: &aunt_people
+      p: {age: 40, person_id: 1}
+      c: {<<: *nine, person_id: 2, parent_1_id: 98, parent_2_id: 99}
+      d: &d {<<: *extra, person_id: 3}
+      e: &e {<<: *extra, person_id: 4}
+      f: {<<: *extra, person_id: 5}
+  # The parent ids make the aunt a fourth possible relative. By law the child gets 504,
+  # or 629 with an aunt who asks to be included. Five people would get 1136.
+  output: *zero
+
+- name: An aunt who claims the child and lives with two more relatives
+  period: 2026
+  input:
+    people:
+      p: {age: 40, person_id: 1}
+      c: {<<: *nine, person_id: 2, parent_1_id: 98, parent_2_id: 99}
+      d: *d
+      e: *e
+    tax_units: {t: *two, a: {members: [d]}, b: {members: [e]}}
+    spm_units: {u: &aunt_home {members: [p, c, d, e]}}
+    households: {h: {<<: *aunt_home, state_code: DC}}
+  # Four people, 983 - 0. That is nearer to 504 or 629 than nothing.
+  output: {dc_tanf: {2026-10: 983}}
+
+- name: A pension leaves cents before an imposed sanction
+  period: 2026
+  input:
+    people:
+      p: {age: 40, pension_income: 7279.92}
+      c: *nine
+      q: {age: 40, pension_income: 7113.96}
+      d: *nine
+      r: {age: 40, pension_income: 7272}
+      e: *nine
+    tax_units:
+      t: {members: [p, c]}
+      s: {members: [q, d]}
+      v: {members: [r, e]}
+    spm_units:
+      t: {members: [p, c], is_tanf_enrolled: true, dc_tanf_work_sanction: IMPOSED}
+      s: {members: [q, d], is_tanf_enrolled: true, dc_tanf_work_sanction: IMPOSED}
+      v: {members: [r, e], is_tanf_enrolled: true, dc_tanf_work_sanction: IMPOSED}
+    households:
+      t: {members: [p, c], state_code: DC}
+      s: {members: [q, d], state_code: DC}
+      v: {members: [r, e], state_code: DC}
+  output:
+    # 629 - 606.66 = 22.34 drops to 22, 22 x .94 = 20.68 to 20.
+    # 629 - 592.83 = 36.17 drops to 36, 36 x .94 = 33.84 to 33.
+    # 629 - 606 = 23, 23 x .94 = 21.62 to 21.
+    dc_tanf: {2026-10: [20, 33, 21], 2026: [240, 396, 252]}

@@ -3,7 +3,9 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
     dc_cash_assets,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_parent_entries,
     dc_tanf_receives_ssi,
+    dc_tanf_unrelated_child,
 )
 
 # With more adults who may be relatives, the grant can be further from the law than
@@ -35,14 +37,15 @@ class dc_tanf_applicant_needs_no_hours(Variable):
     documentation = (
         "The Code asks an applicant for an assessment and an orientation, not for "
         "hours of work. False where the entries leave open who is in the unit, whose "
-        "income counts or which cash aid the family gets. The model's test of paid "
-        "hours decides there."
+        "income counts, when a woman without a child is due or which cash aid the "
+        "family gets. The model's test of paid hours decides there."
     )
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19b#(a)(2)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11#(b)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(a)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.72#(d)",
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=129",
     )
 
     def formula(spm_unit, period, parameters):
@@ -70,10 +73,18 @@ class dc_tanf_applicant_needs_no_hours(Variable):
         child = person("dc_pap_eligible_child", period)
         means_left_out = spm_unit.any(receives_ssi & ~member & ~child & has_means)
 
+        # Without a related child at home, a pregnant woman gets TANF only when she is
+        # due within four months (ESA Policy Manual, part IV, 6.3). The yearly
+        # is_pregnant doesn't tell when that is.
+        related_child = child & ~dc_tanf_unrelated_child(person, period)
+        only_pregnant = ~spm_unit.any(related_child)
+
         # The grant for a unit with a possible relative can be too high. Without
-        # countable income it's still nearer to the law than nothing.
+        # countable income it's still nearer to the law than nothing. An adult who
+        # claims the child is one too if the child's parent ids name other people.
+        _, _, others_named, _ = dc_tanf_parent_entries(person, period, related_child)
         relatives = spm_unit.sum(
-            member & person("dc_tanf_is_possible_relative", period)
+            member & (person("dc_tanf_is_possible_relative", period) | others_named)
         )
         nearer_than_nothing = (
             ~spm_unit.any(member & receives_ssi)
@@ -84,6 +95,7 @@ class dc_tanf_applicant_needs_no_hours(Variable):
         return ~(
             can_get_power
             | means_left_out
+            | only_pregnant
             | unit_unsettled
             | enters_other_cash_aid(spm_unit, period)
         )

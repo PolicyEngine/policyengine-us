@@ -51,8 +51,7 @@
     dc_tanf_resources_eligible: true
     dc_tanf_meets_work_requirements: false
   output:
-    # The Code asks an applicant for no hours of work (4-205.19b(a)(2)).
-    dc_tanf_eligible: true
+    dc_tanf_eligible: false
 
 - name: Enrolled recipient does not meet work requirement.
   period: 2023-01
