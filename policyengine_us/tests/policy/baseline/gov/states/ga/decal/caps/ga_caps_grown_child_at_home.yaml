@@ -475,3 +475,80 @@
       child: {<<: *child, age: 10}
   output:
     ga_caps_family_size: {2026-01: 3}
+
+- name: A student mother reports her child without IDs on her mother's return.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people: &student_home
+      parent: &profit_grandma {<<: *grandmother, age: 52, sstb_self_employment_income: 60_000}
+      adult: &student_mother {<<: *student, own_children_in_household: 1}
+      child: &unlinked_child {<<: *child, person_id: 3}
+  output:
+    # CAPS §5.4.3 B includes the mother and child only. No income means
+    # no fee, so the full 11,000 annual bill is covered.
+    ga_caps_family_size: {2026-01: 2}
+    ga_caps_countable_income: {2026-01: 0.0000}
+    ga_child_care_subsidies: 11000.0000
+
+- name: A student mother reports her child before another home enters is_parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *student_home
+      neighbor: &neighbor {<<: *parent, person_id: 4, is_parent: true}
+      little: &little {<<: *child, person_id: 5}
+    tax_units:
+      first: &first_return {members: [parent, adult, child]}
+      second: &second_return {members: [neighbor, little]}
+    marital_units:
+      p: &grandma_unit {members: [parent]}
+      a: &mother_unit {members: [adult]}
+      c: &child_unit {members: [child]}
+      n: &neighbor_unit {members: [neighbor]}
+      l: &little_unit {members: [little]}
+    spm_units:
+      first: *unit
+      second: &other_unit {<<: *unit, members: [neighbor, little]}
+    households:
+      first: *home
+      second: &other_home {<<: *home, members: [neighbor, little]}
+  output:
+    # Two parent-child pairs. The student still pays no fee. The other
+    # home has 18,000 / 12 a month and gets 11,000 - 52 * floor(900 / 52).
+    ga_caps_family_size: {2026-01: [2, 2]}
+    ga_caps_countable_income: {2026-01: [0.0000, 1500.0000]}
+    ga_child_care_subsidies: [11000.0000, 10116.0000]
+
+- name: A student mother reports her child after another home enters is_parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      neighbor: *neighbor
+      little: *little
+      parent: *profit_grandma
+      adult: *student_mother
+      child: *unlinked_child
+    tax_units:
+      second: *second_return
+      first: *first_return
+    marital_units:
+      n: *neighbor_unit
+      l: *little_unit
+      p: *grandma_unit
+      a: *mother_unit
+      c: *child_unit
+    spm_units:
+      second: *other_unit
+      first: *unit
+    households:
+      second: *other_home
+      first: *home
+  output:
+    # Same two families in reverse order, with weekly fees of 17 and 0.
+    ga_caps_family_size: {2026-01: [2, 2]}
+    ga_caps_countable_income: {2026-01: [1500.0000, 0.0000]}
+    ga_child_care_subsidies: [10116.0000, 11000.0000]
