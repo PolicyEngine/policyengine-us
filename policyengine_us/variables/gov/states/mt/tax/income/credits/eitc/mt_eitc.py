@@ -30,6 +30,9 @@ class mt_eitc(Variable):
             out=np.zeros_like(earned_income),
             where=earned_income > 0,
         )
+        # Candidate: us-mt:eitc-active-duty-pay-proration
+        # Candidate: us-mt:eitc-tribal-reservation-earned-income
+        # MCA 15-30-2318(3) reduces the credit only for section 501(d) income.
         state_eitc = federal_eitc * p.match * max_(1 - reduction, 0)
         # Separate filers are inleigible for the Montana EITC, this case is currently
         # excluded as we only model separate filing on the same return

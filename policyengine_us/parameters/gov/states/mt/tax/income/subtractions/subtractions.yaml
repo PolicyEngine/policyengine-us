@@ -38,6 +38,8 @@ values:
     - salt_refund_income # MCA 15-30-2120 / Form 2 Subtractions Schedule
     - mt_active_duty_pay_subtraction
     - mt_other_subtractions
+    # MCA 15-30-2120(6)(a); 2024 Form 2 Schedule I, Part I, line 19.
+    - mt_able_contribution_subtraction
   2025-01-01:
     # Section 15-30-2120 starts from federal taxable income, so federal
     # OBBBA Schedule 1-A deductions (enhanced senior deduction, qualified
@@ -56,6 +58,8 @@ values:
     - salt_refund_income # MCA 15-30-2120 / Form 2 Subtractions Schedule
     - mt_active_duty_pay_subtraction
     - mt_other_subtractions
+    # MCA 15-30-2120(6)(a).
+    - mt_able_contribution_subtraction
   2026-01-01:
     - mt_interest_exemption_person
     # MCA 15-30-2120(3)(b)(i); 2026 Form 2 Schedule I, Part I, line 9.
@@ -72,6 +76,8 @@ values:
     - salt_refund_income # MCA 15-30-2120 / Form 2 Subtractions Schedule
     - mt_active_duty_pay_subtraction
     - mt_other_subtractions
+    # MCA 15-30-2120(6)(a); 2026 Form 2 Schedule I, Part I, line 18.
+    - mt_able_contribution_subtraction
 metadata:
   unit: list
   period: year
