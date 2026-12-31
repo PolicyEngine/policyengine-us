@@ -646,3 +646,257 @@
     # passes for c. Both get 2 x $893 + 10 x $915. Only b documents
     # income above need through December and $22,800 / 12 - $90 fails.
     ct_tfa: [10_936, 0, 10_936]
+
+- name: A student child's pay counts neither toward the limits nor as an undated income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income_before_lsr: &steady {2026: 24_000}, tanf_gross_earned_income: &low {2025-06: 2000, 2025-07: 2000, 2025-08: 2000, 2025-09: 2000, 2025-10: 2000, 2025-11: 2000, 2025-12: 2000}}
+      a1: {age: 16, is_in_secondary_school: true, tanf_gross_earned_income: &teen {2025-06: 500, 2025-07: 500, 2025-08: 500, 2025-09: 500, 2025-10: 500, 2025-11: 500, 2025-12: 500}}
+      a2: {age: 5}
+      b0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: *low}
+      b1: {age: {2025: 16, 2026: 17}, is_in_k12_school: {2025: false, 2026: false}, tanf_gross_earned_income: *teen}
+      b2: {age: 5}
+      c0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: {2025-06: 2221, 2025-07: 2221, 2025-08: 2221, 2025-09: 2221, 2025-10: 2221, 2025-11: 2221, 2025-12: 2221}}
+      c1: {age: {2025: 16, 2026: 17}, tanf_gross_earned_income: *teen}
+      c2: {age: 5}
+      d0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: {2025-06: 2221.01, 2025-07: 2221.01, 2025-08: 2221.01, 2025-09: 2221.01, 2025-10: 2221.01, 2025-11: 2221.01, 2025-12: 2221.01}}
+      d1: {age: {2025: 16, 2026: 17}, tanf_gross_earned_income: *teen}
+      d2: {age: 5}
+      e0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: &high {2025-06: 2500, 2025-07: 2500, 2025-08: 2500, 2025-09: 2500, 2025-10: 2500, 2025-11: 2500, 2025-12: 2500}}
+      e1: {age: {2025: 16, 2026: 17}, employment_income_before_lsr: {2025: 6_000}}
+      e2: {age: 5}
+      f0: {age: 40, employment_income_before_lsr: *steady}
+      f1: {age: {2025: 17, 2026: 18}, is_in_secondary_school: {2025: true, 2026: true}, employment_income_before_lsr: {2025: 6_000, 2026: 6_000}}
+      f2: {age: 5}
+      g0: {age: 40, is_in_secondary_school: false, employment_income_before_lsr: *steady, tanf_gross_earned_income: *low}
+      g1: {age: 16, is_in_secondary_school: false, tanf_gross_earned_income: *teen}
+      g2: {age: 5, is_in_secondary_school: false}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+      c: {members: [c0, c1, c2]}
+      d: {members: [d0, d1, d2]}
+      e: {members: [e0, e1, e2]}
+      f: {members: [f0, f1, f2]}
+      g: {members: [g0, g1, g2]}
+    spm_units:
+      a: {members: [a0, a1, a2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      c: {members: [c0, c1, c2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      d: {members: [d0, d1, d2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      e: {members: [e0, e1, e2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      f: {members: [f0, f1, f2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      g: {members: [g0, g1, g2], is_tanf_enrolled: *all, receives_tanf: false, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: *ct}
+      b: {members: [b0, b1, b2], state_code: *ct}
+      c: {members: [c0, c1, c2], state_code: *ct}
+      d: {members: [d0, d1, d2], state_code: *ct}
+      e: {members: [e0, e1, e2], state_code: *ct}
+      f: {members: [f0, f1, f2], state_code: *ct}
+      g: {members: [g0, g1, g2], state_code: *ct}
+  output:
+    # CGS § 17b-80(b) disregards what a child who is a student earns. A child
+    # of 16 counts as a student without an entry. Open all year pays
+    # 2 x $893 + 10 x $915 = $10,936. $24,000 / 12 - $90 = $1,910 fails both
+    # need standards, so a closed claim stays closed.
+    # a and g: the parent's $2,000 is below $2,221. b: the child left school,
+    # and $2,000 + $500 = $2,500 for seven months closed the claim. c and d:
+    # $2,221 isn't above the guideline, $2,221.01 is. e: the parent's $2,500
+    # closed the claim, and the student's yearly pay needs no months.
+    # f: a pupil of 18 is still a child, so only the parent's $2,000 counts.
+    ct_tfa: [10_936, 0, 10_936, 0, 0, 10_936, 10_936]
+
+- name: A student child's pay doesn't count at the application either, but a young parent's does
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income_before_lsr: 15_600}
+      a1: {age: 16, employment_income_before_lsr: 7_200}
+      a2: {age: 5}
+      b0: {age: 40, employment_income_before_lsr: 15_600}
+      b1: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 7_200}
+      b2: {age: 5}
+      c0: {age: 17, employment_income_before_lsr: 30_000}
+      c1: {age: 1}
+      c2: {age: 1}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+      c: {members: [c0, c1, c2]}
+    spm_units:
+      a: {members: [a0, a1, a2], receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], receives_housing_assistance: false}
+      c: {members: [c0, c1, c2], is_tanf_enrolled: {2026: true}, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: CT}
+      b: {members: [b0, b1, b2], state_code: CT}
+      c: {members: [c0, c1, c2], state_code: CT}
+  output:
+    # a: $15,600 / 12 - $90 = $1,210 is below $1,222 and $1,253, for
+    # 2 x $893 + 10 x $915. b: $1,210 + $7,200 / 12 - $90 = $1,720 fails both.
+    # c: no adult lives there, so $30,000 / 12 = $2,500 counts as before. Six
+    # months pay 2 x $893 + 4 x $915 = $5,446.
+    ct_tfa: [10_936, 0, 5_446]
+
+- name: Another family's school and age entries don't change a student child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: *low}
+      a1: {age: 16, tanf_gross_earned_income: *teen}
+      a2: {age: 5}
+      b0: {age: {2025: 39, 2026: 40}, employment_income_before_lsr: *steady, tanf_gross_earned_income: *low}
+      b1: {age: {2025: 16, 2026: 17}, is_in_k12_school: {2025: false, 2026: false}, is_full_time_student: {2025: false, 2026: false}, tanf_gross_earned_income: *teen}
+      b2: {age: {2025: 4, 2026: 5}}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+    spm_units:
+      a: {members: [a0, a1, a2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: *ct}
+      b: {members: [b0, b1, b2], state_code: *ct}
+  output:
+    # As a and b in the case on a student child's pay above.
+    ct_tfa: [10_936, 0]
+
+- name: Another family's school and age entries don't change a student child, other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      b0: {age: {2025: 39, 2026: 40}, employment_income_before_lsr: *steady, tanf_gross_earned_income: *low}
+      b1: {age: {2025: 16, 2026: 17}, is_in_k12_school: {2025: false, 2026: false}, is_full_time_student: {2025: false, 2026: false}, tanf_gross_earned_income: *teen}
+      b2: {age: {2025: 4, 2026: 5}}
+      a0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: *low}
+      a1: {age: 16, tanf_gross_earned_income: *teen}
+      a2: {age: 5}
+    tax_units:
+      b: {members: [b0, b1, b2]}
+      a: {members: [a0, a1, a2]}
+    spm_units:
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      a: {members: [a0, a1, a2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+    households:
+      b: {members: [b0, b1, b2], state_code: *ct}
+      a: {members: [a0, a1, a2], state_code: *ct}
+  output:
+    ct_tfa: [0, 10_936]
+
+- name: A yearly total with one corrected month documents no closure
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: {2025: 28_000, 2025-01: 500}}
+      a1: {age: 6}
+      a2: {age: 5}
+      b0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: {2025-01: 500, 2025-02: 2500, 2025-03: 2500, 2025-04: 2500, 2025-05: 2500, 2025-06: 2500, 2025-07: 2500, 2025-08: 2500, 2025-09: 2500, 2025-10: 2500, 2025-11: 2500, 2025-12: 2500}}
+      b1: {age: 6}
+      b2: {age: 5}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+    spm_units:
+      a: {members: [a0, a1, a2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: *ct}
+      b: {members: [b0, b1, b2], state_code: *ct}
+  output:
+    # a: ($28,000 - $500) / 11 = $2,500 only spreads what is left, and the pay
+    # can have ended after six months. Then 2 x $893 + 10 x $915. b: the same
+    # pay, named for each month, closed the claim in August.
+    ct_tfa: [10_936, 0]
+
+- name: An entered application income of zero counts beside families without one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income_before_lsr: &close {2026: 22_800}, tanf_gross_earned_income: *high}
+      a1: {age: 6}
+      a2: {age: 5}
+      b0: {age: 40, employment_income_before_lsr: *close, tanf_gross_earned_income: *high}
+      b1: {age: 6}
+      b2: {age: 5}
+      c0: {age: 40, employment_income_before_lsr: *close, tanf_gross_earned_income: *high}
+      c1: {age: 6}
+      c2: {age: 5}
+      d0: {age: 40, employment_income_before_lsr: *close, tanf_gross_earned_income: *high}
+      d1: {age: 6}
+      d2: {age: 5}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+      c: {members: [c0, c1, c2]}
+      d: {members: [d0, d1, d2]}
+    spm_units:
+      a: {members: [a0, a1, a2], is_tanf_enrolled: *all, ct_tfa_countable_income_at_application: {2026-01: 0}, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      c: {members: [c0, c1, c2], is_tanf_enrolled: *all, ct_tfa_countable_income_at_application: {2026-01: 1221.99}, receives_housing_assistance: false}
+      d: {members: [d0, d1, d2], is_tanf_enrolled: *all, ct_tfa_countable_income_at_application: {2026-01: 1222}, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: *ct}
+      b: {members: [b0, b1, b2], state_code: *ct}
+      c: {members: [c0, c1, c2], state_code: *ct}
+      d: {members: [d0, d1, d2], state_code: *ct}
+  output:
+    # Seven months of $2,500 closed all four. $0 and $1,221.99 are below the
+    # need standard of $1,222 in January, so a and c reopen for 2 x $893 +
+    # 10 x $915. d isn't below it, and $22,800 / 12 - $90 = $1,810 fails later.
+    ct_tfa: [10_936, 0, 10_936, 0]
+
+- name: Reported receipt stays in force beside another family's enrollment entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: *high}
+      a1: {age: 6}
+      a2: {age: 5}
+      b0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: *high}
+      b1: {age: 6}
+      b2: {age: 5}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+    spm_units:
+      a: {members: [a0, a1, a2], receives_tanf: {2025: true}, is_tanf_enrolled: {2026: true}, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: {2025-07: true, 2026: true}, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: *ct}
+      b: {members: [b0, b1, b2], state_code: *ct}
+  output:
+    # a got aid in all seven months of $2,500, so the claim closed. b got aid
+    # in only one of them, for 2 x $893 + 10 x $915 in 2026.
+    ct_tfa: [0, 10_936]
+
+- name: Reported receipt stays in force beside another family's enrollment entry, other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      b0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: *high}
+      b1: {age: 6}
+      b2: {age: 5}
+      a0: {age: 40, employment_income_before_lsr: *steady, tanf_gross_earned_income: *high}
+      a1: {age: 6}
+      a2: {age: 5}
+    tax_units:
+      b: {members: [b0, b1, b2]}
+      a: {members: [a0, a1, a2]}
+    spm_units:
+      b: {members: [b0, b1, b2], is_tanf_enrolled: {2025-07: true, 2026: true}, receives_housing_assistance: false}
+      a: {members: [a0, a1, a2], receives_tanf: {2025: true}, is_tanf_enrolled: {2026: true}, receives_housing_assistance: false}
+    households:
+      b: {members: [b0, b1, b2], state_code: *ct}
+      a: {members: [a0, a1, a2], state_code: *ct}
+  output:
+    ct_tfa: [10_936, 0]

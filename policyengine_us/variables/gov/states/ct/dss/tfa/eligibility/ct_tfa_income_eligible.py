@@ -10,6 +10,7 @@ from policyengine_us.variables.gov.states.ct.dss.tfa.income._income import (
     guideline,
     threshold,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import is_enrolled
 
 
 class ct_tfa_income_eligible(Variable):
@@ -41,7 +42,7 @@ class ct_tfa_income_eligible(Variable):
             recipient = p.income.recipient
             # The family can have lived in another state last year.
             state = spm_unit.household("state_code", month.this_year)
-            enrolled = spm_unit("is_tanf_enrolled", month) & (state == StateCode.CT)
+            enrolled = is_enrolled(spm_unit, month) & (state == StateCode.CT)
             if offset >= january - months:
                 began = enrolled & (began | ~before)
             before = enrolled
