@@ -733,3 +733,22 @@
     oh_rss_medicaid_eligible: {2022-06: true, 2022-07: true}
   output:
     oh_rss: {2022-06: 0, 2022-07: 459}
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: OH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    oh_rss_certified: true
+    oh_rss_medicaid_eligible:
+      2026-06: true
+      2026-07: true
+      2026-08: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    oh_rss_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

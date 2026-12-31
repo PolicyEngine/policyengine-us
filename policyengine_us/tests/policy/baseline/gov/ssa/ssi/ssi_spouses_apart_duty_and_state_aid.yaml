@@ -1,0 +1,476 @@
+- name: New York spouses living apart each get the individual rate.
+  period: 2025
+  # Each receives 12 x $967 SSI and 12 x $87 SSP.
+  input: &ny
+    people: &older
+      a: {age: 73}
+      b: {age: 71}
+    tax_units: &returns
+      one: {members: [a], filing_status: SEPARATE}
+      two: {members: [b], filing_status: SEPARATE}
+    marital_units: &apart
+      pair: {members: [a, b], marital_unit_lived_apart: true}
+    spm_units:
+      unit: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NY}
+  output:
+    ssi: [11_604.0000, 11_604.0000]
+    ny_ssp: [1_044.0000, 1_044.0000]
+
+- name: New York spouses living together split the couple rate.
+  period: 2025
+  # Each receives 12 x $1,450 / 2 SSI and 12 x $104 / 2 SSP.
+  input:
+    <<: *ny
+    marital_units: &together
+      pair: {members: [a, b], marital_unit_lived_apart: false}
+  output:
+    ssi: [8_700.0000, 8_700.0000]
+    ny_ssp: [624.0000, 624.0000]
+
+- name: A third adult still shares the New York home.
+  period: 2025
+  # Each spouse receives 12 x $23. The other adult is ineligible.
+  input: &third
+    people:
+      <<: *older
+      c: {age: 40}
+    tax_units:
+      <<: *returns
+      three: {members: [c]}
+    marital_units:
+      <<: *apart
+      single: {members: [c]}
+    spm_units:
+      unit: {members: [a, b, c]}
+    households:
+      home: {members: [a, b, c], state_code: NY}
+  output:
+    ny_ssp: [276.0000, 276.0000, 0.0000]
+
+- name: Separate New York homes already exclude the other spouse.
+  period: 2025
+  # Each receives 12 x $87 with no housemate.
+  input:
+    <<: *ny
+    households:
+      first: {members: [a], state_code: NY}
+      second: {members: [b], state_code: NY}
+  output:
+    ny_ssp: [1_044.0000, 1_044.0000]
+
+- name: An absent ineligible spouse does not share the New York home.
+  period: 2025
+  # Only the claimant receives 12 x $87.
+  input:
+    <<: *ny
+    people:
+      a: {age: 73}
+      b: {age: 50}
+  output:
+    ny_ssp: [1_044.0000, 0.0000]
+
+- name: An ineligible spouse away on duty counts in New York.
+  period: 2025
+  # The claimant lives with an ineligible spouse and receives 12 x $23.
+  input:
+    <<: *ny
+    people:
+      a: {age: 73}
+      b: {age: 50, is_military: true}
+  output:
+    ny_ssp: [276.0000, 0.0000]
+
+- name: Minnesota spouses living apart each meet the individual standard.
+  period: 2025
+  # 2 x 12 x ($1,028 - ($967 - $20)) = $1,944.
+  input: &mn
+    <<: *ny
+    households:
+      home: {members: [a, b], state_code: MN}
+  output:
+    mn_msa: 1_944.0000
+    mn_msa_living_arrangement:
+      2025-01: [INDIVIDUAL_LIVING_ALONE, INDIVIDUAL_LIVING_ALONE]
+
+- name: Minnesota spouses living together use the couple standard.
+  period: 2025
+  # 12 x ($1,541 - ($1,450 - $20)) = $1,332.
+  input:
+    <<: *mn
+    marital_units: *together
+  output:
+    mn_msa: 1_332.0000
+    mn_msa_living_arrangement:
+      2025-01: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
+
+- name: A third adult still shares the Minnesota home.
+  period: 2025
+  # Countable SSI of $967 - $20 exceeds $737.33 for each spouse.
+  input:
+    <<: *third
+    households:
+      home: {members: [a, b, c], state_code: MN}
+  output:
+    mn_msa: 0.0000
+
+- name: Active duty wages eliminate SSI for the older spouse.
+  period: 2025
+  # ($3,000 - $85) / 2 = $1,457.50 exceeds $1,450.
+  input: &tx
+    <<: *ny
+    people:
+      a: {age: 70}
+      b: {age: 50, is_military: true, employment_income: 36_000}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: Lower active duty wages leave partial SSI.
+  period: 2025
+  # 12 x ($1,450 - ($2,000 - $85) / 2) = $5,910.
+  input:
+    <<: *tx
+    people:
+      a: {age: 70}
+      b: {age: 50, is_military: true, employment_income: 24_000}
+  output:
+    ssi: [5_910.0000, 0.0000]
+
+- name: Active duty wages below the spousal allocation leave full SSI.
+  period: 2025
+  # $475 is below $1,450 - $967 = $483, leaving 12 x $967.
+  input:
+    <<: *tx
+    people:
+      a: {age: 70}
+      b: {age: 50, is_military: true, employment_income: 5_700}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: A civilian spouse living apart contributes no wages.
+  period: 2025
+  # No deeming leaves 12 x $967.
+  input:
+    <<: *tx
+    people:
+      a: {age: 70}
+      b: {age: 50, is_military: false, employment_income: 36_000}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: A military spouse living at home contributes wages.
+  period: 2025
+  # ($3,000 - $85) / 2 exceeds $1,450.
+  input:
+    <<: *tx
+    marital_units: *together
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: Two aged spouses apart have separate claims even with military status.
+  period: 2025
+  # Both qualify independently for 12 x $967.
+  input:
+    <<: *tx
+    people:
+      a: {age: 70}
+      b: {age: 68, is_military: true}
+  output:
+    ssi: [11_604.0000, 11_604.0000]
+
+- name: The 1993 annual record precedes the duty exception.
+  period: 1993
+  # 12 x $434 = $5,208.
+  input: *tx
+  output:
+    ssi: [5_208.0000, 0.0000]
+
+- name: The 1994 annual record includes active duty wages.
+  period: 1994
+  # ($3,000 - $85) / 2 exceeds $669, replacing 12 x $446.
+  input: *tx
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: The 1994 couple at home has the same deemed wages.
+  period: 1994
+  # ($3,000 - $85) / 2 exceeds $669.
+  input:
+    <<: *tx
+    marital_units: *together
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: A blind child has a parent away on active duty.
+  period: 2025
+  # Main paid the child 12 x $967 = $11,604 with the parents apart.
+  # ($5,000 - $85) / 2 - $1,450 - $20 = $987.50 exceeds $967.
+  input: &child
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 36, person_id: 2, is_military: true, employment_income: 60_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_blind: true}
+    tax_units:
+      one: {members: [a, c], filing_status: SEPARATE}
+      two: {members: [b], filing_status: SEPARATE}
+    marital_units:
+      <<: *apart
+      child: {members: [c]}
+    spm_units:
+      unit: {members: [a, b, c]}
+    households:
+      home: {members: [a, b, c], state_code: TX}
+  output:
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: The blind child has both parents at home.
+  period: 2025
+  # The same $987.50 after exclusions exceeds $967.
+  input:
+    <<: *child
+    marital_units:
+      <<: *together
+      child: {members: [c]}
+  output:
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: Military status affects only the last of three couples.
+  period: 2025
+  # Monthly SSI and SSP are $967 and $87 apart, $725 and $52 together.
+  # Texas wages count for $1,457.50, above the $1,450 limit.
+  input:
+    people:
+      a: &first {age: 73}
+      b: &second {age: 71}
+      c: *first
+      d: *second
+      e: &claimant {age: 70}
+      f: &soldier {age: 50, is_military: true, employment_income: 36_000}
+    tax_units:
+      one: &one {members: [a], filing_status: SEPARATE}
+      two: &two {members: [b], filing_status: SEPARATE}
+      three: &three {members: [c], filing_status: SEPARATE}
+      four: &four {members: [d], filing_status: SEPARATE}
+      five: &five {members: [e], filing_status: SEPARATE}
+      six: &six {members: [f], filing_status: SEPARATE}
+    marital_units:
+      apart: &ab {members: [a, b], marital_unit_lived_apart: true}
+      together: &cd {members: [c, d]}
+      duty: &ef {members: [e, f], marital_unit_lived_apart: true}
+    spm_units:
+      apart: {members: [a, b]}
+      together: {members: [c, d]}
+      duty: {members: [e, f]}
+    households:
+      apart: &home1 {members: [a, b], state_code: NY}
+      together: &home2 {members: [c, d], state_code: NY}
+      duty: &home3 {members: [e, f], state_code: TX}
+  output:
+    ssi: [11_604.0000, 11_604.0000, 8_700.0000, 8_700.0000, 0.0000, 0.0000]
+    ny_ssp: [1_044.0000, 1_044.0000, 624.0000, 624.0000, 0.0000, 0.0000]
+
+- name: Military status affects only the first of three couples.
+  period: 2025
+  # Texas counts $1,457.50 against $1,450. New York pays each spouse
+  # 12 x $52 together or 12 x $87 apart, plus 12 x $725 or 12 x $967 SSI.
+  input:
+    people:
+      e: *claimant
+      f: *soldier
+      c: *first
+      d: *second
+      a: *first
+      b: *second
+    tax_units:
+      five: *five
+      six: *six
+      three: *three
+      four: *four
+      one: *one
+      two: *two
+    marital_units:
+      duty: *ef
+      together: *cd
+      apart: *ab
+    spm_units:
+      duty: {members: [e, f]}
+      together: {members: [c, d]}
+      apart: {members: [a, b]}
+    households:
+      duty: *home3
+      together: *home2
+      apart: *home1
+  output:
+    ssi: [0.0000, 0.0000, 8_700.0000, 8_700.0000, 11_604.0000, 11_604.0000]
+    ny_ssp: [0.0000, 0.0000, 624.0000, 624.0000, 1_044.0000, 1_044.0000]
+
+- name: Both spouses report a decree while living apart.
+  period: 2025
+  # No deemed wages, so 12 x $967 = $11,604.
+  input: &decree
+    <<: *tx
+    people:
+      a: &decree_a {<<: *claimant, is_separated_under_decree: true}
+      b: &decree_b {<<: *soldier, is_separated_under_decree: true}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Only the claimant reports the decree.
+  period: 2025
+  # Either spouse's decree excludes the wages, leaving 12 x $967.
+  input:
+    <<: *tx
+    people: {a: *decree_a, b: *soldier}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Only the absent spouse reports the decree.
+  period: 2025
+  # Either spouse's decree excludes the wages, leaving 12 x $967.
+  input:
+    <<: *tx
+    people: {a: *claimant, b: *decree_b}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Both spouses report separation without a decree.
+  period: 2025
+  # No deemed wages, so 12 x $967 = $11,604.
+  input:
+    <<: *tx
+    people:
+      a: &separated_a {<<: *claimant, is_separated: true}
+      b: {<<: *soldier, is_separated: true}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Only the claimant reports separation without a decree.
+  period: 2025
+  # The claimant's entry excludes the wages, leaving 12 x $967.
+  input:
+    <<: *tx
+    people: {a: *separated_a, b: *soldier}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Both spouses explicitly deny separation.
+  period: 2025
+  # ($3,000 - $85) / 2 = $1,457.50 exceeds $1,450.
+  input:
+    <<: *tx
+    people:
+      a: {<<: *claimant, is_separated: false, is_separated_under_decree: false}
+      b: {<<: *soldier, is_separated: false, is_separated_under_decree: false}
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: A decree excludes the absent spouse's savings.
+  period: 2025
+  # The $4,500 and wages stay out, leaving $0 resources and 12 x $967.
+  input:
+    <<: *tx
+    people:
+      a: *decree_a
+      b: {<<: *decree_b, employment_income: 18_000, bank_account_assets: 4_500}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: A blind child's parents report a decree.
+  period: 2025
+  # The absent parent's $60,000 stays out, leaving the child 12 x $967.
+  input:
+    <<: *child
+    people:
+      a: {age: 35, person_id: 1, is_separated_under_decree: true}
+      b:
+        age: 36
+        person_id: 2
+        is_military: true
+        employment_income: 60_000
+        is_separated_under_decree: true
+      c: &blind_child {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_blind: true}
+  output:
+    ssi: [0.0000, 0.0000, 11_604.0000]
+
+- name: A blind child's parents report separation without a decree.
+  period: 2025
+  # No absent parent's wages are deemed, leaving the child 12 x $967.
+  input:
+    <<: *child
+    people:
+      a: {age: 35, person_id: 1, is_separated: true}
+      b: {age: 36, person_id: 2, is_military: true, employment_income: 60_000, is_separated: true}
+      c: *blind_child
+  output:
+    ssi: [0.0000, 0.0000, 11_604.0000]
+
+- name: A separated military spouse does not share the New York home.
+  period: 2025
+  # Living alone gives 12 x ($1,054 - $967) = $1,044.
+  input:
+    <<: *ny
+    people: &separated_pair
+      a: {age: 73, is_separated: true}
+      b: {age: 50, is_military: true, is_separated: true}
+  output:
+    ny_ssp: [1_044.0000, 0.0000]
+
+- name: A separated military spouse does not share the Minnesota home.
+  period: 2025
+  # 12 x ($1,028 - ($967 - $20)) = $972.
+  input:
+    <<: *mn
+    people: *separated_pair
+  output:
+    mn_msa: 972.0000
+
+- name: A decree alone does not establish a full year apart.
+  period: 2025
+  # ($3,000 - $85) / 2 = $1,457.50 exceeds $1,450.
+  input:
+    <<: *decree
+    marital_units: *together
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: A decree rebuts the duty presumption in 1994.
+  period: 1994
+  # No deemed wages, so 12 x $446 = $5,352.
+  input: *decree
+  output:
+    ssi: [5_352.0000, 0.0000]
+
+- name: Only the first of two military families reports a decree.
+  period: 2025
+  # First gets 12 x $967. Second counts ($3,000 - $85) / 2 > $1,450.
+  input: &two_families
+    people: {a: *decree_a, b: *decree_b, e: *claimant, f: *soldier}
+    tax_units: {one: *one, two: *two, five: *five, six: *six}
+    marital_units: {separated: *ab, duty: *ef}
+    spm_units:
+      separated: {members: [a, b]}
+      duty: {members: [e, f]}
+    households:
+      separated: {members: [a, b], state_code: TX}
+      duty: *home3
+  output:
+    ssi: [11_604.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Only the second of two military families reports a decree.
+  period: 2025
+  # First counts ($3,000 - $85) / 2 > $1,450. Second gets 12 x $967.
+  input:
+    <<: *two_families
+    people: {a: *claimant, b: *soldier, e: *decree_a, f: *decree_b}
+    marital_units: {duty: *ab, separated: *ef}
+    spm_units:
+      duty: {members: [a, b]}
+      separated: {members: [e, f]}
+    households:
+      duty: {members: [a, b], state_code: TX}
+      separated: *home3
+  output:
+    ssi: [0.0000, 0.0000, 11_604.0000, 0.0000]

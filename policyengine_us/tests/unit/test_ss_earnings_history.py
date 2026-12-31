@@ -17,6 +17,7 @@ from pathlib import Path
 
 from policyengine_core.parameters import load_parameter_file
 
+import policyengine_us.variables.gov.ssa.social_security.ss_aime as ss_aime_module
 from policyengine_us.tools.social_security.donut import DonutParameters
 from policyengine_us.tools.social_security.history import (
     EarningsHistory,
@@ -33,7 +34,6 @@ from policyengine_us.tools.social_security.household import (
     calculate_year,
 )
 from policyengine_us.tools.social_security.pia import FormulaPath
-from policyengine_us.variables.gov.ssa.social_security.ss_aime import _compute_aime
 
 
 def history(records, first=1999, zeros=()):
@@ -529,8 +529,11 @@ def test_history_aime_nondecreasing_when_any_years_covered_wages_increase(
     assert bumped_aime >= original_aime
 
 
-def test_legacy_aime_differential_on_shared_year_window_and_exact_rounding():
-    """Independent old NumPy formula agrees where its window/rounding match."""
+def test_legacy_aime_differential_on_shared_year_window_and_exact_rounding(
+    monkeypatch,
+):
+    """The yearly variable and the history service agree on the same career."""
+    monkeypatch.setattr(ss_aime_module, "earliest_input_year", lambda simulation: 1986)
     wages = {year: 50_400 for year in range(1986, 2026)}
     p = Node(
         indexing_age=60,
@@ -540,8 +543,13 @@ def test_legacy_aime_differential_on_shared_year_window_and_exact_rounding():
         months_per_year=12,
     )
 
+    retirement = Node(minimum_retirement_age=lambda when: 62)
+    tree = Node(gov=Node(ssa=Node(social_security=retirement)))
+
     class Person:
         count = 1
+        # The year of eligibility reads the retirement age of each year.
+        simulation = Node(tax_benefit_system=Node(parameters=tree))
 
         def __call__(self, name, when):
             return np.array(
@@ -575,5 +583,5 @@ def test_legacy_aime_differential_on_shared_year_window_and_exact_rounding():
             {y: 120_000 for y in years}, {y: 50 if y < 2024 else 100 for y in years}
         ),
     )
-    legacy = _compute_aime(Person(), period("2026"), policy)
+    legacy = ss_aime_module._compute_aime(Person(), period("2026"), policy)
     assert legacy[0] == career.aime == 8400

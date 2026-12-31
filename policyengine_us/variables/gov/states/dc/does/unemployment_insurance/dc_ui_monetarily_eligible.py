@@ -4,7 +4,10 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
     whole_cents,
 )
-from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+from policyengine_us.variables.gov.states._ui_wages_left import (
+    read_wages_left,
+    ui_wages_left_fit,
+)
 
 
 class dc_ui_monetarily_eligible(Variable):
@@ -63,9 +66,13 @@ class dc_ui_monetarily_eligible(Variable):
         high = person("dc_ui_high_quarter_wages", period)
         total = person("dc_ui_base_period_wages", period)
         quarters = person("dc_ui_quarters_with_wages", period)
-        high_left = person("dc_ui_high_quarter_wages_after_removal", period)
-        total_left = person("dc_ui_base_period_wages_after_removal", period)
-        quarters_left = person("dc_ui_quarters_with_wages_after_removal", period)
+        total_left, high_left, quarters_left = read_wages_left(
+            person,
+            period,
+            "dc_ui_base_period_wages",
+            "dc_ui_high_quarter_wages",
+            "dc_ui_quarters_with_wages",
+        )
         # The wages that the claim rests on.
         high_used = where(meets_test, high, high_left)
         total_used = where(meets_test, total, total_left)
