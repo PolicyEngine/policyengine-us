@@ -250,3 +250,52 @@
     <<: *mixed
     people: {<<: *people, q: {age: 46}, c: {age: 19, is_full_time_student: true, farm_operations_income: 7800}, d: {age: 10}}
   output: {mi_fip: [3696, 6996]} # Only the first parent earns.
+
+- name: An entered monthly total already holds the farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p: &with_total
+        age: 35
+        farm_operations_income: 9600
+        tanf_gross_earned_income: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 800, 2026-05: 800, 2026-06: 800, 2026-07: 800, 2026-08: 800, 2026-09: 800, 2026-10: 800, 2026-11: 800, 2026-12: 800}
+  output: {mi_fip: 3396} # 800 a month once, 12 * (583 - (800 - 200) / 2).
+
+- name: The family with an entered total comes first
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      p: *with_total
+      q: {age: 35, farm_operations_income: 9000}
+      c: {age: 8}
+      d: {age: 5}
+  output: {mi_fip: [3396, 3696]} # 12 * (583 - 300), 12 * (583 - 275).
+
+- name: The family with an entered total comes second
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, q: *with_total, c: {age: 8}, d: {age: 5}}
+  output: {mi_fip: [3696, 3396]} # 12 * (583 - 275), 12 * (583 - 300).
+
+- name: An aunt farms and the children's parents live elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: &aunt {age: 40, person_id: 1, farm_operations_income: 36000}
+      a: &nephew {age: 8, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+      b: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+  # She stays out of the grant, so the lawful grant is the one for two children.
+  output: {mi_fip: 6996} # Keep the existing three-person grant, 12 * 583.
+
+- name: A farmer raises a nephew beside a child of their own
+  period: 2026
+  input:
+    <<: *home
+    people: {p: *aunt, a: *nephew, b: {age: 5, person_id: 3, parent_1_id: 1}}
+  output: {mi_fip: 0} # The farmer is a parent, (3000 - 200) * .8 > 583.

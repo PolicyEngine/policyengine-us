@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
     income_is_in_case,
+    unless_total_entered,
 )
 
 SELF_EMPLOYMENT_SOURCES = (
@@ -50,6 +51,8 @@ def farm_profit(person, period):
     if np.any(profit > 0):
         counts = income_is_in_case(person, year) & is_clear_member(person, year)
         profit = where(counts, profit, 0)
+        total = "tanf_gross_earned_income"
+        profit = unless_total_entered(person, total, period, profit)
     return profit / MONTHS_IN_YEAR
 
 

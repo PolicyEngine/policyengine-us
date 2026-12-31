@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
     income_is_in_case,
+    unless_total_entered,
 )
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
@@ -53,6 +54,8 @@ def gross_earnings(person, period):
     profit = farm_and_partnership_profit(person, year)
     if np.any(profit > 0):
         profit = where(is_clear_member(person, year), profit, 0)
+        total = "tanf_gross_earned_income"
+        profit = unless_total_entered(person, total, period, profit)
     return person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
 
 
@@ -63,6 +66,7 @@ def gross_unearned(person, period):
     if np.any(rent > 0):
         counts = income_is_in_case(person, year) & is_clear_member(person, year)
         rent = where(counts, rent, 0)
+        rent = unless_total_entered(person, "tanf_gross_unearned_income", period, rent)
     return person("tanf_gross_unearned_income", period) + rent / MONTHS_IN_YEAR
 
 
