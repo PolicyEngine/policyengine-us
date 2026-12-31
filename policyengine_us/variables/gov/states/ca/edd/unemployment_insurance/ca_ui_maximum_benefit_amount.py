@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ca_ui_maximum_benefit_amount(Variable):
@@ -23,8 +24,12 @@ class ca_ui_maximum_benefit_amount(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.edd.unemployment_insurance.mba
         wba = person("ca_ui_weekly_benefit_amount", period)
-        base_period_wages = person("ca_ui_base_period_wages", period)
+        # Whole cents, as the eligibility tests read these wages.
+        base_period_cents = whole_cents(person("ca_ui_base_period_wages", period))
         # Section 1281(c) rounds the lesser limit up to the next whole dollar.
         return np.ceil(
-            min_(p.max_weeks * wba, p.base_period_wages_share * base_period_wages)
+            min_(
+                p.max_weeks * wba,
+                p.base_period_wages_share * base_period_cents / 100,
+            )
         )

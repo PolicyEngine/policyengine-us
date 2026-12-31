@@ -28,14 +28,19 @@ def subsidy_in_effect(population, name, period, parameters):
     return not getattr(parameters(period).gov.abolitions, name, False)
 
 
+def counted_programs(spm_unit, period, parameters):
+    """The state programs child_care_subsidies adds up, none once it is off."""
+    if not subsidy_in_effect(spm_unit, "child_care_subsidies", period, parameters):
+        return []
+    return parameters(period).gov.hhs.ccdf.child_care_subsidy_programs
+
+
 def listed_amounts(spm_unit, period, parameters, amounts):
     """The year's total of `amounts`, a variable for each subsidy program, over
     the programs child_care_subsidies counts."""
-    if not subsidy_in_effect(spm_unit, "child_care_subsidies", period, parameters):
-        return spm_unit.filled_array(0)
     # child_care_subsidies credits only the listed programs, so a program
     # left off the list leaves its payment, its write-off and the rest out.
-    programs = parameters(period).gov.hhs.ccdf.child_care_subsidy_programs
+    programs = counted_programs(spm_unit, period, parameters)
     listed = [program for program in amounts if program in programs]
     if not listed:
         return spm_unit.filled_array(0)
