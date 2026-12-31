@@ -1,0 +1,106 @@
+# Iowa Code 12L.3(1) and 422.7(46)-(47) (2026 Iowa Acts ch. 1115, secs. 27,
+# 36 and 43); 2026 IA 1040 Expanded Instructions, Schedule 1, line 19, code j
+# (PDF page 72). Each participant deducts contributions up to $5,500 per
+# beneficiary, plus interest and earnings included in federal taxable income.
+
+- name: Contributions equal to the $5,500 cap for one beneficiary are fully subtracted.
+  period: 2026
+  input:
+    ia_firsthome_iowa_contributions: 5_500
+    ia_firsthome_iowa_beneficiaries: 1
+    state_code: IA
+  output:
+    # min(5,500, 5,500 x 1) = 5,500
+    ia_firsthome_iowa_subtraction: 5_500
+
+- name: Contributions just below the cap are fully subtracted.
+  period: 2026
+  input:
+    ia_firsthome_iowa_contributions: 5_499
+    ia_firsthome_iowa_beneficiaries: 1
+    state_code: IA
+  output:
+    # min(5,499, 5,500) = 5,499
+    ia_firsthome_iowa_subtraction: 5_499
+
+- name: Contributions just above the cap are limited to $5,500.
+  period: 2026
+  input:
+    ia_firsthome_iowa_contributions: 5_501
+    ia_firsthome_iowa_beneficiaries: 1
+    state_code: IA
+  output:
+    # min(5,501, 5,500) = 5,500
+    ia_firsthome_iowa_subtraction: 5_500
+
+- name: The cap applies per beneficiary.
+  period: 2026
+  input:
+    ia_firsthome_iowa_contributions: 12_000
+    ia_firsthome_iowa_beneficiaries: 2
+    state_code: IA
+  output:
+    # min(12,000, 5,500 x 2 = 11,000) = 11,000
+    ia_firsthome_iowa_subtraction: 11_000
+
+- name: Interest and earnings are subtracted on top of capped contributions.
+  period: 2026
+  input:
+    ia_firsthome_iowa_contributions: 7_000
+    ia_firsthome_iowa_beneficiaries: 1
+    ia_firsthome_iowa_earnings: 250
+    state_code: IA
+  output:
+    # min(7,000, 5,500) + 250 = 5,750
+    ia_firsthome_iowa_subtraction: 5_750
+
+- name: Interest and earnings are subtracted without contributions in the year.
+  period: 2026
+  input:
+    ia_firsthome_iowa_earnings: 400
+    state_code: IA
+  output:
+    # 0 + 400 = 400
+    ia_firsthome_iowa_subtraction: 400
+
+- name: Contributions with no beneficiary entered are not subtracted.
+  period: 2026
+  input:
+    ia_firsthome_iowa_contributions: 1_000
+    ia_firsthome_iowa_beneficiaries: 0
+    state_code: IA
+  output:
+    # min(1,000, 5,500 x 0) = 0
+    ia_firsthome_iowa_subtraction: 0
+
+- name: Each spouse deducts their own contributions on a joint return.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        ia_firsthome_iowa_contributions: 6_000
+        ia_firsthome_iowa_beneficiaries: 1
+      spouse:
+        age: 40
+        ia_firsthome_iowa_contributions: 3_000
+        ia_firsthome_iowa_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: IA
+  output:
+    # Head: min(6,000, 5,500) = 5,500. Spouse: min(3,000, 5,500) = 3,000.
+    ia_firsthome_iowa_subtraction: [5_500, 3_000]
+
+- name: No subtraction outside Iowa.
+  period: 2026
+  input:
+    ia_firsthome_iowa_contributions: 5_500
+    ia_firsthome_iowa_beneficiaries: 1
+    state_code: NE
+  output:
+    ia_firsthome_iowa_subtraction: 0

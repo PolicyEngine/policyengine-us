@@ -1,0 +1,24 @@
+# Iowa Code 422.7(46)(b)-(c); 2026 IA 1040 Expanded Instructions, Schedule 1,
+# line 11, code h (PDF pages 65-66).
+
+- name: FirstHome Iowa nonqualified withdrawals are added back from 2026.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    ia_firsthome_iowa_nonqualified_withdrawals: 2_000
+    ia_other_additions: 500
+    state_code: IA
+  output:
+    # 2,000 + 500 = 2,500
+    ia_additions_consolidated: 2_500
+
+- name: FirstHome Iowa nonqualified withdrawals are not added back before 2026.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    ia_firsthome_iowa_nonqualified_withdrawals: 2_000
+    ia_other_additions: 500
+    state_code: IA
+  output:
+    # Only Schedule 1, line 11 other additions: 500
+    ia_additions_consolidated: 500

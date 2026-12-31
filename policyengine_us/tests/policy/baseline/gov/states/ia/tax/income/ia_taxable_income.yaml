@@ -1,0 +1,65 @@
+# ia_taxable_income feeds state_taxable_income. From 2023 it is IA 1040 line 4,
+# federal taxable income (line 2) plus the Schedule 1 net modification
+# (line 3), which is ia_taxable_income_consolidated.
+
+- name: From 2023, Iowa taxable income is IA 1040 line 4
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head]
+        taxable_income: 43_900
+        ia_taxable_income_modifications_consolidated: -3_900
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # Line 4 = line 2 + line 3 = 43,900 - 3,900 = 40,000
+    ia_taxable_income_consolidated: 40_000
+    ia_taxable_income: 40_000
+    state_taxable_income: 40_000
+
+- name: In 2023, the first year of the consolidated return, line 4 is also used
+  period: 2023
+  input:
+    people:
+      head:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head]
+        taxable_income: 25_000
+        ia_taxable_income_modifications_consolidated: 1_000
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # Line 4 = 25,000 + 1,000 = 26,000
+    ia_taxable_income: 26_000
+    state_taxable_income: 26_000
+
+- name: In 2022, Iowa taxable income still comes from the joint column
+  period: 2022
+  input:
+    people:
+      head:
+        age: 40
+        ia_taxable_income_joint: 30_000
+        ia_taxable_income_indiv: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        ia_files_separately: false
+        ia_taxable_income_consolidated: 99_000
+    households:
+      household:
+        members: [head]
+        state_code: IA
+  output:
+    # Before 2023 the joint and separate columns apply, not line 4.
+    ia_taxable_income: 30_000

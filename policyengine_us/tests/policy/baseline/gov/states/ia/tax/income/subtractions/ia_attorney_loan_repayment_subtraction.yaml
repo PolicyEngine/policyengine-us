@@ -1,0 +1,78 @@
+# Iowa Code 422.7(48) (2026 Iowa Acts ch. 1192, sec. 22); 2026 IA 1040
+# Expanded Instructions, Schedule 1, line 19, code qq (PDF page 75) and
+# line 11, code bb (PDF page 67). Assistance under Iowa Code 256.232 is
+# subtracted up to $10,000 a year, excluding any part also deducted as
+# student loan interest under IRC 221.
+
+- name: Assistance equal to the $10,000 cap is fully subtracted.
+  period: 2026
+  input:
+    ia_attorney_loan_repayment_assistance: 10_000
+    state_code: IA
+  output:
+    # min(10,000 - 0, 10,000) = 10,000
+    ia_attorney_loan_repayment_subtraction: 10_000
+
+- name: Assistance just below the cap is fully subtracted.
+  period: 2026
+  input:
+    ia_attorney_loan_repayment_assistance: 9_999
+    state_code: IA
+  output:
+    # min(9,999, 10,000) = 9,999
+    ia_attorney_loan_repayment_subtraction: 9_999
+
+- name: Assistance just above the cap is limited to $10,000.
+  period: 2026
+  input:
+    ia_attorney_loan_repayment_assistance: 10_001
+    state_code: IA
+  output:
+    # min(10,001, 10,000) = 10,000
+    ia_attorney_loan_repayment_subtraction: 10_000
+
+- name: Assistance also deducted as federal student loan interest is not subtracted.
+  period: 2026
+  input:
+    employment_income: 60_000
+    student_loan_interest: 2_000
+    ia_attorney_loan_repayment_assistance: 8_000
+    state_code: IA
+  output:
+    # Federal deduction: 2,000 (under the $2,500 cap; MAGI 60,000 is below
+    # the phase-out). Overlap = min(8,000, 2,000) = 2,000.
+    # min(8,000 - 2,000, 10,000) = 6,000
+    student_loan_interest_ald: 2_000
+    ia_attorney_loan_repayment_subtraction: 6_000
+
+- name: The overlap cannot exceed the assistance.
+  period: 2026
+  input:
+    employment_income: 60_000
+    student_loan_interest: 2_000
+    ia_attorney_loan_repayment_assistance: 1_500
+    state_code: IA
+  output:
+    # Overlap = min(1,500, 2,000) = 1,500. min(1,500 - 1,500, 10,000) = 0
+    ia_attorney_loan_repayment_subtraction: 0
+
+- name: The cap applies after the federally deducted part is removed.
+  period: 2026
+  input:
+    employment_income: 60_000
+    student_loan_interest: 2_500
+    ia_attorney_loan_repayment_assistance: 12_000
+    state_code: IA
+  output:
+    # Iowa Code 422.7(48)(b) recomputes paragraph a without the overlap:
+    # min(12,000 - 2,500, 10,000) = 9,500. The booklet's line 19 qq less
+    # line 11 bb would give min(12,000, 10,000) - 2,500 = 7,500.
+    ia_attorney_loan_repayment_subtraction: 9_500
+
+- name: No subtraction outside Iowa.
+  period: 2026
+  input:
+    ia_attorney_loan_repayment_assistance: 10_000
+    state_code: NE
+  output:
+    ia_attorney_loan_repayment_subtraction: 0

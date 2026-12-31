@@ -18,4 +18,8 @@ class ia_pension_exclusion_eligible(Variable):
         age = person("age", period)
         age_eligible = age >= p.minimum_age
         is_disabled = person("is_permanently_and_totally_disabled", period)
-        return is_head_or_spouse & (age_eligible | is_disabled)
+        # Iowa Code 422.7(19)(a)(3): a surviving spouse of an individual who
+        # would have qualified also qualifies, for the survivor benefits only
+        # (see ia_pension_exclusion).
+        survivor = person("ia_pension_exclusion_survivor_eligible", period)
+        return is_head_or_spouse & (age_eligible | is_disabled | survivor)
