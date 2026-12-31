@@ -6,6 +6,27 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def _ssi_lived_apart(person, period):
+    """Whether the year's record says that a couple lived apart for SSI.
+
+    42 USC 1382c(f)(4) treats a spouse or parent who is away only for a duty
+    assignment on active duty as living in the household, "in the absence of
+    evidence to the contrary". It dates from August 10, 1993, so this applies
+    from 1994. A separation entered for either spouse is such evidence. The
+    statute names no age. A spouse of 65 or older can have a claim of their
+    own, so their record stays as entered.
+    """
+    unit = person.marital_unit
+    apart = (unit.nb_persons() == 2) & unit("marital_unit_lived_apart", period)
+    if period.start.year < 1994 or not np.any(apart):
+        return apart
+    on_duty = person("is_military", period) & ~person("is_ssi_aged", period)
+    separated = person("is_separated", period) | person(
+        "is_separated_under_decree", period
+    )
+    return apart & (unit.any(separated) | ~unit.any(on_duty))
+
+
 def _ssi_established_spouse_indices(person, period, first, second):
     """Rows of each person's co-resident spouse, or -1.
 
@@ -36,7 +57,7 @@ def _ssi_established_spouse_indices(person, period, first, second):
     joint = head_or_spouse & person.tax_unit("tax_unit_married", period)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     couple = person.marital_unit.nb_persons() == 2
-    apart = couple & person.marital_unit("marital_unit_lived_apart", period)
+    apart = _ssi_lived_apart(person, period)
     marital_unit = person.marital_unit.reference_entity.members_entity_id
     possible_default = person.marital_unit.count == 1
     own_index = np.arange(person.count)
@@ -134,6 +155,21 @@ def _ssi_resource_couple(person, period):
     eligible = _ssi_eligible_apart_from_means(person, period)
     spouse = np.maximum(_ssi_spouse_index(person, period), 0)
     return _ssi_monthly_joint_claim(person, period) & eligible & eligible[spouse]
+
+
+def _ssi_absent_spouse_total(person, period, values):
+    """The spouse's value, if the couple lived apart all year in one record.
+
+    Take it off a count of the people at home. ``period`` is the year.
+    """
+    values = np.asarray(values, dtype=float)
+    apart = _ssi_lived_apart(person, period)
+    if not np.any(apart):
+        return np.zeros_like(values)
+    unit = person.marital_unit
+    home = person.household.reference_entity.members_entity_id
+    listed_here = unit.sum(home) - home == home
+    return where(apart & listed_here, unit.sum(values) - values, 0)
 
 
 def _ssi_couple_total(person, period, values):
@@ -239,7 +275,7 @@ def _ssi_established_marriage(person, period, *, co_resident=False):
     couple = person.marital_unit.nb_persons() == 2
     if co_resident:
         marital_unit = person.marital_unit.reference_entity.members_entity_id
-        apart = couple & person.marital_unit("marital_unit_lived_apart", period)
+        apart = _ssi_lived_apart(person, period)
     possible_default = person.marital_unit.count == 1
     own_index = np.arange(person.count)
     married = np.zeros(person.count, dtype=bool)
