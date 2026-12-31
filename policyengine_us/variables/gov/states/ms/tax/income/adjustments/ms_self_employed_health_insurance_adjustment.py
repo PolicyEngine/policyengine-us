@@ -13,7 +13,7 @@ class ms_self_employed_health_insurance_adjustment(Variable):
         "Each person's own self-employed health insurance deduction (Form "
         "80-105 line 58). The head's and spouse's own amounts take priority "
         "and determine their shares proportionally. Without own amounts, "
-        "the head or spouse with business earnings takes the whole deduction "
+        "the spouse whose business earnings cover it takes the whole deduction "
         "if they are the only possible owner. Otherwise each takes half."
     )
     definition_period = YEAR
@@ -32,4 +32,8 @@ class ms_self_employed_health_insurance_adjustment(Variable):
             "self_employed_health_insurance_earned_income_limit",
             "self_employed_health_insurance_plan_business",
             "UNSPECIFIED",
+            [
+                "self_employed_health_insurance_premiums",
+                "self_employed_long_term_care_premiums",
+            ],
         )

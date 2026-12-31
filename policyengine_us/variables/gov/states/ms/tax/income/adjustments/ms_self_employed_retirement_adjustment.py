@@ -13,7 +13,7 @@ class ms_self_employed_retirement_adjustment(Variable):
         "Each person's own self-employed SEP, SIMPLE and qualified plan "
         "deduction (Form 80-105 line 51). The head's and spouse's own amounts "
         "take priority and determine their shares proportionally. Without own "
-        "amounts, the head or spouse with business earnings takes the whole "
+        "amounts, the spouse whose business earnings cover it takes the whole "
         "deduction if they are the only possible owner. Otherwise each takes half."
     )
     definition_period = YEAR
@@ -32,4 +32,8 @@ class ms_self_employed_retirement_adjustment(Variable):
             "self_employed_pension_earned_income",
             "self_employed_pension_plan_business",
             "ALL",
+            [
+                "self_employed_pension_contributions",
+                "self_employed_pension_contributions_desired",
+            ],
         )

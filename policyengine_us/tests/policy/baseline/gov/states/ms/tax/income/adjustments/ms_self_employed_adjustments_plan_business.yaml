@@ -1,4 +1,4 @@
-- name: S corporation wages and a spouse with one dollar of business income
+- name: S corporation wages and a spouse with business income
   period: 2023
   absolute_error_margin: 0.01
   input: &base
@@ -7,7 +7,7 @@
         age: 45
         employment_income: 76_000
         self_employed_health_insurance_plan_business: S_CORPORATION
-      b: &earner {age: 43, employment_income: 4_500, self_employment_income: 1}
+      b: &earner {age: 43, employment_income: 4_500, self_employment_income: 4_000}
     tax_units:
       unit: &health {members: [a, b], self_employed_health_insurance_ald: 3_000}
     marital_units:
