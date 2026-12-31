@@ -5,8 +5,6 @@ metadata:
   breakdown:
   - state_code
   reference:
-    - title: CMS Iowa SPA IA-25-0019, pregnant women income standard, effective April 1, 2025
-      href: https://www.medicaid.gov/medicaid/spa/downloads/IA-25-0019.pdf#page=14
     - title: New York GIS 17 MA/005, MAGI income standards effective January 1, 2017
       href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/17ma005attach3.pdf#page=1
     - title: New York GIS 17 MA/005, Medicaid eligibility categories
@@ -70,8 +68,6 @@ HI:
   2018-01-01: 1.96
 IA:
   2018-01-01: 3.80
-  # IA-25-0019 sets 215% of FPL plus the five-point MAGI disregard.
-  2025-04-01: 2.20
 ID:
   2018-01-01: 1.38
 IL:

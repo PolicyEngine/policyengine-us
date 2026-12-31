@@ -40,14 +40,6 @@ class is_pregnant_for_medicaid_fc(Variable):
         ma = parameters(period).gov.hhs.medicaid.eligibility.categories.pregnant
         state = person.household("state_code_str", period)
         income_limit = ma.income_limit[state]
-        in_iowa = state == "IA"
-        if in_iowa.any():
-            # Like the infant test, use Iowa's year-end limit for the annual
-            # result even though IA-25-0019 took effect on April 1, 2025.
-            year_end = parameters(period.stop).gov.hhs.medicaid.eligibility.categories
-            income_limit = where(
-                in_iowa, year_end.pregnant.income_limit.IA, income_limit
-            )
         ri_higher_limit = person("ri_medicaid_has_third_party_coverage", period)
         # NOTE: 210-RICR-30-00-1 § 1.6(B) gives one pregnancy row (253% FPL plus
         # the disregard) for insured Medicaid and uninsured CHIP, so this reuses
