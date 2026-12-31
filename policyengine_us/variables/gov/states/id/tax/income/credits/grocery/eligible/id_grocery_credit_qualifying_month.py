@@ -27,7 +27,15 @@ class id_grocery_credit_qualifying_month(Variable):
         barred_by_status = ~person(status_entry, period)
         if has_input_for_period(person.simulation, status_entry, period):
             # Core stores false for everybody who has no entry of their own.
-            barred_by_status &= entered_by_person(person, status_entry, period)
+            # Their status and waiting period decide, as in that variable.
+            snap = parameters(period).gov.usda.snap.eligibility
+            immigration = person("immigration_status", period.this_year)
+            listed = np.isin(
+                immigration.decode_to_str(), snap.eligible_immigration_statuses
+            )
+            waited = person("meets_snap_qualified_alien_waiting_period", period)
+            entered = entered_by_person(person, status_entry, period)
+            barred_by_status = where(entered, barred_by_status, ~(listed & waited))
         outside_snap = person("is_snap_ineligible_student", period) | barred_by_status
         # If that leaves nobody, the reported SNAP must be their own.
         outside_snap &= person.spm_unit.any(~outside_snap)
