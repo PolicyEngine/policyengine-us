@@ -31,9 +31,10 @@ class nv_oss(Variable):
         arrangement = person("nv_oss_living_arrangement", period)
         category = person("ssi_category", period.this_year)
         couple_rate = p.couple[arrangement][category]
-        # Through 2023, each mixed-category row within an arrangement equals
-        # the higher same-category rate. From 2024 the shared helper's average
-        # gives the published totals (SI 01415.055 and .056 I.2.b).
+        # From 2017 through 2023, each mixed-category row within an arrangement
+        # equals the higher same-category rate. In other years the shared
+        # helper's average gives the published totals (SI 01415.048, .055 and
+        # .056 I.2.b).
         if p.higher_couple_rate_applies:
             spouse = _ssi_spouse_index(person, period)
             row = max_(spouse, 0)

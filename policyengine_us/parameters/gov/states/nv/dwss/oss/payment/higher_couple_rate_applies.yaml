@@ -1,5 +1,6 @@
 description: Nevada uses the higher of the two same-category couple rates for spouses in different eligibility categories who share a living arrangement under the Optional State Supplementation program.
 values:
+  2015-01-01: false
   2017-01-01: true
   2024-01-01: false
 
@@ -10,6 +11,8 @@ metadata:
   reference:
     - title: POMS SI 02005.030 G.1, State-specific mixed-category couple rates
       href: https://secure.ssa.gov/poms.nsf/lnx/0502005030#g1
+    - title: POMS SI 01415.048 I.2.b, Nevada couple payment levels (January 2016)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415048#i2b
     - title: POMS SI 01415.049 I.2.b, Nevada couple payment levels (January 2017)
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#i2b
     - title: POMS SI 01415.055 I.2.b, Nevada couple payment levels (January 2023)

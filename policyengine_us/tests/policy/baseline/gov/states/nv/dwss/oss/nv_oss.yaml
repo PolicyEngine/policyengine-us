@@ -1484,6 +1484,24 @@
   output:
     nv_oss: [37.23, 37.23, 36.4]
 
+- name: January 2016 aged and disabled spouses in domiciliary care.
+  period: 2016-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, nv_oss_care_setting: DOMICILIARY_CARE}
+      person2:
+        age: 40
+        meets_ssi_disability_criteria: true
+        nv_oss_care_setting: DOMICILIARY_CARE
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: NV}
+  output:
+    # POMS SI 01415.048 I.2.b, OS C aged/disabled couple $440.50 / 2.
+    nv_oss: [220.25, 220.25]
+
 - name: January 2017 aged and disabled spouses in domiciliary care.
   period: 2017-01
   absolute_error_margin: 0.01
