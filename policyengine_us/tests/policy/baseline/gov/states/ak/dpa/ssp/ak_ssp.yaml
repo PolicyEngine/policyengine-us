@@ -354,7 +354,8 @@
       p: {members: [p], state_code: AK}
   output:
     # APA 460-2 A and 452-5 C. $1,000 - $20 exceeds $200. The other
-    # resident gets $200 - $30 even if federal SSI pools or deems income.
+    # resident gets $200 - $30 even if federal SSI pools the income.
+    # Federal SSI pays e the $30 rate without the wages of f.
     # Community shares are ($2,019 - $1,491) / 2 or $1,356 - $994.
     # Deemed wages ($5,000 - $85) / 2 exceed the community standard.
     ak_ssp_claim_type: [INDIVIDUAL, INDIVIDUAL, INDIVIDUAL, INDIVIDUAL,
@@ -362,5 +363,5 @@
       COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE, INDIVIDUAL, INDIVIDUAL,
       COUPLE_ONE_ELIGIBLE, INDIVIDUAL, INDIVIDUAL, INDIVIDUAL]
     ak_ssp_countable_income: [30, 980, 30, 980, 30, 0, 30, 0, 745.5, 745.5, 994, 994, 2458, 0, 994, 0]
-    ssi: [0, 0, 30, 0, 0, 0, 30, 0, 745.5, 745.5, 994, 994, 0, 0, 994, 0]
+    ssi: [0, 0, 30, 0, 30, 0, 30, 0, 745.5, 745.5, 994, 994, 0, 0, 994, 0]
     ak_ssp: [170, 0, 170, 0, 170, 0, 170, 0, 264, 264, 362, 362, 0, 0, 362, 0]
