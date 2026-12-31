@@ -10963,7 +10963,7 @@
     # entered for 2025 only and stay as they are. 20 x 553 = 11,060 is needed outside the
     # highest quarter: the first has 11,059.99 there and gets nothing. The second has
     # 11,060 and gets the smaller of 26 x 553 and 26,060 / 3, 8,686. The third has no
-    # start day, so its wages grow by 1.047042, as for a new claim: 27,285.91 / 3 =
+    # start day, so its wages grow by 1.047042, as for a new claim: 27,285.90 / 3 =
     # 9,095. The fourth needs 4 x (10,400 / 26 = 400) = 1,600 of pay since the earlier
     # year and has it: 10 x 400 = 4,000. With grown wages it would need 4 x 418. The
     # fifth falls short of 4 x 553 and is paid on the wages left: 10 x (1,300 / 26 = 50).

@@ -278,7 +278,8 @@ class sd_ui(Variable):
       sd_ui_high_quarter_wages, sd_ui_base_period_wages,
       sd_ui_high_quarter_wages_after_removal and
       sd_ui_base_period_wages_after_removal. Entering the same amounts again
-      gives the same result.
+      gives the same result. With several people, either enter an input again for
+      all of them or for none.
     - Without that day, they grow with incomes, as for a new claim. Growth can
       raise the weekly benefit amount and with it the four-times test. A
       claimant who met the test can then fall short, and is paid only on the
