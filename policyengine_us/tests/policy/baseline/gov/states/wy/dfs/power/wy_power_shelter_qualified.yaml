@@ -60,3 +60,62 @@
   output:
     # July Table II less earnings above the individual disregard.
     wy_power: 482  # 882 - (1,000 - 600)
+
+- name: Shelter answers for unrelated adult parents living with their own parents
+  period: 2026
+  input:
+    people:
+      blank_grand: {age: 50, person_id: 1, employment_income_before_lsr: 11622}
+      blank: {age: 25, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 7200}
+      blank_baby: {age: 1, parent_1_id: 2}
+      paying_grand: {age: 50, person_id: 1, employment_income_before_lsr: 11622}
+      paying: {age: 25, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 7200}
+      paying_baby: {age: 1, parent_1_id: 2}
+      free_grand: {age: 50, person_id: 1, employment_income_before_lsr: 11622}
+      free: {age: 25, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 7200}
+      free_baby: {age: 1, parent_1_id: 2}
+    tax_units:
+      blank_grand: {members: [blank_grand]}
+      blank: {members: [blank, blank_baby]}
+      paying_grand: {members: [paying_grand]}
+      paying: {members: [paying, paying_baby]}
+      free_grand: {members: [free_grand]}
+      free: {members: [free, free_baby]}
+    spm_units:
+      blank: {members: [blank_grand, blank, blank_baby]}
+      paying: {members: [paying_grand, paying, paying_baby], wy_power_shelter_qualified: true}
+      free: {members: [free_grand, free, free_baby], wy_power_shelter_qualified: false}
+    households:
+      blank: {members: [blank_grand, blank, blank_baby], state_code: WY}
+      paying: {members: [paying_grand, paying, paying_baby], state_code: WY}
+      free: {members: [free_grand, free, free_baby], state_code: WY}
+  output:
+    # §507 leaves two people. Code Y lowers only the last grant.
+    wy_power: [10_374, 10_374, 6_624]
+
+- name: A second dependent sibling makes a child count ambiguous for code M
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 50, person_id: 1}
+      teen: {age: 17, parent_1_id: 1, person_id: 2, own_children_in_household: 1}
+      sibling: {age: 10, parent_1_id: 1}
+      baby: {age: 1}
+      other_grandmother: {age: 50, person_id: 3}
+      other_teen: {age: 17, parent_1_id: 3, person_id: 4, own_children_in_household: 1}
+      other_sibling: {age: 10, parent_1_id: 3}
+      other_baby: {age: 1, parent_1_id: 4}
+    tax_units:
+      first: {members: [grandmother, sibling]}
+      teen: {members: [teen, baby]}
+      second: {members: [other_grandmother, other_sibling]}
+      other_teen: {members: [other_teen, other_baby]}
+    spm_units:
+      reported: {members: [grandmother, teen, sibling, baby]}
+      linked: {members: [other_grandmother, other_teen, other_sibling, other_baby]}
+    households:
+      reported: {members: [grandmother, teen, sibling, baby], state_code: WY}
+      linked: {members: [other_grandmother, other_teen, other_sibling, other_baby], state_code: WY}
+  output:
+    # Table II for four: 6 * (902 + 939) or 6 * (620 + 646).
+    wy_power: [11_046, 7_596]

@@ -315,3 +315,52 @@
     # 6 x $830 = $4,980. Subtract 4 x $830 = $3,320 to leave $1,660.
     nj_ui_benefits_already_paid: [0, 3320]
     nj_ui: [4980, 1660]
+
+# A reported 2024 total can be positive even without a wage record.
+# 26 x $854 - $17,080 leaves $5,124. With no deduction, 20 x $854 = $17,080.
+- name: Only matching claims without an explicit payment use reported New Jersey benefits.
+  period: 2025
+  input:
+    people:
+      blank:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+      zero:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 0
+      unknown:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: -1
+      unmatched:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2025: -143}
+    households:
+      blank_home:
+        members: [blank]
+        state_code: {2024: NJ, 2025: NJ}
+      zero_home:
+        members: [zero]
+        state_code: {2024: NJ, 2025: NJ}
+      unknown_home:
+        members: [unknown]
+        state_code: {2024: NJ, 2025: NJ}
+      unmatched_home:
+        members: [unmatched]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    nj_ui_benefits_already_paid: [17080, 0, 17080, 0]
+    nj_ui: [5124, 17080, 5124, 17080]

@@ -24,7 +24,8 @@
         nh_ccap_provider_type: LICENSED_CENTER
         pre_subsidy_childcare_expenses: 13_000
       other_parent: *parent
-      co_parent: *partner
+      # Both parents of a shared child need an activity (He-C 6910.07(j)).
+      co_parent: {<<: *partner, weekly_hours_worked_before_lsr: 40}
       shared: {<<: *child, parent_2_id: 2}
       third_parent: *parent
       possible_parent: *partner
