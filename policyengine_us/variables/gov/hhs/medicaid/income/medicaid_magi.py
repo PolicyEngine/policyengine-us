@@ -57,7 +57,8 @@ def signed_magi_household_income(
         # Leave taxable benefits and supplied AGI in the starting total.
         outside = ~person("is_aca_filer", period) & ~family & ~dependent
         excluded = 0
-        if "tax_exempt_interest_income" in additions:
+        # Aggregate interest_income includes tax-exempt interest.
+        if "tax_exempt_interest_income" in additions or "interest_income" in additions:
             excluded = person("tax_exempt_interest_income", period)
         if any("social_security" in name for name in additions):
             excluded = excluded + person("social_security", period)

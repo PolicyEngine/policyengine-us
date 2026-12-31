@@ -1119,3 +1119,40 @@
   output:
     # The child is outside the ACA family. $17,000 + $3,600 - $3,600.
     aca_magi: 17_000.0000
+
+- name: Adding all interest leaves out the child's exempt interest.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: &all_interest [section_911_excluded_income, interest_income, tax_exempt_social_security]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 9_000}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 20_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # The child is outside the ACA family. $20,000 + $9,000 - $9,000.
+    aca_magi: 20_000.0000
+
+- name: Adding all interest leaves out an unrelated adult's exempt interest.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: *all_interest
+    people:
+      head: {age: 46, employment_income: 49_000}
+      spouse: {age: 41, employment_income: 0}
+      other:
+        age: 27
+        is_tax_unit_dependent: false
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: false
+        tax_exempt_interest_income: 9_000
+    tax_units:
+      unit: {members: [head, spouse, other], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, other], state_code: TX}
+  output:
+    # Only the spouses' income counts under IRC 36B(d)(2). $49,000 + $9,000 - $9,000.
+    aca_magi: 49_000.0000
