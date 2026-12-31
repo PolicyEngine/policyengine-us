@@ -23,17 +23,19 @@ class id_grocery_credit_qualifying_month(Variable):
         )
         # Rule 771.03 asks whether the individual received SNAP. The model
         # leaves these members out of the SNAP household.
-        outside_snap = person("is_snap_ineligible_student", period) | ~person(
-            "is_snap_immigration_status_eligible", period
-        )
+        status_entry = "is_snap_immigration_status_eligible"
+        barred_by_status = ~person(status_entry, period)
+        if has_input_for_period(person.simulation, status_entry, period):
+            # Core stores false for everybody who has no entry of their own.
+            barred_by_status &= entered_by_person(person, status_entry, period)
+        outside_snap = person("is_snap_ineligible_student", period) | barred_by_status
         # If that leaves nobody, the reported SNAP must be their own.
         outside_snap &= person.spm_unit.any(~outside_snap)
-        # An entry of false says that the person was in the SNAP household.
+        # An entry says whether the person was left out of the SNAP household.
         entry = "is_snap_excluded_member"
         if has_input_for_period(person.simulation, entry, period):
-            outside_snap = outside_snap & (
-                person(entry, period) | ~entered_by_person(person, entry, period)
-            )
+            entered = entered_by_person(person, entry, period)
+            outside_snap = where(entered, person(entry, period), outside_snap)
         p = parameters(period).gov.states.id.tax.income.credits.grocery
         status = person("immigration_status", period.this_year)
         undocumented = status == status.possible_values.UNDOCUMENTED
