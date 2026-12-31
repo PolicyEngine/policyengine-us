@@ -110,12 +110,17 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             positive_business_income = positive_business_income + max_(0, amount)
         countable_business = max_(0, business_income)
         csrs_pay = person("csrs_retirement_pay", period)
-        # A public pension entered as such is in the income above already.
-        public_pension = add(
-            person,
-            period,
-            ["taxable_public_pension_income", "tax_exempt_public_pension_income"],
+        # A public pension entered as such is in the income above already, unless
+        # somebody else's entry of a total left this person's own total at zero.
+        taxable_public_pension = tax_unit.project(adjusted_gross_income != 0) * min_(
+            person("taxable_public_pension_income", period),
+            person("taxable_pension_income", period),
         )
+        exempt_public_pension = min_(
+            person("tax_exempt_public_pension_income", period),
+            person("tax_exempt_pension_income", period),
+        )
+        public_pension = taxable_public_pension + exempt_public_pension
         person_adjustment = (
             p.benefit_income_rate * half_counted_benefits
             + tax_exempt_income
