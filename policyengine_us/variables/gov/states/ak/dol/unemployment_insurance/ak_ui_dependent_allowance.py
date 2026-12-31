@@ -115,13 +115,16 @@ def dependent_count(person, period, p):
     )
     named = has_parent_ids(person, year)
     absent_parent = possible & named & ~at_home
-    # In a home with parent IDs, a married minor without one can still be meant.
-    settled_minor = newly_married & (named | ~person.household.any(named))
+    # In a home with parent IDs, a married minor who names nobody there can
+    # still be meant.
+    settled_minor = newly_married & (at_home | ~person.household.any(named))
+    # A step-parent can be close in age, so measure from the older spouse.
+    oldest = where(filer, tax_unit.max(where(filer, age, 0)), age)
     eligible = person.household.sum(possible) - possible.astype(int)
     ineligible = np.zeros(person.count, dtype=int)
     ambiguous = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
-        old_enough = age - age[member] >= PARENT_AGE_GAP
+        old_enough = (age[member] < age) & (oldest - age[member] >= PARENT_AGE_GAP)
         excluded = (member >= 0) & ~child[member] & old_enough
         ineligible += excluded
         # Recognizing a minor's marriage cannot by itself invalidate a count.

@@ -1805,3 +1805,94 @@
       home: {members: [claimant, first, second, other, eight, five], state_code: AK}
   output:
     ak_ui: [8360, 0, 0, 0, 0, 0]  # Four less the two teenagers. 20 x ($370 + 2 x $24).
+
+# The one own child can be the spouse's daughter of 24. Her baby is then a
+# grandchild, who doesn't count without a guardianship.
+- name: A stepdaughter eleven years younger can be the counted child
+  period: 2026
+  input: &step_grand
+    people: &step_grand_family
+      claimant: &step_claimant {<<: *young, age: 35}
+      spouse: {age: 45, person_id: 2}
+      daughter: {age: 24, person_id: 3}
+      baby: {age: 0, person_id: 4}
+    tax_units: &step_grand_returns
+      couple: {members: [claimant, spouse]}
+      daughter: {members: [daughter, baby]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+    households:
+      home: {members: [claimant, spouse, daughter, baby], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 20 x $370.
+
+- name: A spouse twelve years older can be the parent of the adult
+  period: 2026
+  input:
+    <<: *step_grand
+    people:
+      <<: *step_grand_family
+      spouse: {age: 36, person_id: 2}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 36 - 24 = 12. The daughter or the baby. 20 x $370.
+
+- name: With both spouses eleven years older the adult is not taken for a child
+  period: 2026
+  input:
+    <<: *step_grand
+    people:
+      <<: *step_grand_family
+      spouse: {age: 35, person_id: 2}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 35 - 24 = 11. The baby counts. 20 x ($370 + $24).
+
+- name: An unmarried claimant eleven years older than a brother keeps the baby
+  period: 2026
+  input:
+    <<: *gap
+    people:
+      <<: *gap_family
+      claimant: {<<: *young, age: 35}
+      brother: {age: 24, person_id: 2}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 35 - 24 = 11. 20 x ($370 + $24).
+
+# The teenagers' own returns alone show that they are married to each other.
+- name: A married teenager who names only an absent parent can be the counted child
+  period: 2026
+  input: &absent
+    people: &absent_family
+      claimant: {<<: *young, age: 42}
+      first: &absent_first {age: 17, person_id: 2, parent_1_id: 99}
+      second: {age: 17, person_id: 3, parent_1_id: 98}
+      partner: {age: 41, person_id: 4}
+      eight: {age: 8, person_id: 5, parent_1_id: 4}
+    tax_units:
+      claimant: {members: [claimant]}
+      first: {members: [first], cohabitating_spouses: true}
+      second: {members: [second], cohabitating_spouses: true}
+      partner: {members: [partner, eight]}
+    marital_units:
+      claimant: {members: [claimant]}
+      first: {members: [first]}
+      second: {members: [second]}
+      partner: {members: [partner]}
+      eight: {members: [eight]}
+    households:
+      home: {members: [claimant, first, second, partner, eight], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 0, 0]  # The teenager or the child of 8. 20 x $370.
+
+- name: A married teenager who names the claimant leaves the child of 8 as the second one
+  period: 2026
+  input:
+    <<: *absent
+    people:
+      <<: *absent_family
+      claimant: {<<: *young, age: 42, own_children_in_household: 2}
+      first: {<<: *absent_first, parent_1_id: 1}
+      second: {age: 17, person_id: 3, parent_1_id: 4}
+  output:
+    ak_ui: [7880, 0, 0, 0, 0]  # Two less the teenager. 20 x ($370 + $24).
