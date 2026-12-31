@@ -6033,7 +6033,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does Georgia LIHEAP pay the FY2026 matrix cooling amounts ($500 at Level I, $400 at Level II, with no senior
     maximum), although the PAMMS LIHEAP chapter sets benefits of $350 to $400 and gives seniors 60 and older the $400
@@ -6070,7 +6070,7 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-13 by the project lead; the ruling record is https://github.com/PolicyEngine/policyengine-us/pull/10746#issuecomment-6863978318. The FY2026 matrix and plan
     item 16.1 control the cooling amounts over the PAMMS chapter (effective October 2020) and the January 2022 manual.
-    FY2027 has no posted matrix, so the FY2026 amounts carry forward.'
+    The FY2027 matrix prints the same amounts.'
 - id: us-ga:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -6105,7 +6105,8 @@ candidates:
   note: 'PE-US follows the statute: income below 110% of the prior year''s poverty guideline, rounded to cents,
     qualifies even above the 60% SMI limit. The comment says the limit and the printed matrices fall below that
     floor from size 16 in FY2025 and FY2026 and that Georgia''s plans assure the floor (ga_liheap_income_eligible.py, gov/hhs/liheap/fpg_floor.yaml,
-    eligibility/fpg_year_lag.yaml, ga_liheap_income_limit.py).'
+    eligibility/fpg_year_lag.yaml, ga_liheap_income_limit.py). In FY2027 every printed limit is above the floor,
+    which binds from size 17.'
 - id: us-ga:liheap-lawful-noncitizen-household-members
   program: liheap
   years:
@@ -6331,7 +6332,8 @@ candidates:
   note: 'PE-US follows the manual: every household needs an energy burden, which a subsidized renter with heat in
     rent shows through a heating bill or a direct electric bill, and the comment records that FY2026 plan item 2.3
     answers No to differing policies for subsidized renters (ga_liheap_eligible.py, eligibility/_ga_liheap_housing.py).
-    Verify that the plan addresses the same circumstances.'
+    Verify that the plan addresses the same circumstances. FY2027 plan item 2.3 (page 8) states the manual''s rule, so
+    the two agree from FY2027.'
 - id: us-ga:ui-new-employer-rate-2023
   program: unemployment-insurance
   years:
