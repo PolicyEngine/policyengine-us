@@ -46,14 +46,14 @@ def _guidelines(spm_unit, period, parameters, p, continuation_applies):
     smi_given = _entered(spm_unit, "wv_ccap_smi", period)
     fpg_given = _entered(spm_unit, "wv_ccap_fpg", period)
     if np.any(smi_given) and not np.all(smi_given):
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("wv_ccap_family_size", period)
         state = spm_unit.household("state_code_str", period.this_year)
         program_year = period.start.year - (period.start.month < 10)
         table_year = program_year - int(p.smi_year_lag)
         dated = annual_smi(size, state, f"{table_year}-10-01", parameters)
         smi = where(smi_given, smi, (dated / MONTHS_IN_YEAR).astype(smi.dtype))
     if np.any(fpg_given) and not np.all(fpg_given):
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("wv_ccap_family_size", period)
         group = spm_unit.household("state_group_str", period.this_year)
         dated = annual_fpg(size, group, period, parameters, year_lag=p.fpg_year_lag)
         fpg = where(fpg_given, fpg, (dated / MONTHS_IN_YEAR).astype(fpg.dtype))
