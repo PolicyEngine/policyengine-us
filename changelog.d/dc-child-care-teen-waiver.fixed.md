@@ -1,0 +1,1 @@
+DC child care subsidies now respect an explicit noncaregiver answer from a teen filer. This prevents an erroneous $11,838 annualized subsidy for a toddler attending ten days a month at $98.65 per day. With one parent slot open and no answer, the filer may still be the second parent. A directly entered unit income waiver still overrides the calculation.
