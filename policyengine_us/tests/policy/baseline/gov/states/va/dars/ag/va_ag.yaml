@@ -708,7 +708,7 @@
     va_ag:
       2022-01: 850 # 1,609 + 82 - 841
 
-- name: Virginia Auxiliary Grant assuming full federal pass-through in 2023.
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2023.
   period: 2023
   absolute_error_margin: 0.01
   input:

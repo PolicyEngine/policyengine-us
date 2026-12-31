@@ -2,15 +2,13 @@ description: Virginia sets the maximum monthly care rate outside Planning Distri
 values:
   # Subtract the January federal rate from each published monthly maximum.
   # The January increases to $1,236 in 2018, $1,292 in 2019, $1,329 in
-  # 2020, $1,420 in 2021 and $1,609 in 2022 leave the state offset intact.
+  # 2020, $1,420 in 2021, $1,609 in 2022 and $1,682 in 2023 leave the
+  # state offset intact.
   2017-01-01: 486 # $1,221 - $735
   2018-07-01: 521 # $1,271 - $750
   2019-07-01: 546 # $1,317 - $771
   2020-07-01: 626 # $1,409 - $783
   2021-07-01: 768 # $1,562 - $794
-  # Item 344 A.3 authorizes adjustments subject to available funds.
-  # The 2023 rate assumes full pass-through. The introduced HB1400
-  # confirms the $1,682 figure, but the enacted item retains discretion.
   # Derived, not stated in law: 2,130 - 994 = 1,136 (2,103 - 967 and
   # 2,079 - 943 also give 1,136). Tying the rate to the FBR passes through
   # federal increases (Item 332 A.3; 20 CFR 416.2096); a reform that lowered
@@ -34,8 +32,8 @@ metadata:
       href: https://budget.lis.virginia.gov/item/2020/1/HB30/Chapter/1/353/
     - title: Virginia 2021 Appropriation Act, HB1800, Item 353 A.1
       href: https://budget.lis.virginia.gov/item/2021/2/HB1800/Chapter/1/353/
-    - title: Virginia 2023 introduced budget, HB1400, Item 344 A.1, January 2023 rate
-      href: https://budget.lis.virginia.gov/item/2023/1/HB1400/Introduced/1/344/
+    - title: Virginia DARS, 2023 Auxiliary Grant Program Annual Report, Table 1
+      href: https://rga.lis.virginia.gov/Published/2023/RD592/PDF#page=4
     - title: Virginia 2023 Appropriation Act, HB6001, Item 344 A.1-3
       href: https://budget.lis.virginia.gov/item/2023/2/HB6001/Chapter/1/344/
     - title: Virginia 2024 Appropriation Act, HB6002, Item 344 A.4-5
