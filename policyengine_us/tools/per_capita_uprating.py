@@ -320,7 +320,9 @@ def check_uprating_references(system) -> None:
     for name, variable in system.variables.items():
         if names_a_national_total(variable, parameters):
             raise ValueError(
-                _missing_series_message(f"Variable {name}", variable.uprating)
+                _national_total_input_message(
+                    f"Variable {name}", variable.uprating, parameters
+                )
             )
     unclassified = sorted(
         path for path in in_use if _is_unclassified_calibration_path(path)
@@ -355,6 +357,23 @@ def _missing_series_message(user: str, total: str) -> str:
         "population. Add the series beside the total, calculated by "
         "total_per_person (policyengine_us/parameter_calculations/"
         "per_capita.py), and name it."
+    )
+
+
+def _national_total_input_message(user: str, total: str, parameters) -> str:
+    """Why ``user``, an input the build didn't point at a series, can't grow
+    with the national total ``total``, and what to name instead.
+
+    The model's own variables load before the parameters, so nothing points
+    them at a series.
+    """
+    series = per_capita_series_path(parameters, total)
+    if series is None:
+        return _missing_series_message(user, total)
+    return (
+        f"{user} grows with the national total {total}. Name its series per "
+        f"person, {series}, instead: growing with the total would count "
+        "population growth twice, since household weights grow with population."
     )
 
 
