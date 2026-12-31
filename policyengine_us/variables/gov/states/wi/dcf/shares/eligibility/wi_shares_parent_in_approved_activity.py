@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -79,5 +82,12 @@ class wi_shares_parent_in_approved_activity(Variable):
         # of the child. is_disabled doesn't show that. An only parent isn't excused.
         if (period.start.year, period.start.month) < (2019, 8):
             return active
-        excused = person("is_incapable_of_self_care", period.this_year)
+        # Positive usual work hours already count as activity. Only infer an
+        # exemption for an inactive parent who did not report a decision.
+        certification = "wi_shares_certified_exempt_from_activity"
+        excused = where(
+            reported(person, certification, period),
+            person(certification, period),
+            person("is_incapable_of_self_care", period.this_year) & ~active,
+        )
         return active | (excused & _other_parent_active(person, period, active))

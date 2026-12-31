@@ -665,3 +665,116 @@
     # home has one parent, who is in no activity, so $0 is due.
     wi_shares_activity_eligible: [true, false]
     wi_shares: [0.0000, 0.0000]
+
+- name: Case 31, certification omitted for an inactive spouse incapable of self-care.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: *couple
+  output:
+    # Assume both limitations under DCF 201.039(4)(a) absent contrary evidence.
+    # 12,000 / 12 = 1,000 below 153 x 8.75 and 1,330.53. At 48,000 / 27,320
+    # = 175.7% FPL the family pays 152 x 1.97, leaving 1,000 - 299.44.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 32, certification denied despite inability to provide self-care.
+  period: 2026-10
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: &denied
+        <<: *spouse
+        wi_shares_certified_exempt_from_activity: {2026-10: false}
+  output:
+    # The idle spouse has no exemption, so the family gets no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 33, certification omitted with twenty usual hours of work.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: {<<: *spouse, weekly_hours_worked_before_lsr: {2026: 20}}
+  output:
+    # Work qualifies independently under Handbook 5.1. No exemption applies.
+    # Wages and costs are unchanged, so 1,000 - 152 x 1.97.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 34, annual certification without a reported disability.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse:
+        <<: *idle
+        wi_shares_certified_exempt_from_activity: {2026: true}
+  output:
+    # The certification covers October beside a working parent (Handbook 5.2).
+    # As in Case 31, 1,000 - 152 x 1.97.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 35, certification for an only parent.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        wi_shares_certified_exempt_from_activity: {2026-10: true}
+      child: *child
+    tax_units: {single: *two}
+    marital_units: {adult: *adult, minor: {members: [child]}}
+    spm_units: {family: *two}
+    households:
+      home: {<<: *home, members: [parent, child]}
+  output:
+    # No other parent participates, so Handbook 5.2 allows no exemption.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 36, certification omitted beside a denial.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *a1
+      a2: *a2
+      a3: *a3
+      b1: *b1
+      b2: &denied_b2 {<<: *denied, person_id: {2026: 5}}
+      b3: *b3
+    tax_units: {a: *a, b: *b}
+    marital_units: {ma: *ma, ma3: *ma3, mb: *mb, mb3: *mb3}
+    spm_units: {a: *a, b: *b}
+    households: {a: *ha, b: *hb}
+  output:
+    # A keeps 1,000 - 152 x 1.97. Only B reported no exemption.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [700.5600, 0.0000]
+
+- name: Case 37, certification denied beside an omitted entry.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b1: *b1
+      b2: *denied_b2
+      b3: *b3
+      a1: *a1
+      a2: *a2
+      a3: *a3
+    tax_units: {b: *b, a: *a}
+    marital_units: {mb: *mb, mb3: *mb3, ma: *ma, ma3: *ma3}
+    spm_units: {b: *b, a: *a}
+    households: {b: *hb, a: *ha}
+  output:
+    # B still fails the activity test. A keeps 1,000 - 152 x 1.97.
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 700.5600]
