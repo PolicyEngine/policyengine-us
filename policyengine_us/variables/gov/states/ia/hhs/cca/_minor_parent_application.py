@@ -326,10 +326,30 @@ def yearly_income(person, period, parameters, counts_earnings):
         return amounts
 
     # A net loss from self-employment doesn't offset other income.
-    earnings = total(sources.earned_sources) + max_(
-        total(sources.self_employment_sources), 0
-    )
+    wages = np.round(monthly_wages(person, period, parameters) * MONTHS_IN_YEAR, 2)
+    earnings = wages + max_(total(sources.self_employment_sources), 0)
     return earnings * counts_earnings + total(sources.unearned_sources)
+
+
+def monthly_wages(person, period, parameters):
+    """Return each person's wages for a month.
+
+    Iowa counts four weekly or two biweekly paychecks, however many paydays a month
+    has (Employees' Manual 13-G, page 59). Other wages are a twelfth of the year's.
+    """
+    year = period.this_year
+    p = parameters(period).gov.states.ia.hhs.cca.income
+    wages = add(person, year, p.countable_income.earned_sources).astype(np.float64)
+    frequency = person("ia_cca_employment_pay_frequency", year)
+    schedules = frequency.possible_values
+    return select(
+        [frequency == schedules.WEEKLY, frequency == schedules.BIWEEKLY],
+        [
+            wages / WEEKS_IN_YEAR * p.paychecks_per_month.WEEKLY,
+            wages / (WEEKS_IN_YEAR / 2) * p.paychecks_per_month.BIWEEKLY,
+        ],
+        default=wages / MONTHS_IN_YEAR,
+    )
 
 
 def adults_yearly_income(spm_unit, period, parameters):
