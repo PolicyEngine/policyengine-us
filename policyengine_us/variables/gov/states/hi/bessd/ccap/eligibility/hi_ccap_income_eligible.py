@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap._exhibits_before_2020 import (
+    within_exhibit_iii_limit,
+)
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_members,
 )
@@ -36,11 +39,19 @@ class hi_ccap_income_eligible(Variable):
         income_eligible = countable_income <= monthly_limit
         # The income test is waived for family units receiving child
         # protective services (HAR 17-798.2-9(b)(1)(B)). The foster-parent
-        # waiver under (b)(1)(A) is not modeled in this older formula,
-        # which does not read is_licensed_foster_parent.
+        # waiver under (b)(1)(A) is only modeled through 2019, below.
         has_protective_services = (
             add(spm_unit, period, ["receives_or_needs_protective_services"]) > 0
         )
+        exhibits = parameters(period).gov.states.hi.bessd.ccap.exhibits_before_2020
+        if exhibits.in_effect:
+            licensed = spm_unit.any(
+                spm_unit.members("is_tax_unit_head_or_spouse", period.this_year)
+                & spm_unit.members("is_licensed_foster_parent", period)
+            )
+            income_eligible = licensed | within_exhibit_iii_limit(
+                spm_unit, period, exhibits
+            )
         return income_eligible | has_protective_services
 
     def formula_2021_08_06(spm_unit, period, parameters):

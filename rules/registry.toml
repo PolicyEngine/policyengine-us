@@ -2235,6 +2235,22 @@ reason = "It first calculates income tax under the rules before 1993, and income
 until = "Core has an operation for a calculation on a short-lived copy (https://github.com/PolicyEngine/policyengine-us/issues/13396)."
 
 [[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/ssa/ssi/eligibility/status/_ssi_age_attainment.py"
+function = "_entered_status"
+finding = "holder._record_store"
+reason = "The formula depends on whether the status was entered. Recording that read lets a later entry clear the stored monthly payments."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/ssa/ssi/eligibility/status/_ssi_age_attainment.py"
+function = "_entered_status"
+finding = "simulation._get_recorded_input_array"
+reason = "It tells an entered status from one that was calculated for the year."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
 rule = "core.usage.replaced-methods"
 path = "policyengine_us/tools/calculate_chunked.py"
 function = "_HouseholdLocalCalculations._check_period_consistency"
