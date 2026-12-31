@@ -385,3 +385,140 @@
       2026-02: 225
       2026-03: 225
       2026-04: 0
+
+# OAC 340:10-5-1(a)(2) extends the age limit to 19 for a child who "attends
+# school full time". A part-time pupil is past the limit after turning 18.
+- name: Part-time pupil who turns nineteen in December gets no extension
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: &part_time_19 {age: 19, ok_tanf_birth_month: 12, is_in_secondary_school: true, is_full_time_student: false}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 0
+
+- name: Full-time pupil who turns nineteen in December gives twelve months at $225
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: {<<: *part_time_19, is_full_time_student: true}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 2700
+
+# Each family alone gets 12 x $225. Another family's entry of birth_year or
+# of one month's school requirement leaves the other pupil's age and school as
+# entered.
+- name: One pupil's birth year beside a pupil with an age alone
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: *student
+      c: *parent
+      d: &with_year {<<: *student, birth_year: 2008}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: A pupil with an age alone beside one with a birth year
+  period: 2026
+  input:
+    people: {c: *parent, d: *with_year, a: *parent, b: *student}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: Two pupils with the school requirement entered for different months
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: &april {<<: *student, ok_tanf_child_meets_school_requirement: {2026-04: true}}
+      c: *parent
+      d: &may {<<: *student, ok_tanf_child_meets_school_requirement: {2026-05: true}}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: The same two pupils in reverse order
+  period: 2026
+  input:
+    people: {c: *parent, d: *may, a: *parent, b: *april}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: A failed school requirement in April counts only for its owner
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: {<<: *student, ok_tanf_child_meets_school_requirement: {2026-04: false}}
+      c: *parent
+      d: *student
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    # 11 x $225 and 12 x $225.
+    ok_tanf: [2475, 2700]
+
+# The state plan, page 8: the $120 or $240 depends "upon the age of the
+# child(ren) included in the assistance unit".
+- name: A four-year-old on SSI does not lower the hours threshold
+  period: 2026
+  input:
+    people:
+      a: *worker
+      b: &four_on_ssi {age: 4, receives_ssi: true}
+      e: {age: 9}
+    spm_units: {one: *abe}
+    tax_units: {one: *abe}
+    households: {one: *home_abe}
+  output:
+    # $225 - ($500 - $120) / 2 = $35 for the parent and the nine-year-old.
+    ok_tanf: 420
+
+- name: A four-year-old on SSI as the only child
+  period: 2026
+  input:
+    people: {a: *worker, b: *four_on_ssi}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    # ($500 - $120) / 2 = $190 exceeds the standard for one, $180.
+    ok_tanf: 0
+
+- name: A child born in December lowers the hours threshold from December
+  period: 2026
+  input:
+    people:
+      a: &newborn_parent {age: 30, employment_income_before_lsr: 7800, weekly_hours_worked_before_lsr: 20}
+      b: {age: 0, ok_tanf_birth_month: 12}
+      e: {age: 9}
+    spm_units: {one: *abe}
+    tax_units: {one: *abe}
+    households: {one: *home_abe}
+  output:
+    # Through November ($650 - $120) / 2 = $265 exceeds $225. In December
+    # $292 - ($650 - $240) / 2 = $87.
+    ok_tanf:
+      2026: 87
+      2026-11: 0
+      2026-12: 87

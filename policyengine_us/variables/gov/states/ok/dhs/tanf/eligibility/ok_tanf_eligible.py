@@ -30,7 +30,6 @@ class ok_tanf_eligible(Variable):
         age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         part_time_extension = (
             (age >= age_limit.non_student)
-            & (age < age_limit.student)
             & person("is_in_secondary_school", year)
             & ~person("is_full_time_student", year)
             & ~person("is_pregnant", year)

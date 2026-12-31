@@ -9,7 +9,8 @@ class ok_tanf_work_expense_person(Variable):
     definition_period = MONTH
     documentation = (
         "The larger amount starts at 30 hours a week. From July 2020, it starts "
-        "at 20 hours for applicants and recipients caring for a child under six."
+        "at 20 hours for applicants and recipients caring for a child under six "
+        "who is in the assistance unit."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-33",
@@ -17,6 +18,8 @@ class ok_tanf_work_expense_person(Variable):
         "https://web.archive.org/web/20250804032420/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/individual-earned-income-exemptions.html",
         # PDF page 65, note 17
         "https://acf.gov/sites/default/files/documents/ofa/13th_tanf_report_to_congress_final.pdf#page=65",
+        # "the age of the child(ren) included in the assistance unit"
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
     )
     defined_for = StateCode.OK
 
@@ -31,7 +34,10 @@ class ok_tanf_work_expense_person(Variable):
         weekly_hours = person("weekly_hours_worked", period.this_year)
         has_earnings = person("tanf_gross_earned_income", period) > 0
         age = person("age_in_month", period)
-        has_young_child = person.spm_unit.any(age < p.full_work_expense.child_age_limit)
+        member = person("ok_tanf_is_assistance_unit_member", period)
+        has_young_child = person.spm_unit.any(
+            member & (age < p.full_work_expense.child_age_limit)
+        )
         # Tax-unit heads and spouses represent caretakers in the assistance unit.
         caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
         qualifies_at_lower_hours = (
