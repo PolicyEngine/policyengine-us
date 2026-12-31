@@ -104,6 +104,7 @@ def ssi_parental_deemed_income(
     `pooled_support` replaces the individual deduction with monthly payments
     per person taken once from the deeming parents' combined earnings.
     """
+    federal_recipients = recipients is None and deeming_children is None
     if recipients is None:
         recipients = ssi_parental_deeming_recipients(person, period)
     tax_unit = person.tax_unit
@@ -113,21 +114,38 @@ def ssi_parental_deemed_income(
     if federal_children:
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
         # 20 CFR 416.1165(g)(6): "we do not deem your ineligible parent's
-        # income to you" once the $30 facility rate applies. It doesn't apply
-        # during a temporary stay that keeps the community rate (416.212(b)).
+        # income to you" once the $30 facility rate applies. 416.1160(d),
+        # 416.1165 and 416.1167: a protected absence (416.212(b)) keeps the
+        # community arrangement and the child's share.
         # A child who can't get SSI, such as a CAPI child, isn't on the rate.
         arrangement = person("ssi_federal_living_arrangement", period)
         on_facility_rate = (
-            (arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY)
-            & _ssi_eligible_apart_from_means(person, period)
-            & ~person("ssi_temporary_institutionalization_applies", period)
-        )
+            arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        ) & _ssi_eligible_apart_from_means(person, period)
         deeming_children = (
             _ssi_parental_deeming_child(person, year)
             & ~person("ssi_resource_deeming_waiver", period)
             & ~on_facility_rate
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
+        if federal_recipients:
+            # A barred parent contributes neither income nor a second
+            # parent's allowance, even on a shared return (416.1165(d)(3)).
+            barred = person("ssi_public_institution_exclusion_applies", period)
+            ineligible_parent = ineligible_parent & ~barred
+            if (
+                np.any(barred)
+                and annual_input(person, period, "ssi_ineligible_parent_allocation")
+                is None
+            ):
+                allowance = _ssi_ineligible_parent_allocation(
+                    person, period, parameters, ineligible_parent
+                )
+                parental_allowance = where(
+                    person.household.any(barred),
+                    tax_unit.sum(allowance) / MONTHS_IN_YEAR,
+                    parental_allowance,
+                )
     else:
         if annual_input(person, period, "is_ssi_ineligible_parent") is None:
             ineligible_parent = _ssi_ineligible_parent(

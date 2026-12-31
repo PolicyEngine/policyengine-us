@@ -851,6 +851,21 @@ def _install_ltci_multidim_hook():
                     ) | {(branch_name, _p_h_set)}
                 except Exception:
                     pass
+                if v_name_s == "own_children_in_household":
+                    # The marker above turns even an unchanged default into
+                    # an answer. Core may have kept the old CCFA calculations.
+                    affected = set()
+                    for population in sim_s.populations.values():
+                        for name, holder in population._holders.items():
+                            if (
+                                name.startswith("ma_ccfa")
+                                or name == "ma_child_care_subsidies"
+                            ):
+                                holder._drop_computed()
+                                affected.add(name)
+                    if affected:
+                        for key in [k for k in sim_s._fast_cache if k[0] in affected]:
+                            del sim_s._fast_cache[key]
                 if v_name_s in (
                     "is_ssi_aged_blind_disabled",
                     "is_in_foster_care",
