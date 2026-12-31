@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
@@ -6,8 +9,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def _stepparents_and_others(person, year, in_care, head_or_spouse):
-    """Identify stepparents and separate filers with no parental ties."""
+def _filers_without_ties(person, period, in_care, head_or_spouse):
+    """Filers who are neither a child's parent nor a parent's spouse or relative."""
+    year = period.this_year
     unit = person.spm_unit
     units = unit.reference_entity.members_entity_id
     adult = person("age", year) >= 18
@@ -15,37 +19,42 @@ def _stepparents_and_others(person, year, in_care, head_or_spouse):
     named = np.zeros(person.count, dtype=bool)
     at_home = np.zeros(person.count, dtype=bool)
     for index in (first, second):
-        valid = in_care & (index >= 0) & (units[index] == units) & adult[index]
+        valid = in_care & (index >= 0) & (units[index] == units)
         named[index[valid]] = True
         at_home |= valid
 
-    # A missing parent ID can stand for another adult in the home.
+    # A missing parent ID can stand for another adult in the home. The hours
+    # of a parent under 18 aren't counted, so that home is left as it is too.
     id_1 = person("parent_1_id", year)
     id_2 = person("parent_2_id", year)
     complete = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2) & at_home
-    settled = unit.any(in_care) & ~unit.any(in_care & ~complete)
-    couple = person.marital_unit
-    with_parent = couple.any(named)
-    spouse = (
-        adult
-        & ~named
-        & (couple.nb_persons() == 2)
-        & with_parent
-        & ~couple("is_couple_inferred_from_ages", year)
+    unsettled = (in_care & ~complete) | (named & ~adult)
+    # Spouses on two returns can share a marital unit, be the household's one
+    # head and one spouse, or be the two adults of a married family.
+    family = person.family
+    married = family("is_married", year) & (family.sum(adult) == 2)
+    head = person("is_household_head", year)
+    partner = person("is_household_spouse", year)
+    pair = (head | partner) & (unit.sum(head) == 1) & (unit.sum(partner) == 1)
+    with_parent = (
+        person.marital_unit.any(named)
+        | person.tax_unit.any(named)
+        | person.tax_unit("cohabitating_spouses", year)
+        | (married & family.any(named))
+        | (pair & unit.any(pair & named))
     )
-    other = (
+    return (
         head_or_spouse
-        & settled
+        & unit.any(in_care)
+        & ~unit.any(unsettled)
         & (first < 0)
         & (second < 0)
         & (linked_child_count(person, year) == 0)
         & (person("own_children_in_household", year) == 0)
-        & ~named
         & ~with_parent
-        & ~person.tax_unit.any(named)
-        & ~person.tax_unit("cohabitating_spouses", year)
+        # Entering false keeps a legal guardian or foster parent in the group.
+        & ~reported(person, "mi_ccap_is_outside_program_group", period)
     )
-    return spouse, other
 
 
 class mi_ccap_authorized_hours(Variable):
@@ -88,28 +97,45 @@ class mi_ccap_authorized_hours(Variable):
                 # across their parents, including adult tax dependents.
                 year = period.this_year
                 in_care = person("mi_ccap_child_in_care", period)
-                spouse, other = _stepparents_and_others(
-                    person, year, in_care, is_head_or_spouse
+                outside = person(
+                    "mi_ccap_is_outside_program_group", period
+                ) | _filers_without_ties(person, period, in_care, is_head_or_spouse)
+                adult = ~outside & (person("age", year) >= 18)
+                linked_parent = adult & is_parent_of_child_in_spm_unit(
+                    person, year, in_care
                 )
-                outside = person("mi_ccap_is_outside_program_group", period) | other
-                linked_parent = (
-                    person("age", year) >= 18
-                ) & is_parent_of_child_in_spm_unit(person, year, in_care)
+                # A stepparent counts too, but not a couple paired by age alone.
+                couple = person.marital_unit
+                stepparent = adult & couple.any(linked_parent)
+                stepparent &= ~couple("is_couple_inferred_from_ages", year)
+                filer = ~outside & is_head_or_spouse
+                parent = filer | linked_parent | stepparent
                 # Work hours cannot measure school or protective services.
                 # Keep the unit maximum if any parent's hours are incomplete.
+                # An entry of is_full_time_student for one person hides the
+                # school of everybody without one, so read its inputs too.
+                school = [
+                    "is_full_time_student",
+                    "is_full_time_college_student",
+                    "is_in_secondary_school",
+                ]
                 measured = (
                     (weekly_hours > 0)
-                    & ~person("is_full_time_student", year)
+                    & (add(person, year, school) == 0)
                     & ~person("receives_or_needs_protective_services", year)
                 )
-                parent = ~outside & (
-                    is_head_or_spouse | linked_parent | (spouse & measured)
-                )
                 # A parent may be a dependent on the return of a relative
-                # who left the program group.
+                # who left the program group. The shared maximum fits such a
+                # parent only if every child in care has the same parents.
+                every_child = linked_child_count(
+                    person, year, in_care
+                ) == person.spm_unit.sum(in_care)
+                same_parents = spm_unit.any(linked_parent) & ~spm_unit.any(
+                    linked_parent & ~every_child
+                )
                 use_parent_hours = (
                     spm_unit.any(outside)
-                    & spm_unit.any(parent)
+                    & (spm_unit.any(filer) | same_parents)
                     & ~spm_unit.any(parent & ~measured)
                 )
                 head_spouse_need = where(
