@@ -23,7 +23,7 @@ def _reported_totals(tax_unit, period):
         entered.append(value is not None)
     if not any(entered):
         return np.ones(tax_unit.count, dtype=bool)
-    # A person on no listed return gets a return of their own after the listed.
+    # Append a blank row for each unlisted person the builder puts on a new return.
     listed = [row.get("members", []) for row in rows.values()]
     listed = {
         name
@@ -55,7 +55,12 @@ class co_collegeinvest_subtraction(Variable):
         "count_529_contribution_beneficiaries for one spouse only. A "
         "dependent's count and payments are left out. An entered tax unit "
         "total replaces individual payments for that return only and must "
-        "exclude dependent payments."
+        "exclude dependent payments. On nonjoint returns, supplied roles or "
+        "an explicit head identify the filer. Otherwise, the head or spouse "
+        "files if their gross income is the only positive gross income on "
+        "the return and reaches the federal exemption amount. In all other "
+        "cases, count the head's payments or, if the head paid nothing, "
+        "the other adult's payments."
     )
     definition_period = YEAR
     reference = (
@@ -74,15 +79,29 @@ class co_collegeinvest_subtraction(Variable):
         filers = ~members("is_tax_unit_dependent", period)
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
-        # One person files a return that isn't joint. Without entered roles, the
-        # model can take an unmarried partner for a spouse. So only the head's
-        # payments and beneficiaries count, or the other adult's if the head has
-        # no payments.
         head = members("is_tax_unit_head", period)
+        supplied = tax_unit("tax_unit_roles_supplied", period)
+        if has_input_for_period(tax_unit.simulation, "is_tax_unit_head", period):
+            supplied = supplied | tax_unit.any(head)
+
+        # Only a head or spouse whose gross income is the only one on the return,
+        # and reaches the exemption amount, can't be the other adult's dependent
+        # (26 U.S.C. 152(d)(1)(B)). Otherwise the entries don't say who files.
+        income = members("irs_gross_income", period).astype(float).round(2)
+        income = where(members("is_tax_unit_head_or_spouse", period), income, 0)
+        limit = parameters(period).gov.irs.income.exemption.amount
+        only = tax_unit.sum(income > 0) == 1
+        earner = tax_unit.project(only) & (income >= limit)
+        filer = where(tax_unit.project(supplied), head & filers, earner)
+        # Core can store false head flags here for another family's entry.
+        identified = ~joint & tax_unit.any(filer)
+
+        # Ambiguous nonjoint returns keep the head unless only others paid.
         head_pays = tax_unit.any(head & (payments > 0))
         others_pay = tax_unit.any(filers & (payments > 0)) & ~head_pays
         payer = where(tax_unit.project(others_pay), filers & (payments > 0), head)
         counted = filers & (tax_unit.project(joint) | payer)
+        counted = where(tax_unit.project(identified), filer, counted)
         reported = _reported_totals(tax_unit, period)
         investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
         if not np.all(reported):
@@ -91,11 +110,12 @@ class co_collegeinvest_subtraction(Variable):
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution
-        # A total for the return doesn't say who paid, so the larger count stands.
+        # Only unresolved returns use the larger count with a reported total.
+        use_all = reported & ~identified
         beneficiaries = where(
             joint,
             tax_unit.sum(counts * filers),
-            tax_unit.max(counts * where(tax_unit.project(reported), filers, counted)),
+            tax_unit.max(counts * where(tax_unit.project(use_all), filers, counted)),
         )
         cap = p.max_amount[filing_status] * max_(beneficiaries, 1)
         excess = tax_unit("co_collegeinvest_contributions_over_limit", period)

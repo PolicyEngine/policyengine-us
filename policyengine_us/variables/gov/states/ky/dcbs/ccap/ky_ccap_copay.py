@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    family_care_days,
+    family_total,
+)
 
 
 class ky_ccap_copay(Variable):
@@ -27,15 +31,16 @@ class ky_ccap_copay(Variable):
         # copay (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("spm_unit_size", period.this_year)
+        family_size = spm_unit("ky_ccap_family_size", period)
 
         person = spm_unit.members
         is_eligible_child = person("ky_ccap_eligible_child", period)
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        in_care = is_eligible_child & (monthly_care_days > 0)
-        num_in_care = spm_unit.sum(in_care)
+        member = person("ky_ccap_is_family_member", period)
+        in_care = member & is_eligible_child & (monthly_care_days > 0)
+        num_in_care = family_total(spm_unit, period, in_care)
         one_child = num_in_care <= 1
 
         # Section 11(3)(a): family size 2 has only a one-child column.
@@ -66,8 +71,10 @@ class ky_ccap_copay(Variable):
         # all children the same days; where children differ, the maximum care-day
         # count across children approximates the family's days with any child in
         # care without double-charging shared days.
-        family_care_days = spm_unit.max(monthly_care_days * in_care)
-        return daily_family_fee * family_care_days
+        days = family_care_days(spm_unit, period, monthly_care_days * in_care)
+        # MS 3040(L)(7) assesses verified workers at zero income.
+        worker = spm_unit("ky_ccap_child_care_worker_exclusion_applies", period)
+        return where(worker, 0, daily_family_fee * days)
 
     def formula_2024_11_18(spm_unit, period, parameters):
         # 922 KAR 2:160 (eff. 11-18-2024) Section 11(3)(a): the CCAP Daily
@@ -86,7 +93,7 @@ class ky_ccap_copay(Variable):
         # (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("spm_unit_size", period.this_year)
+        family_size = spm_unit("ky_ccap_family_size", period)
         base = p.base.calc(countable_income)
         escalation = (
             np.floor(max_(countable_income - p.escalation.start, 0) / p.escalation.band)
@@ -103,17 +110,19 @@ class ky_ccap_copay(Variable):
         # copayment for a child participating in CCAP through a child
         # protective services authorization (Protection and Permanency).
         person = spm_unit.members
-        is_protection_permanency = spm_unit.any(
-            person("is_in_foster_care", period)
-            | person("receives_or_needs_protective_services", period.this_year)
+        marked = person("is_in_foster_care", period) | person(
+            "receives_or_needs_protective_services", period.this_year
         )
+        is_protection_permanency = family_total(spm_unit, period, marked) > 0
         is_eligible_child = person("ky_ccap_eligible_child", period)
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        in_care = is_eligible_child & (monthly_care_days > 0)
+        member = person("ky_ccap_is_family_member", period)
+        in_care = member & is_eligible_child & (monthly_care_days > 0)
         # The fee is a per-family per-day charge, assessed once per day of care
         # for the family; the maximum care-day count across children
         # approximates the family's days with any child in care.
-        family_care_days = spm_unit.max(monthly_care_days * in_care)
-        return where(is_protection_permanency, 0, daily_family_fee * family_care_days)
+        days = family_care_days(spm_unit, period, monthly_care_days * in_care)
+        worker = spm_unit("ky_ccap_child_care_worker_exclusion_applies", period)
+        return where(is_protection_permanency | worker, 0, daily_family_fee * days)
