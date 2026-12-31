@@ -20740,6 +20740,42 @@ candidates:
     and delegates no dollar conversion. Pinning cases: the New Jersey statutory-limit cases in school_meal_tier.yaml
     (2024 at 199%; 2026 one and two people at 224%) and the 2028 breakfast-only case in school_meal_breakfast_tier.yaml.
     Form 427s before SY 2026-27 were not checked.'
+- id: us-nj:ssp-medicaid-facility-rate-2017
+  program: ssi-ssp
+  years:
+    from: 2017
+    to: 2018
+    type: calendar
+  question: Did New Jersey's supplement for SSI recipients in Medicaid facilities rise from $10 to $20 a month in July
+    2017 or in January 2019?
+  sources:
+  - kind: statute
+    citation: P.L.2017, c.99 (fiscal year 2018 appropriations), Department of Human Services language, Appropriations
+      Handbook PDF page 136
+    url: https://www.nj.gov/treasury/omb/publications/18approp/FullAppropAct.pdf#page=136
+  - kind: manual
+    citation: SSA POMS SI 01415.050 J.2.a and J.2.b, code G (January 2018)
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415050#j2
+  - kind: manual
+    citation: SSA POMS SI 01415.051 J.2.a and J.2.b, code G (January 2019)
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415051#j2
+  readings:
+    statute: The act sets a $50 minimum allowance for residents of nursing facilities, psychiatric hospitals and
+      developmental centers who are eligible for Medicaid or SSI. Federal SSI pays $30, which leaves $20.
+    other: SSA's January 2018 table lists $10 for one person and $20 for a couple. Its January 2019 table is the first
+      to list $20 and $40.
+  example: In March 2018 a 70-year-old with only SSI, in a nursing facility where Medicaid pays most of the cost, gets
+    $20 under the act, which PE-US follows, and $10 under SSA's table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/njdhs/ssp/amount/individual.yaml
+    - policyengine_us/parameters/gov/states/nj/njdhs/ssp/amount/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14182
+  state: ruled
+  note: How New Jersey paid the extra $10 before January 2019 is unknown. Medicaid Communication 17-12 left SSI residents
+    to a separate notice, which was not found.
 - id: us-nj:ui-partial-earnings-fractional-dollar
   program: unemployment-insurance
   years:

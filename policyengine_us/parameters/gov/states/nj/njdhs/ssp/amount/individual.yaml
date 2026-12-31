@@ -7,26 +7,42 @@ metadata:
   breakdown:
     - nj_ssp_living_arrangement
   reference:
+    - title: POMS SI 01415.049 J.2.a, New Jersey individual payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#j2a
+    - title: New Jersey P.L.2017, c.99, fiscal year 2018 appropriations, Department of Human Services language
+      href: https://www.nj.gov/treasury/omb/publications/18approp/FullAppropAct.pdf#page=136
+    - title: POMS SI 01415.050 J.2.a, New Jersey individual payment levels (January 2018)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415050#j2a
+    - title: POMS SI 01415.051 J.2.a, New Jersey individual payment levels (January 2019)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415051#j2a
+    - title: POMS SI 01415.052 J.2.a, New Jersey individual payment levels (January 2020)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415052#j2a
+    - title: POMS SI 01415.053 J.2.a, New Jersey individual payment levels (January 2021)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415053#j2a
     - title: POMS SI 01415.058 J.2.a, New Jersey January 2026 individual payment levels
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#j2a
 
 LIVING_ALONE_OR_WITH_OTHERS:
-  2026-01-01: 31.25
+  2017-01-01: 31.25
 
 LIVING_ONLY_WITH_INELIGIBLE_SPOUSE:
-  2026-01-01: 152.99
+  2017-01-01: 153
+  2021-01-01: 152.99
 
 CONGREGATE_CARE:
-  2026-01-01: 150.05
+  2017-01-01: 150.05
 
 RESIDENTIAL_HEALTH_CARE:
-  2026-01-01: 210.05
+  2017-01-01: 210.05
 
 HOUSEHOLD_OF_ANOTHER:
-  2026-01-01: 44.31
+  2017-01-01: 44.31
 
+# The fiscal year 2018 budget act sets a $50 allowance from July 2017, and
+# federal SSI pays $30 of it. SSA's tables first list the rest in January 2019.
 MEDICAID_INSTITUTION:
-  2026-01-01: 20
+  2017-01-01: 10
+  2017-07-01: 20
 
 NONE:
-  2026-01-01: 0
+  2017-01-01: 0
