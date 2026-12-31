@@ -256,3 +256,107 @@
     # Weekly center ceilings, ages two through five, times 52 / 12: Los Angeles
     # 309.93, and Fresno 260.08 for the other two.
     ca_calworks_child_care_payment: [0, 1_343.03, 1_127.01, 1_127.01]
+
+- name: Only the child in care takes the family's bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      in_care: {age: 3, ca_calworks_child_care_time_category: MONTHLY, childcare_hours_per_week: 40}
+      not_in_care: {age: 4, ca_calworks_child_care_time_category: MONTHLY, childcare_hours_per_day: 0, childcare_attending_days_per_month: 0}
+    spm_units:
+      spm_unit:
+        members: [parent, in_care, not_in_care]
+        ca_tanf: 100
+        spm_unit_pre_subsidy_childcare_expenses: 28_800
+    households:
+      household:
+        members: [parent, in_care, not_in_care]
+        state_code: CA
+        county: SAN_FRANCISCO_COUNTY_CA
+  output:
+    # San Francisco's full-time monthly center ceiling, below the bill of 2,400.
+    ca_calworks_child_care_payment: [0, 1_744.44, 0]
+
+- name: Fifteen certified hours after school take the part-time ceiling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      child: {age: 8, ca_calworks_child_care_time_category: MONTHLY, childcare_hours_per_week: 15}
+    spm_units:
+      spm_unit: {members: [parent, child], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      household: {members: [parent, child], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_calworks_child_care: 501.85
+
+- name: Part-time care by a relative in 2019 is paid at the hourly ceiling.
+  period: 2019-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2019: 30}}
+      child:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: HOURLY
+        childcare_hours_per_day: {2019: 6}
+        childcare_days_per_week: {2019: 4}
+        childcare_attending_days_per_month: {2019: 16}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        ca_calworks_child_care_eligible: {2019: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 5_760}
+    households:
+      household: {members: [parent, child], state_code: {2019: CA}, county: {2019: LOS_ANGELES_COUNTY_CA}}
+  output:
+    # 16 days * 6 hours * 3.34. The bill is 480.
+    ca_calworks_child_care: 320.64
+
+- name: Hours beyond 52.5 a week are paid by the hour on top of the full-time week.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: {age: 30, earned_income: 12_000}
+      child_a: {age: 3, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_day: 12, childcare_days_per_week: 5, childcare_attending_days_per_month: 21.67}
+      parent_b: {age: 30, earned_income: 12_000}
+      child_b: {age: 3, ca_calworks_child_care_time_category: HOURLY, childcare_hours_per_day: 12, childcare_days_per_week: 5, childcare_attending_days_per_month: 21.67}
+      parent_c: {age: 30, earned_income: 12_000}
+      child_c: {age: 3, ca_calworks_child_care_time_category: WEEKLY, childcare_hours_per_day: 12, childcare_days_per_week: 5, childcare_attending_days_per_month: 21.67}
+    spm_units:
+      bill_of_360_a_week: {members: [parent_a, child_a], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 18_720}
+      higher_bill: {members: [parent_b, child_b], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      weekly_rate: {members: [parent_c, child_c], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      first: {members: [parent_a, child_a], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+      second: {members: [parent_b, child_b], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+      third: {members: [parent_c, child_c], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    # 309.93 + 7.5 * 14.11 = 415.755 a week, or 1,801.61 a month. The first bill is
+    # 1,560. A weekly rate has no extra hours: 309.93 * 52 / 12.
+    ca_calworks_child_care: [1_560, 1_801.61, 1_343.03]
+
+- name: An unplanned eight-hour day is paid at the daily ceiling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      child:
+        age: 3
+        ca_calworks_child_care_time_category: DAILY
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+    spm_units:
+      spm_unit: {members: [parent, child], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 720}
+    households:
+      household: {members: [parent, child], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The bill of 60 is below the ceiling of 73.99.
+    ca_calworks_child_care: 60

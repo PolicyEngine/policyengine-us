@@ -17,3 +17,8 @@ class ca_calworks_child_care_in_school_age_classroom(Variable):
         "https://www.law.cornell.edu/regulations/california/5-CCR-18074.2",
         "https://rcscc.adm.dss.ca.gov/index.aspx",
     )
+
+    # Core carries an entry without a formula into later months, but only until
+    # another household enters one. Every month without an entry starts blank.
+    def formula(person, period, parameters):
+        return np.zeros(person.count, dtype=bool)

@@ -116,6 +116,13 @@ def test_a_string_stored_as_bytes():
     assert entered(simulation) == [name]
 
 
+def test_bytes_that_are_not_utf_8_name_no_county():
+    simulation = simulate("new_mexico")
+    stored = np.array(["DOÑA_ANA_COUNTY_NM".encode("latin-1")], dtype=object)
+    simulation.set_input("county_str", YEAR, stored)
+    assert entered(simulation) == ["UNKNOWN"]
+
+
 @pytest.mark.parametrize("when", [YEAR, f"{YEAR}-03"])
 def test_each_person_reads_their_household(when):
     # Child care ceilings ask for each child, so a home can count several times.

@@ -14,10 +14,9 @@ class ca_calworks_child_care_full_time(Variable):
         "Daily care counts as full-time and hourly care as part-time. Weekly and "
         "monthly care follow the child's hours of care a week. The days and hours "
         "entered stand for the certified schedule, which the state goes by. Stage "
-        "One care with no hours entered is full-time from October 2019, and from "
-        "July 2020 with any hours, unless "
-        "ca_calworks_child_care_requests_part_time is entered. In the other "
-        "programs, a child with no hours entered counts as part-time."
+        "One care with no hours entered is full-time from July 2020 through June "
+        "2028 unless ca_calworks_child_care_requests_part_time is entered. In "
+        "the other programs, a child with no hours entered counts as part-time."
     )
     definition_period = MONTH
     defined_for = StateCode.CA
@@ -29,28 +28,28 @@ class ca_calworks_child_care_full_time(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
-        hours = weekly_care_hours(person, period, parameters)
         category = billed_time_category(person, period, parameters)
+        hours = weekly_care_hours(person, period, parameters, category == "MONTHLY")
         threshold = where(
             category == "WEEKLY",
             p.weekly_care.weekly_child_care_hours_threshold,
             p.monthly_care.weekly_child_care_hours_threshold,
         )
         full_time = hours >= threshold
-        if p.stage_one.authorized_full_time:
+        # The rule covers one day of July 2028, so read it on the month's last day.
+        month_end = parameters(period.stop).gov.states.ca.cdss.tanf.child_care
+        if month_end.child_care_time.stage_one.paid_by_certified_hours:
+            # The state authorizes full-time Stage One care unless the family asks
+            # for part-time care, and pays for the authorized hours.
             stage_one = person.spm_unit(
                 "ca_calworks_child_care_eligible", period.this_year
             )
-            authorized = (
-                stage_one
+            full_time |= (
+                (hours == 0)
+                & stage_one
                 & person("ca_calworks_child_care_child_age_eligible", period.this_year)
                 & ~person("ca_calworks_child_care_requests_part_time", period)
                 & ~reports_no_care(person, period)
-            )
-            # Until payment went by the certified hours, a child who attended
-            # part-time was paid part-time.
-            full_time |= authorized & (
-                p.stage_one.paid_by_certified_hours | (hours == 0)
             )
         # Daily care is always full-time, and hourly care never is.
         return where(category == "HOURLY", False, full_time | (category == "DAILY"))

@@ -126,7 +126,8 @@
         members: [twenty_days, eighteen_days, twenty_days_paid_weekly, weekly_hours_entered]
         state_code: CA
   output:
-    # 20 * 6 / 4.33 = 27.7 hours a week and 18 * 6 / 4.33 = 24.9.
+    # 20 * 6 / 4.33 = 27.7 hours a week and 18 * 6 / 4.33 = 24.9. Twenty days
+    # paid weekly are five days a week.
     ca_calworks_child_care_full_time: [true, false, true, false]
 
 - name: Three eight-hour days a week stay part-time when only days a month are entered.
@@ -138,7 +139,7 @@
     childcare_attending_days_per_month: 13
     state_code: CA
   output:
-    # 13 * 8 / 4.33 = 24.02 hours a week, under 25.
+    # 13 / 4.33 is three days: 24 hours a week, under 25.
     ca_calworks_child_care_full_time: false
 
 - name: Zero hours entered for one child don't fall back to the schedule.

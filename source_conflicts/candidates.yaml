@@ -45229,3 +45229,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13311
   state: unreviewed
   note: The bulletin says the regulation conflicts with the statute and applies the statute's definitions to every listed program, CalWORKs Stages One, Two and Three and the Alternative Payment Program among them. The statute lets the department implement the definitions by bulletin until it adopts regulations.
+- id: us-ca:child-care-hours-beyond-52-5
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Care from March 1, 2024, when the bulletin's definitions apply.
+  question: Can an hourly provider still be paid by the hour for care beyond 52.5 hours a week?
+  sources:
+  - kind: regulation
+    citation: 5 CCR section 18075(a)(3)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, page 3 (PDF page 4)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=4
+  readings:
+    regulation: The hourly rate covers the certified need beyond 52.5 hours a week that the provider's full-time rate leaves out.
+    bulletin: Hourly care may only be used for fewer than 25 hours a week or an unplanned need. The list leaves out care beyond 52.5 hours.
+  example: A child of three in a Los Angeles County center for 60 hours a week in 2026, billed by the hour, has a ceiling of $1,801.61 a month under the regulation and $1,343.03 under the bulletin.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/child_care/reimbursement/ca_calworks_child_care_payment.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin restates the definitions to change 30 hours to 25 and doesn't say that it ends this use.

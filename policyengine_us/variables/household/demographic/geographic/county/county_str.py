@@ -82,9 +82,10 @@ def entered_county_str(household, period):
         entered = prefer(county, entered)
 
     if has_input_for_period(simulation, "county_str", year):
-        # Core can store text as UTF-8 bytes, which numpy reads as ASCII.
+        # Core can store text as UTF-8 bytes, which numpy reads as ASCII. Bytes
+        # that aren't UTF-8 name no county.
         names = [
-            name.decode("utf-8") if isinstance(name, bytes) else str(name)
+            name.decode("utf-8", "replace") if isinstance(name, bytes) else str(name)
             for name in names
         ]
         known = [name if name in County.__members__ else "UNKNOWN" for name in names]
