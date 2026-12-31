@@ -19,7 +19,7 @@ class de_tanf_gross_income_eligible(Variable):
         p = parameters(period).gov.states.de.dhss.tanf.income
         # Use the published limit where there is one.
         couple = spm_unit("de_tanf_due_month_couple", period)
-        size = where(couple, 3, spm_unit("spm_unit_size", period))
+        size = where(couple, 3, spm_unit("de_tanf_assistance_unit_size", period))
         published = p.gross_limit_amount.calc(size)
         gross_income_limit = where(
             published > 0, published, standard_of_need * p.gross_limit

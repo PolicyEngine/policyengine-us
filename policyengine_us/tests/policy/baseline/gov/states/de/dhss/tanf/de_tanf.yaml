@@ -452,3 +452,39 @@
     households: *homes_2011
   output:
     de_tanf: [201, 270]
+
+- name: Case 19, SSI recipients and another family's total income beside the due-month budget.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, survivor_benefits: {2026: 600}}
+      b: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      c: {age: {2026: 34}, tanf_gross_unearned_income: 100}
+      d: {age: {2026: 8}}
+      e: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, receives_ssi: true}
+      f: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, receives_ssi: true}
+      g: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      h: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, receives_ssi: true, survivor_benefits: {2026: 6_000}}
+      i: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, receives_ssi: true}
+      j: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+    spm_units:
+      own_pension: {members: [a, b]}
+      enters_total: {members: [c, d]}
+      both_on_ssi: {members: [e, f]}
+      father_on_ssi: {members: [g, h]}
+      mother_on_ssi: {members: [i, j]}
+    households:
+      home1: {members: [a, b], state_code: {2026: DE}}
+      home2: {members: [c, d], state_code: {2026: DE}}
+      home3: {members: [e, f], state_code: {2026: DE}}
+      home4: {members: [g, h], state_code: {2026: DE}}
+      home5: {members: [i, j], state_code: {2026: DE}}
+  output:
+    # First: her $50 a month counts although the second family enters its total: $241 - $50.
+    # Second: $100 < $324 for two people, and ($1,353 - $100) / 2 is above $324.
+    # Third: DSSM 3028.1 leaves both out, so nobody is in the unit.
+    # Fourth: his $500 passes the $1,708 for three people, and she has no income: $241.
+    # Fifth: she gets SSI, so she has no budget of her own. With his $800 everybody
+    # counts, and $800 - $90 = $710 is above $324 for two people.
+    de_tanf_due_month_couple: [true, false, false, true, false]
+    de_tanf: [191, 324, 0, 241, 0]

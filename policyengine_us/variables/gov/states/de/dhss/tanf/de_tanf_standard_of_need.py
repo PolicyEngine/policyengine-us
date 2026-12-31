@@ -19,14 +19,19 @@ class de_tanf_standard_of_need(Variable):
         # Use the published amount where there is one. Otherwise, the standard
         # is 75% of the federal poverty guideline.
         # Candidate: us-de:tanf-need-standard-rounding
+        # DSSM 4010 screens the family at its size after birth.
         couple = spm_unit("de_tanf_due_month_couple", period)
-        size = where(couple, 3, spm_unit("spm_unit_size", period))
+        size = where(couple, 3, spm_unit("de_tanf_assistance_unit_size", period))
         published = p.standard_of_need_amount.calc(size)
-        guideline = spm_unit("spm_unit_fpg", period)
-        if np.any(couple):
-            # DSSM 4010 screens the family at its size after birth.
-            group = spm_unit.household("state_group_str", period.this_year)
-            three = fpg(3, group, period.this_year, parameters) / MONTHS_IN_YEAR
-            guideline = where(couple, three, guideline)
+        # The family's guideline applies unless the unit leaves somebody out
+        # or the unborn child counts.
+        year = period.this_year
+        state_group = spm_unit.household("state_group_str", year)
+        guideline = where(
+            size == spm_unit("spm_unit_size", year),
+            spm_unit("spm_unit_fpg", period),
+            fpg(size, state_group, year, parameters) / MONTHS_IN_YEAR,
+        )
         calculated = guideline * p.standard_of_need
-        return where(published > 0, published, calculated)
+        # A unit without members has no need.
+        return where(size > 0, where(published > 0, published, calculated), 0)

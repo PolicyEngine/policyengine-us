@@ -8,7 +8,7 @@ def mother_income(spm_unit, period, parameters, earnings):
     mother = ~person("de_tanf_is_unborn_child_father", period)
     care = spm_unit("de_tanf_dependent_care_deduction", period)
     earned = max_(spm_unit.sum(mother * earnings) - care, 0)
-    other = person("tanf_gross_unearned_income", period)
+    other = person("de_tanf_gross_unearned_income", period)
     support = person("child_support_received", period)
     disregard = min_(support, p.child_support)
     return earned + spm_unit.sum(mother * max_(other - disregard, 0))

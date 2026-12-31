@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    is_unit_member,
+    on_ssi,
+)
 from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
     received_tanf,
 )
@@ -27,4 +31,8 @@ class de_tanf_due_month_couple(Variable):
         previous = person("current_pregnancy_month", period.offset(-1, MONTH))
         # A carried ninth month must not start a second due-month budget.
         due = pregnant & (month == due_month) & (previous != due_month)
-        return pair & spm_unit.any(due & ~father) & ~received_tanf(spm_unit, period)
+        # DSSM 3028.1: a mother who gets SSI is outside the unit and has no budget,
+        # also when the father's income makes everybody count.
+        is_member = is_unit_member(person, period, parameters) & ~on_ssi(person, period)
+        applicant = spm_unit.any(due & ~father & is_member)
+        return pair & applicant & ~received_tanf(spm_unit, period)
