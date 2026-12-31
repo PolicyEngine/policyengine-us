@@ -18,7 +18,7 @@ def me_msp_child_allocation_eligible(person, period, parameters):
     # MaineCare Part 7 § 2.2.1(I)(B)(4)-(5) uses regular attendance.
     year = period.this_year
     age = person("monthly_age", period)
-    child_limit = parameters(period).gov.states.me.dhhs.msp.parental_deeming_age_limit
+    child_limit = parameters(period).gov.states.me.dhhs.msp.child_age_limit
     student_limit = parameters(
         period
     ).gov.ssa.ssi.eligibility.child.deeming_student_age_limit
@@ -46,6 +46,8 @@ def me_msp_child_allocation_eligible(person, period, parameters):
 
 
 def me_msp_countable_income(person, period, parameters, spouse):
+    # Not modeled: MaineCare Part 7 § 2.2.3 counts a parent's income for a child
+    # on Medicare. In the model, only kidney failure gives a child Medicare.
     p = parameters(period).gov.states.me.dhhs.msp
     allowance = parameters(period).gov.ssa.ssi.amount.individual * p.allocation_rate
     child_income = max_(person("ssi_earned_income", period), 0) + max_(
@@ -66,7 +68,6 @@ def me_msp_countable_income(person, period, parameters, spouse):
         spouse,
         child_allocation,
         where(spouse_is_ineligible, allowance + support, 0),
-        deemed_unearned=person("me_msp_parental_deemed_income", period),
     )
     disregard = where(
         spouse >= 0, p.income_disregard.couple, p.income_disregard.individual

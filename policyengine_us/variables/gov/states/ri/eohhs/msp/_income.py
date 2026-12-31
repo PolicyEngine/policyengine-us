@@ -3,14 +3,10 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_gui
     msp_annual_amount,
 )
 from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    household_member_indices,
-)
 from policyengine_us.variables.gov.states.ri.eohhs.msp._household import (
     ri_msp_separate_budget,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_family_income import (
-    msp_parent_rows,
     msp_total_for_children,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
@@ -59,76 +55,6 @@ def ri_msp_deemed_income(person, period, parameters, spouse, own_income, depende
     return where(net_spouse > ssi.couple - ssi.individual, combined, own_income)
 
 
-def ri_msp_parents(person, period, child):
-    first, second = msp_parent_rows(person, period)
-    applicant = (
-        child
-        & person("ri_msp_is_applicant", period)
-        & ~person("ri_msp_seeks_katie_beckett", period)
-        & ((first >= 0) | (second >= 0))
-    )
-
-    def parents(values):
-        return msp_spouse_value(values, first) + msp_spouse_value(values, second)
-
-    def children(values):
-        total = np.zeros(person.count)
-        for member in household_member_indices(person):
-            i = np.maximum(member, 0)
-            shared = ((first >= 0) & ((first == first[i]) | (first == second[i]))) | (
-                (second >= 0) & ((second == first[i]) | (second == second[i]))
-            )
-            total = total + where((member >= 0) & shared, values[i], 0)
-        return total
-
-    both = (first >= 0) & (second >= 0)
-    count = max_(1, children(applicant))
-    return applicant, parents, children, both, count
-
-
-def ri_msp_child_income(person, period, parameters, dependent, income):
-    # Section 1.11.5(D)(2). The allowance multiplies the deeming standard by
-    # the number of nonapplicant children and deducts each child's income from
-    # that sum. Deduct the remainder before the parents' exclusions, then split
-    # the excess equally.
-    p = parameters(period).gov.states.ri.eohhs.msp
-    child = (person("monthly_age", period) < p.parental_income_age_limit) & ~person(
-        "ri_msp_exempt_from_parental_income", period
-    )
-    if not np.any(child & person("ri_msp_is_applicant", period)):
-        return income
-    applicant, parents, children, both, count = ri_msp_parents(person, period, child)
-    if not applicant.any():
-        return income
-    ssi = parameters(period).gov.ssa.ssi
-    earned = max_(
-        person("ssi_earned_income", period)
-        - person("ssi_blind_or_disabled_working_student_exclusion", period),
-        0,
-    )
-    unearned = max_(msp_unearned_income(person, period, parameters) / MONTHS_IN_YEAR, 0)
-    nonapplicant = (
-        dependent
-        & ~person("ri_msp_is_applicant", period)
-        & ~person.spm_unit("is_tanf_enrolled", period)
-    )
-    standard = ssi.amount.couple - ssi.amount.individual
-    allocation = max_(children(where(nonapplicant, standard - earned - unearned, 0)), 0)
-    net = _apply_ssi_exclusions_monthly(
-        parents(earned),
-        parents(unearned),
-        parameters,
-        period,
-        general_exclusion=ssi.income.exclusions.general + allocation,
-    )
-    allowance = where(both, ssi.amount.couple, ssi.amount.individual)
-    deemed = max_(net - allowance, 0) / count
-    counted = _apply_ssi_exclusions_monthly(
-        earned, unearned + deemed, parameters, period
-    )
-    return where(applicant & (deemed > 0), counted, income)
-
-
 def ri_msp_income_test(person, period, parameters, tier, federal_result):
     msp = parameters(period).gov.states.ri.eohhs.msp
     limits = parameters(
@@ -149,7 +75,7 @@ def ri_msp_income_test(person, period, parameters, tier, federal_result):
     spouse = _ssi_spouse_index(person, period.this_year)
     separate = ri_msp_separate_budget(person, period, spouse)
     spouse = where(separate, -1, spouse)
-    joint = msp_spouse_value(person("ri_msp_is_applicant", period), spouse)
+    joint = msp_spouse_value(person("is_medicare_eligible", period.this_year), spouse)
     nonapplying_spouse = (spouse >= 0) & ~joint
     undeemed_income = income
     personal_budget = separate | nonapplying_spouse
@@ -180,6 +106,6 @@ def ri_msp_income_test(person, period, parameters, tier, federal_result):
         meets_slmb = msp_annual_amount(undeemed_income) < slmb
     if tier == "slmb":
         return meets_slmb
-    if not has_input_for_period(person.simulation, "msp_countable_income", period):
-        income = ri_msp_child_income(person, period, parameters, child, income)
+    # Not modeled: § 1.11.5(D) also counts a parent's income for a child on
+    # Medicare. In the model, only kidney failure gives a child Medicare.
     return meets_slmb | (msp_annual_amount(income) < np.round(guideline * rate, 2))

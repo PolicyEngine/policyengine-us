@@ -21,6 +21,16 @@ def msp_uses_prior_guideline(person, period, parameters):
     return in_ma & (period.start.month < ma.fpg_update_month)
 
 
+def msp_leaves_out_january_increase(person, period, parameters):
+    # Washington counts the January Social Security increase from April (WAC
+    # 182-517-0100(3)(d)(ii)), when its new poverty guideline takes effect.
+    wa = parameters(period).gov.states.wa.hca.msp
+    in_wa = person.household("state_code", period) == StateCode.WA
+    return msp_uses_prior_guideline(person, period, parameters) | (
+        in_wa & (period.start.month < wa.fpg_update_month)
+    )
+
+
 def msp_guidelines(person, period, parameters):
     state_group = person.household("state_group_str", period)
     p = parameters(period).gov.hhs.fpg

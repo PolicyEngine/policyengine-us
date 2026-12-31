@@ -85,7 +85,7 @@
         wa_msp_family_size: 2
 
 - name: Washington counts a part-time college student during months of qualifying attendance.
-  period: 2026
+  period: 2025
   input:
     people:
       applicant:
@@ -98,8 +98,8 @@
         parent_1_id: 101
         is_part_time_college_student: true
         is_full_time_student: false
-        medicaid_ltss_is_ssi_regularly_attending_student: {2026-04: true, 2026-05: false}
-        ssi: {2026-04: 0, 2026-05: 0}
+        medicaid_ltss_is_ssi_regularly_attending_student: {2025-04: true, 2025-05: false}
+        ssi: {2025-04: 0, 2025-05: 0}
     marital_units:
       single: {members: [applicant]}
       student_single: {members: [student]}
@@ -110,9 +110,11 @@
   output:
     people:
       applicant:
-        wa_msp_family_size: {2026-04: 2, 2026-05: 1}
-        is_qmb_eligible: {2026-04: true, 2026-05: false}
-        is_qi_eligible: {2026-04: false, 2026-05: true}
+        wa_msp_family_size: {2025-04: 2, 2025-05: 1}
+        # $1,740 is within the two-person QMB standard of $1,939, above the
+        # one-person $1,434 and below $15,650 x 1.38 / 12 = $1,799.75 for QI.
+        is_qmb_eligible: {2025-04: true, 2025-05: false}
+        is_qi_eligible: {2025-04: false, 2025-05: true}
 
 - name: Washington uses reported student nonattendance in a single month.
   period: 2026
@@ -138,19 +140,19 @@
         wa_msp_family_size: {2026-04: 2, 2026-05: 1}
 
 - name: Case 5, Washington counts a nonstudent until age 18 in the determination month.
-  period: 2026
+  period: 2025
   input:
     people:
       person1:
         age: 67
-        monthly_age: {2026-04: 67, 2026-05: 67}
+        monthly_age: {2025-04: 67, 2025-05: 67}
         person_id: 101
         medicare_quarters_of_coverage: 40
         pension_income: 21_120
         is_medicaid_eligible: false
       person2:
         age: 18
-        monthly_age: {2026-04: 17, 2026-05: 18}
+        monthly_age: {2025-04: 17, 2025-05: 18}
         parent_1_id: 101
         is_tax_unit_dependent: true
         is_full_time_student: false
@@ -162,5 +164,5 @@
     households:
       home: {members: [person1, person2], state_code: WA}
   output:
-    wa_msp_family_size: {2026-04: [2, 1], 2026-05: [1, 1]}
-    msp_category: {2026-04: [QMB, NONE], 2026-05: [QI, NONE]}
+    wa_msp_family_size: {2025-04: [2, 1], 2025-05: [1, 1]}
+    msp_category: {2025-04: [QMB, NONE], 2025-05: [QI, NONE]}

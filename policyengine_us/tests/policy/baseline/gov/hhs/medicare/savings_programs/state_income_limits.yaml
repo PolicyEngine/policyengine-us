@@ -99,11 +99,8 @@
     social_security_retirement: 17500
     bank_account_assets: 1_000
   output:
-    # No countable COLA was reported. $1,438.33 is above the old
-    # QMB limit of $1,434 and below the new limit of $1,463.
     msp_category:
-      2026-02: SLMB
-      2026-04: QMB
+      2026-02: QMB
     medicare_part_b_premium: 0
 
 - name: NY single beneficiary with $22200 of Social Security
@@ -142,14 +139,12 @@
     bank_account_assets: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 50000, 1000]
   output:
     msp_category:
-      2026-02: [QMB, SLMB, QMB, SLMB, QI, QI, QI, SLMB, QMB, NONE]
-      2026-04: [QMB, SLMB, QMB, SLMB, QI, QI, QI, QMB, QMB, NONE]
+      2026-02: [QMB, SLMB, QMB, SLMB, QI, QI, QI, QMB, QMB, NONE]
     medicare_part_b_premium: [0, 0, 0, 0, 0, 202.90, 0, 0, 0, 2434.80]
 
 - name: Monthly cents at inclusive MA QI and DC QMB limits and exclusive CT and WA QI limits
   # CT budgets gross income. The other three states subtract $240 annually.
-  # MA and CT exclude the January increase until March. WA applies its
-  # prior guideline through March, with no countable COLA reported.
+  # MA and CT exclude the January increase until March, and WA until April.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -161,10 +156,10 @@
     msp_category:
       # MA rounds the QI ceiling up to $2,935 through February and
       # $2,993 from March. The first two March budgets differ by one cent.
-      2026-01: [QI, QI, QI, QI, NONE, NONE, NONE]
-      2026-03: [QI, NONE, QI, NONE, NONE, NONE, NONE]
+      2026-01: [QI, QI, QI, QI, NONE, QI, QI]
+      2026-03: [QI, NONE, QI, NONE, NONE, QI, QI]
       2026-04: [QI, NONE, QI, NONE, NONE, QI, NONE]
-    medicare_part_b_premium: [0, 2029, 0, 2029, 2434.80, 608.70, 2434.80]
+    medicare_part_b_premium: [0, 2029, 0, 2029, 2434.80, 0, 1826.10]
 
 - name: DC spouses share one exclusion and the two-person guideline
   # $64,000 - $240 <= 3 x $21,640.

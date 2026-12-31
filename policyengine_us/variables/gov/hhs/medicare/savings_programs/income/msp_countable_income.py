@@ -79,7 +79,8 @@ class msp_countable_income(Variable):
     increase or first exposed to a later COLA has no increase to exclude.
 
     Connecticut leaves the increase out in January and February, before
-    its March guideline, and Indiana leaves it out from January through March.
+    its March guideline. Indiana and Washington leave it out from January
+    through March.
 
     Massachusetts, Connecticut, Indiana, Maine, Rhode Island, Vermont and
     Washington spread each annual Social Security

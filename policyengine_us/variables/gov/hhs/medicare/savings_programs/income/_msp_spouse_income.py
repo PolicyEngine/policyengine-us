@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_leaves_out_january_increase,
     msp_social_security_adjustment,
-    msp_uses_prior_guideline,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
@@ -29,7 +29,7 @@ def msp_unearned_income(
         person,
         period,
         parameters,
-        msp_uses_prior_guideline(person, period, parameters),
+        msp_leaves_out_january_increase(person, period, parameters),
     )
     return unearned + where(dated_budget, adjustment * MONTHS_IN_YEAR, 0)
 

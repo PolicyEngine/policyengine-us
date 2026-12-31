@@ -80,27 +80,23 @@ def in_msp_income_test(person, period, parameters, tier, federal_result):
         msp_spouse_value(earnings, spouse) - max_(spouse_support - spouse_unearned, 0),
         0,
     )
-    adult_income = _apply_ssi_exclusions_monthly(
+    # Not modeled (Indiana Medicaid PM 3400, PDF page 44): income set aside
+    # under a Plan for Achieving Self-Support, and an essential person, a
+    # live-in caregiver the state accepts into the group.
+    income = _apply_ssi_exclusions_monthly(
         earnings + spouse_earned,
         unearned + max_(spouse_unearned - spouse_support, 0),
         parameters,
         period,
     )
-    pass_income = person("in_msp_pass_income", period)
-    adult_income = max_(
-        adult_income - pass_income - msp_spouse_value(pass_income, spouse), 0
-    )
     base_size = 1 + (spouse >= 0).astype(int)
-    # An essential person is a designated caregiver, not any unrelated adult.
-    essential_id = person("in_msp_essential_person_id", period)
-    has_caregiver = essential_id >= 0
     age = person("monthly_age", period)
     student = person("is_full_time_student", year) | person(
         "is_part_time_college_student", year
     )
     child = (age < p.child_age_limit) | (student & (age < p.student_age_limit))
-    if not np.any(child) and not np.any(has_caregiver):
-        return adult_income <= _monthly_limit(base_size, rate, period, parameters, p)
+    if not np.any(child):
+        return income <= _monthly_limit(base_size, rate, period, parameters, p)
 
     first, second = co_resident_parent_indices(person, year)
     applicant = np.arange(person.count)
@@ -111,16 +107,13 @@ def in_msp_income_test(person, period, parameters, tier, federal_result):
         "is_tax_unit_head_or_spouse", year
     )
     dependent = person("is_tax_unit_dependent", year)
-    person_id = person("person_id", year)
-    other_income = _apply_ssi_exclusions_monthly(
+    child_income = _apply_ssi_exclusions_monthly(
         earnings, unearned, parameters, period, general_exclusion=0
     )
-    # Compare a child's or essential person's own income with the program
-    # standard for the group containing them (IHCPPM 3470.05). Removing a
-    # member can lower that standard for the remaining group.
+    # Compare a child's own income with the program standard for the group
+    # containing them (IHCPPM 3470.05). Removing a member can lower that
+    # standard for the remaining group.
     dependent_incomes = []
-    caregiver_count = np.zeros(person.count, dtype=int)
-    caregiver_income = np.zeros(person.count)
     for member in household_member_indices(person):
         valid = (member >= 0) & (member != applicant) & (member != spouse)
         i = max_(member, 0)
@@ -129,20 +122,13 @@ def in_msp_income_test(person, period, parameters, tier, federal_result):
         inferred = infer_children & (unit == unit[i]) & dependent[i]
         is_child = valid & child[i] & (linked | stepchild | inferred)
         if np.any(is_child):
-            dependent_incomes.append(where(is_child, other_income[i], np.inf))
-        is_caregiver = (
-            valid & ~is_child & has_caregiver & (essential_id == person_id[i])
-        )
-        caregiver_count = caregiver_count + is_caregiver
-        caregiver_income = caregiver_income + where(is_caregiver, other_income[i], 0)
-    unique_caregiver = caregiver_count == 1
-    size = base_size + unique_caregiver.astype(int)
+            dependent_incomes.append(where(is_child, child_income[i], np.inf))
+    size = base_size
     for member_income in dependent_incomes:
         size = size + np.isfinite(member_income)
     while True:
         limit = _monthly_limit(size, rate, period, parameters, p)
-        include_caregiver = unique_caregiver & (caregiver_income < limit)
-        eligible_size = base_size + include_caregiver.astype(int)
+        eligible_size = base_size
         for member_income in dependent_incomes:
             eligible_size = eligible_size + (member_income < limit)
         if np.array_equal(size, eligible_size):
@@ -150,5 +136,4 @@ def in_msp_income_test(person, period, parameters, tier, federal_result):
         size = eligible_size
     # Children's income is disregarded whenever including it would cause
     # ineligibility. Once group size is established it cannot fail this test.
-    income = adult_income + where(include_caregiver, caregiver_income, 0)
     return income <= limit

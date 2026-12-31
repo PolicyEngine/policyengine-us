@@ -13,34 +13,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def msp_parent_rows(person, period):
-    year = period.this_year
-    first, second = co_resident_parent_indices(person, year)
-    # When parent links are missing, use the co-resident tax head and spouse
-    # of a related dependent. A named absent parent never triggers inference.
-    infer = (
-        ~has_parent_ids(person, year)
-        & person("is_tax_unit_dependent", year)
-        & person("is_related_to_head_or_spouse", year)
-    )
-    rows = np.arange(person.count)
-    home = person.household.reference_entity.members_entity_id
-
-    step_id = person("msp_stepparent_id", period)
-    person_id = person("person_id", year)
-
-    def parent(link, role):
-        candidate = (
-            person.tax_unit.sum(where(person(role, year), rows + 1, 0)).astype(int) - 1
-        )
-        resident = (candidate >= 0) & (home[np.maximum(candidate, 0)] == home)
-        parent_row = where(infer & resident & (candidate != rows), candidate, link)
-        is_step = (step_id >= 0) & (person_id[np.maximum(parent_row, 0)] == step_id)
-        return where(is_step, -1, parent_row)
-
-    return parent(first, "is_tax_unit_head"), parent(second, "is_tax_unit_spouse")
-
-
 def msp_total_for_children(person, period, spouse, per_child):
     # Sum the supplied amount once for each child of either adult. When a situation supplies
     # no parent links for a child, use tax dependents of the two adults.
@@ -79,7 +51,6 @@ def msp_family_income(
     child_allocation,
     spouse_exclusion=0,
     court_ordered_support=0,
-    deemed_unearned=0,
 ):
     # Both Maine and Vermont first use these exclusions against unearned
     # income, then against earnings before applying the SSI earned exclusion.
@@ -94,9 +65,7 @@ def msp_family_income(
     combined_earned = earned + max_(
         spouse_earned - max_(spouse_exclusion - spouse_unearned, 0), 0
     )
-    combined_unearned = (
-        unearned + deemed_unearned + max_(spouse_unearned - spouse_exclusion, 0)
-    )
+    combined_unearned = unearned + max_(spouse_unearned - spouse_exclusion, 0)
     allocation = msp_total_for_children(person, period, spouse, child_allocation)
     general = parameters(period).gov.ssa.ssi.income.exclusions.general
     irwe = person("medicaid_ltss_impairment_related_work_expenses", period)

@@ -1,0 +1,13 @@
+description: Connecticut excludes Veterans Affairs non-service-connected and Housebound pensions from countable income under the Medicare Savings Programs when this is true.
+values:
+  0000-01-01: false
+  2025-07-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Connecticut MSP excludes VA pensions
+  reference:
+    - title: "Connecticut Public Act 25-95, sections 2 and 5 #page 1-2,4"
+      href: https://www.cga.ct.gov/2025/ACT/PA/PDF/2025PA-00095-R00HB-06438-PA.PDF#page=1
+    - title: Connecticut General Statutes section 17b-28i
+      href: https://www.cga.ct.gov/current/pub/chap_319o.htm#sec_17b-28i

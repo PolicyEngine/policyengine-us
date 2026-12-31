@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
     msp_annual_amount,
 )
-from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -11,9 +10,27 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
     if not p.fpg_update_month:
         return federal_result
 
+    # Every method counts income the same way (WAC 182-517-0100(3)(b)), so
+    # passing any of them is passing the standard for the largest family size.
+    # Not modeled: a long-term care client's participation. A caller who knows
+    # it can enter msp_countable_income.
+    size = 1 + person("msp_tests_as_couple", period)
+    if p.family_size_method:
+        size = max_(size, person("wa_msp_family_size", period))
+    if p.lis_file_method:
+        # The Extra Help application also counts other relatives the couple
+        # supports. Everyone is taken to have applied for Extra Help.
+        size = max_(size, person("part_d_lis_family_size", period.this_year))
+
+    income = person("msp_countable_income", period)
     year_lag = int(period.start.month < p.fpg_update_month)
     federal = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
     rate = max(federal[tier].fpl_limit, federal.state_fpl_limit[tier].WA)
+    if tier != "qmb":
+        # 42 U.S.C. 1396a(a)(10)(E)(iii)-(iv) and the approved plan require
+        # SLMB and QI income below the percentage of the guideline.
+        annual = fpg(size, "CONTIGUOUS_US", period, parameters, year_lag)
+        return msp_annual_amount(income) < np.round(annual * rate, 2)
 
     def rounded_limit(annual_fpl):
         monthly = annual_fpl / MONTHS_IN_YEAR
@@ -26,44 +43,7 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
     additional = parameters(
         period.last_year if year_lag else period
     ).gov.hhs.fpg.additional_person.CONTIGUOUS_US
-
-    def meets(income, size):
-        if tier == "qmb":
-            listed = np.clip(size, 1, p.max_listed_family_size)
-            annual = fpg(listed, "CONTIGUOUS_US", period, parameters, year_lag)
-            limit = rounded_limit(annual) + max_(size - listed, 0) * rounded_limit(
-                additional
-            )
-            return income <= limit
-        # 42 U.S.C. 1396a(a)(10)(E)(iii)-(iv) and the approved plan require
-        # SLMB and QI income below the percentage of the guideline.
-        annual = fpg(size, "CONTIGUOUS_US", period, parameters, year_lag)
-        return msp_annual_amount(income) < np.round(annual * rate, 2)
-
-    # The first two methods use the same income. Passing either is equivalent
-    # to comparing that income to the standard for the larger family size.
-    size = 1 + person("msp_tests_as_couple", period)
-    if p.family_size_method:
-        size = max_(size, person("wa_msp_family_size", period))
-    income = person("msp_countable_income", period) - person(
-        "wa_msp_long_term_care_participation", period
-    )
-    if year_lag:
-        income = income - person("wa_msp_countable_social_security_cola", period)
-    eligible = meets(income, size)
-    if (
-        p.lis_file_method
-        and has_input_for_period(
-            person.simulation, "wa_msp_lis_file_countable_income", period
-        )
-        and has_input_for_period(
-            person.simulation, "wa_msp_lis_file_family_size", period
-        )
-    ):
-        file_size = person("wa_msp_lis_file_family_size", period)
-        file_income = person("wa_msp_lis_file_countable_income", period)
-        complete = person("wa_msp_has_complete_lis_file", period)
-        eligible = eligible | (
-            complete & (file_size > 0) & meets(file_income, file_size)
-        )
-    return eligible
+    listed = np.clip(size, 1, p.max_listed_family_size)
+    annual = fpg(listed, "CONTIGUOUS_US", period, parameters, year_lag)
+    limit = rounded_limit(annual) + max_(size - listed, 0) * rounded_limit(additional)
+    return income <= limit

@@ -46,20 +46,15 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
 
 def federal_medicaid_immigration_status_eligible(person, period, parameters):
     """Apply the status list for the requested period to annual person data."""
+    p = parameters(period).gov.hhs.medicaid.eligibility
     year = period.this_year
     immigration_status = person("immigration_status", year)
-    citizen = immigration_status == immigration_status.possible_values.CITIZEN
-    # Citizens qualify without the noncitizen rules, which are unavailable
-    # for some historical Medicare Savings Program years.
-    if np.all(citizen):
-        return citizen
-
-    p = parameters(period).gov.hhs.medicaid.eligibility
     immigration_status_str = immigration_status.decode_to_str()
 
     eligible_immigration_status = np.isin(
         immigration_status_str, p.eligible_immigration_statuses
     )
+    citizen = immigration_status == immigration_status.possible_values.CITIZEN
     bar_exempt_status = np.isin(
         immigration_status_str, p.bar_exempt_immigration_statuses
     )

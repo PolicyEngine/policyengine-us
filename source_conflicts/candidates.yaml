@@ -4112,15 +4112,13 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ct/dss/msp/_ct_msp.py
-    - policyengine_us/parameters/gov/states/ct/dss/msp/limit_rounding.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12409
   state: open
   note: 'PE-US follows the statute from January 2014, when P.A. 13-234 set the separate percentage standards: each tier
-    is income below its exact share of the guideline, with no rounding. Before 2014 the code keeps the Uniform Policy
-    Manual tables, which apply the share to a whole-dollar monthly guideline. Following the chart would round each limit
-    up to the next dollar and include it, in _ct_msp.py and limit_rounding.yaml. Not read: the DSS tables for 2015,
-    2016, 2018, 2019 and 2022 to 2025, and DSS practice in January 2018, when the statute read 100, 120 and 135
+    is income below its exact share of the guideline, with no rounding. Following the chart would round each limit up to
+    the next dollar and include it, in _ct_msp.py. Not read: the DSS tables for 2015, 2016, 2018, 2019 and 2022 to 2025,
+    and DSS practice in January 2018, when the statute read 100, 120 and 135
     percent for 30 days (June Sp. Sess. P.A. 17-2, reversed by Jan. Sp. Sess. P.A. 17-1). Pinning case: Case 1 in
     policyengine_us/tests/policy/baseline/gov/states/ct/dss/msp/msp_category.yaml.'
 - id: us-ct:pension-annuity-surviving-spouse-schedule
@@ -29583,7 +29581,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12409
   state: open
-  note: The model deducts reported long-term care client participation. Which other expenses are allowable and how overlap is treated remain open in https://github.com/PolicyEngine/policyengine-us/issues/12407. The plan's medical expense exclusion names only QMB and SLMB (PDF pages 11 and 15; the QI page 19 omits it), while WAC 182-517-0100(3)(d)(i) and the model subtract long-term care participation at the QI tier too.
+  note: The model deducts no medical expenses and does not compute long-term care client participation; a caller who knows the participation can enter msp_countable_income. Which other expenses are allowable and how overlap is treated remain open in https://github.com/PolicyEngine/policyengine-us/issues/12407. The plan's medical expense exclusion names only QMB and SLMB (PDF pages 11 and 15; the QI page 19 omits it), while WAC 182-517-0100(3)(d)(i) subtracts long-term care participation at the QI tier too.
 - id: us-wa:msp-single-parent-child-allocation
   program: medicare-savings-programs
   years:
