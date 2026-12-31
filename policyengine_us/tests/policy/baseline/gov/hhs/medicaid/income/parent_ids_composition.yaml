@@ -3078,3 +3078,96 @@
     people:
       partner_adult: {medicaid_household_size: 3, medicaid_household_income: 0, medicaid_claimed_by_parent_in_tax_unit: false, is_medicaid_eligible: true, medicaid: 8012.94}
       blank_adult: {medicaid_household_income: 56000, medicaid_claimed_by_parent_in_tax_unit: true, is_medicaid_eligible: false, medicaid: 0}
+
+# Under 42 CFR 435.603(f)(2)(ii) and (3), a toddler of unmarried parents counts
+# both parents and the siblings at home. The teenager without ids is on the
+# mother's return. Her own count is blank, so nothing shows that the teenager
+# isn't hers. $47,000 + $19,000 = $66,000 and $47,000 + $22,636 = $69,636 are
+# within 12 x ($5,665 + $138) = $69,636 for four. One cent more isn't.
+# With two toddlers, $47,000 + $25,000 = $72,000 is above that limit, but within
+# 12 x ($6,641 + $162) = $81,636 for five.
+- name: A half-sibling on the return of a mother without a child count stays in the toddler's household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      below_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 19000}
+      below_teenager: {person_id: 3, age: 16}
+      below_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      equal_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      equal_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22636}
+      equal_teenager: {person_id: 13, age: 16}
+      equal_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+      above_mother: {person_id: 21, age: 36, employment_income: 47_000}
+      above_father: {person_id: 22, age: 27, own_children_in_household: 1, employment_income: 22636.01}
+      above_teenager: {person_id: 23, age: 16}
+      above_toddler: {person_id: 24, age: 3, parent_1_id: 21, has_esi: false}
+      entered_mother: {person_id: 31, age: 36, employment_income: 47_000, own_children_in_household: 2}
+      entered_father: {person_id: 32, age: 27, own_children_in_household: 1, employment_income: 19000}
+      entered_teenager: {person_id: 33, age: 16}
+      entered_toddler: {person_id: 34, age: 3, parent_1_id: 31, has_esi: false}
+      pair_mother: {person_id: 41, age: 36, employment_income: 47_000}
+      pair_father: {person_id: 42, age: 27, own_children_in_household: 2, employment_income: 25000}
+      pair_teenager: {person_id: 43, age: 16}
+      pair_toddler: {person_id: 44, age: 3, parent_1_id: 41, has_esi: false}
+      pair_younger: {person_id: 45, age: 2, parent_1_id: 41, has_esi: false}
+    tax_units:
+      below_first: {members: [below_mother, below_teenager, below_toddler]}
+      below_second: {members: [below_father]}
+      equal_first: {members: [equal_mother, equal_teenager, equal_toddler]}
+      equal_second: {members: [equal_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+      entered_first: {members: [entered_mother, entered_teenager, entered_toddler]}
+      entered_second: {members: [entered_father]}
+      pair_first: {members: [pair_mother, pair_teenager, pair_toddler, pair_younger]}
+      pair_second: {members: [pair_father]}
+    marital_units:
+      below_mother: {members: [below_mother]}
+      below_father: {members: [below_father]}
+      below_teenager: {members: [below_teenager]}
+      below_toddler: {members: [below_toddler]}
+      equal_mother: {members: [equal_mother]}
+      equal_father: {members: [equal_father]}
+      equal_teenager: {members: [equal_teenager]}
+      equal_toddler: {members: [equal_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+      entered_mother: {members: [entered_mother]}
+      entered_father: {members: [entered_father]}
+      entered_teenager: {members: [entered_teenager]}
+      entered_toddler: {members: [entered_toddler]}
+      pair_mother: {members: [pair_mother]}
+      pair_father: {members: [pair_father]}
+      pair_teenager: {members: [pair_teenager]}
+      pair_toddler: {members: [pair_toddler]}
+      pair_younger: {members: [pair_younger]}
+    families:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler]}
+      equal: {members: [equal_mother, equal_father, equal_teenager, equal_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      entered: {members: [entered_mother, entered_father, entered_teenager, entered_toddler]}
+      pair: {members: [pair_mother, pair_father, pair_teenager, pair_toddler, pair_younger]}
+    spm_units:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler]}
+      equal: {members: [equal_mother, equal_father, equal_teenager, equal_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      entered: {members: [entered_mother, entered_father, entered_teenager, entered_toddler]}
+      pair: {members: [pair_mother, pair_father, pair_teenager, pair_toddler, pair_younger]}
+    households:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler], state_code: OH}
+      equal: {members: [equal_mother, equal_father, equal_teenager, equal_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+      entered: {members: [entered_mother, entered_father, entered_teenager, entered_toddler], state_code: OH}
+      pair: {members: [pair_mother, pair_father, pair_teenager, pair_toddler, pair_younger], state_code: OH}
+  output:
+    people:
+      below_toddler: {medicaid_household_size: 4, medicaid_household_income: 66_000, is_medicaid_eligible: true, medicaid: 5_340.08}
+      equal_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+      entered_toddler: {medicaid_household_size: 4, medicaid_household_income: 66_000, is_medicaid_eligible: true, medicaid: 5_340.08}
+      pair_toddler: {medicaid_household_size: 5, medicaid_household_income: 72_000, is_medicaid_eligible: true, medicaid: 5_340.08}
+      pair_younger: {medicaid_household_size: 5, medicaid_household_income: 72_000, is_medicaid_eligible: true, medicaid: 5_340.08}

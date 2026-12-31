@@ -330,14 +330,18 @@ def medicaid_non_filer_member_sum(person, period, values):
     unlinked_child = child & ~has_parent_ids(person, period)
     # The parent at home of a child whom the absent parent claims may list a
     # younger child without ids. A count of zero is then a blank, not a count.
-    claimed = medicaid_claimed_by_absent_parent(person, period)
+    # The same holds for a child whose other parent only a count shows.
+    first, second = medicaid_parent_indices(person, period)
+    named_first, named_second = co_resident_parent_indices(person, period)
+    counted = (first != named_first) | (second != named_second)
+    counted &= medicaid_step_parent_index(person, period) < 0
+    claimed = medicaid_claimed_by_absent_parent(person, period) | counted
     has_blank_count = (
         person("is_tax_unit_head_or_spouse", period)
         & (person("own_children_in_household", period) == 0)
         & (linked_child_count(person, period, claimed) > 0)
         & person.tax_unit.any(unlinked_child & person("is_tax_unit_dependent", period))
     )
-    first, second = medicaid_parent_indices(person, period)
     unlinked_parents = has_blank_count | (
         unlinked_parent(person, period)
         & ~_count_is_filled(person, period, first, second)
