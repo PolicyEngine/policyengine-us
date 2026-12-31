@@ -1,3 +1,24 @@
+## [2.301.17] - 2026-12-31
+
+### Fixed
+
+- California LifeLine now counts eligible months above the unchanged federal 135% poverty limit. Starting in January 2025, the annual limits for one, two, three and four people are $23,400, $31,700, $40,000 and $48,400, plus $8,400 for each additional person. In June 2025 they rise to $24,200, $32,600, $41,100 and $49,600, plus $8,500. In June 2026 they rise to $24,600, $33,300, $42,100 and $50,800, plus $8,700.
+
+  California counts wages before payroll deductions such as 401(k) contributions, untaxed Social Security, alimony and disability benefits, tax-exempt pensions and interest, child support, workers' compensation, state disability insurance, paid leave, railroad, veterans and survivor benefits, general, financial and guaranteed-income assistance, school grants, strike pay meant as a gift, and excluded Medicaid waiver payments. With a $600 annual phone bill in 2025, two people receive $228 at $29,100 or $133 at $32,000. One person receives $133 at $24,000. When only the state income rule applies, the award covers a phone and not internet service. It is at most the eligible months' share of the year's phone bill, even if the bills came in other months.
+- Apply Alaska's Adult Public Assistance income limits and minimum payment in 2017.
+- Restore DC's 2017 foster care supplement rates.
+- Limit Georgia's SSI supplement to qualifying institutional payments.
+- Apply Hawaii's October 2024 supplement increases and private insurance rules.
+- Date Idaho's AABD payment caps to the rule in force in 2017.
+- Restore Illinois AABD grant adjustments for January and March 2017.
+- Apply Kansas's age and institutional SSI requirements in the payment month.
+- Backdate Maryland's Public Assistance to Adults provider rates.
+- Restore Missouri's 2017–2021 blind assistance income standards.
+- Apply Rhode Island's July 2023 institutional supplement increase.
+- Correct Vermont's historical federally administered AABD supplements.
+- Restore Wisconsin's historical SSI and Caretaker Supplement rates.
+
+
 ## [2.301.16] - 2026-12-31
 
 ### Fixed
