@@ -34,9 +34,11 @@ class in_ccdf_age_group(Variable):
         "June and July stand for the summer break, when school-age children take "
         "the School Age Other rate. in_ccdf_has_nontraditional_care gives it for "
         "evening or weekend care. Enter the group for a shorter school break or "
-        "for half-day kindergarten, which has the Kindergarten rate through "
-        "September 2026 and the rate for ages three to five after that. An entered "
-        "group outranks the school entries."
+        "for a child of five in half-day kindergarten, which has the Kindergarten "
+        "rate through September 2026 and the rate for ages three to five after "
+        "that. From October 2026, don't enter KINDERGARTEN for a child of six who "
+        "already goes to school, a kindergarten included: that child is in the "
+        "School Age group. An entered group outranks the school entries."
     )
     reference = (
         "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=15",
