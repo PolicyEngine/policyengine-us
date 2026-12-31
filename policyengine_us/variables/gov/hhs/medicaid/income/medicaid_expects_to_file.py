@@ -1,9 +1,10 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
-    fails_child_relationship_test,
+from policyengine_us.tools.state_eitc_helpers import eitc_filing_status_eligible
+from policyengine_us.variables.gov.irs.credits.earned_income.eitc import (
+    election_earnings,
 )
-from policyengine_us.variables.household.demographic.person.is_qualifying_child_dependent import (
-    meets_age_test_without_state_entries,
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 
 
@@ -28,33 +29,49 @@ class medicaid_expects_to_file(Variable):
         expects = tax_unit("tax_unit_is_filer", period) | tax_unit(
             "medicaid_applicant_expects_to_file", period
         )
-        if expects.all() or any(
-            has_input_for_period(tax_unit.simulation, name, period)
-            for name in ("tax_unit_is_filer", "eligible_for_refundable_credits", "eitc")
+        person = tax_unit.members
+        # The child test that ignores state entries about part-time school.
+        child = person("is_irs_qualifying_child", period)
+        lost_child = child & ~person("is_eitc_qualifying_child", period)
+        if not lost_child.any() or has_input_for_period(
+            tax_unit.simulation, "is_eitc_qualifying_child", period
         ):
             return expects
 
-        person = tax_unit.members
-        lost_child = (
-            person("is_tax_unit_dependent", period)
-            & meets_age_test_without_state_entries(person, period, parameters)
-            & ~person("is_qualifying_child_dependent", period)
+        # A return's own entry about filing or the credit stands.
+        answered = np.any(
+            [
+                reported(tax_unit, name, period)
+                for name in (
+                    "tax_unit_is_filer",
+                    "eligible_for_refundable_credits",
+                    "eitc",
+                )
+            ],
+            axis=0,
         )
-        if not lost_child.any():
-            return expects
+        earnings = tax_unit("eitc_earned_income", period)
+        election_year = parameters(period).gov.irs.credits.eitc.election_year
+        if election_year:
+            # Earnings of 2019 can replace those of 2020 and 2021.
+            earnings = max_(
+                earnings,
+                election_earnings(tax_unit, period, election_year, parameters),
+            )
 
         # Below the filing threshold the EITC income ceiling does not bind.
         would_claim = tax_unit.any(
-            lost_child
-            & ~fails_child_relationship_test(person, period)
-            & person("eitc_identification_accepted", period)
+            lost_child & person("eitc_identification_accepted", period)
         )
         return expects | (
-            would_claim
-            & (tax_unit("eitc_earned_income", period) > 0)
+            ~answered
+            & would_claim
+            & (earnings > 0)
             & tax_unit("eitc_investment_income_eligible", period)
             & tax_unit("filer_meets_eitc_identification_requirements", period)
-            & tax_unit("eitc_marital_eligible", period)
+            & eitc_filing_status_eligible(
+                tax_unit, period, parameters, qualifying_child=child
+            )
             & tax_unit("filer_can_be_refunded_restricted_credits", period)
             & tax_unit("takes_up_eitc", period)
             & tax_unit("would_file_if_eligible_for_refundable_credit", period)

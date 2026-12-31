@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person.is_qualifying_child_dependent import (
+from policyengine_us.variables.gov.irs.credits.earned_income.is_eitc_qualifying_child import (
     federal_full_time_student,
 )
 

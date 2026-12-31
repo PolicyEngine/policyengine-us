@@ -301,3 +301,57 @@
           2026-12: FULL_TIME_HIGH_SCHOOL
   output:
     eitc: 4_427
+
+# IRC 152(c)(1)(B) asks for the same home for more than half the year.
+- name: Student left blank beside a parent's no - permanent home elsewhere
+  period: 2026
+  input: &away
+    people:
+      parent: *answered_parent
+      student: &away_student
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    marital_units:
+      adult: {members: [parent]}
+      student: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: MT}
+  output:
+    is_eitc_qualifying_child: [false, false]
+    eitc: 0
+
+- name: Student left blank beside a parent's no - home with the parent
+  period: 2026
+  input:
+    <<: *away
+    people:
+      parent: *answered_parent
+      student:
+        <<: *away_student
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+  output:
+    is_eitc_qualifying_child: [false, true]
+    # 34% x 22,000 = 7,480, at most 4,427.
+    eitc: 4_427
+
+- name: A part-time pupil's disability still doubles Montana's 2023 exemption
+  period: 2023
+  input:
+    people:
+      parent: *earner
+      pupil:
+        <<: *secondary
+        is_disabled: true
+        mt_tanf_school_attendance: {2023: ATTENDING}
+    marital_units:
+      adult: {members: [parent]}
+      student: {members: [pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: MT}
+  output:
+    is_eitc_qualifying_child: [false, false]
+    eitc: 0
+    # Former MCA 15-30-2116: 2 x 2,960.
+    mt_dependent_exemptions_person: [0, 5_920]
