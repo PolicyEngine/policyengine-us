@@ -25,3 +25,5 @@ values:
     - dividend_income
     - capital_gains
     - rental_income
+    # R.C. 5747.05(E)(1) excludes "dividends and distributions" and "capital gains".
+    - non_sch_d_capital_gains

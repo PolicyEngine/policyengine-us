@@ -211,6 +211,9 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "k403b_long_service_catch_up_allowance": 0,
         "k403b_usable_long_service_catch_up_allowance": 0,
         "self_employed_pension_roth_catch_up_required": False,
+        # The model's defaults: no split of the plan contributions entered.
+        "self_employed_pension_elective_deferrals": -1,
+        "self_employed_pension_roth_elective_deferrals": 0,
         # Only the QBI formulas read the rest.
         "self_employed_health_insurance_ald_person": 0,
         "eitc_passive_income_also_in_earned_income": 0,
