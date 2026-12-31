@@ -1,0 +1,82 @@
+# IRC 219(b)(1)(B) limits the deduction to "compensation includible in the
+# individual's gross income". Excluded live-in Medicaid waiver pay is not.
+- name: Retired caregiver whose only pay is excluded, beside a worker with taxable pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [68, 68]
+    state_code: [TX, TX]
+    employment_income: [8_600, 8_600]
+    qualified_medicaid_waiver_payments: [8_600, 0]
+    taxable_pension_income: [25_000, 25_000]
+    social_security_retirement: [36_000, 36_000]
+    traditional_ira_contributions: [8_600, 8_600]
+  output:
+    # The caregiver has 8,600 - 8,600 = 0 of includible pay. The worker
+    # deducts the full 7,500 + 1,100 = 8,600.
+    traditional_ira_deduction: [0, 8_600]
+    # Caregiver: 8,600 + 25,000 - 8,600 excluded. Worker: 8,600 + 25,000
+    # - 8,600 deducted.
+    taxable_ss_magi: [25_000, 25_000]
+    # 25,000 + 18,000 = 43,000. 4,500 + 85% x (43,000 - 34,000) = 12,150.
+    tax_unit_taxable_social_security: [12_150, 12_150]
+    # 25,000 + 12,150 on both returns.
+    adjusted_gross_income: [37_150, 37_150]
+
+- name: The worker with taxable pay beside the retired caregiver, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [68, 68]
+    state_code: [TX, TX]
+    employment_income: [8_600, 8_600]
+    qualified_medicaid_waiver_payments: [0, 8_600]
+    taxable_pension_income: [25_000, 25_000]
+    social_security_retirement: [36_000, 36_000]
+    traditional_ira_contributions: [8_600, 8_600]
+  output:
+    traditional_ira_deduction: [8_600, 0]
+    tax_unit_taxable_social_security: [12_150, 12_150]
+
+- name: Includible pay one dollar above, at and one dollar below the IRA payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [66, 66, 66]
+    state_code: [TX, TX, TX]
+    employment_income: [12_600, 12_600, 12_600]
+    qualified_medicaid_waiver_payments: [3_999, 4_000, 4_001]
+    traditional_ira_contributions: [8_600, 8_600, 8_600]
+  output:
+    # min(8,600, 12,600 - excluded pay): 8,601, 8,600 and 8,599 of pay.
+    traditional_ira_deduction: [8_600, 8_600, 8_599]
+
+- name: A spouse with excluded pay deducts against the other spouse's taxable pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        employment_income: 9_000
+        traditional_ira_contributions: 5_000
+      caregiver:
+        age: 44
+        employment_income: 10_000
+        qualified_medicaid_waiver_payments: 10_000
+        traditional_ira_contributions: 7_500
+    marital_units:
+      couple:
+        members: [worker, caregiver]
+    tax_units:
+      couple:
+        members: [worker, caregiver]
+        filing_status: JOINT
+    households:
+      home:
+        members: [worker, caregiver]
+        state_code: TX
+  output:
+    # IRC 219(c)(1)(B): the caregiver has 0 of includible pay plus the
+    # worker's 9,000 less the worker's 5,000 payment.
+    traditional_ira_deduction: [5_000, 4_000]
