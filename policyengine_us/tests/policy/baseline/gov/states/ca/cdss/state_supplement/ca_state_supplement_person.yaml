@@ -1024,7 +1024,10 @@
       capi_spouse:
         age: 65
         is_tax_unit_spouse: true
-        immigration_status: UNDOCUMENTED
+        # MPP 49-020.11: undocumented status alone doesn't open CAPI. A
+        # permanent resident with fewer than 40 work quarters qualifies.
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
         ssi:
           2026-01: 0
           2026-06: 0
@@ -1073,7 +1076,10 @@
       capi_spouse:
         age: 65
         is_tax_unit_spouse: true
-        immigration_status: UNDOCUMENTED
+        # MPP 49-020.11: undocumented status alone doesn't open CAPI. A
+        # permanent resident with fewer than 40 work quarters qualifies.
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
         ssi:
           2026-01: 0
           2026-06: 0
