@@ -20,8 +20,8 @@ class ca_sf_wftc(Variable):
         county = tax_unit.household("county_str", period)
         in_sf = county == "SAN_FRANCISCO_COUNTY_CA"
         # Criterion 2: the filer claims and qualifies for the federal EITC, or
-        # the CalEITC when filing with an ITIN. The credit amounts, unlike the
-        # eligibility flags, also apply the income limits (criterion 1).
+        # the CalEITC when filing with an ITIN. The credit amounts also apply
+        # the income limits (criterion 1), which `eitc_eligible` does not.
         claims_eitc = tax_unit("eitc", period) > 0
         claims_ca_eitc = tax_unit("ca_eitc", period) > 0
         # Criterion 4: at least one qualifying dependent child under 19, under
