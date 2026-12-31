@@ -11,7 +11,7 @@ from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare
 )
 
 
-def children_with_dc_subsidy(person, period):
+def children_with_dc_subsidy(person, period, parameters):
     """Children for whom D.C. pays a child care subsidy in some month of the year.
 
     An entered yearly subsidy of zero means that the family has none. Without
@@ -23,9 +23,14 @@ def children_with_dc_subsidy(person, period):
     assisted = spm_unit(name, period) > 0
     if has_input_for_period(person.simulation, name, period):
         # Core stores zero for a family without an entry once another has one.
-        # The months of the District's subsidy below decide for such a family.
+        # For a blank total, count the family's yearly District subsidy only
+        # in years when it would enter the national total for that family alone.
         unit = spm_unit.reference_entity
-        assisted = assisted | ~unit.project(reported(unit, name, period))
+        blank = ~reported(unit, name, period)
+        own = "dc_child_care_subsidies"
+        programs = parameters(period).gov.hhs.ccdf.child_care_subsidy_programs
+        if blank.any() and own in (programs or []):
+            assisted = assisted | unit.project(blank & (unit(own, period) > 0))
     if not assisted.any():
         return paid
     for month in period.get_subperiods(MONTH):
@@ -75,7 +80,7 @@ class dc_kccatc(Variable):
         kccatc_age_eligible = (
             is_dependent
             & (age <= p.kccatc.max_age)
-            & ~children_with_dc_subsidy(person, period)
+            & ~children_with_dc_subsidy(person, period, parameters)
         )
         kccatc_eligible_count = tax_unit.sum(kccatc_age_eligible)
         # determine count of federal CDCC age eligible children

@@ -101,3 +101,60 @@
       s2: *blank
   # The first child's care is subsidized. The second family has none.
   output: {dc_kccatc: [0.0000, 1_225.0000]}
+
+# Under § 47-1806.15(d)(3), neither privately paid child is excluded.
+# Each family gets min($14,400, the year's one-child Schedule ELC cap).
+- name: National zero beside District zero in 2024
+  period: 2024
+  input: &both_zero
+    <<: *zero
+    spm_units:
+      s1: {<<: *blank, members: [p1, c1], child_care_subsidies: 0}
+      s2: {<<: *blank, dc_child_care_subsidies: 0}
+  output: {dc_kccatc: [1_160.0000, 1_160.0000]}
+
+- name: District zero beside national zero in 2024
+  period: 2024
+  input: &both_zero_reversed
+    <<: *zero
+    spm_units:
+      s1: {<<: *blank, members: [p1, c1], dc_child_care_subsidies: 0}
+      s2: {<<: *blank, child_care_subsidies: 0}
+  output: {dc_kccatc: [1_160.0000, 1_160.0000]}
+
+# Before 2024 the national total includes no District program. A blank
+# therefore leaves the full private bill eligible, up to the same annual cap.
+- name: National zero beside a blank in 2019 before the program list starts
+  period: 2019
+  input: *zero
+  output: {dc_kccatc: [1_000.0000, 1_000.0000]}
+
+- name: Blank beside national zero in 2019
+  period: 2019
+  input: &blank_first
+    <<: *zero
+    spm_units:
+      s1: {<<: *blank, members: [p1, c1]}
+      s2: {<<: *blank, child_care_subsidies: 0}
+  output: {dc_kccatc: [1_000.0000, 1_000.0000]}
+
+- name: National zero beside a blank in 2023 before DC joins the list
+  period: 2023
+  input: *zero
+  output: {dc_kccatc: [1_115.0000, 1_115.0000]}
+
+- name: Blank beside national zero in 2023
+  period: 2023
+  input: *blank_first
+  output: {dc_kccatc: [1_115.0000, 1_115.0000]}
+
+# Both yearly zeros still mean private care in 2025, capped at $1,200.
+- name: National zero beside District zero in 2025
+  period: 2025
+  input: *both_zero
+  output: {dc_kccatc: [1_200.0000, 1_200.0000]}
+
+- name: District zero beside national zero in 2025
+  period: 2025
+  input: *both_zero_reversed
+  output: {dc_kccatc: [1_200.0000, 1_200.0000]}

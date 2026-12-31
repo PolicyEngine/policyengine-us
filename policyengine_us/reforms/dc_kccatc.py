@@ -72,7 +72,7 @@ def create_dc_kccatc_reform(parameters, period, bypass=False):
                 kccatc_age_eligible = (
                     is_dependent
                     & (age <= p.kccatc.max_age)
-                    & ~children_with_dc_subsidy(person, period)
+                    & ~children_with_dc_subsidy(person, period, parameters)
                 )
                 kccatc_eligible_count = tax_unit.sum(kccatc_age_eligible)
                 # determine count of federal CDCC age eligible children
