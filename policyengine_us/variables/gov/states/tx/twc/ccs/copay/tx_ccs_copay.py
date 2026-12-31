@@ -65,7 +65,7 @@ class tx_ccs_copay(Variable):
         waived = p_copay.waived
         # 40 TAC §809.19(a)(3) exempts families experiencing homelessness
         # under either scale. Coverage is confirmed here from 2021.
-        # Since October 1, 2026 the fee is zero for the first 90 days only
+        # Since October 1, 2026 the fee is zero for at most the first 90 days
         # (40 TAC §809.52, 51 TexReg 6563). A zero fee determined before that
         # date lasts until its 12-month period ends. The yearly is_homeless
         # can't say which months are free.
