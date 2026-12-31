@@ -1,3 +1,11 @@
+## [2.301.3] - 2026-12-31
+
+### Fixed
+
+- DC child care subsidies now respect an explicit noncaregiver answer from a teen filer. This prevents an erroneous $11,838 annualized subsidy for a toddler attending ten days a month at $98.65 per day. With one parent slot open and no answer, the filer may still be the second parent. A directly entered unit income waiver still overrides the calculation.
+- Illinois Benefit Access now uses support reported for the preceding calendar year and that year's income when the claimant and any spouse fill in at least the same income entries for both years. Missing support or incomplete income records retain the corresponding grant-year estimate. A dependent's entered AGI now accounts for identified Social Security equivalent Tier I benefits and the effect of excluded 2020 unemployment on taxable Social Security. Illinois doesn't add the excluded unemployment back to income. In 2026 these corrections can change each claimant's annual Chicago transit benefits by $420, between $480 and $900.
+
+
 ## [2.301.2] - 2026-12-31
 
 ### Fixed
