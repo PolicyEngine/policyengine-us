@@ -68,7 +68,8 @@ class il_aabd_cash_status_eligible_person(Variable):
         "For a blind worker under 65, enter a positive "
         "il_aabd_expense_exemption_person for each month with wages. "
         "Otherwise that month keeps average income. Monthly expenses "
-        "do not reduce averaged wages. "
+        "do not reduce averaged wages unless the monthly pension amounts "
+        "add up to the year. "
         "For the Illinois budget, enter monthly il_aabd_gross_earned_income, "
         "il_aabd_gross_unearned_income and il_aabd_expense_exemption_person."
     )
