@@ -196,3 +196,84 @@
     households: {d: *home_d, c: *home_c, b: *home_b, a: *home_a}
   output:
     fl_tca: [241, 0, 241, 0]  # Homes d and b get $241 - $0. No caretaker in c or a.
+
+- name: An 18-year-old student and an unrelated child
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: *adult
+      child: &unrelated {<<: *eight, is_related_to_head_or_spouse: {2026: false}}
+  output:
+    fl_tca: 0  # Section 414.0252(11) asks for a relative. Nobody to pay for, $0.
+
+- name: An 18-year-old student and a child entered as related
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: *adult
+      child: {<<: *eight, is_related_to_head_or_spouse: {2026: true}}
+  output:
+    fl_tca: 241  # Adult caretaker and relative, $241 - $0.
+
+- name: An 18-year-old student and an unrelated student of 17
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: *adult
+      child: {<<: *teen, is_related_to_head_or_spouse: {2026: false}}
+  output:
+    fl_tca: 0  # Two unrelated students, $0.
+
+- name: An 18-year-old student on SSI and an unrelated child
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: {<<: *adult, receives_ssi: true}
+      child: {<<: *unrelated, receives_ssi: false}
+  output:
+    fl_tca: 0  # No relative at home for the child, $0.
+
+- name: An unrelated child in the first home changes no other home
+  period: 2026-04
+  input:
+    people:
+      roommate: *adult
+      guest: *unrelated
+      adult: *adult
+      sibling: *eight
+      mother: &young_mother {<<: *parent, age: {2026: 17}}
+      baby: &five {age: {2026: 5}, is_full_time_student: {2026: false}}
+    tax_units: &unrelated_first
+      a: &guests {members: [roommate, guest]}
+      b: &related_pair {members: [adult, sibling]}
+      c: &counted_pair {members: [mother, baby]}
+    spm_units: *unrelated_first
+    households:
+      a: &guests_home {<<: *guests, state_code: {2026: FL}}
+      b: &related_home {<<: *related_pair, state_code: {2026: FL}}
+      c: &counted_home {<<: *counted_pair, state_code: {2026: FL}}
+  output:
+    fl_tca: [0, 241, 241]  # $0 for unrelated people. Homes b and c get $241 - $0.
+
+- name: An unrelated child in the last home changes no other home
+  period: 2026-04
+  input:
+    people:
+      mother: *young_mother
+      baby: *five
+      adult: *adult
+      sibling: *eight
+      roommate: *adult
+      guest: *unrelated
+    tax_units: &unrelated_last
+      c: *counted_pair
+      b: *related_pair
+      a: *guests
+    spm_units: *unrelated_last
+    households: {c: *counted_home, b: *related_home, a: *guests_home}
+  output:
+    fl_tca: [241, 241, 0]  # Homes c and b get $241 - $0. $0 for unrelated people.

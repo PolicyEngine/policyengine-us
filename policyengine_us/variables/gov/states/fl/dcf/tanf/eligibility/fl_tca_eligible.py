@@ -42,7 +42,8 @@ class fl_tca_eligible(Variable):
             named |= minor_child & (parent >= 0) & (unit[parent] == unit)
         # Somebody within the age limits can still be the one with whom another
         # child lives: a parent whom a child count shows, or an adult caretaker
-        # relative of 18 or more (section 414.0252(11)) beside a younger child.
+        # relative of 18 or more (section 414.0252(11)) beside a younger child. An
+        # entry of false for is_related_to_head_or_spouse shows somebody unrelated.
         shown_parent = (members("own_children_in_household", period.this_year) > 0) & (
             members.spm_unit.sum(minor_child) > minor_child
         )
@@ -50,7 +51,10 @@ class fl_tca_eligible(Variable):
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
         of_age = members("age_in_month", period) >= adult_age
-        adult_relative = of_age & members.spm_unit.any(minor_child & ~of_age)
+        related = members("is_related_to_head_or_spouse", period.this_year)
+        adult_relative = (
+            of_age & related & members.spm_unit.any(minor_child & ~of_age & related)
+        )
         caretaker = (
             ~minor_child
             | named
