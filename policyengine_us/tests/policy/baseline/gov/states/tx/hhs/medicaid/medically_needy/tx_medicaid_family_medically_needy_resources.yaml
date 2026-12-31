@@ -1,0 +1,27 @@
+- name: Case 1, resources of a sibling and a parent receiving SSI are excluded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 46
+        is_tax_unit_head: true
+        bank_account_assets: 1_500
+        receives_ssi: {2026-04: true}
+        ssi: {2026-03: 0, 2026-04: 0}
+      person2:
+        age: 12
+        is_tax_unit_dependent: true
+        stock_assets: 500
+      person3:
+        age: 17
+        is_tax_unit_dependent: true
+        bond_assets: 1_800
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_resources:
+      2026-03: [1_500, 2_000, 3_300]
+      2026-04: [0, 500, 1_800]

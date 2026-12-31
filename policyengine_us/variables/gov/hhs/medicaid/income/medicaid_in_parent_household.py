@@ -14,6 +14,21 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def household_spouse_rule(person, period, first, second):
+    """Use the non-filer spouse test where the household identifies a pair."""
+    is_spouse = _spouse_rule(person, period, first, second)
+    # A pair in a larger home cannot be the default whole-household unit.
+    use_spouse_rule = household_has_parent_ids(person, period) | (
+        person.marital_unit.nb_persons() < person.household.nb_persons()
+    )
+    established = medicaid_established_spouse_indices(person, period)
+
+    def spouse(member):
+        return where(use_spouse_rule, is_spouse(member), member == established)
+
+    return spouse
+
+
 class medicaid_in_parent_household(Variable):
     value_type = bool
     entity = Person
@@ -27,13 +42,8 @@ class medicaid_in_parent_household(Variable):
 
     def formula(person, period, parameters):
         first, second = medicaid_parent_indices(person, period)
-        is_spouse = _spouse_rule(person, period, first, second)
         family = person.family.reference_entity.members_entity_id
-        # A pair in a larger home cannot be the default whole-household unit.
-        use_spouse_rule = household_has_parent_ids(person, period) | (
-            person.marital_unit.nb_persons() < person.household.nb_persons()
-        )
-        established = medicaid_established_spouse_indices(person, period)
+        is_spouse = household_spouse_rule(person, period, first, second)
         own = np.arange(person.count)
         parent = unlinked_parent(person, period)
         inferred = np.zeros(person.count, dtype=bool)
@@ -43,7 +53,7 @@ class medicaid_in_parent_household(Variable):
                 & (family[member] == family)
                 & parent[member]
                 & (member != own)
-                & ~where(use_spouse_rule, is_spouse(member), member == established)
+                & ~is_spouse(member)
             )
         return (
             (first >= 0)

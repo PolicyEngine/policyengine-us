@@ -7,7 +7,7 @@ class medicaid_medically_needy_coverage_months(Variable):
     label = "Months meeting a medically needy Medicaid budget"
     documentation = (
         "Aged, blind or disabled (ABD) applicants use the existing annual "
-        "SSI budget proxy. Florida family groups have monthly "
+        "SSI budget proxy. Florida and Texas family groups have monthly "
         "budgets. Concurrent pathways cover the same month only once."
     )
     definition_period = YEAR
@@ -20,7 +20,11 @@ class medicaid_medically_needy_coverage_months(Variable):
     )
 
     def formula(person, period, parameters):
-        ssi_budget = person("meets_medicaid_medically_needy_limits", period)
+        # Texas has no ABD spenddown. A disabled child still uses the family budget.
+        state = person.household("state_code_str", period)
+        ssi_budget = person("meets_medicaid_medically_needy_limits", period) & (
+            state != "TX"
+        )
         family_months = person(
             "medicaid_family_medically_needy_coverage_months", period
         )
