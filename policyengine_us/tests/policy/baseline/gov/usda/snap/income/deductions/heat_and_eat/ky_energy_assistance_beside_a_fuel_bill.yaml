@@ -1,0 +1,293 @@
+# 921 KAR 3:020 Section 6(5): qualifying assistance alone gives the heating
+# allowance, regardless of what the electricity or fuel bill pays for.
+# For the renter of 70, income after the standard deduction is 1,250 - 209
+# = 1,041, then 1,033 from October. Shelter deduction = 650.50 + utilities
+# less half that income. Subtract 30% of net income, rounded up, from 298
+# (306 from October), subject to the minimum benefit of 24 (then 25).
+#                         utilities   net income   SNAP       year
+# Heating allowance        388/402     523/497     141/156    9*141 + 3*156 = 1,737
+# No utility deduction       0/0       911/899      24/36     9*24  + 3*36  = 324
+# Basic allowance          331/343     580/556     124/139    9*124 + 3*139 = 1,533
+# Actual electricity        70/70      841/829      45/57     9*45  + 3*57  = 576
+- name: Assistance gives the heating allowance with an electricity bill and neither flag
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &assisted
+    state_code: KY
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    social_security_retirement: 15_000
+    rent: 7_806
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    pre_subsidy_electricity_expense: 840
+    has_snap_qualifying_energy_assistance: {2026: true}
+  output:
+    snap: {2026-01: 141, 2026-12: 156, 2026: 1_737}
+    snap_utility_allowance_type: {2026-01: SUA, 2026-12: SUA}
+
+- name: Without assistance the missing flags still leave electricity out
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &unassisted
+    <<: *assisted
+    has_snap_qualifying_energy_assistance: {2026: false}
+  output:
+    snap: 324
+
+- name: An unknown answer keeps the previous calculation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    has_snap_qualifying_energy_assistance: {2026: -1}
+  output:
+    snap: 324
+
+- name: Assistance takes precedence over the basic allowance for electricity and water
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    water_expense: 480
+  output:
+    snap: 1_737
+
+- name: Without assistance electricity and water keep the basic allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *unassisted
+    water_expense: 480
+  output:
+    snap: 1_533
+
+- name: Assistance counts when only the heating flag is entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    has_heating_expense: false
+  output:
+    snap: 1_737
+
+- name: Assistance counts when only the cooling flag is entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    has_cooling_expense: false
+  output:
+    snap: 1_737
+
+- name: Assistance counts with piped gas alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    pre_subsidy_electricity_expense: 0
+    gas_expense: 480
+  output:
+    snap: 1_737
+
+- name: Assistance counts with bottled gas alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    pre_subsidy_electricity_expense: 0
+    bottled_gas_expense: 480
+  output:
+    snap: 1_737
+
+- name: Assistance counts with wood alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    pre_subsidy_electricity_expense: 0
+    wood_expense: 480
+  output:
+    snap: 1_737
+
+# Only the six true months qualify. 6*141 + 3*24 + 3*36 = 1,026.
+- name: A complete year of answers gives the allowance only in months with assistance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    has_snap_qualifying_energy_assistance:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+  output:
+    snap: 1_026
+
+# Disability income is 1,200 and rent is 610.50. In 2025, after deductions
+# of 204/209, the 378/388 allowance gives net income of 505.50/488.
+# 292 - 152 = 140 and 298 - 147 = 151. 9*140 + 3*151 = 1,713.
+- name: A renter receiving disability benefits qualifies in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &disabled
+    state_code: KY
+    age: 44
+    weekly_hours_worked_before_lsr: 0
+    social_security_disability: 14_400
+    rent: 7_326
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    pre_subsidy_electricity_expense: 840
+    has_snap_qualifying_energy_assistance: {2025: true}
+  output:
+    snap: 1_713
+
+# From October 2026 net income is 983 - (610.50 + 402 - 491.50) = 462.
+# 306 - 139 = 167. 9*151 + 3*167 = 1,860.
+- name: Disability preserves eligibility after recertification in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *disabled
+    has_snap_qualifying_energy_assistance: {2026: true}
+  output:
+    snap: 1_860
+
+# After the earnings and standard deductions, income is 831/823. Shelter
+# deductions are 573 through June, 185 through September and 189 thereafter.
+# Net income is 258/646/634. 6*220 + 3*104 + 3*115 = 1,977.
+- name: A worker without an elderly or disabled member keeps the allowance only through June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 15_600
+    rent: 7_206
+    state_code: KY
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    pre_subsidy_electricity_expense: 720
+    has_snap_qualifying_energy_assistance: {2026: true}
+  output:
+    snap: 1_977
+    snap_utility_allowance_type: {2026-06: SUA, 2026-07: IUA}
+
+- name: Missing answers from July onward keep the previous calculation all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    has_snap_qualifying_energy_assistance:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+  output:
+    snap: 324
+
+- name: Two explicit false flags still allow assistance to count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assisted
+    has_heating_expense: false
+    has_cooling_expense: false
+  output:
+    snap: 1_737
+
+- name: Two explicit false flags without assistance allow actual electricity costs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *unassisted
+    has_heating_expense: false
+    has_cooling_expense: false
+  output:
+    snap: 576
+
+# As in snap_actual_utility_expense.yaml the parent's share stays excluded.
+# No utility deduction. 9*54 + 3*66 = 684.
+- name: A member without eligible immigration status keeps the previous calculation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 40, employment_income: 18_000, weekly_hours_worked_before_lsr: 40, rent: 5_403}
+      parent: {age: 70, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0, rent: 5_403}
+    tax_units:
+      family_tax_unit: {members: [worker, parent]}
+    spm_units:
+      family_unit:
+        members: [worker, parent]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 720
+        has_snap_qualifying_energy_assistance: {2026: true}
+    households:
+      home: {members: [worker, parent], state_code: KY}
+  output:
+    snap: 684
+
+# The first renter qualifies through assistance and the other claims actual
+# electricity costs. Each gets the same amount as alone in either order.
+- name: The assisted renter comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &renter {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 15_000, rent: 7_806}
+      b: *renter
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+    spm_units:
+      sa: &with_aid
+        members: [a]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 840
+        has_snap_qualifying_energy_assistance: {2026: true}
+      sb: &without_aid
+        members: [b]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 840
+        has_heating_expense: false
+        has_cooling_expense: false
+        has_snap_qualifying_energy_assistance: {2026: false}
+    households:
+      ha: {members: [a], state_code: KY}
+      hb: {members: [b], state_code: KY}
+  output:
+    snap: [1_737, 576]
+
+- name: The assisted renter comes second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      b: *renter
+      a: *renter
+    tax_units:
+      tb: {members: [b]}
+      ta: {members: [a]}
+    spm_units:
+      sb: *without_aid
+      sa: *with_aid
+    households:
+      hb: {members: [b], state_code: KY}
+      ha: {members: [a], state_code: KY}
+  output:
+    snap: [576, 1_737]

@@ -2,8 +2,8 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
-from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_maximum_daily_benefit import (
-    short_visit,
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
 )
 
 
@@ -30,14 +30,14 @@ class mo_ccs(Variable):
         is_child = person("is_child", year)
         eligible_child = person("mo_ccs_eligible_child", period)
         in_care = (is_child | eligible_child) & (days > 0)
-        # A short visit may still cost money. Exclude it from a pooled bill
-        # only when this family explicitly puts the charge on other care.
-        short = short_visit(person, period, parameters)
-        assigned = reported(person, "shares_childcare_bill", year)
-        shares = person("shares_childcare_bill", year)
-        pays_for_other_care = spm_unit.any(in_care & ~short & assigned & shares)
-        excluded = short & assigned & ~shares & spm_unit.project(pays_for_other_care)
-        in_care = in_care & ~excluded
+        # A child entered as off the bill, or with a charge of $0, takes no share of
+        # it, as long as another child in care is left. A blank entry stays on the
+        # bill. Core fills blank entries with False once anybody enters one.
+        entered = reported(person, "shares_childcare_bill", year)
+        marked_off = entered & ~person("shares_childcare_bill", year)
+        off_bill = in_care & (marked_off | reports_childcare_charge(person, year))
+        bill_has_child = spm_unit.any(in_care & ~off_bill)
+        in_care = in_care & ~(off_bill & spm_unit.project(bill_has_child))
         count_in_care = spm_unit.sum(in_care)
 
         # Without a person input, Core calculates equal shares for all children.

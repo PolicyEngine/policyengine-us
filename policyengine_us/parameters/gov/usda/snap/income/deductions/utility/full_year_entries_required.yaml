@@ -1,8 +1,10 @@
 description: These regions apply their rules on energy assistance, water and sewage bills and actual utility bills only to a household with complete entries under the Supplemental Nutrition Assistance Program.
 values:
-  # The entries are an answer for each month of the calendar year in
-  # has_snap_qualifying_energy_assistance and, beside a bill for electricity or a heating
-  # fuel, entries for has_heating_expense and has_cooling_expense. A home with a member
+  # A household must answer has_snap_qualifying_energy_assistance for each month
+  # of the calendar year. With an electricity or fuel bill, has_heating_expense
+  # and has_cooling_expense are needed only to count water and sewage as one
+  # bill and to use actual bills. The allowance for qualifying energy assistance
+  # does not require those flags. A home with a member
   # who can't get SNAP because of immigration status doesn't count as complete. Without
   # complete entries the household keeps the previous calculation. Regions outside the
   # list apply their rules without these entries.

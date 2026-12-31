@@ -615,6 +615,68 @@
     # $1,000 Social Security + $500 = $1,500, above the $1,073 standard.
     mo_sab_countable_income: 1_500
 
+- name: Case 40, active and passive partners with the same profit and SSI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      active:
+        age: 50
+        is_blind: true
+        mo_ssp_living_arrangement: SAB
+        partnership_income: 18_000
+        partnership_self_employment_net_earnings: 18_000
+        ssi: 286.50
+      passive:
+        age: 50
+        is_blind: true
+        mo_ssp_living_arrangement: SAB
+        partnership_income: 18_000
+        ssi: 286.50
+    spm_units:
+      first: {members: [active]}
+      second: {members: [passive]}
+    households:
+      first: {members: [active], state_code: MO}
+      second: {members: [passive], state_code: MO}
+  output:
+    # ($1,500 - $85) / 2 - $150 = $557.50 < $1,073. Passive profit
+    # counts in full. Only the worker gets $917 - $286.50 rounded up.
+    mo_sab_countable_income: [557.50, 1_500]
+    mo_ssp_eligible: [true, false]
+    mo_ssp: [631, 0]
+
+- name: Case 41, only positive partnership profit supported by earnings is earned.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mixed:
+        age: 50
+        partnership_income: 18_000
+        partnership_self_employment_net_earnings: 9_000
+      inactive:
+        age: 50
+        partnership_income: 18_000
+        partnership_self_employment_net_earnings: 0
+      loss:
+        age: 50
+        partnership_income: -6_000
+        partnership_self_employment_net_earnings: -6_000
+        social_security: 12_000
+      excess:
+        age: 50
+        partnership_income: 18_000
+        partnership_self_employment_net_earnings: 24_000
+        s_corp_income: 6_000
+    households:
+      home: {members: [mixed, inactive, loss, excess], state_code: MO}
+  output:
+    # Mixed: ($750 - $85) / 2 - $75 + $750 = $1,007.50.
+    # Inactive: $18,000 / 12. Loss: ($12,000 - $6,000) / 12.
+    # Excess: only $1,500 is earned, plus $500 unearned S corporation income.
+    mo_sab_countable_income: [1_007.50, 1_500, 500, 1_057.50]
+
 - name: Case 34, farm rental income is unearned income.
   period: 2026-01
   absolute_error_margin: 0.01
