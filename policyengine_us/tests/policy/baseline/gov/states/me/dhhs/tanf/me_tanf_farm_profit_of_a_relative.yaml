@@ -1,0 +1,45 @@
+# 10-144 C.M.R. Ch. 331, III B(1), IV B(2)(a) and D(2).
+# In the model a relative who raises the children is in the group unless
+# me_tanf_excluded_from_assistance_group says otherwise. In the group the
+# relative's income counts like a parent's, whatever the children's parent IDs name.
+# In 2026 the three-person standard is $1,052 for nine months and $1,078 for three.
+- name: An aunt in the group farms and the children's parents live elsewhere
+  period: 2026
+  input: &home
+    people: &people
+      aunt: {age: 40, person_id: 1, farm_operations_income: 12_000}
+      older: {age: 8, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+      younger: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+    tax_units: &unit
+      first: {members: [aunt, older, younger]}
+    spm_units: *unit
+    households:
+      first: {members: [aunt, older, younger], state_code: ME}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: An aunt in the group has farm rent and the children's parents live elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, aunt: {age: 40, person_id: 1, farm_rent_income: 6_000}}
+  # 500 a month counts in full, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702}
+
+- name: The Maine aunt beside an aunt with farm profit in New York
+  period: 2026
+  input:
+    people:
+      <<: *people
+      other_aunt: {age: 40, person_id: 4, farm_operations_income: 36_000}
+      a: {age: 8, person_id: 5, parent_1_id: 93, parent_2_id: 94}
+      b: {age: 5, person_id: 6, parent_1_id: 93, parent_2_id: 94}
+    tax_units: &two
+      first: {members: [aunt, older, younger]}
+      second: {members: [other_aunt, a, b]}
+    spm_units: *two
+    households:
+      first: {members: [aunt, older, younger], state_code: ME}
+      second: {members: [other_aunt, a, b], state_code: NY}
+  # Maine counts 446 as above. New York leaves the profit out, 12 * 389.
+  output: {me_tanf: [7_350, 0], ny_tanf: [0, 4_668]}
