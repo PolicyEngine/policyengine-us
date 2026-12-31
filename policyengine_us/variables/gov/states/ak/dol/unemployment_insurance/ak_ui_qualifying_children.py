@@ -22,9 +22,9 @@ class ak_ui_qualifying_children(Variable):
     evidence. Separate filing
     status alone is not read here and can overstate a 20-week 2026 claim
     by $480. Enter the correct qualifying count if the facts are ambiguous.
-    Without parent IDs, a positive own_children_in_household
-    total can cover additional children on another return only when the
-    number eligible is clear. Enter the total for unrecorded guardianship
+    A positive own_children_in_household total can also cover children on
+    another return who have an unknown parent and do not name the claimant,
+    only when the number eligible is clear. Enter the total for unrecorded guardianship
     or children missed by both the links and the household count.
     """
     value_type = int

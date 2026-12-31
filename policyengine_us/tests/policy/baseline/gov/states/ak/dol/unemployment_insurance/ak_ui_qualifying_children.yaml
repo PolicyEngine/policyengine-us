@@ -1674,3 +1674,134 @@
       teens: {members: [first, second]}
   output:
     ak_ui: [7400, 0, 0, 0]
+
+# 20 x ($370 + $24) = $7,880. The baby is the claimant's one counted child.
+- name: The claimant names the grandparent who claims the baby
+  period: 2026
+  input: &named
+    <<: *one_baby
+    people: &named_family
+      <<: *young_family
+      claimant: &named_young {<<: *young, parent_1_id: 3}
+  output:
+    ak_ui: [7880, 0, 0, 0]
+
+- name: The baby names only the claimant's spouse
+  period: 2026
+  input:
+    <<: *named
+    people:
+      <<: *named_family
+      baby: {age: 0, person_id: 4, parent_1_id: 2}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 20 x ($370 + $24). The claimant can be the unknown parent.
+
+- name: An absent parent's ID on the baby leaves the claimant's count unclear
+  period: 2026
+  input:
+    <<: *named
+    people:
+      <<: *named_family
+      baby: {age: 0, person_id: 4, parent_1_id: 99}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 20 x $370.
+
+- name: Brothers of 18 and 10 do not hide the claimant's baby
+  period: 2026
+  input:
+    people:
+      <<: *named_family
+      brother: {age: 18, person_id: 5, parent_1_id: 3}
+      younger: {age: 10, person_id: 6, parent_1_id: 3}
+    tax_units:
+      parents: {members: [claimant, spouse]}
+      grand: {members: [grandparent, baby, brother, younger]}
+    marital_units:
+      <<: *family_units
+      brother: {members: [brother]}
+      younger: {members: [younger]}
+    households:
+      home: {members: [claimant, spouse, grandparent, baby, brother, younger], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0, 0, 0]  # One counted child. 20 x ($370 + $24).
+
+# Nobody less than 12 years younger is taken for the claimant's child.
+# 29 - 18 = 11 and 30 - 18 = 12.
+- name: Someone eleven years younger cannot be the counted child
+  period: 2026
+  input: &gap
+    people: &gap_family
+      claimant: &gap_young {<<: *young, age: 29}
+      brother: {age: 18, person_id: 2}
+      grandparent: {age: 58, person_id: 3}
+      baby: {age: 0, person_id: 4}
+    tax_units:
+      claimant: {members: [claimant]}
+      grand: {members: [grandparent, baby, brother]}
+    marital_units:
+      claimant: {members: [claimant]}
+      brother: {members: [brother]}
+      grand: {members: [grandparent]}
+      infant: {members: [baby]}
+    households:
+      home: {members: [claimant, brother, grandparent, baby], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 20 x ($370 + $24).
+
+- name: Someone twelve years younger can be the counted child
+  period: 2026
+  input:
+    <<: *gap
+    people:
+      <<: *gap_family
+      claimant: {<<: *gap_young, age: 30}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # The baby or the 18-year-old. 20 x $370.
+
+- name: The counted child can be a married teenager without a parent ID
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *young, age: 45}
+      first: {age: 17, person_id: 2}
+      second: {age: 17, person_id: 3}
+      other: {age: 44, person_id: 4}
+      baby: {age: 0, person_id: 5, parent_1_id: 2}
+    tax_units:
+      parent: {members: [claimant]}
+      teens: {members: [first, second]}
+      other: {members: [other, baby]}
+    marital_units:
+      parent: {members: [claimant]}
+      teens: {members: [first, second]}
+      other: {members: [other]}
+      baby: {members: [baby]}
+    households:
+      home: {members: [claimant, first, second, other, baby], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 0, 0]  # The baby is the grandchild. 20 x $370.
+
+- name: Two married teenagers have parent IDs and two younger children do not
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *young, age: 45, own_children_in_household: 4}
+      first: {age: 17, person_id: 2, parent_1_id: 1}
+      second: {age: 17, person_id: 3, parent_1_id: 1}
+      other: {age: 44, person_id: 4}
+      eight: {age: 8}
+      five: {age: 5}
+    tax_units:
+      parent: {members: [claimant]}
+      teens: {members: [first, second]}
+      other: {members: [other, eight, five]}
+    marital_units:
+      parent: {members: [claimant]}
+      teens: {members: [first, second]}
+      other: {members: [other]}
+      eight: {members: [eight]}
+      five: {members: [five]}
+    households:
+      home: {members: [claimant, first, second, other, eight, five], state_code: AK}
+  output:
+    ak_ui: [8360, 0, 0, 0, 0, 0]  # Four less the two teenagers. 20 x ($370 + 2 x $24).

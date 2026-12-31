@@ -3,9 +3,11 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states._spouses import state_is_married
 from policyengine_us.variables.gov.states._ui_dependent_allowance import parent_id_links
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
-    household_has_parent_ids,
+    has_parent_ids,
     household_member_indices,
+    linked_child_count,
 )
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
     prior_schedule_date,
@@ -103,22 +105,32 @@ def dependent_count(person, period, p):
             parent[extra], minlength=person.count
         )
     # The own-child total includes children already counted on the return.
+    # Any who do not name the claimant must have an unknown parent.
     # A younger adult or married minor could be part of that total. Use
     # age only to detect ambiguity, never to assign a parent.
     own = person("own_children_in_household", year)
-    eligible = person.household.sum(child) - child.astype(int)
+    unnamed = own - linked_child_count(person, year)
+    possible = child & (
+        (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    )
+    named = has_parent_ids(person, year)
+    absent_parent = possible & named & ~at_home
+    # In a home with parent IDs, a married minor without one can still be meant.
+    settled_minor = newly_married & (named | ~person.household.any(named))
+    eligible = person.household.sum(possible) - possible.astype(int)
     ineligible = np.zeros(person.count, dtype=int)
     ambiguous = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
-        excluded = (member >= 0) & ~child[member] & (age[member] < age)
+        old_enough = age - age[member] >= PARENT_AGE_GAP
+        excluded = (member >= 0) & ~child[member] & old_enough
         ineligible += excluded
         # Recognizing a minor's marriage cannot by itself invalidate a count.
         # Still include that minor when checking whether the total covers everyone.
-        ambiguous |= excluded & ~newly_married[member]
+        ambiguous |= excluded & ~settled_minor[member]
     clear = ~ambiguous | (own >= eligible + ineligible)
-    use_total = (own > 0) & ~household_has_parent_ids(person, year) & clear
+    use_total = (unnamed > 0) & ~person.household.any(absent_parent) & clear
     claimant_count = where(
-        use_total, max_(claimant_count, min_(own, eligible)), claimant_count
+        use_total, max_(claimant_count, min_(unnamed, eligible)), claimant_count
     )
     entered = person("ak_ui_qualifying_children", period)
     return min_(where(entered >= 0, entered, claimant_count), p.max_dependents)

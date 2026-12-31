@@ -227,9 +227,10 @@ class ak_ui(Variable):
     their return. If the ids establish that neither filer is a parent
     and a parent lives in the home, the child does not count for the filers.
 
-    Without parent ids, a positive own_children_in_household total can
-    cover children on another return when the household establishes how
-    many qualify. Children already counted are part of that total. If
+    A positive own_children_in_household total can also cover children on
+    another return who have an unknown parent and do not name the claimant,
+    when the household establishes how many qualify. Children already
+    counted are part of that total. If
     grown or married children make it ambiguous, the estimate stays
     unchanged. A parent missing from both the links and the count can
     enter the qualifying total directly.
