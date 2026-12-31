@@ -118,3 +118,29 @@
   output:
     # 2 * $900 + 1.5 * $200, and $900 + $200 because one child limits the plan.
     ca_la_infant_supplement: [2_100, 1_100]
+
+- name: The share for June and the whole count from July hold for the rest of the year
+  period: 2025
+  input:
+    state_code: CA
+    age: 19
+    own_children_in_household: 1
+    ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+    ca_infant_supplement_plan_children:
+      2025-06: 0.5
+      2025-07: 1
+  output:
+    # 5 months * $900 + ($900 + 15 / 30 days * $200) + 6 months * ($900 + $200).
+    ca_la_infant_supplement: 12_100
+
+- name: One child's plan all year counts as one child
+  period: 2025
+  input:
+    state_code: CA
+    age: 19
+    own_children_in_household: 1
+    ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+    ca_infant_supplement_plan_children: 1
+  output:
+    ca_infant_supplement_plan_children: 1  # December's count, not the sum of 12 months.
+    ca_la_infant_supplement: 13_200  # 12 months * ($900 + $200).
