@@ -1,0 +1,250 @@
+# Iowa Code 422.5(3). With no spouse income, the filer keeps $24,000.
+- name: Separate filer below the individual limit
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &senior
+    state_code: IA
+    filing_status: SEPARATE
+    age: 66
+    employment_income: 23_000
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+- name: Separate filer below the individual limit with zero spouse income
+  period: 2025
+  input: &zero
+    <<: *senior
+    ia_nonfiling_spouse_modified_income: 0
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+- name: One cent below the individual limit
+  period: 2025
+  input: {<<: *senior, employment_income: 23_999.99}
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+- name: One cent below the individual limit with zero spouse income
+  period: 2025
+  input: {<<: *zero, employment_income: 23_999.99}
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+- name: At the individual limit
+  period: 2025
+  input: {<<: *senior, employment_income: 24_000}
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+- name: At the individual limit with zero spouse income
+  period: 2025
+  input: {<<: *zero, employment_income: 24_000}
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+- name: One cent over the individual limit caps tax at one cent
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 24_000.01}
+  output:
+    ia_income_tax_before_refundable_credits: 0.01
+
+- name: One cent over the individual limit with zero spouse income
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *zero, employment_income: 24_000.01}
+  output:
+    ia_income_tax_before_refundable_credits: 0.01
+
+# Regular tax is (wages - $17,350) × 3.8% less $60.
+- name: Below the combined limit but above the individual limit
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 30_000}
+  output:
+    ia_income_tax_before_refundable_credits: 420.70
+
+- name: Below the combined limit with zero spouse income
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *zero, employment_income: 30_000}
+  output:
+    ia_income_tax_before_refundable_credits: 420.70
+
+- name: One cent below the combined limit
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 31_999.99}
+  output:
+    ia_income_tax_before_refundable_credits: 496.70
+
+- name: One cent below the combined limit with zero spouse income
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *zero, employment_income: 31_999.99}
+  output:
+    ia_income_tax_before_refundable_credits: 496.70
+
+- name: At the combined limit the alternate tax does not apply
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 32_000}
+  output:
+    ia_income_tax_before_refundable_credits: 496.70
+
+- name: At the combined limit with zero spouse income
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *zero, employment_income: 32_000}
+  output:
+    ia_income_tax_before_refundable_credits: 496.70
+
+- name: One cent over the combined limit credits cover alternate tax
+  period: 2025
+  input: {<<: *senior, employment_income: 32_000.01}
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+- name: One cent over the combined limit with zero spouse income
+  period: 2025
+  input: {<<: *zero, employment_income: 32_000.01}
+  output:
+    ia_income_tax_before_refundable_credits: 0
+
+# $2,000 × 4.3% in 2025 or 6% in 2023, less $60.
+- name: Senior pays alternate tax without a spouse entry
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 34_000}
+  output:
+    ia_income_tax_before_refundable_credits: 26
+
+- name: Senior pays alternate tax with zero spouse income
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *zero, employment_income: 34_000}
+  output:
+    ia_income_tax_before_refundable_credits: 26
+
+- name: Senior pays the 2023 alternate rate without a spouse entry
+  period: 2023
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 34_000}
+  output:
+    ia_income_tax_before_refundable_credits: 60
+
+- name: Senior pays the 2023 alternate rate with zero spouse income
+  period: 2023
+  absolute_error_margin: 0.005
+  input: {<<: *zero, employment_income: 34_000}
+  output:
+    ia_income_tax_before_refundable_credits: 60
+
+- name: Younger itemizer without a spouse entry
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &itemizer
+    <<: *senior
+    age: 40
+    employment_income: 20_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 1_000
+  output:
+    # ($20,000 - $13,500) × 4.3% - $40.
+    ia_income_tax_before_refundable_credits: 239.50
+
+- name: Younger itemizer with zero spouse income
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *itemizer, ia_nonfiling_spouse_modified_income: 0}
+  output:
+    ia_income_tax_before_refundable_credits: 239.50
+
+- name: Spouse income takes the couple over the exemption limit
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, ia_nonfiling_spouse_modified_income: 40_000}
+  output:
+    ia_income_tax_before_refundable_credits: 154.70
+
+- name: Spouse income makes regular tax lower than alternate tax
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 34_000, ia_nonfiling_spouse_modified_income: 40_000}
+  output:
+    ia_income_tax_before_refundable_credits: 572.70
+
+- name: Spouse income makes the filer eligible for a share of alternate tax
+  period: 2025
+  absolute_error_margin: 0.005
+  input: {<<: *senior, employment_income: 30_000, ia_nonfiling_spouse_modified_income: 10_000}
+  output:
+    # ($40,000 - $32,000) × 4.3% × 30/40 - $60.
+    ia_income_tax_before_refundable_credits: 198
+
+- name: The positive share alone exceeds regular tax despite the negative spouse share
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &linked
+    people:
+      filer: {age: 66, employment_income: 185_000}
+      spouse: &loss {age: 64, self_employment_income: -5_000}
+    tax_units: &returns
+      first: {members: [filer], filing_status: SEPARATE}
+      second: &second {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IA}
+  output:
+    # $148,000 × 4.3% × 185/180 = $6,540.78 exceeds $167,650 × 3.8%.
+    # Regular tax of $6,370.70 less $60 leaves $6,310.70.
+    ia_income_tax_before_refundable_credits: [6_310.70, 0]
+
+- name: The positive share remains below regular tax after a spouse loss
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *linked
+    people:
+      filer: {age: 66, employment_income: 150_000}
+      spouse: *loss
+  output:
+    # $113,000 × 4.3% × 150/145 - $60 is below $4,980.70.
+    ia_income_tax_before_refundable_credits: [4_966.55, 0]
+
+- name: Regular tax wins when a larger wage lifts the payable share above it
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *linked
+    people:
+      filer: {age: 66, employment_income: 160_000}
+      spouse: *loss
+  output:
+    # ($160,000 - $17,350) × 3.8% - $60.
+    ia_income_tax_before_refundable_credits: [5_360.70, 0]
+
+- name: Spouse uses a business loss this year by default
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &current_loss
+    <<: *linked
+    people:
+      filer: {age: 66, employment_income: 41_000}
+      spouse: {age: 66, self_employment_income: -4_000}
+  output:
+    # ($37,000 - $32,000) × 4.3% × 41/37 - $60.
+    ia_income_tax_before_refundable_credits: [178.24, 0]
+
+- name: Spouse elects to carry the business loss and both returns use regular tax
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *current_loss
+    tax_units:
+      <<: *returns
+      second: {<<: *second, ia_elects_to_carry_net_operating_loss: true}
+  output:
+    # ($41,000 - $17,350) × 3.8% - $60.
+    ia_income_tax_before_refundable_credits: [838.70, 0]
