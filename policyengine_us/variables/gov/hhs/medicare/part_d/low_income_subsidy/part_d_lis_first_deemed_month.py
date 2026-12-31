@@ -15,7 +15,9 @@ class part_d_lis_first_deemed_month(Variable):
     definition_period = YEAR
     documentation = (
         "Month from 1 through 12, or zero when current-year deeming is unknown. "
-        "Supply part_d_lis_reported_first_deemed_month for a known determination. "
+        "A caller with an official notice can enter the month it gives, for "
+        "everyone in the request; that sets when Extra Help starts, not "
+        "whether the person is deemed eligible. "
         "Uses reported SSI receipt, positive SSI payments or reported MSP "
         "participation. An earlier reported MSP eligibility month counts even "
         "when a later payment is the first on record. Modeled MSP eligibility "
@@ -33,12 +35,10 @@ class part_d_lis_first_deemed_month(Variable):
     )
 
     def formula_2006(person, period, parameters):
-        reported = person("part_d_lis_reported_first_deemed_month", period)
-        known = (reported > 0) & (reported <= MONTHS_IN_YEAR)
-        first = where(known, reported, first_automatic_month(person, period))
+        first = first_automatic_month(person, period)
         # A later payment does not cancel an earlier reported qualification.
         for month in period.get_subperiods(MONTH):
-            earlier = ~known & (first > month.start.month)
+            earlier = first > month.start.month
             if not earlier.any():
                 break
             supplied = monthly_input(person, month, "msp_eligible")

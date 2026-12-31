@@ -19,7 +19,8 @@ class part_d_lis_deemed_in_second_half(Variable):
         "Supply the determination if it is known. The default uses annual "
         "Medicare and full-benefit Medicaid enrollment and July through "
         "December SSI payments, reported SSI receipt or MSP payments. "
-        "Annual SSI reports and MSP totals leave dates unknown. An msp entry "
+        "Annual SSI and MSP totals leave payment dates unknown. A yearly "
+        "receives_ssi answer counts in every month. An msp entry "
         "for fewer than twelve months counts in each month it names. An annual "
         "msp total counts if the person is also eligible for the program in "
         "a month from July through December. For a person with no msp amount "
@@ -53,11 +54,7 @@ class part_d_lis_deemed_in_second_half(Variable):
         msp = dated_msp_participation(
             person, second_half, use_eligibility=eligibility_carries
         )
-        reported = person("part_d_lis_reported_first_deemed_month", period)
-        second_half_report = (reported >= second_half.start.month) & (
-            reported <= MONTHS_IN_YEAR
-        )
-        known = medicare & (medicaid | ssi | msp | second_half_report)
+        known = medicare & (medicaid | ssi | msp)
         # A person's own payments show whether they took part and when, so the
         # proxy is for people without any. A zero can't rule it out: once one
         # person has an msp input, Core stores a zero for everyone else.

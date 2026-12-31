@@ -8,8 +8,9 @@
         medicaid_enrolled: false
         msp_eligible: false
         ssi: 0
+        msp: 202.90
         takes_up_part_d_lis_if_eligible: false
-        part_d_lis_reported_first_deemed_month: 12
+        part_d_lis_first_deemed_month: 12
       person2:
         age: 70
         medicare_part_d_enrolled: true
@@ -18,14 +19,15 @@
         ssi: 0
         receives_ssi: {2026-07: true}
         takes_up_part_d_lis_if_eligible: false
+        part_d_lis_first_deemed_month: 7
     households:
       first: {members: [person1], state_code: TX}
       second: {members: [person2], state_code: TX}
   output:
-    part_d_lis_first_deemed_month: [12, 7]
     part_d_lis_automatic_enrollment: [true, true]
-    part_d_lis_deemed_in_second_half: [true, true]
-    # One and six months at $1,254 / 12.
+    # The month is entered for both people. One and six months at
+    # $1,254 / 12. Without a notice, the first person's yearly MSP total
+    # would count from January.
     part_d_lis: [104.50, 627]
 
 - name: July MSP eligibility without a payment starts six months of Extra Help and carries through next December.
@@ -47,26 +49,21 @@
     part_d_lis_deemed_in_second_half: true
     part_d_lis: {2026: 627, 2027: 1_384}
 
-- name: A December MSP payment preserves July eligibility unless a first determination is supplied.
+- name: A December MSP payment preserves July eligibility.
   period: 2026
   input:
-    state_code: [NY, NY]
-    age: [70, 70]
-    medicare_enrolled: [true, true]
-    medicare_part_d_enrolled: [true, true]
-    medicaid_enrolled: [false, false]
-    ssi: [0, 0]
-    bank_account_assets: [50_000, 50_000]
-    msp_eligible:
-      2026: [false, false]
-      2026-07: [true, true]
-      2026-08: [false, false]
-    msp:
-      2026-12: [202.90, 202.90]
-    takes_up_part_d_lis_if_eligible: [true, true]
-    part_d_lis_reported_first_deemed_month: [0, 9]
+    state_code: NY
+    age: 70
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    ssi: 0
+    bank_account_assets: 50_000
+    msp_eligible: {2026: false, 2026-07: true, 2026-08: false}
+    msp: {2026-12: 202.90}
+    takes_up_part_d_lis_if_eligible: true
   output:
-    part_d_lis_first_deemed_month: [7, 9]
-    part_d_lis_automatic_enrollment: [true, true]
-    # Assets preclude an earlier application. Six and four months at $104.50.
-    part_d_lis: [627, 418]
+    part_d_lis_first_deemed_month: 7
+    part_d_lis_automatic_enrollment: true
+    # Assets preclude an earlier application. Six months at $104.50.
+    part_d_lis: 627

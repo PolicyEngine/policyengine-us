@@ -16,7 +16,6 @@ from policyengine_core.tools import eval_expression
 
 _PAYMENT_ALLOCATION_MARKERS = {
     "ssi": "ssi_payment_was_allocated",
-    "receives_ssi": "ssi_receipt_was_allocated",
 }
 # What each person entered, apart from the amounts Core stores for them.
 _DATED = "msp_dated_payment"

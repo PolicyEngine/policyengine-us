@@ -205,6 +205,7 @@
     ssi: [0, 0]
     receives_ssi:
       2026-06: [true, false]
+      2026-07: [false, false]
       2026-12: [false, true]
     part_d_lis_deemed_in_second_half:
       2025: [false, false]
@@ -214,7 +215,7 @@
     part_d_lis_deemed_in_second_half: [false, true]
     part_d_lis: [731.50, 104.50]
 
-- name: An undated annual SSI report does not establish the second half of the year.
+- name: A yearly SSI report counts in every month, including the second half of the year.
   period: 2026
   input:
     medicare_enrolled: true
@@ -223,7 +224,7 @@
     receives_ssi: true
   output:
     part_d_lis_first_deemed_month: 1
-    part_d_lis_deemed_in_second_half: false
+    part_d_lis_deemed_in_second_half: true
 
 - name: An April application that fails the resource test leaves a December MSP award in December.
   period: 2026

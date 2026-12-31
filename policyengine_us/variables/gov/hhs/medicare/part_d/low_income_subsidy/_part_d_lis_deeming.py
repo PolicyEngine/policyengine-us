@@ -61,30 +61,23 @@ def full_benefit_medicaid_enrolled(person, period):
     return enrolled & (~state_only_route | title_xix)
 
 
-def ssi_receipt(person, month, *, dated_only):
-    """Only a dated cash payment or receipt report establishes carryover."""
-    paid = person("ssi", month) > 0
-    reported = monthly_input(person, month, "receives_ssi")
-    if dated_only:
-        allocated = payment_allocation(person, month, "ssi")
-        if allocated is not None:
-            paid = paid & ~allocated
-        if reported is not None:
-            allocated = payment_allocation(person, month, "receives_ssi")
-            if allocated is not None:
-                reported = reported & ~allocated
-    return paid if reported is None else paid | reported
-
-
 def dated_ssi_receipt(person, period):
+    """Use reported receipt and SSI amounts not allocated from an annual input."""
     receives_ssi = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
-        receives_ssi = receives_ssi | ssi_receipt(person, month, dated_only=True)
+        received_payment = person("ssi", month) > 0
+        if received_payment.any():
+            allocated = payment_allocation(person, month, "ssi")
+            if allocated is not None:
+                received_payment &= ~allocated
+        receives_ssi |= received_payment | person("receives_ssi", month)
     return receives_ssi
 
 
 def first_automatic_month(person, period):
     """Section 1619(b) status alone counts only through full-benefit Medicaid."""
+    # medicaid_enrolled is yearly, so Extra Help that comes only through
+    # Medicaid counts from January.
     medicaid = full_benefit_medicaid_enrolled(person, period)
     first = np.where(medicaid, 1, 0)
     for month in period.get_subperiods(MONTH):
@@ -93,8 +86,10 @@ def first_automatic_month(person, period):
         # An undated MSP total confirms participation without a start date.
         undated = msp_payment_entered(person, month, dated=False)
         first = np.where(undated, 1, first)
-        qualifies = ssi_receipt(person, month, dated_only=False) | msp_payment_entered(
-            person, month, dated=True
+        qualifies = (
+            (person("ssi", month) > 0)
+            | person("receives_ssi", month)
+            | msp_payment_entered(person, month, dated=True)
         )
         first = np.where((first == 0) & qualifies, month.start.month, first)
     return first
