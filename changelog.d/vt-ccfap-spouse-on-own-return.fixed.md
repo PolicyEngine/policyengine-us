@@ -1,1 +1,0 @@
-Vermont's child care assistance program now requires work, study or another service need from a caretaker's resident spouse even when the spouse files separately and has no child of their own. In 2026, a parent earning $24,000 with an infant in full-time center care no longer receives $25,740 when that spouse has no service need.

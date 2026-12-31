@@ -1,1 +1,0 @@
-Utah child care assistance no longer treats a grandparent as a parent of the child in care when parent IDs show that the grandparent only parents an adult. For a working mother earning $24,000 who lives with her four-year-old and the child's retired grandmother, this raises assistance from $0 to $6,000 in 2026.

@@ -1,1 +1,0 @@
-Kentucky's child care aid now counts profit from a law, health, consulting or other service practice for months since June 2019. A Jefferson County parent with $90,000 in practice profit and a four-year-old in full-time care for 20 days a month no longer receives $9,840 in 2025.

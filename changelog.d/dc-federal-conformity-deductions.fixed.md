@@ -1,1 +1,0 @@
-DC now allows federal deductions for qualified tips, overtime, personal car loan interest and eligible seniors from 2026 while federal law allows them. The 2026 basic standard deduction for joint filers falls from $30,650 to $30,000, and DC returns to the federal standard deduction in 2030.
