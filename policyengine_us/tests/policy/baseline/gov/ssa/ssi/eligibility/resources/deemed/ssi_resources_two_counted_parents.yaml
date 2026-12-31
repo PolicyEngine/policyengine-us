@@ -1,0 +1,327 @@
+# 20 CFR 416.1202(b)(1) and 416.1205. The child has no other resources.
+# At or below $2,000 the 2026 payment is 12 x $994 = $11,928, otherwise $0.
+- name: Both parents report one child and the claiming parent has savings
+  period: 2026
+  input: &home
+    people: &people
+      a: &a {age: 43, person_id: 1, own_children_in_household: 1, ssi_countable_resources: 4800}
+      b: &b {age: 41, person_id: 2, own_children_in_household: 1, ssi_countable_resources: 0}
+      c: &c {age: 10, person_id: 3, meets_ssi_disability_criteria: true, ssi_countable_resources: 0}
+    tax_units: {ac: {members: [a, c]}, b: {members: [b]}}
+    marital_units: &single {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+    households: {home: {members: [a, b, c], state_code: NM}}
+  # $4,800 - $3,000 = $1,800.
+  output: &eligible
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 1800.0000]}
+    ssi: [0.0000, 0.0000, 11928.0000]
+
+- name: Savings on the other return count
+  period: 2026
+  input: &other
+    <<: *home
+    people: &other_people
+      a: &empty {<<: *a, ssi_countable_resources: 0}
+      b: &saver {<<: *b, ssi_countable_resources: 6000}
+      c: *c
+  # $6,000 - $3,000 = $3,000.
+  output: &ineligible
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 3000.0000]}
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: Both IDs and savings on the claiming return
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: &linked {<<: *c, parent_1_id: 1, parent_2_id: 2}}
+  # $4,800 - $3,000 = $1,800.
+  output: *eligible
+
+- name: Both IDs and savings on the other return
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *other_people, c: *linked}
+  # $6,000 - $3,000 = $3,000.
+  output: *ineligible
+
+- name: Only the first ID names the claiming parent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *c, parent_1_id: 1}}
+  # $4,800 - $3,000 = $1,800.
+  output: *eligible
+
+- name: Only the second ID names the other parent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *other_people, c: {<<: *c, parent_2_id: 2}}
+  # $6,000 - $3,000 = $3,000.
+  output: *ineligible
+
+- name: A parent outside the home leaves only one resident parent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: &absent {<<: *c, parent_1_id: 1, parent_2_id: 99}}
+  # $4,800 - $2,000 = $2,800.
+  output: &one
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 2800.0000]}
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: Repeated IDs leave no blank slot
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *c, parent_1_id: 1, parent_2_id: 1}}
+  # Only A counts once, $4,800 - $2,000 = $2,800.
+  output: *one
+
+- name: Only the claiming parent reports a child
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, b: &no_b {<<: *b, own_children_in_household: 0}}
+  # $4,800 - $2,000 = $2,800.
+  output: *one
+
+- name: Neither adult reports a child
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &no_a {<<: *a, own_children_in_household: 0}, b: *no_b, c: *c}
+  # No identified parent, $0 deemed.
+  output:
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 0.0000]}
+    ssi: [0.0000, 0.0000, 11928.0000]
+
+- name: A count of two cannot identify the pair
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, own_children_in_household: 2}}
+  # $4,800 - $2,000 = $2,800.
+  output: *one
+
+- name: An adult with a parent ID prevents inference
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, parent_1_id: 99}}
+  # $4,800 - $2,000 = $2,800.
+  output: *one
+
+- name: Eleven years between adults rules out a parent of the other adult
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, age: 32}}
+  # $4,800 - $3,000 = $1,800.
+  output: *eligible
+
+- name: Twelve years between adults permits a grown child
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, age: 31}}
+  # $4,800 - $2,000 = $2,800.
+  output: *one
+
+- name: A grandmother may be reporting her adult child
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, age: 66}}
+  # $4,800 - $2,000 = $2,800. The grandmother qualifies for 12 x $994 by age.
+  output:
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 2800.0000]}
+    ssi: [0.0000, 11928.0000, 0.0000]
+
+- name: Exactly at the child's limit
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &half {<<: *a, ssi_countable_resources: 2500}, b: {<<: *b, ssi_countable_resources: 2500}, c: *c}
+  # $2,500 + $2,500 - $3,000 = $2,000.
+  output:
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 2000.0000]}
+    ssi: [0.0000, 0.0000, 11928.0000]
+
+- name: One dollar over the child's limit
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *half, b: {<<: *b, ssi_countable_resources: 2501}, c: *c}
+  # $2,500 + $2,501 - $3,000 = $2,001.
+  output:
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 2001.0000]}
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: A second minor could be the other reported child
+  period: 2026
+  input: &four
+    people: {<<: *people, d: {age: 8, person_id: 4}}
+    tax_units: {ac: {members: [a, c]}, b: {members: [b]}, d: {members: [d]}}
+    marital_units: {<<: *single, d: {members: [d]}}
+    households: {home: {members: [a, b, c, d], state_code: NM}}
+  # $4,800 - $2,000 = $2,800 for the only disabled child.
+  output: &four_one
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 2800.0000, 0.0000]}
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: A younger adult could be a grown child
+  period: 2026
+  input:
+    <<: *four
+    people: {<<: *people, d: {age: 22, person_id: 4}}
+  # $4,800 - $2,000 = $2,800.
+  output: *four_one
+
+- name: An older adult cannot be either parent's child
+  period: 2026
+  input:
+    <<: *four
+    people: {<<: *people, d: {age: 60, person_id: 4}}
+  # $4,800 - $3,000 = $1,800.
+  output:
+    ssi_resources_deemed_from_ineligible_parent: {2026-01: [0.0000, 0.0000, 1800.0000, 0.0000]}
+    ssi: [0.0000, 0.0000, 11928.0000, 0.0000]
+
+- name: Married parents on one return count once each
+  period: 2026
+  input:
+    <<: *home
+    marital_units: &married {ab: {members: [a, b]}, c: {members: [c]}}
+    tax_units: {abc: {members: [a, b, c]}}
+  # $4,800 - $3,000 = $1,800.
+  output: *eligible
+
+- name: Married parents on two returns count once each
+  period: 2026
+  input: {<<: *home, marital_units: *married}
+  # $4,800 - $3,000 = $1,800.
+  output: *eligible
+
+- name: Iowa in-home care counts both parents' resources
+  period: 2026
+  input: &iowa
+    <<: *other
+    people:
+      <<: *other_people
+      c: &care
+        <<: *c
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: {2026-01: 400}
+        is_disabled: true
+    households: {home: {members: [a, b, c], state_code: IA}}
+  # Main without IDs $0, with IDs $3,000. Iowa 6-B uses $6,000 - $3,000 = $3,000.
+  output:
+    ia_ssa_resources_deemed_from_parents: {2026-01: [0.0000, 0.0000, 3000.0000]}
+
+- name: Iowa in-home care wages below the double allowance
+  period: 2026
+  input:
+    <<: *iowa
+    people: {a: *empty, b: {<<: *saver, employment_income_before_lsr: 18000}, c: *care}
+  # Main without and with IDs $0. Iowa 6-B gives max(0, $18,000 / 12 - $65 - 2 x $1,491) = $0.
+  output:
+    ia_ssa_income_deemed_from_parents: {2026-01: [0.0000, 0.0000, 0.0000]}
+
+- name: Iowa in-home care wages above the double allowance
+  period: 2026
+  input:
+    <<: *iowa
+    people: {a: *empty, b: {<<: *saver, employment_income_before_lsr: 50400}, c: *care}
+  # Main without IDs $0, with IDs $1,153. Iowa 6-B gives $50,400 / 12 - $65 - 2 x $1,491 = $1,153.
+  output:
+    ia_ssa_income_deemed_from_parents: {2026-01: [0.0000, 0.0000, 1153.0000]}
+
+- name: New Hampshire counts both parents' savings for a blind child
+  period: 2026
+  input:
+    <<: *other
+    people: {<<: *other_people, c: {<<: *c, is_blind: true}}
+    households: {home: {members: [a, b, c], state_code: NH}}
+  # Main without IDs $0, with IDs $3,000. $6,000 - $3,000 = $3,000.
+  output:
+    nh_ssp_resources_deemed_from_parents: {2026-01: [0.0000, 0.0000, 3000.0000]}
+
+- name: Maryland optional Medicaid counts the other parent's savings
+  period: 2026
+  input:
+    <<: *other
+    people: {<<: *other_people, c: {<<: *c, is_tax_unit_dependent: true, takes_up_ssi_if_eligible: false}}
+    households: {home: {members: [a, b, c], state_code: MD}}
+  # Main without IDs $0 passes, with IDs $6,000 - $3,000 = $3,000 exceeds $2,000.
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [true, false, false]
+
+- name: Unrelated homes keep their own counts and links
+  period: 2026
+  input: &mixed
+    people:
+      a1: *a
+      b1: *b
+      c1: *c
+      a2: *empty
+      b2: *saver
+      c2: *c
+      a6: *no_a
+      b6: *no_b
+      c6: *c
+      a5: *a
+      b5: *b
+      c5: *absent
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      a6: {members: [a6]}
+      b6: {members: [b6]}
+      c6: {members: [c6]}
+      a5: {members: [a5]}
+      b5: {members: [b5]}
+      c5: {members: [c5]}
+    tax_units:
+      ac1: {members: [a1, c1]}
+      b1: {members: [b1]}
+      ac2: {members: [a2, c2]}
+      b2: {members: [b2]}
+      ac6: {members: [a6, c6]}
+      b6: {members: [b6]}
+      ac5: {members: [a5, c5]}
+      b5: {members: [b5]}
+    households:
+      h1: &h1 {members: [a1, b1, c1], state_code: NM}
+      h2: &h2 {members: [a2, b2, c2], state_code: NM}
+      h6: &h6 {members: [a6, b6, c6], state_code: NM}
+      h5: &h5 {members: [a5, b5, c5], state_code: NM}
+  # Deemed $1,800, $3,000, $0, $2,800. Only the first and third pass $2,000.
+  output:
+    ssi: [0.0000, 0.0000, 11928.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 11928.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Reversing the homes preserves each child's payment
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      a5: *a
+      b5: *b
+      c5: *absent
+      a6: *no_a
+      b6: *no_b
+      c6: *c
+      a2: *empty
+      b2: *saver
+      c2: *c
+      a1: *a
+      b1: *b
+      c1: *c
+    households: {h5: *h5, h6: *h6, h2: *h2, h1: *h1}
+  # Deemed $2,800, $0, $3,000, $1,800. Only the second and fourth pass $2,000.
+  output:
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 11928.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 11928.0000]
