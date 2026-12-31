@@ -521,3 +521,56 @@
     # 14 * 131.91. Three and four days of six hours a week are part-time:
     # 370.17 * 52 / 12. Without hours the full-time monthly ceiling is the limit.
     ca_calworks_child_care_payment: [0, 1_846.74, 1_604.07, 1_604.07, 2_194.88]
+
+- name: Hourly care goes by the hours a week when no hours a day are entered.
+  period: 2019-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2019: 30}}
+      daily:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: DAILY
+        childcare_hours_per_week: {2019: 24}
+        childcare_attending_days_per_month: {2019: 16}
+        pre_subsidy_childcare_expenses: {2019: 3_600}
+      weekly:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_week: {2019: 24}
+        pre_subsidy_childcare_expenses: {2019: 7_200}
+      zero_hours:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_week: {2019: 0}
+        pre_subsidy_childcare_expenses: {2019: 7_200}
+      zero_days:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: HOURLY
+        childcare_hours_per_day: {2019: 3}
+        childcare_days_per_week: {2019: 0}
+        childcare_attending_days_per_month: {2019: 0}
+        pre_subsidy_childcare_expenses: {2019: 7_200}
+      hourly:
+        age: {2019: 3}
+        ca_calworks_child_care_provider_category: LICENSE_EXEMPT
+        ca_calworks_child_care_time_category: HOURLY
+        childcare_hours_per_week: {2019: 15}
+        pre_subsidy_childcare_expenses: {2019: 7_200}
+    spm_units:
+      spm_unit:
+        members: [parent, daily, weekly, zero_hours, zero_days, hourly]
+        ca_calworks_child_care_eligible: {2019: true}
+    households:
+      household:
+        members: [parent, daily, weekly, zero_hours, zero_days, hourly]
+        state_code: {2019: CA}
+        county: {2019: LOS_ANGELES_COUNTY_CA}
+  output:
+    # 24 hours * 52 / 12 = 104 a month at 3.34: 347.36. The first bill is 300.
+    # 15 * 52 / 12 = 65 hours: 217.10.
+    ca_calworks_child_care_payment: [0, 300, 347.36, 0, 0, 217.10]
