@@ -1,8 +1,5 @@
 """Complete unambiguous tax roles before Core defaults missing inputs."""
 
-import numpy as np
-
-from .general import has_input_for_period
 from .marital_units import (
     _ADULT_AGE,
     _Ambiguous,
@@ -31,71 +28,6 @@ _PAY = (
     "sstb_self_employment_income_before_lsr",
     "farm_operations_income",
 )
-
-
-def payment_role_entries(person, period, variable):
-    """Identify direct answers, including false, before Core filled blank rows."""
-    simulation = person.simulation
-    if not has_input_for_period(simulation, variable, period):
-        return np.zeros(person.count, dtype=bool)
-
-    # Simulation and the YAML builder retain the original records separately.
-    situation = (
-        getattr(simulation, "situation_input", None)
-        or getattr(simulation, "_ltss_builder_input", None)
-        or {}
-    )
-    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
-        simulation, "default_input_period", None
-    )
-    people = situation.get("people") or {}
-    entered = [
-        any(
-            start is None or start.year == period.start.year
-            for start, _ in _dated_values(row, variable, default)
-        )
-        for row in people.values()
-    ]
-    # Without matching original rows (e.g. a dataset or set_input), keep
-    # the entire supplied array. Charts repeat the people at each point.
-    if (
-        not any(entered)
-        or person.count % len(entered)
-        or any(
-            axis["name"] == variable
-            for dimension in situation.get("axes") or []
-            for axis in dimension
-        )
-    ):
-        return np.ones(person.count, dtype=bool)
-    return np.tile(entered, person.count // len(entered))
-
-
-def dependents_on_return(person, period):
-    """Return masks for dependents and members of two-person marriages on this return."""
-    tax_unit = person.tax_unit.reference_entity
-    dependent = person("is_tax_unit_dependent", period)
-    entered = payment_role_entries(person, period, "is_tax_unit_dependent")
-    marriage = person.marital_unit
-    unit_id = tax_unit.members_entity_id
-    pair = (marriage.nb_persons() == 2) & (
-        marriage.min(unit_id) == marriage.max(unit_id)
-    )
-    # Another family's entry can default missing answers to false. Restore
-    # inferred dependents only with identified filers, preserving direct answers.
-    head = person("is_tax_unit_head", period)
-    spouse = person("is_tax_unit_spouse", period)
-    # Two spouses are the filers of a joint return only (26 USC 6013(a)). With
-    # another status entered, the entries don't tell who files.
-    status = tax_unit("filing_status", period)
-    couple = tax_unit.any(pair & head & marriage.any(spouse)) & (
-        status == status.possible_values.JOINT
-    )
-    supplied = tax_unit("tax_unit_roles_supplied", period)
-    dependent = np.where(
-        ~entered & tax_unit.project(couple | supplied), ~head & ~spouse, dependent
-    )
-    return dependent, pair
 
 
 def complete_missing_tax_unit_roles(situation, default_period=None):
@@ -235,34 +167,43 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                         for name in members
                         if _has_pay(people[name], year, default_period)
                     )
-                # Two spouses fill both places of a filer, so a related minor with
-                # pay on their return counts as their dependent. For an unrelated
-                # one the income limit of 26 USC 152(d)(1)(B) decides, so the blank
-                # stays.
-                may_file = earners
+                # Two spouses fill both places of a filer, so a related person
+                # on their return counts as their dependent, like a minor
+                # without pay. Without listed tax units everybody shares one
+                # return, so adults keep their blank.
+                couple = {
+                    name
+                    for name in married
+                    if not _is_parent_of_filer(people[name], year, default_period)
+                }
+                claimed = set()
                 if _couple_files(
                     members,
                     inputs,
                     adults,
-                    married,
+                    couple,
                     _entered_statuses(situation, unit, year, default_period),
                 ):
-                    may_file = {
+                    claimed = {
                         name
-                        for name in earners
-                        if not _is_true(
-                            _value_in_year(
-                                people[name],
-                                "is_related_to_head_or_spouse",
-                                year,
-                                default_period,
-                                True,
-                                True,
-                            )
+                        for name in members
+                        if name not in married
+                        and (adults[name] is False or (adults[name] and unit))
+                        and _couple_claims(
+                            people[name],
+                            bool(adults[name]) and name in earners,
+                            year,
+                            default_period,
                         )
                     }
                 for name, variable in _missing_roles(
-                    members, inputs, adults, years, year, may_file, married
+                    members,
+                    inputs,
+                    {**adults, **dict.fromkeys(claimed, False)},
+                    years,
+                    year,
+                    earners - claimed,
+                    married,
                 ):
                     if variable == _DEPENDENT and _ruled_out(
                         people[name], year, default_period
@@ -387,6 +328,42 @@ def _couple_files(members, inputs, adults, married, statuses):
     return by_flags or by_marital_unit
 
 
+def _is_parent_of_filer(person, year, default_period):
+    """Whether an entry names this person as the filer's parent or grandparent."""
+    return any(
+        _is_true(_value_in_year(person, variable, year, default_period, False, True))
+        for variable in (
+            "is_parent_of_filer_or_spouse",
+            "is_grandparent_of_filer_or_spouse",
+        )
+    )
+
+
+def _couple_claims(person, adult_with_pay, year, default_period):
+    """Whether a person on a couple's return counts as their dependent.
+
+    An unrelated person, one whom another return claims (26 USC 152(e)) and one
+    with an entered filer support share of at most half keep their blank. So
+    does an adult with pay past the ages of 26 USC 152(c)(3), because the
+    income limit of 26 USC 152(d)(1)(B) then decides.
+    """
+
+    def value(variable, default):
+        return _value_in_year(person, variable, year, default_period, default, True)
+
+    if (
+        not _is_true(value("is_related_to_head_or_spouse", True))
+        or _is_true(value("claimed_as_dependent_on_another_return", False))
+        or _supports_at_most_half(person, year, default_period)
+    ):
+        return False
+    student = _is_true(value("is_full_time_student", False)) or _is_true(
+        value("is_full_time_college_student", False)
+    )
+    age = _to_age_number(value("age", 40))
+    return not adult_with_pay or (age is not None and age < (24 if student else 19))
+
+
 def _ruled_out(person, year, default_period):
     """Apply only explicit exclusions under 26 USC 152(c), (d) and (e)."""
 
@@ -402,6 +379,11 @@ def _ruled_out(person, year, default_period):
         return False
     if not resident or not flag("lived_with_tax_filer_all_year", True):
         return True
+    return _supports_at_most_half(person, year, default_period)
+
+
+def _supports_at_most_half(person, year, default_period):
+    """Whether the entered filer share is at most half without an agreement."""
     # The share has a formula, so only an entry this year counts.
     share = 0
     for start, value in _dated_values(
@@ -412,7 +394,16 @@ def _ruled_out(person, year, default_period):
     return (
         share is not None
         and 0 < share <= 0.5
-        and not flag("is_claimed_under_multiple_support_agreement")
+        and not _is_true(
+            _value_in_year(
+                person,
+                "is_claimed_under_multiple_support_agreement",
+                year,
+                default_period,
+                False,
+                True,
+            )
+        )
     )
 
 

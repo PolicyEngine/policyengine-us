@@ -378,6 +378,9 @@ def test_unspecified_roles_leave_ended_pay_and_december_birthday_unchanged(
         assert "is_tax_unit_dependent" not in result["birthday"]
 
 
+_SHARE = "share_of_care_and_support_costs_paid_by_tax_filer"
+
+
 @pytest.mark.parametrize(
     "pair, status, second, teen, axis, expected",
     [
@@ -390,7 +393,25 @@ def test_unspecified_roles_leave_ended_pay_and_december_birthday_unchanged(
         ("second", "HEAD_OF_HOUSEHOLD", {}, {}, False, None),
         ("second", None, {"is_tax_unit_dependent": True}, {}, False, None),
         ("teen", None, {}, {}, False, None),
-        ("second", None, {}, {"age": 18}, False, None),
+        # The ages of 26 USC 152(c)(3) for a child with pay.
+        ("second", None, {}, {"age": 18}, False, True),
+        ("second", None, {}, {"age": 19}, False, None),
+        ("second", None, {}, {"age": 23, "is_full_time_student": True}, False, True),
+        ("second", None, {}, {"age": 24, "is_full_time_student": True}, False, None),
+        ("second", None, {}, {"age": 70, "employment_income": 0}, False, True),
+        (None, "JOINT", {}, {"age": 70, "employment_income": 0}, False, None),
+        (
+            "second",
+            None,
+            {},
+            {"claimed_as_dependent_on_another_return": True},
+            False,
+            None,
+        ),
+        ("second", None, {}, {_SHARE: 0.5}, False, None),
+        ("second", None, {}, {_SHARE: 0.51}, False, True),
+        ("second", None, {"is_parent_of_filer_or_spouse": True}, {}, False, None),
+        ("second", None, {"is_grandparent_of_filer_or_spouse": True}, {}, False, None),
         ("second", None, {}, {"is_related_to_head_or_spouse": False}, False, None),
         ("second", None, {}, {"is_tax_unit_dependent": False}, False, False),
         (None, None, None, {}, False, None),
@@ -438,3 +459,25 @@ def test_working_teen_with_two_identified_filers(
         assert result["is_tax_unit_dependent"] == {"2025": True}
     else:
         assert result["is_tax_unit_dependent"] is False
+
+
+@pytest.mark.parametrize("listed", [False, True])
+def test_adult_without_pay_needs_a_listed_tax_unit(listed):
+    people = {
+        "first": {"age": 45},
+        "second": {"age": 43},
+        "older": {"age": 70},
+        "younger": {"age": 8, "is_tax_unit_dependent": True},
+    }
+    situation = {
+        "people": people,
+        "marital_units": {
+            "couple": {"members": ["first", "second"]},
+            "older": {"members": ["older"]},
+            "younger": {"members": ["younger"]},
+        },
+    }
+    if listed:
+        situation["tax_units"] = {"family": {"members": list(people)}}
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]["older"]
+    assert ("is_tax_unit_dependent" in result) is listed

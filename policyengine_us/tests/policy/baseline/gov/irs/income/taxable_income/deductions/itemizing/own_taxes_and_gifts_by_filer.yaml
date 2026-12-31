@@ -1527,3 +1527,245 @@
       home: *home
   output:
     income_tax: [3441.0000, 23106.0000]
+
+# A dependent of 23 keeps their own pay and payments (26 USC 152(c)(3)).
+# Tax = 10,852 + 22% x (170,000 - 40,100 - 94,300) - 500 = 18,184.
+- name: Student of 23 with pay and payments beside another family
+  period: 2024
+  input: &paying_student
+    <<: *together
+    people: &student_family
+      <<: [*family, *other]
+      relative: &student {age: 23, is_full_time_student: true, employment_income: 9000, real_estate_taxes: 4000, charitable_cash_donations: 5000}
+  output:
+    income_tax: [18184.0000, 3441.0000]
+
+- name: Student of 23 with pay and payments with the neighbor first
+  period: 2024
+  input:
+    <<: *paying_student
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 18184.0000]
+
+# At 24 the 9,000 is above the 5,050 limit for a relative, so no 500 credit.
+# The pay and equal payments still cancel on the couple's return, as before.
+# Tax = 10,852 + 22% x (179,000 - 49,100 - 94,300) = 18,684.
+- name: Student of 24 with pay and payments isn't completed
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: *student_family
+      relative: {<<: *student, age: 24}
+  output:
+    income_tax: [18684.0000, 3441.0000]
+
+# 2015 taxable = 170,000 - 40,100 - 3 x 4,000 = 117,900.
+# Tax = 10,312.50 + 25% x (117,900 - 74,900) = 21,062.50.
+- name: Student of 20 with pay and payments in 2015
+  period: 2015
+  input:
+    <<: *paying_student
+    people:
+      <<: *student_family
+      relative: {<<: *student, age: 20}
+  output:
+    income_tax: [21062.5000, 6510.0000]
+
+# 10,852 + 22% x (170,000 - 40,100 - 94,300) - 500 = 18,184 at 18.
+- name: Child of 18 with pay and payments beside another family
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: &young_worker {age: 18, employment_income: 8000, real_estate_taxes: 4000, charitable_cash_donations: 4000}
+  output:
+    income_tax: [18184.0000, 3441.0000]
+
+# At 19 and out of school the 8,000 is above the 5,050 limit, so no credit.
+# Tax = 10,852 + 22% x (178,000 - 48,100 - 94,300) = 18,684.
+- name: Child of 19 with pay and payments isn't completed
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: {<<: *young_worker, age: 19}
+  output:
+    income_tax: [18684.0000, 3441.0000]
+
+# The pay stays on the couple's return, as before. By law tax is 18,184.
+# Tax = 10,852 + 22% x (173,000 - 40,100 - 94,300) = 19,344.
+- name: Relative of 68 with 3000 of pay isn't completed
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: {age: 68, employment_income: 3000}
+  output:
+    income_tax: [19344.0000, 3441.0000]
+
+# Taxable = 150,000 - 2,000 of payroll tax - 8,800 - 1,000 for the dependent - 30,000.
+# State tax = 5% x 108,200 - 440 for a dependent of 65 or older = 4,970.
+- name: Massachusetts couple's relative of 69 gives 3000 beside another family
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *together
+    people:
+      <<: *other
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000}
+      spouse: {age: 38}
+      relative: {age: 69, charitable_cash_donations: 3000}
+    households:
+      home: {members: [filer, spouse, relative], state_name: MA}
+      other: *second
+  output:
+    ma_income_tax: [4970.0000, 0.0000]
+
+# Another return claims the child, so no credit (26 USC 152(e)).
+# Tax = 10,852 + 22% x (190,000 - 40,000 - 94,300) = 23,106.
+- name: Resident child of 18 claimed elsewhere brings no credit
+  period: 2024
+  input: &resident_claimed
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: &released {age: 18, claimed_as_dependent_on_another_return: true}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+- name: Resident child of 18 claimed elsewhere with the neighbor first
+  period: 2024
+  input:
+    <<: *resident_claimed
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 23106.0000]
+
+# The pay stays on the couple's return, as before. By law tax is 23,106.
+# Tax = 10,852 + 22% x (191,200 - 40,000 - 94,300) = 23,370.
+- name: Resident working child of 16 claimed elsewhere brings no credit
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {<<: *released, age: 16, employment_income: 1200}
+  output:
+    income_tax: [23370.0000, 3441.0000]
+
+- name: Resident working child of 17 claimed elsewhere brings no credit
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {<<: *released, age: 17, employment_income: 1200}
+  output:
+    income_tax: [23370.0000, 3441.0000]
+
+# The other 60% may be the child's own savings (26 USC 152(c)(1)(D)).
+# Tax = 10,852 + 22% x (190,000 - 40,000 - 94,300) = 23,106.
+- name: Child of 18 with 40 percent of support from the couple isn't completed
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {age: 18, share_of_care_and_support_costs_paid_by_tax_filer: 0.4}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+# 23,106 - 500 = 22,606.
+- name: Child of 18 with 60 percent of support from the couple brings the credit
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {age: 18, share_of_care_and_support_costs_paid_by_tax_filer: 0.6}
+  output:
+    income_tax: [22606.0000, 3441.0000]
+
+# The parents' joint return keeps the teen's pay and gifts, as before.
+# Tax = 10,852 + 22% x (177,000 - 40,000 - 94,300) = 20,246.
+# By law the teen owes 15,469 + 24% x (137,000 - 100,500) - 1,000 = 23,229.
+- name: Teen of 16 supports two entered parents without a filing status
+  period: 2024
+  input: &teen_payer_parents
+    people:
+      <<: *other
+      filer: {age: 16, employment_income: 177000, charitable_cash_donations: 40000}
+      spouse: *first_parent
+      relative: *second_parent
+    marital_units:
+      <<: *singles
+      filer: {members: [filer]}
+      parents: {members: [spouse, relative]}
+    tax_units:
+      unit: &open_return {members: [filer, spouse, relative], state_and_local_sales_or_income_tax: 0}
+      other: &open_neighbor {members: [parent, child], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [20246.0000, 3441.0000]
+
+- name: Teen of 16 supports two entered parents with the neighbor first
+  period: 2024
+  input:
+    <<: *teen_payer_parents
+    tax_units:
+      other: *open_neighbor
+      unit: *open_return
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 20246.0000]
+
+# The entries don't say which two are married, so everybody's payments count,
+# as before. Tax = 10,852 + 22% x (190,000 - 47,000 - 94,300) = 21,566.
+- name: Joint return of three adults without a marital unit
+  period: 2024
+  input:
+    people:
+      <<: *other
+      filer: {age: 45, employment_income: 190000, real_estate_taxes: 2000, charitable_cash_donations: 38000}
+      spouse: {age: 42}
+      relative: {age: 70, real_estate_taxes: 7000}
+    tax_units:
+      unit: *couple
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [21566.0000, 3441.0000]
+
+- name: One role beside two direct answers doesn't stop the property tax
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_dependent: false, tax_unit_role_input: HEAD, real_estate_taxes: 1000}
+      spouse: {age: 42, is_tax_unit_dependent: false}
+    tax_units:
+      unit: {members: [filer, spouse], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, spouse], state_name: TX}
+  output:
+    salt: 1000
