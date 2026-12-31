@@ -29,7 +29,8 @@ class il_tanf_adult_in_filing_unit(Variable):
         "the grandparent's spouse leaves, identified by the same marriage "
         "entries. Keep an adult who is pregnant, married to the caretaker, "
         "named by a case child, sharing a tax unit with the caretaker or a "
-        "case child, or reporting more children than name them or their spouse."
+        "case child, entered as is_parent when no child at home names them "
+        "or their spouse, or reporting more children than name them or their spouse."
     )
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=13482",  # PM 04-01-02
@@ -116,12 +117,14 @@ class il_tanf_adult_in_filing_unit(Variable):
         named_children = where(
             couple, person.marital_unit.max(linked_children), linked_children
         )
-        # No entry gives these adults a child or a spouse in the case.
+        # With no count or link, only an explicit entry can make is_parent true.
+        marked_parent = person("is_parent", period.this_year) & (named_children == 0)
         apart = (
             adult
             & past_child_age
             & ~person("is_pregnant", period)
             & (own_children <= named_children)
+            & ~marked_parent
             & (linked_child_count(person, period, child) == 0)
             & ~person.tax_unit.any(child)
             & ~person.tax_unit.any(caretaker)

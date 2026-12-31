@@ -429,3 +429,95 @@
     households: {c: *home_c, b: *home_b, a: *home_a}
   output:
     il_tanf: [5496, 5496, 7446]
+
+# PM 04-01-02 and 04-01-04: both parents belong in the case. The
+# grandmother and her $2,400 do not. MR 25.39 and MR 26.25 give
+# 9 x 777 + 3 x 797 = 9,384 for three in 2026.
+- name: Parent entry identifies a father who files separately
+  period: 2026
+  input: &father_home
+    people:
+      parent: &mother {<<: *one, age: 30}
+      child: *child
+      grandparent: &grandma {age: 62, person_id: 2, own_children_in_household: 1, social_security: 2400}
+      partner: &father {age: 32, is_parent: true}
+    tax_units: *partner_returns
+    marital_units: *partner_singles
+    spm_units: {a: *unit_a}
+    households: *partner_home
+  output:
+    il_tanf: 9384.0000
+
+# Without evidence of another parent, only the mother and child count.
+# The same applies to the grandmother's working partner. For two,
+# 9 x 617 + 3 x 631 = 7,446.
+- name: Parent entry absent for a separate filer
+  period: 2026
+  input:
+    <<: *father_home
+    people:
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: &unmarked {age: 32}
+  output:
+    il_tanf: 7446.0000
+
+- name: Parent entry absent for the grandmother's working partner
+  period: 2026
+  input:
+    <<: *father_home
+    people:
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: *partner
+  output:
+    il_tanf: 7446.0000
+
+# Each home keeps its own three- or two-person grant in either order.
+- name: Parent entry in the first home only
+  period: 2026
+  input:
+    people:
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: *father
+      parent2: *mother
+      child2: *child
+      grandparent2: *grandma
+      partner2: *unmarked
+    tax_units: {a1: *a1, a2: *a2, a3: *a3, b1: *b1, b2: *b2, b3: *b3}
+    marital_units:
+      a1: &m1 {members: [parent]}
+      a2: &m2 {members: [child]}
+      a3: &m3 {members: [grandparent]}
+      a4: &m4 {members: [partner]}
+      b1: &n1 {members: [parent2]}
+      b2: &n2 {members: [child2]}
+      b3: &n3 {members: [grandparent2]}
+      b4: &n4 {members: [partner2]}
+    spm_units: {a: *unit_a, b: *unit_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    il_tanf: [9384.0000, 7446.0000]
+
+- name: Parent entry in the second home only
+  period: 2026
+  input:
+    people:
+      parent2: *mother
+      child2: *child
+      grandparent2: *grandma
+      partner2: *unmarked
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: *father
+    tax_units: {b1: *b1, b2: *b2, b3: *b3, a1: *a1, a2: *a2, a3: *a3}
+    marital_units: {b1: *n1, b2: *n2, b3: *n3, b4: *n4, a1: *m1, a2: *m2, a3: *m3, a4: *m4}
+    spm_units: {b: *unit_b, a: *unit_a}
+    households: {b: *home_b, a: *home_a}
+  output:
+    il_tanf: [7446.0000, 9384.0000]
