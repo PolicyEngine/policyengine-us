@@ -1,6 +1,12 @@
 description: Grant Standard for OAP
 
 values:
+  2017-01-01: 773
+  2018-01-01: 788
+  2019-01-01: 809
+  2020-01-01: 821
+  2021-01-01: 832
+  2022-01-01: 879
   2023-01-01: 952
   2024-01-01: 982
   2025-01-01: 1_005
@@ -19,3 +25,15 @@ metadata:
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=74
     - title: Colorado Department of Human Services | OPERATION MEMO
       href: https://drive.google.com/file/d/1bc_hUAoSzUbyRuMCzcxk2zV7b4RqkwyC/view
+    - title: 9 CCR 2503-5, Section 3.530(A), Old Age Pension grant standard (2017)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=47
+    - title: 9 CCR 2503-5, Section 3.530(A), Old Age Pension grant standard (2018)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=7377#page=46
+    - title: 9 CCR 2503-5, Section 3.530(A), Old Age Pension grant standard (2019)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=7827#page=46
+    - title: 9 CCR 2503-5, Section 3.530(A), Old Age Pension grant standard (2020)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=8443#page=46
+    - title: 9 CCR 2503-5, Section 3.530(A), Old Age Pension grant standard (2021)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=9241#page=61
+    - title: 9 CCR 2503-5, Section 3.530(A), Old Age Pension grant standard (2022)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=9918#page=61

@@ -1,0 +1,13 @@
+description: Colorado withholds Old Age Pension income disregards when gross income reaches the grant standard if this applies.
+values:
+  2014-03-02: true
+  2020-03-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Colorado OAP gross income test before disregards
+  reference:
+    - title: 9 CCR 2503-5, Section 3.533, pre-disregard test (2017)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=50
+    - title: 9 CCR 2503-5, Section 3.533, post-disregard test (March 2020)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=8577#page=62

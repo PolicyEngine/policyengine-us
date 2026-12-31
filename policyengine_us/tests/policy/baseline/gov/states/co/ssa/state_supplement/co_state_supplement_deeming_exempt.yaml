@@ -316,3 +316,13 @@
         state_code: CO
   output:
     co_state_supplement_deeming_exempt: [true, false]
+
+- name: Colorado starts exempting an SSI recipient from deeming in March 2020.
+  period: 2020
+  input:
+    state_code: CO
+    age: 45
+    is_blind: true
+  output:
+    # 9 CCR 2503-5, former 3.545(F) and successor 3.549(F).
+    co_state_supplement_deeming_exempt: {2020-02: false, 2020-03: true}

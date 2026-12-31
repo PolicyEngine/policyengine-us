@@ -1,0 +1,15 @@
+description: Colorado pays the regular Aid to the Needy Disabled-Colorado Supplement standard for the first full calendar month in a facility when this is true.
+values:
+  2016-10-01: false
+  2020-03-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Colorado AND-CS first full facility month protected
+  reference:
+    - title: 9 CCR 2503-5, Section 3.543(G)-(I), AND-CS (2017)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=65
+    - title: 9 CCR 2503-5, Section 3.548(D)-(F), AND-CS (March 2020)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=8577#page=76
+    - title: 9 CCR 2503-5, Section 3.548(D)-(F), AND-CS (2026)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=93

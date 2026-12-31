@@ -823,3 +823,25 @@
   output:
     ssi: 0
     co_oap: 0
+
+- name: Colorado begins applying OAP disregards before the income test in March 2020.
+  period: 2020
+  input:
+    state_code: CO
+    age: 61
+    pension_income: 9_960
+  output:
+    # $830 exceeds the $821 standard. From March, $821 - ($830 - $20).
+    co_oap: {2020-02: 0, 2020-03: 11}
+
+- name: Colorado raises the Old Age Pension standard each January from 2017 to 2022.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2017: CO, 2018: CO, 2019: CO, 2020: CO, 2021: CO, 2022: CO}
+    age: {2017: 60, 2018: 61, 2019: 62, 2020: 63, 2021: 64, 2022: 65}
+  output:
+    # 9 CCR 2503-5, former 3.530(A). The client has no income until SSI starts at
+    # age 65, and the $879 standard then leaves $38.
+    ssi: {2021-01: 0, 2022-01: 841}
+    co_oap: {2017-01: 773, 2018-01: 788, 2019-01: 809, 2020-01: 821, 2021-01: 832, 2022-01: 38}

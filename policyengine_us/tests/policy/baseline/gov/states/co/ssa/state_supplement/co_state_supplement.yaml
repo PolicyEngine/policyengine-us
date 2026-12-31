@@ -964,3 +964,87 @@
     co_state_supplement_own_countable_income: [3_480, 2_280, 0]
     co_state_supplement_deemed_income: [0, 0, 0]
     co_state_supplement: [2_382, 3_582, 0]
+
+- name: Colorado pays for only the remaining days in the first month of AND-CS.
+  period: 2017-04
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2017: CO}
+    age: {2017: 50}
+    meets_ssi_disability_criteria: {2017: true}
+    ssi: {2017-04: 705, 2017-05: 705}
+    co_oap_first_month_fraction: {2017-04: 0.4, 2017-05: 1}
+  output:
+    # ($735 - $705) times 12/30 in April, full grant in May.
+    co_state_supplement: {2017-04: 12, 2017-05: 30}
+
+- name: Colorado excludes an inmate from AND-CS even if a reduced SSI payment is reported.
+  period: 2019-01
+  input:
+    state_code: {2019: CO}
+    age: {2019: 40}
+    meets_ssi_disability_criteria: {2019: true}
+    ssi: {2019-01: 30, 2019-02: 30}
+    is_incarcerated: {2019-01: true}
+    ssi_lives_in_medical_treatment_facility: {2019-02: true}
+    ssi_medicaid_pays_majority_of_care: {2019-02: true}
+  output:
+    # The February facility resident gets $79 less $30 of SSI.
+    co_state_supplement_eligible: {2019-01: false, 2019-02: true}
+    co_state_supplement: {2019-01: 0, 2019-02: 49}
+
+- name: Colorado protects the first full facility month under the March 2020 rule.
+  period: 2020-03
+  input:
+    state_code: {2020: CO}
+    age: {2020: 40}
+    meets_ssi_disability_criteria: {2020: true}
+    ssi_lives_in_medical_treatment_facility: {2020-03: true, 2020-04: true}
+    ssi_medicaid_pays_majority_of_care: {2020-03: true, 2020-04: true}
+    medicaid_ltss_is_month_of_institutional_admission: {2020-02: true}
+  output:
+    ssi: {2020-03: 30, 2020-04: 30}
+    # $783 then $79, less $30 of SSI.
+    co_state_supplement: {2020-03: 753, 2020-04: 49}
+
+- name: Colorado retains the ordinary income test against the reduced facility standard.
+  period: 2026-01
+  input:
+    state_code: {2026: CO}
+    age: {2026: 50}
+    meets_ssi_disability_criteria: {2026: true}
+    ssi: 30
+    co_state_supplement_countable_income: 49
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    co_state_supplement: 0
+
+- name: Colorado uses the payment month when a disabled SSI recipient turns 60.
+  period: 2018-08
+  input:
+    state_code: {2018: CO}
+    age: {2018: 60}
+    monthly_age: {2018-07: 59, 2018-08: 60}
+    meets_ssi_disability_criteria: {2018: true}
+    ssi: {2018-07: 700, 2018-08: 700}
+  output:
+    # 3.532(B)(3) transfers the client to OAP in the birthday month.
+    # $750 - $700 in July, then $788 - $700 in August.
+    co_state_supplement: {2018-07: 50, 2018-08: 0}
+    co_oap: {2018-07: 0, 2018-08: 88}
+
+- name: A Colorado facility resident turns 60 and transfers from AND-CS to OAP.
+  period: 2026
+  input:
+    state_code: CO
+    age: 60
+    monthly_age: {2026-03: 59, 2026-04: 60}
+    meets_ssi_disability_criteria: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # No overlapping grant. OAP does not raise the $49 facility grant to $189.
+    ssi: {2026-03: 30, 2026-04: 30}
+    co_state_supplement: {2026-03: 49, 2026-04: 0}
+    co_oap: {2026-03: 0, 2026-04: 49}

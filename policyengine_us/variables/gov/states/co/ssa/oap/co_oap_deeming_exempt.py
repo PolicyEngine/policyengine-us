@@ -46,7 +46,7 @@ class co_oap_deeming_exempt(Variable):
         # each one's income is deemed to the other, can also be
         # self-consistent; the model takes the one in which both are paid.)
         year = period.this_year
-        eligible = person("co_oap_eligible", year)
+        eligible = person("co_oap_eligible_monthly", period)
         receives_oap = eligible & (p.grant_standard - income > PRECISION)
         spouse_of_client = (
             co_oap_couple_total(person, year, eligible.astype(int)) - eligible > 0
