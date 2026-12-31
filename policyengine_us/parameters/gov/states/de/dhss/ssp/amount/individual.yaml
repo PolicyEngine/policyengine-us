@@ -8,6 +8,8 @@ metadata:
   period: month
   label: Delaware SSP individual supplement amount
   reference:
+    - title: POMS SI 01415.049 C.2.a, Delaware individual payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#c2a
     - title: SSA POMS SI PHI01415.008 - Delaware State Supplementary Payment Amounts
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415008PHI
     - title: SSA POMS SI 01415.058 - Payment Levels for State Supplementation, January 2026

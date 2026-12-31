@@ -87,3 +87,16 @@
         de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
   output:
     de_ssp_eligible: true
+
+- name: Case 7, Delaware state-only eligibility ends at the combined federal and state standard.
+  period: 2026-01
+  input:
+    age: 70
+    state_code: DE
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    pension_income: 13_848
+  output:
+    # SI 02005.001 D.2. $1,154 - $20 exactly equals $994 plus $140.
+    ssi: 0
+    de_ssp_eligible: false
+    de_ssp: 0
