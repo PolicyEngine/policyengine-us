@@ -1371,6 +1371,30 @@ finding = "amount.values_list"
 reason = "It reads only the date on which Maine's allowance for a child changes. The amounts themselves come from the formula's own parameters argument."
 until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
 
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ssa/social_security/ss_aime.py"
+function = "_compute_aime"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "Average indexed earnings follow the same year of eligibility as the basic Social Security amount. The retirement age of each year decides which year that is, so the function needs the ages of many years. A formula's own parameters argument is asked for one day at a time."
+until = "Core lets a formula read a parameter for each person's own year, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ssa/social_security/ss_pia.py"
+function = "ss_pia.formula"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "The basic Social Security amount follows the formula of the year in which each worker turned 62 and every cost-of-living increase since then. The workers of one calculation turned 62 in different years, so the formula needs the amounts of many years. A formula's own parameters argument is asked for one day at a time."
+until = "Core lets a formula read a parameter for each person's own year, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ssa/social_security/ss_wep_reduction.py"
+function = "ss_wep_reduction.formula"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "The pension reduction follows the first rate and the bend points of the year in which each worker turned 62. The workers of one calculation turned 62 in different years, so the formula needs the amounts of many years. A formula's own parameters argument is asked for one day at a time."
+until = "Core lets a formula read a parameter for each person's own year, or this row says why the read must stay."
+
 # --- Core's shared usage rules ---------------------------------------------------
 
 [[include]]
