@@ -2,13 +2,8 @@ from policyengine_us.model_api import *
 
 
 def _with_registration_fee(spm_unit, subsidy, period):
-    # A registration payment applies only in the month it was entered
-    # (Minnesota CCAP Policy Manual section 9.3.6).
-    fee_name = "mn_ccap_registration_fee"
-    registration_fee = spm_unit(fee_name, period)
-    if has_input_for_period(spm_unit.simulation, fee_name, period):
-        return subsidy + registration_fee
-    return subsidy
+    # The payment variable handles the month of the charge and the fee limits.
+    return subsidy + spm_unit("mn_ccap_registration_fee_paid", period)
 
 
 class mn_ccap(Variable):

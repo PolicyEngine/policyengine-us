@@ -1,0 +1,49 @@
+# Neb. Rev. Stat. § 77-3172: from 2026, a refundable credit of 10% of the
+# federal adoption credit allowed, refundable and nonrefundable parts together.
+- name: Case 1, federal adoption credit of $10,000 in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    federal_adoption_credit: 10_000
+  output:
+    # 10,000 x 0.1 = 1,000
+    ne_adoption_credit: 1_000
+
+- name: Case 2, federal credit with refundable and nonrefundable parts in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    # Refundable and nonrefundable federal parts claimed together.
+    federal_adoption_credit: 17_280
+  output:
+    # 17,280 x 0.1 = 1,728
+    ne_adoption_credit: 1_728
+
+- name: Case 3, no federal adoption credit in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    federal_adoption_credit: 0
+  output:
+    ne_adoption_credit: 0
+
+- name: Case 4, no credit in 2025, before the credit starts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    federal_adoption_credit: 10_000
+  output:
+    ne_adoption_credit: 0
+
+- name: Case 5, no credit outside Nebraska.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    federal_adoption_credit: 10_000
+  output:
+    ne_adoption_credit: 0

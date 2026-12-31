@@ -1051,3 +1051,18 @@
   output:
     # ceil(350001 / 3) cents is still $1,166.67.
     ri_ui_weekly_benefit_amount: 89
+
+- name: RI wage multiple - eight weeks unemployed at exact equality
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_908.54
+    ri_ui_base_period_wages: 8_862.81
+    weeks_unemployed: 8
+  output:
+    # Lowest feasible second quarter = ceil(295427 / 3) cents = $984.76.
+    # Weekly benefit = floor(3.85% x ($5,908.54 + $984.76) / 2) = $132.
+    ri_ui_weekly_benefit_amount: 132
+    # After one waiting week, 7 x $132 = $924, below both the
+    # 26-week limit and floor(33% x $8,862.81) = $2,924.
+    ri_ui: 924
