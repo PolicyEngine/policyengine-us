@@ -37,6 +37,10 @@ class ne_aabd(Variable):
         # arrive at the state supplement portion.
         standard_of_need = person("ne_aabd_standard_of_need", period)
         federal_ssi = person("ssi_amount_if_eligible", period)
+        # 469 NAC 3-006.01A(1)(d) and 3-006.01A1 (July 8, 2014).
+        # The first documented standard is January 2015.
+        if period.start.year >= 2015:
+            standard_of_need = standard_of_need - spouse_offset(person, period)
         return max_(0, standard_of_need - federal_ssi)
 
     def formula_2021_01_01(person, period, parameters):

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -19,17 +20,15 @@ class nm_works_benefit_group_size(Variable):
         # The plan counts only benefit group members for the standard of
         # need. Income and resources have separate attribution rules.
         person = spm_unit.members
-        member = person("nm_works_benefit_group_member", period)
-        eligible = person("is_citizen_or_legal_immigrant", period.this_year)
-        # Core stores false for a person whose membership wasn't entered. Only
-        # an entered false takes a person out of an ordinary group.
-        entered = reported(person, "nm_works_benefit_group_member", period)
-        outside = ~eligible | (entered & ~member)
-        # Retain any additional people represented by a supplied unit size.
+        name = "nm_works_benefit_group_member"
+        member = person(name, period)
+        if has_input_for_period(person.simulation, name, period):
+            # Core stores false for a person whose membership wasn't entered.
+            # Only an entered false takes a person out of an ordinary group.
+            pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
+            member = member | (~reported(person, name, period) & ~pregnancy_only)
+        # Respect a supplied SPM size unless the roster excludes someone.
         size = spm_unit("spm_unit_size", period.this_year)
-        pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
-        return where(
-            pregnancy_only,
-            spm_unit.sum(member & eligible),
-            max_(0, size - spm_unit.sum(outside)),
-        )
+        size = where(spm_unit.all(member), size, spm_unit.sum(member))
+        eligible = person("is_citizen_or_legal_immigrant", period.this_year)
+        return max_(0, size - spm_unit.sum(member & ~eligible))

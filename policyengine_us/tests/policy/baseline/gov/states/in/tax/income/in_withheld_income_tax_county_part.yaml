@@ -1,0 +1,52 @@
+- name: State withholding alone counts Marion County tax once
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 60_000
+        home_mortgage_interest: 20_000
+        # W-2 box 17 = ($60,000 - $1,000) x 2.95% = $1,740.50.
+        in_withheld_income_tax: 1_740.50
+    tax_units:
+      return:
+        members: [filer]
+        state_sales_tax: 0
+        local_sales_tax: 0
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # $59,000 x 2.02% = $1,191.80.
+    in_county_tax: 1_191.8000
+    # $1,740.50 + $1,191.80 = $2,932.30.
+    state_and_local_sales_or_income_tax: 2_932.3000
+
+- name: Entering both W-2 boxes counts Marion County tax twice
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 60_000
+        home_mortgage_interest: 20_000
+        # Wrong entry (boxes 17 and 19) = $1,740.50 + $1,191.80.
+        # This case only shows why the county part must stay out.
+        in_withheld_income_tax: 2_932.30
+    tax_units:
+      return:
+        members: [filer]
+        state_sales_tax: 0
+        local_sales_tax: 0
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # $2,932.30 + $1,191.80 = $4,124.10, or $1,191.80 too much.
+    state_and_local_sales_or_income_tax: 4_124.1000
