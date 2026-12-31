@@ -6,28 +6,18 @@ class is_medically_needy_for_medicaid(Variable):
     entity = Person
     label = "Medically needy"
     documentation = (
-        "First-pass Medicaid medically needy/spenddown eligibility. This "
-        "models aged, blind, and disabled people in states with a medically "
-        "needy pathway for their category; applies state income and asset "
-        "limits; and subtracts modeled medical expenses from countable income. "
-        "It does not model non-ABD medically needy groups, state budget-period "
-        "timing, anticipated-expense rules, or state-specific spenddown "
-        "administration beyond the annual expense proxy."
+        "Meets a medically needy budget in at least one month and does "
+        "not qualify through a higher-priority Medicaid pathway."
     )
     definition_period = YEAR
     reference = (
-        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-D",
-        "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(i)",
-        "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
-        "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
-        "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
-        # Virginia M0530.300-301, PDF pages 83-85.
-        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
+        "https://www.law.cornell.edu/cfr/text/42/435.301",
+        "https://www.law.cornell.edu/cfr/text/42/435.831",
     )
 
     def formula(person, period, parameters):
-        meets_limits = person("meets_medicaid_medically_needy_limits", period)
         ma = parameters(period).gov.hhs.medicaid
+        months = person("medicaid_medically_needy_coverage_months", period)
         other_categories = [
             category
             for category in ma.eligibility.categories.covered
@@ -38,4 +28,4 @@ class is_medically_needy_for_medicaid(Variable):
             )
         ]
         not_in_other_pathway = add(person, period, other_categories) == 0
-        return meets_limits & not_in_other_pathway
+        return (months > 0) & not_in_other_pathway

@@ -32,6 +32,14 @@ Months eligible for the Buy-In bar the premium tax credit, and the worker's othe
 
 Family Medicaid months have no dates. If they came after the Buy-In, the model can charge the wrong months or none.
 
+### Family medically needy coverage
+
+[Florida](https://www.myflfamilies.com/documents/Family-Related%20Medicaid%20Program%20Fact%20Sheet%20%28October%202025%29.pdf#page=5) covers qualifying pregnant applicants, children and caretakers. Its monthly budget uses the applicant's Medicaid household MAGI and the family income standard without another five-point disregard. Its monthly income is the annual amount divided by 12. A month with different income has no separate entry. From February 9, 2026, exclude [qualifying licensed home health agency aide earnings for care of medically fragile children](https://www.medicaid.gov/medicaid/spa/downloads/FL-25-0011.pdf#page=54) from an entered `medicaid_household_income`. Annual MAGI alone cannot identify these earnings.
+
+Enter `medicaid_family_medically_needy_expenses` separately for each applicant and budget month. Enter the amount still usable after reimbursement and earlier spenddown credits. Florida can count [qualifying state or local public payments and unpaid balances from an unsuccessful month](https://ffic.myflfamilies.com/manual/2600.pdf#page=42). A shared bill may count toward more than one applicant's budget if the state permits. Unspecified months get zero. For example, a two-person Florida family with $6,000 monthly countable income must meet a $5,613 share in that month. The model does not infer verified bills or service dates from annual medical spending.
+
+A qualifying month counts once, even if coverage starts partway through it. Reported transitional family coverage is assigned from January first. Spenddown can add coverage only in later months. Pregnancy spenddown carries through the remaining months of the year under the annual pregnancy assumption. The calculation does not establish carryover from a prior year, determine the exact start day, or infer later changes in pregnancy status. The pre-existing SSI-based spenddown calculation remains an annual proxy.
+
 ### When the Medicaid work requirement can end coverage
 
 [Public Law 119-21, section 71119](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) makes the requirement national on January 1, 2027. Under [CMS letter SMD 26-006](https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf), states can continue assessing compliance while suspending denials and disenrollments through June 30. Other eligibility rules still apply. The model uses announced plans as of December 25, 2026, subject to CMS approval. Alaska has an implementation exemption through June. Arizona has an exemption through March and plans to start on April 1.

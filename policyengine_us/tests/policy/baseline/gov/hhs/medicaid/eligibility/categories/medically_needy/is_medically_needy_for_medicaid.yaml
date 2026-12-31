@@ -1119,7 +1119,6 @@
     medicaid_medically_needy_income_limit: [22_032, 29_868]
     is_medically_needy_for_medicaid: [false, false]
 
-
 # 42 CFR 435.831(d) deducts the expenses of a financially responsible relative:
 # 27,760 - 5,000 - 1,000 = 21,760, within 22,032.
 - name: Case 42, the expenses of a spouse whose income is not counted still reduce income.
@@ -1173,7 +1172,6 @@
     is_ssi_spousal_deeming_applies: [false, false]
     medicaid_medically_needy_income_from_spouse: [2_010, 0]
     is_medically_needy_for_medicaid: [true, false]
-
 
 # 21,770 - 13,000 = 8,770 is above 7,800.
 - name: Case 44, Massachusetts applicant stays above the couple limit with less in expenses.
@@ -2234,3 +2232,127 @@
       h2: {members: [payer_2, patient_2], state_code: PA}
   output:
     medicaid_category: [NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT]
+
+# Florida Appendix A-7. The parent and child each have a two-person
+# filing unit. A single verified family bill can meet both shares in May.
+- name: Florida family qualifies in the month the share is met without an SSI disability.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+        medicaid_family_medically_needy_expenses: {2026-04: 5_612, 2026-05: 5_613}
+        medicaid_cost_if_enrolled: 12_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        medicaid_family_medically_needy_expenses: {2026-04: 5_612, 2026-05: 5_613}
+        medicaid_cost_if_enrolled: 6_000
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    medicaid_category: [MEDICALLY_NEEDY, MEDICALLY_NEEDY]
+    medicaid_medically_needy_coverage_months: [1, 1]
+    is_medicaid_eligible: [true, true]
+    medicaid_enrolled: [true, true]
+    medicaid: [1_000, 500]
+
+- name: Florida pregnancy requires one spenddown for the remaining months of pregnancy.
+  period: 2026
+  input:
+    state_code: FL
+    age: 32
+    is_pregnant: true
+    current_pregnancies: 1
+    employment_income_before_lsr: 72_000
+    medicaid_family_medically_needy_expenses: {2026-10: 5_613}
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 3
+    medicaid_enrolled: true
+
+- name: Florida childless adult with sufficient expenses has no medically needy group.
+  period: 2026
+  input:
+    state_code: FL
+    age: 30
+    employment_income_before_lsr: 72_000
+    medicaid_family_medically_needy_expenses: {2026-10: 7_000}
+  output:
+    is_medically_needy_for_medicaid: false
+    medicaid_medically_needy_coverage_months: 0
+
+- name: Full-year transitional coverage takes priority over a single Florida spenddown bill.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 39_000
+        medicaid_cost_if_enrolled: 12_000
+        medicaid_transitional_coverage_months: 12
+        medicaid_family_medically_needy_expenses: {2026-10: 3_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      parent:
+        is_transitional_for_medicaid: true
+        medicaid_medically_needy_coverage_months: 0
+        medicaid_enrolled: true
+        medicaid: 12_000
+
+- name: Florida excludes a noncustodial tax claimant living apart from the child.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+        medicaid_cost_if_enrolled: 12_000
+        medicaid_family_medically_needy_expenses: {2026-10: 7_000}
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        medicaid_tax_dependent_exception_non_custodial_parent: true
+        medicaid_claiming_tax_unit_id: 11
+      custodian:
+        age: 36
+        person_id: 3
+        is_tax_unit_head: true
+        employment_income_before_lsr: 45_000
+    households:
+      one: {members: [claimant], state_code: FL}
+      two: {members: [custodian, child], state_code: FL}
+    tax_units:
+      one: {members: [claimant, child], tax_unit_id: 11}
+      two: {members: [custodian], tax_unit_id: 22}
+    spm_units:
+      one: {members: [claimant]}
+      two: {members: [custodian, child]}
+    families:
+      one: {members: [claimant]}
+      two: {members: [custodian, child]}
+    marital_units:
+      one: {members: [claimant]}
+      child: {members: [child]}
+      two: {members: [custodian]}
+  output:
+    people:
+      claimant:
+        medicaid_medically_needy_coverage_months: 0
+        medicaid_enrolled: false
+        medicaid: 0

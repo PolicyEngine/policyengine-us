@@ -17,10 +17,8 @@ class fl_medicaid_parent_income_limit(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.fl.dcf.medicaid.parent.income_limit
         size = person("medicaid_household_size", period)
-        capped_size = min_(size, p.max_household_size).astype(int)
-        additional_people = max_(size - p.max_household_size, 0)
-        monthly_standard = (
-            p.amount[capped_size] + additional_people * p.additional_person
+        monthly_standard = person(
+            "fl_medicaid_family_medically_needy_income_limit", period.first_month
         )
         state_group = person.household("state_group_str", period)
         monthly_fpg = fpg(size, state_group, period, parameters) / MONTHS_IN_YEAR
