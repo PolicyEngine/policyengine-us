@@ -136,3 +136,55 @@ def test_illinois_aabd_electricity_allowance_with_california_care_household():
     np.testing.assert_allclose(
         sim.calculate("il_aabd_utility_allowance", MONTH), [5.55, 0], atol=0.01
     )
+
+
+def test_snap_counts_a_twelfth_of_calculated_ohio_cash_in_each_month():
+    # Inspect the TANF component before SNAP applies its own cents rule.
+    from policyengine_core.periods import period
+    from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import (
+        unit_income,
+    )
+
+    situation = {"people": {}, "spm_units": {}, "tax_units": {}, "households": {}}
+    withheld_months = (1, 8, 6, 12)
+    for index, month in enumerate(withheld_months):
+        unit = str(index)
+        members = [unit + suffix for suffix in ("parent", "older", "younger")]
+        situation["people"][members[0]] = {
+            "age": {2025: 35},
+            "employment_income_before_lsr": {2025: 1_477 * 12},
+        }
+        for child, age in zip(members[1:], (8, 5), strict=True):
+            situation["people"][child] = {
+                "age": {2025: age},
+                "is_tax_unit_dependent": {2025: True},
+            }
+        situation["spm_units"][unit] = {
+            "members": members,
+            "is_tanf_enrolled": {2025: True},
+            "takes_up_tanf_if_eligible": {2025: True},
+            "oh_owf_budget_confirmed": {f"2025-{month:02}": True},
+        }
+        situation["tax_units"][unit] = {"members": members}
+        situation["households"][unit] = {"members": members, "state_code": {2025: "OH"}}
+
+    sim = Simulation(situation=situation)
+    units = sim.populations["spm_unit"]
+    months = period("2025").get_subperiods("month")
+
+    def monthly_cash():
+        return np.array(
+            [
+                unit_income(units, month, sim.tax_benefit_system.parameters, "tanf")
+                for month in months
+            ]
+        )
+
+    # ACT 295 gives $623 - ($1,477 - $250) / 2 = $9.50. Average the 11 paid
+    # months under 7 CFR 273.10(c)(2)(i), (3)(i): 11 x $9.50 / 12 = $8.7083.
+    cash = monthly_cash()
+    expected = np.full((12, len(withheld_months)), 104.50 / 12)
+    np.testing.assert_allclose(cash, expected)
+    np.testing.assert_allclose(cash.sum(axis=0), 104.50)
+    sim.set_input("tanf", 2025, np.full(len(withheld_months), 120))
+    np.testing.assert_allclose(monthly_cash(), 10)

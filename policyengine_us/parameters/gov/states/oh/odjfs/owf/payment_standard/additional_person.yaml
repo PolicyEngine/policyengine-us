@@ -4,6 +4,7 @@ values:
   2017-01-01: 118
   2025-01-01: 155
   2026-01-01: 159
+  2027-01-01: 165
 # Through 2024, use the 2017 base and cumulative COLA multiplier.
 # ACT 295 (2025) and ACT 297 (2026) publish nominal amounts with multiplier 1.
 metadata:
@@ -19,3 +20,4 @@ metadata:
       href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Cash/Cash%20Assistance%20Action%20Change%20letter/2024/ACT_295_-_COLA_2025.pdf#page=1
     - title: ODJFS Action Change Transmittal Letter No. 297 - January 1, 2026 COLA Increase
       href: https://dam.assets.ohio.gov/image/upload/v1764089750/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Cash/Cash%20Assistance%20Action%20Change%20letter/2025/ACT_297_-_January_1_2026_Ohio_Works_First_and_Refugee_Cash_Assistance_Cost-of-Living_Increase.pdf#page=1
+    - title: ODJFS Action Change Transmittal Letter No. 301 - January 1, 2027 COLA Increase

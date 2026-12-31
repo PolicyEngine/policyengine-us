@@ -1,0 +1,99 @@
+# January 2027 amounts for six and more people: ODJFS ACT 301, page 1.
+- name: Family of 6 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 6
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_065
+- name: Family of 7 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 7
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_190
+- name: Family of 8 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 8
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_321
+- name: Family of 9 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 9
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_450
+- name: Family of 10 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 10
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_582
+- name: Family of 11 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 11
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_709
+- name: Family of 12 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 12
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_841
+- name: Family of 13 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 13
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 1_973
+- name: Family of 14 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 14
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 2_100
+- name: Family of 15 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 15
+    state_code: OH
+  output:
+    oh_owf_payment_standard: 2_235
+- name: Family of 16 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 16
+    state_code: OH
+  output:
+    # 2,235 + 1 x 165.
+    oh_owf_payment_standard: 2_400
+- name: Family of 17 in January 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 17
+    state_code: OH
+  output:
+    # 2,235 + 2 x 165.
+    oh_owf_payment_standard: 2_565

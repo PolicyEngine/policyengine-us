@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
@@ -81,18 +80,8 @@ class is_tanf_recipient_paid_or_withheld(Variable):
                     & spm_unit("hi_tanf_payment_withheld", month)
                 )
 
-        ohio = state == StateCode.OH
-        if ohio.any() and not _payment_decides(
-            spm_unit, period, {"tanf", "tanf_if_takes_up"}, parameters, {"oh_owf"}
-        ):
-            participating = ohio & spm_unit("takes_up_tanf_if_eligible", period)
-            for month in period.get_subperiods(MONTH):
-                # An entered payment decides its own month. A family's entry for a
-                # month stores zero for all the others.
-                if not has_input_for_period(spm_unit.simulation, "oh_owf", month):
-                    recipient = recipient | (
-                        participating & spm_unit("oh_owf_grant_withheld", month)
-                    )
+        if (state == StateCode.OH).any():
+            recipient = recipient | spm_unit("oh_owf_withheld_with_take_up", period)
 
         new_hampshire = state == StateCode.NH
         if not new_hampshire.any() or _payment_decides(
