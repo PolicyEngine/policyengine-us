@@ -874,3 +874,100 @@
       # 2,910 / 12 = 242.50 and 2,909.88 / 12 = 242.49.
       # (200 + 242.50 + 500) x 12 / 52 = 217.5000 and (200 + 242.49 + 500) x 12 / 52 = 217.4977.
       2026-06: [true, false]
+
+- name: Case 41, wages entered by the month that begin in July beside a farm profit.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        weeks_worked: 52
+        employment_income_before_lsr: 9_600
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1_600, 2026-08: 1_600, 2026-09: 1_600, 2026-10: 1_600, 2026-11: 1_600, 2026-12: 1_600}
+        farm_operations_income: 6_000
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+  output:
+    # The farm profit is income in the months without wages, so SNAP counts by the month.
+    snap_counts_pay_by_month: true
+    is_snap_work_registration_exempt_employed:
+      # 6,000 / 12 = 500. 500 x 12 / 52 = 115.3846, below 217.50.
+      2026-06: false
+      # (1,600 + 500) x 12 / 52 = 484.6154
+      2026-07: true
+    snap_earned_income:
+      2026-07: 2_100
+    snap:
+      # The three months are used up and nothing exempts the farmer.
+      2026-06: 0
+      # 2,100 is above the 1,696 gross income limit.
+      2026-07: 0
+      2026: 0
+
+- name: Case 42, wages that begin in July on each side of the gross income limit, and without a farm.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        weeks_worked: 52
+        employment_income_before_lsr: 7_176
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1_196, 2026-08: 1_196, 2026-09: 1_196, 2026-10: 1_196, 2026-11: 1_196, 2026-12: 1_196}
+        farm_operations_income: 6_000
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        weeks_worked: 52
+        employment_income_before_lsr: 7_176.06
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1_196.01, 2026-08: 1_196.01, 2026-09: 1_196.01, 2026-10: 1_196.01, 2026-11: 1_196.01, 2026-12: 1_196.01}
+        farm_operations_income: 6_000
+      worker:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        employment_income_before_lsr: 9_600
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1_600, 2026-08: 1_600, 2026-09: 1_600, 2026-10: 1_600, 2026-11: 1_600, 2026-12: 1_600}
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      other_farmer_home:
+        members: [other_farmer]
+        housing_cost: 0
+      worker_home:
+        members: [worker]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      other_farmer_home:
+        members: [other_farmer]
+        state_code: KS
+      worker_home:
+        members: [worker]
+        state_code: KS
+  output:
+    # The worker has six months without any income, so their wages stay a yearly average.
+    snap_counts_pay_by_month: [true, true, false]
+    snap:
+      # 9,600 / 12 = 800 for the worker. 800 - 160 - 209 = 431. 30% is 129.30, rounded up
+      # to 130; 298 - 130 = 168.
+      2026-06: [0, 0, 168]
+      # 1,196 + 500 = 1,696, at the gross income limit, and 1,696.01, above it.
+      # 1,696 - 339.20 - 209 = 1,147.80; 30% is over the 298 maximum, so the minimum of
+      # 8% x 298 = 23.84, rounded to 24.
+      2026-07: [24, 0, 168]

@@ -1561,3 +1561,116 @@
   output:
     # The zero is the farmer's own entry, so the 2,000 of farm profit doesn't replace it.
     snap_earned_income: [0, 800]
+
+- name: Another household's entered earnings beside a farm loss without farm profit, and beside wages with farm profit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 15_600
+        farm_operations_income: -13_200
+      profit_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 12_000
+        farm_operations_income: 1_200
+      other_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        snap_earned_income_person: {2026-01: 800}
+    spm_units:
+      loss_home:
+        members: [loss_adult]
+        housing_cost: 0
+      profit_home:
+        members: [profit_adult]
+        housing_cost: 0
+      other_home:
+        members: [other_adult]
+        housing_cost: 0
+    households:
+      loss_home:
+        members: [loss_adult]
+        state_code: KS
+      profit_home:
+        members: [profit_adult]
+        state_code: KS
+      other_home:
+        members: [other_adult]
+        state_code: KS
+  output:
+    # 7 CFR 273.11(a)(2)(ii)(B) takes the farm loss off what is left after the earnings
+    # deduction: 1,300 - 260 = 1,040, less than the loss of 1,100, so 298. Without the
+    # other household the model doesn't take it off wages yet (#9673).
+    # 1,000 of wages and 100 of farm profit: 1,100 - 220 - 209 = 671; 30% is 201.30,
+    # rounded up to 202; 298 - 202 = 96.
+    # 800 - 160 - 209 = 431; 30% is 129.30, rounded up to 130; 298 - 130 = 168.
+    snap: [298, 96, 168]
+
+- name: Another household's entered earnings beside a farm loss without farm profit, in the other order.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        snap_earned_income_person: {2026-01: 800}
+      profit_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 12_000
+        farm_operations_income: 1_200
+      loss_adult:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 15_600
+        farm_operations_income: -13_200
+    spm_units:
+      other_home:
+        members: [other_adult]
+        housing_cost: 0
+      profit_home:
+        members: [profit_adult]
+        housing_cost: 0
+      loss_home:
+        members: [loss_adult]
+        housing_cost: 0
+    households:
+      other_home:
+        members: [other_adult]
+        state_code: KS
+      profit_home:
+        members: [profit_adult]
+        state_code: KS
+      loss_home:
+        members: [loss_adult]
+        state_code: KS
+  output:
+    # The amounts of the case above.
+    snap: [168, 96, 298]
+
+- name: Entered earnings count before the list of SNAP's earned income sources begins in 2009.
+  period: 2008-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 45
+        snap_earned_income_person: 800
+        snap_income_counted_share: 1
+        snap_excluded_child_earner: false
+        snap_gross_self_employment_income_person: 0
+    spm_units:
+      home:
+        members: [adult]
+        snap_self_employment_income_after_expense_deduction: 0
+    households:
+      home:
+        members: [adult]
+        state_code: KS
+  output:
+    snap_earned_income: 800
