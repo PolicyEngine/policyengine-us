@@ -152,9 +152,9 @@ class ri_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    The weekly maximum uses starts within the period. Zero or a blank keeps
-    January 1. A continuing claim still uses January's rate, which can be
-    too high. Enter only the remaining weeks in weeks_unemployed, including
+    The weekly maximum is the one in effect on the day the benefit year
+    began, even if it began in the previous calendar year. Zero or a blank
+    keeps January 1. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
     If weekly earnings are at or above the claim's own weekly amount, the claim
     keeps the January 1 result. A waiting week needs earnings below that amount
@@ -175,7 +175,7 @@ class ri_ui(Variable):
       has a weekly benefit amount at or above that year's minimum.
     - The weekly maximum is set for benefit years that begin from July 1 to
       June 30 (§ 28-44-6(a)(6)). A benefit year that began in January to June
-      2026 has a $745 maximum, but its 2027 weeks are modeled at $777.
+      2026 keeps its $745 maximum for its weeks in 2027.
       The date that matters is
       the Sunday the benefit year began, not the day the claim was filed: for a
       claim filed July 1 to 4, 2026, that is June 28, so the maximum is $745.

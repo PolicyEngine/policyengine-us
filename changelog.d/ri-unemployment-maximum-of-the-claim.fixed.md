@@ -1,0 +1,1 @@
+Rhode Island unemployment claims that began in the previous calendar year now keep the weekly maximum in effect when their benefit year began. For a claim that began June 28, 2026, with 24 paid weeks at the maximum in 2027, benefits fall from $18,648 to $17,880.
