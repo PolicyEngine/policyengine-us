@@ -631,3 +631,107 @@
       h: *first_home
   output:
     ma_tafdc: [9_456, 11_076]
+
+- name: A shared child keeps both parents in the parents' unit.
+  keywords: [teen_parent_unit_membership]
+  # 106 CMR 704.305(A)(1)(b) includes both parents of C. Only R is out.
+  # (1,085 - 12,000 / 12) * 12 + 3 * 450 + 300 = 2,670.
+  period: 2023
+  input:
+    people:
+      G: &mother {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: &teen {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      B: &baby {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      P: &partner {person_id: 4, age: 45, is_tax_unit_head: true, taxable_interest_income: 12_000}
+      R: &student {person_id: 5, age: 20, parent_1_id: 1, parent_2_id: 4, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      C: {person_id: 6, age: 10, parent_1_id: 1, parent_2_id: 4, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, C]}
+      p: &partner_return {members: [P, R]}
+    spm_units:
+      s: {members: [G, T, B, P, R, C]}
+    households:
+      h: {members: [G, T, B, P, R, C], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, false, true, false]
+    ma_tafdc: 2_670.0000
+
+- name: Without the shared child only the student and partner are outside.
+  keywords: [teen_parent_unit_membership]
+  # P has no dependent child in the assistance unit. G, T and B get
+  # 823 * 12 + 2 * 450 + 300 = 11,076.
+  period: 2023
+  input:
+    people:
+      G: *mother
+      T: *teen
+      B: *baby
+      P: *partner
+      R: *student
+    tax_units:
+      g: {members: [G, T, B]}
+      p: *partner_return
+    spm_units:
+      s: {members: [G, T, B, P, R]}
+    households:
+      h: {members: [G, T, B, P, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true, true]
+    ma_tafdc: 11_076.0000
+
+- name: An unreported choice alone lets the teen take the larger grant.
+  keywords: [teen_parent_unit_membership]
+  # 17,400 is below twice poverty (29,160). With R excluded the parents'
+  # unit fails (1,450 - 3 * 200 > 823). T and B get 688 * 12 + 1,200.
+  period: 2023
+  input:
+    people: &low_wages
+      G: {<<: *mother, employment_income_before_lsr: 17_400}
+      T: *teen
+      B: *baby
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 1_800}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: *first_unit
+    households:
+      h: *first_home
+  output:
+    ma_tafdc: 9_456.0000
+
+- name: An unreported choice beside an explicit own unit keeps the prior grant.
+  keywords: [teen_parent_unit_membership]
+  # The missing choice defaults to the parents' unit. Keeping R gives
+  # 1,600 - 4 * 200 = 800 < 952. After the earnings disregard,
+  # (952 - (1,450 - 200) * 0.25) * 12 + 1,200 = 8,874.
+  # The explicit own unit gets 688 * 12 + 1,200 = 9,456.
+  period: 2023
+  input: &mixed_choices
+    <<: *two_families
+    people:
+      <<: *low_wages
+      G2: {person_id: 5, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T2: {person_id: 6, age: 17, parent_1_id: 5, is_tax_unit_head: false}
+      B2: {person_id: 7, age: 0, parent_1_id: 6, is_tax_unit_head: false}
+      R2: {person_id: 8, age: 24, parent_1_id: 5, employment_income_before_lsr: 30_000, is_tax_unit_head: true}
+    spm_units:
+      s: *first_unit
+      s2: &explicit_unit {members: [G2, T2, B2, R2], ma_tafdc_teen_parent_own_unit: true}
+  output:
+    ma_tafdc: [8_874.0000, 9_456.0000]
+
+- name: An unreported choice after an explicit own unit keeps the prior grant.
+  keywords: [teen_parent_unit_membership]
+  # Same grants in reverse order, 688 * 12 + 1,200 and 639.50 * 12 + 1,200.
+  period: 2023
+  input:
+    <<: *mixed_choices
+    spm_units:
+      s2: *explicit_unit
+      s: *first_unit
+    households:
+      h2: *second_home
+      h: *first_home
+  output:
+    ma_tafdc: [9_456.0000, 8_874.0000]

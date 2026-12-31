@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -21,8 +24,7 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
         # The teen parent's own unit excludes the deeming parents' tax units.
         # From 2022, it and the parents' unit both exclude separate returns of
         # linked adult siblings and grandparents without a case of their own.
-        # The teen parent, their children and the children's other parent stay
-        # in the unit regardless of who claims them.
+        # The relative's return cannot exclude a required parent.
         year = period.this_year
         teen_parent = person("ma_tafdc_teen_parent_living_with_parents", year)
         deeming_parent = person("ma_tafdc_teen_parent_deeming_parent", year)
@@ -37,6 +39,11 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
         # The text of 106 CMR 704.320 and 704.305 read for this rule is in force
         # since January 4, 2022.
         if period.start.year >= 2022:
+            # When another household reports a choice, Core fills missing
+            # choices with False. Keep relatives in those defaulted units.
+            units = person.spm_unit.reference_entity
+            entered = reported(units, "ma_tafdc_teen_parent_own_unit", period)
+            filled = units.project(entered.any() & ~entered)
             child_of_deeming_parent = ((first >= 0) & deeming_parent[first]) | (
                 (second >= 0) & deeming_parent[second]
             )
@@ -51,16 +58,19 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
             )
             # A relative with a child or a pregnancy of her own can have a unit of
             # her own, which one amount for the home cannot show. She stays as before.
+            dependent = person("ma_tafdc_eligible_dependent", year)
             own_case = (
-                person("ma_tafdc_eligible_dependent", year)
-                | person("ma_tafdc_pregnancy_eligible", year)
+                dependent | person("ma_tafdc_pregnancy_eligible", year)
             ) & ~teen_or_child
-            # 106 CMR 704.305(A)(1)(b) requires each parent of the child.
-            other_parent = linked_child_count(person, year, child_of_teen_parent) > 0
+            # 106 CMR 704.305(A)(1)(b) requires each parent of a child in
+            # the unit, including a dependent sibling in the parents' unit.
+            child_in_unit = child_of_teen_parent | (~own_unit & dependent)
+            other_parent = linked_child_count(person, year, child_in_unit) > 0
             outside = outside | (
                 person.spm_unit.any(teen_parent)
                 & person.tax_unit.any(relative)
                 & ~person.tax_unit.any(own_case)
                 & ~other_parent
+                & ~filled
             )
         return outside & ~teen_or_child
