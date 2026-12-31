@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
 
 
 class id_chip_premium(Variable):
@@ -30,7 +31,7 @@ class id_chip_premium(Variable):
         # 42 CFR 457.10: premiums fall on enrollees, children who have the coverage.
         charged_child = (
             person("is_chip_eligible_child", period)
-            & person("chip_enrolled", period)
+            & enrolled_in_chip(person, period)
             & ~person("is_american_indian_or_alaska_native_for_chip", period)
         )
         n_chip_children = tax_unit.sum(charged_child)

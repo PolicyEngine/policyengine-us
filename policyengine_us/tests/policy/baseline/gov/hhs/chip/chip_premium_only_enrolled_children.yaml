@@ -424,3 +424,235 @@
     wi_chip_premium: [0.0000, 0.0000, 1320.0000, 660.0000]  # [0, 0, 2, 1] × $55 × 12
     tx_chip_premium: [0.0000, 0.0000, 0.0000, 0.0000]  # 0 × $35
     al_chip_premium: [208.0000, 0.0000, 0.0000, 0.0000]  # 2 × $104
+
+# A person whose chip_enrolled is left blank keeps the modeled enrollment.
+- name: Wisconsin charges for both children when only one child's enrollment is entered.
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      <<: *family
+      a: {<<: *older, chip_enrolled: true}
+  output:
+    chip_premium: 1320.0000  # 2 × $55 × 12
+
+- name: Wisconsin charges for the sibling when one child is entered as not enrolled.
+  period: 2026
+  input:
+    <<: *wages
+    people: &half_family
+      <<: *family
+      a: {<<: *older, chip_enrolled: false}
+  output:
+    chip_premium: 660.0000  # 1 × $55 × 12
+
+- name: Wisconsin charges nothing when the sibling with a blank declines CHIP.
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      <<: *half_family
+      b: {<<: *younger, takes_up_chip_if_eligible: false}
+  output:
+    chip_premium: 0.0000  # 0 × $55 × 12
+
+- name: Connecticut charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *ct
+    people: &half
+      a: {<<: *child, age: 10, chip_enrolled: false}
+      b: {<<: *child, age: 8}
+  output:
+    ct_chip_premium: 360.0000  # min(1 × $30, $50) × 12
+
+- name: Idaho charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *id
+    people: *half
+  output:
+    id_chip_premium: 180.0000  # 1 × $15 × 12
+
+- name: Illinois charges for the child whose enrollment is blank.
+  period: 2022
+  input:
+    <<: *il
+    people: *half
+  output:
+    il_chip_premium: 480.0000  # min(1 × $40, $80) × 12
+
+- name: Indiana charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *indiana
+    people: *half
+  output:
+    in_chip_premium: 504.0000  # 1 child, $42 × 12
+
+- name: Massachusetts charges for the child whose enrollment is blank.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *ma
+    people: *half
+  output:
+    ma_chip_premium: 369.6000  # 1 × $30.80 × 12
+
+- name: Georgia charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *ga
+    people: *half
+  output:
+    ga_chip_premium: 432.0000  # min(1 × $36, $72) × 12
+
+- name: Iowa charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *ia
+    people: *half
+  output:
+    ia_chip_premium: 240.0000  # min(1 × $20, $40) × 12
+
+- name: Florida charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *fl
+    people: *half
+  output:
+    fl_chip_premium: 240.0000  # $20 × 12
+
+- name: Kansas charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *ks
+    people: *half
+  output:
+    ks_chip_premium: 600.0000  # $50 × 12
+
+- name: Louisiana charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *la
+    people: *half
+  output:
+    la_chip_premium: 600.0000  # $50 × 12
+
+- name: Texas charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    <<: *tx
+    people: *half
+  output:
+    tx_chip_premium: 35.0000  # 1 family × $35
+
+- name: Michigan charges for the child whose enrollment is blank.
+  period: 2023
+  input:
+    <<: *mi
+    people: *half
+  output:
+    mi_chip_premium: 120.0000  # $10 × 12
+
+- name: Alabama charges for the child whose enrollment is blank.
+  period: 2026
+  input:
+    people: *half
+    tax_units: *income250
+    households:
+      home: {members: [a, b], state_code: AL}
+  output:
+    al_chip_premium: 104.0000  # 1 × $104
+
+- name: One family's entered enrollment leaves the other families' premiums alone.
+  period: 2026
+  input:
+    people:
+      a: &ten {<<: *child, age: 10}
+      b: &eight {<<: *child, age: 8}
+      c: &entered {<<: *ten, chip_enrolled: true}
+      d: *ten
+      e: *ten
+      f: &entered_out {<<: *ten, chip_enrolled: false}
+      g: *eight
+    tax_units:
+      blank: &blank {members: [a, b], tax_unit_medicaid_income_level: 2.75}
+      confirmed: &confirmed {members: [c], tax_unit_medicaid_income_level: 2.75}
+      texan: &texan {members: [d], tax_unit_medicaid_income_level: 1.70}
+      kansan: &kansan {members: [e], tax_unit_medicaid_income_level: 2.30}
+      mixed: &mixed {members: [f, g], tax_unit_medicaid_income_level: 2.80}
+    families:
+      blank: {members: [a, b]}
+      confirmed: {members: [c]}
+      texan: {members: [d]}
+      kansan: {members: [e]}
+      mixed: {members: [f, g]}
+    households:
+      blank: &blank_home {members: [a, b], state_code: WI}
+      confirmed: &confirmed_home {members: [c], state_code: WI}
+      texan: &texan_home {members: [d], state_code: TX}
+      kansan: &kansan_home {members: [e], state_code: KS}
+      mixed: &mixed_home {members: [f, g], state_code: CT}
+  output:
+    wi_chip_premium: [1320.0000, 660.0000, 0.0000, 0.0000, 0.0000]  # [2, 1] × $55 × 12
+    tx_chip_premium: [0.0000, 0.0000, 35.0000, 0.0000, 0.0000]  # 1 family × $35
+    ks_chip_premium: [0.0000, 0.0000, 0.0000, 600.0000, 0.0000]  # $50 × 12
+    ct_chip_premium: [0.0000, 0.0000, 0.0000, 0.0000, 360.0000]  # min(1 × $30, $50) × 12
+
+- name: The same families in reverse order keep their premiums.
+  period: 2026
+  input:
+    people:
+      g: *eight
+      f: *entered_out
+      e: *ten
+      d: *ten
+      c: *entered
+      b: *eight
+      a: *ten
+    tax_units: {mixed: *mixed, kansan: *kansan, texan: *texan, confirmed: *confirmed, blank: *blank}
+    families:
+      mixed: {members: [f, g]}
+      kansan: {members: [e]}
+      texan: {members: [d]}
+      confirmed: {members: [c]}
+      blank: {members: [a, b]}
+    households: {mixed: *mixed_home, kansan: *kansan_home, texan: *texan_home, confirmed: *confirmed_home, blank: *blank_home}
+  output:
+    wi_chip_premium: [0.0000, 0.0000, 0.0000, 660.0000, 1320.0000]  # [1, 2] × $55 × 12
+    tx_chip_premium: [0.0000, 0.0000, 35.0000, 0.0000, 0.0000]  # 1 family × $35
+    ks_chip_premium: [0.0000, 600.0000, 0.0000, 0.0000, 0.0000]  # $50 × 12
+    ct_chip_premium: [360.0000, 0.0000, 0.0000, 0.0000, 0.0000]  # min(1 × $30, $50) × 12
+
+# A Marketplace plan at the interview ends the modeled eligibility for CHIP. The
+# entered enrollment says that the child got CHIP later. $36,788 / $21,640 = 1.70.
+- name: Texas exempts an American Indian child whose enrollment is entered.
+  period: 2026
+  input: &later_chip
+    people:
+      parent: &texan_parent {age: 35, employment_income: 36_788, immigration_status: CITIZEN}
+      child: &later_child
+        age: 10
+        immigration_status: CITIZEN
+        has_marketplace_health_coverage_at_interview: true
+        chip_enrolled: true
+        is_american_indian_or_alaska_native_for_chip: true
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    is_chip_eligible: [false, false]
+    tx_chip_premium: 0.0000  # exempt under 42 CFR 457.535
+
+- name: Texas charges for another child whose enrollment is entered.
+  period: 2026
+  input:
+    <<: *later_chip
+    people:
+      parent: *texan_parent
+      child: {<<: *later_child, is_american_indian_or_alaska_native_for_chip: false}
+  output:
+    is_chip_eligible: [false, false]
+    tx_chip_premium: 35.0000  # 1 family × $35

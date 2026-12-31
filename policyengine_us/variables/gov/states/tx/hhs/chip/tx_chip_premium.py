@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
 
 
 class tx_chip_premium(Variable):
@@ -26,7 +27,8 @@ class tx_chip_premium(Variable):
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         # 42 CFR 457.10: premiums fall on enrollees, people who have the coverage.
-        chargeable = person("chip_enrolled", period)
+        enrolled = enrolled_in_chip(person, period)
+        chargeable = enrolled
         # The cited Texas fee schedule begins in 2021. Preserve earlier
         # results where the model backfills the schedule.
         if period.start.year >= 2021:
@@ -38,7 +40,7 @@ class tx_chip_premium(Variable):
                 person("age", period) < parameters(period).gov.hhs.chip.child.max_age
             )
             exempt_child = (
-                person("is_chip_eligible", period)
+                (person("is_chip_eligible", period) | enrolled)
                 & fee_group
                 & child
                 & person("is_american_indian_or_alaska_native_for_chip", period)

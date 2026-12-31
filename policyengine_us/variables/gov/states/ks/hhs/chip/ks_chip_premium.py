@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
 
 
 class ks_chip_premium(Variable):
@@ -28,7 +29,7 @@ class ks_chip_premium(Variable):
         )
         has_chip_member = tax_unit.any(
             person("is_chip_eligible", period)
-            & person("chip_enrolled", period)
+            & enrolled_in_chip(person, period)
             & ~exempt_child
         )
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
