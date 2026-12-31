@@ -1,5 +1,6 @@
 # 7 U.S.C. 2015(d)(2)(A), (o)(3)(D): a parent exempt from TANF work
-# by age isn't subject to that rule. Assume three months used unless entered.
+# by age isn't subject to that rule. Assume three months used unless an
+# entry or a waiver establishes how many remain.
 # Each family gets 1,200 / 12 = 100 a month, below the standard deduction.
 # With zero net income, the 2026 maximum changes in October:
 # one person = 298 x 9 + 306 x 3 = 3,600
@@ -91,16 +92,16 @@
   input:
     <<: *nh
     households: {home: {members: *members, state_code: IL}}
-  # 546 + 298 x 8 + 306 x 3
-  output: {snap: 3_848}
+  # January waived, then the first three months: 546 x 4 + 298 x 5 + 306 x 3.
+  output: {snap: 4_592}
 
 - name: New York's default county is waived through February
   period: 2026
   input:
     <<: *nh
     households: {home: {members: *members, state_code: NY}}
-  # 546 x 2 + 298 x 7 + 306 x 3
-  output: {snap: 4_096}
+  # January and February waived, then three months: 546 x 5 + 298 x 4 + 306 x 3.
+  output: {snap: 4_840}
 
 - name: New Jersey defers TANF work at 62
   period: 2026
@@ -108,7 +109,10 @@
     <<: *nh
     households: {home: {members: *members, state_code: NJ}}
   output:
-    meets_snap_work_requirements_person: {2026-03: [false, true]}
+    # March is within the first three months after the January waiver ended.
+    meets_snap_work_requirements_person:
+      2026-03: [true, true]
+      2026-05: [false, true]
 
 - name: New Jersey still requires TANF work at 61
   period: 2026
@@ -125,7 +129,10 @@
     people: {parent: {age: 61}, child: {age: 15}}
     households: {home: {members: *members, state_code: DC}}
   output:
-    meets_snap_work_requirements_person: {2026-03: [false, true]}
+    # March is within the first three months after the December waiver ended.
+    meets_snap_work_requirements_person:
+      2026-03: [true, true]
+      2026-04: [false, true]
 
 - name: DC still requires TANF work at 60
   period: 2026
