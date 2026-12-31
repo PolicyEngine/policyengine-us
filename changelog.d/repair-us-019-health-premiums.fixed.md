@@ -1,2 +1,2 @@
-Exclude Colorado OmniSalud premium subsidies from household health benefits when the tax unit declines subsidized coverage, a reduction of $6,000 a year for an adult with a $6,000 benchmark premium.
+Exclude Colorado OmniSalud premium subsidies from the value of health coverage when the tax unit declines subsidized coverage, a reduction of $6,000 a year for an adult with a $6,000 benchmark premium. If a reform counts health benefits in net income, household health benefits fall by the same amount, unless the reform's own list still names `co_omnisalud`.
 Stop subtracting the tax-exempt interest or Social Security of a person outside the ACA tax family from ACA household income when a reform leaves that interest, or all Social Security, out of the MAGI additions.

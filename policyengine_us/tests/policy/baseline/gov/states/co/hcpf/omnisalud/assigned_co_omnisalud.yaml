@@ -192,3 +192,43 @@
   output:
     household_net_income: 23_200  # $16,000 + $7,200
     household_net_income_including_health_benefits: 23_200  # + $7,200 - $7,200
+
+- name: An entered health subtotal leaves the other homes' income alone.
+  period: 2024
+  input: &entered_subtotal
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [co_omnisalud]
+    people: *people
+    tax_units: *units
+    households:
+      first: *first
+      second: *second
+      third: &entered {<<: *third, household_health_benefits: 6_000}
+  output:
+    # Blank subtotals become zero. $10,000 + $0, $10,000 + $6,000,
+    # and $16,000 + $6,000 - $6,000 for the home with an entered subtotal.
+    household_net_income_including_health_benefits: [10_000.0000, 16_000.0000, 16_000.0000]
+
+- name: An entered health subtotal leaves the other homes' income alone in reverse order.
+  period: 2024
+  input:
+    <<: *entered_subtotal
+    people: *reverse_people
+    tax_units: *reverse_units
+    households: {third: *entered, second: *second, first: *first}
+  output:
+    # Only the first home has $6,000 of overlap. Only the last declines.
+    household_net_income_including_health_benefits: [16_000.0000, 16_000.0000, 10_000.0000]
+
+- name: An entered health subtotal overlaps only up to the benchmark.
+  period: 2024
+  input:
+    <<: *entered_subtotal
+    households:
+      first: {<<: *first, household_health_benefits: 5_999.99}
+      second: {<<: *second, household_health_benefits: 6_000}
+      third: {<<: *third, household_health_benefits: 6_000.01}
+  output:
+    # $10,000 plus coverage plus any subtotal above the $6,000 shared amount.
+    household_net_income_including_health_benefits: [10_000.0000, 16_000.0000, 16_000.0100]
