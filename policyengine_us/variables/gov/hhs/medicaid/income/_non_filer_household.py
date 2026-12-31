@@ -130,7 +130,9 @@ def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=F
     total = values + spouse_sum
     own = np.arange(person.count)
     child = person("medicaid_non_filer_child_age_eligible", period)
-    parent = person("is_parent", period)
+    parent = person("is_parent", period) | (
+        person("own_children_in_household", period) > 0
+    )
     head_or_spouse = person("is_tax_unit_head_or_spouse", period)
     head_spouse_count = person.tax_unit("head_spouse_count", period)
     joint = head_or_spouse & (head_spouse_count == 2)

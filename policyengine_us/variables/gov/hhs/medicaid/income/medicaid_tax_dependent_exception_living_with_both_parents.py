@@ -9,7 +9,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     group_member_indices,
     has_parent_ids,
-    unlinked_parent,
+    possible_parent,
 )
 
 
@@ -29,10 +29,11 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             & person("medicaid_claimed_by_parent_in_tax_unit", period)
         )
         # For a child without ids, the family and tax unit proxies count only
-        # parents some of whose children no parent id names; without links
-        # this is is_parent. A filer who claims the child's spouse on another
+        # parents some of whose children no parent id names. A child count
+        # still identifies a parent when another home supplies is_parent.
+        # A filer who claims the child's spouse on another
         # return is that spouse's parent, not the child's (in_law_rule).
-        parent = unlinked_parent(person, period)
+        parent = possible_parent(person, period)
         is_in_law = in_law_rule(person, period)
         own_index = np.arange(person.count)
         family_parents = np.zeros(person.count, dtype=int)
@@ -40,12 +41,20 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             family_parents += (
                 (member >= 0) & parent[member] & ~is_in_law(member, own_index)
             )
-        # A parent about the filer's age who is listed on the return, but whom
-        # the filer can't claim, is the child's other parent.
+        # Even across generations, infer a second parent if their count
+        # covers all the children and the head's exceeds the older dependents.
         age = person("age", period)
-        filer_age = person.tax_unit.max(person("is_tax_unit_head", period) * age)
+        head = person("is_tax_unit_head", period)
+        filer_age = person.tax_unit.max(head * age)
+        own = person("own_children_in_household", period)
+        children = person.tax_unit.sum(claimed_child)
+        grown = person.tax_unit.sum(
+            person("is_tax_unit_dependent", period) & ~claimed_child
+        )
+        filer_own = person.tax_unit.max(head * own)
+        shared = (own > 0) & (own >= children) & (filer_own > grown)
         listed_partner = person("medicaid_listed_claim_fails", period) & (
-            np.abs(filer_age - age) < PARENT_AGE_GAP
+            (np.abs(filer_age - age) < PARENT_AGE_GAP) | shared
         )
         proxy = (family_parents > 1) & (
             person.tax_unit.sum(parent & ~listed_partner) == 1
@@ -59,7 +68,6 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
         # established co-resident spouse is the other parent.
         first, second = medicaid_parent_indices(person, period)
         two_parents = (first >= 0) & (second >= 0)
-        head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         filing_status = person.tax_unit("filing_status", period)
