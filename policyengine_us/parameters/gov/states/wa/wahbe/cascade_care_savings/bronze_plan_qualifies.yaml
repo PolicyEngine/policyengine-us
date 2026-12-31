@@ -1,6 +1,6 @@
 description: Washington allows a bronze plan for members without federal subsidies under Cascade Care Savings when this is true.
 values:
-  2026-01-01: false
+  0000-01-01: false
   2027-01-01: true
 
 metadata:

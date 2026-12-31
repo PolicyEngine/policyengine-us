@@ -319,3 +319,37 @@
   input: *bronze_home
   output:
     wa_cascade_care_savings: 0
+
+- name: Member eligibility in a year before the program
+  # The model's amounts start in 2015. Here only the plan level is tested,
+  # so silver passes and bronze doesn't.
+  period: 2014
+  input: &before
+    people:
+      a: &early
+        age: 35
+        immigration_status: CITIZEN
+        is_aca_ptc_eligible: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        is_asylum_applicant_without_lawful_presence: false
+        wa_apple_health_expansion_eligible: false
+        wa_apple_health_kids_eligible: false
+        wa_cascade_care_savings_credit_barred_by_status: false
+      b: *early
+    tax_units:
+      first: &early_silver {members: [a], selected_marketplace_plan_category: SILVER}
+      second: &early_bronze {members: [b], selected_marketplace_plan_category: BRONZE}
+    households: {ha: *home, hb: *home_b}
+  output:
+    wa_cascade_care_savings_member_eligible: [true, false]
+
+- name: Member eligibility before the program with the returns reversed
+  period: 2014
+  input:
+    <<: *before
+    tax_units:
+      second: *early_bronze
+      first: *early_silver
+  output:
+    wa_cascade_care_savings_member_eligible: [true, false]
