@@ -1,0 +1,1 @@
+Include Schedule H household employment taxes in federal tax when employers report qualifying wages. In 2025, $4,000 subject to both payroll and unemployment taxes adds $636. The Social Security wage cap applies once per employer, so combined wages above the cap can understate tax.

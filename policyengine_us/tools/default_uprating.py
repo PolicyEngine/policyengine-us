@@ -67,6 +67,8 @@ INPUT_VARIABLES = [
     "taxable_401k_distributions",
     "farm_rent_income",
     "unreported_payroll_tax",
+    "household_employee_wages",
+    "household_employee_unemployment_wages",
     "traditional_ira_contributions_desired",
     "tax_exempt_401k_distributions",
     "alimony_expense",
