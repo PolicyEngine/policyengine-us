@@ -88,9 +88,15 @@ def two_parents_can_be_home(person, period):
     return ~elsewhere & (possible >= 2)
 
 
-def nh_all_children_not_deprived(person, period):
+def nh_all_children_not_deprived(person, period, minor):
     """Only a full year of settled decisions can exclude a caretaker."""
-    child = person("is_medicaid_dependent_child", period)
+    dependent = person("is_medicaid_dependent_child", period)
+    first, second = co_resident_parent_indices(person, period)
+    both_linked = (first >= 0) & (second >= 0)
+    # 42 CFR 435.4 doesn't ask a parent to claim the child. A minor on their own
+    # return who names one parent at home is in that parent's care too.
+    own_return = minor & ~dependent & ((first >= 0) ^ (second >= 0))
+    child = dependent | own_return
     settled = child & two_parents_can_be_home(person, period)
     for month in period.get_subperiods(MONTH):
         if not settled.any():
@@ -111,16 +117,14 @@ def nh_all_children_not_deprived(person, period):
     def in_care(children):
         cares = linked_child_count(person, period, children) > 0
         for member in household_member_indices(person):
-            cares |= filer & (member >= 0) & (unit == unit[member]) & children[member]
+            claimed = (children & dependent)[member] & (unit == unit[member])
+            cares |= filer & (member >= 0) & claimed
         return cares | (together & couple.any(cares))
 
-    # A child whose support isn't settled can still be this parent's own. A
-    # child without any id can be anybody's. A child who names one parent is
-    # this parent's only if the parent's own child count shows it.
-    unsettled = child & ~settled
-    unnamed = person.household.any(unsettled & ~has_parent_ids(person, period))
-    may_be_own = unnamed | counts_partly_named_child(person, period, unsettled)
-    return in_care(settled) & ~in_care(unsettled) & ~may_be_own
+    # An unsettled child with a missing parent link on another return could also
+    # be in this parent's care. Keep the annual result when uncertain.
+    incomplete = person.household.any(dependent & ~settled & ~both_linked)
+    return in_care(settled) & ~in_care(child & ~settled) & ~incomplete
 
 
 class is_parent_for_medicaid_nfc(Variable):
@@ -145,8 +149,10 @@ class is_parent_for_medicaid_nfc(Variable):
         # NH-13-0017-MM1 S25 retains deprivation from January 2014.
         # The single-parent proxy cannot establish monthly unemployment.
         nh = (state == "NH") & qualifies
+        age_limit = p.dependent_child.age_limit[state]
         if nh.any():
-            qualifies &= ~(nh & nh_all_children_not_deprived(person, period))
+            minor = person("age", period) < age_limit
+            qualifies &= ~(nh & nh_all_children_not_deprived(person, period, minor))
         # Annual parameters use January 1, so Hawaii's November 10, 2016
         # amendment first affects the 2017 calculation.
         needs_enrollment = (state == "HI") & p.dependent_child.hi_requires_enrollment
@@ -180,7 +186,6 @@ class is_parent_for_medicaid_nfc(Variable):
         # the caretaker lives with and doesn't require them to claim the
         # child. Parent ids name the child's parents, and a parent's spouse
         # at home is a caretaker too (paragraph (2) of the definition).
-        age_limit = p.dependent_child.age_limit[state]
         covered = eligible & (person("age", period) < age_limit)
         is_parent = (linked_child_count(person, period, covered) > 0) | (
             counts_partly_named_child(person, period, covered)

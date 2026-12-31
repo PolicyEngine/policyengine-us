@@ -22,7 +22,9 @@ class nh_medicaid_parental_support_status(Variable):
         "and the other works 100 or more hours. Do not infer a decision from "
         "weekly hours, annual averages or the parents' relative earnings. "
         "Twelve monthly decisions that the child is not deprived count without "
-        "a second parent ID if another possible parent lives in the home."
+        "a second parent ID if another possible parent lives in the home. They "
+        "don't count while another dependent child at home lacks both such "
+        "decisions and two parent IDs that name people in the home."
     )
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.4",
