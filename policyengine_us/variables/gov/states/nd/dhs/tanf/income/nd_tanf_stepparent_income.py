@@ -9,9 +9,6 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_
     entered_left_out_child,
     names_entered_stepparent,
 )
-from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_court_ordered_support_paid import (
-    deductible_support,
-)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
     stepparent_pays_child_care,
@@ -78,8 +75,8 @@ def income_left(person, period, parameters, stepparent, child_care=0):
     counted_support = max_(max_(support, 0) - excluded, 0)
     unearned = person("nd_tanf_gross_unearned_income", period) - support
 
-    paid = deductible_support(person, period)
-    expenses = paid + paid_premiums(person, period) + child_care
+    paid = add(person, period, ["child_support_expense", "alimony_expense"])
+    expenses = max_(paid, 0) + paid_premiums(person, period) + child_care
     income = earned + unearned + counted_support - own_needs - expenses
     ssi = person("nd_tanf_receives_ssi", period)
     return where(ssi, 0, max_(income, 0))

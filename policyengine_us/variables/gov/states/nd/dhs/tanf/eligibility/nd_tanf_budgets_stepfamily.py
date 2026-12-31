@@ -149,15 +149,13 @@ def _can_leave_people_out(spm_unit, period, parameters):
     child_support = person("child_support_expense", period.this_year)
     alimony = person("alimony_expense", period.this_year)
     pays_both = spm_unit.any(child_support > 0) & spm_unit.any(alimony > 0)
-    payer = (child_support > 0) | (alimony > 0)
-    unknown = person("nd_tanf_court_ordered_support_paid", period) < 0
     return (
         (spm_unit("nd_tanf_unsettled_child_support", period) <= 0)
         & _every_place_is_known(spm_unit, period, parameters)
         & ~_grown_child_counts(spm_unit, period)
         & ~_minor_caretaker_beside_adult(spm_unit, period)
         & ~_parent_on_ssi_has_support(spm_unit, period)
-        & ~(pays_both & spm_unit.any(payer & unknown))
+        & ~pays_both
     )
 
 
@@ -197,8 +195,7 @@ class nd_tanf_budgets_stepfamily(Variable):
         "because the two together would take the grant further from the state's "
         "amount: a grown child at home has a child or a pregnancy of their own beside "
         "another eligible child, or is a dependent with income or with a child, or "
-        "the family pays both child support and alimony without reporting the "
-        "court-ordered amount for every payer. The same holds if support is "
+        "the family pays both child support and alimony. The same holds if support is "
         "entered for a parent on SSI, because the model leaves it out even if it is "
         "for a child at home. Enter it for the child. They stay in too if a parent "
         "under 18 files a return beside an adult caretaker: the manual counts a minor "
