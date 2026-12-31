@@ -43,10 +43,12 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
         family_size = _family_unit_size(tax_unit, period)
         state_group = tax_unit.household("state_group_str", period)
         family_fpg = fpg(family_size, state_group, period, parameters)
-        # A senior credit amount that nobody entered counts as zero. The homestead
-        # excess credit then pays no more than the two credits would together.
+        # Missing covered tax leaves the computed senior credit at zero. With
+        # separate $10 refund minima, that can increase the amount applied by
+        # just under $20 when both actual credits would fall below the minima.
         qualifies = _qualifies_for_heptc(tax_unit, period, parameters, family_fpg)
         amt = tax_unit("alternative_minimum_tax", period)
         dv_claim = tax_unit("wv_sctc_disabled_veteran_credit_claim_status", period)
         dv_claimed = dv_claim == dv_claim.possible_values.CLAIMED
-        return qualifies & (amt == 0) & ~dv_claimed
+        co_owner_bar = tax_unit("wv_heptc_co_owner_over_income_limit", period)
+        return qualifies & (amt == 0) & ~dv_claimed & ~co_owner_bar

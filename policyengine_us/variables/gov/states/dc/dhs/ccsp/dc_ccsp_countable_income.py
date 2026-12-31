@@ -94,16 +94,24 @@ def _may_be_the_unnamed_parent(person, period, members):
     return result
 
 
-def annual_family_income(spm_unit, period, members, sources):
+def annual_family_cents(spm_unit, period, members, sources):
     # Restore cents before summing. A float32 monthly total can put the
     # family on the wrong side of a limit even when each entry is exact.
     person = spm_unit.members
     cents = np.zeros(person.count, dtype=np.float64)
     for source in sources:
-        monthly = has_input_for_period(person.simulation, source, period)
-        amount = person(source, period if monthly else period.this_year)
-        cents += np.rint(amount.astype(np.float64) * 100) * (12 if monthly else 1)
-    return spm_unit.sum(where(members, cents, 0)) / 100
+        annual = person(source, period.this_year).astype(np.float64)
+        amount = np.rint(annual * 100)
+        if has_input_for_period(person.simulation, source, period):
+            # A monthly array can contain padding for annual entries.
+            monthly = person(source, period).astype(np.float64)
+            amount = where(monthly != 0, np.rint(monthly * 100) * 12, amount)
+        cents += amount
+    return spm_unit.sum(where(members, cents, 0))
+
+
+def annual_family_income(spm_unit, period, members, sources):
+    return annual_family_cents(spm_unit, period, members, sources) / 100
 
 
 def adjusted_standards(spm_unit, period, parameters):
@@ -129,12 +137,34 @@ def adjusted_standards(spm_unit, period, parameters):
 
 def fee_ratio(person, period, parameters):
     unit = person.spm_unit.reference_entity
-    ratio = unit("dc_ccsp_countable_income", period) / unit("spm_unit_fpg", period)
-    standards = adjusted_standards(unit, period, parameters)
-    if standards is not None:
-        changed, annual, guideline, _ = standards
-        ratio = where(changed, annual / guideline, ratio)
-    return unit.project(ratio)
+    if not current_family_rules(period):
+        income = unit("dc_ccsp_countable_income", period)
+        return unit.project(income / unit("spm_unit_fpg", period))
+
+    year = period.this_year
+    members = family_members(unit, period)
+    guideline = unit("spm_unit_fpg", year)
+    changed = unit.any(~members)
+    if changed.any():
+        group = unit.household("state_group_str", year)
+        adjusted = fpg(unit.sum(members), group, year, parameters)
+        guideline = where(changed, adjusted, guideline)
+
+    sources = parameters(period).gov.states.dc.dhs.ccsp.income.countable_income.sources
+    cents = annual_family_cents(unit, period, members, sources)
+    if has_input_for_period(unit.simulation, "dc_ccsp_countable_income", period):
+        monthly = unit("dc_ccsp_countable_income", period).astype(np.float64)
+        cents = where(monthly != 0, np.rint(monthly * 100) * 12, cents)
+
+    # Each scale row begins at its whole percentage label.
+    guideline_cents = np.rint(guideline.astype(np.float64) * 100)
+    percent = np.floor_divide(
+        100 * cents,
+        guideline_cents,
+        out=np.zeros_like(guideline_cents),
+        where=guideline_cents > 0,
+    )
+    return unit.project(percent / 100)
 
 
 class dc_ccsp_countable_income(Variable):

@@ -176,3 +176,107 @@
     dc_tanf_demographic_eligible_person: [false, true, true]
     # The sibling belongs to the unit, so $1,200 / 12 = $100 counts.
     dc_tanf_countable_income: 100
+
+- name: GAC wages and workers' compensation do not change TANF countable income
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+        pension_income: 1_200
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 3_600
+        monthly_hours_worked: 160
+        workers_compensation: 1_200
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # The GAC child's wages and compensation are outside the TANF unit.
+    # The caretaker's pension is $1,200 / 12 = $100.
+    dc_tanf_countable_income: 100
+
+- name: Dependent care does not offset a TANF member's pension
+  period: 2026-01
+  input:
+    state_code: DC
+    pension_income: 1_200
+    dc_tanf_childcare_deduction: 100
+  output:
+    # max($0 earnings - $100 dependent care, $0) + $1,200 / 12 = $100.
+    dc_tanf_countable_income: 100
+
+- name: Only the TANF member's earnings cover care in a mixed household
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 40
+        dc_tanf_earned_income_after_disregard_person: 100
+      related:
+        age: 5
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: true
+      unrelated:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        dc_tanf_earned_income_after_disregard_person: 50
+    spm_units:
+      unit:
+        members: [adult, related, unrelated]
+        dc_tanf_childcare_deduction: 80
+    tax_units:
+      unit:
+        members: [adult, related, unrelated]
+    households:
+      home:
+        members: [adult, related, unrelated]
+        state_code: DC
+  output:
+    # The $50 is already excluded. $100 - $80 leaves $20.
+    dc_tanf_countable_earned_income: 100
+    dc_tanf_countable_income: 20
+
+- name: Care costs stop at earnings and leave the pension intact
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+      c: {age: 40}
+    spm_units:
+      below:
+        members: [a]
+        dc_tanf_countable_earned_income: 100
+        dc_tanf_countable_unearned_income: 50
+        dc_tanf_childcare_deduction: 99.99
+      at_limit:
+        members: [b]
+        dc_tanf_countable_earned_income: 100
+        dc_tanf_countable_unearned_income: 50
+        dc_tanf_childcare_deduction: 100
+      above:
+        members: [c]
+        dc_tanf_countable_earned_income: 100
+        dc_tanf_countable_unearned_income: 50
+        dc_tanf_childcare_deduction: 100.01
+    households:
+      below: {members: [a], state_code: DC}
+      at_limit: {members: [b], state_code: DC}
+      above: {members: [c], state_code: DC}
+  output:
+    # $50 + max($100 - care, $0).
+    dc_tanf_countable_income: [50.01, 50, 50]
