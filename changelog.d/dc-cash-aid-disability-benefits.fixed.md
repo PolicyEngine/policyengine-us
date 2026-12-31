@@ -1,1 +1,1 @@
-D.C.'s TANF and General Assistance for Children count `disability_benefits` as unearned income (D.C. Code § 4-205.05(4); ESA Policy Manual, Part VI, Section 4.10). TANF counts them only for people whom the entries put in the assistance unit.
+D.C.'s TANF and General Assistance for Children count `disability_benefits` as unearned income (D.C. Code § 4-205.05(4); ESA Policy Manual, Part VI, Section 4.10). They count only if the entries show one assistance unit with the person in it.

@@ -117,7 +117,7 @@
     # units: $629, $504 and $629 + $0.
     dc_tanf: [9_636, 7_548, 2_436, 11_796]
 
-- name: Case 5, a pregnant filer's disability pension counts without a child at home.
+- name: Case 5, a pregnant person's disability pension counts without a child at home.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -132,3 +132,130 @@
   output:
     # $504 - $200 = $304 a month.
     dc_tanf: 3_648
+
+- name: Case 6, a second unit in the home keeps its payment.
+  # The first adult has a $1,000 monthly disability pension, which uses up the
+  # payment of their own unit.
+  # 1: beside a parent and child, a pregnant sister with an own tax return.
+  # 2: two pregnant sisters.
+  # 3: two sisters with a child each. The first claims both children, and the
+  # children's parent ids name each sister and a parent who lives elsewhere.
+  # 4: as 3, but own_children_in_household shows the parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 38, disability_benefits: 12_000}
+      child1: {age: 9, is_tax_unit_dependent: true}
+      sister1: {age: 30, is_pregnant: true}
+      first2: {age: 31, is_pregnant: true, disability_benefits: 12_000}
+      second2: {age: 30, is_pregnant: true}
+      first3: {age: 38, person_id: 31, disability_benefits: 12_000}
+      first_child3: {age: 9, person_id: 32, is_tax_unit_dependent: true, parent_1_id: 31, parent_2_id: 91}
+      second3: {age: 35, person_id: 33}
+      second_child3: {age: 6, person_id: 34, is_tax_unit_dependent: true, parent_1_id: 33, parent_2_id: 92}
+      first4: {age: 38, own_children_in_household: 1, disability_benefits: 12_000}
+      first_child4: {age: 9, is_tax_unit_dependent: true}
+      second4: {age: 35, own_children_in_household: 1}
+      second_child4: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [parent1, child1]}
+      return2: {members: [sister1]}
+      return3: {members: [first2]}
+      return4: {members: [second2]}
+      return5: {members: [first3, first_child3, second_child3]}
+      return6: {members: [second3]}
+      return7: {members: [first4, first_child4, second_child4]}
+      return8: {members: [second4]}
+    spm_units:
+      unit1: {members: [parent1, child1, sister1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [first2, second2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [first3, first_child3, second3, second_child3], dc_tanf_meets_work_requirements: true}
+      unit4: {members: [first4, first_child4, second4, second_child4], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [parent1, child1, sister1], state_code: DC}
+      home2: {members: [first2, second2], state_code: DC}
+      home3: {members: [first3, first_child3, second3, second_child3], state_code: DC}
+      home4: {members: [first4, first_child4, second4, second_child4], state_code: DC}
+  output:
+    # The payment for everybody at home: $803, $629, $983 and $983 a month. By law
+    # the other unit gets $504, $504, $629 and $629, and the first gets nothing.
+    dc_tanf: [9_636, 7_548, 11_796, 11_796]
+
+- name: Case 7, a pension leaves the payment alone if its owner may be outside the unit.
+  # 1: a grandparent claims an adult child and a grandchild. The parent is at home,
+  # so the grandparent isn't in the unit.
+  # 2: a married couple whose child has another parent elsewhere. The child's parent
+  # may choose to stay out.
+  # 3: the spouse of a pregnant person. The pregnant person alone is the unit.
+  # 4: a parent without an eligible immigration status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1: {age: 62, disability_benefits: 9_600}
+      parent1: {age: 35, is_tax_unit_dependent: true}
+      child1: {age: 8, is_tax_unit_dependent: true}
+      parent2: {age: 36, person_id: 21}
+      stepparent2: {age: 35, person_id: 22, disability_benefits: 9_600}
+      child2: {age: 8, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 91}
+      spouse3: {age: 31, disability_benefits: 7_200}
+      pregnant3: {age: 30, is_pregnant: true}
+      parent4: {age: 35, immigration_status: UNDOCUMENTED, disability_benefits: 4_800}
+      child4: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [grandparent1, parent1, child1]}
+      return2: {members: [parent2, stepparent2, child2]}
+      return3: {members: [spouse3, pregnant3]}
+      return4: {members: [parent4, child4]}
+    spm_units:
+      unit1: {members: [grandparent1, parent1, child1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [parent2, stepparent2, child2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [spouse3, pregnant3], dc_tanf_meets_work_requirements: true}
+      unit4: {members: [parent4, child4], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [grandparent1, parent1, child1], state_code: DC}
+      home2: {members: [parent2, stepparent2, child2], state_code: DC}
+      home3: {members: [spouse3, pregnant3], state_code: DC}
+      home4: {members: [parent4, child4], state_code: DC}
+  output:
+    # The payment for everybody at home: $803, $803, $629 and $629 a month.
+    dc_tanf_countable_disability_benefits: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    dc_tanf: [9_636, 9_636, 7_548, 7_548]
+
+- name: Case 8, a disability pension counts where the entries show one family.
+  # 1: a parent of two children on one tax return, and no other adult.
+  # 2: two parents with separate tax returns. The ids of both children name them.
+  # 3: a grandparent claims an adult child and a grandchild, whose id names the
+  # adult child. That parent has the pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, disability_benefits: 2_400}
+      first_child1: {age: 8, is_tax_unit_dependent: true}
+      second_child1: {age: 6, is_tax_unit_dependent: true}
+      first_parent2: {age: 35, person_id: 21}
+      second_parent2: {age: 37, person_id: 22, disability_benefits: 2_400}
+      first_child2: {age: 8, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22}
+      second_child2: {age: 6, person_id: 24, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22}
+      grandparent3: {age: 62, person_id: 31}
+      parent3: {age: 35, person_id: 32, is_tax_unit_dependent: true, disability_benefits: 2_400}
+      child3: {age: 8, person_id: 33, is_tax_unit_dependent: true, parent_1_id: 32, parent_2_id: 91}
+    tax_units:
+      return1: {members: [parent1, first_child1, second_child1]}
+      return2: {members: [first_parent2, first_child2]}
+      return3: {members: [second_parent2, second_child2]}
+      return4: {members: [grandparent3, parent3, child3]}
+    spm_units:
+      unit1: {members: [parent1, first_child1, second_child1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [first_parent2, second_parent2, first_child2, second_child2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [grandparent3, parent3, child3], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [parent1, first_child1, second_child1], state_code: DC}
+      home2: {members: [first_parent2, second_parent2, first_child2, second_child2], state_code: DC}
+      home3: {members: [grandparent3, parent3, child3], state_code: DC}
+  output:
+    # $803, $983 and $803 a month, less $200. The grandparent isn't in the unit by
+    # law, so the third home should get $629 - $200.
+    dc_tanf: [7_236, 9_396, 7_236]
