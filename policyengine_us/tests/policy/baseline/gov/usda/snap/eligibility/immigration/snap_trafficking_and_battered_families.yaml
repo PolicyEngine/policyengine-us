@@ -1,0 +1,67 @@
+# USDA FY 2024 maximum allotments and deductions, contiguous states.
+# All three count. Under 7 CFR 273.10(e), $1,300 - $260 (20%) - $198 = $842.
+# Rent of $9,600 / 12 less $421 (half of $842) gives $379 below the $672 cap.
+# Net income is $842 - $379 = $463. SNAP is $766 - ceil(0.30 x $463) = $627.
+- name: Case 1, Ohio counts a certified trafficking survivor on arrival and two citizen children.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        years_since_us_entry: 0
+        employment_income: 15_600
+        employment_income_before_lsr: 15_600
+      older:
+        age: 8
+        immigration_status: CITIZEN
+      younger:
+        age: 4
+        immigration_status: CITIZEN
+    spm_units:
+      family:
+        members: [parent, older, younger]
+        housing_cost: 9_600
+    households:
+      home:
+        members: [parent, older, younger]
+        state_code: OH
+  output:
+    snap_unit_size: 3
+    snap_earned_income: 1_300
+    snap_net_income: 463
+    snap: 627
+
+# USDA FY 2024 maximum allotments and deductions, contiguous states.
+# All three count. Under 7 CFR 273.10(e), $1,300 - $260 (20%) - $198 = $842.
+# Rent of $9,600 / 12 less $421 (half of $842) gives $379 below the $672 cap.
+# Net income is $842 - $379 = $463. SNAP is $766 - ceil(0.30 x $463) = $627.
+- name: Case 2, Ohio counts a qualified battered parent after five years and two citizen children.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        years_since_us_entry: 5
+        employment_income: 15_600
+        employment_income_before_lsr: 15_600
+      older:
+        age: 8
+        immigration_status: CITIZEN
+      younger:
+        age: 4
+        immigration_status: CITIZEN
+    spm_units:
+      family:
+        members: [parent, older, younger]
+        housing_cost: 9_600
+    households:
+      home:
+        members: [parent, older, younger]
+        state_code: OH
+  output:
+    snap_unit_size: 3
+    snap_earned_income: 1_300
+    snap_net_income: 463
+    snap: 627

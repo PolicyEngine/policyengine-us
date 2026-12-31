@@ -175,3 +175,22 @@
     # The 400 state credit exceeds 15% x 1,000 = 150.
     # Part B deductions are 2,000 + (1,000 - 400) = 2,600.
     ma_part_b_taxable_income_deductions: 2_600
+
+- name: The filer deducts only their own bank interest
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        taxable_interest_income: 40
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        taxable_interest_income: 400
+    household:
+      state_code: MA
+  output:
+    # The filer deducts their $40 of interest, below the $100 cap.
+    ma_part_b_taxable_income_deductions: 40

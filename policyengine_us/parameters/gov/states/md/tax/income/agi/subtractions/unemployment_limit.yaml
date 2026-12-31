@@ -1,0 +1,33 @@
+description: Maryland allows the code yy unemployment subtraction through this federal adjusted gross income in tax years 2020 and 2021.
+SINGLE:
+  2013-01-01: 0
+  2020-01-01: 75_000
+  2022-01-01: 0
+SEPARATE:
+  2013-01-01: 0
+  2020-01-01: 75_000
+  2022-01-01: 0
+JOINT:
+  2013-01-01: 0
+  2020-01-01: 100_000
+  2022-01-01: 0
+HEAD_OF_HOUSEHOLD:
+  2013-01-01: 0
+  2020-01-01: 100_000
+  2022-01-01: 0
+SURVIVING_SPOUSE:
+  2013-01-01: 0
+  2020-01-01: 100_000
+  2022-01-01: 0
+metadata:
+  propagate_metadata_to_children: true
+  breakdown:
+    - filing_status
+  label: Maryland unemployment subtraction federal AGI limit
+  unit: currency-USD
+  period: year
+  reference:
+    - title: Maryland Laws 2021, Chapter 39, Tax-General § 10-208(y)
+      href: https://mgaleg.maryland.gov/2021RS/chapters_noln/Ch_39_sb0496T.pdf#page=6
+    - title: Maryland 2021 Resident Booklet, subtraction code yy
+      href: https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2021.pdf#page=18

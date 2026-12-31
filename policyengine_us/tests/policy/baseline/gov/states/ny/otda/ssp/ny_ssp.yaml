@@ -896,3 +896,27 @@
   output:
     ny_ssp_living_arrangement: [LIVING_WITH_OTHERS, LIVING_WITH_OTHERS, LIVING_WITH_OTHERS]
     ny_ssp: [23, 23, 23]
+
+# NY Social Services Law 209(2)(c), 2017. $1,001.48 less $735.
+- name: A family care resident in the Bronx gets the downstate premium in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 65
+    ny_ssp_care_setting: FAMILY_CARE
+    county: BRONX_COUNTY_NY
+  output:
+    ny_ssp: 266.48
+
+# NY Social Services Law 209(2)(d), 2019. $1,176 less $771.
+- name: A residential care resident in Albany gets the upstate rate in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 65
+    ny_ssp_care_setting: RESIDENTIAL_CARE
+    county: ALBANY_COUNTY_NY
+  output:
+    ny_ssp: 405

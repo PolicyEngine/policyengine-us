@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.ccap.copay.me_ccap_parent_fee import (
+    ward_fees,
+)
 
 
 class me_ccap(Variable):
@@ -23,4 +26,12 @@ class me_ccap(Variable):
 
         actual_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         capped_expenses = min_(actual_expenses, max_reimbursement)
-        return max_(capped_expenses - parent_fee, 0)
+        combined = max_(capped_expenses - parent_fee, 0)
+        charge = person("me_ccap_ward_charge", period)
+        separate = spm_unit.any(charge > 0)
+        if not separate.any():
+            return combined
+        fees, payable = ward_fees(spm_unit, period, parameters)
+        capped = min_(charge, weekly_market_rate * weekly_to_monthly)
+        payments = where(payable, max_(capped - fees, 0), 0)
+        return where(separate, spm_unit.sum(payments), combined)

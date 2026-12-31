@@ -11,6 +11,7 @@ class monthly_unemployment_compensation(Variable):
     default_value = -1
     label = "Unemployment compensation received in the month"
     documentation = (
+        "Only SNAP and Pennsylvania's cash aid use this entry so far. "
         "Keep actual annual unemployment_compensation unchanged. For each person "
         "with varying pay, enter all twelve months including zeros for both "
         "wages and unemployment pay if received. For full months of regular "

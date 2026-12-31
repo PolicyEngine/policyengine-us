@@ -330,6 +330,21 @@ def _install_ltci_multidim_hook():
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 sim._ltss_init_done = True
+                # Core notes the original person rows, including axis targets,
+                # before filling missing pay with zero in every chart cell.
+                for name in (
+                    "ut_ccap_employment_pay",
+                    "ut_ccap_self_employment_profit",
+                ):
+                    entries = getattr(self, "input_rows", {}).get(name)
+                    if entries:
+                        sim.get_holder(name)._ut_ccap_rows = {
+                            (sim.branch_name, key): (
+                                self.entity_counts["people"],
+                                frozenset(rows),
+                            )
+                            for key, (_, rows) in entries.items()
+                        }
                 if isinstance(raw_input, dict):
                     try:
                         import copy
@@ -836,6 +851,21 @@ def _install_ltci_multidim_hook():
                     ) | {(branch_name, _p_h_set)}
                 except Exception:
                     pass
+                if v_name_s == "own_children_in_household":
+                    # The marker above turns even an unchanged default into
+                    # an answer. Core may have kept the old CCFA calculations.
+                    affected = set()
+                    for population in sim_s.populations.values():
+                        for name, holder in population._holders.items():
+                            if (
+                                name.startswith("ma_ccfa")
+                                or name == "ma_child_care_subsidies"
+                            ):
+                                holder._drop_computed()
+                                affected.add(name)
+                    if affected:
+                        for key in [k for k in sim_s._fast_cache if k[0] in affected]:
+                            del sim_s._fast_cache[key]
                 if v_name_s in (
                     "is_ssi_aged_blind_disabled",
                     "is_in_foster_care",
@@ -1386,6 +1416,13 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             if start is None or start.year == 2021:
                 return value
 
+    def members(group):
+        # Match _membership without turning implicit singletons into supplied ones.
+        names = group.get("members", [])
+        return (
+            [str(name) for name in names] if isinstance(names, list) else [str(names)]
+        )
+
     people = situation.get("people", {})
     units = situation["tax_units"]
     changed = {}
@@ -1395,15 +1432,24 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
         singles = {
             ("supplied", key)
             for key, group in situation["marital_units"].items()
-            if len(group.get("members", [])) == 1
+            if len(members(group)) == 1
         }
         married = {
             name
-            for family in situation.get("families", {}).values()
-            if _is_true(entered(family, "is_married"))
-            for name in family["members"]
+            for plural, flag in (
+                ("families", "is_married"),
+                ("spm_units", "spm_unit_is_married"),
+            )
+            for group in situation.get(plural, {}).values()
+            if _is_true(entered(group, flag))
+            for name in members(group)
         }
-        for key, unit in units.items():
+    except (_LeaveToCore, KeyError, TypeError, AttributeError):
+        # Leave malformed groups to Core's situation validation.
+        return situation
+
+    for key, unit in units.items():
+        try:
             if entered(unit, "filing_status") is not None or any(
                 _is_true(entered(unit, field))
                 for field in (
@@ -1414,7 +1460,7 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             ):
                 continue
             adults = []
-            for name in unit["members"]:
+            for name in members(unit):
                 row = people[name]
                 child = entered(row, "is_child")
                 if child is None:
@@ -1440,9 +1486,9 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
                 ):
                     continue
                 changed[key] = {**unit, "mt_rebate_unmarried_filer": {"2021": True}}
-    except (_LeaveToCore, KeyError, TypeError, AttributeError):
-        # Leave malformed groups to Core's situation validation.
-        return situation
+        except (_LeaveToCore, KeyError, TypeError, AttributeError):
+            # Incomplete evidence on one return must not affect another.
+            continue
     if not changed:
         return situation
     return {**situation, "tax_units": {**units, **changed}}
@@ -1490,6 +1536,30 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         route_payroll_overrides(situation)
         situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
+        # Preserve each original answer before role completion and Core's
+        # zero filling. A supplied zero income is itself meaningful.
+        for group, source, marker in (
+            ("people", "is_tax_unit_dependent", "aca_nondependent_entered"),
+            ("tax_units", "medicaid_magi", "aca_base_income_entered"),
+        ):
+            records = situation.get(group)
+            if not isinstance(records, dict):
+                continue
+            for record in records.values():
+                if not isinstance(record, dict) or record.get(source) is None:
+                    continue
+                values = record[source]
+                if not isinstance(values, dict):
+                    values = {default_period: values}
+                entered = {
+                    year: True
+                    for year, value in values.items()
+                    if year is not None
+                    and value is not None
+                    and (source == "medicaid_magi" or not value)
+                }
+                if entered:
+                    record[marker] = entered
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
@@ -1743,6 +1813,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_str: (1 if p_str in supplied else 0) for p_str in all_periods
                     }
 
+            # Core stores a month's answer to this yearly question for its year.
+            # Enter it there, so that another person's yearly answer keeps it.
+            for p_data in people.values():
+                answers = p_data.get("is_veteran") if isinstance(p_data, dict) else None
+                for k in list(answers) if isinstance(answers, dict) else []:
+                    pk = _parse_period(k)
+                    if pk is not None and pk.unit in ("month", "day"):
+                        answer, year = answers.pop(k), str(pk.start.year)
+                        if answers.get(year) is None:
+                            answers[year] = answer
             # Record answers before sparse boolean inputs default to false.
             _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
@@ -4215,6 +4295,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
     swept_names = set()
     swept_periods_by_index = {}
     state_periods = {}
+    record_only = False
     for dimension in axes if isinstance(axes, (list, tuple)) else ():
         if not isinstance(dimension, (list, tuple)):
             continue
@@ -4234,14 +4315,14 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 if ax_period is not None:
                     year = period(ax_period).start.year
                     if state_periods.setdefault(year, ax_period) != ax_period:
-                        return None
+                        record_only = True
             except (ValueError, TypeError):
                 return None
             swept_names.add(ax_name)
             swept_periods_by_index.setdefault(int(ax_index), set()).add(ax_period)
 
     if len(swept_names) > 1:
-        return None
+        record_only = True
     swept_field = next(iter(swept_names), None)
 
     def member_name(value, enum):
@@ -4273,7 +4354,6 @@ def _normalize_household_states(people, households, default_period, axes=None):
 
     rows = []
     code_periods = set()
-    mixed_dates = False
     for index, (hh_name, household) in enumerate(households.items()):
         if not isinstance(household, dict):
             return None
@@ -4287,13 +4367,13 @@ def _normalize_household_states(people, households, default_period, axes=None):
             for date in states.keys() | names.keys() | fips.keys():
                 for year in covered_years(date):
                     if state_periods.setdefault(year, date) != date:
-                        mixed_dates = True
+                        record_only = True
         except (ValueError, TypeError):
             # Leave invalid periods to Core's validation.
             return None
         swept_dates = swept_periods_by_index.get(index, set())
         if swept_dates:
-            # Bail out if a swept household supplies a conflicting higher-level
+            # Leave states to Core if a swept household supplies a higher-level
             # state input on a swept period (or any period when the axis period
             # is unspecified), so we never pop higher-level inputs from fixed
             # households while leaving them on the swept household.
@@ -4305,7 +4385,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 else set()
             )
             if higher and (None in swept_dates or (higher & swept_dates)):
-                return None
+                record_only = True
         code_periods.update(states)
         rows.append((index, hh_name, household, states, names, fips, swept_dates))
 
@@ -4320,10 +4400,15 @@ def _normalize_household_states(people, households, default_period, axes=None):
         hh_name: (states.keys() | names.keys() | fips.keys() | swept_dates) - {None}
         for _, hh_name, _, states, names, fips, swept_dates in rows
     }
-    if mixed_dates:
+    if record_only:
+        # Core stores a state that starts after January from that month on, so
+        # it fills no calendar year.
         for hh_name, home_dates in given.items():
             given[hh_name] = {
-                str(year) for date in home_dates for year in covered_years(date)
+                str(year)
+                for date in home_dates
+                if period(date).start.month == 1
+                for year in covered_years(date)
             }
     dates = set().union(*given.values())
     some_blank = any(home_dates != dates for home_dates in given.values())
@@ -4333,7 +4418,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 date: date in home_dates for date in sorted(dates)
             }
 
-    if mixed_dates or not code_periods:
+    if record_only or not code_periods:
         if not some_blank:
             return None
         return _include_unlisted_people(people, updated_households)
