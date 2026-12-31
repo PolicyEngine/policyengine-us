@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
+    unless_total_entered,
 )
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
@@ -78,5 +79,7 @@ class hi_tanf_gross_earned_income_person(Variable):
         profit = farm_and_partnership_profit(person, year)
         if np.any(profit):
             profit = where(is_clear_member(person, year), profit, 0)
+            total = "tanf_gross_earned_income"
+            profit = unless_total_entered(person, total, period, profit)
         earned += _whole_monthly_dollars(profit.astype(np.float64) / MONTHS_IN_YEAR)
         return where(counted & ~exempt, earned, 0)

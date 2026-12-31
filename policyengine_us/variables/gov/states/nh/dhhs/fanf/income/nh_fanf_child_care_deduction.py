@@ -1,12 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
-    farm_and_partnership_profit,
-)
 from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
     fanf_amount,
 )
 from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_gross_earned_income import (
-    is_clear_member,
+    monthly_profit,
 )
 
 
@@ -27,12 +24,10 @@ class nh_fanf_child_care_deduction(Variable):
         person = spm_unit.members
 
         # Determine if any earner is full-time (≥$377/month)
-        profit = farm_and_partnership_profit(person, period.this_year)
-        if np.any(profit):
-            profit = where(is_clear_member(person, period.this_year), profit, 0)
-        earned_income = (
-            person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
-        )
+        # A pupil's farm profit doesn't show that a parent works.
+        earned_income = person("tanf_gross_earned_income", period) + monthly_profit(
+            person, period
+        ) * person("is_tax_unit_head_or_spouse", period.this_year)
         is_full_time = earned_income >= p.full_time_threshold
         any_full_time = spm_unit.any(is_full_time)
 

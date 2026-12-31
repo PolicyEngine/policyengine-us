@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
     income_counts,
 )
@@ -40,8 +41,13 @@ def is_clear_member(person, year):
 
 def gross_cents(person, period, parameters, kind):
     name = f"tanf_gross_{kind}_income"
-    if has_input_for_period(person.simulation, name, period):
-        return entered_cents(person, name, period)
+    # Core stores zero for people without an entry once somebody enters the month.
+    entered = has_entry(person, name, period)
+    direct = 0
+    if entered.any():
+        direct = entered_cents(person, name, period)
+    if entered.all():
+        return direct
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources[kind]:
@@ -52,7 +58,7 @@ def gross_cents(person, period, parameters, kind):
         if np.any(profit):
             profit = np.where(is_clear_member(person, period.this_year), profit, 0)
         total += np.rint(profit.astype(np.float64) * 100)
-    return total
+    return np.where(entered, direct, total)
 
 
 def earned_cents(spm_unit, period, parameters):

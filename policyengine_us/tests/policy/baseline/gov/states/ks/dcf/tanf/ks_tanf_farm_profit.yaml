@@ -271,3 +271,46 @@
     <<: *mixed
     people: {<<: *people, other: *head, c: *student_income, d: *child}
   output: {ks_tanf: [2_700, 5_148]}  # 12 * [225, 429].
+
+# Each farmer earns 600 a month, 0.40 * (600 - 90) = 204. One enters the
+# January total, the other February. Neither changes the other's month.
+- name: Two farmers enter different months
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      adult: &january {age: 42, farm_operations_income: 7_200, tanf_gross_earned_income: {2026-01: 600}}
+      other: &february {age: 42, farm_operations_income: 7_200, tanf_gross_earned_income: {2026-02: 600}}
+      c: {age: 12}
+      d: {age: 9}
+  output: {ks_tanf: [2_700, 2_700]}  # 12 * (429 - 204) each.
+
+- name: Two farmers enter different months in reverse
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, adult: *february, other: *january, c: {age: 12}, d: {age: 9}}
+  output: {ks_tanf: [2_700, 2_700]}  # 12 * (429 - 204) each.
+
+# An aunt or uncle isn't in the case. The entries only show that the head is
+# no parent, so the home keeps its earlier grant for two.
+- name: The child's two parents live elsewhere
+  period: 2026
+  input: &elsewhere
+    people: &relatives
+      adult: {age: 42, person_id: 1, farm_operations_income: 24_000}
+      a: {age: 9, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+    tax_units: {unit: {members: &two [adult, a]}}
+    spm_units: {unit: {members: *two}}
+    households: {home: {members: *two, state_code: KS, county_str: JOHNSON_COUNTY_KS}}
+  output:
+    ks_tanf: 4_224  # 12 * 352. By law the child alone gets 12 * 186.
+
+- name: Only one parent ID names somebody elsewhere
+  period: 2026
+  input:
+    <<: *elsewhere
+    people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
+  output:
+    ks_tanf: 0  # The head can be the other parent. 0.40 * (2,000 - 90) > 352.

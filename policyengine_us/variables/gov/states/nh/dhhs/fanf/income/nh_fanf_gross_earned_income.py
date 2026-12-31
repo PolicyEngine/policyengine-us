@@ -1,9 +1,14 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
+    unless_total_entered,
 )
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
+)
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    full_time_student,
+    in_k12_school,
 )
 
 
@@ -23,6 +28,20 @@ def is_clear_member(person, year):
     return member & ~home.any(maybe_grown_child)
 
 
+def monthly_profit(person, period):
+    """A month of the farm and partnership profit that counts.
+
+    A person's entered monthly total of earnings already includes it.
+    """
+    year = period.this_year
+    profit = farm_and_partnership_profit(person, year)
+    if np.any(profit):
+        profit = where(is_clear_member(person, year), profit, 0)
+        total = "tanf_gross_earned_income"
+        profit = unless_total_entered(person, total, period, profit)
+    return profit / MONTHS_IN_YEAR
+
+
 class nh_fanf_gross_earned_income(Variable):
     value_type = float
     entity = Person
@@ -37,18 +56,17 @@ class nh_fanf_gross_earned_income(Variable):
 
     def formula(person, period, parameters):
         # Current RSA 167:80 IV(b) and He-W 654.04(a)(5). Earlier years were not checked.
-        # K-12 attendance and full-time status default to true at ages 5-17.
-        year = period.this_year
-        in_school = person("is_in_k12_school", year) | person(
-            "is_in_secondary_school", year
+        # K-12 attendance and full-time status default to true at ages 5-17, also
+        # beside another home that enters them.
+        in_school = in_k12_school(person, period) | person(
+            "is_in_secondary_school", period.this_year
         )
         exclude = (
             person("nh_fanf_dependent_child", period)
-            & person("is_full_time_student", year)
+            & full_time_student(person, period)
             & in_school
         )
-        profit = farm_and_partnership_profit(person, year)
-        if np.any(profit):
-            profit = where(is_clear_member(person, year), profit, 0)
-        earned = person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
+        earned = person("tanf_gross_earned_income", period) + monthly_profit(
+            person, period
+        )
         return where(exclude, 0, earned)

@@ -275,3 +275,53 @@
     <<: *mixed
     people: {<<: *people, adult: *head, a: *student_income, b: *child}
   output: {hi_tanf: [6_216, 9_456]}  # 12 * [518, 788].
+
+# The entered 500 a month already holds 6,000 of farm profit.
+# 500 - 100 - 200 = 200, less 55% leaves 90.
+- name: Entered monthly earnings stand by themselves
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &entered
+        age: 42
+        farm_operations_income: 6_000
+        tanf_gross_earned_income: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+  output: {hi_tanf: 8_376}  # 12 * (788 - 90).
+
+- name: Entered monthly earnings before a home without them
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, parent: *entered, adult: {age: 42, farm_operations_income: 12_000}, a: {age: 12}, b: {age: 9}}
+  output: {hi_tanf: [8_376, 6_216]}  # 12 * [698, 518].
+
+- name: Entered monthly earnings after a home without them
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, adult: *entered, a: {age: 12}, b: {age: 9}}
+  output: {hi_tanf: [6_216, 8_376]}  # 12 * [518, 698].
+
+# An aunt or uncle isn't in the case. The entries only show that the head is
+# no parent, so the home keeps its earlier grant for two.
+- name: The child's two parents live elsewhere
+  period: 2026
+  input: &elsewhere
+    people: &relatives
+      parent: {age: 42, person_id: 1, farm_operations_income: 24_000}
+      a: {age: 9, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+    tax_units: {unit: {members: &two [parent, a]}}
+    spm_units: {unit: {members: *two}}
+    households: {home: {members: *two, state_code: HI}}
+  output:
+    hi_tanf: 7_524  # 12 * 627. By law the child alone gets 12 * 582.
+
+- name: Only one parent ID names somebody elsewhere
+  period: 2026
+  input:
+    <<: *elsewhere
+    people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
+  output:
+    hi_tanf: 0  # The head can be the other parent. 2,000 a month is over the limit.
