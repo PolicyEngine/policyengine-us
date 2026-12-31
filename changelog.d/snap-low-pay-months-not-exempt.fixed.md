@@ -1,0 +1,1 @@
+In a month whose wages SNAP counts by month, high pay in the rest of the year no longer exempts a worker from the three-month time limit. A Kansas adult who has used the three months, enters no work hours and earns $400 a month to June 2026 and $3,200 a month from July gets $0 for the year instead of $1,584.
