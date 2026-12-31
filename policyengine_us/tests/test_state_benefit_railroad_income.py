@@ -869,6 +869,7 @@ FEDERAL_GAPS = {
         "Texas now reads Lifeline income, which omits Railroad Retirement benefits. "
         "Repair due by January 15, 2027."
     ),
+    "is_lifeline_eligible": "Lifeline income test: TX LifeLine",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
     # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.

@@ -6,6 +6,10 @@ from policyengine_us.variables.gov.states.ny.hhs.medicaid.ny_non_magi_daca_medic
 from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
     _school_meal_child_categorical_eligibility,
 )
+from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
+    current_guideline_and_ratio,
+    meal_input_mask,
+)
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     whole_dollar_ratio_limit,
 )
@@ -37,13 +41,20 @@ def federal_free_lunch(spm_unit, period, parameters):
     ):
         child |= person("is_school_meal_categorically_eligible", period)
     categorical = household | spm_unit.any(in_school & child)
-    ratio = spm_unit("school_meal_fpg_ratio", period)
+    guideline, ratio = current_guideline_and_ratio(spm_unit, period, parameters)
     limit = whole_dollar_ratio_limit(
         parameters(period).gov.usda.school_meals.income.limit.FREE,
-        spm_unit("school_meal_fpg", period),
+        guideline,
         ratio.dtype,
     )
-    return reported | (participating & (categorical | (ratio <= limit)))
+    within_limit = ratio <= limit
+    income = "school_meal_countable_income"
+    if has_input_for_period(spm_unit.simulation, income, period):
+        # One unit's entry leaves 0 for the others, which isn't their income.
+        within_limit &= meal_input_mask(spm_unit, income, period) | meal_input_mask(
+            spm_unit, "school_meal_fpg_ratio", period
+        )
+    return reported | (participating & (categorical | within_limit))
 
 
 class is_lifeline_categorically_eligible(Variable):
