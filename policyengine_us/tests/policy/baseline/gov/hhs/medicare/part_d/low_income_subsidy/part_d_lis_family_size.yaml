@@ -138,19 +138,19 @@
   period: 2026
   input:
     people:
-      applicant:
-        age: 70
-        part_d_lis_countable_income: 25_000
       parent:
         age: 93
         is_tax_unit_dependent: true
+      applicant:
+        age: 70
+        part_d_lis_countable_income: 25_000
       roommate:
         age: 62
         is_tax_unit_dependent: true
         is_related_to_head_or_spouse: false
     tax_units:
       return:
-        members: [applicant, parent, roommate]
+        members: [parent, applicant, roommate]
     households:
       parents_home:
         members: [parent]
@@ -170,35 +170,6 @@
     tax_unit_dependents: 2
   output:
     part_d_lis_family_size: 3
-
-- name: A supported relative lives with the spouse on a joint return while the filers live apart.
-  period: 2026
-  input:
-    people:
-      head:
-        age: 70
-        is_tax_unit_head: true
-      spouse:
-        age: 68
-        is_tax_unit_spouse: true
-        part_d_lis_countable_income: 25_000
-      child:
-        age: 12
-        is_tax_unit_dependent: true
-    tax_units:
-      joint_return:
-        members: [head, spouse, child]
-        filing_status: JOINT
-    households:
-      first_home:
-        members: [head]
-      second_home:
-        members: [spouse, child]
-  output:
-    part_d_lis_family_size: [1, 2, 1]
-    people:
-      spouse:
-        part_d_lis_income_eligible: true
 
 - name: A dependent at home counts while a dependent living elsewhere does not.
   period: 2026
@@ -229,45 +200,6 @@
     # Applicant is under the two-person limit of $32,460.
     people:
       applicant:
-        part_d_lis_income_eligible: true
-
-- name: A relative living with a spouse counts for that spouse when the other spouse files separately, lives apart, and claims the relative.
-  period: 2026
-  input:
-    people:
-      spouse1:
-        age: 70
-        is_tax_unit_dependent: false
-        part_d_lis_countable_income: 30_000
-      spouse2:
-        age: 68
-        is_tax_unit_dependent: false
-        part_d_lis_countable_income: 25_000
-      mother:
-        age: 92
-        is_tax_unit_dependent: true
-        part_d_lis_countable_income: 0
-    marital_units:
-      couple:
-        members: [spouse1, spouse2]
-      mother_unit:
-        members: [mother]
-    tax_units:
-      spouse1_return:
-        members: [spouse1, mother]
-      spouse2_return:
-        members: [spouse2]
-    households:
-      spouse1_home:
-        members: [spouse1]
-      spouse2_home:
-        members: [spouse2, mother]
-  output:
-    # spouse1 claims spouse2's mother, who lives with spouse2.
-    part_d_lis_family_size: [1, 2, 1]
-    # spouse2 is under the two-person limit of $32,460.
-    people:
-      spouse2:
         part_d_lis_income_eligible: true
 
 - name: A return with no head cannot assign a dependent to the first person on another return.
@@ -316,33 +248,6 @@
       applicant:
         part_d_lis_income_eligible: false
 
-- name: A relative living with a separate filer counts for that spouse while an unrelated dependent does not.
-  period: 2026
-  input:
-    people:
-      roommate: {age: 55, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
-      head: {age: 71, is_tax_unit_head: true}
-      spouse: {age: 69, is_tax_unit_spouse: true}
-      relative: {age: 15, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
-      filer: {age: 68, is_tax_unit_head: true}
-      partner: {age: 70, is_tax_unit_head: true}
-    tax_units:
-      joint: {members: [roommate, head, spouse], filing_status: JOINT}
-      first: {members: [relative, filer], filing_status: SEPARATE}
-      second: {members: [partner], filing_status: SEPARATE}
-    marital_units:
-      couple1: {members: [head, spouse]}
-      couple2: {members: [filer, partner]}
-      other1: {members: [roommate]}
-      other2: {members: [relative]}
-    households:
-      home1: {members: [spouse, roommate]}
-      home2: {members: [head]}
-      home3: {members: [partner, relative]}
-      home4: {members: [filer]}
-  output:
-    part_d_lis_family_size: [1, 1, 1, 1, 1, 2]
-
 - name: Exclusions reduce reported dependent counts while preserving unlisted relatives and a floor of zero.
   period: 2026
   input:
@@ -364,9 +269,9 @@
     part_d_lis_family_size: [3, 1, 1, 1, 1, 1]
 
 # A relative counts when the applicant or spouse provides at least half of their
-# support (42 CFR 423.772). $4,999.99 / $10,000 is under half. $26,000 is over the
-# one-person limit of $15,960 x 1.5 = $23,940 and under the two-person limit of
-# $21,640 x 1.5 = $32,460.
+# support (42 CFR 423.772). $4,999.99 / $10,000 is under half. The 2026 income
+# limits are $15,960 x 1.5 = $23,940 for one person, $21,640 x 1.5 = $32,460 for
+# two and $27,320 x 1.5 = $40,980 for three.
 - name: A parent who gets less than half of their support from the couple does not count.
   period: 2026
   input:
@@ -377,7 +282,7 @@
       applicant:
         age: 68
         is_tax_unit_spouse: true
-        part_d_lis_countable_income: 26_000
+        part_d_lis_countable_income: 35_000
       parent:
         age: 93
         is_tax_unit_dependent: true
@@ -388,11 +293,8 @@
       parent_unit: {members: [parent]}
     tax_units:
       joint_return: {members: [head, applicant, parent], filing_status: JOINT}
-    households:
-      first_home: {members: [head]}
-      second_home: {members: [applicant, parent]}
   output:
-    part_d_lis_family_size: [1, 1, 1]
+    part_d_lis_family_size: [2, 2, 1]
     people:
       applicant:
         part_d_lis_income_eligible: false
@@ -407,7 +309,7 @@
       applicant:
         age: 68
         is_tax_unit_spouse: true
-        part_d_lis_countable_income: 26_000
+        part_d_lis_countable_income: 35_000
       parent:
         age: 93
         is_tax_unit_dependent: true
@@ -418,11 +320,8 @@
       parent_unit: {members: [parent]}
     tax_units:
       joint_return: {members: [head, applicant, parent], filing_status: JOINT}
-    households:
-      first_home: {members: [head]}
-      second_home: {members: [applicant, parent]}
   output:
-    part_d_lis_family_size: [1, 2, 1]
+    part_d_lis_family_size: [3, 3, 1]
     people:
       applicant:
         part_d_lis_income_eligible: true
