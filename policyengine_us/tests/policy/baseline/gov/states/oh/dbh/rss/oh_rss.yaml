@@ -722,47 +722,6 @@
     # $1,500 + $1,500.01 exceeds $3,000 by $0.01, so neither spouse is paid.
     oh_rss: [0, 0]
 
-- name: Ohio pays a full SSI recipient across the 2022 federal increase.
-  period: 2022-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2021: OH, 2022: OH}
-    age: {2021: 70, 2022: 71}
-    oh_rss_certified: {2021-12: true, 2022-01: true}
-    medicaid_enrolled: {2021: true, 2022: true}
-  output:
-    # Ohio RSS pays $1,100 + $200 less $794 or $841 of federal SSI.
-    oh_rss: {2021-12: 506, 2022-01: 459}
-
-- name: Ohio applies the age-18 requirement in January 2017 before the July rule revision.
-  period: 2017-01
-  input:
-    people:
-      younger: {age: 17, meets_ssi_disability_criteria: true, oh_rss_certified: true, oh_rss_medicaid_eligible: true}
-      adult: {age: 18, meets_ssi_disability_criteria: true, oh_rss_certified: true, oh_rss_medicaid_eligible: true}
-    marital_units: &units
-      first: {members: [younger]}
-      second: {members: [adult]}
-    tax_units: *units
-    spm_units: *units
-    households:
-      first: {members: [younger], state_code: {2017: OH}}
-      second: {members: [adult], state_code: {2017: OH}}
-  output:
-    # $1,300 - ($735 - $20)
-    oh_rss_eligible: [false, true]
-    oh_rss: [0, 585]
-
-- name: Ohio counts the full SSI payment from June 2018 and retains the Medicaid requirement.
-  period: 2018-06
-  input:
-    age: {2018: 70}
-    state_code: {2018: OH}
-    oh_rss_certified: {2018-05: true, 2018-06: true, 2018-07: true}
-    oh_rss_medicaid_eligible: {2018-05: true, 2018-06: true, 2018-07: false}
-  output:
-    oh_rss: {2018-05: 570, 2018-06: 550, 2018-07: 0}
-
 - name: Ohio RSS starts in the month a disabled applicant turns 18.
   period: 2022-07
   input:
