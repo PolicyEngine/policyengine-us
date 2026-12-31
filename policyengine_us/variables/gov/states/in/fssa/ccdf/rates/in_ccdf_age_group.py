@@ -26,8 +26,9 @@ class in_ccdf_age_group(Variable):
     label = "Indiana CCDF age group"
     documentation = (
         "June and July stand for the summer break, when school-age children take "
-        "the School Age Other rate. Enter the group for a shorter school break, "
-        "for evening or weekend care, or for half-day kindergarten."
+        "the School Age Other rate. in_ccdf_has_nontraditional_care gives it for "
+        "evening or weekend care. Enter the group for a shorter school break or "
+        "for half-day kindergarten."
     )
     reference = (
         "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=15",
@@ -61,15 +62,17 @@ def calculated_age_group(person, period, parameters):
             & (month < p.school_start_month)
         )
     on_break = p.school_break.start_month <= month <= p.school_break.end_month
+    takes_other_rate = on_break | person("in_ccdf_has_nontraditional_care", period)
     return np.select(
         [
             age_months < p.infant_max_months,
             age_months < p.toddler_max_months,
             three_to_five,
             kindergarten,
+            takes_other_rate,
         ],
-        ["INFANT", "TODDLER", "THREE_TO_FIVE", "KINDERGARTEN"],
-        default="SCHOOL_AGE_OTHER" if on_break else "SCHOOL_AGE_BEFORE_AFTER",
+        ["INFANT", "TODDLER", "THREE_TO_FIVE", "KINDERGARTEN", "SCHOOL_AGE_OTHER"],
+        default="SCHOOL_AGE_BEFORE_AFTER",
     )
 
 

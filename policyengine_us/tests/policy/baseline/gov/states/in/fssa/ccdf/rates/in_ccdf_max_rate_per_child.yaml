@@ -300,7 +300,7 @@
     # 51/week * 52/12 = 221.00/month
     in_ccdf_max_rate_per_child: 221.00
 
-- name: Benton infant uses Benton's Fiscal Year 2023 sheet through October 2025.
+- name: Benton infant in October 2025 has four days at the county sheet and 27 at the rural rate.
   period: 2025-10
   absolute_error_margin: 0.1
   input:
@@ -316,8 +316,9 @@
         state_code: {2025: IN}
         county: {2025: BENTON_COUNTY_IN}
   output:
-    # 387/week * 52 / 12 on Benton's sheet. Marion's prints 416.
-    in_ccdf_max_rate_per_child: 1_677.00
+    # Benton's sheet prints 387/week and the rural group 369 from October 5.
+    # (387 * 4 + 369 * 27) / 31 * 52 / 12 = 1,609.06.
+    in_ccdf_max_rate_per_child: 1_609.06
 
 - name: Case 18, licensed center base infant rate by county.
   period: 2026-01
@@ -346,7 +347,7 @@
     # Marion is urban. Weekly rates of 47 (base), 51, and 56 times 52/12.
     in_ccdf_max_rate_per_child: [203.67, 221, 242.67]
 
-- name: Marion infant uses the October 1 ceiling.
+- name: Marion infant in October 2025 has four days at the county sheet and 27 at the urban rate.
   period: 2025-10
   absolute_error_margin: 0.01
   input:
@@ -354,8 +355,8 @@
     county: {2025: MARION_COUNTY_IN}
     age: {2025: 0.5}
   output:
-    # 416/week * 52 / 12 on Marion's Fiscal Year 2023 sheet.
-    in_ccdf_max_rate_per_child: 1_802.67
+    # (416 * 4 + 411 * 27) / 31 * 52 / 12 = 1,783.80.
+    in_ccdf_max_rate_per_child: 1_783.80
 
 - name: Marion infants can attend providers in different counties.
   period: 2026-01
@@ -389,7 +390,7 @@
     # Both state PDFs give 315/week * 52/12 = 1,365/month in the rural region.
     in_ccdf_max_rate_per_child: [1_365, 1_365]
 
-- name: October 2025 predates the regional lookup even with explicit regions.
+- name: Entered county groups count for the last 27 days of October 2025.
   period: 2025-10
   absolute_error_margin: 0.01
   input:
@@ -399,8 +400,9 @@
     age: {2025: [0.5, 0.5]}
     in_ccdf_eligible_child: [true, true]
   output:
-    # Marion's sheet prints 416/week and Benton's 387, each times 52 / 12.
-    in_ccdf_max_rate_per_child: [1_802.67, 1_677.00]
+    # Marion's sheet with the rural rate: (416 * 4 + 369 * 27) / 31 * 52 / 12.
+    # Benton's sheet with the urban rate: (387 * 4 + 411 * 27) / 31 * 52 / 12.
+    in_ccdf_max_rate_per_child: [1_625.28, 1_767.58]
 
 - name: Case 17, pre-cut era uses the FY2023 rate.
   period: 2025-01
@@ -863,3 +865,37 @@
   output:
     # Urban: before and after school 54, ages three to five 203.
     in_ccdf_max_rate_per_child: [234.00, 879.67]
+
+- name: Only the child with an entered county group takes it in October 2025.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_rate_region: RURAL
+      not_entered:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+    households:
+      household:
+        members: [entered, not_entered]
+        state_code: {2025: IN}
+        county: {2025: MARION_COUNTY_IN}
+  output:
+    # The second child takes Marion's own group, urban.
+    in_ccdf_max_rate_per_child: [1_625.28, 1_783.80]
+
+- name: Evening or weekend care pays the School Age Other rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    county: [MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [8, 8]
+    in_ccdf_eligible_child: [true, true]
+    in_ccdf_has_nontraditional_care: [true, false]
+  output:
+    # Urban licensed center: 144 * 52 / 12 and 54 * 52 / 12.
+    in_ccdf_max_rate_per_child: [624, 234]

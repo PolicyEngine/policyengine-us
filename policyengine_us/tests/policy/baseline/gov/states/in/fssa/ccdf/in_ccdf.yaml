@@ -237,7 +237,7 @@
     # max(173.33 - 185, 0) = 0. The $1 minimum starts in November.
     in_ccdf: 0
 
-- name: October 2025 uses the first-day ceiling for the whole month.
+- name: October 2025 weighs both schedules by days.
   period: 2025-10
   absolute_error_margin: 0.01
   input:
@@ -250,8 +250,8 @@
     in_ccdf_copay: 0
     spm_unit_pre_subsidy_childcare_expenses: {2025: 23400}
   output:
-    # min(23,400 / 12, 532 * 52 / 12) = 1,950.
-    in_ccdf: 1_950
+    # (532 * 4 + 370 * 27) / 31 * 52 / 12 = 1,693.91, below the 1,950 bill.
+    in_ccdf: 1_693.91
 
 - name: A copay above one ministry ceiling is deducted from the pooled caps.
   period: 2026-11
@@ -308,7 +308,7 @@
     # The 100/month copay equals 1,200/12 in capped charges, so all pay zero.
     in_ccdf: [0, 0, 0, 0, 0]
 
-- name: An explicitly supplied October 2025 ceiling applies throughout the month.
+- name: An entered October 2025 ceiling applies throughout the month.
   period: 2025-10
   absolute_error_margin: 0.01
   input:
@@ -700,8 +700,8 @@
     in_ccdf_copay: 100
     spm_unit_pre_subsidy_childcare_expenses: {2025: 30_000}
   output:
-    # The month takes the rules in force on October 1: 416 * 52 / 12 - 100.
-    in_ccdf: 1_702.67
+    # (416 * 4 + 411 * 27) / 31 * 52 / 12 - 100 = 1,683.80, not halved.
+    in_ccdf: 1_683.80
 
 - name: Ages entered for the month decide which child's voucher bears the copay.
   period: 2026-11
@@ -757,7 +757,7 @@
     # Manual §2.6: $1 * 52/12 once per case, limited to covered care.
     in_ccdf: [0.01, 0, 4.333333, 0, 2, 0, 0]
 
-- name: A part-time voucher also keeps the $1 minimum.
+- name: A part-time voucher pays half of the $1 minimum.
   period: 2026-11
   absolute_error_margin: 0.001
   input:
@@ -768,6 +768,75 @@
     spm_unit_pre_subsidy_childcare_expenses: {2026: [24_000, 24_000, 24_000]}
     in_ccdf_copay: [1_100, 1_000, 900]
   output:
-    # $1 * 52/12 when the copay exceeds the rate, nothing when they are equal,
-    # and half of 1,000 - 900 below that.
-    in_ccdf: [4.333333, 0, 50]
+    # $1 * 52/12 / 2 when the copay exceeds the rate, nothing when they are
+    # equal, and half of 1,000 - 900 below that.
+    in_ccdf: [2.166667, 0, 50]
+
+# A provider's charge above the reimbursement rate falls on the family (Provider
+# Manual, page 14), so one child's unused ceiling doesn't cover a sibling.
+- name: Each child's own charge meets that child's ceiling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant_a: {age: 0.5, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: 26_000}
+      pupil_a: {age: 8, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: 520}
+      infant_b: {age: 0.5, in_ccdf_eligible_child: true}
+      pupil_b: {age: 8, in_ccdf_eligible_child: true}
+    spm_units:
+      charge_per_child:
+        members: [infant_a, pupil_a]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 0
+      one_family_bill:
+        members: [infant_b, pupil_b]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: 26_520
+    households:
+      first: {members: [infant_a, pupil_a], state_code: IN, county: MARION_COUNTY_IN}
+      second: {members: [infant_b, pupil_b], state_code: IN, county: MARION_COUNTY_IN}
+  output:
+    # Infant min(500, 411) and pupil min(10, 54): 421 * 52 / 12 = 1,824.33.
+    # One bill of 510 against 411 + 54: 465 * 52 / 12 = 2,015.
+    in_ccdf: [1_824.33, 2_015]
+
+- name: Every voucher that the copay uses up keeps $1 a week.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      younger_a: {age: {2026: 2}, in_ccdf_max_rate_per_child: 200, pre_subsidy_childcare_expenses: {2026: 1_200}}
+      older_a: {age: {2026: 4}, in_ccdf_max_rate_per_child: 300, pre_subsidy_childcare_expenses: {2026: 4_800}}
+      younger_b: {age: {2026: 2}, in_ccdf_max_rate_per_child: 200, pre_subsidy_childcare_expenses: {2026: 1_200}}
+      older_b: {age: {2026: 4}, in_ccdf_max_rate_per_child: 300, pre_subsidy_childcare_expenses: {2026: 4_800}}
+      younger_c: {age: {2026: 2}, in_ccdf_max_rate_per_child: 200, pre_subsidy_childcare_expenses: {2026: 0}}
+      older_c: {age: {2026: 4}, in_ccdf_max_rate_per_child: 300, pre_subsidy_childcare_expenses: {2026: 4_800}}
+    spm_units:
+      copay_above_both: {members: [younger_a, older_a], in_ccdf_eligible: true, in_ccdf_copay: 1_000}
+      copay_above_one: {members: [younger_b, older_b], in_ccdf_eligible: true, in_ccdf_copay: 150}
+      younger_in_free_care: {members: [younger_c, older_c], in_ccdf_eligible: true, in_ccdf_copay: 1_000}
+    households:
+      first: {members: [younger_a, older_a], state_code: {2026: IN}}
+      second: {members: [younger_b, older_b], state_code: {2026: IN}}
+      third: {members: [younger_c, older_c], state_code: {2026: IN}}
+  output:
+    # The younger child's care costs 100 a month, the older one's 400 against 300.
+    # 1,000 is above both: 2 * 52 / 12 = 8.67.
+    # 150 uses up the first 100. The rest comes off the 300: 4.33 + 250 = 254.33.
+    # Free care has no voucher to keep: 4.33.
+    in_ccdf: [8.67, 254.33, 4.33]
+
+- name: A part-time voucher with the child's own charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    in_ccdf_eligible: [true, true]
+    in_ccdf_max_rate_per_child: [1_000, 1_000]
+    in_ccdf_has_part_time_voucher: [true, true]
+    in_ccdf_copay: [100, 100]
+    pre_subsidy_childcare_expenses: [24_000, 3_600]
+  output:
+    # Half of 1,000 - 100 is 450. The second charge, 300 a month, leaves 200.
+    in_ccdf: [450, 200]

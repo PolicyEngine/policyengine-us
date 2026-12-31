@@ -619,3 +619,28 @@
         state_code: {2026: IN}
   output:
     in_ccdf_age_group: [TODDLER, THREE_TO_FIVE, THREE_TO_FIVE]
+
+# The Policy Manual (page 42) gives School Age Other to a school-age child with
+# more than ten hours a week of care outside weekday working hours.
+- name: Evening or weekend care changes the group of school-age children only.
+  period: 2026-01
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    age: [0.5, 4, 6, 8, 8]
+    in_ccdf_has_nontraditional_care: [true, true, true, true, false]
+  output:
+    in_ccdf_age_group:
+      - INFANT
+      - THREE_TO_FIVE
+      - KINDERGARTEN
+      - SCHOOL_AGE_OTHER
+      - SCHOOL_AGE_BEFORE_AFTER
+
+- name: A child of six in school with evening care takes School Age Other from November 2026.
+  period: 2026-11
+  input:
+    state_code: {2026: [IN, IN]}
+    age: {2026: [6, 6]}
+    in_ccdf_has_nontraditional_care: [true, false]
+  output:
+    in_ccdf_age_group: [SCHOOL_AGE_OTHER, SCHOOL_AGE_BEFORE_AFTER]

@@ -29,7 +29,7 @@ class in_ccdf_rate_region(Variable):
         "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=13",
     )
 
-    def formula_2025_10_05(person, period, parameters):
+    def formula_2025_10_01(person, period, parameters):
         # Rates follow the provider's county. Use the family's county unless
         # the provider's region is supplied for this child.
         return INCCDFRateRegion.encode(household_region(person, period, parameters))
@@ -38,7 +38,9 @@ class in_ccdf_rate_region(Variable):
 def household_region(person, period, parameters):
     # The mixed group stands for a household with no county entered.
     county = entered_county_str(person.household, period)
-    p = parameters(period).gov.states["in"].fssa.ccdf.rates.rate_region
+    # The groups began on October 5, 2025.
+    effective = max(str(period.start), "2025-10-05")
+    p = parameters(effective).gov.states["in"].fssa.ccdf.rates.rate_region
     return np.select(
         [np.isin(county, p.urban_counties), np.isin(county, p.rural_counties)],
         ["URBAN", "RURAL"],

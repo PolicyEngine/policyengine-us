@@ -1,0 +1,1 @@
+Indiana's child care vouchers now compare each child's own charge, where it is entered, with that child's ceiling, take a new entry for evening or weekend care of school-age children, weigh both rate schedules by days in October 2025, and keep $1 a week on every voucher that the copayment uses up.

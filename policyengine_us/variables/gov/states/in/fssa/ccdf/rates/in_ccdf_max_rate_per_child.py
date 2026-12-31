@@ -22,10 +22,11 @@ class in_ccdf_max_rate_per_child(Variable):
     definition_period = MONTH
     defined_for = "in_ccdf_eligible_child"
     documentation = (
-        "Through October 2025, Indiana published one rate sheet per county, "
+        "Through October 4, 2025, Indiana published one rate sheet per county, "
         "and the model reads the household's in place of the provider's. A "
         "household with no county entered reads Marion County's sheet, as one "
-        "with an UNKNOWN county does."
+        "with an UNKNOWN county does. October 2025 weighs that sheet and the "
+        "schedule by county group by days, 4 and 27."
     )
     reference = (
         "https://www.in.gov/fssa/carefinder/files/MarionReimbRateCCDF.pdf#page=1",
@@ -43,20 +44,30 @@ class in_ccdf_max_rate_per_child(Variable):
         rate_category = person("in_ccdf_county_rate_category", period)
         age_group = child_age_group(person, period, parameters)
         weekly_rate = p.full_time[county][rate_category][age_group]
+        if str(period) == "2025-10":
+            # The schedule by county group began on the fifth.
+            new_rate = weekly_rate_by_region(person, period, parameters)
+            weekly_rate = (weekly_rate * 4 + new_rate * 27) / 31
         return monthly_reimbursement(
             person, period, weekly_rate, p.special_needs_multiplier
         )
 
     def formula_2025_10_05(person, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.rates
-        region = provider_region(person, period, parameters)
-        provider_type = person("in_ccdf_provider_type", period)
-        ptq_level = person("in_ccdf_ptq_level", period)
-        age_group = child_age_group(person, period, parameters)
-        weekly_rate = p.full_time_by_region[region][provider_type][ptq_level][age_group]
+        weekly_rate = weekly_rate_by_region(person, period, parameters)
         return monthly_reimbursement(
             person, period, weekly_rate, p.special_needs_multiplier
         )
+
+
+def weekly_rate_by_region(person, period, parameters):
+    effective = max(str(period.start), "2025-10-05")
+    p = parameters(effective).gov.states["in"].fssa.ccdf.rates
+    region = provider_region(person, period, parameters)
+    provider_type = person("in_ccdf_provider_type", period)
+    ptq_level = person("in_ccdf_ptq_level", period)
+    age_group = child_age_group(person, period, parameters)
+    return p.full_time_by_region[region][provider_type][ptq_level][age_group]
 
 
 def monthly_reimbursement(person, period, weekly_rate, special_needs_multiplier):
