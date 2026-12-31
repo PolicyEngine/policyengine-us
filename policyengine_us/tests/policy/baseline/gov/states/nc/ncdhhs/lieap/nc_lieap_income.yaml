@@ -615,10 +615,10 @@
   output:
     # The deduction is 85 * 12 = 1,020.
     nc_lieap_income: [19_980, 10_980, 22_980, 11_000, 9_980, 11_000]
-    # Monthly income and the top of the lower band (EP-300.12 B, pages 19-20):
-    # $1,665 of a $1,695 limit, $300. $915 of $978 from age 60, $400. $1,915 of a
-    # $1,956 limit from age 60, $300. $916.67 of $848, $300. $831.67 of $848, $400.
-    # $916.67 of $848, $300.
+    # The lower band pays $400 up to $848 a month, or $978 from age 60. The upper
+    # band pays $300 up to the income limit of $1,695, or $1,956 (EP-300.12 B,
+    # pages 19-20). Monthly incomes: $1,665, $915, $1,915, $916.67, $831.67 and
+    # $916.67.
     nc_lieap: [300, 400, 300, 300, 400, 300]
   absolute_error_margin: 0.01
 
@@ -664,30 +664,57 @@
     nc_lieap_income: [10_980, 10_980, 10_980]
   absolute_error_margin: 0.01
 
-- name: Case 25, SSI received in part of the year brings the medical deduction without another pension.
+- name: Case 25, SSI by month brings the medical deduction when a household can apply.
+  # Three one-person households aged 50. Every household can apply from January 1
+  # through March 31 (EP-300.02 A, page 2). The first gets SSI in January and
+  # February, the second and third in May. The third has federal disability
+  # retirement.
   period: 2026
   input:
-    state_code: NC
-    age: 50
-    taxable_private_pension_income: 12_000
-    receives_ssi:
-      2026-01: true
-      2026-02: true
-      2026-03: false
-      2026-04: false
-      2026-05: false
-      2026-06: false
-      2026-07: false
-      2026-08: false
-      2026-09: false
-      2026-10: false
-      2026-11: false
-      2026-12: false
-    ssi: 0
-    social_security: 0
-    tanf: 0
-    childcare_expenses: 0
+    people:
+      winter: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      may: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      federal: {age: 50, ssi: 0, disability_benefits: 12_000, disability_benefits_from_federal_plan: 12_000, is_permanently_and_totally_disabled: true, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      winter: {members: [winter], tanf: 0, childcare_expenses: 0}
+      may: {members: [may], tanf: 0, childcare_expenses: 0}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0}
+    households:
+      winter: {members: [winter], state_code: NC}
+      may: {members: [may], state_code: NC}
+      federal: {members: [federal], state_code: NC}
   output:
-    # EP-300.09 B.4.a.i (page 13): 12,000 - 85 * 12 = 10,980.
-    nc_lieap_income: 10_980
+    # EP-300.09 B.4.a.i (page 13): 12,000 - 85 * 12 = 10,980 for the first.
+    nc_lieap_income: [10_980, 12_000, 12_000]
+  absolute_error_margin: 0.01
+
+- name: Case 26, a surviving spouse or child of a veteran needs a disability of their own.
+  # Five one-person households aged 50 with $917 a month. The first enters SNAP's
+  # disability status, so everybody else's reads as false. The manual names a
+  # "disabled surviving spouse or disabled surviving child" (EP-300.09 B.4.a.iii,
+  # page 13). The last one's federal disability retirement shows the disability.
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_usda_disabled: true}
+      not_disabled: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_surviving_spouse_of_disabled_veteran: true}
+      disabled_spouse: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_surviving_spouse_of_disabled_veteran: true, is_disabled: true}
+      disabled_child: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_surviving_child_of_disabled_veteran: true, is_permanently_and_totally_disabled: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 11_004, is_surviving_spouse_of_disabled_veteran: true, receives_permanent_federal_or_military_disability_retirement: true}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      not_disabled: {members: [not_disabled], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      disabled_spouse: {members: [disabled_spouse], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      disabled_child: {members: [disabled_child], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      entered: {members: [entered], state_code: NC}
+      not_disabled: {members: [not_disabled], state_code: NC}
+      disabled_spouse: {members: [disabled_spouse], state_code: NC}
+      disabled_child: {members: [disabled_child], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+  output:
+    # 11,004 - 1,020 = 9,984, or $832 a month, is in the lower band of up to $848.
+    nc_lieap_income: [9_984, 11_004, 9_984, 9_984, 9_984]
+    nc_lieap: [400, 300, 400, 400, 400]
   absolute_error_margin: 0.01

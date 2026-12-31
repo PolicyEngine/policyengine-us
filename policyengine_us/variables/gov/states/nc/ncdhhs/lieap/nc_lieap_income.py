@@ -9,8 +9,9 @@ class nc_lieap_income(Variable):
     label = "North Carolina LIEAP countable household income"
     defined_for = StateCode.NC
     reference = (
-        # Section 300.09 income and deductions (pages 10-13) and Section 300.10
-        # households with an ineligible alien (pages 15-17).
+        # Section 300.02 A application months (pages 1-2), Section 300.09 income and
+        # deductions (pages 10-13) and Section 300.10 households with an ineligible
+        # alien (pages 15-17).
         "https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=10",
     )
 
@@ -37,24 +38,41 @@ class nc_lieap_income(Variable):
         work_deduction = min_(table_deduction, monthly) * MONTHS_IN_YEAR
         # Section 300.09 B.4.a (page 13) gives the deduction to people aged 60 or
         # over and to people on a list of benefits. The parameter has the ones that
-        # the model tests. receives_ssi is monthly, so any month of the year counts.
-        # Each entry is tested alone.
-        on_manual_list = np.logical_or.reduce(
+        # the model tests. A household shows them when it applies, and every
+        # household can apply from January 1 through March 31 (Section 300.02 A,
+        # page 2). Flags count when true in one of these months, and amounts when
+        # positive.
+        months = [period.first_month.offset(number, "month") for number in range(3)]
+        listed = np.logical_or.reduce(
             [
-                any_month(person, period, [program])
+                add(person, month, [program]) > 0
+                for month in months
                 for program in p.medical_deduction_programs
             ]
+        )
+        federal_or_military = person(
+            "receives_permanent_federal_or_military_disability_retirement", period
+        )
+        # Item iii names a disabled surviving spouse or child of a veteran. The two
+        # survivor inputs are about the veteran's disability, so the survivor's own
+        # is tested here.
+        survivor = person("is_surviving_spouse_of_disabled_veteran", period) | person(
+            "is_surviving_child_of_disabled_veteran", period
+        )
+        disabled_survivor = survivor & (
+            person("is_disabled", period)
+            | person("is_permanently_and_totally_disabled", period)
+            | federal_or_military
         )
         # A household can enter SNAP's disability status itself. That status also
         # counts federal and military disability retirement, which the manual
         # doesn't name.
-        disabled = person("is_usda_disabled", period) & ~person(
-            "receives_permanent_federal_or_military_disability_retirement", period
-        )
+        snap_disabled = person("is_usda_disabled", period) & ~federal_or_military
         specified = (
             (person("age", period) >= p.elderly_age)
-            | on_manual_list
-            | disabled
+            | listed
+            | disabled_survivor
+            | snap_disabled
             | person("nc_lieap_has_other_listed_benefit", period)
         )
         medical = specified * included * p.medical_deduction * MONTHS_IN_YEAR
