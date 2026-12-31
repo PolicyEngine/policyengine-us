@@ -809,7 +809,10 @@
       minor: {members: [child]}
       other: {members: [adult]}
   output:
-    ut_fep: 1344
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: 0
 
 - name: Adult age 65 with counts False first
   period: 2026
@@ -840,7 +843,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [1344, 7944]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the first family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [0, 7944]
 
 - name: Adult age 65 with counts False last
   period: 2026
@@ -871,7 +877,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [7944, 1344]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the last family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [7944, 0]
 
 - name: Adult age 65 with counts True alone
   period: 2026
@@ -892,7 +901,10 @@
       minor: {members: [child]}
       other: {members: [adult]}
   output:
-    ut_fep: 1344
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: 0
 
 - name: Adult age 65 with counts True first
   period: 2026
@@ -923,7 +935,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [1344, 7944]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the first family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [0, 7944]
 
 - name: Adult age 65 with counts True last
   period: 2026
@@ -954,7 +969,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [7944, 1344]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the last family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [7944, 0]
 
 - name: Adult age 41 with counts True alone
   period: 2026
