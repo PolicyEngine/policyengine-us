@@ -29,3 +29,21 @@
     state_code: MO
   output:
     mo_income_tax_exempt: false
+
+- name: Taxable income at the 2026 zero-tax ceiling of $1,348 is exempt.
+  period: 2026
+  input:
+    mo_taxable_income: 1_348
+    state_code: MO
+  output:
+    # 2026 MO-1040 instructions, p.21, Section A: "$0 to $1,348 ... $0".
+    mo_income_tax_exempt: true
+
+- name: Taxable income $1 above the 2026 zero-tax ceiling is not exempt.
+  period: 2026
+  input:
+    mo_taxable_income: 1_349
+    state_code: MO
+  output:
+    # 2026 MO-1040 instructions, p.21: the 2% bracket starts "Over $1,348".
+    mo_income_tax_exempt: false

@@ -190,3 +190,14 @@
         state_code: MO
   output:
     mo_subtractions: 30_000
+
+- name: ABLE contributions enter Missouri subtractions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    able_contributions_person: 5_000
+  output:
+    # Form MO-A Line 15: 5,000 is below the 8,000 cap.
+    mo_subtractions: 5_000

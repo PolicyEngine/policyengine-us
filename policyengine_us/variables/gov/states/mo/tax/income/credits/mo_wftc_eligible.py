@@ -10,6 +10,8 @@ class mo_wftc_eligible(Variable):
         "https://revisor.mo.gov/main/OneSection.aspx?section=143.177&bid=49978&hl=",
         # PDF pages 6, 43
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=6",
+        # PDF pages 1-2
+        "https://dor.mo.gov/forms/MO-WFTC_2026.pdf#page=1",
     )
     defined_for = StateCode.MO
 
@@ -47,7 +49,7 @@ class mo_wftc_eligible(Variable):
         # The 2023 form disqualifies at "equal to or greater than" the limit
         # in both its checklist and its Line 3 instructions, though its own
         # information page says income "cannot exceed" the limit; the 2024
-        # and 2025 forms use "greater than" throughout. We follow the strict
+        # through 2026 forms use "greater than" throughout. We follow the strict
         # "exceeds" reading of the statutorily referenced pre-ARPA Section
         # 32(i) in all years.
         investment_income = tax_unit("eitc_relevant_investment_income", period)

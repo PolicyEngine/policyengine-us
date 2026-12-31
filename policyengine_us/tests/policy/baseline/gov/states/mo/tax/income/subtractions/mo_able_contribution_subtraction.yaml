@@ -1,0 +1,120 @@
+# RSMo 209.625.1; 2026 MO-1040 instructions, Form MO-A Line 15 (PDF page 15):
+# $8,000 per return, $16,000 for married couples filing a combined return.
+- name: Single filer below the cap subtracts all contributions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    able_contributions_person: 7_999
+  output:
+    mo_able_contribution_subtraction: 7_999
+
+- name: Single filer at the cap subtracts all contributions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    able_contributions_person: 8_000
+  output:
+    mo_able_contribution_subtraction: 8_000
+
+- name: Single filer just above the cap subtracts the cap
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    able_contributions_person: 8_001
+  output:
+    # min(8,001, 8,000) = 8,000
+    mo_able_contribution_subtraction: 8_000
+
+- name: Surviving spouse uses the $8,000 cap
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    filing_status: SURVIVING_SPOUSE
+    able_contributions_person: 10_000
+  output:
+    # The $16,000 cap is for married individuals filing a joint return.
+    mo_able_contribution_subtraction: 8_000
+
+- name: Combined return splits the $16,000 cap by contributions
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        able_contributions_person: 15_000
+      spouse:
+        able_contributions_person: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # Total 20,000 is capped at 16,000.
+    # Head: 16,000 x 15,000 / 20,000 = 12,000; spouse: 16,000 x 5,000 / 20,000 = 4,000.
+    mo_able_contribution_subtraction: [12_000, 4_000]
+
+- name: Combined return below the cap keeps one spouse's contributions above $8,000
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        able_contributions_person: 12_000
+      spouse:
+        able_contributions_person: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # min(12,000, 16,000) = 12,000, all to the head.
+    mo_able_contribution_subtraction: [12_000, 0]
+
+- name: A dependent's contributions do not count
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      head:
+        age: 45
+        able_contributions_person: 0
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        able_contributions_person: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: MO
+  output:
+    mo_able_contribution_subtraction: [0, 0]
+
+- name: No subtraction before 2015
+  period: 2014
+  absolute_error_margin: 0
+  input:
+    state_code: MO
+    filing_status: SINGLE
+    able_contributions_person: 5_000
+  output:
+    # RSMo 209.625.3 applies the section from tax year 2015.
+    mo_able_contribution_subtraction: 0

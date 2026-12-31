@@ -9,13 +9,20 @@ metadata:
   reference:
   - title: Revisor of Missouri § 143.121.2(4)
     href: https://www.revisor.mo.gov/main/OneSection.aspx?section=143.121
+  - title: RSMo 166.435.1
+    href: https://revisor.mo.gov/main/OneSection.aspx?section=166.435
   - title: 2025 MO-1040 Book - Individual Income Tax Long Form
     href: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=12
+  - title: 2026 MO-1040 Book - Individual Income Tax Long Form, Form MO-A, Line 12
+    href: https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf#page=15
 
 JOINT:
   2021-01-01: 16_000
+# RSMo 166.435.1 allows $16,000 only "for married individuals filing a joint
+# tax return"; every other taxpayer, a qualifying surviving spouse included,
+# gets $8,000 ("$8,000 for single individuals", MO-A line 12 instructions).
 SURVIVING_SPOUSE:
-  2021-01-01: 16_000
+  2021-01-01: 8_000
 SINGLE:
   2021-01-01: 8_000
 HEAD_OF_HOUSEHOLD:

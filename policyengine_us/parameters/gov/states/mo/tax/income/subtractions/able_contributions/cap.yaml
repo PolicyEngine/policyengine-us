@@ -1,0 +1,29 @@
+description: Missouri caps the subtraction for contributions to the Missouri ABLE program at this amount.
+metadata:
+  propagate_metadata_to_children: true
+  label: Missouri ABLE contribution subtraction cap
+  period: year
+  unit: currency-USD
+  breakdown:
+  - filing_status
+  reference:
+  - title: Revisor of Missouri § 209.625.1 and 209.625.3
+    href: https://revisor.mo.gov/main/OneSection.aspx?section=209.625
+  - title: 2026 MO-1040 Book - Individual Income Tax Long Form, Form MO-A Line 15
+    href: https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf#page=15
+  - title: 2026 Form MO-A, Part 1, Line 15
+    href: https://dor.mo.gov/forms/MO-A_2026.pdf#page=2
+
+# RSMo 209.625.1: $8,000 per participating taxpayer and $16,000 for married
+# individuals filing a joint return; 209.625.3 applies the section to tax
+# years beginning on or after January 1, 2015.
+JOINT:
+  2015-01-01: 16_000
+SURVIVING_SPOUSE:
+  2015-01-01: 8_000
+SINGLE:
+  2015-01-01: 8_000
+HEAD_OF_HOUSEHOLD:
+  2015-01-01: 8_000
+SEPARATE:
+  2015-01-01: 8_000

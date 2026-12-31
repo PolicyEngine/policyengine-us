@@ -12,6 +12,7 @@ values:
   2023-01-01: 4_050
   2024-01-01: 4_300
   2025-01-01: 4_400
+  2026-01-01: 4_500
 metadata:
   unit: currency-USD
   period: year
@@ -25,5 +26,9 @@ metadata:
       href: https://dor.mo.gov/forms/MO-WFTC_2024.pdf#page=1
     - title: 2025 MO-1040 Book - Individual Income Tax Long Form, Form MO-WFTC
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=43
+    - title: 2026 Form MO-WFTC, Qualifications, Line 3
+      href: https://dor.mo.gov/forms/MO-WFTC_2026.pdf#page=1
     - title: Missouri Department of Revenue, Working Family Tax Credit FAQ
       href: https://dor.mo.gov/faq/taxation/individual/missouri-working-family-tax-credit.html
+    - title: "2026 MO-1040 Book - Form MO-WFTC, Line 3 and instructions #page 43-44"
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2026.pdf#page=43
