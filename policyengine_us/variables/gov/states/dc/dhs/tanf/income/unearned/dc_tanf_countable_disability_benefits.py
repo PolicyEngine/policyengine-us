@@ -136,28 +136,38 @@ class dc_tanf_countable_disability_benefits(Variable):
     value_type = float
     entity = Person
     label = "Disability benefits counted by DC Temporary Assistance for Needy Families (TANF) and General Assistance for Children (GAC)"
-    documentation = (
-        "The part of disability_benefits that counts as unearned income. The Program "
-        "on Work, Employment, and Responsibility (POWER) follows TANF. TANF "
-        "counts it for the children, their parents, and a pregnant person "
-        "without children at home, but not for anyone on SSI or a child of 16 or 17 "
-        "who has left school. It counts nothing "
-        "if the home may hold two assistance units. If every child has both parent "
-        "ids, only an id can show a parent. Otherwise an id that names "
-        "somebody at home shows a parent, and so does own_children_in_household if it "
-        "covers everybody in the household who is at least 15 years younger, apart "
-        "from unrelated dependents. An id can name a stepparent too, so spouses "
-        "whom the same child names count as parents only if own_children_in_household "
-        "covers every child who names them. If no id shows a parent and nobody has a "
-        "count above 0, an adult who claims the "
-        "children is taken for a parent. Only an id shows a parent who is less than "
-        "15 years older than one of the children. Nobody is taken for a parent after "
-        "an entry of 0 own children, is_parent as false or "
-        "is_grandparent_raising_grandchild as true. "
-        "General Assistance for Children counts the child's own benefits if no "
-        "other unrelated child lives in the home or parent ids show that they are "
-        "siblings."
-    )
+    documentation = """
+    The part of disability_benefits that counts as unearned income. The Program
+    on Work, Employment, and Responsibility (POWER) follows TANF.
+
+    TANF counts it for the children, their parents, and a pregnant person
+    without children at home. It doesn't count it for anyone on SSI, for a child
+    of 16 or 17 who has left school, or if the home may hold two assistance
+    units.
+
+    These entries show a parent:
+
+    - A child's parent id that names somebody at home. If every child has both
+      ids, only an id can show a parent.
+    - own_children_in_household, if it covers everybody in the household who is
+      at least 15 years younger, apart from unrelated dependents.
+    - The tax return, if no id shows a parent and nobody at home has a count
+      above 0. An adult who claims the children is taken for a parent, unless
+      somebody else at home could be that adult's child and the children's
+      parent.
+
+    Only an id shows a parent who is less than 15 years older than one of the
+    children.
+
+    These entries rule a person out: 0 own children, fewer own children than the
+    children who name the person, is_parent as false, and
+    is_grandparent_raising_grandchild as true. An id can name a stepparent too.
+    So spouses whom the same child names count as parents only if
+    own_children_in_household is entered for them.
+
+    General Assistance for Children counts the child's own benefits if no other
+    unrelated child lives in the home or parent ids show that they are siblings.
+    """
     unit = USD
     definition_period = MONTH
     reference = (
