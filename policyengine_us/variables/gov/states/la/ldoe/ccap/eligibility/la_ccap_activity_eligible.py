@@ -91,7 +91,16 @@ class la_ccap_activity_eligible(Variable):
             | person("is_in_k12_school", year)
         )
         entered_student = reported(person, "is_full_time_student", year)
-        student = person("is_full_time_student", year) | (attends & ~entered_student)
+        # The same false can make a grown child in college the filer's spouse. Keep
+        # the stored answer for that person, unless an entry names the spouse.
+        misplaced = (
+            person("is_tax_unit_spouse", year)
+            & (person("age", year) < gov.irs.dependent.ineligible_age.student)
+            & ~reported(person, "is_tax_unit_spouse", year)
+        )
+        student = person("is_full_time_student", year) | (
+            attends & ~entered_student & ~misplaced
+        )
         disabled = person("is_disabled", year)
         # LAC 28:CLXV.509.A.5.d reduces the hours requirement for households
         # that qualify for special needs child care (§103).
