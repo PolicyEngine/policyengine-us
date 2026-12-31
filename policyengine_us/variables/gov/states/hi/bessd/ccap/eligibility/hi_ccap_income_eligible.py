@@ -58,9 +58,11 @@ class hi_ccap_income_eligible(Variable):
             & family_members(person, year, parameters)
             & person("is_licensed_foster_parent", period)
         )
-        # As in hi_ccap, monthly hours alone show care too.
-        in_care = (person("childcare_hours_per_week", year) > 0) | (
-            person("hi_ccap_monthly_care_hours", period) > 0
+        # As in hi_ccap, monthly hours or a monthly rate alone show care too.
+        in_care = (
+            (person("childcare_hours_per_week", year) > 0)
+            | (person("hi_ccap_monthly_care_hours", period) > 0)
+            | (person("hi_ccap_maximum_monthly_rate", period) > 0)
         )
         # Keep the protective-services proxy only for an unreported child.
         placement = person("hi_ccap_foster_placement", period)
