@@ -20,8 +20,8 @@ class nd_ui_max_weeks(Variable):
     taken out, and so can the weeks.
 
     The lines between two lengths are exact to the cent. Wages that carry into a
-    later year all grow by the same factor, so a claimant who is eligible in both
-    years keeps the same number of weeks.
+    later year all grow by the same factor, so a claim that rests on the same wages
+    and is eligible in both years keeps the same number of weeks.
     """
 
     value_type = int

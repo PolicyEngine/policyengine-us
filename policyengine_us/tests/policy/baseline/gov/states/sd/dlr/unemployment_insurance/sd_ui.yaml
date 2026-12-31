@@ -81,3 +81,20 @@
     # amount is 55, and 19 x 55 = 1,045 stops there.
     sd_ui_weekly_benefit_amount: 55
     sd_ui: 929
+
+- name: Wages that grow over two years to just below a whole dollar of the maximum benefit
+  period: 2032
+  input:
+    people:
+      claimant:
+        sd_ui_high_quarter_wages: {2030: 17_541.22}
+        sd_ui_base_period_wages: {2030: 35_082.43}
+        weeks_unemployed: {2032: 30}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2030: SD, 2031: SD, 2032: SD}
+  output:
+    # The total grows to about 37,373.9999994, and a third of it is 12,457.9999998: 12,457.
+    # 29 x 575 = 16,675 and 26 x 575 = 14,950 are more.
+    sd_ui: 12_457

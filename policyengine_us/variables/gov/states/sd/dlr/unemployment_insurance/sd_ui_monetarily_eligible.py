@@ -78,9 +78,8 @@ class sd_ui_monetarily_eligible(Variable):
         wba = person("sd_ui_weekly_benefit_amount", period)
         total = person("sd_ui_base_period_wages", period)
         high_quarter = person("sd_ui_high_quarter_wages", period)
-        # Subtract the inputs, which hold every cent; wages_used does not. Rounding to a
-        # millionth of a dollar removes float64 noise, so that wages exactly at the limit
-        # meet it.
+        # Rounding to a millionth of a dollar removes float64 noise, so that wages
+        # exactly at the limit meet it.
         wages_outside_high_quarter = np.round(
             where(
                 meets_test,

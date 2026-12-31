@@ -62,9 +62,12 @@ class ks_ui(Variable):
       week, up to $5,000 / 3 = $1,666.
     - A claimant who was paid in the earlier year and has no pay for work since
       it began: nothing is payable, whichever wages the claim rests on.
-    - If a claimant falls short and the wages left are blank, the model takes
-      it that none are left and pays nothing. If the law takes nothing away,
-      enter the same three figures again.
+    - If a claimant falls short and the total left is blank, the model takes it
+      that no wages are left and pays nothing. If the law takes nothing away,
+      enter the full total again as the total left. The other two figures can
+      then stay blank. If wages were lost, enter all three. Above $131,072 a total
+      that is a few cents short can count as the full one, so enter all three
+      there too.
     - Enter the wages left even if the claim would fail the 30-times test with
       all wages in. Only the wages left have to meet it. A claimant who meets
       the eight-times test does not fall back on them, so that claimant can get
