@@ -31,8 +31,8 @@ class oh_rss_eligible(Variable):
     def formula(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=True)
 
-    # Paragraph (C)(1)(a) requires the Medicaid determination in the
-    # August 2016, June 2018 and December 2020 editions.
+    # Paragraph (C) of 5160:1-5-01 requires a determination in the August
+    # 2016, June 2018 and December 2020 editions. A blank is an estimate.
     def formula_2016_08_01(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=False)
 
