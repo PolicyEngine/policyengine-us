@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
+from policyengine_us.tools.social_security_inputs import (
+    SOCIAL_SECURITY_COMPONENTS,
+    holds_dataset_inputs,
+)
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wa.dcyf.eceap._applicant_parents import (
@@ -83,7 +86,9 @@ def eceap_has_prior_income(person, prior_year, parameters, rules):
                 for row in rows.values()
             ]
             if not rows:
-                records[:] = True
+                # A dataset holds everybody's entry. A restored calculation has
+                # no list of entries, so only a nonzero amount counts there.
+                records |= holds_dataset_inputs(simulation)
             elif group:
                 units = person.spm_unit.reference_entity.members_entity_id
                 records |= np.asarray(entered)[units % len(entered)]
@@ -208,6 +213,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
                 income_year,
                 parameters,
                 unrelated if policy.foster_child_family_of_one else False,
+                person("is_child", year),
             )
             annual = where(adjust, adjusted, annual)
         income = where(selected & ~has_exact_income, annual, income)
@@ -303,8 +309,8 @@ class wa_eceap_income_eligible(Variable):
     documentation = (
         "From July 2021 for preschool and July 2024 for children under three, "
         "care rules apply first. Naming one married parent also includes the "
-        "resident spouse on the same joint return unless the pairing is "
-        "inferred from ages alone. Verified applicant "
+        "resident spouse, on a joint or a separate return, unless the pairing "
+        "is inferred from ages alone. Verified applicant "
         "cents use the applicant's family size. Shared cents and annual totals "
         "use the ordinary unit size. Named parents replace shared income only "
         "when family membership is settled and no verified amount applies. "
@@ -320,8 +326,9 @@ class wa_eceap_income_eligible(Variable):
         "With one year of data, the application "
         "year's income proxies for the lookback. For a prior-year lookback, "
         "children's Social Security is identified by is_child in the income "
-        "year, so supply income-year ages or is_child; absent an is_child "
-        "input, an omitted age defaults to 40. "
+        "year or at application. For somebody who has turned 18 since, supply "
+        "the income-year age or is_child; absent an is_child input, an omitted "
+        "age defaults to 40. "
         "Report verified income for families with incomplete prior-year "
         "records. Apply the care arrangement in the application month. "
         "Verified income and care grants use exact cents, while calculated "

@@ -44,8 +44,9 @@ def named_parent_income(
     if not named.any():
         return named, 0, 0, named, named
 
-    # PAO-42(1)(a) includes a resident stepparent. Resolve the spouse
-    # before checking ordinary links, family membership or income records.
+    # PAO-42(1)(a) includes a resident stepparent, whichever return they file.
+    # Resolve the spouse before checking ordinary links, family membership or
+    # income records.
     dependent = person("is_tax_unit_dependent", year)
     tax = person.tax_unit.reference_entity.members_entity_id
     rows = np.arange(person.count)
@@ -63,8 +64,6 @@ def named_parent_income(
             & (spouse != rows)
             & (household[spouse] == household)
             & ~marriage("is_couple_inferred_from_ages", year)[parent]
-            & person.tax_unit("tax_unit_is_joint", year)[parent]
-            & (tax[spouse] == tax[parent])
             & ~dependent[parent]
             & ~dependent[spouse]
         )
@@ -136,7 +135,6 @@ def named_parent_income(
             | (~outside[member] & (shared_parent | (same_unit & all_named)))
         )
         size += belongs
-        complete &= ~other | (belongs == same_unit)
         prior |= belongs & prior_records[member]
         support_received += where(belongs, received[member], 0)
         unresolved = (
@@ -147,12 +145,16 @@ def named_parent_income(
             & ~linked_outside
             & ~all_outside
         )
+        complete &= ~other | unresolved | (belongs == same_unit)
         open_count += unresolved
         open_support += where(unresolved, received[member], 0)
 
     named &= (open_count == 0) | (entered > 0)
-    # A count filling every remaining place identifies those children's support.
-    support_received += where(entered == size + open_count, open_support, 0)
+    # A count filling every remaining place identifies those children's support
+    # and settles that the family is the whole unit.
+    filled = entered == size + open_count
+    support_received += where(filled, open_support, 0)
+    complete &= (open_count == 0) | filled
 
     sources = parameters(income_year).gov.states.wa.dcyf.eceap.income_sources
     own = np.zeros(person.count)
@@ -164,11 +166,13 @@ def named_parent_income(
             # TANF is recorded for the entire applicant's SPM unit.
             shared = shared + add(person.spm_unit, income_year, [name])
 
+    # A child at application was a child in the income year too.
+    child = person("is_child", income_year) | person("is_child", year)
     benefit = person("social_security", income_year)
-    own += where(person("is_child", income_year), min_(benefit, 0), benefit)
+    own += where(child, min_(benefit, 0), benefit)
     # PAO-45 counts a parent's railroad annuity like Social Security.
     railroad = person("railroad_benefits", income_year)
-    own += where(person("is_child", income_year), min_(railroad, 0), railroad)
+    own += where(child, min_(railroad, 0), railroad)
     own -= max_(person("wa_eceap_child_support_paid", income_year), 0)
     # A parent's negative net amount can offset the other parent's income.
     income = where(first >= 0, own[first], 0) + where(second >= 0, own[second], 0)
