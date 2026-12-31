@@ -167,7 +167,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
 
         # An adult who claims only an unrelated child isn't in the unit of a child
         # who lives with a parent (4-205.15(a) and (d)). The model leaves that adult
-        # out if the entries show who the parents are. A
+        # out if the parent gets SSI and the entries show who the parents are. A
         # count of 0 is an answer only if somebody else at home has a count.
         own_children = person("own_children_in_household", year)
         # An explicit is_parent in another home can replace inferred
@@ -188,13 +188,15 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~claims
             & ~receives_ssi
             & no_parent
-            & home.any(claims | parent)
+            & home.any(receives_ssi & (claims | parent))
         )
         # A parent lives here, and both ids of every child of the unit name other
         # people than this adult. A caretaker relative joins the unit only if neither
         # parent lives in the home (4-205.15(d)). An adult who is pregnant can qualify
-        # alone, and a stepparent is in the unit by (a)(1A).
+        # alone, and a stepparent is in the unit by (a)(1A). The income of a minor
+        # parent's own parent counts by 4-205.22(d)(1), so relatives with income stay.
         linked = linked_child_count(person, year, related_child) > 0
+        minor = linked & (person("age", year) < p.age_threshold.minor_child)
         # The income and savings of a parent on SSI count by 4-205.11(b), but the model
         # can still leave them out. A home where they matter keeps its result.
         on_ssi = linked & receives_ssi
@@ -219,6 +221,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & (person("age", year) >= CHILD_AGE_LIMIT)
             & ~person("is_pregnant", year)
             & ~person.marital_unit.any(linked)
+            & ~(home.any(minor) & (money > 0))
         )
 
         # A parent is in the unit. A grown child or another relative isn't, but the

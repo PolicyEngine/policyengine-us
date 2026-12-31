@@ -12,8 +12,17 @@ class dc_tanf_household_member_contribution(Variable):
         "partner who isn't the child's parent, or a brother, contributes to the "
         "support of the parent and the child. Enter it on the parent, or on the "
         "child if the parent gets SSI. Leave out a stepparent and everybody in the "
-        "unit: their own income counts. Blank means that nobody has reported a "
-        "contribution."
+        "unit: their own income counts. Enter money only: food, clothing and "
+        "shelter given in kind don't count. Blank means that nobody has reported a "
+        "contribution. The model can keep an adult in the unit whom no entry shows "
+        "as a parent. The contribution then counts only as far as it is more than "
+        "the income of that adult which counts already."
     )
+    # An entry counts in its own month only.
+    calculate_output = calculate_output_add
     defined_for = StateCode.DC
-    reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22"
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22",
+        # Section 4.21, benefits in kind.
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=265",
+    )

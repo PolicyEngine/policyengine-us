@@ -162,6 +162,8 @@ NO_DEFAULT_UPRATING_DATED_FLOWS = {
     "me_tanf_cash_gifts",
     "me_tanf_workers_compensation_lump_sum",
     "me_tanf_workers_compensation_withholding",
+    # DC TANF counts what another adult at home gives in the month entered.
+    "dc_tanf_household_member_contribution",
 }
 
 

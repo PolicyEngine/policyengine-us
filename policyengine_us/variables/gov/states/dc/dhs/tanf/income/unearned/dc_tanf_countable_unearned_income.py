@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_parent_entries,
     dc_tanf_receives_ssi,
+    dc_tanf_unrelated_child,
 )
 
 
@@ -15,6 +17,7 @@ class dc_tanf_countable_unearned_income(Variable):
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11#(a)(8)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(b)(1)",
         # An SSI recipient's income is never deemed to the assistance unit.
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
     )
@@ -57,5 +60,20 @@ class dc_tanf_countable_unearned_income(Variable):
             spm_unit.sum(child_support * member - own_support) + parent_support
         )
         child_support_deduction = min_(unit_support, p.deductions.child_support)
+
+        # Another adult's contribution counts (4-205.22(b)(1)). If the model keeps
+        # an adult in the unit whom no entry shows as a parent, that adult's own
+        # income counts already, and the contribution only as far as it is more.
+        given = person("dc_tanf_household_member_contribution", period) * member
+        if given.any():
+            children = person("dc_pap_eligible_child", period)
+            related = children & ~dc_tanf_unrelated_child(person, period)
+            _, shown, _, _ = dc_tanf_parent_entries(person, period, related)
+            other = member & ~children & ~shown & (given <= 0)
+            pay = person("dc_tanf_earned_income_after_disregard_person", period)
+            counted = spm_unit.sum((pay + unearned_income) * other)
+            total_unearned_income = total_unearned_income - min_(
+                spm_unit.sum(given), counted
+            )
 
         return max_(0, total_unearned_income - child_support_deduction)
