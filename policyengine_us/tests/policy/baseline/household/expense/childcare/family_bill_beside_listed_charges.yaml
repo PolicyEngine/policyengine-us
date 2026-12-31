@@ -458,3 +458,225 @@
     # With no qualifying need under 7 CFR 273.9(d)(4), omit the bill.
     snap_dependent_care_deduction:
       2026-06: [500.0000, 500.0000]
+
+# The neighbor in the next cases lists a charge and also says who shares its bill.
+- name: Utah aid stays when a neighbor says who shares its bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &utah_parent {age: 30, employment_income: 18_000, weekly_hours_worked_before_lsr: 40}
+      child: &utah_child {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      other: *other
+      listed: &sharing {age: 3, pre_subsidy_childcare_expenses: 6_000, shares_childcare_bill: true}
+    tax_units: *tax
+    spm_units:
+      family: &center_bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      neighbor: *neighbor
+    households:
+      family: &ut_home {members: [parent, child], state_code: UT}
+      neighbor: &ut_neighbor {members: [other, listed], state_code: UT}
+  output:
+    # min(9,600 / 12, 900) = 800 a month. Income of 1,500 - 200 has no copay.
+    # 9,600 - 12 * 800 = 0.
+    ut_ccap:
+      2026-01: [800.0000, 0]
+    childcare_expenses: [0, 6000.0000]
+
+- name: Utah aid stays when that neighbor is listed first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {other: *other, listed: *sharing, parent: *utah_parent, child: *utah_child}
+    tax_units: {neighbor: *neighbor, family: *family}
+    spm_units: {neighbor: *neighbor, family: *center_bill}
+    households: {neighbor: *ut_neighbor, family: *ut_home}
+  output:
+    # As in the case before.
+    ut_ccap:
+      2026-01: [0, 800.0000]
+    childcare_expenses: [6000.0000, 0]
+
+- name: Utah family's own sharing answers stand beside that neighbor
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      child: {<<: *utah_child, shares_childcare_bill: true}
+      sibling: {age: 5, ut_ccap_provider_type: LICENSED_CENTER, shares_childcare_bill: false}
+      other: *other
+      listed: *sharing
+    tax_units:
+      family: {members: [parent, child, sibling]}
+      neighbor: *neighbor
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      neighbor: *neighbor
+    households:
+      family: {members: [parent, child, sibling], state_code: UT}
+      neighbor: *ut_neighbor
+  output:
+    # The 3-year-old takes the whole 9,600 / 12 = 800, below the 900 limit.
+    ut_ccap_child_charge: [0, 800.0000, 0, 0, 500.0000]
+    ut_ccap: [800.0000, 0]
+
+- name: Nevada aid stays when a neighbor says who shares its bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      child: {age: 3, nv_ccdp_provider_type: CENTER}
+      other: *other
+      listed: *sharing
+    tax_units: *tax
+    spm_units:
+      family: {<<: *center_bill, meets_ccdf_activity_test: true}
+      neighbor: *neighbor
+    households:
+      family: {members: [parent, child], state_code: NV, county: CLARK_COUNTY_NV}
+      neighbor: {members: [other, listed], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # min(9,600 / 12, 51.50 * 21.67) = 800 a month. 1,500 is below 33% of
+    # the median income of 5,441, so no copay. 9,600 - 12 * 800 = 0.
+    nv_ccdp:
+      2026-01: [800.0000, 0]
+    childcare_expenses: [0, 6000.0000]
+
+- name: Arizona aid stays when a neighbor says who shares its bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      child: {age: 3, az_ccap_provider_type: CENTER, childcare_attending_days_per_month: 20}
+      other: *other
+      listed: *sharing
+    tax_units: *tax
+    spm_units: {family: *center_bill, neighbor: *neighbor}
+    households:
+      family: {members: [parent, child], state_code: AZ}
+      neighbor: {members: [other, listed], state_code: AZ}
+  output:
+    # min(9,600 / 12, 42 * 20) = 800. Income of 1,500 is above 1,499, so the
+    # copay is 1 * 20 = 20. 9,600 - 12 * 780 = 240.
+    az_ccap:
+      2026-01: [780.0000, 0]
+    childcare_expenses: [240.0000, 6000.0000]
+
+- name: Kentucky pays the young child's half beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ky
+    people: &ky_people
+      parent: *utah_parent
+      child: &ky_child {age: 4, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: &ky_teen {age: 14, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      other: *other
+      listed: *listed
+    tax_units:
+      family: &ky_three {members: [parent, child, sibling]}
+      neighbor: *neighbor
+    spm_units:
+      family: &ky_bill {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      neighbor: *neighbor
+    households:
+      family: &ky_home {members: [parent, child, sibling], state_code: KY, county_str: ALLEN_COUNTY_KY}
+      neighbor: {members: [other, listed], state_code: KY, county_str: ALLEN_COUNTY_KY}
+  output: &ky_result
+    # A 14-year-old is too old, so each child keeps half. 4,800 / 12 / 20 = 20
+    # a day, below every preschool rate. Income of 1,500 is below 1,600, so no
+    # copay. 9,600 - 12 * 20 * 20 = 4,800.
+    ky_ccap_daily_benefit:
+      2026-01: [0, 20.0000, 0, 0, 0]
+    childcare_expenses: [4800.0000, 6000.0000]
+
+- name: Kentucky pays the same when the neighbor also says who shares its bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ky
+    people: {<<: *ky_people, listed: *sharing}
+  # As in the case before.
+  output: *ky_result
+
+- name: Kentucky pays the same for the family alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {parent: *utah_parent, child: *ky_child, sibling: *ky_teen}
+    tax_units: {family: *ky_three}
+    spm_units: {family: *ky_bill}
+    households: {family: *ky_home}
+  output:
+    # As in the two cases before.
+    ky_ccap_daily_benefit:
+      2026-01: [0, 20.0000, 0]
+    childcare_expenses: 4800.0000
+
+# 218-RICR-20-00-2.15.5(B)(2) limits the deduction for each child in care, 175 a
+# month from age two.
+- name: Rhode Island Works counts one child's limit when one child shares the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &ri
+    people: &ri_people
+      parent: {age: 35, employment_income: 22_800}
+      child: {age: 4, shares_childcare_bill: true}
+      sibling: {age: 9, shares_childcare_bill: false}
+      teen: {age: 14, shares_childcare_bill: false}
+    tax_units: &ri_unit
+      family: {members: [parent, child, sibling, teen]}
+    spm_units: &ri_bill
+      family: {members: [parent, child, sibling, teen], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households: &ri_home
+      family: {members: [parent, child, sibling, teen], state_code: RI}
+  output:
+    # min(6,000 / 12, 175) = 175.
+    ri_works_dependent_care_deduction: 175.0000
+
+- name: Rhode Island Works counts the same beside a listed charge
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *ri_people, other: *other, listed: *listed}
+    tax_units: {<<: *ri_unit, neighbor: *neighbor}
+    spm_units: {<<: *ri_bill, neighbor: *neighbor}
+    households:
+      <<: *ri_home
+      neighbor: {members: [other, listed], state_code: RI}
+  output:
+    # min(500, 175) for each family.
+    ri_works_dependent_care_deduction: [175.0000, 175.0000]
+
+- name: Rhode Island Works deducts a cost below one child's limit in full
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *ri
+    spm_units:
+      family: {members: [parent, child, sibling, teen], spm_unit_pre_subsidy_childcare_expenses: 1_800}
+  output:
+    # min(1,800 / 12, 175) = 150.
+    ri_works_dependent_care_deduction: 150.0000
+
+- name: Rhode Island Works counts two limits when two children share the bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *ri
+    people: {<<: *ri_people, sibling: {age: 9, shares_childcare_bill: true}}
+  output:
+    # min(500, 2 * 175) = 350.
+    ri_works_dependent_care_deduction: 350.0000
+
+- name: Rhode Island Works counts every child's limit without a sharing answer
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *ri
+    people: {parent: {age: 35, employment_income: 22_800}, child: {age: 4}, sibling: {age: 9}, teen: {age: 14}}
+  output:
+    # min(500, 3 * 175) = 500.
+    ri_works_dependent_care_deduction: 500.0000

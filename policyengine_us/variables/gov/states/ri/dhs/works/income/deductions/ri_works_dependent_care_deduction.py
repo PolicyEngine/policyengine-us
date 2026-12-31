@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported as was_entered,
+)
 from policyengine_us.variables.gov.states.ri.dhs.works.income._dependent_child import (
     age_in_month,
     is_dependent_child_in_case,
@@ -100,12 +103,17 @@ class ri_works_dependent_care_deduction(Variable):
         itemized_child_care = spm_unit.sum(
             where(child_recipient, min_(paid_care, child_cap), 0)
         )
+        # The cap is per child in care. If the family says who shares its
+        # bill, only their caps count.
+        sharing, year = "shares_childcare_bill", period.this_year
+        answered = person.spm_unit.any(was_entered(person, sharing, year))
+        capped = child_recipient & (person(sharing, year) | ~answered)
         # Annual unit totals lack recipient allocations. Use them only when
         # there is no itemized childcare for the month.
         childcare = where(
             spm_unit.any(child & has_reported_care),
             itemized_child_care,
-            min_(child_estimate, spm_unit.sum(where(child_recipient, child_cap, 0))),
+            min_(child_estimate, spm_unit.sum(where(capped, child_cap, 0))),
         )
         adult_care = where(has_reported_care, paid_care, adult_estimate)
         return childcare + spm_unit.sum(

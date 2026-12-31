@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    family_charges,
+)
 from policyengine_us.variables.household.expense.childcare.shares_childcare_bill import (
     default_childcare_bill_shares,
     older_child_shares_bill,
@@ -123,8 +126,10 @@ class ky_ccap_daily_benefit(Variable):
         splits_bill = ~itemized & ~keep_charges
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         share = bill / max_(spm_unit.sum(sharers), 1)
+        # Beside a family that lists charges, Core drops the usual split too.
+        kept = family_charges(person, year)
         pre_subsidy = (
-            where((bill > 0) & splits_bill, share * sharers, charges) / MONTHS_IN_YEAR
+            where((bill > 0) & splits_bill, share * sharers, kept) / MONTHS_IN_YEAR
         )
 
         daily_charge = np.divide(

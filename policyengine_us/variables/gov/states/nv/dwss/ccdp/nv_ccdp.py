@@ -12,6 +12,9 @@ from policyengine_us.variables.gov.states.nv.dwss.ccdp.nv_ccdp_age_group import 
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.nv_ccdp_provider_type import (
     NVCCDPProviderType,
 )
+from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    shares_family_bill,
+)
 
 
 class nv_ccdp(Variable):
@@ -49,7 +52,7 @@ class nv_ccdp(Variable):
         shares = where(
             person.spm_unit.any(attending),
             attending,
-            person("shares_childcare_bill", year) & ~reported,
+            shares_family_bill(person, year) & ~reported,
         )
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         share = bill / max_(spm_unit.sum(shares), 1) / MONTHS_IN_YEAR

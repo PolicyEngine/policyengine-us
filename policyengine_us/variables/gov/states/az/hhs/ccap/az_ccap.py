@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.az.hhs.ccap.eligibility.az_ccap_eligib
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
+from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    shares_family_bill,
+)
 
 
 def unresolved_family_limit(spm_unit, period, assisted):
@@ -65,7 +68,7 @@ class az_ccap(Variable):
         year = period.this_year
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         days = person("childcare_attending_days_per_month", year)
-        shares = person("shares_childcare_bill", year)
+        shares = shares_family_bill(person, year)
         unpriced = shares & (days > 0)
         invoices = 0
         remainder = bill

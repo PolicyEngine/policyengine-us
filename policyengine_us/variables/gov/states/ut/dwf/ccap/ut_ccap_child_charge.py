@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     itemizes_childcare_charges,
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    shares_family_bill,
+)
 
 
 class ut_ccap_child_charge(Variable):
@@ -42,7 +45,7 @@ class ut_ccap_child_charge(Variable):
             & spm_unit.any(attends & ~reports_charge)
         )
         shares_bill = (
-            where(lists_hours, attends, person("shares_childcare_bill", year))
+            where(lists_hours, attends, shares_family_bill(person, year))
             & ~reports_charge
         )
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)

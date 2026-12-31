@@ -51,6 +51,20 @@ KEEPS_FAMILY_BILL = (
 KEEPS_FAMILY_BILL_FROM_2025 = ("MO", "NV")
 
 
+def shares_family_bill(person, year):
+    """Who shares the family's bill, as if the family stood alone.
+
+    Once anyone answers shares_childcare_bill, Core answers no for everyone
+    else. In a family without an answer the children still share the bill.
+    """
+    name = "shares_childcare_bill"
+    shares = person(name, year)
+    answered = reported(person, name, year)
+    if not answered.any():
+        return shares
+    return where(person.spm_unit.any(answered), shares, person("is_child", year))
+
+
 def family_charges(person, year):
     """Each person's charge, as if the family stood alone in the calculation.
 
@@ -70,12 +84,9 @@ def family_charges(person, year):
     lost = (bill > 0) & ~family.any(reports_childcare_charge(person, year))
     if not lost.any():
         return charge
-    minor = person("is_child", year)
-    answered = reported(person, "shares_childcare_bill", year)
-    assigned = answered & person("shares_childcare_bill", year)
-    shares = where(family.any(answered), assigned, minor)
+    shares = shares_family_bill(person, year)
     split = bill / max_(family.sum(shares), 1) * shares
-    return where(lost & family.any(minor), split, charge)
+    return where(lost & family.any(person("is_child", year)), split, charge)
 
 
 def restore_family_bill(spm_unit, year, bill, minors_only):
