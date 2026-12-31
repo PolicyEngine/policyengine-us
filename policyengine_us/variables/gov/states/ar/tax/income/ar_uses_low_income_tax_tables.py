@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers im
     ar_regular_income_tax,
     joint_additional_tax_credit,
     lists_additional_tax_credit,
+    low_income_table_is_cheaper,
     low_income_table_income,
 )
 
@@ -18,6 +19,7 @@ class ar_uses_low_income_tax_tables(Variable):
         "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
         # Line 26: choose one table.
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=14",
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2026_AR1000F_and_AR1000NR_Instructions.pdf#page=16",
     )
     defined_for = StateCode.AR
 
@@ -26,17 +28,19 @@ class ar_uses_low_income_tax_tables(Variable):
         person = tax_unit.members
         taxable_income = person("ar_taxable_income_joint", period)
         total_main_rate_person = max_(ar_regular_income_tax(taxable_income, p), 0)
-        total_main_rate = tax_unit.sum(total_main_rate_person)
-        low_income_tax = add(tax_unit, period, ["ar_low_income_tax_joint"])
-        if not lists_additional_tax_credit(period, parameters):
-            return total_main_rate > low_income_tax
+        total_main_rate = tax_unit.sum(total_main_rate_person).astype(np.float64)
+        low_income_tax = add(tax_unit, period, ["ar_low_income_tax_joint"]).astype(
+            np.float64
+        )
         # The additional tax credit for qualified individuals falls with net
         # taxable income, which the low income table counts without a deduction.
-        # So compare what is left after the credit.
-        main_rate_credit = joint_additional_tax_credit(
-            tax_unit, period, parameters, tax_unit.sum(taxable_income)
+        if lists_additional_tax_credit(period, parameters):
+            total_main_rate = total_main_rate - joint_additional_tax_credit(
+                tax_unit, period, parameters, tax_unit.sum(taxable_income)
+            )
+            low_income_tax = low_income_tax - joint_additional_tax_credit(
+                tax_unit, period, parameters, low_income_table_income(tax_unit, period)
+            )
+        return low_income_table_is_cheaper(
+            tax_unit, period, parameters, total_main_rate, low_income_tax
         )
-        low_income_credit = joint_additional_tax_credit(
-            tax_unit, period, parameters, low_income_table_income(tax_unit, period)
-        )
-        return total_main_rate - main_rate_credit > low_income_tax - low_income_credit

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.tax.income.credits.personal.ar_personal_credits_base import (
+    personal_credits_by_table,
+)
 
 
 def ar_main_income_tax(taxable_income, p):
@@ -129,3 +132,29 @@ def joint_additional_tax_credit(tax_unit, period, parameters, income):
     increments = np.ceil(excess / max_(p.reduction.increment, 1))
     reduction = increments * p.reduction.amount
     return max_(p.max_amount - reduction, 0) * multiplier
+
+
+def low_income_table_is_cheaper(tax_unit, period, parameters, regular, low):
+    """Compare tax after credits without reading the elected table's credits."""
+    credits = parameters(period).gov.states.ar.tax.income.credits
+    listed = getattr(credits, "non_refundable", None)
+    personal = "ar_personal_credits"
+    if listed is None or personal not in listed:
+        return regular > low
+
+    base, extra = personal_credits_by_table(tax_unit, period, parameters)
+    common = base + add(
+        tax_unit,
+        period,
+        ["ar_personal_credit_dependent", "ar_personal_credit_disabled_dependent"],
+    )
+    # In 2022-23 inflation relief comes first. Both tables are below its
+    # phaseout wherever the low income table is available.
+    if "ar_inflation_relief_credit" in listed[: listed.index(personal)]:
+        status = tax_unit("filing_status", period)
+        common = common + credits.inflationary_relief.max_amount[status]
+
+    regular_due = np.rint(max_(regular - common, 0) * 100)
+    low_due = np.rint(max_(low - common - extra, 0) * 100)
+    # When both bills are exhausted, retain the previous table preference.
+    return (regular_due > low_due) | ((regular_due == low_due) & (regular > low))
