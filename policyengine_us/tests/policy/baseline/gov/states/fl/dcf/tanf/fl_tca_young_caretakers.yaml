@@ -277,3 +277,61 @@
     households: {c: *counted_home, b: *related_home, a: *guests_home}
   output:
     fl_tca: [241, 241, 0]  # Homes c and b get $241 - $0. $0 for unrelated people.
+
+- name: Unmarried students heading separate tax units have no caretaker relative
+  period: 2026-04
+  input:
+    people: &couple
+      older: &older_student {<<: *adult, is_related_to_head_or_spouse: {2026: true}}
+      partner: &partner
+        age: {2026: 17}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        is_related_to_head_or_spouse: {2026: true}
+        is_unmarried_partner_of_household_head: {2026: true}
+    tax_units: &separate_returns
+      first: {members: [older]}
+      second: &partner_return {members: [partner]}
+    spm_units:
+      couple: &partners {members: [older, partner]}
+    households:
+      couple: &partners_home {<<: *partners, state_code: {2026: FL}}
+  output:
+    fl_tca: 0  # Section 414.0252(11) requires kinship by blood or marriage.
+
+- name: Unmarried students live with the older student's younger brother
+  period: 2026-04
+  input:
+    people: {<<: *couple, brother: *eight}
+    tax_units:
+      first: {members: [older, brother]}
+      second: *partner_return
+    spm_units:
+      family: &three {members: [older, partner, brother]}
+    households:
+      family: {<<: *three, state_code: {2026: FL}}
+  output:
+    fl_tca: 303  # The brother qualifies. Section 414.095(10), tier I for three, $303 - $0.
+
+- name: Unmarried students in the first home do not affect siblings in the second
+  period: 2026-04
+  input:
+    people: {older: *older_student, partner: *partner, adult: *adult, sibling: *eight}
+    tax_units: {<<: *separate_returns, siblings: *related_pair}
+    spm_units: {couple: *partners, siblings: *related_pair}
+    households: {couple: *partners_home, siblings: *related_home}
+  output:
+    fl_tca: [0, 241]  # Only the siblings qualify. Tier I for two, $241 - $0.
+
+- name: Unmarried students in the second home do not affect siblings in the first
+  period: 2026-04
+  input:
+    people: {adult: *adult, sibling: *eight, older: *older_student, partner: *partner}
+    tax_units:
+      siblings: *related_pair
+      first: {members: [older]}
+      second: *partner_return
+    spm_units: {siblings: *related_pair, couple: *partners}
+    households: {siblings: *related_home, couple: *partners_home}
+  output:
+    fl_tca: [241, 0]  # Tier I for the siblings, $241 - $0. No relative in the couple.

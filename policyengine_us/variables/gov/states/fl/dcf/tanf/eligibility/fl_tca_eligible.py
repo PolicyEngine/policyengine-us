@@ -51,7 +51,10 @@ class fl_tca_eligible(Variable):
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
         of_age = members("age_in_month", period) >= adult_age
-        related = members("is_related_to_head_or_spouse", period.this_year)
+        # An unmarried partner can head a separate tax unit without being
+        # related to the household head by blood or marriage.
+        partner = members("is_unmarried_partner_of_household_head", period.this_year)
+        related = members("is_related_to_head_or_spouse", period.this_year) & ~partner
         adult_relative = (
             of_age & related & members.spm_unit.any(minor_child & ~of_age & related)
         )
