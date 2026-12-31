@@ -1103,17 +1103,13 @@
           2026-01: 1_098.83
           2026-06: 239.94
 
-- name: California certified nonmedical home placement follows the code B increases.
+- name: California raises the nonmedical out-of-home care supplement each January from 2022 to 2024.
   period: 2021-12
   absolute_error_margin: 0.01
   input:
     state_code: {2021: CA, 2022: CA, 2023: CA, 2024: CA}
     age: {2021: 70, 2022: 71, 2023: 72, 2024: 73}
-    ca_state_supplement_special_residence:
-      2021-12: CERTIFIED_NONMEDICAL_HOME
-      2022-01: CERTIFIED_NONMEDICAL_HOME
-      2023-01: CERTIFIED_NONMEDICAL_HOME
-      2024-01: CERTIFIED_NONMEDICAL_HOME
+    in_out_of_home_care_facility: {2021: true, 2022: true, 2023: true, 2024: true}
   output:
     # SSA POMS SI 01415.053 through .056 B.2.a, individual code B.
     ssi: {2021-12: 794, 2022-01: 841, 2023-01: 914, 2024-01: 943}
@@ -1122,36 +1118,6 @@
       2022-01: 524.77
       2023-01: 578.82
       2024-01: 632.07
-
-- name: California disabled child in an approved nonparent relative's home.
-  period: 2018-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: CA
-    age: 12
-    meets_ssi_disability_criteria: true
-    ca_state_supplement_special_residence: CERTIFIED_NONMEDICAL_HOME
-  output:
-    # SI 01415.050 B.1 and B.2.a, code B total $1,173.37 less $750.
-    ssi: 750
-    ca_state_supplement_person: 423.37
-
-- name: California code Y waiver and code Z residences leave federal SSI payable.
-  period: 2019-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: {2019: CA}
-    age: {2019: 70}
-    ca_state_supplement_waived: {2019-01: true, 2019-02: false}
-    ca_state_supplement_special_residence:
-      2019-02: PUBLIC_EMERGENCY_SHELTER
-      2019-03: UNLICENSED_PRIVATE_MEDICAL_FACILITY
-      2019-04: OTHER
-  output:
-    # SI 01415.051 B.1 and B.2.a. The ordinary code A share resumes in April.
-    ssi: {2019-01: 771, 2019-02: 771, 2019-03: 771, 2019-04: 771}
-    ca_state_supplement_person: {2019-01: 0, 2019-02: 0, 2019-03: 0, 2019-04: 160.72}
-    ca_state_supplement_eligible_person: {2019-01: false, 2019-04: true}
 
 - name: California pays code A for a disabled child in a privately insured private hospital.
   period: 2017-01

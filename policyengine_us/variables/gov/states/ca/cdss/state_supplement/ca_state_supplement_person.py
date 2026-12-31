@@ -138,15 +138,11 @@ class ca_state_supplement_person(Variable):
         # WIC 12150 entitles people who receive SSI or "who but for their
         # income" could, which is SSI eligibility without its income test.
         eligible = person("is_ssi_eligible", period)
-        # POMS SI 01415.049 through .058 B.1. A waiver (Y) or an
-        # excluded residence (Z) can leave federal SSI in payment.
-        special = person("ca_state_supplement_special_residence", period)
-        residence = special.possible_values
-        excluded = (
-            (special == residence.UNLICENSED_PRIVATE_MEDICAL_FACILITY)
-            | (special == residence.PUBLIC_EMERGENCY_SHELTER)
-            | (privately_insured_child & public_facility)
-        )
-        waived = person("ca_state_supplement_waived", period)
-        payable = eligible & ~excluded & ~waived
+        # Code Z pays nothing to a privately insured child in a public
+        # institution (SI SF01415.180 B.3).
+        # NOTE: code Z also covers a full month in a public emergency shelter and
+        # a private medical facility with neither a state license nor Medicaid
+        # certification (B.1, B.4). No input identifies those stays, so their
+        # residents keep the community share.
+        payable = eligible & ~(privately_insured_child & public_facility)
         return payable * where(split_couple, split_payment, payment)
