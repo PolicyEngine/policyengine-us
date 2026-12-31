@@ -27,11 +27,11 @@ class dc_eitc_has_qualifying_child(Variable):
         # the childless schedule of (f)(1)(C). A qualifying child with an ITIN
         # keeps the unit on the with-children schedule in every year; before
         # 2023 IRC 32(c)(3)(D) only leaves it out of the credit computation
-        # (see dc_eitc_with_qualifying_child). Through 2020, children with
-        # neither number also keep the filer on the with-children schedule,
-        # matching zero under former IRC 32(c)(1)(F) if none has a valid SSN.
-        # ARPA §9622 removed that bar in 2021. From then on a filer whose
-        # children all lack both numbers uses the childless schedule by default.
+        # (see dc_eitc_with_qualifying_child). A filer whose qualifying
+        # children have neither a Social Security number nor an ITIN claims
+        # the childless schedule: Line 27a says so from 2023, and
+        # qualifying_child_tin_required applies the same treatment to earlier
+        # years. Setting it to false keeps such a child a qualifying child.
         person = tax_unit.members
         p = parameters(period).gov.states.dc.tax.income.credits.eitc
         meets_identification = where(

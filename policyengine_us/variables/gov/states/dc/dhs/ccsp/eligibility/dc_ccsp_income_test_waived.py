@@ -80,12 +80,8 @@ class dc_ccsp_child_income_test_waived(Variable):
         has_protective_child = spm_unit.any(
             eligible_child & (court_supervision | protective | foster)
         )
-        # Manual §§2.4.1.4 and 5.2 waive income and copay for TANF families.
-        # Use enrollment because calculated TANF depends on the subsidy.
-        enrolled = spm_unit("is_tanf_enrolled", period)
         return (
-            enrolled
-            | is_homeless
+            is_homeless
             | has_protective_child
             | where(settled, waived | possible, family_waiver)
         )

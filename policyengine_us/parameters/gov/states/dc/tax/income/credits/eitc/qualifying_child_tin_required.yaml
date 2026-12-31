@@ -2,26 +2,23 @@ description: The District of Columbia treats a filer whose qualifying children a
 values:
   # From 2023 the D-40 Line 27a instructions require each qualifying child to
   # have a Social Security number or ITIN and send a filer whose children have
-  # neither to the childless schedule. For 2021 and 2022,
-  # the booklets' qualifying-child rules have no identification
+  # neither to the childless schedule. No DC source settles earlier years;
+  # the 2021 and 2022 booklets' qualifying-child rules have no identification
   # test. Read alone, D.C. Code 47-1806.04(f)(4) and IRC 32(c)(3)(D) keep such
   # a child a qualifying child, which closes the (f)(1)(C) childless
   # schedule; setting this to false applies that reading. ARPA section 9622,
   # "Taxpayer eligible for childless earned income credit in case of
   # qualifying children who fail to meet certain identification
   # requirements", struck former IRC 32(c)(1)(F) from 2021, and the 2021
-  # booklet's "New for 2021" note repeats it. Through 2020, keep the child
-  # on the with-child schedule. Former IRC 32(c)(1)(F) barred the federal
-  # credit when no qualifying child met the SSN test, so DC matched zero.
-  2015-01-01: false
-  2021-01-01: true
+  # booklet's "New for 2021" note repeats it. PolicyEngine applies the
+  # childless treatment in every year, so a child with neither number never
+  # counts.
+  2015-01-01: true
 metadata:
   unit: bool
   period: year
   label: DC EITC qualifying child identification requirement
   reference:
-    - title: Former 26 U.S.C. § 32(c)(1)(F) (2015 edition)
-      href: https://www.govinfo.gov/content/pkg/USCODE-2015-title26/html/USCODE-2015-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm
     - title: Code of the District of Columbia § 47–1806.04 (f)(1)(D)(ii)
       href: https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04#(f)(1)(D)(ii)
     - title: Code of the District of Columbia § 47–1806.04 (f)(4)
