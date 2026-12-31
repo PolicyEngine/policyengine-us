@@ -391,7 +391,10 @@ def settled_income_cents(tax_unit, period, parameters, magi):
     if has_input_for_period(tax_unit.simulation, "aca_magi", period):
         return magi * 100, np.zeros_like(magi, dtype=bool)
     low, high, fits = income_bounds(tax_unit, period, parameters, magi)
-    return np.rint(low * 100), fits & (low == high)
+    # The entries on this return leave out the income that dependents
+    # listed in other tax units bring to aca_magi.
+    brought = tax_unit("aca_magi_of_dependents_in_other_tax_units", period)
+    return np.rint(low * 100), fits & (low == high) & (brought == 0)
 
 
 def csr_income(tax_unit, period, parameters):
