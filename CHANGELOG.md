@@ -1,3 +1,10 @@
+## [2.301.14] - 2026-12-31
+
+### Fixed
+
+- From January 2023, South Carolina residents in care keep the lower personal needs allowance when both spouses report matching positive federal shares that equal half of one spouse’s income after SSI exclusions and the model finds no income of the other spouse’s own, which includes interest, dividends and active farm or partnership earnings. In 2026, this reduces the nonrecipient’s allowance by up to $240 a year. The payment stays the same. A resident with $10 a month before exclusions and a spouse who alone reports $200 in countable income both keep the higher allowance. A couple total cannot resolve omitted sources or conflicting annual and monthly reports.
+
+
 ## [2.301.13] - 2026-12-31
 
 ### Fixed
