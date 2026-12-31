@@ -9,7 +9,9 @@ class snap_self_employment_income_expense(Variable):
         "Enter SNAP-allowable costs for the whole household. These can differ "
         "from tax deductions. When entering net profit, also supply each "
         "earner's gross receipts or matching tax expenses so SNAP starts "
-        "from income before costs."
+        "from income before costs. Enter both tax costs and SNAP costs "
+        "because leaving this field blank means SNAP deducts no costs "
+        "unless the state allows a percentage of gross receipts."
     )
     unit = USD
     definition_period = YEAR
