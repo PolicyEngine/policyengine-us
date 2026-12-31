@@ -86,7 +86,6 @@
     people:
       person1:
         age: 70
-        social_security: 4_800
         id_aabd_living_arrangement: SINGLE
       person2:
         age: 30

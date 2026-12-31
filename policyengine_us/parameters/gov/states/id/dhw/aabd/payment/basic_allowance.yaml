@@ -2,7 +2,8 @@ description: >-
   Idaho adds this amount to the applicable federal SSI rate for single
   participants, couples and participants with an essential person under
   Aid to the Aged, Blind, and Disabled. For other arrangements this is
-  the full monthly basic allowance.
+  the full monthly allowance, for room and board homes the room and board
+  allowance and the basic allowance together.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD

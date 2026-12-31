@@ -446,6 +446,7 @@ FORMULA_READS = {
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "hi_oss": f"{OFFSET} and {RECEIPT}",
     "ia_ssa_federal": INCOME_TEST,
+    "id_aabd": OFFSET,
     "id_tafi": (
         "checks only whether the household entered id_tafi_grant_standard "
         "itself and adds no income"
@@ -568,6 +569,7 @@ RULED_READS = {
     },
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
+    "id_aabd": {"ssi"},
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received", "ssi"},
@@ -679,6 +681,9 @@ READS_BY_COMPUTED_NAME = {
     "free_school_meals",
     "hi_oss",
     "ia_ssa",
+    # Helpers read ssi and SSI's student exclusion for one or both spouses, to
+    # work out the income that lowers the payment.
+    "id_aabd",
     "ks_tanf",
     "ma_state_supplement",
     "id_tafi",
