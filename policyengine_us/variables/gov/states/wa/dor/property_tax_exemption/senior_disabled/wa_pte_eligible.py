@@ -23,8 +23,12 @@ class wa_pte_eligible(Variable):
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         categorical = person("wa_pte_categorical_eligible", period)
-        # An entered claimant replaces the filers, as in wa_pte_reported_tier.
-        entered = person("wa_pte_claimant", period)
+        # The income test doesn't single out an owner who is neither head, spouse
+        # nor dependent, so test the filers as if that owner weren't named.
+        entered = person("wa_pte_claimant", period) & (
+            person("is_tax_unit_head_or_spouse", period)
+            | person("is_tax_unit_dependent", period)
+        )
         claimant = where(
             person.tax_unit.any(entered), entered, qualifying_filer(person, period)
         )

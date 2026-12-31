@@ -70,3 +70,34 @@
     sc_ui_high_quarter_wages: 9_100
   output:
     sc_ui_weekly_benefit_amount: 350
+
+# $5,200 / 26 = $200 exactly. $5,199.996 counts as $5,200.00, and $5,199.994 as
+# $5,199.99, which gives $199.9996, rounded down to $199.
+- name: High quarter wages with a fraction of a cent at a whole-dollar benefit
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [5_199.996, 5_199.994]
+  output:
+    sc_ui_weekly_benefit_amount: [200, 199]
+
+# $2,027.994995 counts as $2,027.99, / 26 = $77.9996, rounded down to $77. In single
+# precision, 100 times it is 202,799.5, which rounds up to $2,028.00, / 26 = $78.
+- name: High quarter wages with a fraction of a cent that single precision rounds up
+  period: 2026
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 2_027.994995
+  output:
+    sc_ui_weekly_benefit_amount: 77
+
+# $3,277.82 and $4,928.59 of 2026 wages grow to about these amounts. $3,379.995 is stored
+# just above itself and counts as $3,380.00, / 26 = $130 exactly.
+- name: 2026 high quarter wages carried to 2027 that reach a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 3_379.995
+    sc_ui_base_period_wages: 5_082.222
+  output:
+    sc_ui_weekly_benefit_amount: 130

@@ -1,0 +1,104 @@
+# ia_ssa_resources_deemed_from_parents divides the parental excess among the
+# children as SSI does, and a certified share can be entered instead. A share
+# of 33.3333 (100 divided among three children) plus the child's 1,966.67 in
+# one account is 2,000.0033, over the limit: the share isn't rounded to
+# cents, as SSI sets no rounding rule for it (SI 01330.200 B).
+- name: A fractional share of parental excess counts against the resource limit
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+        bank_account_assets: 1_966.67
+        ia_ssa_resources_deemed_from_parents: 33.3333
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_ssa_eligible: [false, false]
+
+# 2,215.81 + 784.19 = 3,000.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 2_215.81
+        ia_ssa_nonfinancial_eligible: true
+        ia_ssa_has_spouse: true
+        ia_ssa_category: IN_HOME_CARE
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 784.19
+        ia_ssa_nonfinancial_eligible: true
+        ia_ssa_has_spouse: true
+        ia_ssa_category: IN_HOME_CARE
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IA
+  output:
+    ia_ssa_eligible: [true, true]
+
+# 2,215.81 + 784.20 = 3,000.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 2_215.81
+        ia_ssa_nonfinancial_eligible: true
+        ia_ssa_has_spouse: true
+        ia_ssa_category: IN_HOME_CARE
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 784.20
+        ia_ssa_nonfinancial_eligible: true
+        ia_ssa_has_spouse: true
+        ia_ssa_category: IN_HOME_CARE
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IA
+  output:
+    ia_ssa_eligible: [false, false]

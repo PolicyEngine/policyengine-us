@@ -101,3 +101,171 @@
     ny_ui_base_period_wages: 50_000
   output:
     ny_ui_weekly_benefit_amount: 869
+# Wages carried to a later year grow with incomes and can hold a fraction of a cent.
+# Each amount counts as its nearest cent.
+- name: Two highest quarters with fractions of a cent at a whole-dollar rate
+  # $4,940.23 and $4,641.10 of 2026 wages grow to these amounts in 2027. They read as
+  # $5,094.23 and $4,785.77. ($5,094.23 + $4,785.77) / 2 / 26 = $9,880 / 52 = $190.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 5_094.2251
+    ny_ui_second_high_quarter_wages: 4_785.771
+    ny_ui_base_period_wages: 9_880
+  output:
+    ny_ui_weekly_benefit_amount: 190
+- name: High quarter with a fraction of a cent just below the $3,575 threshold
+  # $3,574.9949 reads as $3,574.99, so the low divisor applies without the $143 floor:
+  # floor($3,574.99 / 25) = floor($142.9996) = $142.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 3_574.9949
+    ny_ui_base_period_wages: 7_000
+    ny_ui_quarters_with_wages: 4
+  output:
+    ny_ui_weekly_benefit_amount: 142
+- name: High quarter with a fraction of a cent at the $4,000 threshold
+  # $4,000.0024 reads as $4,000.00, which is not above $4,000, so the high quarter alone
+  # counts: floor($4,000 / 26) = floor($153.85) = $153. $4,000.0076 reads as $4,000.01,
+  # so both quarters count: floor(($4,000.01 + $3,600) / 52) = floor($146.15) = $146.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [4_000.0024, 4_000.0076]
+    ny_ui_second_high_quarter_wages: [3_600, 3_600]
+    ny_ui_base_period_wages: [7_601, 7_601]
+    ny_ui_quarters_with_wages: [3, 3]
+  output:
+    ny_ui_weekly_benefit_amount: [153, 146]
+- name: Second-highest quarter that single precision would round to a cent less
+  # $5,145.38 and $4,940.23 of 2026 wages grow to these amounts in 2027. They read as
+  # $5,305.77 and $5,094.23, which add up to $10,400: $10,400 / 52 = $200. In single
+  # precision, 100 times the second one is 509,422 cents, which would give $199.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 5_305.77
+    ny_ui_second_high_quarter_wages: 5_094.2251
+    ny_ui_base_period_wages: 10_400
+  output:
+    ny_ui_weekly_benefit_amount: 200
+- name: Two highest quarters whose fractions of a cent count one by one
+  # $4,185.06 and $3,480.00 of 2026 wages grow to these amounts in 2027. They read as
+  # $4,315.52 and $3,588.48, which add up to $7,904: $7,904 / 52 = $152. The stored
+  # amounts add up to $7,903.993, which would give $151.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 4_315.5156
+    ny_ui_second_high_quarter_wages: 3_588.4775
+    ny_ui_base_period_wages: 7_904
+  output:
+    ny_ui_weekly_benefit_amount: 152
+- name: Two highest quarters a cent short of a whole-dollar rate, and exactly at it
+  # ($4,722 + $4,377.99) / 52 = $9,099.99 / 52 = $174.9998, so $174. A cent more in the
+  # second-highest quarter gives $9,100 / 52 = $175.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [4_722, 4_722]
+    ny_ui_second_high_quarter_wages: [4_377.99, 4_378]
+    ny_ui_base_period_wages: [9_099.99, 9_100]
+    ny_ui_quarters_with_wages: [2, 2]
+  output:
+    ny_ui_weekly_benefit_amount: [174, 175]
+- name: Three quarters with a high quarter below $4,000, a cent short of a whole dollar
+  # At or below $4,000 the high quarter alone counts: $3,769.99 / 26 = $144.9996, so
+  # $144, and $3,770 / 26 = $145. Both quarters would give the $143 floor.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [3_769.99, 3_770]
+    ny_ui_second_high_quarter_wages: [1_900, 1_900]
+    ny_ui_base_period_wages: [5_769.99, 5_770]
+    ny_ui_quarters_with_wages: [3, 3]
+  output:
+    ny_ui_weekly_benefit_amount: [144, 145]
+- name: Three quarters with a high quarter above $4,000, and four with one above the maximum
+  # Quarters of $5,000, $4,000 and $1,000: ($5,000 + $4,000) / 2 / 26 = $173.08, so $173.
+  # With four quarters, $26,000 / 26 = $1,000, capped at $869.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [5_000, 26_000]
+    ny_ui_second_high_quarter_wages: [4_000, 8_000]
+    ny_ui_base_period_wages: [10_000, 40_000]
+    ny_ui_quarters_with_wages: [3, 4]
+  output:
+    ny_ui_weekly_benefit_amount: [173, 869]
+- name: The $143 minimum starts above a high quarter of $3,575
+  # $3,580 / 26 = $137.69 and $3,650 / 26 = $140.38 with the high quarter alone;
+  # ($4,500 + $2,500) / 2 / 26 = $134.62. All three get the $143 minimum. At $3,500, 1/25
+  # applies: $140, with no minimum.
+  period: 2026
+  input:
+    state_code: [NY, NY, NY, NY]
+    ny_ui_high_quarter_wages: [3_580, 3_650, 4_500, 3_500]
+    ny_ui_second_high_quarter_wages: [3_000, 3_000, 2_500, 1_500]
+    ny_ui_base_period_wages: [6_580, 6_650, 7_000, 6_000]
+    ny_ui_quarters_with_wages: [2, 2, 2, 3]
+  output:
+    ny_ui_weekly_benefit_amount: [143, 143, 143, 140]
+- name: High quarter with cents that must not round up to a whole-dollar rate
+  # $4,107.99 / 26 = $157.9996, so $157. ($4,992.35 + $2,495.64) / 2 / 26 = $143.9998, so
+  # $143.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [4_107.99, 4_992.35]
+    ny_ui_second_high_quarter_wages: [1_248.02, 2_495.64]
+    ny_ui_base_period_wages: [6_695.95, 7_488.53]
+    ny_ui_quarters_with_wages: [4, 3]
+  output:
+    ny_ui_weekly_benefit_amount: [157, 143]
+- name: 2026 wages carried to 2027 a cent short of a whole-dollar rate
+  # $22,334.00, $19,370.01 and $51,389.01 of 2026 wages grow to about these amounts. The
+  # first two count as $23,030.19 and $19,973.80: $43,003.99 / 2 / 26 = $826.9998, so $826.
+  period: 2027
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 23_030.188
+    ny_ui_second_high_quarter_wages: 19_973.805
+    ny_ui_base_period_wages: 52_990.895
+    ny_ui_quarters_with_wages: 3
+  output:
+    ny_ui_weekly_benefit_amount: 826
+- name: Wages too large to hold as whole cents in an integer
+  # Not a real record. The rate stays at the $869 maximum.
+  period: 2026
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 1.0e+17
+    ny_ui_second_high_quarter_wages: 5.0e+16
+    ny_ui_base_period_wages: 1.5e+17
+  output:
+    ny_ui_weekly_benefit_amount: 869
+- name: 2026 high quarter carried to 2027 just below a whole dollar
+  # $16,086.55, $4,193.68 and $24,129.83 of 2026 wages grow to about these amounts. The
+  # high quarter counts as $16,587.99: / 26 = $637.9996, so $637.
+  period: 2027
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 16_587.994
+    ny_ui_second_high_quarter_wages: 4_324.4043
+    ny_ui_base_period_wages: 24_881.998
+    ny_ui_quarters_with_wages: 4
+  output:
+    ny_ui_weekly_benefit_amount: 637
+- name: 2026 wages in two quarters carried to 2027 just below a whole dollar
+  # $13,590.37, $10,968.10 and $24,558.47 of 2026 wages grow to about these amounts. The
+  # quarters count as $14,014.00 and $11,309.99: $25,323.99 / 2 / 26 = $486.9998, so $486.
+  period: 2027
+  input:
+    <<: *eligible
+    ny_ui_high_quarter_wages: 14_014.005
+    ny_ui_second_high_quarter_wages: 11_309.994
+    ny_ui_base_period_wages: 25_324
+    ny_ui_quarters_with_wages: 2
+  output:
+    ny_ui_weekly_benefit_amount: 486

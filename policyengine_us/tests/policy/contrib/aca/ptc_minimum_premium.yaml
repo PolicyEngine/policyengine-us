@@ -917,3 +917,322 @@
     # 12 * (500 - 5) = 5,940 in both states.
     assigned_aca_ptc: [5_940, 5_940]
     used_aca_ptc: [5_940, 5_940]
+
+- name: Monthly cap leaves the Texas minimum even around five dollars in May
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      standard_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      standard_younger: {age: 4}
+      standard_older: {age: 10}
+      small_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      small_younger: {age: 4}
+      small_older: {age: 10}
+      third_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      third_younger: {age: 4}
+      third_older: {age: 10}
+      fourth_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      fourth_younger: {age: 4}
+      fourth_older: {age: 10}
+    tax_units:
+      standard:
+        members: [standard_parent, standard_younger, standard_older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 900
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+      small:
+        members: [small_parent, small_younger, small_older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 4.99
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+      third:
+        members: [third_parent, third_younger, third_older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 5
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+      fourth:
+        members: [fourth_parent, fourth_younger, fourth_older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 5.01
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+    households:
+      standard: {members: [standard_parent, standard_younger, standard_older], state_code: TX}
+      small: {members: [small_parent, small_younger, small_older], state_code: TX}
+      third: {members: [third_parent, third_younger, third_older], state_code: TX}
+      fourth: {members: [fourth_parent, fourth_younger, fourth_older], state_code: TX}
+  output:
+    aca_required_contribution_percentage: [0, 0, 0, 0]
+    # June plus July-December = 300 + 6 x 895. May adds 300, 0, 0 or 0.01.
+    used_aca_ptc: [5970, 5670, 5670, 5670.01]
+
+- name: Monthly cap allocates a Texas joint policy before limiting the credit
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      head:
+        age: 30
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: true
+        is_medicaid_eligible: false
+        medicaid_transitional_coverage_months: 4
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimable_as_dependent_on_another_return: false
+        slcsp_age_curve_amount_person:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+      spouse:
+        age: 30
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: false
+        is_medicaid_eligible: false
+        medicaid_transitional_coverage_months: 4
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+        slcsp_age_curve_amount_person:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_magi: 22590
+        aca_required_contribution_percentage: 0
+        tax_unit_is_filer: true
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 900
+          2025-06: 900
+          2025-07: 900
+          2025-08: 900
+          2025-09: 900
+          2025-10: 900
+          2025-11: 900
+          2025-12: 900
+    households:
+      home: {members: [head, spouse], state_code: TX}
+  output:
+    # Equal benchmarks allocate 8 x 450. May and June each cap at 300.
+    aca_ptc_coverage_family_premium: 3600
+    used_aca_ptc: 3270  # 2 x 300 + 6 x (450 - 5)
+
+- name: The minimum comes out of the entered months when the Medicaid months are blank
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      flat_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      flat_younger: {age: 4}
+      flat_older: {age: 10}
+      rising_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      rising_younger: {age: 4}
+      rising_older: {age: 10}
+    tax_units:
+      flat:
+        members: [flat_parent, flat_younger, flat_older]
+        slcsp: {2025-01: 900, 2025-02: 900, 2025-03: 900, 2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        monthly_selected_marketplace_plan_premium_proxy: &paid_from_may {2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        selected_marketplace_plan_premium_proxy: 7_200
+      rising:
+        members: [rising_parent, rising_younger, rising_older]
+        slcsp: {2025-01: 300, 2025-02: 300, 2025-03: 300, 2025-04: 300, 2025-05: 300, 2025-06: 300, 2025-07: 1100, 2025-08: 1100, 2025-09: 1100, 2025-10: 1100, 2025-11: 1100, 2025-12: 1100}
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+        selected_marketplace_plan_premium_proxy: 7_200
+    households:
+      flat: {members: [flat_parent, flat_younger, flat_older], state_code: TX}
+      rising: {members: [rising_parent, rising_younger, rising_older], state_code: TX}
+  output:
+    # 8 x (900 - 5) = 7,160, and 2 x 300 + 6 x (900 - 5) = 5,970.
+    used_aca_ptc: [7_160, 5_970]
+
+- name: A yearly family premium leaves the minimum for the Marketplace months only (annual approximation, as on main)
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      below_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      below_younger: {age: 4}
+      below_older: {age: 10}
+      above_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      above_younger: {age: 4}
+      above_older: {age: 10}
+    tax_units:
+      below:
+        members: [below_parent, below_younger, below_older]
+        slcsp: &flat_900 {2025-01: 900, 2025-02: 900, 2025-03: 900, 2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        aca_ptc_coverage_family_premium: 6_000
+      above:
+        members: [above_parent, above_younger, above_older]
+        slcsp: *flat_900
+        aca_ptc_coverage_family_premium: 7_500
+    households:
+      below: {members: [below_parent, below_younger, below_older], state_code: TX}
+      above: {members: [above_parent, above_younger, above_older], state_code: TX}
+  output:
+    # No contribution. The credit is (12 x 900 - 12 x 5) x 8/12 = 7,160. The
+    # minimum for eight months is 60 x 8/12 = 40. Premiums less the minimum are
+    # 6,000 - 40 = 5,960, below the credit, and 7,500 - 40 = 7,460, above it.
+    # Annual approximation, as on main: 7,160 takes the minimum off the
+    # benchmark. The draft takes it off the premium, so eight payments of
+    # 937.50 give 8 x min(900, 932.50) = 7,200, as in the next case.
+    aca_required_contribution_percentage: [0, 0]
+    used_aca_ptc: [5_960, 7_160]
+
+- name: Payments by month take the minimum off the premium and not off the benchmark
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      rising_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      rising_younger: {age: 4}
+      rising_older: {age: 10}
+      flat_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      flat_younger: {age: 4}
+      flat_older: {age: 10}
+    tax_units:
+      rising:
+        members: [rising_parent, rising_younger, rising_older]
+        slcsp: {2025-01: 450, 2025-02: 450, 2025-03: 450, 2025-04: 450, 2025-05: 450, 2025-06: 450, 2025-07: 1100, 2025-08: 1100, 2025-09: 1100, 2025-10: 1100, 2025-11: 1100, 2025-12: 1100}
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+      flat:
+        members: [flat_parent, flat_younger, flat_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: {2025-05: 937.50, 2025-06: 937.50, 2025-07: 937.50, 2025-08: 937.50, 2025-09: 937.50, 2025-10: 937.50, 2025-11: 937.50, 2025-12: 937.50}
+    households:
+      rising: {members: [rising_parent, rising_younger, rising_older], state_code: TX}
+      flat: {members: [flat_parent, flat_younger, flat_older], state_code: TX}
+  output:
+    # Blank Medicaid months add no premium: 8 x 900 = 7,200 and 8 x 937.50 =
+    # 7,500. The credits are 2 x 450 + 6 x (900 - 5) = 6,270 and
+    # 8 x min(900, 937.50 - 5) = 7,200, which leave 930 and 300.
+    marketplace_gross_premium: [7_200, 7_500]
+    used_aca_ptc: [6_270, 7_200]
+    marketplace_net_premium: [930, 300]
