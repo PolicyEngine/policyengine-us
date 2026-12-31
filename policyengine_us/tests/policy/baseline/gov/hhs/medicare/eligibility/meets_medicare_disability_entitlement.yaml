@@ -1,0 +1,137 @@
+# 42 U.S.C. 426(b): a person entitled to Social Security disability benefits for
+# 24 calendar months completes the wait for Medicare Part A.
+- name: Case 1, disability benefits for 24 months complete the wait.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 24
+  output:
+    meets_medicare_disability_entitlement: true
+
+- name: Case 2, disability benefits for 23 months do not meet the entitlement.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 23
+  output:
+    meets_medicare_disability_entitlement: false
+
+- name: Case 3, no disability benefit does not meet the entitlement.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 0
+    months_receiving_social_security_disability: 30
+  output:
+    meets_medicare_disability_entitlement: false
+
+# 42 U.S.C. 426(h): a person with ALS needs the benefits but not the 24 months.
+- name: Case 4, ALS with three months of disability benefits meets the entitlement.
+  period: 2026
+  input:
+    age: 50
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 3
+    has_als: true
+  output:
+    meets_medicare_disability_entitlement: true
+
+- name: Case 5, ALS without disability benefits does not meet the entitlement.
+  period: 2026
+  input:
+    age: 50
+    social_security_disability: 0
+    has_als: true
+  output:
+    meets_medicare_disability_entitlement: false
+
+# SSDI duration has no as-of date. At the annual threshold, January through
+# December each carry the standard Part B premium of $202.90.
+- name: Case 6, 24 months of SSDI qualify for Medicare and SLMB all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    state_code: TX
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 24
+    medicare_quarters_of_coverage: 0
+  output:
+    is_medicare_eligible: true
+    is_premium_free_part_a: true
+    base_part_a_premium: 0
+    is_slmb_eligible: {2026-01: true, 2026-12: true}
+    msp: {2026-01: 202.90, 2026-12: 202.90}
+    gross_medicare_part_b_premium: 2_434.80
+    msp_part_b_premium_coverage_before_medicaid: 2_434.80
+    msp_part_b_premium_coverage: 2_434.80
+    medicare_part_b_premium: 0
+
+- name: Case 7, annual disability, ALS and kidney disease eligibility applies from January.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        social_security_disability: 18_000
+        months_receiving_social_security_disability: 25
+        medicare_quarters_of_coverage: 20
+        medicare_enrolled: false
+      person2:
+        age: 45
+        social_security_disability: 20_400
+        months_receiving_social_security_disability: 25
+        medicare_quarters_of_coverage: 20
+        medicare_enrolled: false
+      person3:
+        age: 45
+        medicare_enrolled: true
+        social_security_disability: 18_000
+        months_receiving_social_security_disability: 1
+        has_als: true
+        medicare_quarters_of_coverage: 20
+      person4:
+        age: 45
+        medicare_enrolled: true
+        social_security_disability: 12_000
+        months_receiving_social_security_disability: 25
+        meets_medicare_esrd_entitlement: true
+        medicare_quarters_of_coverage: 20
+    marital_units:
+      unit1: {members: [person1]}
+      unit2: {members: [person2]}
+      unit3: {members: [person3]}
+      unit4: {members: [person4]}
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    is_slmb_eligible:
+      2026-01: [true, false, true, false]
+      2026-12: [true, false, true, false]
+    is_qi_eligible:
+      2026-01: [false, true, false, false]
+      2026-12: [false, true, false, false]
+    msp:
+      2026-01: [0, 0, 202.90, 202.90]
+      2026-12: [0, 0, 202.90, 202.90]
+  absolute_error_margin: 0.01
+
+- name: Case 8, SLMB covers all twelve Part B premiums with 25 months of SSDI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 25
+    medicare_quarters_of_coverage: 20
+  output:
+    gross_medicare_part_b_premium: 2_434.80
+    msp_part_b_premium_coverage: 2_434.80
+    medicare_part_b_premium_before_buy_in: 0
+    medicare_part_b_premium: 0
+    msp: {2026-01: 202.90, 2026-11: 202.90, 2026-12: 202.90}
