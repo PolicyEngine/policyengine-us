@@ -276,3 +276,80 @@
       home: {<<: *home, members: *four}
   output:
     sc_ccap: {2026-11: 650, 2026: 7_800}
+
+- name: Only the older sibling shares the bill in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people:
+      parent: *worker
+      child: {<<: *free, shares_childcare_bill: false}
+      older: {<<: *older, shares_childcare_bill: true}
+  output:
+    # The infant's care is free and the 14-year-old has no care hours.
+    sc_ccap: 0.0000
+
+- name: Three months of enrollment in 2026 qualify for ten-hour care.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grant
+    spm_units:
+      family:
+        <<: &six_hundred {<<: *bill, tanf: 600}
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  output:
+    # $140 * 52 / 12 = $606.67 through March. Three unrounded months pay $1,820.
+    sc_ccap: {2026-03: 606.6667, 2026-04: 0.0000, 2026: 1_820.0000}
+
+- name: Reported receipt throughout the year in 2026 covers all twelve months.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grant
+    spm_units:
+      family: {<<: *six_hundred, receives_tanf: true}
+  output:
+    # Twelve months at $140 * 52 / 12 pay $7,280 regardless of the grant size.
+    sc_ccap: 7_280.0000
+
+- name: Three families in 2026 receive the same payments together as alone.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p2: *payer
+      c2: *child
+      parent: *worker
+      child: *free
+      older: *older
+      p3: *worker
+      c3: *child
+    tax_units:
+      payer_only: {members: *two}
+      siblings: {members: *trio}
+      total_only: {members: *three}
+    spm_units:
+      payer_only: {<<: *no_total, members: *two}
+      siblings: *sibling_bill
+      total_only: {<<: *bill, members: *three}
+    households:
+      payer_only: {<<: *home, members: *two}
+      siblings: {<<: *home, members: *trio}
+      total_only: {<<: *home, members: *three}
+  output:
+    # Both $12,000 bills for full-time care reach $213 * 52. Free care pays $0.
+    sc_ccap: [11_076.0000, 0.0000, 11_076.0000]
