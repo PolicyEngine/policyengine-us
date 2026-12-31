@@ -1,0 +1,203 @@
+# Hawaii HAR 17-676-10, New Mexico 8.102.520.10(B) and .12(B)(3) NMAC,
+# New Hampshire He-W 601.04 and 654.01.
+- name: Hawaii monthly total includes farm profit
+  period: 2026
+  input: &hi
+    people: &people
+      parent: &both
+        age: 42
+        farm_operations_income: 6_000
+        tanf_gross_earned_income: &monthly
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      a: {age: 12}
+      b: {age: 9}
+    tax_units: {unit: {members: &members [parent, a, b]}}
+    spm_units: {unit: {members: *members}}
+    households: {home: {members: *members, state_code: HI}}
+  output:
+    hi_tanf: 8_376  # 500 - 100 - 200 - 110 = 90. 12 * (788 - 90).
+
+- name: Hawaii monthly total includes wages and farm profit
+  period: 2026
+  input:
+    <<: *hi
+    people:
+      <<: *people
+      parent:
+        <<: *both
+        employment_income: 6_000
+        tanf_gross_earned_income: &higher
+          2026-01: 1_000
+          2026-02: 1_000
+          2026-03: 1_000
+          2026-04: 1_000
+          2026-05: 1_000
+          2026-06: 1_000
+          2026-07: 1_000
+          2026-08: 1_000
+          2026-09: 1_000
+          2026-10: 1_000
+          2026-11: 1_000
+          2026-12: 1_000
+  output:
+    hi_tanf: 6_216  # 1,000 - 200 - 200 - 330 = 270. 12 * (788 - 270).
+
+- name: New Mexico monthly total includes farm profit
+  period: 2026
+  input: &nm
+    <<: *hi
+    households: {home: {members: *members, state_code: NM}}
+  output:
+    # floor((500 - 125) / 2) = 187.
+    nm_works: 4_347  # 9 * (549 - 187) + 3 * (550 - 187).
+
+- name: New Mexico counts farm profit directly only after June
+  period: 2026
+  input:
+    <<: *nm
+    people:
+      <<: *people
+      parent:
+        <<: *both
+        tanf_gross_earned_income:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+  output:
+    # Entered 500 through June, then 6,000 / 12 = 500.
+    nm_works: 4_347  # 6 * 362 + 3 * 362 + 3 * 363.
+
+- name: New Hampshire monthly total includes farm profit
+  period: 2026
+  input: &nh
+    <<: *hi
+    households: {home: &house {members: *members, state_code: NH}}
+  output:
+    nh_fanf: 13_392  # 12 * (1,366 - 0.5 * 500).
+
+- name: New Hampshire counts profit once for both the applicant test and grant
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      <<: *people
+      parent: {age: 42, farm_operations_income: 12_000, tanf_gross_earned_income: *higher}
+  output:
+    nh_fanf: 10_392  # 0.8 * 1,000 < 1,366. 12 * (1,366 - 500).
+
+- name: Hawaii farm profit alone
+  period: 2026
+  input:
+    <<: *hi
+    people: &farm
+      <<: *people
+      parent: &farmer {age: 42, farm_operations_income: 6_000}
+  output:
+    hi_tanf: 8_376  # 12 * (788 - (6,000 / 12 - 100 - 200 - 110)).
+
+- name: Hawaii entered total alone
+  period: 2026
+  input:
+    <<: *hi
+    people: &total
+      <<: *people
+      parent: &earner {age: 42, tanf_gross_earned_income: *monthly}
+  output:
+    hi_tanf: 8_376  # 12 * (788 - (500 - 100 - 200 - 110)).
+
+- name: New Mexico farm profit alone
+  period: 2026
+  input: {<<: *nm, people: *farm}
+  output:
+    nm_works: 4_347  # floor((6,000 / 12 - 125) / 2) = 187. 9 * 362 + 3 * 363.
+
+- name: New Mexico entered total alone
+  period: 2026
+  input: {<<: *nm, people: *total}
+  output:
+    nm_works: 4_347  # floor((500 - 125) / 2) = 187. 9 * 362 + 3 * 363.
+
+- name: New Hampshire farm profit alone
+  period: 2026
+  input: {<<: *nh, people: *farm}
+  output:
+    nh_fanf: 13_392  # 12 * (1,366 - 0.5 * 6,000 / 12).
+
+- name: New Hampshire entered total alone
+  period: 2026
+  input: {<<: *nh, people: *total}
+  output:
+    nh_fanf: 13_392  # 12 * (1,366 - 0.5 * 500).
+
+- name: New Hampshire zero total leaves farm profit countable
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      <<: *people
+      parent:
+        <<: *farmer
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output:
+    nh_fanf: 13_392  # 12 * (1,366 - 0.5 * (0 + 6,000 / 12)).
+
+- name: New Hampshire entered total and profit belong to different parents
+  period: 2026
+  input:
+    <<: *nh
+    people: {parent: *earner, a: {age: 40, farm_operations_income: 6_000}, b: {age: 9}}
+  output:
+    nh_fanf: 10_392  # 12 * (1,366 - 0.5 * (500 + 6,000 / 12)).
+
+- name: New Hampshire entered total in the first home only
+  period: 2026
+  input: &pair
+    people: &pair_people
+      <<: *people
+      other: *farmer
+      c: {age: 12}
+      d: {age: 9}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [other, c, d]}
+    spm_units: *units
+    families: *units
+    households:
+      first: *house
+      second: {<<: *house, members: *others}
+  output:
+    nh_fanf: [13_392, 13_392]  # 12 * (1,366 - 0.5 * 500) in each home.
+
+- name: New Hampshire entered total in the second home only
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *pair_people, parent: *farmer, other: *both}
+  output:
+    nh_fanf: [13_392, 13_392]  # 12 * (1,366 - 0.5 * 500) in each home.

@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def is_clear_member(person, year):
@@ -23,6 +26,17 @@ def is_clear_member(person, year):
     return member & ~home.any(maybe_grown_child)
 
 
+def counted_profit(person, period):
+    """Monthly farm and partnership profit that no entered total holds already."""
+    year = period.this_year
+    profit = farm_and_partnership_profit(person, year)
+    if np.any(profit):
+        name = "tanf_gross_earned_income"
+        entered = reported(person, name, period) & (person(name, period) > 0)
+        profit = where(is_clear_member(person, year) & ~entered, profit, 0)
+    return profit / MONTHS_IN_YEAR
+
+
 class nm_works_earned_income_person(Variable):
     value_type = float
     entity = Person
@@ -33,21 +47,17 @@ class nm_works_earned_income_person(Variable):
     defined_for = StateCode.NM
 
     def formula(person, period, parameters):
-        profit = farm_and_partnership_profit(person, period.this_year)
-        if np.any(profit):
-            profit = where(is_clear_member(person, period.this_year), profit, 0)
-        return person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
+        return person("tanf_gross_earned_income", period) + counted_profit(
+            person, period
+        )
 
     def formula_2007_11_15(person, period, parameters):
         p = parameters(period).gov.states.nm.hca.nm_works.income
         age = person("age_in_month", period)
         is_payee = person("nm_works_is_payee", period)
         exempt = (age < p.child_earned_income_exclusion_age) & ~is_payee
-        profit = farm_and_partnership_profit(person, period.this_year)
-        if np.any(profit):
-            profit = where(is_clear_member(person, period.this_year), profit, 0)
-        gross_earned = (
-            person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
+        gross_earned = person("tanf_gross_earned_income", period) + counted_profit(
+            person, period
         )
         paid_to_others = person("nm_works_child_earned_income_paid_to_others", period)
         countable_child_earnings = np.clip(paid_to_others, 0, max_(gross_earned, 0))

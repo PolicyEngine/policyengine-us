@@ -1,0 +1,1 @@
+Hawaii, New Mexico and New Hampshire no longer add farm or partnership profit to a farmer's positive monthly earnings total entered for cash aid. A New Hampshire parent of two who reports $6,000 in farm profit and enters the same $500 each month now receives $13,392 in 2026 instead of $10,392.

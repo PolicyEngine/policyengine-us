@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def is_clear_member(person, year):
@@ -49,6 +52,8 @@ class nh_fanf_gross_earned_income(Variable):
         )
         profit = farm_and_partnership_profit(person, year)
         if np.any(profit):
-            profit = where(is_clear_member(person, year), profit, 0)
+            name = "tanf_gross_earned_income"
+            entered = reported(person, name, period) & (person(name, period) > 0)
+            profit = where(is_clear_member(person, year) & ~entered, profit, 0)
         earned = person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
         return where(exclude, 0, earned)

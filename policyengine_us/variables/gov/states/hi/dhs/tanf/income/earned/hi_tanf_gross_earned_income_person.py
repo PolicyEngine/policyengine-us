@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_pr
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
     full_time_student,
+    has_entry,
     in_k12_school,
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
@@ -77,6 +78,9 @@ class hi_tanf_gross_earned_income_person(Variable):
         earned = whole_dollar_income(person, period, parameters, "earned")
         profit = farm_and_partnership_profit(person, year)
         if np.any(profit):
-            profit = where(is_clear_member(person, year), profit, 0)
+            # An entered total of the month's earnings already holds the profit.
+            name = "tanf_gross_earned_income"
+            entered = has_entry(person, name, period) & (person(name, period) > 0)
+            profit = where(is_clear_member(person, year) & ~entered, profit, 0)
         earned += _whole_monthly_dollars(profit.astype(np.float64) / MONTHS_IN_YEAR)
         return where(counted & ~exempt, earned, 0)
