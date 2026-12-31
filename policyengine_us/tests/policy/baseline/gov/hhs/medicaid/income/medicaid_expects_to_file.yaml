@@ -25,7 +25,7 @@
     is_medicaid_eligible: [true, true]
     medicaid_expects_to_file: true
     eitc: 0
-    household_net_income: 21_197.0000
+    household_tax: 1_683.0000
 
 - name: Medicaid filing - Montana grandparent beside an unrelated single adult
   period: 2025
@@ -50,7 +50,7 @@
     aca_ptc: [0.0000, 0.0000]
     tax_units:
       primary: {eitc: 0, medicaid_expects_to_file: true}
-    household_net_income: [21_197.0000, 15_652.8200]
+    household_tax: [1_683.0000, 802.1770]
 
 - name: Medicaid filing - Montana parent in 2026, premium credit first
   period: 2026
@@ -67,7 +67,7 @@
     is_medicaid_eligible: [true, true]
     medicaid_expects_to_file: true
     eitc: 0
-    household_net_income: 20_884.1300
+    household_tax: 1_705.8700
 
 - name: Medicaid filing - Montana parent in 2026 beside an unrelated adult
   period: 2026
@@ -83,7 +83,7 @@
     tax_units:
       primary: {aca_ptc: 0.0000, eitc: 0, medicaid_expects_to_file: true}
     households:
-      home: {household_net_income: 20_884.1300}
+      home: {household_tax: 1_705.8700}
 
 - name: Medicaid filing - Montana parent without parent IDs in 2019
   period: 2019
@@ -98,7 +98,7 @@
         mt_tanf_school_attendance: {2019: ATTENDING}
   output: &third_result
     households:
-      home: {household_net_income: 33_159.7200}
+      home: {household_tax: -8_451.7150}
 
 - name: Medicaid filing - Montana parent without IDs beside an unrelated adult
   period: 2019
@@ -152,7 +152,7 @@
       home: {members: [adult, pupil], state_code: WA}
   output: &fifth_result
     households:
-      home: {household_net_income: 22_650.2500}
+      home: {household_tax: -458.2500}
 
 - name: Medicaid filing - Washington parent beside an unrelated adult
   period: 2015
@@ -180,7 +180,7 @@
     aca_ptc: 0.0000
     eitc: 0
     mt_eitc: [0.0000, 0.0000]
-    household_net_income: 19_371.0000
+    household_tax: 1_530.0000
 
 - name: Medicaid filing - single Montana adult alone
   period: 2025
@@ -193,7 +193,7 @@
   output:
     is_medicaid_eligible: true
     aca_ptc: 0.0000
-    household_net_income: 15_652.8200
+    household_tax: 802.1770
 
 - name: Medicaid filing - Montana couple receiving Social Security
   period: 2025
@@ -209,7 +209,7 @@
   output:
     is_medicaid_eligible: [false, false]
     aca_ptc: 0.0000
-    household_net_income: 31_481.0000
+    household_tax: 0
 
 - name: Medicaid filing - Texas grandparent with no state attendance entry
   period: 2025
@@ -224,7 +224,7 @@
   output:
     is_medicaid_eligible: [false, false]
     aca_ptc: 18_627.5100
-    household_net_income: 44_152.5100
+    household_tax: -21_272.5100
 
 - name: Medicaid filing - Nevada pensioner claiming a working full-time student
   period: 2025
@@ -239,7 +239,7 @@
   output:
     is_medicaid_eligible: [true, false]
     aca_ptc: 5_349.0600
-    household_net_income: 34_788.0500
+    household_tax: -4_034.0500
 
 - name: Medicaid filing - Montana pension alone gives no incentive to file for EITC
   period: 2025
@@ -254,7 +254,7 @@
     is_medicaid_eligible: [false, true]
     # Preserve the existing non-filer result pending a general PTC filing rule.
     aca_ptc: 16_269.2600
-    household_net_income: 39_031.2600
+    household_tax: -16_269.2600
 
 # A separated parent claims the credit under IRC 32(d)(2)(B) through the
 # resident child, so the marital test must see the pupil as before.
