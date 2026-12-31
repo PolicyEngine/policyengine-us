@@ -367,3 +367,207 @@
     households: {unit: *dc3, home: *dc4}
   # Three people at 12 x $803 and two at 12 x $629.
   output: {dc_tanf: [9636, 7548]}
+
+# An older child who has left school names the claimed partner. A younger child
+# whose parents aren't both named may be the partner's too.
+- name: A partner named by the grown shared child stays with the younger child
+  keywords: [school_leaver_link]
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &blended
+    people: &blend
+      filer: &filer40 {<<: *filer, age: 40}
+      partner: &partner {<<: *friend, age: 38}
+      grown: {person_id: 15, age: 20, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 12}
+      child: {person_id: 13, age: 7, is_tax_unit_dependent: true}
+      older: &shared {<<: *older, parent_2_id: 12}
+    tax_units:
+      home: &tax5 {members: [filer, partner, grown, child, older]}
+    spm_units:
+      home: &spm5 {<<: *tax5, is_tanf_enrolled: true}
+    households:
+      home: &dc5 {<<: *tax5, state_code: DC}
+  # Both parents and the seven-year-old, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: That partner's savings equal the resource limit
+  keywords: [school_leaver_link]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *blended
+    people: {<<: *blend, partner: {<<: *partner, bank_account_assets: 3000}}
+  # $3,000 passes, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: That partner's savings exceed the resource limit by one cent
+  keywords: [school_leaver_link]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *blended
+    people: {<<: *blend, partner: {<<: *partner, bank_account_assets: 3000.01}}
+  # $3,000.01 > $3,000.
+  output: {dc_tanf: 0}
+
+- name: The partner leaves when the younger child names two other parents
+  keywords: [school_leaver_link]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *blended
+    people: {<<: *blend, partner: {<<: *partner, bank_account_assets: 3800}, child: *child}
+  # Filer and seven-year-old only, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: A sibling of 17 with one named parent keeps the partner in after July
+  keywords: [school_leaver_link]
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &close_ages
+    <<: *four
+    people: &siblings
+      filer: *filer
+      friend: &partner31 {<<: *friend, age: 31}
+      child: {person_id: 13, age: 17, is_tax_unit_dependent: true, parent_1_id: 11}
+      older:
+        <<: *shared
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  # Four people through June and three from July, 6 x $983 + 6 x $803.
+  output: {dc_tanf: 10716}
+
+- name: That partner's savings count in every month
+  keywords: [school_leaver_link]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *close_ages
+    people: {<<: *siblings, friend: {<<: *partner31, bank_account_assets: 3800}}
+  # $3,800 > $3,000.
+  output: {dc_tanf: 0}
+
+# At 18 only full-time attendance makes a dependent child (§ 4-201.01(5A)).
+- name: A separate SSI filer of 18 in school part time cannot bring in a parent
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &attendance
+    <<: *separate
+    people: &part_time_family
+      <<: *ssi_family
+      older: &part_time {<<: *separate_filer, is_in_secondary_school: true, is_full_time_student: false}
+  # Filer and seven-year-old only, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: Savings of the part-time pupil's parent stay out
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *attendance
+    people: {<<: *part_time_family, friend: {<<: *parent30, bank_account_assets: 3800}}
+  # Two people, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: A separate SSI filer of 18 in school full time can bring in a parent
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *attendance
+    people: {<<: *part_time_family, older: {<<: *part_time, is_full_time_student: true}}
+  # Both parents and the seven-year-old, without the SSI recipient, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: A monthly entry records a part-time pupil whose diploma needs no more
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *attendance
+    people: {<<: *part_time_family, older: {<<: *part_time, dc_pap_full_time_secondary_student: {2026-01: 1, 2026-02: 1, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}}
+  # The pupil counts as full time in January and February, 2 x $803 + 10 x $629.
+  output: {dc_tanf: 7896}
+
+- name: One home's part-time entry leaves the second home's pupil full time
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *part_time_family
+      head2: &head2 {<<: *filer, person_id: 41, age: 39}
+      parent2: &parent2 {<<: *parent30, person_id: 42}
+      child2: &child2 {person_id: 43, age: 7, is_tax_unit_dependent: true, parent_1_id: 41, parent_2_id: 99}
+      pupil2: &pupil2 {<<: *separate_filer, person_id: 44, parent_1_id: 41, is_in_secondary_school: true}
+    tax_units: {home: *joint, separate: *solo, home2: &joint2 {members: [head2, parent2, child2]}, separate2: &solo2 {members: [pupil2]}}
+    spm_units: {home: *spm4, home2: &spm2 {members: [head2, parent2, child2, pupil2], is_tanf_enrolled: true}}
+    households: {home: *dc4, home2: &dc2 {members: [head2, parent2, child2, pupil2], state_code: DC}}
+  # Two people at 12 x $629 and three at 12 x $803, as when calculated separately.
+  output: {dc_tanf: [7548, 9636]}
+
+- name: The second home's part-time entry leaves the first home's pupil full time
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {head2: *head2, parent2: *parent2, child2: *child2, pupil2: *pupil2, filer: {<<: *filer, age: 39}, friend: *parent30, child: *child, older: *part_time}
+    tax_units: {home2: *joint2, separate2: *solo2, home: *joint, separate: *solo}
+    spm_units: {home2: *spm2, home: *spm4}
+    households: {home2: *dc2, home: *dc4}
+  # Three people at 12 x $803 and two at 12 x $629.
+  output: {dc_tanf: [9636, 7548]}
+
+- name: A high school senior entered in is_in_k12_school brings in the parent
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &senior_home
+    <<: *four
+    people: &with_senior
+      filer: *filer40
+      friend: *partner
+      child: *child
+      older: &senior {person_id: 14, age: 18, is_tax_unit_dependent: true, parent_1_id: 12, is_in_k12_school: true, is_full_time_student: true}
+  # The senior is a dependent child, so four people, 12 x $983.
+  output: {dc_tanf: 11796}
+
+- name: A part-time senior does not bring in the parent
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *senior_home
+    people: {<<: *with_senior, older: {<<: *senior, is_full_time_student: false}}
+  # Filer and seven-year-old only, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: One home's senior does not make the other home's grown child a pupil
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head3: &head3 {<<: *filer, person_id: 51}
+      child3: &child3 {person_id: 53, age: 7, is_tax_unit_dependent: true, parent_1_id: 51}
+      senior3: &senior3 {person_id: 54, age: 18, is_tax_unit_dependent: true, parent_1_id: 51, is_in_k12_school: true}
+      head4: &head4 {<<: *filer, person_id: 61}
+      child4: &child4 {person_id: 63, age: 7, is_tax_unit_dependent: true, parent_1_id: 61}
+      grown4: &grown4 {person_id: 64, age: 18, is_tax_unit_dependent: true, parent_1_id: 61}
+    tax_units: {home3: &tax_h3 {members: [head3, child3, senior3]}, home4: &tax_h4 {members: [head4, child4, grown4]}}
+    spm_units: {home3: &spm_h3 {<<: *tax_h3, is_tanf_enrolled: true}, home4: &spm_h4 {<<: *tax_h4, is_tanf_enrolled: true}}
+    households: {home3: &dc_h3 {<<: *tax_h3, state_code: DC}, home4: &dc_h4 {<<: *tax_h4, state_code: DC}}
+  # Three people at 12 x $803 and two at 12 x $629.
+  output: {dc_tanf: [9636, 7548]}
+
+- name: The second home's senior does not make the first home's grown child a pupil
+  keywords: [school_attendance]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {head4: *head4, child4: *child4, grown4: *grown4, head3: *head3, child3: *child3, senior3: *senior3}
+    tax_units: {home4: *tax_h4, home3: *tax_h3}
+    spm_units: {home4: *spm_h4, home3: *spm_h3}
+    households: {home4: *dc_h4, home3: *dc_h3}
+  # Two people at 12 x $629 and three at 12 x $803.
+  output: {dc_tanf: [7548, 9636]}

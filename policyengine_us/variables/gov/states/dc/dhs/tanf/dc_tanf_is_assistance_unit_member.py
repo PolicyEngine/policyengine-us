@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_excluded_student_age_dependent import (
     outside_unit_by_student_age,
 )
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP as LINKED_PARENT_AGE_GAP,
     group_member_indices,
@@ -67,12 +70,18 @@ def dc_tanf_unrelated_dependent(person, period):
     # (§ 4-201.01(5A)). So a dependent of 18 who has left school doesn't show
     # who is a parent in the unit.
     grown = person("dc_tanf_excluded_student_age_dependent", period)
-    child = ~claimed & (age < CHILD_AGE_LIMIT) & ~grown
+    young = ~claimed & (age < CHILD_AGE_LIMIT)
+    child = young & ~grown
     # For an entered parent the same holds for everybody of 18, also on a return
-    # of their own, pregnant or without an accepted immigration status.
+    # of their own, pregnant or without an accepted immigration status. As in
+    # dc_pap_eligible_child, only a person's own entry makes school part time.
+    status = person("dc_pap_full_time_secondary_student", period)
+    full_time = person("is_full_time_student", year)
+    part_time = entered_for(person, "is_full_time_student", year) & ~full_time
+    attends = person("is_in_secondary_school", year) & ~part_time
     minor = child & (
         (person("age_in_month", period) < MINOR_AGE_LIMIT)
-        | person("is_in_secondary_school", year)
+        | where(status == -1, attends, status == 1)
     )
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     own_related = np.zeros(person.count, dtype=bool)
@@ -109,9 +118,12 @@ def dc_tanf_unrelated_dependent(person, period):
         & ~other_child
     )
     left_open = (unrelated_children == 0) & ~person("dc_pap_eligible_child", period)
+    # The link of an older child who has left school isn't enough alone. With a
+    # younger child whose parents aren't both named, it leaves the question open.
+    linked = linked_child_count(person, year, young) > 0
     parent = (
         (linked_child_count(person, year, child) > 0)
-        | (reported_related & (count > unrelated_children))
+        | (reported_related & (linked | (count > unrelated_children)))
         | (own_related & left_open)
         | entered_parent
     )
