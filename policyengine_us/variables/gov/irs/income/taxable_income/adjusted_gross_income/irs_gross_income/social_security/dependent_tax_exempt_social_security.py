@@ -41,12 +41,16 @@ def dependent_magi_taxable_social_security(person, period, parameters):
 
     adjustment = dependent_magi_adjustment(person, period, parameters)
     taxable = person("dependent_taxable_social_security", period)
-    if adjustment.any():
+    # MAGI already excludes waiver pay. Recalculate even with no adjustment
+    # because another family's taxable benefits entry makes blanks read as zero.
+    waiver_pay = waiver_pay_outside_dependent_agi(person, period, parameters)
+    recalculate = (adjustment != 0) | (waiver_pay != 0)
+    if recalculate.any():
         modified_agi = person("dependent_taxable_ss_magi", period) + adjustment
         revised = dependent_taxable_social_security_amount(
             person, period, parameters, modified_agi
         )
-        taxable = where(adjustment != 0, revised, taxable)
+        taxable = where(recalculate, revised, taxable)
     return taxable
 
 

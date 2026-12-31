@@ -423,3 +423,65 @@
     # 150,000 + 10,200.
     taxable_unemployment_compensation: [0, 10_200]
     dependent_adjusted_gross_income: [0, 160_200]
+
+# IRC 131 and Notice 2014-7 leave 14,000 - 2,000 = 12,000 of taxable wages.
+# Pub. 915 Worksheet 1 gives (12,000 + 16,000 - 25,000) / 2 = 1,500.
+# Gross income of 13,500 exceeds 12,000 + 450, so the teen must file.
+# Form 8962 Worksheet 1-2 adds back 30,500, giving 40,000 + 13,500 + 30,500.
+# The other teen has (20,000 + 10,000 - 25,000) / 2 = 2,500 taxable,
+# so gross income is 22,500 and household income is 60,000 + 20,000 + 20,000.
+- name: Medicaid waiver household follows a family reporting taxable benefits
+  period: 2025
+  input: &survivor_homes
+    people:
+      parent_a: &parent_a {age: 46, employment_income: 60_000}
+      teen_a: &reported_survivor
+        <<: *paid_teen
+        dependent_taxable_social_security: 2_500
+      parent_b: &parent_b {age: 46, employment_income: 40_000}
+      teen_b: &waiver_survivor
+        age: 17
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        employment_income: 14_000
+        qualified_medicaid_waiver_payments: 2_000
+        social_security_survivors: 32_000
+    tax_units: &units
+      a: {members: [parent_a, teen_a]}
+      b: {members: [parent_b, teen_b]}
+    families: *units
+    marital_units:
+      pa: {members: [parent_a]}
+      ta: {members: [teen_a]}
+      pb: {members: [parent_b]}
+      tb: {members: [teen_b]}
+    households:
+      a: {members: [parent_a, teen_a], state_code: TX}
+      b: {members: [parent_b, teen_b], state_code: TX}
+  output: &survivor_income
+    medicaid_irs_gross_income: [60_000, 22_500, 40_000, 13_500]
+    medicaid_household_income: [100_000, 100_000, 84_000, 84_000]
+
+- name: Medicaid waiver household precedes a family reporting taxable benefits
+  period: 2025
+  input:
+    <<: *survivor_homes
+    people:
+      parent_a: *parent_b
+      teen_a: *waiver_survivor
+      parent_b: *parent_a
+      teen_b: *reported_survivor
+  output:
+    medicaid_irs_gross_income: [40_000, 13_500, 60_000, 22_500]
+    medicaid_household_income: [84_000, 84_000, 100_000, 100_000]
+
+- name: Medicaid waiver household beside a family leaving taxable benefits blank
+  period: 2025
+  input:
+    <<: *survivor_homes
+    people:
+      parent_a: *parent_a
+      teen_a: *paid_teen
+      parent_b: *parent_b
+      teen_b: *waiver_survivor
+  output: *survivor_income
