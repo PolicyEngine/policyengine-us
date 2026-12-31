@@ -911,3 +911,264 @@
           count: 2
   output:
     co_ctc: [200, 0]
+
+# C.R.S. § 39-22-129(2) and (4), 2022 DR 0104CN instructions, page 2, line 1.
+# At -$0.01, $0 and $0.01, the match is 60% x $1,000 = $600.
+
+- name: 2022 joint gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: JOINT, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 single gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SINGLE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 head of household gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: HEAD_OF_HOUSEHOLD, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 separate gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SEPARATE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 surviving spouse gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SURVIVING_SPOUSE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 joint gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: JOINT, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 single gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SINGLE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 head of household gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: HEAD_OF_HOUSEHOLD, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 separate gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SEPARATE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 surviving spouse gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SURVIVING_SPOUSE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+# With no regular federal tax, 15% x ($50,000 - $2,500) = $7,125.
+# The 2022 refundable cap is 2 x $1,500, so Colorado pays 60% x $3,000.
+
+- name: 2022 joint filers with a fully deductible $80,000 S corporation loss
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+        s_corp_income: -80_000
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    adjusted_gross_income: -30_000
+    co_federal_ctc: 3_000
+    co_ctc: 1_800
+
+- name: 2022 joint filers with a fully deductible $50,000 S corporation loss
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+        s_corp_income: -50_000
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    adjusted_gross_income: 0
+    co_federal_ctc: 3_000
+    co_ctc: 1_800
+
+- name: 2022 joint filers with a fully deductible $49,999 S corporation loss
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+        s_corp_income: -49_999
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    adjusted_gross_income: 1
+    co_federal_ctc: 3_000
+    co_ctc: 1_800
+
+- name: 2024 joint filers at zero AGI receive $1,200 per eligible child
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+        adjusted_gross_income: 0
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    co_ctc: 2_400

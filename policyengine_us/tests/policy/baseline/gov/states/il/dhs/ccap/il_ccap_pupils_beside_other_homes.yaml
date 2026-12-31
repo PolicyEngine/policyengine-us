@@ -1,0 +1,35 @@
+- name: Three mothers with a baby beside a home that enters a pupil
+  period: 2026
+  input:
+    people:
+      a_grandfather: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000}
+      a_mother: {person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, age: 17}
+      a_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      b_grandfather: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000}
+      b_mother: {person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, age: 18, is_in_secondary_school: true}
+      b_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      c_grandfather: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000}
+      c_mother: {person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, age: 17, is_in_k12_school: false}
+      c_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      z_parent: {age: 40, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false}
+      z_child: {age: 9, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, is_in_k12_school: true}
+    tax_units:
+      a: {members: [a_grandfather, a_mother, a_baby]}
+      b: {members: [b_grandfather, b_mother, b_baby]}
+      c: {members: [c_grandfather, c_mother, c_baby]}
+      z: {members: [z_parent, z_child]}
+    spm_units:
+      a: {members: [a_grandfather, a_mother, a_baby]}
+      b: {members: [b_grandfather, b_mother, b_baby]}
+      c: {members: [c_grandfather, c_mother, c_baby]}
+      z: {members: [z_parent, z_child]}
+    households:
+      a: {members: [a_grandfather, a_mother, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [b_grandfather, b_mother, b_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      c: {members: [c_grandfather, c_mother, c_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      z: {members: [z_parent, z_child], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # A person of 17 without an entry attends school, and so does one of 18 who
+    # enters secondary school. Without countable income each pays $1 a month.
+    # The third mother says she is no pupil, and she has no work.
+    il_ccap: [11_988, 11_988, 0, 0]
