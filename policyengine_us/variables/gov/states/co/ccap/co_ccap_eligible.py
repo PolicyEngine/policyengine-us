@@ -8,6 +8,12 @@ CARE_CEILING_START = "2023-09"
 
 
 def decision_reported(spm_unit, name, month, period):
+    if str(period) < CARE_CEILING_START:
+        return spm_unit.filled_array(True)
+    return input_reported(spm_unit, name, month)
+
+
+def input_reported(spm_unit, name, month):
     # Core stores a whole array when just one family enters a decision.
     # In a household situation, distinguish omitted rows from an explicit
     # denial (eligible defaults to false) or application (entry defaults to true).
@@ -18,7 +24,7 @@ def decision_reported(spm_unit, name, month, period):
         or {}
     )
     units = situation.get("spm_units", {})
-    if str(period) < CARE_CEILING_START or not units or spm_unit.count % len(units):
+    if not units or spm_unit.count % len(units):
         return spm_unit.filled_array(True)
     supplied = []
     for unit in units.values():
@@ -39,9 +45,12 @@ def application_open(spm_unit, period, authorized_care):
     # entry of its own, a family with authorized care isn't an applicant.
     name = "co_ccap_is_in_entry_process"
     entry = spm_unit(name, period)
-    if not has_input_for_period(spm_unit.simulation, name, period):
+    # The child activity test starts in January 2020, before the care ceiling.
+    if period.start.year < 2020 or not has_input_for_period(
+        spm_unit.simulation, name, period
+    ):
         return entry
-    reported = decision_reported(spm_unit, name, period, period)
+    reported = input_reported(spm_unit, name, period)
     return where(reported, entry, ~authorized_care)
 
 

@@ -315,3 +315,40 @@ def test_the_wage_floor_is_exact_to_the_cent_for_every_thousandth_of_an_hour():
     below = ((floor_cents - 1) / 100).astype(np.float32)
     assert meets_wage_floor(at_floor, hours, MINIMUM_WAGE).all()
     assert not meets_wage_floor(below, hours, MINIMUM_WAGE).any()
+
+
+def test_direct_application_arrays_with_no_individual_entries():
+    # Both families have authorized care and inactive parents. A direct
+    # application triggers the activity test only for the applicant.
+    homes = {"one": ["parent", "child"], "two": ["adult", "dependent"]}
+    units = {name: {"members": members} for name, members in homes.items()}
+    simulation = Simulation(
+        situation={
+            "people": {
+                person: {"age": {2023: age}}
+                for members in homes.values()
+                for person, age in zip(members, (30, 4))
+            },
+            "spm_units": units,
+            "tax_units": units,
+            "families": units,
+            "marital_units": {
+                person: {"members": [person]}
+                for members in homes.values()
+                for person in members
+            },
+            "households": {
+                name: {**unit, "state_name": {2023: "CO"}}
+                for name, unit in units.items()
+            },
+        }
+    )
+    for month, entries in [("2023-08", [True, False]), ("2023-09", [False, True])]:
+        simulation.set_input(
+            "co_ccap_child_has_authorized_care", month, [False, True, False, True]
+        )
+        simulation.set_input("co_ccap_is_in_entry_process", month, entries)
+        np.testing.assert_array_equal(
+            simulation.calculate("co_ccap_eligible_children", month),
+            np.logical_not(entries),
+        )

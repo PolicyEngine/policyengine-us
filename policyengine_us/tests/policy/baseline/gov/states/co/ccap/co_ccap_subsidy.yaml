@@ -1345,3 +1345,140 @@
   # $1,000 - $65 = $935.
   output:
     co_ccap_subsidy: 935
+
+# 8 CCR 1403-1 §§3.105.2(C)(4), 3.112(N), 3.111(I)(7), 3.112(AAA)
+# and 45 CFR §98.21(a)(1)(ii)(C). A scheduled training break preserves
+# authorized care. Both homes have zero income and charges below the rate,
+# so each gets $7,200 / 12 - $0 fee = $600. The student qualifies at entry.
+- name: Training break beside an application in August 2023
+  period: 2023-08
+  input: &break_first
+    people:
+      parent: &on_break {age: &adult_age {2019: 30, 2020: 30, 2023: 30}}
+      child: &in_care
+        age: &child_age {2019: 4, 2020: 4, 2023: 4}
+        childcare_hours_per_day: &hours {2019: 8, 2020: 8, 2023: 8}
+        co_ccap_child_has_authorized_care: true
+      student: &studying
+        age: *adult_age
+        is_full_time_college_student: {2019: true, 2020: true, 2023: true}
+      other: &new_child {age: *child_age, childcare_hours_per_day: *hours}
+    spm_units:
+      one: &care_only
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: &bill {2019: 7_200, 2020: 7_200, 2023: 7_200}
+      two: {members: [student, other], spm_unit_pre_subsidy_childcare_expenses: *bill, co_ccap_is_in_entry_process: true}
+    tax_units: {one: &first_tax {members: [parent, child]}, two: {members: [student, other]}}
+    marital_units: {a: {members: [parent]}, b: {members: [child]}, c: {members: [student]}, d: {members: [other]}}
+    households:
+      one: &first_home
+        members: [parent, child]
+        state_code: {2019: CO, 2020: CO, 2023: CO}
+        county: {2019: DENVER_COUNTY_CO, 2020: DENVER_COUNTY_CO, 2023: DENVER_COUNTY_CO}
+      two: {<<: *first_home, members: [student, other]}
+  output: &both_paid {co_ccap_subsidy: [600.0000, 600.0000]}
+
+- name: Training break after the applicant in August 2023
+  period: 2023-08
+  input: &break_last
+    <<: *break_first
+    people: {parent: *studying, child: *new_child, student: *on_break, other: *in_care}
+    spm_units:
+      one: {<<: *care_only, co_ccap_is_in_entry_process: true}
+      two: &other_omitted {members: [student, other], spm_unit_pre_subsidy_childcare_expenses: *bill}
+  output: *both_paid
+
+- name: Training break alone in August 2023
+  period: 2023-08
+  input: &break_alone
+    people: {parent: *on_break, child: *in_care}
+    spm_units: {one: *care_only}
+    tax_units: {one: *first_tax}
+    households: {one: *first_home}
+  output: &care_paid {co_ccap_subsidy: 600.0000}
+
+- name: Training break beside an application in September 2023
+  period: 2023-09
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in September 2023
+  period: 2023-09
+  input: *break_last
+  output: *both_paid
+
+- name: Training break alone in September 2023
+  period: 2023-09
+  input: *break_alone
+  output: *care_paid
+
+- name: Training break beside an application in January 2020
+  period: 2020-01
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in January 2020
+  period: 2020-01
+  input: *break_last
+  output: *both_paid
+
+- name: Training break alone in January 2020
+  period: 2020-01
+  input: *break_alone
+  output: *care_paid
+
+- name: Training break beside a student without an application
+  period: 2023-08
+  input:
+    <<: *break_first
+    spm_units: {one: *care_only, two: *other_omitted}
+  output: *both_paid
+
+- name: Training break after a student without an application
+  period: 2023-08
+  input:
+    <<: *break_last
+    spm_units: {one: *care_only, two: *other_omitted}
+  output: *both_paid
+
+- name: Training break with the family's own application
+  period: 2023-08
+  input:
+    <<: *break_alone
+    spm_units:
+      one: {<<: *care_only, co_ccap_is_in_entry_process: true}
+  # A new application requires qualifying activity. The inactive parent
+  # fails that test, so none of the $600 is payable.
+  output: {co_ccap_subsidy: 0.0000}
+
+# The same $600 per home on either side of the first activity month
+# and after the first month of the continuing-care income ceiling.
+- name: Training break beside an application in December 2019
+  period: 2019-12
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in December 2019
+  period: 2019-12
+  input: *break_last
+  output: *both_paid
+
+- name: Training break beside an application in February 2020
+  period: 2020-02
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in February 2020
+  period: 2020-02
+  input: *break_last
+  output: *both_paid
+
+- name: Training break beside an application in October 2023
+  period: 2023-10
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in October 2023
+  period: 2023-10
+  input: *break_last
+  output: *both_paid
