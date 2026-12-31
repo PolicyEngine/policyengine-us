@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     gross_capital_gains,
 )
@@ -34,6 +35,12 @@ def _gross_income_without_social_security(tax_unit, period, parameters):
             - person("taxable_social_security", period)
         )
     )
+    if has_input_for_period(tax_unit.simulation, "irs_gross_income", period):
+        # An entered gross income holds all taxable benefits of the return, but
+        # another home's entry can leave a zero as a person's own share.
+        shares = tax_unit.sum(person("taxable_social_security", period))
+        benefits = tax_unit("tax_unit_taxable_social_security", period)
+        gross -= max_(0, _cents(benefits - shares))
     if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
         gross += _cents(tax_unit("filer_basic_income", period))
     return gross

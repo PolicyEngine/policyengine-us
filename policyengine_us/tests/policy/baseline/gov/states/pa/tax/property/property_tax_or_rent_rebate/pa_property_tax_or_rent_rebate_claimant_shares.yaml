@@ -167,3 +167,127 @@
     # At the limit both can, so each return keeps its own rent: 20% x 2,400 = 480,
     # and 380 at most for the second.
     pa_property_tax_or_rent_rebate: [960, 0, 480, 380, 960, 0]
+
+- name: One renter's entry of taxable benefits leaves the other renters' rebates alone.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      before: &entered
+        age: 68
+        social_security_retirement: 10_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      enters: {<<: *entered, taxable_social_security: 8_500}
+      after: {<<: *entered}
+      share_only: {<<: *entered, taxable_social_security: 8_500}
+      at: {<<: *entered, irs_gross_income: 51_610}
+      above: {<<: *entered, irs_gross_income: 51_610.01}
+    tax_units:
+      before: {members: [before], tax_unit_taxable_social_security: 8_500}
+      enters: {members: [enters], tax_unit_taxable_social_security: 8_500}
+      after: {members: [after], tax_unit_taxable_social_security: 8_500}
+      share_only: {members: [share_only]}
+      at: {members: [at], tax_unit_taxable_social_security: 8_500}
+      above: {members: [above], tax_unit_taxable_social_security: 8_500}
+    marital_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+      share_only: {members: [share_only]}
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      before: {members: [before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      after: {members: [after], state_code: PA}
+      share_only: {members: [share_only], state_code: PA}
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # Taxable benefits leave the gross income once and half the benefits count:
+    # 51,500 - 8,500 + 5,000 = 48,000. 51,610 - 8,500 + 5,000 = 48,110 is the
+    # limit of 2025, and one cent more is above it. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [48_000, 48_000, 48_000, 48_000, 48_110, 48_110.01]
+    pa_property_tax_or_rent_rebate: [380, 380, 380, 380, 380, 0]
+
+- name: Calculated taxable benefits also leave an entered gross income once.
+  period: 2025
+  input:
+    people:
+      before: &with_wages
+        age: 68
+        employment_income: 43_000
+        social_security_retirement: 10_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      enters: {<<: *with_wages, taxable_social_security: 8_500}
+      after: {<<: *with_wages}
+    tax_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+    marital_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+    households:
+      before: {members: [before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      after: {members: [after], state_code: PA}
+  output:
+    # Taxable benefits: 43,000 + 5,000 = 48,000 of combined income, so 85% x
+    # (48,000 - 34,000) + 4,500 = 16,400, at most 85% x 10,000 = 8,500.
+    # 51,500 - 8,500 + 5,000 = 48,000. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate: [380, 380, 380]
+
+- name: Rent of a qualifying adult dependent belongs in the assistance-months entry.
+  period: 2025
+  input:
+    people:
+      a: &all_months
+        age: 61
+        employment_income: 7_400
+        rent: 2_400
+        ssi: 0
+        pa_ssp: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 7_200
+      b: {<<: *all_months, age: 67, employment_income: 4_000}
+      c: &disabled_dependent
+        age: 18
+        rent: 2_400
+        ssi: 0
+        pa_ssp: 0
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+      d: &half_months
+        <<: *all_months
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 3_600
+      e: {<<: *half_months, age: 67, employment_income: 4_000}
+      f: {<<: *disabled_dependent}
+    tax_units:
+      ac: {members: [a, c], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      df: {members: [d, f], filing_status: SEPARATE}
+      e: {members: [e], filing_status: SEPARATE}
+    spm_units:
+      abc: {members: [a, b, c], tanf: 600}
+      def: {members: [d, e, f], tanf: 600}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+    households:
+      abc: {members: [a, b, c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+  output:
+    # Income is 7,400 + 4,000 + 200 + 200 = 11,800, maximum 770. The home's rent
+    # is 3 x 2,400 = 7,200. If all of it falls in the assistance months, nothing
+    # is left. If half does, 20% x (7,200 - 3,600) = 720 on one return.
+    pa_property_tax_or_rent_rebate: [0, 0, 720, 0]
