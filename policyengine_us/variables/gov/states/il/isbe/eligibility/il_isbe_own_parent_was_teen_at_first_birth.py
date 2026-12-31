@@ -50,14 +50,14 @@ class il_isbe_own_parent_was_teen_at_first_birth(Variable):
         for member in group_member_indices(person.spm_unit):
             named = (first == member) | (second == member)
             # A parent of the child's named parent is a grandparent. Whoever
-            # shares the child's named parent is a brother or sister.
+            # shares a named parent, at home or not, is a brother or sister.
             relative = np.zeros(person.count, dtype=bool)
-            for parent in (first, second):
+            for parent, parent_id in ((first, parent_1), (second, parent_2)):
                 relative |= (parent >= 0) & (
-                    (first[parent] == member)
-                    | (second[parent] == member)
-                    | (first[member] == parent)
-                    | (second[member] == parent)
+                    (first[parent] == member) | (second[parent] == member)
+                )
+                relative |= (parent_id != 0) & (
+                    (parent_1[member] == parent_id) | (parent_2[member] == parent_id)
                 )
             possible = (
                 (age[member] - age >= PARENT_AGE_GAP)

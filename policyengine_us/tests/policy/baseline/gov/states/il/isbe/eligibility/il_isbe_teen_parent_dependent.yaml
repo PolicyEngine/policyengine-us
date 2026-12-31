@@ -305,3 +305,111 @@
     # leaves room for one more, and her own first birth was at 41 - 22 = 19.
     il_pfae: [0, 0, 0, 8500, 0]
     il_pi: [0, 0, 0, 0, 13379]
+
+- name: Shared absent parent excludes a two-year-old brother from PI points
+  period: 2026
+  input: &siblings
+    people: &kin
+      grandmother: {<<: *head, age: 63, employment_income: 23000}
+      mother: &sister {age: 23, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 99, own_children_in_household: 1}
+      child: &six {age: 6, person_id: 3}
+      brother: {age: 2, person_id: 4, parent_1_id: 99}
+    households:
+      h: {<<: *house, members: &kin_members [grandmother, mother, child, brother]}
+    spm_units:
+      s: {<<: *unit, members: *kin_members}
+    tax_units:
+      t: {<<: *tax, members: *kin_members}
+  output:
+    # 23 - 6 = 17. ID 99 makes the toddler her sibling. Income, single
+    # caregiver and poverty give 25 + 10 + 10 = 45, below 50.
+    il_pi_priority_score: [0, 0, 0, 45]
+    il_pi: [0, 0, 0, 0]
+    il_isbe_own_parent_was_teen_at_first_birth: [true, true, true, false]
+
+- name: Shared absent parent excludes a three-year-old brother from preschool points
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *kin
+      brother: &preschool_brother {age: 3, person_id: 4, parent_1_id: 99}
+  output:
+    # Income alone gives the brother 25 points, below 50.
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: Shared absent parent comparison leaves an unlinked second child eligible
+  period: 2026
+  input:
+    people:
+      grandmother: {<<: *head, age: 63, employment_income: 23000}
+      mother: {<<: *sister, own_children_in_household: 2}
+      child: *six
+      toddler: {age: 2, person_id: 4}
+    households:
+      h: {<<: *house, members: &own_members [grandmother, mother, child, toddler]}
+    spm_units:
+      s: {<<: *unit, members: *own_members}
+    tax_units:
+      t: {<<: *tax, members: *own_members}
+  output:
+    # Both children count. First birth at 17 adds 10 to 45, qualifying
+    # the toddler for the annual center-based PI amount of $13,379.
+    il_pi_priority_score: [0, 0, 0, 55]
+    il_pi: [0, 0, 0, 13379]
+
+- name: Shared absent parent on a joint return with a blank spouse flag
+  period: 2026
+  input:
+    people: &couple
+      husband: &husband {age: 26, person_id: 1, is_tax_unit_head: true, employment_income: 23000, own_children_in_household: 1}
+      wife: &wife {age: 23, person_id: 2, parent_1_id: 99, own_children_in_household: 1}
+      child: *six
+      brother: *preschool_brother
+    households:
+      h: &joint_house {<<: *house, members: &joint_members [husband, wife, child, brother]}
+    spm_units:
+      s: &joint_unit {<<: *unit, members: *joint_members}
+    tax_units:
+      t: &joint_tax {members: *joint_members, filing_status: JOINT}
+  output:
+    # The wife's brother has only 25 income points. 26 - 6 = 20 for the husband.
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: Shared absent parent before another couple with an explicit spouse
+  period: 2026
+  input:
+    people:
+      <<: *couple
+      a: &a {age: 40, person_id: 5, is_tax_unit_head: true}
+      b: &b {age: 40, person_id: 6, is_tax_unit_spouse: true}
+    households:
+      h: *joint_house
+      other: &other_house {<<: *house, members: &adults [a, b]}
+    spm_units:
+      s: *joint_unit
+      other: &other_spm {<<: *unit, members: *adults}
+    tax_units:
+      t: *joint_tax
+      other: &other_joint {members: *adults, filing_status: JOINT}
+  output: &no_preschool
+    # In either order the brother still has 25 < 50. Nobody else is preschool age.
+    il_pfae: [0, 0, 0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0, 0, 0]
+
+- name: Shared absent parent after another couple with an explicit spouse
+  period: 2026
+  input:
+    people:
+      a: *a
+      b: *b
+      husband: *husband
+      wife: *wife
+      child: *six
+      brother: *preschool_brother
+    households: {other: *other_house, h: *joint_house}
+    spm_units: {other: *other_spm, s: *joint_unit}
+    tax_units: {other: *other_joint, t: *joint_tax}
+  output: *no_preschool
