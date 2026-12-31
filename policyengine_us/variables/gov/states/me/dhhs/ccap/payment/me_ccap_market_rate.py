@@ -10,6 +10,9 @@ from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_provider_
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_region import (
     MECCAPRegion,
 )
+from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_time_category import (
+    weekly_care_hours,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
@@ -18,14 +21,15 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
 def _outside_care(person, period):
     """Eligible children entered with zero care hours beside a sibling in care.
 
-    Blank hours, a charge of the child's own, days of attendance or a yes to
-    shares_childcare_bill leave the child's place open.
+    Blank hours, a charge of the child's own, an after-school bill, days of
+    attendance or a yes to shares_childcare_bill leave the child's place open.
     """
     year = period.this_year
     child = person("me_ccap_eligible_child", period)
-    in_care = child & (person("childcare_hours_per_week", year) > 0)
+    in_care = child & (weekly_care_hours(person, year) > 0)
     entered_zero = np.zeros(person.count, dtype=bool)
     shows_care = person("childcare_attending_days_per_month", year) > 0
+    shows_care |= person("after_school_expenses", year) > 0
     for name in (
         "childcare_hours_per_week",
         "childcare_hours_per_day",
@@ -57,7 +61,7 @@ class me_ccap_market_rate(Variable):
     documentation = """
     From December 2019, a child with zero reported hours and no other sign of
     care has no rate when an eligible sibling has care hours.
-    Blank hours keep the lowest rate.
+    A child whose hours and days are all blank keeps the lowest rate.
     If the child receives care but the hours are unknown, enter the child's
     own positive charge in pre_subsidy_childcare_expenses.
     """
