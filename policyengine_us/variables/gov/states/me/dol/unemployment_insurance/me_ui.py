@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    can_claim_shared_children,
     filers,
     weeks_without_other_filer,
 )
@@ -29,7 +30,12 @@ class me_ui(Variable):
     benefits are paid on top for each week a regular benefit is paid.
 
     The head claims shared children first. The spouse claims them in paid
-    weeks in which the head isn't paid. The model works those weeks out from
+    weeks in which the head isn't paid.
+    The second filer can claim shared children in those weeks only if
+    the filers share a marital unit or at least one dependent's parent IDs
+    leave open that the second filer is a parent. Unmarried filers should
+    enter separate marital units and both parent IDs for each child.
+    The model works those weeks out from
     both filers' unemployment_insurance_benefit_year_start_day. If either is
     blank, it takes both claims to start together. Nothing passes to the spouse
     in these cases:
@@ -203,9 +209,10 @@ class me_ui(Variable):
     The maximum weekly benefit amount and the requalification test use that
     date. The children's allowance uses it for the weeks in which only one
     filer is paid and for the terms in 2021 (see me_ui_dependent_allowance).
-    Zero or a blank keeps January 1. Enter only the remaining weeks in
-    weeks_unemployed, including any modeled waiting week. Enter zero if the
-    claim is exhausted.
+    Zero or a blank keeps January 1. For a continuing claim, me_ui_paid_weeks
+    deducts the modeled waiting week even if it was served last year. Enter
+    eleven weeks in weeks_unemployed for ten paid weeks remaining. This does
+    not require serving another waiting week. Enter zero if exhausted.
     A claim whose filing day keeps the result of January 1 is paid at January 1's
     maximum. The other filer's claim is paid at the maximum of its own day. A
     continuing partial claim that is paid at January 1's maximum keeps a January 1
@@ -326,7 +333,11 @@ class me_ui(Variable):
         # money ran out before January 1 and weeks are still entered. Only the amount
         # paid shows that.
         cuts = where(filer, possible_cut(person, period, parameters), 0)
-        passes = later_allowance >= 2 * person.tax_unit.sum(cuts)
+        # Keep the January child exclusion above even when the second filer
+        # cannot claim the shared children.
+        passes = can_claim_shared_children(person, period) & (
+            later_allowance >= 2 * person.tax_unit.sum(cuts)
+        )
         return (
             min_(regular * paid_weeks, left)
             + dependents_paid * paid_weeks

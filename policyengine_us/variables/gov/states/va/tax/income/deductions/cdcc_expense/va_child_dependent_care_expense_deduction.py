@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
+    credit_exclusion,
+)
 
 
 class va_child_dependent_care_expense_deduction(Variable):
@@ -16,7 +19,8 @@ class va_child_dependent_care_expense_deduction(Variable):
         # adult qualifying individual (care_expenses).
         childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
         adult_care = add(tax_unit, period, ["care_expenses"])
-        expenses = childcare + adult_care
+        exclusion = credit_exclusion(tax_unit, period, parameters)
+        expenses = max_(childcare + adult_care - exclusion, 0)
         cdcc_limit = tax_unit("va_child_dependent_care_deduction_cdcc_limit", period)
         eligible_capped_expenses = min_(expenses, cdcc_limit)
         # cap further to the lowest earnings between the taxpayer and spouse

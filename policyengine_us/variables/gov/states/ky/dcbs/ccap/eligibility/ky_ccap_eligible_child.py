@@ -45,8 +45,7 @@ class ky_ccap_eligible_child(Variable):
         incapable = person("is_incapable_of_self_care", period.this_year)
         under_court_supervision = person("is_under_court_supervision", period.this_year)
         age_eligible = where(
-            (has_special_need & ~can_care_for_self)
-            | incapable
+            ((has_special_need | incapable) & ~can_care_for_self)
             | under_court_supervision,
             age < p.special_needs_child_age_limit,
             age < p.child_age_limit,

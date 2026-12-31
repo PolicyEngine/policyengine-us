@@ -80,6 +80,7 @@ class az_tanf_student_meets_requirements(Variable):
     label = "Meets Arizona TANF's student requirements at age 18"
     documentation = (
         "Enter 1 for qualifying study and completion before 19, or 2 for no. "
+        "Enter 2 if the pupil will finish school after turning 19. "
         "At 0 assume secondary enrollment meets the requirements. "
         "Student status ends for this test in the month after it ends at school."
     )

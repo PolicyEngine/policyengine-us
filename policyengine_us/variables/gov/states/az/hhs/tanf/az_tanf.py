@@ -13,10 +13,8 @@ class az_tanf(Variable):
     )
     defined_for = "az_tanf_eligible"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # A four-person A2 award can end in exactly half a cent.
-        self.dtype = np.float64
+    # A four-person A2 award can end in exactly half a cent.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         payment_standard = spm_unit("az_tanf_payment_standard", period)
@@ -30,4 +28,9 @@ class az_tanf(Variable):
             spm_unit.members("az_tanf_child_only_payment_member", period)
         )
         benefit = np.round(benefit, 6)
-        return where(mixed_status | child_only, np.floor(benefit), benefit)
+        award = where(mixed_status | child_only, np.floor(benefit), benefit)
+        # R6-12-705(C) withholds payment without changing eligibility.
+        p = parameters(period).gov.states.az.hhs.tanf
+        minimum = getattr(p, "minimum_payment", 0)
+        cents = np.rint(award.astype(np.float64) * 100)
+        return where(cents >= minimum * 100, award, 0)

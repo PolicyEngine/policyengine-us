@@ -1,0 +1,170 @@
+- name: SSI from July with no history
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult]}
+    marital_units:
+      adult: {members: [adult]}
+    families:
+      family: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: SSI from July with six earlier months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}, ca_marin_general_relief_earlier_months_of_aid: 6}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult]}
+    marital_units:
+      adult: {members: [adult]}
+    families:
+      family: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # (6 - 6) x $387 = $0.
+    ca_marin_general_relief: 0
+
+- name: SSI from July with four earlier months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}, ca_marin_general_relief_earlier_months_of_aid: 4}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult]}
+    marital_units:
+      adult: {members: [adult]}
+    families:
+      family: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # (6 - 4) x $387 = $774.
+    ca_marin_general_relief: 774
+
+- name: Old months expire as new months are paid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, ca_marin_general_relief_earlier_months_of_aid: {2026-01: 6, 2026-02: 6, 2026-03: 6, 2026-04: 6, 2026-05: 6, 2026-06: 6, 2026-07: 5, 2026-08: 4, 2026-09: 3, 2026-10: 2, 2026-11: 1, 2026-12: 0}}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult]}
+    marital_units:
+      adult: {members: [adult]}
+    families:
+      family: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # January to June have no months left. July to December pay 6 x $387 = $2,322.
+    ca_marin_general_relief:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 387
+      2026-08: 387
+      2026-09: 387
+      2026-10: 387
+      2026-11: 387
+      2026-12: 387
+      2026: 2322
+
+- name: Exempt applicants have no limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, ca_marin_general_relief_earlier_months_of_aid: 6, is_disabled: true}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult]}
+    marital_units:
+      adult: {members: [adult]}
+    families:
+      family: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # 12 x $387 = $4,644.
+    ca_marin_general_relief: 4644
+
+- name: Earlier aid affects only the person who reports it
+  period: 2026
+  input:
+    people:
+      first: {age: 30, immigration_status: CITIZEN, ca_marin_general_relief_earlier_months_of_aid: 6}
+      partner: {age: 32, immigration_status: CITIZEN}
+      other: {age: 30, immigration_status: CITIZEN}
+    households:
+      home: {members: [first, partner], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      separate: {members: [other], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      first: {members: [first]}
+      partner: {members: [partner]}
+      other: {members: [other]}
+    marital_units:
+      first: {members: [first]}
+      partner: {members: [partner]}
+      other: {members: [other]}
+    families:
+      together: {members: [first, partner]}
+      separate: {members: [other]}
+    spm_units:
+      together: {members: [first, partner]}
+      separate: {members: [other]}
+  output:
+    # Six earlier months expire from July on. First gets 6 x $387 from July
+    # through December and partner gets 6 x $387 from January through June.
+    # Together 12 x $387 = $4,644. Other still gets 6 x $387 = $2,322.
+    ca_marin_general_relief: [4644, 2322]
+
+- name: Four months before January expire from September through December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, ca_marin_general_relief_earlier_months_of_aid: 4}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult]}
+    marital_units:
+      adult: {members: [adult]}
+    families:
+      family: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # January and February use the two remaining months. Each expiring
+    # month frees another payment from September on. (2 + 4) x $387 = $2,322.
+    ca_marin_general_relief:
+      2026-01: 387
+      2026-02: 387
+      2026-03: 0
+      2026-08: 0
+      2026-09: 387
+      2026-12: 387
+      2026: 2322

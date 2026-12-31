@@ -181,14 +181,21 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             work_hours + other_parent * school_hours, (filing | other_parent) & works
         )
         unclear_hours = where(need_shown, shown_hours, lowest_able_hours(filing))
-        # With no family entries, the filers are the caretakers. Count school
-        # alongside work, still excusing a disabled filer only among several.
+        # With no family entries, count a working filer with a disability
+        # when another filer studies. Each filer's own work and school hours
+        # limit the possible overlap (OPEN worker guide, pp. 435-438).
         if period.start >= (2023, 7, 1):
-            able_filers = filing & ~((unit.sum(filing) > 1) & unable_to_care)
+            student = filing & (full_time | part_time)
+            another_studies = unit.sum(student) > student
+            working_with_student = works & another_studies
+            able_filers = filing & ~(
+                (unit.sum(filing) > 1) & unable_to_care & ~working_with_student
+            )
+            include_school = ~unable_to_care | working_with_student
             unclear_hours = where(
                 spm_unit("or_erdc_family_entered", period),
                 unclear_hours,
-                lowest_hours(work_hours + ~unable_to_care * school_hours, able_filers),
+                lowest_hours(work_hours + include_school * school_hours, able_filers),
             )
         unclear = spm_unit("or_erdc_filing_group_unclear", period)
         return where(unclear & spm_unit.any(filing), unclear_hours, group_hours)

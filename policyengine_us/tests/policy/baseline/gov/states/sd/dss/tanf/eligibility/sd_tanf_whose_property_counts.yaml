@@ -339,8 +339,9 @@
         state_code: SD
         household_other_real_estate_equity: 5_000
   output:
-    # Nobody in the home has the id 9.
-    sd_tanf: 6_990
+    # The second id is blank, so $5,000 > $2,000 gives $0. Marking the
+    # grandparent gives the lawful 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: 0
 
 - name: A grandparent without any entry looks like a parent
   period: 2026
@@ -435,10 +436,8 @@
         state_code: SD
         household_other_real_estate_equity: 5_000
   output:
-    # Known limit: a grandparent has the same entries. By law the property of a
-    # mother in the unit counts and the aid is $0. Her id at the child or her
-    # own_children_in_household settles it, as in the case above.
-    sd_tanf: 6_990
+    # The blank id can be the mother. Her $5,000 exceeds $2,000, giving $0.
+    sd_tanf: 0
 
 - name: An entered amount goes before the entries for parents
   period: 2026

@@ -6,7 +6,9 @@ description: Indiana sets the weekly copayment as this share of monthly countabl
 # published dollar bands span (prior band's ceiling, own ceiling], so each
 # threshold sits just above the prior band's ceiling (+0.0001); an income exactly
 # at a band's ceiling stays in that band (e.g. exactly 100% FPL lands in the zero
-# bracket, exactly 109% in the 101-109% band).
+# bracket, exactly 109% in the 101-109% band). Outside the printed
+# dollar bands, in_ccdf_copay_at_assessment turns each ceiling into the whole
+# dollar that the schedule prints.
 
 brackets:
   - threshold:

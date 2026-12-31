@@ -42,9 +42,13 @@ class la_ccap_household_role(Variable):
         "cohabitating_spouses on the tax returns of exactly two adults shows a "
         "spouse. If ids name two other people as the child's parents and one of them "
         "lives in the home, an adult does not count, unless an input shows a possible "
-        "partner: one of these entries, is_unmarried_partner_of_household_head, or "
-        "ids that name the parent and the adult for one person in the home. Such a "
-        "partner counts as in a home that the inputs do not settle, because the rule "
+        "partner: one of these entries, is_unmarried_partner_of_household_head, "
+        "parent ids naming both adults, or their child counts. An adult whose "
+        "own_children_in_household exceeds what ids and the parent's count can "
+        "explain separately may be a partner, including a stepparent. A shared "
+        "marital unit or is_household_spouse beside is_household_head can identify "
+        "a stepparent at least 15 years older than the parent. A possible partner "
+        "counts as in a home that the inputs do not settle, because the rule "
         "names a non-legal spouse without defining the term. "
         "A child under 18 on the tax return of an "
         "adult who does not count is left out too, unless ids name the head of "
@@ -169,17 +173,30 @@ class la_ccap_household_role(Variable):
             count = spm_unit.sum(group)
             return (count == 1) | ((count == 2) & ~spm_unit.any(group & ~pair))
 
-        # These inputs can make another adult the head's partner: an entry that
-        # links the two through the household head, a return that reports a
-        # cohabiting spouse whom no other input shows, or ids that name the two
-        # as the parents of one person in the home.
+        # A child whose ids name nobody in this SPM unit can explain either
+        # adult's count, even if both parents are named but live elsewhere.
+        # Allow for a grown child at least 15 years younger on either side.
+        unlinked = (parent_rows[0] < 0) & (parent_rows[1] < 0)
+        age = person("age", year)
+        youngest_grown = spm_unit.min(where(grown & unlinked, age, np.inf))
+        may_have_grown_child = age - youngest_grown >= 15
+        own = person("own_children_in_household", year)
+        remaining = own - linked_child_count(person, year)
+        head_remaining = spm_unit.max(where(head & ~may_have_grown_child, remaining, 0))
+        available = max_(spm_unit.sum(~grown & unlinked) - head_remaining, 0)
+        shares_child = (remaining > available) & ~may_have_grown_child
+
+        # A possible partner can be shown by a household relationship, a
+        # cohabiting spouse on a return, or a shared child shown by ids or
+        # counts, including a stepchild.
         linked = household_spouse | person(
             "is_unmarried_partner_of_household_head", year
         )
         may_be_household_head = household_head | ~person.household.any(household_head)
         both_parents_home = (parent_rows[0] >= 0) & (parent_rows[1] >= 0)
         may_be_partner = (
-            (linked & spm_unit.any(head & may_be_household_head))
+            shares_child
+            | (linked & spm_unit.any(head & may_be_household_head))
             | (may_be_household_head & spm_unit.any(head & linked))
             | (
                 ~spm_unit.any(reported_couple)
@@ -221,7 +238,6 @@ class la_ccap_household_role(Variable):
         # them. Only infer a link when the parent's count leaves no choice.
         # Children with two named parents and grown children can only use
         # up places in the count where an id already links them to this adult.
-        own = person("own_children_in_household", year)
         fixed = linked_child_count(person, year, grown | both_named)
         possible = person.household.sum(~grown & ~both_named)
         accounts_for_all = spm_unit.any(

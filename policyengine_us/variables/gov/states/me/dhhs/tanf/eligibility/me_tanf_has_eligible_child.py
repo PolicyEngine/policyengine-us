@@ -16,25 +16,28 @@ class me_tanf_has_eligible_child(Variable):
     def formula_1997_06_12(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
-        age = person("age_in_month", period)
-        secondary_student = person("is_in_secondary_school", year)
+        child = person("me_tanf_is_dependent_child", period)
         age_limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
-        # Below 19 in the yearly age, the school entry alone counts, because
-        # is_full_time_student without an entry covers only ages 5 to 17.
-        below_federal_limit = person("age", year) < age_limit.federal_student
+        # Keep the school-only presumption through the year a pupil turns
+        # 19. The actual child age limits use the month of assistance.
+        january_age = person("age_in_month", year.first_month)
+        below_federal_limit = january_age < age_limit.federal_student
         # From 19 on, a pupil needs full-time attendance and a relative in the unit.
         # For a pregnant pupil the school entry alone counts, because without an entry
         # of full-time attendance the model can't tell.
         # NOTE: The model has no child-only amount for a pupil whose relatives are
         # all ineligible noncitizens, so that pupil doesn't count.
+        # A full-time answer elsewhere can suppress this pupil's calculated
+        # school default. Keep the sources of that default for this pupil.
+        full_time = (
+            person("is_full_time_student", year)
+            | person("is_in_k12_school", year)
+            | person("is_full_time_college_student", year)
+        )
         older_pupil = (
-            (person("is_full_time_student", year) | person("is_pregnant", year))
+            (full_time | person("is_pregnant", year))
             & person("is_citizen_or_legal_immigrant", year)
             & person("me_tanf_pupil_lives_with_relative", year)
         )
-        limit = where(
-            secondary_student & (below_federal_limit | older_pupil),
-            age_limit.student,
-            age_limit.non_student,
-        )
-        return spm_unit.any(age < limit)
+        minor = person("age_in_month", period) < age_limit.non_student
+        return spm_unit.any(child & (minor | below_federal_limit | older_pupil))

@@ -24,7 +24,7 @@ def energy_assistance_could_count(spm_unit, period, p):
     return could_count
 
 
-def own_entries(spm_unit, name, periods):
+def own_entries(spm_unit, name, periods, *, with_overrides=False):
     """What each household itself entered for each period, None where it left it out.
 
     If one household has an entry, Core fills in the default for the others. If one
@@ -33,7 +33,9 @@ def own_entries(spm_unit, name, periods):
 
     Returns None if the situation holds no entry for these periods, as with a data
     file or an array that covers every household.
+    With overrides, also flag households with overlapping entries of different lengths.
     """
+    overrides = []
     simulation = spm_unit.simulation
     situation = getattr(simulation, "situation_input", None) or getattr(
         simulation, "_ltss_builder_input", None
@@ -53,6 +55,13 @@ def own_entries(spm_unit, name, periods):
         }
         # An entry for the month goes before one for the year.
         shortest_first = sorted(given, key=lambda when: when.size_in_months)
+        if with_overrides:
+            overrides.append(
+                any(
+                    len({when.size_in_months for when in given if when.contains(p)}) > 1
+                    for p in periods
+                )
+            )
         return [
             next((given[when] for when in shortest_first if when.contains(p)), None)
             for p in periods
@@ -66,7 +75,10 @@ def own_entries(spm_unit, name, periods):
     # the situation puts in no SPM unit follow in units of their own.
     points = prod(group[0]["count"] for group in situation.get("axes") or () if group)
     unlisted = spm_unit.count // points - len(rows)
-    return (rows + [[None] * len(periods)] * unlisted) * points
+    entries = (rows + [[None] * len(periods)] * unlisted) * points
+    if with_overrides:
+        return entries, np.array((overrides + [False] * unlisted) * points)
+    return entries
 
 
 def energy_assistance_answers(spm_unit, year):
@@ -74,15 +86,18 @@ def energy_assistance_answers(spm_unit, year):
     name = "has_snap_qualifying_energy_assistance"
     months = year.get_subperiods(MONTH)
     answers = np.column_stack([spm_unit(name, month) for month in months])
-    own = own_entries(spm_unit, name, months)
-    if own is None:
+    result = own_entries(spm_unit, name, months, with_overrides=True)
+    if result is None:
         return answers
+    own, overrides = result
     entered = np.array(
         [[-1 if entry is None else entry for entry in row] for row in own],
         dtype=float,
     )
     # An entry for the year can be missing in the array beside a neighbor's months.
-    return where((entered == -1) | (answers == -1), entered, answers)
+    # Core can carry a monthly override through the rest of the year.
+    use_entered = overrides[:, None] | (entered == -1) | (answers == -1)
+    return where(use_entered, entered, answers)
 
 
 def energy_assistance_counts(spm_unit, period):
@@ -91,7 +106,30 @@ def energy_assistance_counts(spm_unit, period):
     return answers[:, period.start.month - 1] == 1
 
 
-def has_complete_utility_inputs(spm_unit, period):
+def total_billed(spm_unit, period, bills):
+    """The bills added up, where an account with a credit has no bill.
+
+    A credit on one account doesn't pay the bill of another.
+    """
+    billed = [max_(spm_unit(bill, period), 0) for bill in bills]
+    return sum(billed)
+
+
+def has_complete_utility_inputs(spm_unit, period, p):
+    """Whether the entries let the rules on energy assistance, water and sewage and
+    actual bills apply.
+
+    p holds the parameters in gov.usda.snap.income.deductions.utility. Only the regions
+    in full_year_entries_required ask for complete entries.
+    """
+    region = spm_unit.household("snap_utility_region_str", period)
+    required = is_in(region, p.full_year_entries_required)
+    if not required.any():
+        return ~required
+    return ~required | has_full_year_of_entries(spm_unit, period)
+
+
+def has_full_year_of_entries(spm_unit, period):
     """Use the Kentucky rules only for households with a full calendar year."""
     year = period.this_year
     answers = energy_assistance_answers(spm_unit, year)
@@ -112,7 +150,7 @@ def has_complete_utility_inputs(spm_unit, period):
     # Any of these bills may pay for heating or air conditioning. Neither a
     # fuel type nor a calculated false answers both questions.
     fuel = (
-        add(
+        total_billed(
             spm_unit,
             period,
             [

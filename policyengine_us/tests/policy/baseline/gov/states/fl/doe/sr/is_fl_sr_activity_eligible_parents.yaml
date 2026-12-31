@@ -1,0 +1,246 @@
+# Miami-Dade, 2026. Passing the work test pays $28 × 16 × 12 = $5,376.
+# A single parent needs 20 hours and two parents need 40 combined.
+
+- name: Dependent co-parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 30, person_id: 1}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, is_full_time_student: false, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 30 + 0 < 40.
+    fl_sr: 0
+
+- name: At the combined threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 30, person_id: 1}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 10, is_full_time_student: false, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 30 + 10 = 40.
+    fl_sr: 5376
+
+- name: Student co-parent retains the proxy
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 30, person_id: 1}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, is_full_time_student: true, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 30 >= 20.
+    fl_sr: 5376
+
+- name: Dependent without links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 30}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, is_full_time_student: false}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 30 >= 20.
+    fl_sr: 5376
+
+- name: Adult child on separate return at 19 parent hours with links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 42, employment_income: 16000, weekly_hours_worked_before_lsr: 19, person_id: 1}
+      adult: {age: 20, employment_income: 17000, weekly_hours_worked_before_lsr: 22, parent_1_id: 1, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 19 < 20.
+    fl_sr: 0
+
+- name: Adult child on separate return at 20 parent hours with links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 42, employment_income: 16000, weekly_hours_worked_before_lsr: 20, person_id: 1}
+      adult: {age: 20, employment_income: 17000, weekly_hours_worked_before_lsr: 22, parent_1_id: 1, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 20 = 20.
+    fl_sr: 5376
+
+- name: Adult child on separate return at 19 parent hours without links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 42, employment_income: 16000, weekly_hours_worked_before_lsr: 19}
+      adult: {age: 20, employment_income: 17000, weekly_hours_worked_before_lsr: 22}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 19 + 22 >= 40.
+    fl_sr: 5376
+
+- name: Separate father with no link to mother
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 42, employment_income: 16000, weekly_hours_worked_before_lsr: 19, person_id: 1}
+      adult: {age: 40, employment_income: 17000, weekly_hours_worked_before_lsr: 22, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Unlinked father stays, 19 + 22 >= 40.
+    fl_sr: 5376
+
+- name: Grandmother with links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, employment_income: 24000, weekly_hours_worked_before_lsr: 25, parent_1_id: 2, is_full_time_student: false, person_id: 1}
+      adult: {age: 55, employment_income: 0, weekly_hours_worked_before_lsr: 0, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 25 >= 20.
+    fl_sr: 5376
+
+- name: Student mother and working grandmother
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0, parent_1_id: 2, is_full_time_student: true, person_id: 1}
+      adult: {age: 55, employment_income: 24000, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Student keeps both filers, 0 + 40 = 40.
+    fl_sr: 5376
+
+- name: Grandmother without links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, employment_income: 24000, weekly_hours_worked_before_lsr: 25, is_full_time_student: false}
+      adult: {age: 55, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 25 + 0 < 40.
+    fl_sr: 0
+
+- name: An adult child reports another child without a link
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 42, employment_income: 16000, weekly_hours_worked_before_lsr: 19, person_id: 1}
+      adult: {age: 20, employment_income: 17000, weekly_hours_worked_before_lsr: 22, parent_1_id: 1, person_id: 2, own_children_in_household: 1}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Keep both filers, 19 + 22 >= 40.
+    fl_sr: 5376
+
+- name: Another eligible child names no filer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, employment_income: 24000, weekly_hours_worked_before_lsr: 25, parent_1_id: 2, is_full_time_student: false, person_id: 1}
+      adult: {age: 55, employment_income: 0, weekly_hours_worked_before_lsr: 0, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 1}
+      sibling: {age: 9, person_id: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 0}
+    tax_units:
+      first: {members: [parent, child, sibling]}
+      second: {members: [adult]}
+    spm_units:
+      family: {members: [parent, adult, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Keep both filers, 25 + 0 < 40.
+    fl_sr: 0

@@ -15,6 +15,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
 SSI_INCOME_PRESENCE = {
     "ssi_countable_income": "sc_ssi_annual_income_supplied",
     "ssi_countable_income_monthly": "sc_ssi_monthly_income_supplied",
+    "ssi_marital_earned_income": "sc_ssi_monthly_earned_income_supplied",
+    "ssi_marital_unearned_income": "sc_ssi_monthly_unearned_income_supplied",
 }
 
 
@@ -77,6 +79,35 @@ def oss_income_input(person, name, period, parameters):
     ):
         return value, person(presence, period)
     return value, True
+
+
+def oss_monthly_income(person, period, parameters):
+    """Select each resident's own sources under MPPM 403.05."""
+    year = period.this_year
+    couple = person("ssi_couple_computation_applies", period)
+    spouse = person("ssi_co_resident_spouse_index", year)
+
+    def select_source(source, marital_source, exclusion=0):
+        own = person(source, period) - exclusion
+        entry = oss_income_input(person, marital_source, period, parameters)
+        if entry is None:
+            return own
+        # A combined amount identifies the resident's income only when
+        # the spouse has none of this source in the year.
+        annual = person(source, year)
+        sole_owner = (spouse >= 0) & (annual > 0) & (annual[np.maximum(spouse, 0)] == 0)
+        value, supplied = entry
+        return np.where(supplied & (~couple | sole_owner), value, own)
+
+    # The marital unearned input already excludes applicable child support.
+    return (
+        select_source("ssi_earned_income", "ssi_marital_earned_income"),
+        select_source(
+            "ssi_unearned_income",
+            "ssi_marital_unearned_income",
+            person("ssi_child_support_exclusion", period),
+        ),
+    )
 
 
 def mark_full_oss_income_input(simulation, name, period):

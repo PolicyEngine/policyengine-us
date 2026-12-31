@@ -1,0 +1,75 @@
+- name: February redetermination ends only that family's age-13 continuation
+  period: 2026
+  input:
+    people:
+      younger: {age: {2026: 12}}
+      older: {age: {2026: 13}}
+      sibling: {age: {2026: 12}}
+      continuing: {age: {2026: 13}}
+    spm_units:
+      reviewed: &family
+        members: [younger, older]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 2_400}
+        ne_child_care_subsidy_eligible: &enrolled {"2026-01": true, "2026-02": true, "2026-03": true}
+        ne_child_care_subsidy_enrolled: *enrolled
+        ne_child_care_subsidy_at_redetermination: {"2026-01": false, "2026-02": true, "2026-03": false}
+        ne_child_care_subsidy_family_fee: {"2026-01": 0, "2026-02": 0, "2026-03": 0}
+      unreviewed:
+        <<: *family
+        members: [sibling, continuing]
+        ne_child_care_subsidy_at_redetermination: {"2026-01": false, "2026-02": false, "2026-03": false}
+    households:
+      first: {members: [younger, older], state_code: {2026: NE}}
+      second: {members: [sibling, continuing], state_code: {2026: NE}}
+  output:
+    # $2,400 / 12 / 2 = $100 per child. Under 392 NAC 2-004(E), only
+    # the first family's older child loses that share from February on.
+    ne_child_care_subsidy:
+      "2026-01": [200, 200]
+      "2026-02": [100, 200]
+      "2026-03": [100, 200]
+    ne_child_care_subsidy_eligible_child:
+      "2026-03": [true, false, true, true]
+
+- name: A child's own authorization overrides the family default in either direction
+  period: 2026
+  input:
+    people:
+      first:
+        age: {2026: 13}
+        ne_child_care_subsidy_authorization_continues: {"2026-01": false, "2026-03": true}
+      second:
+        age: {2026: 13}
+        ne_child_care_subsidy_authorization_continues: {"2026-01": true, "2026-03": false}
+    spm_units:
+      unit:
+        members: [first, second]
+        ne_child_care_subsidy_enrolled: *enrolled
+        ne_child_care_subsidy_at_redetermination: {"2026-01": false, "2026-02": true, "2026-03": false}
+    households:
+      home: {members: [first, second], state_code: {2026: NE}}
+  output:
+    # At 13, only the child with a continuing authorization qualifies.
+    ne_child_care_subsidy_eligible_child:
+      "2026-01": [false, true]
+      "2026-03": [true, false]
+
+- name: The cutoff lasts through December and leaves special needs coverage intact
+  period: 2026
+  input:
+    people:
+      child: {age: {2026: 13}}
+      sibling: {age: {2026: 13}, ne_dhhs_has_special_needs: {2026: true}}
+    spm_units:
+      unit:
+        members: [child, sibling]
+        ne_child_care_subsidy_enrolled: {"2026-12": true, "2027-01": true}
+        ne_child_care_subsidy_at_redetermination: {"2026-02": true, "2026-12": false, "2027-01": false}
+    households:
+      home: {members: [child, sibling], state_code: {2026: NE, 2027: NE}}
+  output:
+    # 13 exceeds 12 but is within the special needs limit of 18.
+    ne_child_care_subsidy_eligible_child: {"2026-12": [false, true]}
+    ne_child_care_subsidy_authorization_continues:
+      "2026-12": [false, false]
+      "2027-01": [true, true]

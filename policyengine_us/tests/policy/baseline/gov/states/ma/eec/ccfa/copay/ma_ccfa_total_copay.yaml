@@ -244,3 +244,49 @@
     ma_ccfa_countable_income: {2026-01: 7_500}
     # ($108,000 - $12,000) / 12 * 0.07 = $560.
     ma_ccfa_total_copay: {2026-01: 560}
+
+- name: Only a parent's support increases that family's fee limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 35, child_support_expense: 6_000}
+      child_1:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_copay_person: {2026-01: 600}
+      parent_2: {age: 35, own_children_in_household: 1}
+      child_2:
+        age: 3
+        is_tax_unit_dependent: true
+        ma_ccfa_copay_person: {2026-01: 600}
+      adult_sibling: {age: 25, child_support_expense: 6_000}
+    tax_units:
+      first: {members: [parent_1, child_1]}
+      second: {members: [parent_2, child_2]}
+      sibling: {members: [adult_sibling]}
+    spm_units:
+      first:
+        members: [parent_1, child_1]
+        ma_ccfa_countable_income: {2026-01: 7_000}
+      second:
+        members: [parent_2, child_2, adult_sibling]
+        ma_ccfa_countable_income: {2026-01: 7_000}
+    households:
+      first: {members: [parent_1, child_1], state_code: MA}
+      second: {members: [parent_2, child_2, adult_sibling], state_code: MA}
+  output:
+    # 7% of $7,500 for the paying parent and 7% of $7,000 for the other.
+    ma_ccfa_total_copay: {2026-01: [525, 490]}
+
+- name: Explicit zero payments leave the direct income limit unchanged.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    child_support_expense: 0
+    alimony_expense: 0
+    ma_ccfa_countable_income: 7_000
+    ma_ccfa_copay_person: 600
+  output:
+    ma_ccfa_total_copay: 490

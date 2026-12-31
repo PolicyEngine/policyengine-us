@@ -75,6 +75,7 @@ def ssi_parental_deemed_income(
     support_deducted=True,
     support_off_unearned=True,
     child_support_excluded=True,
+    pooled_support=None,
 ):
     """Income deemed to each eligible child from ineligible parents in a month.
 
@@ -97,7 +98,10 @@ def ssi_parental_deemed_income(
     income first. `child_support_excluded` is False, for everyone or per
     person, where a program counts a child's support payments in full when it
     divides the parents' income between the children.
+    `pooled_support` replaces the individual deduction with monthly payments
+    per person taken once from the deeming parents' combined earnings.
     """
+    federal_recipients = recipients is None and deeming_children is None
     if recipients is None:
         recipients = ssi_parental_deeming_recipients(person, period)
     tax_unit = person.tax_unit
@@ -110,6 +114,30 @@ def ssi_parental_deemed_income(
             "ssi_resource_deeming_waiver", period
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
+        if federal_recipients:
+            # 416.1160(d), 416.1165 and 416.1167: a protected absence
+            # keeps the community arrangement and the child's share.
+            arrangement = person("ssi_federal_living_arrangement", period)
+            deeming_children = deeming_children & (
+                arrangement != arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+            )
+            # A barred parent contributes neither income nor a second
+            # parent's allowance, even on a shared return (416.1165(d)(3)).
+            barred = person("ssi_public_institution_exclusion_applies", period)
+            ineligible_parent = ineligible_parent & ~barred
+            if (
+                np.any(barred)
+                and annual_input(person, period, "ssi_ineligible_parent_allocation")
+                is None
+            ):
+                allowance = _ssi_ineligible_parent_allocation(
+                    person, period, parameters, ineligible_parent
+                )
+                parental_allowance = where(
+                    person.household.any(barred),
+                    tax_unit.sum(allowance) / MONTHS_IN_YEAR,
+                    parental_allowance,
+                )
     else:
         if annual_input(person, period, "is_ssi_ineligible_parent") is None:
             ineligible_parent = _ssi_ineligible_parent(
@@ -148,12 +176,16 @@ def ssi_parental_deemed_income(
     if unearned is None:
         unearned = person("ssi_unearned_income", period)
 
-    # 416.1161(a)(10): leave out the support each parent pays.
-    support_from_unearned, support_from_earned = support_paid_from_income(
-        person, period, unearned * support_off_unearned, earned, support_deducted
-    )
-    unearned = unearned - support_from_unearned
-    earned = earned - support_from_earned
+    if pooled_support is None:
+        # 416.1161(a)(10): leave out the support each parent pays.
+        support_from_unearned, support_from_earned = support_paid_from_income(
+            person, period, unearned * support_off_unearned, earned, support_deducted
+        )
+        unearned = unearned - support_from_unearned
+        earned = earned - support_from_earned
+    else:
+        # No individual deduction from wages or student earnings in this case.
+        support_from_earned = 0
 
     def parent_total(values):
         return eligible_child * tax_unit.sum(
@@ -179,6 +211,17 @@ def ssi_parental_deemed_income(
         deemor=True,
         pool_any=lambda mask: pool_total(mask & eligible_child) > 0,
     )
+    if pooled_support is not None:
+        # Use the same parents for support and wages, including a spouse
+        # filing separately. Excess support cannot reduce unearned income.
+        support = parent_total(pooled_support)
+        # Compare cents at the cap, but keep the original monthly fractions
+        # below it. Annual amounts need not divide evenly by twelve.
+        wages_cents = np.rint(parental_earned_income * 100).astype(np.int64)
+        support_cents = np.rint(support * 100).astype(np.int64)
+        parental_earned_income = where(
+            wages_cents > support_cents, parental_earned_income - support, 0
+        )
     parental_unearned_income = parent_total(unearned)
 
     # The allocation total already reaches the children of a parent's spouse

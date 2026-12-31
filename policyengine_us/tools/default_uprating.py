@@ -158,6 +158,11 @@ NO_DEFAULT_UPRATING_DATED_FLOWS = {
     "railroad_benefits_lump_sum_received",
     # DC CCSP deducts nonrecurrent payments in the year entered.
     "dc_ccsp_nonrecurrent_railroad_benefits",
+    "ny_pension_exclusion_one_time_nonqualifying_income",
+    # Maine TANF counts each of these in the month entered.
+    "me_tanf_cash_gifts",
+    "me_tanf_workers_compensation_lump_sum",
+    "me_tanf_workers_compensation_withholding",
 }
 
 

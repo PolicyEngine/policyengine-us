@@ -1,0 +1,13 @@
+description: Denver allows a surviving spouse who is the only adult in the household to qualify for homeowner property tax relief if this is true.
+values:
+  2023-01-01: false
+  2025-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Denver property tax relief for surviving spouses
+  reference:
+    - title: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-492(l), p. 2
+      href: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=2
+    - title: Denver Council Bill 26-0096 (signed), D.R.M.C. 53-495(d)(5), p. 5
+      href: https://denver.legistar1.com/denver/attachments/01a4c7e6-4957-4920-a318-d27e056e5f31.pdf#page=5

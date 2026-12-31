@@ -1,0 +1,196 @@
+# Utah R986-700-713 limits payment to the provider's charge for each child.
+# At $18,000 of wages there is no copay. A 14-year-old without an age
+# extension can incur charges but cannot receive a subsidy (R986-700-702).
+# When three children share $29,844, the two covered shares total $19,896.
+# Half of $11,400 is $5,700, and two thirds is $7,600.
+
+- name: Only the teenager needs paid care beside an 11-year-old in free care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 4, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_11: {age: 11, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 32, pre_subsidy_childcare_expenses: 0}
+      child_3: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      child_4: {age: 4, ut_ccap_provider_type: LICENSED_CENTER}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 32}
+    spm_units:
+      unit_0: {members: [parent, child_11, child_3, child_4, child_14], spm_unit_pre_subsidy_childcare_expenses: 29_844}
+    households:
+      home_0: {members: [parent, child_11, child_3, child_4, child_14], state_code: UT}
+  output:
+    ut_ccap: 0
+    ut_ccap_eligible_child:
+      2026-01: [false, false, false, false, false]
+    ut_ccap_child_charge:
+      2026-01: [0, 0, 0, 0, 2_487]
+
+- name: Only the teenager has hours beside an infant in free care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_1: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 0}
+      child_8: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    spm_units:
+      unit_0: {members: [parent, child_1, child_8, child_14], spm_unit_pre_subsidy_childcare_expenses: 11_400}
+    households:
+      home_0: {members: [parent, child_1, child_8, child_14], state_code: UT}
+  output:
+    ut_ccap: 0
+
+- name: The preschoolers also attend full time
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 4, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_11: {age: 11, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 32, pre_subsidy_childcare_expenses: 0}
+      child_3: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      child_4: {age: 4, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 32}
+    spm_units:
+      unit_0: {members: [parent, child_11, child_3, child_4, child_14], spm_unit_pre_subsidy_childcare_expenses: 29_844}
+    households:
+      home_0: {members: [parent, child_11, child_3, child_4, child_14], state_code: UT}
+  output:
+    ut_ccap: 19_896
+
+- name: The eight-year-old also attends full time
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_1: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 0}
+      child_8: {age: 8, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    spm_units:
+      unit_0: {members: [parent, child_1, child_8, child_14], spm_unit_pre_subsidy_childcare_expenses: 11_400}
+    households:
+      home_0: {members: [parent, child_1, child_8, child_14], state_code: UT}
+  output:
+    ut_ccap: 5_700
+
+- name: The only hours are for free care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 4, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_11: {age: 11, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 32, pre_subsidy_childcare_expenses: 0}
+      child_3: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      child_4: {age: 4, ut_ccap_provider_type: LICENSED_CENTER}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit_0: {members: [parent, child_11, child_3, child_4, child_14], spm_unit_pre_subsidy_childcare_expenses: 29_844}
+    households:
+      home_0: {members: [parent, child_11, child_3, child_4, child_14], state_code: UT}
+  output:
+    ut_ccap: 19_896
+
+- name: Without a free care entry all three children share the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_1: {age: 1, ut_ccap_provider_type: LICENSED_CENTER}
+      child_8: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    spm_units:
+      unit_0: {members: [parent, child_1, child_8, child_14], spm_unit_pre_subsidy_childcare_expenses: 11_400}
+    households:
+      home_0: {members: [parent, child_1, child_8, child_14], state_code: UT}
+  output:
+    ut_ccap: 7_600
+
+- name: The other family shares its own bill equally
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_1: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 0}
+      child_8: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      other_parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      other_child_3: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      other_child_8: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit_0: {members: [parent, child_1, child_8, child_14], spm_unit_pre_subsidy_childcare_expenses: 11_400}
+      unit_1: {members: [other_parent, other_child_3, other_child_8], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home_0: {members: [parent, child_1, child_8, child_14], state_code: UT}
+      home_1: {members: [other_parent, other_child_3, other_child_8], state_code: UT}
+  output:
+    ut_ccap: [0, 12_000]
+
+- name: A single preschooler with no schedule takes the whole bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child_3: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit_0: {members: [parent, child_3], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      home_0: {members: [parent, child_3], state_code: UT}
+  output:
+    ut_ccap: 9_600
+
+- name: An adult's hours do not identify the children in paid care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000, childcare_hours_per_week: 40}
+      child_1: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 0}
+      child_8: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+      child_14: {age: 14, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit_0: {members: [parent, child_1, child_8, child_14], spm_unit_pre_subsidy_childcare_expenses: 11_400}
+    households:
+      home_0: {members: [parent, child_1, child_8, child_14], state_code: UT}
+  output:
+    ut_ccap: 5_700
+
+- name: Only the uncovered teenager has hours and no charge is reported for the club
+  period: 2026
+  input: &club
+    people: &club_people
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      youngest: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 0}
+      pupil: &pupil {age: 7, ut_ccap_provider_type: LICENSED_CENTER}
+      teen: &teen {age: 15, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10}
+    spm_units:
+      family: {members: [parent, youngest, pupil, teen], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      home: {members: [parent, youngest, pupil, teen], state_code: UT}
+  output:
+    ut_ccap: 0
+
+- name: A zero charge for the teenager's free club leaves the bill to the pupil
+  period: 2026
+  input:
+    <<: *club
+    people:
+      <<: *club_people
+      teen: {<<: *teen, pre_subsidy_childcare_expenses: 0}
+  output:
+    # Table 3 caps the pupil's $900 monthly charge at $660 for 12 months.
+    ut_ccap: 7_920
+
+- name: Hours for both older children split the bill between them
+  period: 2026
+  input:
+    <<: *club
+    people:
+      <<: *club_people
+      pupil: {<<: *pupil, childcare_hours_per_week: 40}
+  output:
+    # Only the pupil's half of $10,800 is covered.
+    ut_ccap: 5_400

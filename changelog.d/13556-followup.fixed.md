@@ -1,1 +1,0 @@
-Colorado child care now counts income in years with no state entered. A Denver family above the limit in 2025 receives $0 in 2026 instead of $7,080, or $5,900 if it reapplies in March. The reporting instructions explain how to record a February closure so the family receives $590 for January instead of $7,080 for the year.

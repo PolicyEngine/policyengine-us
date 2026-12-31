@@ -489,3 +489,148 @@
     # Three children get 409 + 11 x (409 - 240).
     nj_wfnj: [2_250, 3_900, 2_268]
     nj_wfnj_family_settled: {2026-07: [true, false, true]}
+
+# N.J.A.C. 10:90-3.19(a)7, 3.3(b) and 3.8(b). Exempt pay gives 12 x 425.
+# At ten hours a week, counting pay gives 425 + 11 x (425 - 600 x 50%).
+
+- name: A secondary pupil of 17 with K-12 false and full-time status blank
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false, is_in_secondary_school: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    nj_wfnj_exempt_student_earner: {2026-07: [false, true]}
+    nj_wfnj: 5_100
+
+- name: A full-time secondary pupil of 16 and a school leaver with K-12 false
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 16, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: true}
+      b: {age: 38}
+      b1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    nj_wfnj_exempt_student_earner: {2026-07: [false, true, false, false]}
+    nj_wfnj: [5_100, 1_800]
+
+- name: A secondary pupil with blank attendance before a part-time pupil
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false, is_in_secondary_school: true}
+      b: {age: 38}
+      b1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    nj_wfnj_exempt_student_earner: {2026-07: [false, true, false, false]}
+    nj_wfnj: [5_100, 1_800]
+
+- name: A part-time pupil before a secondary pupil with blank attendance
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false}
+      b: {age: 38}
+      b1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_in_k12_school: false, is_in_secondary_school: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    nj_wfnj_exempt_student_earner: {2026-07: [false, false, false, true]}
+    nj_wfnj: [1_800, 5_100]
+
+- name: Plain defaults without calculated school entries preserve the exemption
+  period: 2026
+  input:
+    people:
+      a: {age: 38, own_children_in_household: 0, person_id: 0, parent_1_id: 0, parent_2_id: 0, is_in_secondary_school: false, nj_wfnj_is_middle_school_student: false, is_related_to_head_or_spouse: true, weekly_hours_worked_before_lsr: 0}
+      a1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, own_children_in_household: 0, person_id: 0, parent_1_id: 0, parent_2_id: 0, is_in_secondary_school: false, nj_wfnj_is_middle_school_student: false, is_related_to_head_or_spouse: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+    tax_units:
+      a: {members: [a, a1]}
+    spm_units:
+      a: {members: [a, a1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+  output:
+    nj_wfnj_exempt_student_earner: {2026-07: [false, true]}
+    nj_wfnj: 5_100
+
+- name: A confirmed unrelated child beside a young parent
+  period: 2026
+  input:
+    people:
+      a: {age: 38}
+      a1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_parent: true}
+      b: {age: 38}
+      b1: {age: 17, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 10, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # 2.7(a)1 excludes the confirmed stranger. The young parent keeps 425 + 11 x 125.
+    nj_wfnj: [1_800, 0]

@@ -1,0 +1,151 @@
+- name: The blank id may be the mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 9}
+    spm_units:
+      family1:
+        members: [mother, child]
+    households:
+      home1:
+        members: [mother, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # $5,000 exceeds $2,000 if the blank id belongs to the adult.
+    sd_tanf: 0
+
+- name: An unmarked relative has the same entries as the mother
+  period: 2026
+  input:
+    people:
+      relative: {age: 35, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 9}
+    spm_units:
+      family1:
+        members: [relative, child]
+    households:
+      home1:
+        members: [relative, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # $5,000 > $2,000 in the model. By law child only, 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: 0
+
+- name: Both parents live elsewhere
+  period: 2026
+  input:
+    people:
+      relative: {age: 35, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 9, parent_2_id: 10}
+    spm_units:
+      family1:
+        members: [relative, child]
+    households:
+      home1:
+        members: [relative, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # Child only, 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: 4818
+
+- name: The grandparent is marked despite one blank id
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 35, person_id: 1, is_grandparent_raising_grandchild: true}
+      child: {age: 8, person_id: 2, parent_1_id: 9}
+    spm_units:
+      family1:
+        members: [grandparent, child]
+    households:
+      home1:
+        members: [grandparent, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # Child only, 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: 4818
+
+- name: Naming the same absent parent twice leaves the other unknown
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 9, parent_2_id: 9}
+    spm_units:
+      family1:
+        members: [mother, child]
+    households:
+      home1:
+        members: [mother, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # Only one distinct parent, $5,000 > $2,000.
+    sd_tanf: 0
+
+- name: Only one child names both absent parents
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 9, parent_2_id: 10}
+      sibling: {age: 6, person_id: 3, parent_1_id: 9}
+    spm_units:
+      family1:
+        members: [mother, child, sibling]
+    households:
+      home1:
+        members: [mother, child, sibling]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # $5,000 exceeds $2,000 if the blank id belongs to the adult.
+    sd_tanf: 0
+
+- name: A mother with no property qualifies
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 9}
+    spm_units:
+      family1:
+        members: [mother, child]
+    households:
+      home1:
+        members: [mother, child]
+        state_code: SD
+  output:
+    # 6 x $564 + 6 x $601 = $6,990.
+    sd_tanf: 6990
+
+- name: Two absent parents in one family leave the other family unresolved
+  period: 2026
+  input:
+    people:
+      relative: {age: 35, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 9, parent_2_id: 10}
+      mother: {age: 35, person_id: 3}
+      baby: {age: 8, person_id: 4, parent_1_id: 9}
+    spm_units:
+      family1:
+        members: [relative, child]
+      family2:
+        members: [mother, baby]
+    households:
+      home1:
+        members: [relative, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+      home2:
+        members: [mother, baby]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # Child only, 6 x $389 + 6 x $414 = $4,818. Other family, $5,000 > $2,000.
+    sd_tanf: [4_818, 0]

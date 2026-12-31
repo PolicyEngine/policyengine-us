@@ -61,4 +61,4 @@ class sd_tanf_parent_of_dependent_child(Variable):
             & ~unit.any(child & has_parent_ids(person, year))
             & ~unit.any(reported & (adult | child))
         )
-        return (adult | child) & (linked | (~multiple & (reported | inferred)))
+        return linked | ((adult | child) & ~multiple & (reported | inferred))

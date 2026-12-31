@@ -23,11 +23,16 @@ class ma_ccfa_total_copay(Variable):
         if p.homeless_exemption_in_effect:
             exempt = exempt | spm_unit.household("is_homeless", period.this_year)
         family_fee = add(spm_unit, period, ["ma_ccfa_copay_person"])
-        # Section 2(e) limits the fee to a share of "total income", so support
-        # that a parent pays isn't deducted from it. A family total that is
-        # entered directly also counts.
+        # Section 2(e) uses income before parents pay support. Only a
+        # positive net total can be reversed after the zero income floor.
+        net_income = spm_unit("ma_ccfa_countable_income", period)
+        person = spm_unit.members
+        parent = person("ma_ccfa_is_parent_in_month", period)
+        income_rules = parameters(period).gov.states.ma.eec.ccfa.income.countable_income
+        support = spm_unit.sum(parent * add(person, period, income_rules.deductions))
+        # Individual incomes already include the amounts paid in support.
         income = max_(
-            spm_unit("ma_ccfa_countable_income", period),
+            where(net_income > 0, net_income + support, net_income),
             add(spm_unit, period, ["ma_ccfa_countable_income_person"]),
         )
         cap_rate = p.maximum_income_share

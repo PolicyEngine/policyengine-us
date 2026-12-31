@@ -440,9 +440,7 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # FPG size 2 = 21,150/yr -> 1,762.50/mo. Income 33,840/yr = 2,820/mo.
-    # FPL ratio = 2,820 / 1,762.50 = 1.60 -> TCC1 (0.80 funding rate applied in
-    # mo_ccs). This variable returns the gross base $96/day.
+    # $2,820/month falls in TCC1 ($2,466 to $3,040). The gross rate is $96/day.
     mo_ccs_maximum_daily_benefit:
       2025-10: [0, 96]
 
@@ -473,9 +471,7 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Income 42,300/yr = 3,525/mo. FPL ratio = 3,525 / 1,762.50 = 2.00
-    # -> TCC2 (1.85-2.15; 0.60 funding applied in mo_ccs).
-    # This variable returns the gross base $96/day.
+    # $3,525/month falls in TCC2 ($3,041 to $3,532). The gross rate is $96/day.
     mo_ccs_maximum_daily_benefit:
       2025-10: [0, 96]
 
@@ -486,7 +482,7 @@
     people:
       person1:
         age: 30
-        employment_income: 48_645
+        employment_income: 47_712
       person2:
         age: 1
         is_tax_unit_dependent: true
@@ -506,22 +502,20 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Income 48,645/yr = 4,053.75/mo. FPL ratio = 4,053.75 / 1,762.50 = 2.30
-    # -> TCC3 (2.15-2.42; 0.50 funding applied in mo_ccs).
-    # This variable returns the gross base $96/day.
+    # $3,976/month is the last dollar in TCC3. The gross rate is $96/day.
     mo_ccs_maximum_daily_benefit:
       2025-10: [0, 96]
 
 # === FPL-ratio classification still works; the gross base rate is unchanged
 #     across the 150% boundary ===
-- name: Case 17, FPL ratio exactly 150 percent returns the gross base rate.
+- name: Case 17, income at the posted 150 percent limit returns the gross base rate.
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        employment_income: 31_725
+        employment_income: 29_580
       person2:
         age: 3
         is_tax_unit_dependent: true
@@ -540,20 +534,19 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Income 31,725/yr = 2,643.75/mo. FPL ratio = 2,643.75 / 1,762.50 = 1.50
-    # -> 1.50 not > 1.5001 -> traditional (funding 1.0).
+    # $29,580 / 12 = $2,465, the last traditional dollar in October 2025.
     # Preschool dense urban base $50/day.
     mo_ccs_maximum_daily_benefit:
       2025-10: [0, 50]
 
-- name: Case 18, FPL ratio just above 150 percent returns the gross base rate.
+- name: Case 18, income just above the posted 150 percent limit returns the gross base rate.
   period: 2025
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        employment_income: 31_940
+        employment_income: 29_592
       person2:
         age: 3
         is_tax_unit_dependent: true
@@ -573,8 +566,7 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Income 31,940/yr = 2,661.67/mo. FPL ratio = 2,661.67 / 1,762.50 = 1.5101
-    # > 1.5001 -> TCC1 (0.80 funding applied in mo_ccs).
+    # $29,592 / 12 = $2,466, the first dollar in TCC1 in October 2025.
     # This variable returns the gross preschool dense urban base $50/day.
     mo_ccs_maximum_daily_benefit:
       2025-10: [0, 50]

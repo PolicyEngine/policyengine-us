@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income._filers import (
     filers_marked_as_dependents,
+    missed_dependents,
 )
 
 
@@ -41,6 +42,8 @@ class nm_deduction_for_certain_dependents(Variable):
         # takes the place of what they add here: the model leaves out their
         # credits, so their state tax is too high and must not rise.
         marked, settled = filers_marked_as_dependents(tax_unit, period, parameters)
+        missed = missed_dependents(tax_unit, period, parameters, marked, settled)
+        dependents = dependents + where(dependent_filer, 0, tax_unit.sum(missed))
         without_filers = amount_per_dependent * max_(
             dependents - tax_unit.sum(marked) - 1, 0
         )
