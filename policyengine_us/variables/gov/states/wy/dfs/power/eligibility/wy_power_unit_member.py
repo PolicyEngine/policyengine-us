@@ -145,7 +145,9 @@ class wy_power_unit_member(Variable):
         "must name the adult or emancipated parent by parent_1_id or "
         "parent_2_id, and that parent must name the grandparent(s). A named "
         "grandparent's spouse also counts. Give two families that both have "
-        "dependent children a separate SPM unit each."
+        "dependent children a separate SPM unit each. An emancipated minor "
+        "without a baby leaves the unit when a dependent child under 18 for "
+        "the year, or a reported secondary pupil, stays with the parent."
         " From 2026, §1101(B) budgets a minor parent and baby separately "
         "from one resident grandparent with wages or no income. Only wages "
         "above the grandparent's disregard and allowance count. Put a "
@@ -211,7 +213,11 @@ def _separate_relatives(person, period, parameters):
         )
     )
     # Keep a minor with a baby in a mixed family until separate units are given.
-    staying_parent = _linked_parents(person, first, second, dependent & ~ssi)
+    # wy_power_eligible takes the age for the year, so a sibling leaves only if
+    # the child who stays still counts there.
+    counted = person("is_person_demographic_tanf_eligible", period)
+    staying = dependent & ~ssi & counted
+    staying_parent = _linked_parents(person, first, second, staying)
     sibling = emancipated & ~married & ~parent & names_parent(staying_parent & ~ssi)
     return grandparent & separate, sibling
 

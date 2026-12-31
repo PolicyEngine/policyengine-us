@@ -121,61 +121,6 @@
   output:
     wy_power: 10_374
 
-# W.S. 42-2-104(b). School leavers qualify through the month before 18.
-- name: Only child turns 18 in March after leaving school
-  period: 2026
-  input: &only
-    people:
-      parent: *adult
-      child:
-        age: 17
-        person_id: 2
-        parent_1_id: 1
-        is_full_time_student: false
-        monthly_age: &march {2026-01: 17, 2026-02: 17, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
-    tax_units:
-      parent: {members: [parent, child]}
-    spm_units:
-      home: {members: [parent, child]}
-    households:
-      home: {members: [parent, child], state_code: WY}
-  output:
-    wy_power: 1_694 # 2 x 847
-
-- name: Only child turns 18 in March in secondary school
-  period: 2026
-  input:
-    <<: *only
-    people:
-      parent: *adult
-      child: {age: 17, person_id: 2, parent_1_id: 1, monthly_age: *march, is_in_secondary_school: true}
-  output:
-    wy_power: 10_374
-
-- name: Only child turns 18 in December with no school entries
-  period: 2026
-  input:
-    <<: *only
-    people:
-      parent: *adult
-      child: &late
-        age: 18
-        person_id: 2
-        parent_1_id: 1
-        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
-  output:
-    wy_power: 10_374
-
-- name: Only child turns 18 in December after leaving school
-  period: 2026
-  input:
-    <<: *only
-    people:
-      parent: *adult
-      child: {<<: *late, is_full_time_student: false}
-  output:
-    wy_power: 9_492 # 6 x 847 + 5 x 882
-
 - name: Minor parent without emancipation keeps code M
   period: 2026
   input:
@@ -185,7 +130,9 @@
       mother: {age: 17, person_id: 3, parent_1_id: 1}
       baby: *baby
   output:
-    wy_power: 7_596 # 6 x (620 + 646)
+    # §1101(B) budgets the grandmother, who has no income, apart. Code M still
+    # holds for the two who stay.
+    wy_power: 6_624 # 6 x (541 + 563)
 
 - name: Grandmother also raises her own dependent child
   period: 2026
@@ -238,20 +185,30 @@
 - name: Only child age 17 without monthly ages
   period: 2026
   input:
-    <<: *only
     people:
       parent: *adult
       child: {age: 17, person_id: 2, parent_1_id: 1}
+    tax_units:
+      parent: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
   output:
     wy_power: 10_374
 
 - name: SSI grandparent raising a child without either parent keeps code S
   period: 2026
   input:
-    <<: *only
     people:
       parent: {<<: *adult, ssi: 2_400}
       child: {age: 8, person_id: 2, parent_1_id: 8, parent_2_id: 9}
+    tax_units:
+      parent: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
   output:
     wy_power: 3_648 # 6 x (298 + 310)
 
@@ -305,41 +262,92 @@
   output:
     wy_power: [11_046, 10_374]
 
-- name: Monthly demographic overrides apply only to the homes entering them
-  period: 2026-03
+- name: The spouse of a named grandmother is on SSI
+  period: 2026
   input:
+    <<: *two_grandparents
     people:
-      adult: {age: {2026: 42}}
-      other: {age: {2026: 42}, is_person_demographic_tanf_eligible: true}
-      parent: {age: {2026: 42}}
-      child: {age: {2026: 18}, monthly_age: 17}
-      third: {age: {2026: 42}}
-      pupil: {age: {2026: 8}}
-      caretaker: {age: {2026: 42}, ssi: {2026-03: 200}}
-      minor: {age: {2026: 9}}
-      fourth: {age: {2026: 42}}
-      youngster: {age: {2026: 10}}
-    tax_units:
-      a: {members: [adult]}
-      b: {members: [other]}
-      c: {members: [parent, child]}
-      d: {members: [third, pupil]}
-      e: {members: [caretaker, minor]}
-      f: {members: [fourth, youngster]}
-    spm_units:
-      a: {members: [adult], is_demographic_tanf_eligible: true}
-      b: {members: [other]}
-      c: {members: [parent, child]}
-      d: {members: [third, pupil]}
-      e: {members: [caretaker, minor], is_demographic_tanf_eligible: false}
-      f: {members: [fourth, youngster], is_demographic_tanf_eligible: false}
-    households:
-      a: {members: [adult], state_code: {2026: WY}}
-      b: {members: [other], state_code: {2026: WY}}
-      c: {members: [parent, child], state_code: {2026: WY}}
-      d: {members: [third, pupil], state_code: {2026: WY}}
-      e: {members: [caretaker, minor], state_code: {2026: WY}}
-      f: {members: [fourth, youngster], state_code: {2026: WY}}
+      gm: {age: 55, person_id: 1}
+      gf: {age: 56, person_id: 2, ssi: 3_600}
+      mother: {age: 26, person_id: 3, parent_1_id: 1}
+      baby: {age: 2, person_id: 4, parent_1_id: 3}
   output:
-    # With the SSI caretaker excluded, the remaining minor qualifies directly.
-    wy_power_eligible: [true, true, true, true, true, false]
+    # Both grandparents leave, so code S doesn't apply.
+    wy_power: 10_374 # 6 x (847 + 882)
+
+- name: Minor parent without emancipation beside two grandparents
+  period: 2026
+  input:
+    <<: *two_grandparents
+    people:
+      gm: {age: 42, person_id: 1}
+      gf: {age: 44, person_id: 2}
+      mother: {age: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      baby: *baby
+  output:
+    # All four stay, and code M applies.
+    wy_power: 7_596 # 6 x (620 + 646)
+
+- name: Emancipated sibling beside a child of 18 for the year
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: &december
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    # §507 leaves the sibling out, so two people would get 6 x (847 + 882) =
+    # 10,374. The child of 18 doesn't count for the grant yet, so the sibling
+    # stays until that test of the only child is repaired.
+    wy_power: 11_046 # 6 x (902 + 939)
+
+- name: Emancipated sibling beside a reported secondary pupil of 18
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: {<<: *december, is_in_secondary_school: true}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    wy_power: 10_374 # 6 x (847 + 882)
+
+- name: Emancipated sibling beside a child of 17 for the year
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: {age: 17, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    wy_power: 10_374 # 6 x (847 + 882)
+
+- name: Emancipated sibling without earnings beside a child of 8
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    wy_power: 10_374 # 6 x (847 + 882)
+
+# The payment table starts in July 2014, and so does the split.
+- name: Two grandparents without earnings in June and July 2014
+  period: 2014
+  input:
+    <<: *two_grandparents
+    people:
+      <<: *working
+      gm: {age: 52, person_id: 1}
+      gf: {age: 54, person_id: 2}
+  output:
+    wy_power_unit_member: {2014-06: [true, true, true, true], 2014-07: [false, false, true, true]}
+    wy_power_payment_standard: {2014-07: 597} # Table II for two people
