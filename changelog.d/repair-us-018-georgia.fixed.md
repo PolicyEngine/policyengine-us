@@ -1,2 +1,2 @@
-Prevent Georgia from excluding federally taxable U.S. government interest twice through the retirement income exclusion.
-Count positive net rent as Georgia TANF earnings when a case member actively manages the property for at least 20 hours a week.
+Georgia's retirement income exclusion no longer includes interest on U.S. obligations that a filer enters as their own, because Georgia subtracts it already; a filer of 68 with $50,000 of wages and $5,000 of Treasury interest pays $1,712.70 instead of $1,453.20 in 2025.
+Georgia TANF counts net rent as earnings if somebody in the family manages the property for at least 20 hours a week and the hours are entered; an enrolled parent with one child and $300 of such rent a month gets $2,820 instead of $672 in 2025.
