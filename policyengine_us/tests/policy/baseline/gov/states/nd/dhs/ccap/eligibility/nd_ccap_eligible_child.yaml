@@ -151,3 +151,30 @@
         state_code: ND
   output:
     nd_ccap_eligible_child: false
+
+- name: ML 3909 applies from May 2025 and preserves the immigration test.
+  period: 2025
+  input:
+    people:
+      twelve: {age: 12}
+      continuing:
+        age: 13
+        nd_ccap_age_extension: {2025-04: CONTINUING_AT_13, 2025-05: CONTINUING_AT_13}
+      birthday:
+        age: 14
+        nd_ccap_age_extension: {2025-05: BIRTHDAY_MONTH_14}
+      wrong_month: {age: 14, nd_ccap_age_extension: {2025-05: CONTINUING_AT_13}}
+      too_old: {age: 15, nd_ccap_age_extension: {2025-05: BIRTHDAY_MONTH_14}}
+      refugee: {age: 13, nd_ccap_age_extension: {2025-05: CONTINUING_AT_13}, immigration_status: REFUGEE}
+      incapable: {age: 15, is_incapable_of_self_care: true}
+      eighteen: {age: 18, is_incapable_of_self_care: true}
+      nineteen: {age: 19, is_incapable_of_self_care: true}
+      supervised: {age: 15, is_under_court_supervision: true, is_incapable_of_self_care: false}
+    households:
+      home:
+        members: [twelve, continuing, birthday, wrong_month, too_old, refugee, incapable, eighteen, nineteen, supervised]
+        state_code: ND
+  output:
+    nd_ccap_eligible_child:
+      2025-04: [true, false, false, false, false, false, false, false, false, true]
+      2025-05: [true, true, true, false, false, false, true, true, false, true]

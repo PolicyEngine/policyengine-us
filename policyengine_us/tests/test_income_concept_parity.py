@@ -223,6 +223,7 @@ CENSUS_EXCLUDED = {
     # Discounts and rebates.
     "acp": DISCOUNT,
     "ebb": DISCOUNT,
+    "lifeline": DISCOUNT,
     "ca_care": DISCOUNT,
     "ca_fera": DISCOUNT,
     "ca_la_ez_save": DISCOUNT,
@@ -269,6 +270,7 @@ CBO_EXCLUDED = {
     "categories",
     "acp": OUTSIDE_CBO,
     "ebb": OUTSIDE_CBO,
+    "lifeline": OUTSIDE_CBO,
     "ca_care": OUTSIDE_CBO,
     "ca_fera": OUTSIDE_CBO,
     "ca_la_ez_save": OUTSIDE_CBO,
@@ -422,11 +424,12 @@ HOUSING_TEST = (
     "child support included, to test for a housing allowance"
 )
 FORMULA_READS = {
-    "used_aca_ptc": "a tax credit paid to the insurer",
+    "ak_atap": COUNTS,
     "ak_ssp": SPLITS,
     "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
+    "ca_la_expectant_parent_payment": COUNTS,
     "ca_la_infant_supplement": COUNTS,
     "ca_state_supplement_person": OFFSET,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
@@ -491,7 +494,12 @@ FORMULA_READS = {
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
     "tn_ff": COUNTS,
+    "used_aca_ptc": (
+        "adds up the same credit month by month, each at most that month's "
+        "premium, and adds no income or other benefit"
+    ),
     "ut_dws_ssp": SPLITS,
+    "ut_fep": f"{INCOME_TEST} and {RECEIPT}",
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
     "vt_aabd_federal": SPLITS,
     "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
@@ -575,7 +583,19 @@ RULED_READS = {
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
-    "mo_ssp": {"social_security", "ssi", "total_unemployment_compensation"},
+    "mo_ssp": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "social_security",
+        "ssi",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+        "total_unemployment_compensation",
+    },
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -623,6 +643,7 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    "ut_fep": {"ssi", "ssi_if_takes_up"},
     "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
     # Washington's grants are a payment standard less countable income. ssi only
     # shows who gets SSI, and child_support_received only separates the adults'
@@ -659,6 +680,8 @@ RULED_READS = {
 # ma_state_supplement reads a couple's SSI earned and unearned income, the
 # support they pay, their student exclusions and the deemed amounts through
 # SSI's helpers, to test whether income uses up the payment standard.
+# mo_ssp reads each month of is_receiving_unemployment_compensation, to find the
+# months in which unemployment pay counts.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 # ne_aabd loops over its own list of earnings and SSI's unearned income sources
@@ -686,13 +709,20 @@ READS_BY_COMPUTED_NAME = {
     # has_input_for_period takes as an argument.
     "me_tanf",
     "ne_aabd",
+    "mo_ssp",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    # Its names are the premium entries it looks for, the monthly amounts behind
+    # California's credit and the enrollment flag that the coverage family's
+    # premium takes as an argument.
     "used_aca_ptc",
+    # It reads each income source on TANF's federal lists to the cent, only to
+    # test income and lower the grant.
+    "ut_fep",
     "wa_rca",
     "wa_sfa",
     "wa_tanf",

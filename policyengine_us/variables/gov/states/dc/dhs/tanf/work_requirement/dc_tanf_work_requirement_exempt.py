@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_unrelated_child,
+)
 
 
 class dc_tanf_work_requirement_exempt(Variable):
@@ -28,10 +31,10 @@ class dc_tanf_work_requirement_exempt(Variable):
         only_parent = is_parent & member & spouse_outside_unit
         # Once the family is enrolled, that holds for its own infant, not an unrelated
         # one. The Code asks an applicant for no hours of work (4-205.19b(a)(2)).
-        gac_child = person("dc_gac_eligible_child", period)
+        unrelated_child = dc_tanf_unrelated_child(person, period)
         enrolled = person.spm_unit("is_tanf_enrolled", period)
         has_own_infant = person.spm_unit.any(
-            (age < p.infant_age_threshold) & ~(gac_child & enrolled)
+            (age < p.infant_age_threshold) & ~(unrelated_child & enrolled)
         )
         single_parent_exempt = (has_infant & ~joint & is_head) | (
             has_own_infant & only_parent

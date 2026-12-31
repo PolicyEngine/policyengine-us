@@ -17,7 +17,34 @@ class savers_credit_qualified_contributions(Variable):
         contributions = add(
             person, period, p.qualified_retirement_savings_contributions
         )
-        # 25B(d)(2): relevant ABLE distributions in every year, and
-        # retirement-plan distributions through 2026.
+        if "able_contributions_person" in p.qualified_retirement_savings_contributions:
+            total = person("able_contributions_person", period)
+            own_able = person("savers_credit_own_able_contributions", period)
+            # Section 25B(d)(1) counts only the beneficiary's contributions.
+            others = where(own_able == -1, 0, max_(total - max_(own_able, 0), 0))
+            contributions = contributions - others
+
+        # Form 8880 line 4. The ABLE input already covers the testing
+        # period and spouse. The list includes this year's own payments.
         distributions = add(person, period, p.distributions)
+        if "retirement_distributions" in p.distributions:
+            joint_filer = person.tax_unit("tax_unit_is_joint", period) & person(
+                "is_tax_unit_head_or_spouse", period
+            )
+            # Section 25B(d)(2)(B), (D). Both current filers must also
+            # have been joint filers together in the distribution year.
+            for offset in (0, 1, 2):
+                year = period.offset(-offset, "year")
+                if year.start.year < 2015:
+                    continue
+                own = person("retirement_distributions", year)
+                if offset:
+                    distributions = distributions + own
+                paired = (
+                    joint_filer
+                    & person.tax_unit("tax_unit_is_joint", year)
+                    & person("is_tax_unit_head_or_spouse", year)
+                )
+                combined = person.tax_unit.sum(where(paired, own, 0))
+                distributions = distributions + where(paired, combined - own, 0)
         return max_(contributions - distributions, 0)
