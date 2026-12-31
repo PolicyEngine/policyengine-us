@@ -1,1 +1,1 @@
-From 2024 on, Texas energy aid counts a military survivor annuity once when it also appears in `pension_survivors`, giving a 62-year-old widow with a $7,400 annuity $1,800 a year instead of $1,200 in 2026.
+From 2024 on, Texas energy aid counts a military survivor annuity once when it also appears in `pension_survivors`. In 2026, a 62-year-old widow with a $21,000 annuity in both entries gets up to $1,200 a year.
