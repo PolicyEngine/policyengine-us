@@ -1,1 +1,1 @@
-Apply January home-equity limits for annual Medicaid long-term care in Texas, Delaware and Wyoming from 2026.
+Apply January home-equity limits for annual Medicaid long-term care in Texas, Delaware and Wyoming from 2026, except for homes on farm land. In every state a spouse or qualifying child entered as living in the home, a granted hardship waiver or unbroken coverage since before 2006 now lifts the limit in that annual result, and the owner's own child counts on another person's tax return if the parent ids name the owner.

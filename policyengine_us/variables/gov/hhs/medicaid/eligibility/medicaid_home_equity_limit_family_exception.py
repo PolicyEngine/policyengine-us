@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class medicaid_home_equity_limit_family_exception(Variable):
@@ -15,9 +18,7 @@ class medicaid_home_equity_limit_family_exception(Variable):
         )
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         has_resident_spouse = person.marital_unit.nb_persons() == 2
-        # The model does not have pairwise parent-child identifiers.
-        # Treat related household members as the resident child proxy.
-        qualifying_resident_child = person("is_related_to_head_or_spouse", period) & (
+        qualifying = (
             (person("age", period) < p.home_equity.family_exception.child_age_threshold)
             | person("is_blind", period)
             | person("is_disabled", period)
@@ -26,9 +27,13 @@ class medicaid_home_equity_limit_family_exception(Variable):
             # by cross-reference to section 1614 (the SSI definition).
             | person("is_ssi_disabled", period)
         )
-        has_resident_child = (
-            person.household.sum(qualifying_resident_child) > qualifying_resident_child
-        )
+        # Treat related household members as the head's or spouse's children.
+        # Parent ids show the owner's own child on any return.
+        related = person("is_related_to_head_or_spouse", period) & qualifying
+        has_related_child = person.household.sum(related) > related
+        has_own_child = linked_child_count(person, period, qualifying) > 0
         return receives_long_term_care & (
-            has_resident_spouse | (is_head_or_spouse & has_resident_child)
+            has_resident_spouse
+            | (is_head_or_spouse & has_related_child)
+            | has_own_child
         )

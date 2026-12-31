@@ -2,6 +2,37 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_home_equity_eligible import (
     state_home_equity_limit,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+# 42 U.S.C. 1396p(f)(2) and (4). Section 6014(b) of Public Law 109-171 leaves
+# out coverage from applications before 2006.
+EXEMPTIONS = (
+    "medicaid_ltss_home_occupied_by_spouse",
+    "medicaid_ltss_home_occupied_by_child_under_21",
+    "medicaid_ltss_home_occupied_by_blind_or_disabled_child",
+    "medicaid_ltss_home_equity_hardship_waiver",
+    "medicaid_ltss_grandfathered_pre_2006_home_equity",
+)
+
+
+def latest_answer(person, name, month):
+    """Each person's latest entry up to this month, or else the stored answer.
+
+    Once one person enters a month, Core stores false for everybody else, and
+    their own earlier entry would no longer hold.
+    """
+    answer = person(name, month)
+    known = reported(person, name, month)
+    simulation = person.simulation
+    entered = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    for earlier in sorted(entered, reverse=True):
+        if earlier.start < month.start:
+            own = reported(person, name, earlier)
+            answer = where(own & ~known, person(name, earlier), answer)
+            known = known | own
+    return answer
 
 
 class is_medicaid_long_term_care_home_equity_eligible(Variable):
@@ -18,7 +49,10 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
     documentation = (
         "Annual January snapshot. From 2026 apply the Texas, Delaware and "
         "Wyoming elections to non-agricultural homes. Other states retain "
-        "the federal maximum. Use the monthly screen for midyear changes."
+        "the federal maximum. In every state a spouse or qualifying child "
+        "entered as living in the home, a granted hardship waiver and unbroken "
+        "coverage since before 2006 lift the limit if they hold in January. "
+        "Use the monthly screen for midyear changes."
     )
 
     def formula(person, period, parameters):
@@ -30,13 +64,12 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
         family_exception = person("medicaid_home_equity_limit_family_exception", period)
         home_equity = person("home_equity", period)
         limit = p.home_equity.limit
+        exempt = np.zeros(person.count, dtype=bool)
         if period.start.year >= 2026:
             state = person.household("state_code", period)
             limit = state_home_equity_limit(state, p, annual=True)
-            exempt = person(
-                "medicaid_ltss_grandfathered_pre_2006_home_equity", period.first_month
-            ) | person("medicaid_ltss_home_equity_hardship_waiver", period.first_month)
-            limit = where(exempt, np.inf, limit)
+            for name in EXEMPTIONS:
+                exempt = exempt | latest_answer(person, name, period.first_month)
         home_equity_limit = where(
             home_is_agricultural,
             p.home_equity.agricultural_limit,
@@ -45,5 +78,6 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
         return (
             ~receives_long_term_care
             | family_exception
+            | exempt
             | (home_equity <= home_equity_limit)
         )
