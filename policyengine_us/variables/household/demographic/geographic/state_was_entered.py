@@ -13,7 +13,7 @@ class state_was_entered(Variable):
         "household in the same situation gives one. The model stores its default "
         "state, California, for such a household, and sets this record when it "
         "reads the situation. A dataset or an array gives every household a "
-        "state, so there this stays true. When the model leaves a situation "
-        "with a state axis unchanged, it sets no record and counts a household "
-        "with no state for a year as living in California that year."
+        "state, so there this stays true. A state axis counts as an entry "
+        "for the swept household and year even when state fields are left "
+        "unchanged."
     )
