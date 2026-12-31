@@ -39,13 +39,18 @@ class ut_ccap_is_client(Variable):
         first, second = co_resident_parent_indices(person, period)
         unnamed = child & (first < 0) & (second < 0)
         grown = linked_child_count(person, period, ~child)
+        names_me = linked_child_count(person, period, child) > 0
+        # A parent by marriage also counts (45 CFR 98.2). Keep the spouse
+        # of a named parent when they file together.
+        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        spouse = is_head_or_spouse & person.tax_unit.any(names_me & is_head_or_spouse)
         only_grown = (
             (grown > 0)
             & (grown >= person("own_children_in_household", period))
-            & (linked_child_count(person, period, child) == 0)
+            & ~names_me
+            & ~spouse
         )
         is_parent = is_parent & ~(only_grown & ~person.spm_unit.any(unnamed))
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # person.spm_unit.sum already broadcasts the unit total back to
         # each member, so no explicit projection is needed.
         no_parent_present = person.spm_unit.sum(is_parent) == 0

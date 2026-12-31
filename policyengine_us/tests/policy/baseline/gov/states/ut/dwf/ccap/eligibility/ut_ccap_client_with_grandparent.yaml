@@ -182,3 +182,72 @@
     ut_ccap_is_client: [true, false, false, true, false]
     # 9 x (500 - 18) + 3 x 500 = 5,838 and 12 x 500 = 6,000, as in Case 10.
     ut_ccap: [5_838.0000, 6_000.0000]
+
+- name: Case 12, married parents when only the older child names both.
+  period: 2026
+  input: &joint_home
+    people: &joint_people
+      first_parent: &first_parent {age: 45, person_id: 1, employment_income: 96_000, weekly_hours_worked_before_lsr: 40}
+      second_parent: &second_parent {age: 38, person_id: 2, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      older: &older {age: 18, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      younger: &younger {age: 4, person_id: 3, parent_1_id: 2}
+    tax_units:
+      joint: &joint {members: [first_parent, second_parent, older, younger]}
+    spm_units:
+      family: &family {<<: *joint, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      family: &joint_utah {<<: *joint, state_code: UT}
+  output: &both_parents
+    # R986-700-710(4)(a) counts both parents, including a parent by
+    # marriage under 45 CFR 98.2. Subtract $100 per earner and $100
+    # for medical expenses under (5)(c)-(d). 120,000 / 12 - 300 = 9,700.
+    ut_ccap_is_client: [true, true, false, false]
+    ut_ccap_countable_income: {2026-01: 9_700.0000}
+    # Above even the size-four ongoing limit of $8,670 from October.
+    ut_ccap: 0.0000
+
+- name: Case 13, remarried parents with a grown child and an absent other parent.
+  period: 2026
+  input:
+    <<: *joint_home
+    people:
+      <<: *joint_people
+      older: {age: 18, person_id: 4, parent_1_id: 1}
+      younger: {<<: *younger, parent_2_id: 99}
+  # The stepparent's wages count as in Case 12, so 9,700 exceeds the limit.
+  output: *both_parents
+
+- name: Case 14, married parents before the grandparent on a separate return.
+  period: 2026
+  input:
+    people:
+      <<: *joint_people
+      grandparent: *grandparent
+      parent: *parent
+      child: *child
+    tax_units: {joint: *joint, first: *alone, second: *pair}
+    spm_units: {family: *family, unit: *unit}
+    households: {family: *joint_utah, home: *utah}
+  output:
+    # Case 12 exceeds the limit. Case 1 pays 12 x 500 with no copayment.
+    ut_ccap_is_client: [true, true, false, false, false, true, false]
+    ut_ccap_countable_income: {2026-01: [9_700.0000, 1_800.0000]}
+    ut_ccap: [0.0000, 6_000.0000]
+
+- name: Case 15, the grandparent on a separate return before the married parents.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      first_parent: *first_parent
+      second_parent: *second_parent
+      older: *older
+      younger: *younger
+    tax_units: {first: *alone, second: *pair, joint: *joint}
+    spm_units: {unit: *unit, family: *family}
+    households: {home: *utah, family: *joint_utah}
+  output:
+    # Case 1 pays 12 x 500. Case 12 still exceeds the limit.
+    ut_ccap_is_client: [false, true, false, true, true, false, false]
+    ut_ccap_countable_income: {2026-01: [1_800.0000, 9_700.0000]}
+    ut_ccap: [6_000.0000, 0.0000]
