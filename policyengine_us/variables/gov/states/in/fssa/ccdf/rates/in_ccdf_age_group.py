@@ -56,8 +56,12 @@ def calculated_age_group(person, period, parameters):
         # From October 4, 2026, only a child who hasn't started school, and
         # only until August of the year that the child turns six. Without an
         # entry, a child of six is in school.
-        months_since_six = np.round(age_months - p.preschool_max_months)
-        turned_six_this_year = months_since_six < month
+        months_since_six = np.round(age_months - p.preschool_max_months, 1)
+        # An age entered for the month is the age on its first day. A yearly
+        # age stands for the age on January 1 in every month.
+        has_monthly_age = person("medicaid_ltss_monthly_age_explicit_marker", period)
+        months_of_the_year = where(has_monthly_age, month - 1, 0)
+        turned_six_this_year = months_since_six <= months_of_the_year
         kindergarten = (
             kindergarten
             & (school_status == statuses.NOT_STARTED)

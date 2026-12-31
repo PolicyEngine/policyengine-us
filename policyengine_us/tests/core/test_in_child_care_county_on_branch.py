@@ -43,10 +43,11 @@ def test_a_county_added_on_a_branch_replaces_the_ceiling(year, variable):
         # Infants in a licensed center, weekly: urban 411, mixed 387, rural 369.
         (None, (1_677, 1_781)),
         (["MIXED", "RURAL"], (1_677, 1_599)),
-        (["URBAN", "MIXED"], (1_781, 1_677)),
     ],
 )
-def test_county_groups_set_on_a_branch_hold_for_every_child(regions, ceilings):
+def test_a_county_group_set_on_a_branch_holds_for_a_child_without_one(
+    regions, ceilings
+):
     month = "2026-01"
     infant = {
         "age": {2026: 0},

@@ -864,3 +864,33 @@
   output:
     # Urban: before and after school 54, ages three to five 203.
     in_ccdf_max_rate_per_child: [234.00, 879.67]
+
+# Core fills a month with an entry from an earlier month when another child has
+# an entry for the year.
+- name: Age groups entered by the year and by the month leave a third child alone.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered_for_the_year:
+        age: {2026: 4}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: {2026: THREE_TO_FIVE}
+      entered_for_january:
+        age: {2026: 2}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: {2026-01: TODDLER}
+      no_entry:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [entered_for_the_year, entered_for_january, no_entry]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Urban: three to five 203, toddler 332, before and after school 54.
+    in_ccdf_max_rate_per_child: [879.67, 1_438.67, 234.00]
