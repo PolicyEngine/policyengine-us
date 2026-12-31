@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.geography.county_helpers import county_str_by_fips
 from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
     County,
@@ -51,44 +50,59 @@ def entered_county_str(household, period):
 
     The county formula places a household with no county in its state's
     alphabetically first county. Use this where that county's amounts would
-    be a poor guess. A county_str outranks a county, and a county outranks a
-    county_fips. An entry that isn't a county in the household's state is
-    passed over for the next one. Core carries a county_fips to later years, so
-    one entered for an earlier year counts, as it does in the county formula.
+    be a poor guess. An entry for an earlier year counts until a later one, so
+    a family that moves can give the new county in another form. Within a year,
+    a county_str outranks a county, and a county outranks a county_fips. An
+    entry that isn't a county in the household's state is passed over.
     """
     year = period.this_year
     simulation = household.simulation
     state = np.asarray(household("state_code", year).decode_to_str()).astype(str)
     state_suffix = np.char.add("_", state)
 
-    def prefer(name, fallback):
-        return where(np.char.endswith(name, state_suffix), name, fallback)
-
-    fips = household("county_fips", year).astype(str)
-    from_fips = county_str_by_fips().reindex(fips).fillna("UNKNOWN")
-    entered = prefer(from_fips.to_numpy(dtype=str), "UNKNOWN")
-
     # Calculate both names even if nobody entered one. Core then records that
     # this result depends on them, and drops it when a branch adds a county.
-    county = np.asarray(household("county", year).decode_to_str()).astype(str)
-    names = np.asarray(household("county_str", year))
+    household("county", year)
+    household("county_str", year)
 
-    county_supplied = has_input_for_period(simulation, "county", year)
-    if simulation.is_over_dataset:
-        holder = simulation.get_holder("county")
-        county_supplied |= bool(holder.get_input_periods(simulation.branch_name))
-    if county_supplied:
-        entered = prefer(county, entered)
+    entries = []
+    for rank, name in enumerate(["county_fips", "county", "county_str"]):
+        entered_for = simulation.get_holder(name).get_input_periods(
+            simulation.branch_name
+        )
+        if not simulation.is_over_dataset:
+            entries += [
+                (when.start, rank, name, when)
+                for when in entered_for
+                if when.start <= year.start
+            ]
+        # A dataset's counties hold for every year, and Core carries them over,
+        # except for county_str.
+        elif year in entered_for or (entered_for and name != "county_str"):
+            entries.append((year.start, rank, name, year))
 
-    if has_input_for_period(simulation, "county_str", year):
-        # Core can store text as UTF-8 bytes, which numpy reads as ASCII.
-        names = [
-            name.decode("utf-8") if isinstance(name, bytes) else str(name)
-            for name in names
-        ]
-        known = [name if name in County.__members__ else "UNKNOWN" for name in names]
-        entered = prefer(np.array(known, dtype=str), entered)
-    return entered
+    entered = np.full(household.count, "UNKNOWN", dtype=object)
+    for _, _, name, when in sorted(entries, key=lambda entry: entry[:2]):
+        names = entry_names(household, name, when)
+        entered = np.where(np.char.endswith(names, state_suffix), names, entered)
+    return entered.astype(str)
+
+
+def entry_names(household, name, period):
+    """County names for the entries in county_fips, county or county_str."""
+    values = household(name, period)
+    if name == "county":
+        return np.asarray(values.decode_to_str()).astype(str)
+    if name == "county_fips":
+        names = county_str_by_fips().reindex(values.astype(str)).fillna("UNKNOWN")
+        return names.to_numpy(dtype=str)
+    # Core can store text as UTF-8 bytes, which numpy reads as ASCII.
+    names = [
+        value.decode("utf-8") if isinstance(value, bytes) else str(value)
+        for value in np.asarray(values)
+    ]
+    known = [value if value in County.__members__ else "UNKNOWN" for value in names]
+    return np.array(known, dtype=str)
 
 
 class county_str(Variable):

@@ -45167,38 +45167,6 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
-- id: us-pr:eitc-phase-out-income
-  program: income-tax
-  years:
-    from: 2021
-    type: tax
-  question: Does the credit phase out with adjusted gross income or earned gross income?
-  sources:
-  - kind: statute
-    citation: Puerto Rico Internal Revenue Code § 1052.01(a)(5) and (i)
-    url: https://docs.pr.gov/files/OCIF/LEYES-REGLAMENTOS-CARTAS-CIRCULARES/Leyes-delegan-Facultad-OCIF/Ley%20N%C3%BAm.%201-2011%20-%20C%C3%B3digo%20de%20Rentas%20Internas%20para%20un%20Nuevo%20Puerto%20Rico.pdf#page=296
-  - kind: instructions
-    citation: Hacienda Circular Letter 22-02, example 6
-    url: https://hacienda.pr.gov/sites/default/files/publicaciones/2022/01/cc_ri_22-02_credito_por_trabajo_anos_contributivos_2021_en_adelante_signed_27-enero-2022.pdf#page=8
-  - kind: instructions
-    citation: Hacienda Bulletin 23-01, pages 2–3
-    url: https://hacienda.pr.gov/sites/default/files/publicaciones/2023/02/bi_ri_23-01_-credito_por_trabajo-_ajuste_por_inflacion_signed_11-feb-2.pdf#page=2
-  - kind: instructions
-    citation: Schedule CT Individual, 2021, Part II
-    url: https://hacienda.pr.gov/sites/default/files/documentos/schedule_ct_rev._dic_13_21_informative_0.pdf#page=1
-  - kind: instructions
-    citation: Schedule CT Individual, 2023, Part II
-    url: https://hacienda.pr.gov/sites/default/files/schedule_ct_rev._jul_5_23_informative_-_instructions.pdf#page=1
-  readings:
-    statute: Section 1052.01(a)(5) reduces the credit using adjusted gross income.
-    other: Subsection (i) describes the limits as earned gross income limits and Treasury applies them to earned gross income.
-  pe_us:
-    follows: conflicting-source
-    code:
-    - policyengine_us/variables/gov/territories/pr/tax/income/credits/earned_income/pr_earned_income_credit.py
-    prs: []
-  state: unreviewed
-  note: In 2025 a single 45-year-old with no children, $18,000 of wages and $3,000 of interest gets $1,794 under Schedule CT or $1,513.50 using adjusted gross income.
 - id: us-ca:child-care-full-time-weekly-hours
   program: child-care-assistance
   years:
