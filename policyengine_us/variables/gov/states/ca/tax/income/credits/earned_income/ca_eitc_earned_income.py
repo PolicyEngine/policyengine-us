@@ -1,4 +1,45 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+
+def filers_disability_pay(tax_unit, period, parameters):
+    """The filers' employer disability pay, without a dependent adult's.
+
+    When no roles are entered, the model takes the oldest adult for the head
+    and the next-oldest for the spouse, even if one is the other's dependent.
+    """
+    person = tax_unit.members
+    pay = person("earned_disability_benefits", period)
+    filer = on_federal_return(person, period)
+    head = person("is_tax_unit_head", period)
+    role = person("tax_unit_role_input", period)
+    named = (role == role.possible_values.HEAD) | (role == role.possible_values.SPOUSE)
+    for name in ["is_tax_unit_head", "is_tax_unit_spouse"]:
+        named = named | (reported(person, name, period) & person(name, period))
+    # An entered status says whether two adults file as a couple. Without one,
+    # their marital units do.
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    couple = marital_unit == person.tax_unit.max(where(head, marital_unit, -1))
+    for name in ["filing_status", "ca_filing_status"]:
+        entered = reported(tax_unit, name, period)
+        if entered.any():
+            status = tax_unit(name, period)
+            joint = status == status.possible_values.JOINT
+            named = named | tax_unit.project(entered & joint)
+            couple = where(tax_unit.project(entered), tax_unit.project(joint), couple)
+    # is_related_to_head_or_spouse is false only for a dependent.
+    related = person("is_related_to_head_or_spouse", period)
+    dependent = ~related & tax_unit.project(tax_unit.any(filer & related))
+    if period.start.year < 2026:
+        # Of two adults who aren't a couple, either can be the filer. Only pay
+        # below a dependent's gross income limit, 26 USC 152(d)(1)(B), can be
+        # a dependent's. Through 2025 it counts for the head alone.
+        limit = parameters(period).gov.irs.income.exemption.amount
+        head_files = tax_unit.project(tax_unit.any(head & related))
+        dependent = dependent | (~head & ~couple & head_files & (pay < limit))
+    return tax_unit.sum(pay * (filer & (named | ~dependent)))
 
 
 class ca_eitc_earned_income(Variable):
@@ -20,9 +61,7 @@ class ca_eitc_earned_income(Variable):
     defined_for = StateCode.CA
 
     def formula_2022(tax_unit, period, parameters):
-        disability_pay = tax_unit_non_dep_sum(
-            "earned_disability_benefits", tax_unit, period
-        )
+        disability_pay = filers_disability_pay(tax_unit, period, parameters)
         income = _net_income(tax_unit, period)
         total = income + disability_pay
         # Form 3514 is in whole dollars and its credit table starts at $1.

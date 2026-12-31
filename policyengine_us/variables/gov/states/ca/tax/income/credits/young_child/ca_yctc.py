@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
     filer_schedule_d_lines,
 )
+from policyengine_us.variables.gov.states.ca.tax.income.credits.earned_income.ca_eitc_earned_income import (
+    filers_disability_pay,
+)
 
 
 class ca_yctc(Variable):
@@ -80,9 +83,7 @@ class ca_yctc(Variable):
         # 16, after elective deferrals) and their employer disability pay
         # before minimum retirement age.
         wages = tax_unit_non_dep_sum("ca_taxable_wages", tax_unit, period)
-        disability_pay = tax_unit_non_dep_sum(
-            "earned_disability_benefits", tax_unit, period
-        )
+        disability_pay = filers_disability_pay(tax_unit, period, parameters)
         has_limited_wages = wages + disability_pay <= p.loss_threshold
         # ... ... combine all the (b) elements where appropriate
         is_loss_eligible = where(
