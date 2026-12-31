@@ -2,51 +2,41 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
     uses_coverage_month_credit,
 )
-from policyengine_us.variables.gov.aca.eligibility.is_aca_marketplace_enrollee import (
-    marketplace_members_after_expansion,
-)
-from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member import (
-    in_ptc_coverage_family,
-)
-from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import (
-    coverage_family_benchmark,
+from policyengine_us.variables.gov.aca.eligibility.aca_marketplace_months_before_basic_health_program import (
+    marketplace_window,
 )
 
 
-def expansion_credit(tax_unit, period, parameters, candidate, fallback):
-    """26 CFR 1.36B-3(d): price the coverage family separately each month."""
-    months = period.get_subperiods(MONTH)
-    transition = marketplace_members_after_expansion(tax_unit, months[-1], parameters)
-    if transition is None:
-        return fallback
-    affected, remaining = transition
-    affected = affected & candidate
-    if not affected.any():
-        return fallback
-    member = in_ptc_coverage_family(tax_unit.members, period)
-    contribution = (
-        max_(0, tax_unit("aca_magi", period))
-        * tax_unit("aca_required_contribution_percentage", period)
-        / MONTHS_IN_YEAR
-    )
+def credit_before_expansion(tax_unit, period, annual, supplied, count, last):
+    """26 CFR 1.36B-3(d) limits each month's credit to its premium."""
+    sim = tax_unit.simulation
+    eligible = (count > 0) & (annual > 0)
+    annual_price = "selected_marketplace_plan_premium_proxy"
+    if has_input_for_period(sim, annual_price, period):
+        eligible = eligible & (tax_unit(annual_price, period) != 0)
+    if not supplied:
+        contribution = (
+            max_(0, tax_unit("aca_magi", period).astype(np.float64))
+            * tax_unit("aca_required_contribution_percentage", period)
+            / MONTHS_IN_YEAR
+        )
     credit = np.zeros(tax_unit.count)
-    still_covered = tax_unit.any(member & remaining)
-    for month in months:
-        expanded = parameters(
-            month
-        ).gov.hhs.basic_health_program.eligibility.expanded_income_limit_states
-        if not expanded:
-            benchmark = tax_unit("aca_ptc_slcsp", month)
-        elif not (affected & still_covered).any():
+    premium = "monthly_selected_marketplace_plan_premium_proxy"
+    for month in period.get_subperiods(MONTH):
+        number = month.start.month
+        covered = eligible & (number > last - count) & (number <= last)
+        if not covered.any():
             continue
-        elif has_input_for_period(tax_unit.simulation, "aca_ptc_slcsp", month):
-            benchmark = where(still_covered, tax_unit("aca_ptc_slcsp", month), 0)
+        if supplied:
+            amount = annual.astype(np.float64) / MONTHS_IN_YEAR
         else:
-            benchmark = coverage_family_benchmark(
-                tax_unit, month, parameters, member, remaining, remaining
-            )
-        credit += max_(0, benchmark - contribution)
-    return where(affected, credit, fallback)
+            amount = max_(0, tax_unit("aca_ptc_slcsp", month) - contribution)
+        # Missing rows (-1) do not cap the available credit.
+        if has_input_for_period(sim, premium, month):
+            price = tax_unit(premium, month)
+            amount = where(price >= 0, min_(price, amount), amount)
+        credit += where(covered, amount, 0)
+    return credit
 
 
 class aca_ptc_for_marketplace_months(Variable):
@@ -63,13 +53,16 @@ class aca_ptc_for_marketplace_months(Variable):
         prorated = annual * share
         candidate = (annual > 0) & (share < 1)
         sim = tax_unit.simulation
-        if has_input_for_period(sim, "aca_ptc", period):
-            return prorated
-        if (annual > 0).any():
-            prorated = expansion_credit(
-                tax_unit, period, parameters, (annual > 0) & (share == 1), prorated
+        supplied = has_input_for_period(sim, "aca_ptc", period)
+        window = marketplace_window(tax_unit, period)
+        if window is not None:
+            count, last = window
+            credit = credit_before_expansion(
+                tax_unit, period, annual, supplied, count, last
             )
-        if not candidate.any():
+            prorated = where(count > 0, credit, prorated)
+            candidate = candidate & (count == 0)
+        if supplied or not candidate.any():
             return prorated
 
         # The premium formula depends on assigned credit through enrollment.

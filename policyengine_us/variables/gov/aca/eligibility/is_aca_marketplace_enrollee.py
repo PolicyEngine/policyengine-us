@@ -1,49 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-
-
-def partial_basic_health_exclusion(person, year, parameters):
-    """People barred only during the expanded-limit months of the launch year."""
-    none = np.zeros(person.count, dtype=bool)
-    if (
-        year.start.year < FIRST_MODELED_YEAR
-        or "is_basic_health_program_eligible"
-        not in parameters(year).gov.aca.ineligible_coverage
-    ):
-        return none
-    start = parameters(year).gov.hhs.basic_health_program.eligibility
-    end = parameters(
-        year.get_subperiods(MONTH)[-1]
-    ).gov.hhs.basic_health_program.eligibility
-    if start.expanded_income_limit_states == end.expanded_income_limit_states:
-        return none
-    months = person("basic_health_program_eligible_months", year)
-    return (
-        (months > 0)
-        & (months < MONTHS_IN_YEAR)
-        & ~person("aca_advance_ptc_paid_on_eligible_estimate", year)
-    )
-
-
-def marketplace_members_after_expansion(tax_unit, month, parameters):
-    """Return affected units and remaining enrollees, or None outside the transition."""
-    year = month.this_year
-    person = tax_unit.members
-    leaving = partial_basic_health_exclusion(person, year, parameters)
-    if not leaving.any():
-        return None
-    expanded = parameters(
-        month
-    ).gov.hhs.basic_health_program.eligibility.expanded_income_limit_states
-    leaving = leaving & np.isin(person.household("state_code_str", year), expanded)
-    enrolled = person("is_aca_marketplace_enrollee", year)
-    # Family Medicaid fractions give no dates to align with the expansion.
-    affected = tax_unit.any(enrolled & leaving) & ~tax_unit.any(
-        enrolled & person("medicaid_part_year_family_coverage", year)
-    )
-    if not affected.any():
-        return None
-    return affected, enrolled & ~leaving
 
 
 def in_medicaid_coverage_gap(person, period, parameters):
@@ -125,110 +80,109 @@ class is_aca_marketplace_enrollee(Variable):
     )
 
     def formula(person, period, parameters):
-        if has_input_for_period(person.simulation, "pays_aca_premium", period):
-            supplied_pays = person("pays_aca_premium", period)
-            if period.start.year == 2014 or supplied_pays.all():
-                return supplied_pays
-        immigration_eligible = person("is_aca_ptc_immigration_status_eligible", period)
-        taxpayer_has_tin = person.tax_unit("taxpayer_has_tin", period)
-        is_status_eligible = taxpayer_has_tin & immigration_eligible
+        enrolled, _ = annual_marketplace_enrollment(person, period, parameters)
+        months = person("aca_marketplace_months_before_basic_health_program", period)
+        return enrolled | (months > 0)
 
-        p = parameters(period).gov.aca
-        # The annual quote includes a person with any Marketplace months.
-        bars = add(person, period, p.ineligible_coverage)
-        partial = partial_basic_health_exclusion(person, period, parameters)
-        has_barring_coverage = bars > partial.astype(int)
-        # 26 CFR 1.36B-2(c)(2)(v): "An individual is treated as not eligible
-        # for Medicaid, CHIP, or a similar program such as a Basic Health
-        # Program, for a period of coverage under a qualified health plan if,
-        # when the individual enrolls in the qualified health plan, an
-        # Exchange conducts an eligibility determination ... and determines
-        # or assesses the individual to be not eligible for coverage under the
-        # program." Before 2025 the first sentence reads "or a similar
-        # program" and "determines or considers ... the individual to be not
-        # eligible for Medicaid or CHIP" (1.36B-2(e)(6)). An Exchange
-        # authorizes advance payments only for an applicant who "is not
-        # eligible for minimum essential coverage" (45 CFR
-        # 155.305(f)(1)(ii)(B)), so advance payments on an eligible estimate
-        # for a person's coverage carry that finding for the person, at any
-        # household income (Example 5 of 1.36B-2(c)(2)(vi): 130 percent of
-        # the poverty line). The finding is the individual's own: an Exchange
-        # authorizes advance payments when "one or more applicants" in the
-        # family qualify (45 CFR 155.305(f)(1)(ii)), so the input is read for
-        # each person. The rule's exception for intentional or reckless
-        # incorrect information (from 2017, 1.36B-2(e)(2)) is applied by
-        # leaving the input false.
-        exchange_determined = person(
-            "aca_advance_ptc_paid_on_eligible_estimate", period
-        )
-        # The interview coverage flag sums its own list, which counts CHIP
-        # eligibility, so unless the flag is supplied its sources are summed
-        # here directly, without the determined ones. A supplied flag is
-        # reported coverage and still bars the credit, as does reported
-        # Medicaid or CHIP coverage in the flag's list.
-        sources = list(p.ineligible_coverage)
-        interview_flag = "has_qualifying_non_marketplace_health_coverage_at_interview"
-        if interview_flag in sources and not has_input_for_period(
-            person.simulation, interview_flag, period
-        ):
-            sources.remove(interview_flag)
-            sources = sources + list(p.qualifying_non_marketplace_health_coverage)
-        undetermined_coverage = [
+
+def annual_marketplace_enrollment(person, period, parameters):
+    """Return annual enrollment and the conditions independent of coverage."""
+    if has_input_for_period(person.simulation, "pays_aca_premium", period):
+        supplied_pays = person("pays_aca_premium", period)
+        if period.start.year == 2014 or supplied_pays.all():
+            return supplied_pays, None
+    immigration_eligible = person("is_aca_ptc_immigration_status_eligible", period)
+    taxpayer_has_tin = person.tax_unit("taxpayer_has_tin", period)
+    is_status_eligible = taxpayer_has_tin & immigration_eligible
+
+    p = parameters(period).gov.aca
+    has_barring_coverage = add(person, period, p.ineligible_coverage) > 0
+    # 26 CFR 1.36B-2(c)(2)(v): "An individual is treated as not eligible
+    # for Medicaid, CHIP, or a similar program such as a Basic Health
+    # Program, for a period of coverage under a qualified health plan if,
+    # when the individual enrolls in the qualified health plan, an
+    # Exchange conducts an eligibility determination ... and determines
+    # or assesses the individual to be not eligible for coverage under the
+    # program." Before 2025 the first sentence reads "or a similar
+    # program" and "determines or considers ... the individual to be not
+    # eligible for Medicaid or CHIP" (1.36B-2(e)(6)). An Exchange
+    # authorizes advance payments only for an applicant who "is not
+    # eligible for minimum essential coverage" (45 CFR
+    # 155.305(f)(1)(ii)(B)), so advance payments on an eligible estimate
+    # for a person's coverage carry that finding for the person, at any
+    # household income (Example 5 of 1.36B-2(c)(2)(vi): 130 percent of
+    # the poverty line). The finding is the individual's own: an Exchange
+    # authorizes advance payments when "one or more applicants" in the
+    # family qualify (45 CFR 155.305(f)(1)(ii)), so the input is read for
+    # each person. The rule's exception for intentional or reckless
+    # incorrect information (from 2017, 1.36B-2(e)(2)) is applied by
+    # leaving the input false.
+    exchange_determined = person("aca_advance_ptc_paid_on_eligible_estimate", period)
+    # The interview coverage flag sums its own list, which counts CHIP
+    # eligibility, so unless the flag is supplied its sources are summed
+    # here directly, without the determined ones. A supplied flag is
+    # reported coverage and still bars the credit, as does reported
+    # Medicaid or CHIP coverage in the flag's list.
+    sources = list(p.ineligible_coverage)
+    interview_flag = "has_qualifying_non_marketplace_health_coverage_at_interview"
+    if interview_flag in sources and not has_input_for_period(
+        person.simulation, interview_flag, period
+    ):
+        sources.remove(interview_flag)
+        sources = sources + list(p.qualifying_non_marketplace_health_coverage)
+    undetermined_coverage = [
+        source for source in sources if source not in p.exchange_determination_coverage
+    ]
+    has_undetermined_coverage = add(person, period, undetermined_coverage) > 0
+    is_coverage_eligible = ~where(
+        exchange_determined, has_undetermined_coverage, has_barring_coverage
+    )
+
+    # 26 CFR 1.5000A-2(b)(2)(v) excepts "Coverage for medically needy
+    # individuals". Whether NY's other state-funded DACA group bars
+    # the credit is unresolved. Preserve the credit for both groups
+    # while still counting independently reported coverage.
+    ny_non_magi = person("ny_non_magi_daca_medicaid_eligible", period)
+    if ny_non_magi.any():
+        inferred = ["is_medicaid_eligible"]
+        if not has_input_for_period(person.simulation, "medicaid_enrolled", period):
+            inferred.append("medicaid_enrolled")
+        other_sources = [source for source in sources if source not in inferred]
+        other_undetermined = [
             source
-            for source in sources
+            for source in other_sources
             if source not in p.exchange_determination_coverage
         ]
-        has_undetermined_coverage = add(person, period, undetermined_coverage) > 0
-        is_coverage_eligible = ~where(
-            exchange_determined, has_undetermined_coverage, has_barring_coverage
+        is_coverage_eligible = where(
+            ny_non_magi,
+            ~where(
+                exchange_determined,
+                add(person, period, other_undetermined) > 0,
+                add(person, period, other_sources) > 0,
+            ),
+            is_coverage_eligible,
         )
 
-        # 26 CFR 1.5000A-2(b)(2)(v) excepts "Coverage for medically needy
-        # individuals". Whether NY's other state-funded DACA group bars
-        # the credit is unresolved. Preserve the credit for both groups
-        # while still counting independently reported coverage.
-        ny_non_magi = person("ny_non_magi_daca_medicaid_eligible", period)
-        if ny_non_magi.any():
-            inferred = ["is_medicaid_eligible"]
-            if not has_input_for_period(person.simulation, "medicaid_enrolled", period):
-                inferred.append("medicaid_enrolled")
-            other_sources = [source for source in sources if source not in inferred]
-            other_undetermined = [
-                source
-                for source in other_sources
-                if source not in p.exchange_determination_coverage
-            ]
-            is_coverage_eligible = where(
-                ny_non_magi,
-                ~where(
-                    exchange_determined,
-                    add(person, period, other_undetermined) > 0,
-                    add(person, period, other_sources) > 0,
-                ),
-                is_coverage_eligible,
-            )
+    in_coverage_gap = in_medicaid_coverage_gap(person, period, parameters)
 
-        in_coverage_gap = in_medicaid_coverage_gap(person, period, parameters)
+    # Puerto Rico, Guam and the Virgin Islands have no Exchange: 36B(c)(2)(A)
+    # counts plans enrolled in through an Exchange established by a State,
+    # and 42 U.S.C. 18024(d) defines a State as the 50 States and the
+    # District of Columbia. So nobody in them enrolls in a Marketplace
+    # plan.
+    state_group = person.household("state_group", period)
+    groups = state_group.possible_values
+    has_exchange = (
+        (state_group != groups.GU)
+        & (state_group != groups.PR)
+        & (state_group != groups.VI)
+    )
 
-        # Puerto Rico, Guam and the Virgin Islands have no Exchange: 36B(c)(2)(A)
-        # counts plans enrolled in through an Exchange established by a State,
-        # and 42 U.S.C. 18024(d) defines a State as the 50 States and the
-        # District of Columbia. So nobody in them enrolls in a Marketplace
-        # plan.
-        state_group = person.household("state_group", period)
-        groups = state_group.possible_values
-        has_exchange = (
-            (state_group != groups.GU)
-            & (state_group != groups.PR)
-            & (state_group != groups.VI)
-        )
-
-        enrolled = (
-            is_status_eligible & is_coverage_eligible & ~in_coverage_gap & has_exchange
-        )
-        # Everyone who pays an age-rated premium is an enrollee, so a supplied
-        # pays_aca_premium of true marks one. The formula of pays_aca_premium
-        # reads this variable, so only a supplied value is read.
-        if has_input_for_period(person.simulation, "pays_aca_premium", period):
-            enrolled = enrolled | person("pays_aca_premium", period)
-        return enrolled
+    eligible = is_status_eligible & ~in_coverage_gap & has_exchange
+    enrolled = eligible & is_coverage_eligible
+    # Everyone who pays an age-rated premium is an enrollee, so a supplied
+    # pays_aca_premium of true marks one. The formula of pays_aca_premium
+    # reads this variable, so only a supplied value is read.
+    if has_input_for_period(person.simulation, "pays_aca_premium", period):
+        enrolled = enrolled | person("pays_aca_premium", period)
+    return enrolled, eligible
