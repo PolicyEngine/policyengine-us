@@ -92,8 +92,9 @@ class co_collegeinvest_subtraction(Variable):
         limit = parameters(period).gov.irs.income.exemption.amount
         only = tax_unit.sum(income > 0) == 1
         earner = tax_unit.project(only) & (income >= limit)
-        identified = ~joint & (supplied | tax_unit.any(earner))
         filer = where(tax_unit.project(supplied), head & filers, earner)
+        # Core can store false head flags here for another family's entry.
+        identified = ~joint & tax_unit.any(filer)
 
         # Ambiguous nonjoint returns keep the head unless only others paid.
         head_pays = tax_unit.any(head & (payments > 0))
