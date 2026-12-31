@@ -52,16 +52,10 @@ class ny_mbi_wpd_countable_income(Variable):
             combine(blind_cost, joint),
         )
         premiums = person("medicaid_eligibility_health_insurance_premiums", period)
-        approved = max_(person("ny_mbi_wpd_pass_income", period), 0)
         child_support = where(
             person("age_in_month", period) < p.child_age_limit,
             person("child_support_received", period) * exclusions.child_support_share,
             0,
         )
-        return max_(
-            budget
-            - combine(premiums, couple)
-            - combine(approved, joint)
-            - child_support,
-            0,
-        )
+        # Income set aside under an approved self-support plan isn't modeled.
+        return max_(budget - combine(premiums, couple) - child_support, 0)

@@ -17,32 +17,19 @@ class tx_mbi_gross_earned_income(Variable):
     )
 
     def formula(person, period, parameters):
-        return default_earnings(person, period)
-
-
-def default_earnings(person, period):
-    """E-3120 and E-3130 count wages and annual net business earnings."""
-    year = period.this_year
-    business = add(
-        person, year, ["self_employment_income", "sstb_self_employment_income"]
-    )
-    profit = business + add(
-        person,
-        year,
-        ["farm_operations_income", "partnership_self_employment_net_earnings"],
-    )
-    # SI 00820.210 preserves losses and profits below the SE tax threshold.
-    net = where(
-        person("self_employment_tax", year) > 0,
-        person("taxable_self_employment_income", year),
-        profit,
-    )
-    return person("ssi_earned_income", period) + (net - business) / MONTHS_IN_YEAR
-
-
-def current_earnings(person, period):
-    gross = person("tx_mbi_gross_earned_income", period)
-    entered = person("tx_mbi_gross_earned_income_entered", period)
-    if not entered.any():
-        return gross
-    return where(entered, gross, default_earnings(person, period))
+        # E-3120 and E-3130 count wages and net business earnings.
+        business = add(
+            person, period, ["self_employment_income", "sstb_self_employment_income"]
+        )
+        profit = business + add(
+            person,
+            period,
+            ["farm_operations_income", "partnership_self_employment_net_earnings"],
+        )
+        # SI 00820.210 preserves losses and profits below the SE tax threshold.
+        net = where(
+            person("self_employment_tax", period) > 0,
+            person("taxable_self_employment_income", period),
+            profit,
+        )
+        return person("ssi_earned_income", period) + net - business

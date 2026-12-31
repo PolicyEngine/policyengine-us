@@ -66,9 +66,6 @@ class ny_mbi_wpd_income_from_parents(Variable):
             included * person("medicaid_eligibility_health_insurance_premiums", period)
         )
         impairment, blind = work_expenses(person, period)
-        approved = parent_total(
-            protected * max_(person("ny_mbi_wpd_pass_income", period), 0)
-        )
         budget = (
             net_income(
                 earned,
@@ -78,7 +75,6 @@ class ny_mbi_wpd_income_from_parents(Variable):
                 parent_total(protected * blind),
             )
             - premiums
-            - approved
         )
         allowance = where(count > 1, ssi.amount.couple, ssi.amount.individual)
         other_child = (

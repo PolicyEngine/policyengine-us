@@ -63,23 +63,7 @@
     # countable amounts $1,025 and $1,551. The last premium hits the cap.
     tx_mbi_premium: [31, 51, 500]
 
-- name: Case 3, the required premium is zero during a verified disaster exemption.
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    state_code: TX
-    age: 40
-    meets_ssi_disability_criteria: true
-    employment_income: 30_000
-    tx_mbi_disaster_premium_exempt:
-      2026-05: true
-  output:
-    tx_mbi_premium:
-      2026-04: 20
-      2026-05: 0
-      2026-06: 20
-
-- name: Case 4, a worker failing the income test owes no premium.
+- name: Case 3, a worker failing the income test owes no premium.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -89,49 +73,6 @@
     employment_income: 90_000
   output:
     tx_mbi_premium: 0
-
-- name: Another Texas household reports current deductions and wages.
-  period: 2026
-  input:
-    people:
-      worker:
-        age: 40
-        meets_ssi_disability_criteria: true
-        is_disabled: true
-        employment_income_before_lsr: 25_080
-        medicaid_cost_if_enrolled: 12_000
-      other:
-        age: 45
-        meets_ssi_disability_criteria: true
-        is_disabled: true
-        employment_income_before_lsr: 54_000
-        tx_mbi_mandatory_payroll_deductions: {2026-03: 800}
-        tx_mbi_gross_earned_income: {2026-04: 4_500}
-    households:
-      home1: {members: [worker], state_code: TX}
-      home2: {members: [other], state_code: TX}
-    tax_units:
-      unit1: {members: [worker]}
-      unit2: {members: [other]}
-    spm_units:
-      spm1: {members: [worker]}
-      spm2: {members: [other]}
-    marital_units:
-      marital1: {members: [worker]}
-      marital2: {members: [other]}
-    families:
-      family1: {members: [worker]}
-      family2: {members: [other]}
-  output:
-    people:
-      worker:
-        tx_mbi_eligible: {2026-03: true, 2026-04: true}
-        tx_mbi_premium: {2026-03: 0}
-        medicaid_coverage_months_if_enrolled: 12
-        medicaid: 12_000
-    tax_units:
-      unit1:
-        medicaid_premium: 0
 
 - name: Unmarried worker under 18 living with mother receives absent parent's support.
   period: 2026
@@ -168,14 +109,3 @@
         medicaid_enrolled: true
         medicaid_working_disabled_buy_in_premium_person: {2026-03: 0}
     medicaid_premium: 0
-
-- name: Approved unearned PASS funds reduce the Texas unearned premium.
-  period: 2026
-  input:
-    state_code: TX
-    age: 40
-    employment_income_before_lsr: 12_000
-    social_security_disability: 15_600
-    tx_mbi_pass_unearned_income: {2026-03: 300}
-  output:
-    tx_mbi_premium: {2026-02: 286, 2026-03: 0}

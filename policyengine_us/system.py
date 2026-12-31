@@ -1801,38 +1801,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # Record answers before sparse boolean inputs default to false.
             _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
-                "ny_mbi_wpd_earned_income",
-                "ny_mbi_wpd_earned_income_entered",
-            )
-            _mark_explicit_sparse_inputs(
-                "ny_mbi_wpd_hours_worked",
-                "ny_mbi_wpd_hours_worked_entered",
-            )
-            _mark_explicit_sparse_inputs(
-                "ny_mbi_wpd_gross_pay",
-                "ny_mbi_wpd_gross_pay_entered",
-            )
-            _mark_explicit_sparse_inputs(
-                "tx_mbi_mandatory_payroll_deductions",
-                "tx_mbi_mandatory_payroll_deductions_entered",
-            )
-            _mark_explicit_sparse_inputs(
-                "tx_mbi_gross_earned_income",
-                "tx_mbi_gross_earned_income_entered",
-            )
-            _mark_explicit_sparse_inputs(
-                "medicaid_household_income_monthly",
-                "medicaid_household_income_monthly_entered",
-            )
-            _mark_explicit_sparse_inputs(
-                "tx_medicaid_family_medically_needy_resources",
-                "tx_medicaid_family_medically_needy_resources_entered",
-            )
-            _mark_explicit_sparse_inputs(
-                "tx_medicaid_family_medically_needy_income",
-                "tx_medicaid_family_medically_needy_income_entered",
-            )
-            _mark_explicit_sparse_inputs(
                 "medicaid_ltss_home_ownership_share",
                 "medicaid_ltss_home_ownership_share_explicit_marker",
             )

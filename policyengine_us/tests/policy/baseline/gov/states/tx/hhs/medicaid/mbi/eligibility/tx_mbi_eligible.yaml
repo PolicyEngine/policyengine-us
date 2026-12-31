@@ -60,8 +60,7 @@
         age: 16
         meets_ssi_disability_criteria: true
         employment_income: 6_000
-        bank_account_assets: 5_300
-        tx_mbi_exempt_resources: 300
+        bank_account_assets: 5_000
     marital_units:
       marital_unit1:
         members: [person1, person2]
@@ -134,3 +133,15 @@
   output:
     tx_mbi_eligible: false
     tx_mbi_premium: 0
+
+- name: Case 7, a worker reported only as disabled meets the disability requirement.
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    is_disabled: true
+    employment_income_before_lsr: 30_000
+  output:
+    tx_mbi_eligible:
+      2026-03: true
+    medicaid_category: WORKING_DISABLED_BUY_IN

@@ -109,24 +109,14 @@ class medicaid_non_ltss_cost_group(Variable):
         "DISABLED even when a reform changes their eligibility pathway."
     )
     reference = (
-        # PDF pages 2-3
-        "https://www.health.ny.gov/health_care/medicaid/publications/docs/adm/10adm-2.pdf#page=2",
-        # PDF pages 69-71
+        # PDF pages 69-71 (page 70 defines the disabled category)
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69",
     )
 
     def formula(person, period, parameters):
         reports_ssi_any_month = np.zeros(person.count, dtype=bool)
-        improved = np.zeros(person.count, dtype=bool)
         for month in period.get_subperiods(MONTH):
             reports_ssi_any_month |= _reports_ssi(person, month)
-            # New York can certify continuing impairment after an enrollee
-            # ceases to meet the original SSI disability standard.
-            supplied = _supplied_bool_input(
-                person, "ny_mbi_wpd_medically_improved", month
-            )
-            if supplied is not None:
-                improved = improved | supplied
 
         age = person("age", period)
         is_aged = age >= 65
@@ -139,11 +129,7 @@ class medicaid_non_ltss_cost_group(Variable):
         # The covered category list starts in 2015. The survey flag alone
         # does not establish that Medicaid eligibility rests on disability.
         if period.start.year >= 2015:
-            candidates = (
-                ~is_aged
-                & ~is_disabled_trait
-                & (person("is_disabled", period) | improved)
-            )
+            candidates = ~is_aged & ~is_disabled_trait & person("is_disabled", period)
             if np.any(candidates):
                 is_disabled_trait |= candidates & _current_law_buy_in(person, period)
         is_minor = age < 19
