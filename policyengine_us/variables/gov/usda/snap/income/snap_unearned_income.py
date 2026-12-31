@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    tanf_income_this_month,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
     counted_part,
@@ -10,6 +13,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person import (
     calculated_unearned_income,
     excludes_account_interest,
+    unearned_source,
 )
 
 
@@ -20,17 +24,17 @@ MONTHLY_GRANTS = {
 }
 
 
-def unit_income(spm_unit, period, source):
+def unit_income(spm_unit, period, parameters, source):
     """The month's income from an SPM unit-level `source`."""
-    amount = add(spm_unit, period, [source])
     if source != "tanf":
-        return amount
-    # `tanf` is a yearly total, so `amount` is a twelfth of the year's grants. 7 CFR
+        return add(spm_unit, period, [source])
+    # `tanf` is a yearly total, so `amount` is a twelfth of the year's grants, except in
+    # Arkansas, where it is the month's own grant (see tanf_income_this_month). 7 CFR
     # 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
-    # The grants in MONTHLY_GRANTS can change during the year, so count the month's own
-    # grant. Other states keep the twelfth, and so does a year's total that was entered
-    # or that a reform changed. A CalWORKs unit that counts an adult whom the manual
-    # leaves out keeps the twelfth too (see ca_tanf_has_other_adult).
+    amount = tanf_income_this_month(spm_unit, period, parameters)
+    # Count each month's payable CalWORKs grant even when the unit includes
+    # another adult. Keep the twelfth for an entered annual total or a reform
+    # that changes the payment. Other states keep their usual treatment.
     year = period.this_year
     simulation = spm_unit.simulation
     if any(
@@ -44,8 +48,9 @@ def unit_income(spm_unit, period, source):
             continue
         state_grants = add(spm_unit, year, [monthly_grant]) * takes_up
         is_state_total = is_calculated(spm_unit("tanf", year), state_grants)
-        by_month = is_state_total & ~spm_unit("ca_tanf_has_other_adult", year)
-        amount = where(by_month, spm_unit(monthly_grant, period) * takes_up, amount)
+        amount = where(
+            is_state_total, spm_unit(monthly_grant, period) * takes_up, amount
+        )
     return amount
 
 
@@ -56,7 +61,8 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
     person_total = person("snap_unearned_income_person", period)
     by_person = person_total * share
     unit_amounts = [
-        unit_income(spm_unit, period, source) for source in p.unearned_spm_unit
+        unit_income(spm_unit, period, parameters, source)
+        for source in p.unearned_spm_unit
     ]
     by_unit = sum(unit_amounts)
     each_income = rounding.each_income
@@ -68,7 +74,7 @@ def counted_unearned_income(spm_unit, period, parameters, share, rounding):
         is_counted_whole = share == 1
         rounded_total = 0
         for source in p.unearned:
-            amount = add(person, period, [source])
+            amount = unearned_source(person, period, source)
             if source == "interest_income":
                 # Interest that the state excludes isn't in the person's total.
                 amount = amount * ~excludes_account_interest(person, period, parameters)

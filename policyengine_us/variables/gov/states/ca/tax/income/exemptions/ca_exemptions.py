@@ -28,6 +28,14 @@ def ca_personal_aged_blind_exemption_count(tax_unit, period, p, filing_status):
     return personal_exemption_count + aged_blind_count
 
 
+def ca_exemption_reduction(tax_unit, period, p, filing_status):
+    # Form 540 line 32 uses the federal AGI entered on line 13.
+    agi = tax_unit("ca_federal_agi", period)
+    over_agi_threshold = max_(0, agi - p.phase_out.start[filing_status])
+    increments = np.ceil(over_agi_threshold / p.phase_out.increment[filing_status])
+    return increments * p.phase_out.amount
+
+
 class ca_exemptions(Variable):
     value_type = float
     entity = TaxUnit
@@ -40,17 +48,13 @@ class ca_exemptions(Variable):
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17054",
         # Form 540 lines 6-10 instructions.
         "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf#page=12",
+        "https://www.ftb.ca.gov/forms/2025/2025-540-instructions.html",
     )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ca.tax.income.exemptions
-        agi = tax_unit("adjusted_gross_income", period)
-        filing_status = tax_unit("filing_status", period)
-
-        # calculating phase out amount per credit
-        over_agi_threshold = max_(0, agi - p.phase_out.start[filing_status])
-        increments = np.ceil(over_agi_threshold / p.phase_out.increment[filing_status])
-        exemption_reduction = increments * p.phase_out.amount
+        filing_status = tax_unit("ca_filing_status", period)
+        exemption_reduction = ca_exemption_reduction(tax_unit, period, p, filing_status)
 
         # Personal, blind and senior exemptions
         personal_aged_blind_exemption_count = ca_personal_aged_blind_exemption_count(

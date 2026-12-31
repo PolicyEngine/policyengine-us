@@ -51,8 +51,8 @@
         county_str: COOK_COUNTY_IL
   output:
     # PM 11-02-07-e. The first spouse has 24,000 / 12 - 25 = 1,975.
-    # With the modeled 788.90 + 57.25 need standard, the excess is
-    # 1,975 - 846.15 = 1,128.85, above the second spouse's needs.
+    # With the 816.90 + 57.25 need standard, the excess is
+    # 1,975 - 874.15 = 1,100.85, above the second spouse's needs.
     il_aabd_countable_income: [1_975, 0]
     il_aabd_financial_eligible_person: [false, false]
     il_aabd: 0
@@ -64,12 +64,12 @@
       first:
         age: 70
         immigration_status: CITIZEN
-        social_security: 10_800
+        social_security: 11_136
         ssi: 0
       second:
         age: 70
         immigration_status: CITIZEN
-        social_security: 10_095.65
+        social_security: 10_431.65
         ssi: 0
     marital_units:
       couple:
@@ -80,6 +80,6 @@
         state_code: IL
         county_str: COOK_COUNTY_IL
   output:
-    # PM 11-02-02. 2 * (846.15 + 25) - 20,895.65 / 12 = 0.995833...
+    # PM 11-02-02. 2 * (874.15 + 25) - 21,567.65 / 12 = 0.995833...
     il_aabd_financial_eligible_person: [false, false]
     il_aabd: 0

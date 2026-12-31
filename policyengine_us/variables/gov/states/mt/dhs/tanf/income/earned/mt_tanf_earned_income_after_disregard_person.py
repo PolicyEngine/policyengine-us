@@ -1,6 +1,17 @@
 from policyengine_us.model_api import *
 
 
+def earned_after_disregards(gross_earnings, p):
+    earnings_after_flat_exclusion = max_(
+        gross_earnings - p.work_related_expense.amount, 0
+    )
+    percentage_disregard = (
+        earnings_after_flat_exclusion * p.earned_income_disregard.percentage
+    )
+
+    return max_(earnings_after_flat_exclusion - percentage_disregard, 0)
+
+
 class mt_tanf_earned_income_after_disregard_person(Variable):
     value_type = float
     entity = Person
@@ -15,12 +26,4 @@ class mt_tanf_earned_income_after_disregard_person(Variable):
     def formula(person, period, parameters):
         gross_earnings = person("mt_tanf_gross_earned_income_person", period)
         p = parameters(period).gov.states.mt.dhs.tanf.income.deductions
-
-        earnings_after_flat_exclusion = max_(
-            gross_earnings - p.work_related_expense.amount, 0
-        )
-        percentage_disregard = (
-            earnings_after_flat_exclusion * p.earned_income_disregard.percentage
-        )
-
-        return max_(earnings_after_flat_exclusion - percentage_disregard, 0)
+        return earned_after_disregards(gross_earnings, p)

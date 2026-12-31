@@ -1,7 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
     paid_premiums,
     spouse_index,
+)
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_meets_deprivation_requirement import (
+    _is_able,
+    entered_left_out_child,
+    names_entered_stepparent,
 )
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
@@ -9,6 +15,7 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_ex
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     linked_child_count,
 )
 
@@ -23,12 +30,20 @@ def income_left(person, period, parameters, stepparent, child_care=0):
     earned = max_(wages - max_(wages * expense.rate, expense.minimum), 0)
 
     # None of the stepparent's own dependents is in the TANF household.
-    dependents = linked_child_count(person, year, person("is_tax_unit_dependent", year))
+    first, second = co_resident_parent_indices(person, year)
+    stepchild, shared = names_entered_stepparent(
+        person, period, first, second, _is_able(person, period, parameters)
+    )
+    # A shared child still in the grant cannot raise the allowance as well.
+    if np.any(shared):
+        stepchild |= shared & ~person("nd_tanf_is_left_out_child", period)
+    dependents = linked_child_count(
+        person, year, person("is_tax_unit_dependent", year) & ~stepchild
+    )
     # A stepparent has to support the parent's children too (N.D.C.C. 14-09-09).
     # The needs of one on SSI aren't in the grant.
-    first, second = co_resident_parent_indices(person, year)
-    names_stepparent = ((first >= 0) & stepparent[first]) | (
-        (second >= 0) & stepparent[second]
+    names_stepparent = ~stepchild & (
+        ((first >= 0) & stepparent[first]) | ((second >= 0) & stepparent[second])
     )
     on_ssi = person("nd_tanf_receives_ssi", period) & person(
         "is_tax_unit_dependent", year
@@ -36,7 +51,20 @@ def income_left(person, period, parameters, stepparent, child_care=0):
     children_on_ssi = linked_child_count(person, year, on_ssi & ~names_stepparent)
     spouse = spouse_index(person, period)
     parents_children = where(spouse >= 0, children_on_ssi[spouse], 0)
-    size = min_(dependents + parents_children, p.benefit.max_children).astype(int)
+    # A child who is entered as left out is a child of both. A child on SSI without ids
+    # is one of the two spouses'. Both count here, also where no id says so.
+    qualifies = person("is_person_demographic_tanf_eligible", period)
+    both_ids = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    left_out = entered_left_out_child(person, period) & ~both_ids
+    by_entry = where(
+        on_ssi,
+        qualifies & ~has_parent_ids(person, year),
+        left_out & ~names_stepparent,
+    )
+    size = min_(
+        dependents + parents_children + person.spm_unit.sum(by_entry),
+        p.benefit.max_children,
+    ).astype(int)
     own_needs = p.benefit.standard_of_need[np.ones_like(size)][size]
 
     # Support is the income of the child it is for, and it is entered for that
@@ -90,6 +118,9 @@ class nd_tanf_stepparent_income(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < FIRST_MODELED_YEAR:
+            # No stepparent is told apart before then.
+            return person.filled_array(0)
         stepparent = person("nd_tanf_is_stepparent", period)
         return income_left(person, period, parameters, stepparent)
 

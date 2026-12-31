@@ -1,0 +1,10 @@
+description: NC SCCA ordinary activity continuation limit.
+values:
+  2019-03-01: 90
+metadata:
+  label: NC SCCA ordinary activity continuation limit
+  unit: day
+  period: day
+  reference:
+    - title: 10A NCAC 10 .0905(c)-(e)
+      href: http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2010%20-%20subsidized%20child%20care/10a%20ncac%2010%20.0905.pdf

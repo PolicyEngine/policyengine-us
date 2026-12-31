@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
+    credit_exclusion,
+)
 
 
 class ar_federal_cdcc(Variable):
@@ -10,6 +13,8 @@ class ar_federal_cdcc(Variable):
     reference = (
         "https://codes.findlaw.com/ar/title-26-taxation/ar-code-sect-26-51-502/",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2021_AR2441_Child_andDependentCareExpenses.pdf#page=1",
+        # Part III: excluded care benefits.
+        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2441_Child_andDependentCareExpenses.pdf#page=2",
     )
     defined_for = StateCode.AR
 
@@ -23,7 +28,8 @@ class ar_federal_cdcc(Variable):
         # federal change, neither of which a static-conformity state adopts.
         # Same pinning pattern as va_child_dependent_care_deduction_cdcc_limit
         # and id_cdcc_limit.
-        p = parameters("2020-01-01").gov.irs.credits.cdcc
+        irs = parameters("2020-01-01").gov.irs
+        p = irs.credits.cdcc
 
         # AR2441 header: the IRC § 21(e)(2) and (4) special rules apply.
         eligible = tax_unit("cdcc_filing_status_eligible", period)
@@ -37,10 +43,14 @@ class ar_federal_cdcc(Variable):
         count_eligible = min_(
             p.eligibility.max, tax_unit("count_cdcc_eligible", period)
         )
-        capped_expenses = min_(expenses, p.max * count_eligible)
+        # AR2441 lines 20-30: excluded care benefits, at most $5,000, come off
+        # both the expenses and the dollar limit.
+        caps = irs.gross_income.dependent_care_assistance_programs.reduction_amount
+        excluded = min_(credit_exclusion(tax_unit, period, parameters), caps["JOINT"])
+        capped_expenses = max_(min_(expenses, p.max * count_eligible) - excluded, 0)
         # AR2441 lines 4-6: cap at the lower of head and spouse earnings.
         relevant_expenses = min_(
-            capped_expenses, tax_unit("min_head_spouse_earned", period)
+            capped_expenses, tax_unit("cdcc_credit_earned_income_limit", period)
         )
         # AR2441 lines 7-8: the rate phases from 35 to 20 percent of the
         # smallest amount as adjusted gross income rises; the 2013-law

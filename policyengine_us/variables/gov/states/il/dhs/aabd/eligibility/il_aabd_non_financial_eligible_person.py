@@ -12,9 +12,9 @@ def _eligible_before_custody(person, period):
     # blindness when the client has been denied SSI on the basis of too
     # much income." So blind persons are also covered.
     #
-    # is_ssi_eligible checks categorical (aged/blind/disabled), resources,
-    # and immigration status for SSI. If True, person qualifies for IL AABD
-    # regardless of whether they actually receive SSI (income may be too high).
+    # This screens for SSI's age, blindness or disability, resource and
+    # immigration rules. The separate cash status test also checks whether
+    # the person receives SSI or income rules it out.
     ssi_status_eligible = person("is_ssi_eligible", period)
 
     # IL AABD has additional qualified noncitizen categories beyond SSI
@@ -45,6 +45,22 @@ class il_aabd_non_financial_eligible_person(Variable):
         return _eligible_before_custody(person, period)
 
     def formula_1988_05_13(person, period, parameters):
-        return _eligible_before_custody(person, period) & ~person(
+        eligible = _eligible_before_custody(person, period) & ~person(
             "il_aabd_incarcerated_full_month", period
         )
+        status = person.spm_unit("il_aabd_institutional_status", period)
+        code = status.possible_values
+        confirmed = person("il_aabd_institutional_resident", period)
+        # A public placement alone does not establish duration. For the
+        # other cash exclusions a sole member identifies the resident.
+        identified = confirmed | (person.spm_unit.nb_persons() == 1)
+        excluded = ((status == code.A) & confirmed) | (
+            identified
+            & (
+                (status == code.C)
+                | (status == code.G)
+                | (status == code.H)
+                | (status == code.I)
+            )
+        )
+        return eligible & ~excluded

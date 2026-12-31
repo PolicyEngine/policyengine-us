@@ -2,8 +2,18 @@ from policyengine_us.model_api import *
 
 
 class dc_ui_high_quarter_wages(Variable):
-    """District of Columbia UI high quarter wages. This is a direct input because
-    PolicyEngine cannot derive quarterly wages from annual data. It defaults to zero.
+    documentation = """
+    Highest total covered wages received in one quarter of the base period of
+    the claim being modeled. dc_ui_base_period_wages says which quarters and
+    which wages to use, and which to leave out. Count all of them here, even
+    those the law may take away because of an earlier claim. What is left after
+    that goes in dc_ui_high_quarter_wages_after_removal.
+
+    For a claim that continues past January 1, enter the same amount again for
+    the new year. Left out, it grows with incomes, and so can the weekly
+    benefit amount.
+
+    Direct input, zero by default; annual data cannot derive quarterly wages.
     """
 
     value_type = float

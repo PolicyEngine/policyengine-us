@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
+)
+
+# Impute attendance between the school leaving age and adulthood.
+LEAVING_AGE = 16
+ADULT_AGE = 18
 
 
 class nj_wfnj_exempt_student_earner(Variable):
@@ -10,22 +17,32 @@ class nj_wfnj_exempt_student_earner(Variable):
     # N.J.A.C. 10:90-3.19(a)7
     reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=127"
     documentation = """
-    A middle or secondary school student, by is_in_secondary_school or
-    nj_wfnj_is_middle_school_student. is_in_k12_school isn't enough: by default it
-    takes everybody of 5 to 17 as a pupil, also in elementary school or after
-    leaving school. The earnings are left out where nj_wfnj_family_settled is true.
+    Only settled families leave out a full-time middle or secondary pupil's pay.
+    N.J.A.C. 10:90-3.19(a)7 requires full-time attendance. The model assumes
+    it for dependent nonparents aged 16 or 17. Their own full-time answer
+    of false always defeats this presumption. Their own K-12 answer of
+    false does so only without
+    positive middle or secondary school evidence. Blank histories and false
+    school defaults cannot distinguish a pupil from a school leaver. The rule
+    does not expressly address equivalent training alone.
+    At 18 a part-time pupil is outside the settled unit.
 
-    The rule covers full-time students. The model assumes full-time school unless
-    is_full_time_student is entered. An entry for one person makes it false for
-    everybody without one, so enter true for each full-time pupil then.
+    For other pupils use is_in_secondary_school or nj_wfnj_is_middle_school_student
+    unless that pupil's own is_full_time_student is false.
     """
 
     def formula(person, period, parameters):
         year = period.this_year
-        student = person("is_in_secondary_school", year) | person(
+        school_evidence = person("is_in_secondary_school", year) | person(
             "nj_wfnj_is_middle_school_student", year
         )
-        # (a)7i: "children who are full-time students".
-        if has_input_for_period(person.simulation, "is_full_time_student", year):
-            student = student & person("is_full_time_student", year)
-        return student & person("nj_wfnj_dependent_child", period)
+        age = person("age", year)
+        teen = (age >= LEAVING_AGE) & (age < ADULT_AGE) & ~person("is_parent", year)
+        out_of_school = entered_for(person, "is_in_k12_school", year) & ~person(
+            "is_in_k12_school", year
+        )
+        part_time = entered_for(person, "is_full_time_student", year) & ~person(
+            "is_full_time_student", year
+        )
+        full_time = (school_evidence | (teen & ~out_of_school)) & ~part_time
+        return full_time & person("nj_wfnj_dependent_child", period)

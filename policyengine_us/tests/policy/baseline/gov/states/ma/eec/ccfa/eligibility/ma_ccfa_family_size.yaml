@@ -216,8 +216,7 @@
 - name: A paid roommate changes neither income nor fees relative to living alone.
   # EEC 2026 pp. 19, 22. Both families have 1 parent + 1 child.
   # $60,000 / 12 = $5,000 < $8,273. FPG = ($15,960 + $5,680) / 12.
-  # Level = 1 + ceil(($5,000 - $1,803) / $231) = 15.
-  # Level 2 ends at $1,803 + $231 = $2,034.
+  # Level = 1 + ceil(($5,000 - $1,803) / $240) = 15.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -245,7 +244,7 @@
     ma_ccfa_copay_level: {2026-10: [15, 15]}
 
 - name: The two-person fee bracket applies with a roommate.
-  # October 2026 FPG rounds to $1,803. Level 2 ends at $1,803 + $231.
+  # October 2026 FPG rounds to $1,803. Level 2 ends at $1,803 + $240.
   period: 2026
   input:
     people:
@@ -258,7 +257,7 @@
     spm_units:
       family:
         members: [parent, child, roommate]
-        ma_ccfa_countable_income: {2026-10: 2_033.99, 2026-11: 2_034, 2026-12: 2_034.01}
+        ma_ccfa_countable_income: {2026-10: 2_042.99, 2026-11: 2_043, 2026-12: 2_043.01}
     households:
       home: {members: [parent, child, roommate], state_code: MA}
   output:

@@ -8,6 +8,8 @@ values:
   2023-01-01: 735.9
   2024-01-01: 764.9 
   2025-01-01: 788.9 
+  2026-01-01: 816.9
+  2027-01-01: 851.9
 
 metadata:
   unit: currency-USD
@@ -18,5 +20,9 @@ metadata:
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.253
     - title: PM 11-01-07:Grant Adjustment
       href: https://www.dhs.state.il.us/page.aspx?item=15948
+    - title: WAG 11-01-07:Grant Adjustment
+      href: https://www.dhs.state.il.us/page.aspx?item=15949
     - title: WAG 25-06-01:AABD Grant Adjustment Changes
       href: https://www.dhs.state.il.us/page.aspx?item=19812
+    - title: "MR #26.02: 2026 AABD Grant Adjustment, Sheltered Care, Personal Care and Nursing Care Rate Increase"
+      href: https://www.dhs.state.il.us/page.aspx?item=174668

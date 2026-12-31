@@ -2,9 +2,15 @@ description: Louisiana provides the following non-refundable tax credits.
 values:
   2006-01-01:
     - la_non_refundable_cdcc
-  2021-01-01: 
+  2021-01-01:
     - la_non_refundable_cdcc
+    - la_non_refundable_school_readiness_credit
 metadata:
   unit: list
   period: year
   label: Louisiana non-refundable tax credits
+  reference:
+    - title: Louisiana legal code | RS 47:297.4 Reduction to tax due; certain child care expenses
+      href: https://legis.la.gov/Legis/Law.aspx?d=101769
+    - title: Louisiana legal code | RS 47:6104 Child care expense tax credit (C)
+      href: https://legis.la.gov/Legis/Law.aspx?d=453233

@@ -16,6 +16,7 @@ values:
     - is_medically_needy_for_medicaid
     - is_working_disabled_buy_in_for_medicaid
     - is_medicaid_1115_mec_adult
+    - is_transitional_for_medicaid
 metadata:
   unit: list
   label: "Medicaid categories"
@@ -28,3 +29,5 @@ metadata:
       href: https://www.ecfr.gov/current/title-42/section-435.150
     - title: 42 CFR 435.117, deemed newborn children
       href: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-117.pdf
+    - title: 42 U.S.C. § 1396r-6, extension of eligibility for medical assistance
+      href: https://uscode.house.gov/us/usc/t42/s1396r-6/

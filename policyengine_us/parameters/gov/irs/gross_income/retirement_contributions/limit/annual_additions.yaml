@@ -10,6 +10,7 @@ values:
   2024-01-01: 69_000
   2025-01-01: 70_000
   2026-01-01: 72_000
+  2027-01-01: 75_000
 metadata:
   unit: currency-USD
   period: year
@@ -20,6 +21,8 @@ metadata:
       type: downwards
       interval: 1000
   reference:
+  - title: IRS Notice 2026-66
+    href: https://www.irs.gov/pub/irs-drop/n-26-66.pdf#page=1
   - title: IRS Notice 2016-62
     href: https://www.irs.gov/pub/irs-drop/n-16-62.pdf#page=1
   - title: 26 U.S. Code § 415 - Limitations on benefits and contributions under qualified plans

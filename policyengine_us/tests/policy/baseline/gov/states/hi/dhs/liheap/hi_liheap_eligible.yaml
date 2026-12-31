@@ -228,3 +228,40 @@
     # application". 100_000 is above the one-person limit of 41_941, so only SSI
     # can qualify the household.
     hi_liheap_eligible: [false, false, true, true]
+
+- name: Case 10, a TANF payment withheld in June replaces the income test in FY2026 only.
+  period: 2026
+  input:
+    state_code: [HI, HI]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900]
+    snap: [0, 0]
+    ssi: [0, 0]
+    tanf: [0, 0]
+    general_assistance: [0, 0]
+    hi_tanf_payment_withheld: {2026-01: [true, true], 2026-06: [true, false]}
+    hi_liheap_countable_income: [100_000, 100_000]
+  output:
+    hi_liheap_eligible: [true, false]
+
+- name: Case 11, a student's exempt wages leave the family a TANF recipient with a $0 payment.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, alimony_income: 7_416, ssi: 0}
+      child: {age: 17, is_full_time_student: true, employment_income_before_lsr: 60_000, ssi: 0}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: {2026-06: true}
+        hi_tanf: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        hi_liheap_countable_income: 67_416
+        snap: 0
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # June: 627 - 618 = 9, below $10.
+    hi_tanf: {2026-06: 0}
+    hi_liheap_eligible: true

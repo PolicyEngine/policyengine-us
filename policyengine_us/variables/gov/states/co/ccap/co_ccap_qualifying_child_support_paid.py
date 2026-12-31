@@ -9,7 +9,11 @@ class co_ccap_qualifying_child_support_paid(Variable):
     unit = USD
     documentation = (
         "Enter the verified amount paid this month under a current court "
-        "order for children living outside the household. Exclude arrears."
+        "order for children living outside the household. Exclude arrears. A "
+        "month without an entry counts as no payment. The model doesn't read "
+        "child_support_expense here, because that entry doesn't say whether "
+        "the money is current support or arrears, and the rule deducts only "
+        "current support."
     )
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=28",
@@ -18,5 +22,6 @@ class co_ccap_qualifying_child_support_paid(Variable):
     )
 
     def formula(person, period, parameters):
-        # An unreported month has no verified payment. Do not carry one forward.
+        # The model assumes no payment in an unreported month. Do not carry
+        # one forward.
         return person.empty_array()

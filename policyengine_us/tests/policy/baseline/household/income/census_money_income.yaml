@@ -755,3 +755,124 @@
     # The first person's survey age excludes $1,000. The second person's
     # income-year age includes all $2,000.
     census_retirement_distributions: [0, 2_000]
+
+# P60-200 Appendix A, sources 1 and 6. Assets rule out Family Assistance.
+# The parent's $720 of wages and partner's $2,400 belong to separate families.
+
+- name: Partner reports the monthly name
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplemonthly
+      monthly0: {age: 32, employment_income: 720}
+      monthly1: {age: 10}
+      monthly2: {age: 27, census_group_income_sources_received: ny_safety_net_assistance}
+    tax_units: &tax_unitsmonthly
+      monthly: {members: [monthly0, monthly1]}
+      monthlyOther: {members: [monthly2]}
+    families: &familiesmonthly
+      monthly: {members: [monthly0, monthly1]}
+      monthlyOther: {members: [monthly2]}
+    spm_units: &spm_unitsmonthly
+      monthly: {members: [monthly0, monthly1, monthly2], ny_safety_net_assistance: 2400, takes_up_housing_assistance_if_eligible: false, spm_unit_cash_assets: 50000}
+    households: &householdsmonthly
+      monthly: {members: [monthly0, monthly1, monthly2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    census_family_money_income: [720, 2400]
+    census_household_money_income: 3120
+
+- name: Partner reports the monthly name with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplemonthlyOff
+      monthlyOff0: {age: 32, employment_income: 720, takes_up_ssi_if_eligible: false}
+      monthlyOff1: {age: 10, takes_up_ssi_if_eligible: false}
+      monthlyOff2: {age: 27, census_group_income_sources_received: ny_safety_net_assistance, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsmonthlyOff
+      monthlyOff: {members: [monthlyOff0, monthlyOff1]}
+      monthlyOffOther: {members: [monthlyOff2]}
+    families: &familiesmonthlyOff
+      monthlyOff: {members: [monthlyOff0, monthlyOff1]}
+      monthlyOffOther: {members: [monthlyOff2]}
+    spm_units: &spm_unitsmonthlyOff
+      monthlyOff: {members: [monthlyOff0, monthlyOff1, monthlyOff2], ny_safety_net_assistance: 2400, takes_up_housing_assistance_if_eligible: false, spm_unit_cash_assets: 50000, takes_up_tanf_if_eligible: false}
+    households: &householdsmonthlyOff
+      monthlyOff: {members: [monthlyOff0, monthlyOff1, monthlyOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    census_family_money_income: [720, 2400]
+    census_household_money_income: 3120
+
+- name: Partner reports the annual name
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleannual
+      annual0: {age: 32, employment_income: 720}
+      annual1: {age: 10}
+      annual2: {age: 27, census_group_income_sources_received: ny_safety_net_assistance_for_benefits}
+    tax_units: &tax_unitsannual
+      annual: {members: [annual0, annual1]}
+      annualOther: {members: [annual2]}
+    families: &familiesannual
+      annual: {members: [annual0, annual1]}
+      annualOther: {members: [annual2]}
+    spm_units: &spm_unitsannual
+      annual: {members: [annual0, annual1, annual2], ny_safety_net_assistance: 2400, takes_up_housing_assistance_if_eligible: false, spm_unit_cash_assets: 50000}
+    households: &householdsannual
+      annual: {members: [annual0, annual1, annual2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    census_family_money_income: [720, 2400]
+    census_household_money_income: 3120
+
+- name: Partner reports the annual name with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleannualOff
+      annualOff0: {age: 32, employment_income: 720, takes_up_ssi_if_eligible: false}
+      annualOff1: {age: 10, takes_up_ssi_if_eligible: false}
+      annualOff2: {age: 27, census_group_income_sources_received: ny_safety_net_assistance_for_benefits, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsannualOff
+      annualOff: {members: [annualOff0, annualOff1]}
+      annualOffOther: {members: [annualOff2]}
+    families: &familiesannualOff
+      annualOff: {members: [annualOff0, annualOff1]}
+      annualOffOther: {members: [annualOff2]}
+    spm_units: &spm_unitsannualOff
+      annualOff: {members: [annualOff0, annualOff1, annualOff2], ny_safety_net_assistance: 2400, takes_up_housing_assistance_if_eligible: false, spm_unit_cash_assets: 50000, takes_up_tanf_if_eligible: false}
+    households: &householdsannualOff
+      annualOff: {members: [annualOff0, annualOff1, annualOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    census_family_money_income: [720, 2400]
+    census_household_money_income: 3120
+
+- name: Unrelated households keep their individual results together
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: [*peoplemonthly, *peoplemonthlyOff, *peopleannual, *peopleannualOff]
+    tax_units:
+      <<: [*tax_unitsmonthly, *tax_unitsmonthlyOff, *tax_unitsannual, *tax_unitsannualOff]
+    families:
+      <<: [*familiesmonthly, *familiesmonthlyOff, *familiesannual, *familiesannualOff]
+    spm_units:
+      <<: [*spm_unitsmonthly, *spm_unitsmonthlyOff, *spm_unitsannual, *spm_unitsannualOff]
+    households:
+      <<: [*householdsmonthly, *householdsmonthlyOff, *householdsannual, *householdsannualOff]
+  output:
+    families:
+      monthly: {census_family_money_income: 720}
+      monthlyOther: {census_family_money_income: 2400}
+      monthlyOff: {census_family_money_income: 720}
+      monthlyOffOther: {census_family_money_income: 2400}
+      annual: {census_family_money_income: 720}
+      annualOther: {census_family_money_income: 2400}
+      annualOff: {census_family_money_income: 720}
+      annualOffOther: {census_family_money_income: 2400}
+    households:
+      monthly: {census_household_money_income: 3120}
+      monthlyOff: {census_household_money_income: 3120}
+      annual: {census_household_money_income: 3120}
+      annualOff: {census_household_money_income: 3120}

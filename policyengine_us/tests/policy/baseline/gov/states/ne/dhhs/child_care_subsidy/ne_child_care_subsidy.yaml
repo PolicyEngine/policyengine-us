@@ -807,8 +807,8 @@
     # $6,000 / 12 for the baby and ($12,000 - $6,000) / 12 for the mother.
     ne_child_care_subsidy: 1_000
 
-- name: Every covered child with a provider keeps their charge before the rate matrix
-  period: 2025-01
+- name: Every covered child with a provider keeps their charge before in-home hourly limits
+  period: 2023-01
   absolute_error_margin: 0.01
   input:
     people:
@@ -1963,3 +1963,431 @@
     # $47,772.12 / 12 = $3,981.01 exceeds $3,981.
     ne_child_care_subsidy_income_eligible: false
     ne_child_care_subsidy: 0
+
+- name: Only the two children at home share the January 2025 hourly limit
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: &hourly_child
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      preschooler:
+        <<: *hourly_child
+        age: 3
+      kindergartner:
+        age: 5
+        ne_child_care_subsidy_provider_type: CENTER
+        childcare_attending_days_per_month: 21
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, kindergartner]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [parent, toddler, preschooler, kindergartner], state_code: NE}
+  output:
+    # 20 x $58.50 = $1,170 for both at home plus $1,000 for the center.
+    ne_child_care_subsidy: 2_170
+
+- name: February review distinguishes a later birthday from a yearly age of 13
+  period: 2026
+  input:
+    people:
+      only: {age: {2026: 13}}
+      younger: {age: {2026: 9}}
+      birthday:
+        age: {2026: 13}
+        monthly_age:
+          "2026-01": 12
+          "2026-02": 12
+          "2026-03": 12
+          "2026-04": 12
+          "2026-05": 12
+          "2026-06": 13
+          "2026-07": 13
+          "2026-08": 13
+          "2026-09": 13
+          "2026-10": 13
+          "2026-11": 13
+          "2026-12": 13
+      sibling: {age: {2026: 9}}
+      yearly: {age: {2026: 13}}
+    spm_units:
+      single: &reviewed
+        members: [only]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+        ne_child_care_subsidy_enrolled: &all_year
+          "2026-01": true
+          "2026-02": true
+          "2026-03": true
+          "2026-04": true
+          "2026-05": true
+          "2026-06": true
+          "2026-07": true
+          "2026-08": true
+          "2026-09": true
+          "2026-10": true
+          "2026-11": true
+          "2026-12": true
+        ne_child_care_subsidy_eligible: *all_year
+        # Explicitly end the February review so it does not carry forward.
+        ne_child_care_subsidy_at_redetermination:
+          "2026-01": false
+          "2026-02": true
+          "2026-03": false
+          "2026-04": false
+          "2026-05": false
+          "2026-06": false
+          "2026-07": false
+          "2026-08": false
+          "2026-09": false
+          "2026-10": false
+          "2026-11": false
+          "2026-12": false
+        ne_child_care_subsidy_family_fee: {"2026-01": 0, "2026-02": 0, "2026-03": 0, "2026-06": 0, "2026-12": 0}
+      monthly: &pair
+        <<: *reviewed
+        members: [younger, birthday]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 2_400}
+      annual:
+        <<: *pair
+        members: [sibling, yearly]
+    households:
+      first: {members: [only], state_code: {2026: NE}}
+      second: {members: [younger, birthday], state_code: {2026: NE}}
+      third: {members: [sibling, yearly], state_code: {2026: NE}}
+  output:
+    # Each child accounts for $100 a month. Continued enrollment after
+    # February requires the only child, but either pair can enroll at age 9.
+    ne_child_care_subsidy:
+      "2026-01": [100, 200, 200]
+      "2026-02": [0, 200, 100]
+      "2026-03": [100, 200, 100]
+      "2026-06": [100, 200, 100]
+      "2026-12": [100, 200, 100]
+
+- name: January review preserves the share established in December
+  period: 2026
+  input:
+    people:
+      younger: {age: {2025: 8, 2026: 9}}
+      older: {age: {2025: 13, 2026: 13}}
+    spm_units:
+      family:
+        members: [younger, older]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 2_400, 2026: 2_400}
+        ne_child_care_subsidy_eligible: &covered {"2025-12": true, "2026-01": true, "2026-02": true}
+        ne_child_care_subsidy_enrolled: *covered
+        ne_child_care_subsidy_at_redetermination: {"2025-12": false, "2026-01": true, "2026-02": false}
+        ne_child_care_subsidy_family_fee: {"2025-12": 0, "2026-01": 0, "2026-02": 0}
+    households:
+      home: {members: [younger, older], state_code: {2025: NE, 2026: NE}}
+  output:
+    # $2,400 / 12 / 2 = $100 each. Only the younger child's share survives review.
+    ne_child_care_subsidy: {"2025-12": 200, "2026-01": 100, "2026-02": 100}
+
+- name: A June birthday and November review keep the older share closed through January
+  period: 2026
+  input:
+    people:
+      younger: {age: {2026: 9, 2027: 10}}
+      older:
+        age: {2026: 12, 2027: 13}
+        monthly_age: {"2026-05": 12, "2026-06": 13, "2026-10": 13, "2026-11": 13, "2026-12": 13, "2027-01": 13}
+    spm_units:
+      family:
+        members: [younger, older]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 2_400, 2027: 2_400}
+        ne_child_care_subsidy_enrolled: &months {"2026-10": true, "2026-11": true, "2026-12": true, "2027-01": true}
+        ne_child_care_subsidy_eligible: *months
+        ne_child_care_subsidy_at_redetermination: {"2026-10": false, "2026-11": true, "2026-12": false, "2027-01": false}
+        ne_child_care_subsidy_family_fee: {"2026-10": 0, "2026-11": 0, "2026-12": 0, "2027-01": 0}
+    households:
+      home: {members: [younger, older], state_code: {2026: NE, 2027: NE}}
+  output:
+    # $200 per month less the expired $100 share from November onward.
+    ne_child_care_subsidy: {"2026-10": 200, "2026-11": 100, "2026-12": 100, "2027-01": 100}
+
+- name: Only the family reporting a lone child's age at review has a known cutoff
+  period: 2026
+  input:
+    people:
+      known: {age: {2026: 13}, monthly_age: {"2026-02": 13}}
+      unknown: {age: {2026: 13}}
+    spm_units:
+      first: &lone
+        members: [known]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+        ne_child_care_subsidy_enrolled: &first_quarter {"2026-01": true, "2026-02": true, "2026-03": true}
+        ne_child_care_subsidy_eligible: *first_quarter
+        ne_child_care_subsidy_at_redetermination: {"2026-01": false, "2026-02": true, "2026-03": false}
+        ne_child_care_subsidy_family_fee: {"2026-01": 0, "2026-02": 0, "2026-03": 0}
+      second:
+        <<: *lone
+        members: [unknown]
+    households:
+      a: {members: [known], state_code: {2026: NE}}
+      b: {members: [unknown], state_code: {2026: NE}}
+  output:
+    # $1,200 / 12 = $100. At a known age of 13 the child stays closed.
+    # With yearly age alone, March enrollment still implies $100 of care.
+    ne_child_care_subsidy:
+      "2026-01": [100, 100]
+      "2026-02": [0, 0]
+      "2026-03": [0, 100]
+
+- name: February renewal with a missing age and a later report of age 12
+  period: 2026
+  input:
+    people:
+      five: &five {age: 5}
+      july: &july
+        age: 13
+        monthly_age:
+          "2026-01": 12
+          "2026-03": 12
+          "2026-04": 12
+          "2026-05": 12
+          "2026-06": 12
+          "2026-07": 13
+          "2026-08": 13
+          "2026-09": 13
+          "2026-10": 13
+          "2026-11": 13
+          "2026-12": 13
+      young: *five
+      february: &february
+        age: 13
+        monthly_age:
+          "2026-01": 12
+          "2026-02": 13
+          "2026-03": 13
+          "2026-04": 13
+          "2026-05": 13
+          "2026-06": 13
+          "2026-07": 13
+          "2026-08": 13
+          "2026-09": 13
+          "2026-10": 13
+          "2026-11": 13
+          "2026-12": 13
+      sibling: *five
+      annual: {age: 13}
+    spm_units:
+      later: &renewal
+        members: [five, july]
+        spm_unit_pre_subsidy_childcare_expenses: 2400
+        ne_child_care_subsidy_enrolled: &continuous
+          "2026-01": true
+          "2026-02": true
+          "2026-03": true
+          "2026-04": true
+          "2026-05": true
+          "2026-06": true
+          "2026-07": true
+          "2026-08": true
+          "2026-09": true
+          "2026-10": true
+          "2026-11": true
+          "2026-12": true
+        ne_child_care_subsidy_eligible: *continuous
+        ne_child_care_subsidy_at_redetermination:
+          "2026-01": false
+          "2026-02": true
+          "2026-03": false
+          "2026-04": false
+          "2026-05": false
+          "2026-06": false
+          "2026-07": false
+          "2026-08": false
+          "2026-09": false
+          "2026-10": false
+          "2026-11": false
+          "2026-12": false
+        ne_child_care_subsidy_family_fee: 0
+      at_review: {<<: *renewal, members: [young, february]}
+      unknown: {<<: *renewal, members: [sibling, annual]}
+    households:
+      a: {members: [five, july], state_code: NE}
+      b: {members: [young, february], state_code: NE}
+      c: {members: [sibling, annual], state_code: NE}
+  output:
+    # March proves the first child was under 13 in February.
+    # 12 x $200 versus $200 + 11 x $100.
+    ne_child_care_subsidies: [2400, 1300, 1300]
+    ne_child_care_subsidy:
+      "2026-02": [200, 100, 100]
+      "2026-07": [200, 100, 100]
+
+- name: July birthday after renewal with a single family bill
+  period: 2026
+  input:
+    people: {five: *five, july: *july}
+    spm_units: {family: *renewal}
+    households: {home: {members: [five, july], state_code: NE}}
+  output:
+    ne_child_care_subsidies: 2400
+
+- name: July birthday after renewal with separate charges
+  period: 2026
+  input:
+    people:
+      five: &paid_five {<<: *five, pre_subsidy_childcare_expenses: 1200}
+      july: &paid_july {<<: *july, pre_subsidy_childcare_expenses: 1200}
+    spm_units: {family: *renewal}
+    households: {home: {members: [five, july], state_code: NE}}
+  output:
+    # Both $100 monthly charges remain covered.
+    ne_child_care_subsidies: 2400
+
+- name: Age 13 at renewal with separate charges
+  period: 2026
+  input:
+    people:
+      five: *paid_five
+      july: {<<: *february, pre_subsidy_childcare_expenses: 1200}
+    spm_units: {family: *renewal}
+    households: {home: {members: [five, july], state_code: NE}}
+  output:
+    ne_child_care_subsidies: 1300
+
+- name: March age proves coverage even when the younger sibling cannot receive aid
+  period: 2026
+  input:
+    people:
+      excluded: {age: 5, is_ccdf_immigration_eligible_child: false}
+      first: {<<: *paid_july, is_ccdf_immigration_eligible_child: true}
+      absent: {age: 5, ne_child_care_subsidy_provider_type: NONE, is_ccdf_immigration_eligible_child: true}
+      second: {<<: *paid_july, is_ccdf_immigration_eligible_child: true}
+    spm_units:
+      a: &older_only
+        <<: *renewal
+        members: [excluded, first]
+        spm_unit_pre_subsidy_childcare_expenses: 1200
+      b: {<<: *older_only, members: [absent, second]}
+    households:
+      a: {members: [excluded, first], state_code: NE}
+      b: {members: [absent, second], state_code: NE}
+  output:
+    ne_child_care_subsidies: [1200, 1200]
+
+- name: A June birthday alone cannot establish enrollment
+  period: 2026
+  input:
+    people:
+      first: &june
+        age: 13
+        pre_subsidy_childcare_expenses: 1200
+        monthly_age:
+          "2026-01": 12
+          "2026-02": 12
+          "2026-03": 12
+          "2026-04": 12
+          "2026-05": 12
+          "2026-06": 13
+          "2026-07": 13
+          "2026-08": 13
+          "2026-09": 13
+          "2026-10": 13
+          "2026-11": 13
+          "2026-12": 13
+      second: *june
+    spm_units:
+      a: &no_review
+        members: [first]
+        ne_child_care_subsidy_eligible: *continuous
+        ne_child_care_subsidy_family_fee: 0
+      b: {<<: *no_review, members: [second], ne_child_care_subsidy_enrolled: *continuous}
+    households:
+      a: {members: [first], state_code: NE}
+      b: {members: [second], state_code: NE}
+  output:
+    # Five months under 13 versus twelve with continued coverage.
+    ne_child_care_subsidies: [500, 1200]
+
+- name: November renewal ends the three-child condition after a June birthday
+  period: 2026
+  input:
+    people:
+      first: &home_child
+        age: 5
+        pre_subsidy_childcare_expenses: 1200
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+      second: {<<: *home_child, age: 7}
+      third: {<<: *june, age: 12, ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME}
+    spm_units:
+      family:
+        <<: *no_review
+        members: [first, second, third]
+        ne_child_care_subsidy_enrolled: *continuous
+        ne_child_care_subsidy_at_redetermination:
+          "2026-01": false
+          "2026-02": false
+          "2026-03": false
+          "2026-04": false
+          "2026-05": false
+          "2026-06": false
+          "2026-07": false
+          "2026-08": false
+          "2026-09": false
+          "2026-10": false
+          "2026-11": true
+          "2026-12": false
+    households:
+      home: {members: [first, second, third], state_code: NE}
+  output:
+    # 392 NAC 2-014.01(C), ten months with three children at $100 each.
+    ne_child_care_subsidies: 3000
+
+- name: An unavailable younger sibling does not date an older child's birthday
+  period: 2026
+  input:
+    people:
+      excluded: {age: 5, is_ccdf_immigration_eligible_child: false}
+      first: &annual_only
+        age: 13
+        is_ccdf_immigration_eligible_child: true
+        pre_subsidy_childcare_expenses: 1200
+      absent: {age: 5, ne_child_care_subsidy_provider_type: NONE, is_ccdf_immigration_eligible_child: true}
+      second: *annual_only
+    spm_units:
+      a: {<<: *older_only, members: [excluded, first]}
+      b: {<<: *older_only, members: [absent, second]}
+    households:
+      a: {members: [excluded, first], state_code: NE}
+      b: {members: [absent, second], state_code: NE}
+  output:
+    # Only January precedes the renewal, with no proof of a later birthday.
+    ne_child_care_subsidies: [100, 100]
+
+- name: A yearly age of 13 alone beside a five-year-old
+  period: 2026
+  input:
+    people: {five: *five, july: {age: 13}}
+    spm_units: {family: *renewal}
+    households: {home: {members: [five, july], state_code: NE}}
+  output:
+    ne_child_care_subsidies: 1300
+
+- name: Separate bills with a missing February age beside a known cutoff
+  period: 2026
+  input:
+    people:
+      five: *paid_five
+      july: *paid_july
+      sibling: *paid_five
+      older: {<<: *february, pre_subsidy_childcare_expenses: 1200}
+    spm_units:
+      a: *renewal
+      b: {<<: *renewal, members: [sibling, older]}
+    households:
+      a: {members: [five, july], state_code: NE}
+      b: {members: [sibling, older], state_code: NE}
+  output:
+    ne_child_care_subsidies: [2400, 1300]

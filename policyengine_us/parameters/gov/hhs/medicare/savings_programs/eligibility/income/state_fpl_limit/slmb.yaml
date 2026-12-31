@@ -1,0 +1,75 @@
+description: States set the SLMB income limit at this share of the federal poverty guideline when higher than the federal limit under the Medicare Savings Programs.
+metadata:
+  unit: /1
+  period: month
+  label: MSP state SLMB income limit
+  breakdown:
+    - state_code
+  reference:
+    - title: Massachusetts General Laws c.118E §25A(a)(1)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section25A
+    - title: 130 CMR 519.010
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-519-010
+    - title: 130 CMR 519.011
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-519-011
+    - title: MassHealth EOM 20-03
+      href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download
+    - title: Connecticut General Statutes §17b-256f
+      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f
+    - title: State plan supplement 8a to attachment 2.6-A §V
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8a.pdf#page=2
+    - title: District of Columbia QMB eligibility
+      href: https://dhcf.dc.gov/service/qualified-medicare-beneficiary-qmb
+    - title: Medicaid policy manual §§3010.35.05, .10 and .20
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=18
+    - title: Indiana bulletin BT201417
+      href: https://provider.indianamedicaid.com/ihcp/Bulletins/BT201417.pdf
+    - title: 22 M.R.S. §3174-LLL(2)
+      href: https://legislature.maine.gov/statutes/22/title22sec3174-LLL.html
+    - title: MaineCare eligibility guidelines 2026
+      href: https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf
+    - title: 210-RICR-40-05-1 §1.7.2(A)
+      href: https://rules.sos.ri.gov/regulations/part/210-40-05-1
+    - title: Rhode Island MSP income disregard notice
+      href: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-01/Public%20Notice%20MSP%20Income%20Disregard%20%28for%20posting%29.pdf
+    - title: Vermont health care standards effective January 2026
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare_Q12026.pdf#page=2
+    - title: WSR 24-06-008
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2024/06/24-06-008.htm
+    - title: WAC 182-517-0100
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
+    - title: New York Department of Health GIS 26 MA/05 attachment 1
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1
+    - title: New York Governor announcement on expanded Medicare assistance
+      href: https://www.governor.ny.gov/news/governor-hochul-announces-expanded-assistance-income-eligible-medicare-beneficiaries
+    - title: New York Social Services Law §367-a(3)
+      href: https://www.nysenate.gov/legislation/laws/SOS/367-A
+
+CT:
+  0000-01-01: 0
+  2014-01-01: 2.31
+DC:
+  0000-01-01: 0
+  2007-02-01: 3.00
+IN:
+  0000-01-01: 0
+  2014-06-01: 1.70
+MA:
+  0000-01-01: 0
+  2020-01-01: 1.50
+  2023-05-12: 2.10
+ME:
+  0000-01-01: 0
+  2024-07-01: 1.85
+NY:
+  0000-01-01: 0
+  2023-01-01: 1.38
+RI:
+  0000-01-01: 0
+  2026-02-01: 1.25
+VT:
+  0000-01-01: 0
+  2026-01-01: 1.50
+WA:
+  0000-01-01: 0
+  2024-04-01: 1.20

@@ -7,8 +7,7 @@ values:
     - social_security
     - mi_ccap_countable_railroad_benefits
     # SSI (public assistance) is not counted: State Plan FFY 2025-2027 §2.2.4.c
-    # leaves "public assistance" unchecked. SSI recipients are income-waived
-    # anyway (see mi_ccap_income_waived), so this never affects the income test.
+    # leaves "public assistance" unchecked.
     - dividend_income
     - interest_income
     - rental_income

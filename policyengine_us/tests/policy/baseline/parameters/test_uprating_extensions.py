@@ -19,6 +19,7 @@ from policyengine_core.variables.variable import QuantityType
 from policyengine_us.model_api import calculate_output_add, calculate_output_divide
 from policyengine_us.system import system
 from policyengine_us.tools.default_uprating import (
+    ANNUAL_GAIN_CLASSIFICATION_INPUTS,
     DATA_YEAR_AMOUNTS,
     NO_DEFAULT_UPRATING_DATED_FLOWS,
     NO_DEFAULT_UPRATING_VARIABLES,
@@ -329,6 +330,7 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 
     for variable_name in [
         "csrs_retirement_pay",
+        "in_civil_service_survivor_annuity",
         "keogh_distributions",
         "military_retirement_pay",
         "military_retirement_pay_survivors",
@@ -358,13 +360,19 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 def test_float_dollar_inputs_have_long_run_upraters():
     """Require a resolvable non-flat 2100 uprater for float USD inputs.
 
-    Exempt held stocks, dated flows and amounts stated for one data year.
+    Exempt held stocks, dated flows, amounts stated for one data year and
+    tax-year gain classifications.
     """
     missing = []
     unresolvable = []
     flat = []
 
     for variable in system.variables.values():
+        if variable.name in ANNUAL_GAIN_CLASSIFICATION_INPUTS:
+            assert variable.is_input_variable(), variable.name
+            assert variable.uprating is None, variable.name
+            assert variable.calculate_output is not None, variable.name
+            continue
         if not (
             variable.is_input_variable()
             and variable.value_type is float

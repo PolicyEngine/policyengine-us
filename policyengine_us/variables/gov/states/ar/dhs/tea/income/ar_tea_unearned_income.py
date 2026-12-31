@@ -19,4 +19,10 @@ class ar_tea_unearned_income(Variable):
             receives_ssi(person, period)
             | person("ar_tea_has_protected_ssi_medicaid", period)
         )
-        return where(disregarded, 0, person("tanf_gross_unearned_income", period))
+        # Support that a parent on SSI receives for this child is the child's income.
+        unearned = add(
+            person,
+            period,
+            ["tanf_gross_unearned_income", "ar_tea_child_support_through_ssi_parent"],
+        )
+        return where(disregarded, 0, unearned)

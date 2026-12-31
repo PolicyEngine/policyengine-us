@@ -1,0 +1,159 @@
+# NMSA 7-2-37(C)(4) and (5) leave out some care, such as cosmetic surgery, glasses
+# that no physician prescribed and visits of a doctor without a New Mexico
+# license. nm_medical_expenses_not_counted holds that part of a person's care.
+# The rate is 25% of the care up to $15,000 of income for a single filer and
+# $30,000 for a couple.
+- name: 2024 care that New Mexico leaves out gives no deduction without income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      visits_entered: {age: 42, other_medical_expenses: 50_000, nm_medical_expenses_not_counted: 50_000}
+      visits_blank: {age: 42, other_medical_expenses: 50_000}
+      glasses_entered: {age: 42, other_medical_expenses: 2_400, nm_medical_expenses_not_counted: 2_400}
+      glasses_blank: {age: 42, other_medical_expenses: 2_400}
+      half_entered: {age: 42, other_medical_expenses: 4_800, nm_medical_expenses_not_counted: 2_400}
+      half_blank: {age: 42, other_medical_expenses: 4_800}
+    tax_units:
+      visits_entered_unit: {members: [visits_entered], tax_unit_itemizes: false}
+      visits_blank_unit: {members: [visits_blank], tax_unit_itemizes: false}
+      glasses_entered_unit: {members: [glasses_entered], tax_unit_itemizes: false}
+      glasses_blank_unit: {members: [glasses_blank], tax_unit_itemizes: false}
+      half_entered_unit: {members: [half_entered], tax_unit_itemizes: false}
+      half_blank_unit: {members: [half_blank], tax_unit_itemizes: false}
+    households:
+      visits_entered_home: {members: [visits_entered], state_code: NM}
+      visits_blank_home: {members: [visits_blank], state_code: NM}
+      glasses_entered_home: {members: [glasses_entered], state_code: NM}
+      glasses_blank_home: {members: [glasses_blank], state_code: NM}
+      half_entered_home: {members: [half_entered], state_code: NM}
+      half_blank_home: {members: [half_blank], state_code: NM}
+  output:
+    # 25% of 0 and 50,000, of 0 and 2,400, and of 2,400 and 4,800. One filer's
+    # entry doesn't change the next filer's deduction.
+    nm_medical_care_expense_deduction: [0, 12_500, 0, 600, 600, 1_200]
+    # The federal subtotal keeps all of the care.
+    itemized_medical_expenses: [50_000, 50_000, 2_400, 2_400, 4_800, 4_800]
+
+- name: 2024 an entry of zero for everybody is the same as none
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, other_medical_expenses: 2_400, nm_medical_expenses_not_counted: 0}
+      spouse: {age: 41, other_medical_expenses: 0, nm_medical_expenses_not_counted: 0}
+      child: {age: 9, is_tax_unit_dependent: true, other_medical_expenses: 0, nm_medical_expenses_not_counted: 0}
+    tax_units:
+      unit: {members: [head, spouse, child]}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse, child], state_code: NM}
+  output:
+    # 25% of 2,400.
+    nm_medical_care_expense_deduction: 600
+
+- name: 2024 one spouse's entry above their own care leaves the other spouse's care
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1: {age: 42, other_medical_expenses: 1_000, nm_medical_expenses_not_counted: 3_000}
+      spouse_1: {age: 41, other_medical_expenses: 2_000}
+      head_2: {age: 42, other_medical_expenses: 1_000}
+      spouse_2: {age: 41, other_medical_expenses: 2_000}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1]}
+      unit_2: {members: [head_2, spouse_2]}
+    marital_units:
+      couple_1: {members: [head_1, spouse_1]}
+      couple_2: {members: [head_2, spouse_2]}
+    households:
+      home_1: {members: [head_1, spouse_1], state_code: NM}
+      home_2: {members: [head_2, spouse_2], state_code: NM}
+  output:
+    # 25% of 2,000, and 25% of 3,000 without the entry.
+    nm_medical_care_expense_deduction: [500, 750]
+
+- name: 2024 care that New Mexico leaves out gives no deduction from wages either
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: {age: 42, employment_income: 10_000, other_medical_expenses: 2_400, nm_medical_expenses_not_counted: 800}
+      blank: {age: 42, employment_income: 10_000, other_medical_expenses: 2_400}
+      parent: {age: 42, employment_income: 10_000, other_medical_expenses: 800}
+      child: {age: 9, is_tax_unit_dependent: true, other_medical_expenses: 1_600, nm_medical_expenses_not_counted: 600}
+    tax_units:
+      entered_unit: {members: [entered]}
+      blank_unit: {members: [blank]}
+      parent_unit: {members: [parent, child]}
+    households:
+      entered_home: {members: [entered], state_code: NM}
+      blank_home: {members: [blank], state_code: NM}
+      parent_home: {members: [parent, child], state_code: NM}
+  output:
+    # 25% of 2,400 - 800, of 2,400, and of 800 + 1,600 - 600.
+    nm_medical_care_expense_deduction: [400, 600, 450]
+
+- name: 2024 a federal itemizer's deduction counts as taken from the care that New Mexico leaves out first
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: {age: 45, employment_income: 10_000, other_medical_expenses: 20_000}
+      some: {age: 45, employment_income: 10_000, other_medical_expenses: 20_000, nm_medical_expenses_not_counted: 800}
+      most: {age: 45, employment_income: 10_000, other_medical_expenses: 20_000, nm_medical_expenses_not_counted: 19_500}
+    tax_units:
+      blank_unit: {members: [blank], tax_unit_itemizes: true}
+      some_unit: {members: [some], tax_unit_itemizes: true}
+      most_unit: {members: [most], tax_unit_itemizes: true}
+    households:
+      blank_home: {members: [blank], state_code: NM}
+      some_home: {members: [some], state_code: NM}
+      most_home: {members: [most], state_code: NM}
+  output:
+    # Federal deduction 20,000 - 7.5% x 10,000 = 19,250, which leaves 750. No
+    # source says which of the expenses the federal deduction took first. The
+    # model takes the reading that favors the filer: the smaller of 750 and the
+    # care that counts, 20,000, 19,200 and 500, x 25%.
+    nm_medical_care_expense_deduction: [187.50, 187.50, 125]
+
+- name: 2021 home visits that New Mexico leaves out raise the tax to the lawful amount
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: {age: 40, other_medical_expenses: 4_800, nm_medical_expenses_not_counted: 4_800}
+      blank: {age: 40, other_medical_expenses: 4_800}
+    tax_units:
+      entered_unit: {members: [entered], nm_other_additions: 30_000}
+      blank_unit: {members: [blank], nm_other_additions: 30_000}
+    households:
+      entered_home: {members: [entered], state_code: NM}
+      blank_home: {members: [blank], state_code: NM}
+  output:
+    nm_medical_care_expense_deduction: [0, 1_200]
+    # 30,000 - 12,550 standard deduction - 2,500 exemption, less 1,200.
+    nm_taxable_income: [14_950, 13_750]
+    # 1.7% x 5,500 + 3.2% x 5,500 + 4.7% x 3,950 and 2,750.
+    nm_income_tax_before_non_refundable_credits: [455.15, 398.75]
+
+- name: 2024 an ordinary couple with Social Security does not move
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 72, social_security_retirement: 18_000, other_medical_expenses: 1_800}
+      spouse: {age: 70, social_security_retirement: 12_000, other_medical_expenses: 1_200}
+    tax_units:
+      unit: {members: [head, spouse]}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: NM}
+  output:
+    # Half of 30,000 is less than 32,000, so none of the benefits are income.
+    adjusted_gross_income: 0
+    # 25% of 3,000.
+    nm_medical_care_expense_deduction: 750

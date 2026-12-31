@@ -1,3 +1,5 @@
+from policyengine_core.periods import instant
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
     get_wa_ssi_deduction_from_adults,
@@ -10,6 +12,7 @@ from policyengine_us.variables.gov.states.wa.dshs.wa_cash_grant_helpers import (
 
 
 def _countable_income(spm_unit, period, parameters):
+    """Deduct the difference only once modeled standards start in 2015."""
     income = get_wa_countable_income(
         spm_unit,
         period,
@@ -17,6 +20,8 @@ def _countable_income(spm_unit, period, parameters):
         "wa_sfa_countable_income",
         "wa_sfa_student_earnings_exempt",
     )
+    if period.start < instant("2015-01-01"):
+        return max_(income, 0)
     earnings_exempt = spm_unit.members("wa_sfa_student_earnings_exempt", period)
     ssi_deduction = get_wa_ssi_deduction_from_adults(
         spm_unit, period, parameters, earnings_exempt, income

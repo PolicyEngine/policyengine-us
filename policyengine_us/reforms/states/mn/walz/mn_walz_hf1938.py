@@ -73,7 +73,8 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         )
         defined_for = StateCode.MN
 
-        def formula(tax_unit, period, parameters):
+        # Through 2018 the baseline formula applies.
+        def formula_2019(tax_unit, period, parameters):
             p = parameters(period).gov.states.mn.tax.income.deductions.standard
             # ... calculate pre-limitation amount
             filing_status = tax_unit("filing_status", period)
@@ -128,7 +129,8 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         )
         defined_for = StateCode.MN
 
-        def formula(tax_unit, period, parameters):
+        # Through 2018 the baseline formula applies.
+        def formula_2019(tax_unit, period, parameters):
             # 2021 Form M1 instructions say:
             #   You may claim the Minnesota standard deduction or itemize
             #   your deductions on your Minnesota return. You will generally
@@ -163,8 +165,13 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             federal_educator_expenses = tax_unit(
                 "itemized_educator_expense_deduction", period
             )
+            # Subd. 7 (employee expenses) also stands under the repeal.
+            federal_misc = tax_unit("misc_deduction", period)
+            mn_misc = tax_unit("mn_misc_deduction", period)
             mn_itm_deds = (
                 itm_deds_less_salt
+                - federal_misc
+                + mn_misc
                 - federal_casualty_loss
                 + mn_casualty_loss
                 - federal_medical
@@ -207,9 +214,10 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf",
             "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf",
         )
-        defined_for = StateCode.MN
+        defined_for = "mn_cdcc_eligible"
 
-        def formula(tax_unit, period, parameters):
+        # Inherit the baseline newborn worksheet and caps through 2020.
+        def formula_2021(tax_unit, period, parameters):
             p = parameters(period).gov.states.mn.tax.income.credits.cdcc
             # The pre-2023 credit was the IRC 21 credit (Minn. Stat. 290.067,
             # subd. 1(a)), as in the baseline: IRC 21(e)(2) and (4) for
@@ -229,7 +237,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
                 max_(p.maximum_expense * eligible_count - excluded_benefits, 0),
             )
             # ... cap expense by lower earnings of head and spouse if present
-            expense = min_(expense, tax_unit("min_head_spouse_earned", period))
+            expense = min_(expense, tax_unit("cdcc_credit_earned_income_limit", period))
             # calculate pre-phaseout credit amount
             agi = tax_unit("adjusted_gross_income", period)
             pre_po_amount = expense * p.expense_fraction.calc(agi)

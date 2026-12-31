@@ -1,8 +1,12 @@
 import numpy as np
 
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 from policyengine_us.model_api import add, max_, min_, where
 from policyengine_us.tools.general import (
     has_input_for_period,
+    on_federal_return,
     reform_changed_variable,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
@@ -206,7 +210,8 @@ def filers_agi(tax_unit, period, parameters, side):
 
     person = tax_unit.members
     ald = parameters(period).gov.irs.ald
-    filer = ~person("is_tax_unit_dependent", period)
+    # An unrelated resident who is no dependent files their own return.
+    filer = on_federal_return(person, period)
     filing_status = tax_unit("filing_status", period)
     gross, business_income, business_loss = own_income(person, period, parameters, side)
     net_gain = whole_cents(tax_unit("other_net_gain", period), side)
@@ -249,10 +254,10 @@ def dependents_agi(person, period, parameters, side):
     gross, business_income, business_loss = own_income(
         person, period, parameters, side, dependent=True
     )
-    lives_with_spouse = person("dependent_lives_with_spouse", period)
+    separate_limit = dependent_uses_separate_loss_limit(person, period)
 
     def limit(amounts):
-        return where(lives_with_spouse, amounts["SEPARATE"], amounts["SINGLE"])
+        return where(separate_limit, amounts["SEPARATE"], amounts["SINGLE"])
 
     agi = gross - min_(business_loss, business_income + limit(ald.loss.max))
     net = cents(person, period, "capital_gains", side)
@@ -316,8 +321,19 @@ def entries_make_up_income(tax_unit, period, parameters):
     them another way. The sum below then isn't the household's income.
     """
     simulation = tax_unit.simulation
-    if any(has_input_for_period(simulation, total, period) for total in TOTALS):
-        return False
+    eligible = np.ones(tax_unit.count, dtype=bool)
+    for total in TOTALS:
+        if not has_input_for_period(simulation, total, period):
+            continue
+        # Missing entries default to zero. Test each member before grouping
+        # so that opposite signs cannot hide two entered amounts.
+        population = simulation.get_holder(total).population
+        entered = population(total, period) != 0
+        if population.entity.is_person:
+            entered = tax_unit.any(entered)
+        eligible &= ~entered
+    if not eligible.any():
+        return eligible
 
     p = parameters(period).gov
     sources = p.irs.gross_income.sources
@@ -339,26 +355,23 @@ def entries_make_up_income(tax_unit, period, parameters):
         or ubi_center.basic_income.taxable
         or ubi_center.flat_tax.abolish_self_emp_tax
     ):
-        return False
+        return np.zeros_like(eligible)
 
     system = simulation.tax_benefit_system
-    return not any(
+    changed = any(
         reform_changed_variable(system, name, period)
         for name in with_added_totals(
             tax_unit.entity, ["aca_magi", *TOTALS, *STARTING_TOTALS, *sources]
         )
     )
+    return eligible & (not changed)
 
 
-def csr_income(tax_unit, period, parameters):
-    """Return nonnegative household income for the CSR dollar comparisons."""
-    magi = max_(tax_unit("aca_magi", period), 0).astype(np.float64)
-    # Keep a caller's MAGI as supplied, including sub-cent amounts.
-    if has_input_for_period(tax_unit.simulation, "aca_magi", period):
-        return magi
-    rounded = np.round(magi, 2)
-    if not entries_make_up_income(tax_unit, period, parameters):
-        return rounded
+def income_bounds(tax_unit, period, parameters, magi):
+    """Return cent bounds and the returns where they fit stored MAGI."""
+    eligible = entries_make_up_income(tax_unit, period, parameters)
+    if not eligible.any():
+        return magi, magi, eligible
 
     # aca_magi adds its parts in 32 bits, which can move $66,625.00 to
     # $66,625.0078 and $66,625.01 to $66,625.00. Add the same parts again in
@@ -370,4 +383,23 @@ def csr_income(tax_unit, period, parameters):
         for side in [-1, 1]
     ]
     fits = (lowest < magi + ADDITION_ERROR) & (highest > magi - ADDITION_ERROR)
+    return lowest, highest, eligible & fits
+
+
+def settled_income_cents(tax_unit, period, parameters, magi):
+    """Use reconstructed cents only when both bounds agree and fit MAGI."""
+    if has_input_for_period(tax_unit.simulation, "aca_magi", period):
+        return magi * 100, np.zeros_like(magi, dtype=bool)
+    low, high, fits = income_bounds(tax_unit, period, parameters, magi)
+    return np.rint(low * 100), fits & (low == high)
+
+
+def csr_income(tax_unit, period, parameters):
+    """Return nonnegative household income for the CSR dollar comparisons."""
+    magi = max_(tax_unit("aca_magi", period), 0).astype(np.float64)
+    # Keep a caller's MAGI as supplied, including sub-cent amounts.
+    if has_input_for_period(tax_unit.simulation, "aca_magi", period):
+        return magi
+    rounded = np.round(magi, 2)
+    lowest, highest, fits = income_bounds(tax_unit, period, parameters, magi)
     return where(fits, np.clip(rounded, lowest, highest), rounded)

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_countable_income import (
+    own_countable_income,
+)
 
 
 class ma_ccfa_copay_level(Variable):
@@ -14,20 +17,15 @@ class ma_ccfa_copay_level(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ma.eec.ccfa.copay.fee_level
-        income = spm_unit("ma_ccfa_countable_income", period)
-        family_size = spm_unit("ma_ccfa_family_size", period.this_year)
+        income = own_countable_income(spm_unit, period, parameters)
+        family_size = spm_unit("ma_ccfa_family_size_in_month", period)
         capped_size = np.clip(family_size, 2, 12)
-        # The chart anchors its brackets at the monthly FPG rounded to
-        # the nearest dollar (printed as the fee level 1 ceiling);
-        # np.floor(x + 0.5) rounds halves up like the chart, where
-        # np.round would round them to the nearest even dollar.
-        fpg = np.floor(spm_unit("ma_ccfa_fpg", period) + 0.5)
+        chart_fpg = spm_unit("ma_ccfa_copay_chart_fpg", period)
+        exact_fpg = spm_unit("ma_ccfa_fpg", period)
 
-        # Fee level 1 covers income up to the FPG; each subsequent level
-        # covers one more bracket width of monthly income.
+        # Each paid level covers one more bracket width of monthly income.
         bracket_width = p.income_bracket_width[capped_size]
-        income_above_fpg = max_(0, income - fpg)
+        income_above_chart_fpg = max_(0, income - chart_fpg)
+        fee_level = 1 + np.ceil(income_above_chart_fpg / bracket_width)
 
-        fee_level = 1 + np.ceil(income_above_fpg / bracket_width)
-
-        return min_(fee_level, p.maximum_level)
+        return where(income <= exact_fpg, 1, min_(fee_level, p.maximum_level))

@@ -1,0 +1,11 @@
+description: Colorado extends the Earned Income Tax Credit to certain filers under 25 without qualifying children if this is true.
+values:
+  2015-01-01: false
+  2022-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Colorado EITC younger-filer expansion in effect
+  reference:
+    - title: C.R.S. 39-22-123.5(2.7)(a)
+      href: https://leg.colorado.gov/sites/default/files/2021a_1311_signed.pdf#page=9

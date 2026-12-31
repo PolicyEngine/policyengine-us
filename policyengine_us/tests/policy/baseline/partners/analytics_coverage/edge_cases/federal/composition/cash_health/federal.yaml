@@ -464,9 +464,10 @@
         msp_eligible: false
         medicaid: 0.0
         is_medicaid_eligible: false
-        # TX separate-CHIP per-capita = spending / enrollment
-        # = $522,954,572 / 359,047 (calibration.gov.hhs.cms.chip) = $1,456.51.
-        chip: 1_456.51
+        # TX separate-CHIP per-capita = FY 2025 spending / enrollment, grown to 2026
+        # with CMS CHIP spending per enrollee
+        # = $736,745,059 / 388,257 x 5,158 / 4,788 (calibration.gov.hhs.cms) = $2,044.21.
+        chip: 2_044.21
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:

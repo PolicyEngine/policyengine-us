@@ -1,0 +1,340 @@
+# 2024 Schedule A lines 5d-5e. With no other SALT, deduct the smaller
+# of the filer's real estate taxes and $10,000.
+- name: Real estate tax one cent below the SALT cap
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 0
+    real_estate_taxes: 9_999.99
+  output:
+    salt: 9_999.99
+    capped_property_taxes: 9_999.99
+    salt_deduction: 9_999.99
+
+- name: Real estate tax at the SALT cap
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 0
+    real_estate_taxes: 10_000
+  output:
+    salt: 10_000
+    capped_property_taxes: 10_000
+    salt_deduction: 10_000
+
+- name: Real estate tax one cent above the SALT cap
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    employment_income: 100_000
+    state_and_local_sales_or_income_tax: 0
+    real_estate_taxes: 10_000.01
+  output:
+    salt: 10_000.01
+    capped_property_taxes: 10_000
+    salt_deduction: 10_000
+
+- name: A dependent’s property tax cannot use the filer’s remaining SALT cap
+  period: 2024
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, real_estate_taxes: 9_999.99}
+      child_a: {age: 9, real_estate_taxes: 5_000}
+      b: {age: 40, employment_income: 100_000, real_estate_taxes: 10_000}
+      child_b: {age: 9, real_estate_taxes: 0.01}
+      c: {age: 40, employment_income: 100_000, real_estate_taxes: 10_000.01}
+      child_c: {age: 9, real_estate_taxes: 5_000}
+    tax_units:
+      below: {members: [a, child_a], state_and_local_sales_or_income_tax: 0}
+      at: {members: [b, child_b], state_and_local_sales_or_income_tax: 0}
+      above: {members: [c, child_c], state_and_local_sales_or_income_tax: 0}
+    households:
+      first: {members: [a, child_a]}
+      second: {members: [b, child_b]}
+      third: {members: [c, child_c]}
+  output:
+    # 2024 Schedule A lines 5b through 5e cap only the filer's own taxes.
+    salt: [9_999.99, 10_000, 10_000.01]
+    capped_property_taxes: [9_999.99, 10_000, 10_000]
+    salt_deduction: [9_999.99, 10_000, 10_000]
+
+- name: Nebraska removes income tax with dependent property tax of 3_499.99
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000, real_estate_taxes: 1_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, real_estate_taxes: 3_499.99}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_withheld_income_tax: 5_000, state_and_local_sales_tax: 1_500}
+    households:
+      home: {members: [head, spouse, dependent], state_name: NE}
+  output:
+    # Neb. Rev. Stat. 77-2716.01(4) removes $5,000 from $36,000.
+    salt_deduction: 6_000
+    ne_itemized_deductions: 31_000
+    ne_income_tax: 5_043.083
+
+- name: Nebraska removes income tax with dependent property tax of 3_500
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000, real_estate_taxes: 1_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, real_estate_taxes: 3_500}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_withheld_income_tax: 5_000, state_and_local_sales_tax: 1_500}
+    households:
+      home: {members: [head, spouse, dependent], state_name: NE}
+  output:
+    # Neb. Rev. Stat. 77-2716.01(4) removes $5,000 from $36,000.
+    salt_deduction: 6_000
+    ne_itemized_deductions: 31_000
+    ne_income_tax: 5_043.083
+
+- name: Nebraska removes income tax with dependent property tax of 3_500.01
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000, real_estate_taxes: 1_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, real_estate_taxes: 3_500.01}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_withheld_income_tax: 5_000, state_and_local_sales_tax: 1_500}
+    households:
+      home: {members: [head, spouse, dependent], state_name: NE}
+  output:
+    # Neb. Rev. Stat. 77-2716.01(4) removes $5,000 from $36,000.
+    salt_deduction: 6_000
+    ne_itemized_deductions: 31_000
+    ne_income_tax: 5_043.083
+
+- name: A minor filing alone keeps wages and Schedule A expenses alongside an unrelated family
+  period: 2024
+  input:
+    people:
+      solo: {age: 17, employment_income: 260_000, real_estate_taxes: 8_000, charitable_cash_donations: 20_000}
+      parent: {age: 40, employment_income: 260_000, real_estate_taxes: 8_000, charitable_cash_donations: 20_000}
+      child: {age: 17, is_tax_unit_dependent: true, employment_income: 1_000, real_estate_taxes: 500, charitable_cash_donations: 500}
+    tax_units:
+      single: {members: [solo], filing_status: SINGLE, state_and_local_sales_or_income_tax: 0}
+      family: {members: [parent, child], filing_status: SINGLE, state_and_local_sales_or_income_tax: 0}
+    families:
+      single: {members: [solo]}
+      family: {members: [parent, child]}
+    spm_units:
+      single: {members: [solo]}
+      family: {members: [parent, child]}
+    households:
+      first: {members: [solo], state_name: TX}
+      second: {members: [parent, child], state_name: TX}
+  output:
+    # 2024 single rate schedule: 39,110.50 + 32% of (232,000 - 191,950).
+    # Both returns deduct 8,000 + 20,000. The child's own amounts stay out.
+    irs_gross_income: [260_000, 260_000, 0]
+    adjusted_gross_income: [260_000, 260_000]
+    salt: [8_000, 8_000]
+    capped_property_taxes: [8_000, 8_000]
+    charitable_deduction: [20_000, 20_000]
+    income_tax: [51_926.50, 51_926.50]
+
+- name: A single minor with supplied AGI deducts both line 5b and gifts
+  period: 2024
+  input:
+    age: 17
+    state_name: TX
+    filing_status: SINGLE
+    adjusted_gross_income: 260_000
+    state_and_local_sales_or_income_tax: 0
+    real_estate_taxes: 8_000
+    charitable_cash_donations: 20_000
+  output:
+    # 260,000 - 28,000 = 232,000.
+    # 39,110.50 + 32% x (232,000 - 191,950) = 51,926.50.
+    income_tax: 51_926.50
+
+- name: Nebraska excludes a dependent's 4,500 when comparing SALT elections
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, real_estate_taxes: 1_000, charitable_cash_donations: 10_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      child: {age: 9, real_estate_taxes: 4_500}
+    tax_units:
+      unit: {members: [head, spouse, child], state_withheld_income_tax: 6_376.40, state_and_local_sales_tax: 1_500}
+    households:
+      home: {members: [head, spouse, child], state_name: NE}
+  output:
+    # 30,000 + 7,376.40 - 6,376.40 instead of 40,000 - 6,376.40.
+    ne_itemized_deductions: 31_000
+
+- name: CO uses the filer's real estate tax for co_state_addback in 2024
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 4000}
+      child: {age: 9, real_estate_taxes: 2400}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5400
+        tax_unit_itemizes: true
+        standard_deduction: 15_000
+        itemized_taxable_income_deductions: 40_400
+        interest_deduction: 30_000
+    households:
+      home: {members: [head, child], state_name: CO}
+  output:
+    # 9,400 - 4,000 = 5,400, below the itemized excess.
+    co_state_addback: 5400
+
+- name: MT uses the filer's real estate tax for mt_state_income_tax_itemized_add_back in 2024
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 4000}
+      child: {age: 9, real_estate_taxes: 2400}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5400
+        tax_unit_itemizes: true
+        standard_deduction: 15_000
+        itemized_taxable_income_deductions: 40_400
+        interest_deduction: 30_000
+    households:
+      home: {members: [head, child], state_name: MT}
+  output:
+    # Worksheet B leaves 9,400 - 4,000 = 5,400.
+    mt_state_income_tax_itemized_add_back: 5400
+
+- name: ID uses the filer's real estate tax for id_salt_deduction in 2024
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 4600}
+      child: {age: 9, real_estate_taxes: 4600}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5400
+        tax_unit_itemizes: true
+        standard_deduction: 15_000
+        itemized_taxable_income_deductions: 40_400
+        interest_deduction: 30_000
+    households:
+      home: {members: [head, child], state_name: ID}
+  output:
+    # 10,000 - 4,600 = 5,400 at the cap.
+    id_salt_deduction: 5400
+
+- name: MO uses the filer's real estate tax for mo_net_state_income_taxes in 2024
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 4000}
+      child: {age: 9, real_estate_taxes: 2400}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5400
+        tax_unit_itemizes: true
+        standard_deduction: 15_000
+        itemized_taxable_income_deductions: 40_400
+        interest_deduction: 30_000
+    households:
+      home: {members: [head, child], state_name: MO}
+  output:
+    # 9,400 is below 10,000, so all 5,400 counts without proration.
+    mo_net_state_income_taxes: 5400
+
+- name: SC uses the filer's real estate tax for sc_state_tax_addback in 2024
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 4000}
+      child: {age: 9, real_estate_taxes: 2400}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5400
+        tax_unit_itemizes: true
+        standard_deduction: 15_000
+        itemized_taxable_income_deductions: 40_400
+        interest_deduction: 30_000
+    households:
+      home: {members: [head, child], state_name: SC}
+  output:
+    # min(5,400, 10,000 - 4,000) = 5,400.
+    sc_state_tax_addback: 5400
+
+- name: SC uses the filer's real estate tax for sc_state_tax_addback in 2025
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 35900}
+      child: {age: 9, real_estate_taxes: 500}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 4100
+        tax_unit_itemizes: true
+        standard_deduction: 15_000
+        itemized_taxable_income_deductions: 40_400
+        interest_deduction: 30_000
+    households:
+      home: {members: [head, child], state_name: SC}
+  output:
+    # 40,000 - 35,900 = 4,100. Counting the child's tax loses 500.
+    sc_state_tax_addback: 4100
+
+- name: UT uses the filer's real estate tax for ut_federal_deductions_for_taxpayer_credit in 2026
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 35000}
+      child: {age: 9, real_estate_taxes: 2400}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5400
+        tax_unit_itemizes: true
+        standard_deduction: 15_000
+        itemized_taxable_income_deductions: 40_400
+    households:
+      home: {members: [head, child], state_name: UT}
+  output:
+    # 40,400 - (40,400 - 35,000) = 35,000 after income tax removal.
+    ut_federal_deductions_for_taxpayer_credit: 35000
+
+- name: DE uses the filer's real estate tax for de_itemized_deductions_unit in 2025
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 150_000, real_estate_taxes: 5800, charitable_cash_donations: 30_000}
+      child: {age: 9, real_estate_taxes: 2400}
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5400
+    households:
+      home: {members: [head, child], state_name: DE}
+  output:
+    # 30,000 gifts + 5,800 real estate tax = 35,800 for the filer.
+    de_itemized_deductions_unit: 35800
+    de_itemized_deductions_indv: [35_800, 0]

@@ -1,0 +1,257 @@
+- name: 3 eligible children, all 5 stars quality rating
+  # La. R.S. 47:6104(A)-(B): 5-star facility rate is 200% of LA refundable CDCC.
+  period: 2021
+  input:
+    people:
+      person1:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      person2:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      person3:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+    tax_units:
+      tax_unit:
+        la_refundable_cdcc: 50
+        members: [person1, person2, person3]
+    households:
+      household:
+        state_code: LA
+  output:
+    # 50 * 2.0 + 50 * 2.0 + 50 * 2.0 = 300
+    la_refundable_school_readiness_credit: 300
+
+- name: Mixed quality ratings across 3 eligible children (5, 4, 3 stars)
+  period: 2021
+  input:
+    people:
+      person1:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      person2:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 4
+      person3:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 3
+    tax_units:
+      tax_unit:
+        la_refundable_cdcc: 50
+        members: [person1, person2, person3]
+    households:
+      household:
+        state_code: LA
+  output:
+    # 50 * 2.0 + 50 * 1.5 + 50 * 1.0 = 225
+    la_refundable_school_readiness_credit: 225
+
+- name: Mixed quality ratings across 3 eligible children (3, 2, 1 stars)
+  period: 2021
+  input:
+    people:
+      person1:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 3
+      person2:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 2
+      person3:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 1
+    tax_units:
+      tax_unit:
+        la_refundable_cdcc: 50
+        members: [person1, person2, person3]
+    households:
+      household:
+        state_code: LA
+  output:
+    # 50 * 1.0 + 50 * 0.5 + 50 * 0 = 75
+    la_refundable_school_readiness_credit: 75
+
+- name: 1 eligible child at 2-star facility, 2 ineligible children
+  period: 2021
+  input:
+    people:
+      person1:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 2
+      person2:
+        la_school_readiness_credit_eligible_child: false
+        la_quality_rating_of_child_care_facility: 5
+      person3:
+        la_school_readiness_credit_eligible_child: false
+    tax_units:
+      tax_unit:
+        la_refundable_cdcc: 50
+        members: [person1, person2, person3]
+    households:
+      household:
+        state_code: LA
+  output:
+    # 50 * 0.5 = 25
+    la_refundable_school_readiness_credit: 25
+
+- name: Refundable school readiness credit flows into Louisiana refundable credits and income tax
+  # La. R.S. 47:6104(A)-(B), 2024 Form IT-540 Refundable School Readiness Credit Worksheet.
+  # Federal CDCC potential = $1,000 * 35% = $350; LA refundable CDCC (AGI <= $25,000) = $350 * 50% = $175.
+  # 5-star facility -> 200% * $175 = $350 refundable school readiness credit.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+        is_tax_unit_head: true
+      child:
+        age: 4
+        pre_subsidy_childcare_expenses: 1_000
+        la_quality_rating_of_child_care_facility: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        la_income_tax_before_refundable_credits: 0
+        la_eitc: 0
+        la_stillborn_child_credit: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    la_refundable_cdcc: 175
+    la_refundable_school_readiness_credit: 350
+    la_refundable_credits: 525
+    la_income_tax: -525
+
+- name: Filer with AGI above $25,000 gets zero refundable school readiness credit
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head: true
+      child:
+        age: 4
+        la_quality_rating_of_child_care_facility: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        adjusted_gross_income: 30_000
+        cdcc_potential: 500
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    la_refundable_cdcc: 0
+    la_refundable_school_readiness_credit: 0
+
+- name: A Louisiana family keeps its refundable credit beside a New York adult
+  period: 2026
+  input:
+    people:
+      parent:
+        la_school_readiness_credit_eligible_child: false
+      child:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      other_adult:
+        la_school_readiness_credit_eligible_child: false
+    tax_units:
+      family:
+        members: [parent, child]
+        la_refundable_cdcc: 50
+      other_tax_unit:
+        members: [other_adult]
+        la_refundable_cdcc: 0
+    households:
+      la_home:
+        members: [parent, child]
+        state_code: LA
+      ny_home:
+        members: [other_adult]
+        state_code: NY
+  output:
+    # 50 * 2.0 = 100 for LA family; 0 for NY adult
+    la_refundable_school_readiness_credit: [100, 0]
+
+- name: Two Louisiana families keep separate refundable credits across tax units
+  period: 2026
+  input:
+    people:
+      first_parent:
+        la_school_readiness_credit_eligible_child: false
+      first_child:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      other_adult:
+        la_school_readiness_credit_eligible_child: false
+      second_parent:
+        la_school_readiness_credit_eligible_child: false
+      second_child:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 4
+    tax_units:
+      first_family:
+        members: [first_parent, first_child]
+        la_refundable_cdcc: 50
+      other_tax_unit:
+        members: [other_adult]
+        la_refundable_cdcc: 0
+      second_family:
+        members: [second_parent, second_child]
+        la_refundable_cdcc: 80
+    households:
+      first_home:
+        members: [first_parent, first_child]
+        state_code: LA
+      other_home:
+        members: [other_adult]
+        state_code: NY
+      second_home:
+        members: [second_parent, second_child]
+        state_code: LA
+  output:
+    # 50 * 2.0 = 100; 0; 80 * 1.5 = 120
+    la_refundable_school_readiness_credit: [100, 0, 120]
+
+- name: A Louisiana family keeps its refundable credit beside a second tax unit in the same household
+  period: 2026
+  input:
+    people:
+      parent:
+        la_school_readiness_credit_eligible_child: false
+      child:
+        la_school_readiness_credit_eligible_child: true
+        la_quality_rating_of_child_care_facility: 5
+      other_adult:
+        la_school_readiness_credit_eligible_child: false
+        la_quality_rating_of_child_care_facility: 4
+    tax_units:
+      family:
+        members: [parent, child]
+        la_refundable_cdcc: 50
+      other_tax_unit:
+        members: [other_adult]
+        la_refundable_cdcc: 80
+    households:
+      shared_home:
+        members: [parent, child, other_adult]
+        state_code: LA
+  output:
+    la_refundable_school_readiness_credit: [100, 0]
+
+- name: A Louisiana adult without an eligible child gets no refundable credit
+  period: 2026
+  input:
+    state_code: LA
+    age: 40
+    la_quality_rating_of_child_care_facility: 5
+    la_refundable_cdcc: 50
+  output:
+    la_refundable_school_readiness_credit: 0

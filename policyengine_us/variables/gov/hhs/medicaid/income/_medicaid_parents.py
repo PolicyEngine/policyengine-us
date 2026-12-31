@@ -1,4 +1,4 @@
-"""Medicaid MAGI parents: the ids' co-resident parents and one inferred step parent.
+"""Medicaid MAGI parents: named parents, established spouses and reported children.
 
 42 CFR 435.603(b) defines parents, children and siblings to include step
 relatives. Ids often name a child's natural parents, one of whom lives
@@ -12,6 +12,10 @@ is deliberately bounded:
   whose tax unit (either partner's) carries the cohabiting-spouses flag. A
   two-person marital unit alone is not enough, since PE builds one marital unit
   for everyone when a situation omits marital units.
+- Without an established spouse, a reported child count can fill a zero
+  slot only when both the child and the additional parent are unique. Children
+  who name the adult, and children whose step parent the adult is, use up the
+  count first.
 - Raw ids, including an absent parent's, are unchanged, so is_parent and
   sibling links through an absent parent's id are unaffected.
 
@@ -22,8 +26,10 @@ of a person whose ids name two co-resident parents, are not inferred.
 import numpy as np
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
+    linked_child_count,
 )
 
 
@@ -92,11 +98,71 @@ def medicaid_step_parent_index(person, period):
 def medicaid_parent_indices(person, period):
     """Rows of each person's co-resident parents for Medicaid MAGI rules.
 
-    The parents the ids name in the household, with an inferred step parent
-    (medicaid_step_parent_index) in the empty slot. Unresolved slots are -1.
+    Established step parents take precedence over reported child counts.
+    Unresolved slots are -1.
     """
     first, second = co_resident_parent_indices(person, period)
     step = medicaid_step_parent_index(person, period)
+    # MAGI household rules apply from January 2014 (42 CFR 435.603(a)(2),
+    # (f)(2)(ii) and (f)(3), Ohio Admin. Code 5160:1-4-01(C)(4)).
+    missing = (step < 0) & (
+        ((first >= 0) & (person("parent_2_id", period) == 0))
+        | ((second >= 0) & (person("parent_1_id", period) == 0))
+    )
+    if period.start.year >= 2014 and np.any(missing):
+        # Local import because the non-filer household also uses this pair.
+        from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
+            in_law_rule,
+        )
+
+        # A child whose step parent the adult is explains the count as well as
+        # a child who names the adult.
+        explained = linked_child_count(person, period) + np.bincount(
+            step[step >= 0], minlength=person.count
+        )
+        reported = person("own_children_in_household", period) > explained
+        family = person.family.reference_entity.members_entity_id
+        # A child's claimant may be an aunt in a different family from
+        # the named parent. A count cannot bridge those family groups.
+        named = np.where(first >= 0, first, second)
+        missing &= family == family[named]
+        age = person("age", period)
+        adult = person("is_adult", period)
+        child = person("medicaid_non_filer_child_age_eligible", period)
+        is_in_law = in_law_rule(person, period)
+        own = np.arange(person.count)
+        # Count from the adult's perspective. A child with no ids can also
+        # explain the count, and so can a grown child, such as the parent whom
+        # this child's id names, though we never fill a slot for either. The
+        # blank slot can be a parent who lives here beside a step parent.
+        possible = (person("parent_1_id", period) == 0) | (
+            person("parent_2_id", period) == 0
+        )
+        target = np.full(person.count, -1, dtype=int)
+        count = np.zeros(person.count, dtype=int)
+        for member in household_member_indices(person):
+            match = (
+                reported
+                & adult
+                & (member >= 0)
+                & (member != own)
+                & possible[member]
+                & (family == family[member])
+                & (age >= age[member] + PARENT_AGE_GAP)
+                & (first[member] != own)
+                & (second[member] != own)
+                & (step[member] != own)
+                & ~is_in_law(own, member)
+            )
+            target = np.where(match, member, target)
+            count += match
+
+        # Reject competing adults before assigning any row.
+        candidates = own[(count == 1) & (missing & child)[target]]
+        claims = np.bincount(target[candidates], minlength=person.count)
+        unique = candidates[claims[target[candidates]] == 1]
+        step[target[unique]] = unique
+
     fill_first = (first < 0) & (step >= 0)
     fill_second = (first >= 0) & (second < 0) & (step >= 0)
     return np.where(fill_first, step, first), np.where(fill_second, step, second)

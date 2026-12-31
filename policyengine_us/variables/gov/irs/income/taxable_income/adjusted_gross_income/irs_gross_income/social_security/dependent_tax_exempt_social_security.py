@@ -8,16 +8,13 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 )
 
 
-def dependent_magi_taxable_social_security(person, period, parameters):
-    """Benefits included in the dependent's Medicaid gross income."""
-    sources = parameters(period).gov.irs.gross_income.sources
-    if "taxable_social_security" not in sources:
-        return person.filled_array(0.0)
-
+def dependent_magi_adjustment(person, period, parameters):
+    """What Medicaid MAGI adds to a dependent's dependent_taxable_ss_magi."""
     # For Form 8962 we include line 1e and exclude Schedule 1 line 8s before
     # applying Pub. 915 Worksheet 1 to the dependent's own income.
     # dependent_taxable_ss_magi holds line 1e already, except for a dependent
     # whose care_benefits_are_open.
+    sources = parameters(period).gov.irs.gross_income.sources
     adjustment = person.filled_array(0.0)
     if "taxable_dependent_care_benefits" in sources:
         benefits = person("taxable_dependent_care_benefits", period)
@@ -28,6 +25,16 @@ def dependent_magi_taxable_social_security(person, period, parameters):
         )
     if "irs_employment_income" in sources:
         adjustment -= person("excluded_medicaid_waiver_payments", period)
+    return adjustment
+
+
+def dependent_magi_taxable_social_security(person, period, parameters):
+    """Benefits included in the dependent's Medicaid gross income."""
+    sources = parameters(period).gov.irs.gross_income.sources
+    if "taxable_social_security" not in sources:
+        return person.filled_array(0.0)
+
+    adjustment = dependent_magi_adjustment(person, period, parameters)
     taxable = person("dependent_taxable_social_security", period)
     if adjustment.any():
         modified_agi = person("dependent_taxable_ss_magi", period) + adjustment

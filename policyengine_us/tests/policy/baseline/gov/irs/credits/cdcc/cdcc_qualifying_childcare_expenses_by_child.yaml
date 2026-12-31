@@ -1,0 +1,325 @@
+# In Texas the $2,400 balance counts only when a possible qualifying
+# person lacks an entry. An explicit zero means free care.
+- name: Texas balance belongs to the teenager
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 1200
+    cdcc: 240
+    state_income_tax: 0
+
+- name: Texas balance could pay for a preschooler
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+      third: {age: 3}
+    families:
+      first: {members: [parent, younger, older, third]}
+    tax_units:
+      first: {members: [parent, younger, older, third]}
+    spm_units:
+      home:
+        members: [parent, younger, older, third]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older, third], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 3600
+    cdcc: 720
+    state_income_tax: 0
+
+- name: An explicit zero settles the balance
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+      third: {age: 3, pre_subsidy_childcare_expenses: 0}
+    families:
+      first: {members: [parent, younger, older, third]}
+    tax_units:
+      first: {members: [parent, younger, older, third]}
+    spm_units:
+      home:
+        members: [parent, younger, older, third]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older, third], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 1200
+    cdcc: 240
+    state_income_tax: 0
+
+- name: Higher federal rate in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1200}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 1200
+    cdcc: 324
+    state_income_tax: 0
+
+- name: Ordinary pooled bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      younger: {age: 5}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [parent, younger, older], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 600
+    state_income_tax: 0
+
+- name: Only younger child qualifies
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 200
+    state_income_tax: 0
+
+- name: Texas daily prices override annual charges
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000}
+      younger:
+        age: 5
+        pre_subsidy_childcare_expenses: 1200
+        childcare_attending_days_per_month: 20
+        tx_ccs_care_schedule: {2025-01: BLENDED}
+        tx_ccs_provider_full_day_charge: {2025-01: 30}
+        tx_ccs_provider_part_day_charge: {2025-01: 30}
+      older: {age: 14, pre_subsidy_childcare_expenses: 600}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: 2300
+    cdcc: 460
+    state_income_tax: 0
+
+# One child allows $3,000 x 20% = $600.
+- name: Parent pays for one child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 5}
+    families:
+      first: {members: [parent, younger]}
+    tax_units:
+      first: {members: [parent, younger]}
+    spm_units:
+      first: {members: [parent, younger], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 600
+
+# The pooled $3,000 reaches the one-child limit, giving 20% x $3,000 = $600.
+- name: Parent pays with a teenager in the home
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 5}
+      older: {age: 14}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      first: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger, older], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 600
+
+# The bill is $3,000 + $1,000 + $2,000 = $6,000. One qualifying child
+# limits the credit to 20% x $3,000 = $600.
+- name: Parent and children all have charges
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      first: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger, older], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 6000
+    cdcc: 600
+
+# The filer pays the $3,000 bill, giving 20% x $3,000 = $600.
+- name: Parent unable to care for themselves pays for a child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, is_incapable_of_self_care: true, employment_income: 60000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 5}
+    families:
+      first: {members: [parent, younger]}
+    tax_units:
+      first: {members: [parent, younger]}
+    spm_units:
+      first: {members: [parent, younger], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 600
+
+# The infant qualifies for the full $3,000, giving 20% x $3,000 = $600.
+- name: Adult student pays for infant care
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 50, employment_income: 60000}
+      daughter: {age: 20, is_full_time_student: true, pre_subsidy_childcare_expenses: 3000}
+      infant: {age: 1}
+    families:
+      first: {members: [parent, daughter, infant]}
+    tax_units:
+      first: {members: [parent, daughter, infant]}
+    spm_units:
+      first: {members: [parent, daughter, infant], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, daughter, infant], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 3000
+    cdcc: 600
+
+# Two children allow $6,000 at 20% on $80,000 of wages, giving $1,200.
+- name: Joint filers with the bill on one parent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 50000, pre_subsidy_childcare_expenses: 6000}
+      second: {age: 36, employment_income: 30000}
+      younger: {age: 5}
+      older: {age: 8}
+    families:
+      first: {members: [parent, second, younger, older]}
+    tax_units:
+      first: {members: [parent, second, younger, older]}
+    spm_units:
+      first: {members: [parent, second, younger, older], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, second, younger, older], state_code: CA}
+  output:
+    cdcc_qualifying_childcare_expenses: 6000
+    cdcc: 1200
+
+# The first family gets 20% x $3,000 = $600. Only the second family's
+# $1,000 for the five-year-old counts, giving 20% x $1,000 = $200.
+- name: One family names a payer and another names the children
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 5}
+      second: {age: 36, employment_income: 60000}
+      small: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger]}
+      other: {members: [second, small, older]}
+    tax_units:
+      first: {members: [parent, younger]}
+      other: {members: [second, small, older]}
+    spm_units:
+      first: {members: [parent, younger], child_care_subsidies: 0}
+      other: {members: [second, small, older], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger], state_code: FL}
+      other: {members: [second, small, older], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [3000, 1000]
+    cdcc: [600, 200]

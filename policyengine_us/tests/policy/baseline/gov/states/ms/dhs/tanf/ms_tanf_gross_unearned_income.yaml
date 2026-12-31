@@ -501,10 +501,10 @@
     households:
       home: {members: [mother, stepfather, son, stepson], state_code: MS}
   output:
-    # The case is settled: the mother, the son and the stepfather, who counts like a parent.
-    # $3,600 / 12 = $300, and floor(0.60 * ($581 - $300)) = $168.
+    # Pages 263, 474-476 and 482. No surplus. $3,600 / 12 = $300
+    # counts for mother and son. floor(0.60 * ($460 - $300)) = $96.
     ms_tanf_gross_unearned_income: [300, 0, 0, 0]
-    ms_tanf: 168
+    ms_tanf: 96
 
 - name: Child support paid to a grandmother keeps her daughter of 17 on SSI in the case.
   period: 2026-01

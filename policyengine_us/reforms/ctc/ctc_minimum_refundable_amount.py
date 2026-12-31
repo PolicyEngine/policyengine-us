@@ -104,6 +104,7 @@ def create_ctc_minimum_refundable_amount() -> Reform:
             self.update_variable(ctc_value)
             self.update_variable(ctc_refundable_maximum)
             self.update_variable(non_refundable_ctc)
+            self.neutralize_variable("ctc_reserved_for_scholarship_credit")
 
     return reform
 

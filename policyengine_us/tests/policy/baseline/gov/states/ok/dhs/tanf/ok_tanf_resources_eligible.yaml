@@ -500,3 +500,29 @@
     ok_tanf_countable_vehicle_equity: 0
     ok_tanf_resources_eligible: true
     ok_tanf: 104
+
+- name: Exclude the SSI recipient's cash assets from the resource test
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, ssi: {2026-07: 800}, bank_account_assets: {2026: 1_100}}
+      child: {age: {2026: 8}, bank_account_assets: {2026: 2_000}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $3,100 total - $1,100 held by the SSI parent = $2,000 <= $2,250.
+    ok_tanf_resources_eligible: true
+    ok_tanf: 104
+
+- name: Countable assets above $2,250 fail the resource test
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}, receives_ssi: {2026-07: true}, bank_account_assets: {2026: 1_100}}
+      child: {age: {2026: 8}, bank_account_assets: {2026: 2_251}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # $3,351 total - $1,100 held by the SSI parent = $2,251 > $2,250.
+    ok_tanf_resources_eligible: false
+    ok_tanf: 0

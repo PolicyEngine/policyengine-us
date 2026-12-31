@@ -6,11 +6,15 @@ class ok_tanf_countable_vehicle_equity(Variable):
     entity = SPMUnit
     label = "Oklahoma TANF countable vehicle equity"
     documentation = (
-        "Household equity does not identify the owner, so use it only when "
-        "the assistance unit covers the whole household. Only one automobile "
-        "receives the exclusion. With multiple vehicles this estimate is the "
-        "least equity that can count. Enter the exact countable amount directly "
-        "for the case and month when ownership and individual values are known."
+        "Use household equity when everyone belongs to the case. If somebody "
+        "is outside it, mark the sole vehicle's owner with "
+        "ok_tanf_owns_household_vehicle to count a member's car. Otherwise "
+        "unallocated equity counts as zero. Somebody left out only for age or "
+        "immigration status (ok_tanf_left_out_by_age_or_status) changes this "
+        "only when marked as the owner. For several cars, a shared car or "
+        "a home shared with another family, enter each case's own countable "
+        "equity directly for the month. Subtract up to $5,000 from one car "
+        "only and add the full equity of the others."
     )
     unit = USD
     quantity_type = STOCK
@@ -26,6 +30,19 @@ class ok_tanf_countable_vehicle_equity(Variable):
         p = parameters(period).gov.states.ok.dhs.tanf.resources
         equity = spm_unit.household("household_vehicles_equity", period.this_year)
         countable = max_(equity - p.vehicle_equity_exclusion, 0)
+        # The input covers the whole household, so it can't be split between
+        # this unit and other people at home.
         whole_household = spm_unit.nb_persons() == spm_unit.household.nb_persons()
-        member = spm_unit.members("ok_tanf_is_assistance_unit_member", period)
-        return where(whole_household & ~spm_unit.any(~member), countable, 0)
+        # OAC 340:10-3-2(b) counts what members own. With somebody outside
+        # the case, only a named owner shows whose car it is.
+        person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
+        owner = person("ok_tanf_owns_household_vehicle", period)
+        member_owns_car = (spm_unit.sum(owner) == 1) & spm_unit.any(member & owner)
+        # Nobody says whose car it is when a dependent of 19 or a parent
+        # without qualifying status lives here, so it still counts then.
+        left_out = person("ok_tanf_left_out_by_age_or_status", period)
+        everyone_belongs = ~spm_unit.any(~member & (owner | ~left_out))
+        return where(
+            whole_household & (everyone_belongs | member_owns_car), countable, 0
+        )

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.cash_assets import cash_assets_without
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
 )
@@ -28,7 +29,6 @@ class mo_tanf_countable_resources(Variable):
         # the spm_unit_cash_assets aggregate keep the aggregate behavior;
         # the exclusion activates when assets are attributed to people
         # through the person-level components of spm_unit_cash_assets.
-        total = spm_unit("spm_unit_cash_assets", period.this_year)
         person = spm_unit.members
         excluding_benefit = person("mo_tanf_receives_excluding_benefit", period)
         # 13 CSR 40-2.310(3) counts the resources of a needy non-parent
@@ -67,12 +67,11 @@ class mo_tanf_countable_resources(Variable):
             excluding_benefit | new_spouse | ((npcr_family | marked_couple) & ~member)
         )
         # This component list must mirror spm_unit_cash_assets.adds: the
-        # subtraction below assumes the person-level components sum to the
-        # unit aggregate, so a divergence would under- or over-subtract.
-        person_assets = add(
-            person,
-            period.this_year,
+        # subtraction assumes the person-level components sum to the unit
+        # aggregate, so a divergence would under- or over-subtract.
+        return cash_assets_without(
+            spm_unit,
+            year,
+            excluded,
             ["bank_account_assets", "stock_assets", "bond_assets"],
         )
-        excluded_assets = spm_unit.sum(person_assets * excluded)
-        return max_(total - excluded_assets, 0)

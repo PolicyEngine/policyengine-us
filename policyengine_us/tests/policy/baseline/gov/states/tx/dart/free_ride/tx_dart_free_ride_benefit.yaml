@@ -9,8 +9,8 @@
         members: [child]
         state_code: TX
   output:
-    # $126 monthly pass * 12 months = $1,512 annual benefit
-    tx_dart_free_ride_benefit: 1_512
+    # 2 x $96 + 10 x $126 = $1,452 annual benefit
+    tx_dart_free_ride_benefit: 1_452
 
 - name: Child exactly 5 years old does not receive free ride benefit
   period: 2025
@@ -68,7 +68,7 @@
         members: [parent1, parent2, child1, child2]
         state_code: TX
   output:
-    tx_dart_free_ride_benefit: [0, 0, 1_512, 0]
+    tx_dart_free_ride_benefit: [0, 0, 1_452, 0]
 
 - name: Infant under 1 year old receives free ride benefit
   period: 2025
@@ -81,8 +81,8 @@
         members: [infant]
         state_code: TX
   output:
-    # $126 monthly pass * 12 months = $1,512 annual benefit
-    tx_dart_free_ride_benefit: 1_512
+    # 2 x $96 + 10 x $126 = $1,452 annual benefit
+    tx_dart_free_ride_benefit: 1_452
 
 - name: Child at age 4 boundary receives free ride benefit
   period: 2025
@@ -95,8 +95,8 @@
         members: [child]
         state_code: TX
   output:
-    # $126 monthly pass * 12 months = $1,512 annual benefit
-    tx_dart_free_ride_benefit: 1_512
+    # 2 x $96 + 10 x $126 = $1,452 annual benefit
+    tx_dart_free_ride_benefit: 1_452
 
 - name: Elderly person does not receive free ride benefit
   period: 2025
@@ -111,7 +111,7 @@
   output:
     tx_dart_free_ride_benefit: 0
 
-- name: Multiple young children each receive free ride benefit
+- name: Two young children with one adult each receive free ride benefit
   period: 2025
   input:
     people:
@@ -121,12 +121,93 @@
         age: 1
       child2:
         age: 3
-      child3:
-        age: 4
     households:
       household:
-        members: [parent, child1, child2, child3]
+        members: [parent, child1, child2]
         state_code: TX
   output:
-    # Each eligible child gets $1,512 annual benefit
-    tx_dart_free_ride_benefit: [0, 1_512, 1_512, 1_512]
+    # Up to two children under five ride free with each paying adult.
+    # Each child gets $1,452 annual benefit
+    tx_dart_free_ride_benefit: [0, 1_452, 1_452]
+
+- name: Card covers the documented fare months from August 2018
+  period: 2018
+  input: &cardholder
+    state_code: TX
+    age: 45
+    employment_income: 50_000
+    is_disabled: true
+    tx_dart_paratransit_card_holder: true
+  output:
+    tx_dart_free_ride_benefit: 480  # 5 x $96
+
+- name: Disabled cardholder under the earlier fare schedule in 2019
+  period: 2019
+  input: *cardholder
+  output:
+    tx_dart_free_ride_benefit: 1_152  # 12 x $96
+    tx_dart_benefit_person: 1_152
+
+- name: Disabled cardholder in 2024
+  period: 2024
+  input: *cardholder
+  output:
+    tx_dart_free_ride_benefit: 1_152
+    tx_dart_benefit_person: 1_152
+
+- name: Only the cardholder rides free across the March 2025 fare change
+  period: 2025
+  input:
+    people:
+      holder:
+        age: 45
+        employment_income: 50_000
+        is_disabled: true
+        tx_dart_paratransit_card_holder: true
+      companion: &disabled_adult
+        age: 45
+        employment_income: 50_000
+        is_disabled: true
+      unrelated: *disabled_adult
+    spm_units:
+      first:
+        members: [holder, companion]
+        receives_housing_assistance: true
+      second:
+        members: [unrelated]
+        receives_housing_assistance: false
+    households:
+      first:
+        members: [holder, companion]
+        state_code: TX
+      second:
+        members: [unrelated]
+        state_code: TX
+  output:
+    # Free travel saves 2 x $96 + 10 x $126, replacing the half fare.
+    tx_dart_free_ride_eligible_young_child: [false, false, false]
+    tx_dart_free_ride_benefit: [1_452, 0, 0]
+    tx_dart_benefit_person: [1_452, 726, 726]
+
+- name: Disabled rider with card omitted in 2025
+  period: 2025
+  input: &no_card
+    <<: *disabled_adult
+    state_code: TX
+  output: &half_fare
+    tx_dart_free_ride_benefit: 0
+    tx_dart_benefit_person: 726
+
+- name: Disabled rider with explicit false card entry in 2025
+  period: 2025
+  input:
+    <<: *no_card
+    tx_dart_paratransit_card_holder: false
+  output: *half_fare
+
+- name: Disabled cardholder in 2026
+  period: 2026
+  input: *cardholder
+  output:
+    tx_dart_free_ride_benefit: 1_512  # 12 x $126
+    tx_dart_benefit_person: 1_512

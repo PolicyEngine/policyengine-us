@@ -1,0 +1,328 @@
+# SNAP's time limit and a parent on cash aid. A parent in a family with a grant is
+# taken to follow the cash aid work rule, which takes the parent out of the time
+# limit (7 U.S.C. 2015(d)(2)(A) and (o)(3)(D)). The amounts are the maximum for
+# one, two and three people: 298, 546 and 785 a month to September, 306, 562 and
+# 808 from October.
+- name: A parent on Arkansas cash aid beside a teenager stays in SNAP
+  period: 2026
+  input:
+    people:
+      parent1: {age: 43}
+      child1: {age: 15}
+      student1: {age: 18, is_full_time_college_student: true}
+      parent2: {age: 43}
+      child2: {age: 15}
+      noncompliant_parent3: {age: 43, is_tanf_work_requirement_noncompliant: true}
+      child3: {age: 15}
+      parent_without_aid4: {age: 43}
+      child4: {age: 15}
+      adult5: {age: 43}
+      parent6: {age: 43}
+      child6: {age: 5}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      separate1: {members: [student1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [noncompliant_parent3, child3]}
+      family4: {members: [parent_without_aid4, child4]}
+      single5: {members: [adult5]}
+      family6: {members: [parent6, child6]}
+    marital_units:
+      p1: {members: [parent1]}
+      c1: {members: [child1]}
+      s1: {members: [student1]}
+      p2: {members: [parent2]}
+      c2: {members: [child2]}
+      p3: {members: [noncompliant_parent3]}
+      c3: {members: [child3]}
+      p4: {members: [parent_without_aid4]}
+      c4: {members: [child4]}
+      a5: {members: [adult5]}
+      p6: {members: [parent6]}
+      c6: {members: [child6]}
+    spm_units:
+      family1: {members: [parent1, child1, student1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [noncompliant_parent3, child3]}
+      family4: {members: [parent_without_aid4, child4], takes_up_tanf_if_eligible: false}
+      single5: {members: [adult5]}
+      family6: {members: [parent6, child6]}
+    households:
+      home1: {members: [parent1, child1, student1], state_code: AR}
+      home2: {members: [parent2, child2], state_code: AR}
+      home3: {members: [noncompliant_parent3, child3], state_code: AR}
+      home4: {members: [parent_without_aid4, child4], state_code: AR}
+      home5: {members: [adult5], state_code: AR}
+      home6: {members: [parent6, child6], state_code: AR}
+  output:
+    # 546 x 9 + 562 x 3 with the parent, 298 x 9 + 306 x 3 for the child alone.
+    snap: [6600, 6600, 3600, 3600, 0, 6600]
+
+- name: Two parents on Arkansas cash aid and an uncle answer the work rule one by one
+  period: 2026
+  input:
+    people:
+      mother1: {age: 43}
+      father1: {age: 45}
+      child1: {age: 15}
+      mother2: {age: 43}
+      noncompliant_father2: {age: 45, is_tanf_work_requirement_noncompliant: true}
+      child2: {age: 15}
+      parent3: {age: 43}
+      child3: {age: 15}
+      uncle3: {age: 40}
+    tax_units:
+      family1: {members: [mother1, father1, child1]}
+      family2: {members: [mother2, noncompliant_father2, child2]}
+      family3: {members: [parent3, child3]}
+      separate3: {members: [uncle3]}
+    marital_units:
+      couple1: {members: [mother1, father1]}
+      c1: {members: [child1]}
+      couple2: {members: [mother2, noncompliant_father2]}
+      c2: {members: [child2]}
+      p3: {members: [parent3]}
+      c3: {members: [child3]}
+      u3: {members: [uncle3]}
+    spm_units:
+      family1: {members: [mother1, father1, child1]}
+      family2: {members: [mother2, noncompliant_father2, child2]}
+      family3: {members: [parent3, child3, uncle3]}
+    households:
+      home1: {members: [mother1, father1, child1], state_code: AR}
+      home2: {members: [mother2, noncompliant_father2, child2], state_code: AR}
+      home3: {members: [parent3, child3, uncle3], state_code: AR}
+  output:
+    meets_snap_work_requirements_person:
+      2026-01: [true, true, true, true, false, true, true, true, false]
+    # 785 x 9 + 808 x 3 for three people, 546 x 9 + 562 x 3 for two.
+    snap: [9489, 6600, 6600]
+
+- name: Blank answers stored as false leave a parent on Arkansas cash aid in SNAP
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 43
+        is_complying_with_tanf_work_requirements: false
+        is_tanf_work_requirement_noncompliant: false
+        own_children_in_household: 0
+        parent_1_id: 0
+        parent_2_id: 0
+      child:
+        age: 15
+        is_complying_with_tanf_work_requirements: false
+        is_tanf_work_requirement_noncompliant: false
+        own_children_in_household: 0
+        parent_1_id: 0
+        parent_2_id: 0
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    spm_units:
+      family: {members: [parent, child], receives_tanf: false}
+    households:
+      home: {members: [parent, child], state_code: AR}
+  output:
+    # 546 x 9 + 562 x 3
+    snap: 6600
+
+- name: A parent on Wisconsin cash aid beside a teenager stays in SNAP
+  period: 2026
+  input:
+    people:
+      parent: {age: 43}
+      child: {age: 15}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # Cash aid of $653 a month less the deduction, times 30 percent:
+    # (546 - 134) x 9 + (562 - 131) x 3
+    snap: 5001
+
+- name: An entered result of the time limit stands for its own person only
+  period: 2026
+  input:
+    people:
+      # One entry makes the result false for everybody without one, so the
+      # children need their own.
+      out1: {age: 43, meets_snap_abawd_work_requirements: false}
+      child1: {age: 15, meets_snap_abawd_work_requirements: true}
+      parent2: {age: 43}
+      child2: {age: 15, meets_snap_abawd_work_requirements: true}
+      out_in_january3:
+        age: 43
+        meets_snap_abawd_work_requirements: {2026-01: false}
+      child3: {age: 15, meets_snap_abawd_work_requirements: true}
+    tax_units:
+      family1: {members: [out1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [out_in_january3, child3]}
+    marital_units:
+      p1: {members: [out1]}
+      c1: {members: [child1]}
+      p2: {members: [parent2]}
+      c2: {members: [child2]}
+      p3: {members: [out_in_january3]}
+      c3: {members: [child3]}
+    spm_units:
+      family1: {members: [out1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [out_in_january3, child3]}
+    households:
+      home1: {members: [out1, child1], state_code: AR}
+      home2: {members: [parent2, child2], state_code: AR}
+      home3: {members: [out_in_january3, child3], state_code: AR}
+  output:
+    meets_snap_work_requirements_person:
+      2026-01: [false, true, true, true, false, true]
+      2026-02: [false, true, true, true, true, true]
+    # 298 x 9 + 306 x 3, 546 x 9 + 562 x 3, and 298 + 546 x 8 + 562 x 3.
+    snap: [3600, 6600, 6352]
+
+- name: A monthly time-limit answer of false applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026-01: false}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: &families
+      home_1: {members: [parent_1, child_1]}
+      home_2: {members: [parent_2, child_2]}
+    spm_units: *families
+    marital_units: &singles
+      p1: {members: [parent_1]}
+      c1: {members: [child_1]}
+      p2: {members: [parent_2]}
+      c2: {members: [child_2]}
+    households: &homes
+      home_1: {members: [parent_1, child_1], state_code: AR}
+      home_2: {members: [parent_2, child_2], state_code: AR}
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: false}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A monthly time-limit answer of true applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026-01: true}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: true}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A text year time-limit answer of false applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {"2026": false}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: false}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A text year time-limit answer of true applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {"2026": true}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: true}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A numeric year time-limit answer of false applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026: false}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: false}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A numeric year time-limit answer of true applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026: true}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: true}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: Only an Arkansas grandmother who joins TEA gets the TANF work exemption
+  period: 2026
+  input:
+    people:
+      outside: {age: 58, person_id: 1}
+      child1: {age: 15, person_id: 2, parent_1_id: 8, parent_2_id: 9}
+      inside: {age: 58, person_id: 11}
+      child2: {age: 15, person_id: 12, parent_1_id: 18, parent_2_id: 19}
+    tax_units:
+      family1: {members: [outside, child1]}
+      family2: {members: [inside, child2]}
+    marital_units:
+      g1: {members: [outside]}
+      c1: {members: [child1]}
+      g2: {members: [inside]}
+      c2: {members: [child2]}
+    spm_units:
+      family1: {members: [outside, child1], ar_tea_caretaker_relative_joins: false}
+      family2: {members: [inside, child2], ar_tea_caretaker_relative_joins: true}
+    households:
+      home1: {members: [outside, child1], state_code: AR}
+      home2: {members: [inside, child2], state_code: AR}
+  output:
+    ar_tea_unit_member:
+      2026-01: [false, true, true, true]
+    # 20 CAR 502-524(c). Only the child qualifies in the first family.
+    snap: [3600, 6600]

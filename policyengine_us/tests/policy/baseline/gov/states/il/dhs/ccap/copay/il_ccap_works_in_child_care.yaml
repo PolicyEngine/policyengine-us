@@ -1,0 +1,162 @@
+# IDHS 04.02.01 caps the chart amount for a qualifying parent.
+- name: Ordinary wages of $2,400 a month put a family of two in the $92 band.
+  period: 2026-01
+  input: &family
+    people: &people
+      parent: &parent
+        age: 35
+        employment_income: 28_800
+      child: &child
+        age: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 4_800
+    tax_units:
+      family: {members: &members [parent, child]}
+    spm_units:
+      family: {members: *members}
+    households:
+      family: {members: *members, state_code: IL}
+  output:
+    il_ccap_copay: 92
+
+- name: A qualifying parent pays $1 in January.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *parent, il_ccap_works_in_child_care: true}
+  output:
+    il_ccap_copay: 1
+
+- name: A December birthday leaves the worker parent paying $1 all year.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      parent:
+        <<: *parent
+        is_tax_unit_head_or_spouse: true
+        il_ccap_works_in_child_care:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      child:
+        age: 5
+        monthly_age:
+          2026-01: 4.133333
+          2026-02: 4.216666
+          2026-03: 4.3
+          2026-04: 4.383333
+          2026-05: 4.466666
+          2026-06: 4.55
+          2026-07: 4.633333
+          2026-08: 4.716666
+          2026-09: 4.8
+          2026-10: 4.883333
+          2026-11: 4.966666
+          2026-12: 5.05
+        is_tax_unit_dependent: true
+        is_in_k12_school: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_400
+    households:
+      family: {members: *members, state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 12 months x ($460 - $1).
+    il_ccap: 5_508
+
+- name: A grown child's work does not qualify the parent for a reduction.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head_or_spouse: true}
+      child: {age: 4}
+      grown_child: {age: 20, is_tax_unit_head_or_spouse: false, il_ccap_works_in_child_care: true}
+    spm_units:
+      family:
+        members: &three [parent, child, grown_child]
+        il_ccap_eligible: true
+        il_ccap_countable_income: 2_400
+        spm_unit_size: 2
+        il_ccap_table_b_applies: false
+    tax_units:
+      family: {members: *three}
+    households:
+      family: {members: *three, state_code: IL}
+  output:
+    il_ccap_copay: 92
+
+- name: The lowest Table B amount remains half the $1 minimum.
+  period: 2026-01
+  input: &worker
+    state_code: IL
+    is_tax_unit_head_or_spouse: true
+    il_ccap_works_in_child_care: true
+    il_ccap_eligible: true
+    il_ccap_countable_income: 1_200
+    spm_unit_size: 2
+    il_ccap_table_b_applies: true
+  output:
+    il_ccap_copay: 0.50
+
+- name: A protective care exemption still gives zero.
+  period: 2026-01
+  input:
+    <<: *worker
+    il_ccap_countable_income: 2_400
+    il_ccap_table_b_applies: false
+    il_ccap_protective_care_copay_exempt: true
+  output:
+    il_ccap_copay: 0
+
+- name: A no for everyone for the year changes nothing.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *parent, il_ccap_works_in_child_care: {2026: false}}
+      child: {<<: *child, il_ccap_works_in_child_care: {2026: false}}
+  output:
+    il_ccap_copay: 92
+
+- name: A yes for the year counts in each month.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *parent, il_ccap_works_in_child_care: {2026: true}}
+  output:
+    il_ccap_copay: 1
+
+- name: One family's entry leaves another family's copayment alone.
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *parent, il_ccap_works_in_child_care: true}
+      child: *child
+      other_parent: *parent
+      other_child: *child
+    tax_units:
+      first: {members: *members}
+      second: {members: &other [other_parent, other_child]}
+    spm_units:
+      first: {members: *members}
+      second: {members: *other}
+    households:
+      first: {members: *members, state_code: IL}
+      second: {members: *other, state_code: IL}
+  output:
+    il_ccap_copay: [1, 92]
