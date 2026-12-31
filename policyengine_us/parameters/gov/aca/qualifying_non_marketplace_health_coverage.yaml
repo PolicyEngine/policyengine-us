@@ -2,7 +2,7 @@ description: Qualifying non-Marketplace health coverage sources reported at inte
 values:
   2014-01-01:
     - has_esi
-    - medicaid_enrolled
+    - has_aca_medicaid_mec
     - receives_medicaid
     - has_medicaid_health_coverage_at_interview
     - has_chip_health_coverage_at_interview
@@ -21,3 +21,7 @@ metadata:
       href: https://uscode.house.gov/us/usc/t26/s5000A/#f-1
     - title: 26 CFR § 1.36B-2(c)(2) - Minimum essential coverage
       href: https://www.law.cornell.edu/cfr/text/26/1.36B-2#c_2
+    - title: 26 CFR § 1.5000A-2(b)(2)(v) - Medically needy Medicaid coverage
+      href: https://www.law.cornell.edu/cfr/text/26/1.5000A-2#b_2_v
+    - title: "CMS Medicaid Secretary-approved Minimum Essential Coverage #page 1,3,8"
+      href: https://www.medicaid.gov/medicaid/benefits/downloads/state-mec-designations.pdf#page=1

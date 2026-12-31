@@ -46,44 +46,51 @@ class medicaid_family_medically_needy_coverage_months(Variable):
     )
 
     def formula(person, period, parameters):
-        state = person.household("state_code_str", period)
-        in_fl = state == "FL"
-        in_tx = state == "TX"
-        if not (in_fl | in_tx).any():
-            return 0
+        return family_coverage(person, period, parameters)[0]
 
-        # Neither state requires parental deprivation for a covered
-        # caretaker. Texas covers only children and pregnant applicants.
-        groups = parameters(
-            period
-        ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
-        parent = groups.parent[state].astype(bool) & family_spenddown_caretaker(
-            person, period
+
+def family_coverage(person, period, parameters):
+    """Return covered months and whether any Texas month qualified directly."""
+    state = person.household("state_code_str", period)
+    in_fl = state == "FL"
+    in_tx = state == "TX"
+    if not (in_fl | in_tx).any():
+        return 0, False
+
+    # Neither state requires parental deprivation for a covered
+    # caretaker. Texas covers only children and pregnant applicants.
+    groups = parameters(
+        period
+    ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
+    parent = groups.parent[state].astype(bool) & family_spenddown_caretaker(
+        person, period
+    )
+    family_months = transitional_months(person, period)
+    no_tx_chip = in_tx & ~person("tx_medicaid_medically_needy_chip_eligible", period)
+    pregnant = groups.pregnant[state].astype(bool) & person("is_pregnant", period)
+    protected = np.zeros(state.shape, dtype=bool)
+    direct = np.zeros(state.shape, dtype=bool)
+    months = np.zeros(state.shape, dtype=int)
+    for month in period.get_subperiods(MONTH):
+        child = groups.child.child[state].astype(bool) & (
+            person("age_in_month", month) < groups.child.age_limit[state]
         )
-        family_months = transitional_months(person, period)
-        no_tx_chip = in_tx & ~person(
-            "tx_medicaid_medically_needy_chip_eligible", period
+        florida = in_fl & person("fl_medicaid_family_medically_needy_eligible", month)
+        texas = no_tx_chip & person(
+            "tx_medicaid_family_medically_needy_eligible", month
         )
-        pregnant = groups.pregnant[state].astype(bool) & person("is_pregnant", period)
-        protected = np.zeros(state.shape, dtype=bool)
-        months = np.zeros(state.shape, dtype=int)
-        for month in period.get_subperiods(MONTH):
-            child = groups.child.child[state].astype(bool) & (
-                person("age_in_month", month) < groups.child.age_limit[state]
-            )
-            florida = in_fl & person(
-                "fl_medicaid_family_medically_needy_eligible", month
-            )
-            texas = no_tx_chip & person(
-                "tx_medicaid_family_medically_needy_eligible", month
-            )
-            qualifies = (
-                (child | parent | pregnant)
-                & (florida | texas)
-                & (month.start.month > family_months)
-            )
-            # CMS SHO 21-007 Q9. A new spenddown is not required during
-            # the rest of pregnancy and the protected postpartum period.
-            protected = protected | (pregnant & qualifies)
-            months = months + (qualifies | protected)
-        return months
+        qualifies = (
+            (child | parent | pregnant)
+            & (florida | texas)
+            & (month.start.month > family_months)
+        )
+        # CMS assesses the initial budget, including its nonfinancial
+        # criteria. A protected pregnancy month does not create a new budget.
+        if in_tx.any():
+            spenddown = person("tx_medicaid_family_medically_needy_spend_down", month)
+            direct = direct | (texas & qualifies & ~protected & (spenddown == 0))
+        # CMS SHO 21-007 Q9. A new spenddown is not required during
+        # the rest of pregnancy and the protected postpartum period.
+        protected = protected | (pregnant & qualifies)
+        months = months + (qualifies | protected)
+    return months, direct

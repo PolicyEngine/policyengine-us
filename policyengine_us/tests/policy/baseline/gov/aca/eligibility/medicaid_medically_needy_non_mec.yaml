@@ -1,0 +1,163 @@
+# CMS designations, pages 1, 3 and 8. Medically needy Medicaid in Florida
+# never counts as MEC. Texas requires comprehensive coverage without a
+# spenddown. Keep the ACA tax credit's other income and coverage tests.
+- name: A Florida 20-year-old who meets one monthly spenddown keeps Marketplace eligibility.
+  period: 2026
+  input:
+    state_code: FL
+    age: 20
+    employment_income_before_lsr: 36_000
+    medicaid_family_medically_needy_expenses: {2026-06: 3_000}
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 1
+    medicaid_enrolled: true
+    medicaid_medically_needy_non_mec: true
+    is_aca_medicaid_mec_eligible: false
+    has_aca_medicaid_mec: false
+    has_qualifying_non_marketplace_health_coverage_at_interview: false
+    is_aca_marketplace_enrollee: true
+    is_aca_ptc_eligible: true
+
+- name: A Florida medically needy enrollee with no share of cost still lacks MEC.
+  period: 2026
+  input:
+    state_code: FL
+    age: 20
+    medicaid_category: MEDICALLY_NEEDY
+    aca_magi_fraction: 2.5
+  output:
+    medicaid_medically_needy_coverage_months: 12
+    medicaid_enrolled: true
+    medicaid_medically_needy_non_mec: true
+    is_aca_ptc_eligible: true
+
+- name: Texas pregnancy protection preserves the initial spenddown determination.
+  period: 2026
+  input:
+    state_code: TX
+    age: 31
+    is_pregnant: true
+    current_pregnancies: 1
+    employment_income_before_lsr: 50_000
+    tx_medicaid_family_medically_needy_income: {2026-09: 4_167, 2026-10: 0}
+    medicaid_family_medically_needy_expenses: {2026-09: 4_300, 2026-10: 100}
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 4
+    medicaid_enrolled: true
+    medicaid_medically_needy_non_mec: true
+    has_qualifying_non_marketplace_health_coverage_at_interview: false
+    is_aca_ptc_eligible: true
+
+- name: A Texas child qualifying without a required spenddown has MEC in the annual test.
+  period: 2026
+  input:
+    state_code: TX
+    age: 17
+    employment_income_before_lsr: 50_000
+    tx_medicaid_family_medically_needy_income: {2026-09: 4_167, 2026-10: 0}
+    medicaid_family_medically_needy_expenses: {2026-09: 4_300, 2026-10: 100}
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 2
+    medicaid_enrolled: true
+    medicaid_medically_needy_non_mec: false
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: Ordinary Texas pregnancy Medicaid remains qualifying coverage.
+  period: 2026
+  input:
+    state_code: TX
+    age: 31
+    is_pregnant: true
+    current_pregnancies: 1
+    employment_income_before_lsr: 36_000
+    medicaid_family_medically_needy_expenses: {2026-09: 4_300}
+  output:
+    medicaid_category: PREGNANT
+    medicaid_medically_needy_non_mec: false
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: Other qualifying insurance still blocks the credit for a Florida spenddown enrollee.
+  period: 2026
+  input:
+    state_code: FL
+    age: 20
+    employment_income_before_lsr: 36_000
+    has_esi: true
+    medicaid_family_medically_needy_expenses: {2026-06: 3_000}
+  output:
+    medicaid_medically_needy_non_mec: true
+    has_qualifying_non_marketplace_health_coverage_at_interview: true
+    is_aca_ptc_eligible: false
+
+- name: September spenddown before aging out in Texas
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 19
+    monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 19, 2026-11: 19, 2026-12: 19}
+    employment_income_before_lsr: 50_000
+    tx_medicaid_family_medically_needy_income: {2026-09: 4_167, 2026-10: 0}
+    medicaid_family_medically_needy_expenses: {2026-09: 4_300}
+    slcsp: 8_400
+    selected_marketplace_plan_premium_proxy: 8_400
+  output:
+    age_in_month: {2026-09: 18, 2026-10: 19}
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 1
+    tx_medicaid_family_medically_needy_eligible: {2026-09: true, 2026-10: true}
+    tx_medicaid_family_medically_needy_spend_down: {2026-10: 0}
+    medicaid_medically_needy_non_mec: true
+    used_aca_ptc: 3_420
+
+- name: Six months of Florida family coverage and one spenddown month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 31_725
+        medicaid_transitional_coverage_months: 6
+        medicaid_family_medically_needy_expenses: {2026-10: 3_000}
+        medicaid_cost_if_enrolled: 12_000
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child], slcsp: 12_000, selected_marketplace_plan_premium_proxy: 6_000}
+    households:
+      h: {members: [parent, child], state_code: FL}
+  output:
+    people:
+      parent:
+        medicaid_medically_needy_non_mec: true
+        medicaid: 7_000
+        is_aca_marketplace_enrollee: true
+    aca_required_contribution_percentage: 0.0419
+    marketplace_share_of_year_outside_family_medicaid: 0.5
+    aca_ptc: 10_670.72
+    used_aca_ptc: 5_335.36
+
+- name: Florida medically needy non-MEC after an advance credit award
+  period: 2026
+  input:
+    state_code: FL
+    age: 20
+    employment_income_before_lsr: 36_000
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    medicaid_family_medically_needy_expenses: {2026-06: 3_000}
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 1
+    medicaid_medically_needy_non_mec: true
+    is_aca_ptc_eligible: true
+    medicaid_enrolled: true
+    medicaid: 1_000
