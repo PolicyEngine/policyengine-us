@@ -1,12 +1,21 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     linked_child_count,
 )
 
 # A modelling choice, not a rule of the manual: from this many years between two adults
 # whom no entry calls a couple, one can be the other's parent.
 PARENT_AGE_GAP = 15
+
+# Another modelling choice: from this many years between a claimed adult and the
+# youngest child without known parents, the adult's child count covers younger filers
+# first, as a grandparent's would. A birth at that age is rare. Mothers aged 45 to 54
+# had about 7,000 of the 4,248,000 births of 2008 (Statistical Abstract of the United
+# States: 2012, table 80, from Births: Final Data for 2008).
+# https://www2.census.gov/library/publications/2011/compendia/statab/131ed/tables/vitstat.pdf#page=4
+GRANDPARENT_AGE_GAP = 45
 
 
 def parent_roles(person, period, parameters):
@@ -48,6 +57,26 @@ def parent_roles(person, period, parameters):
         person, period
     )
     filing = person("is_tax_unit_head_or_spouse", period)
+    # A claimed grandparent's count can mean the filer or spouse instead of the child.
+    # Skip a filer with parent ids. A link to this adult has already used up one
+    # child in linked_child_count, and other ids name somebody else.
+    youngest = person.spm_unit.min(where(parent_unknown, age, np.inf))
+    grandparent = (
+        adult
+        & person("is_tax_unit_dependent", period)
+        & ~filing
+        & (age - youngest >= GRANDPARENT_AGE_GAP)
+    )
+    if (grandparent & (remaining > 0)).any():
+        unlinked_filer = filing & ~has_parent_ids(person, period)
+        for member in group_member_indices(person.tax_unit):
+            younger_filer = (
+                (member >= 0)
+                & unlinked_filer[member]
+                & (unit[member] == unit)
+                & (age - age[member] >= PARENT_AGE_GAP)
+            )
+            remaining = remaining - (grandparent & younger_filer)
     local = (person.household.min(where(parent_unknown, unit, np.inf)) == unit) & (
         person.household.max(where(parent_unknown, unit, -np.inf)) == unit
     )

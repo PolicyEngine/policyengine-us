@@ -364,3 +364,206 @@
     ca_tanf_exempt: [true, false]
     ca_tanf_assistance_unit_size: [1, 2]
     ca_tanf: [9_753, 11_211]
+
+# Without parent IDs, a claimed grandparent's child count can mean the filer.
+# The amounts of these cases count a pensioner whom MPP 82-820.3 leaves out.
+- name: A claimed grandparent's child count can mean the filer.
+  period: 2026
+  input: &claimed_grandparent
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 7}
+      grandparent: {age: 62, is_tax_unit_dependent: true, own_children_in_household: 1, tax_exempt_private_pension_income: 14_400}
+    tax_units:
+      claimant: {members: [parent, child, grandparent]}
+    spm_units:
+      family: {members: [parent, child, grandparent], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child, grandparent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_parent_or_spouse: [true, false, false]
+    # 12 x $1,039. The manual gives the child alone 9 x $809 + 3 x $824 =
+    # $9,753. Entering ca_tanf_is_assistance_unit_member as false for the
+    # grandparent gives that.
+    ca_tanf: 12_468
+
+- name: A claimed adult 45 years older than the child counts as the grandparent.
+  period: 2026
+  input:
+    <<: *claimed_grandparent
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 7}
+      grandparent: {age: 52, is_tax_unit_dependent: true, own_children_in_household: 1, tax_exempt_private_pension_income: 14_400}
+  output:
+    ca_tanf_parent_or_spouse: [true, false, false]
+    ca_tanf: 12_468  # By the manual $9,753, as in the case above.
+
+- name: A claimed adult 44 years older than the child keeps the child count.
+  period: 2026
+  input:
+    <<: *claimed_grandparent
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 7}
+      grandparent: {age: 51, is_tax_unit_dependent: true, own_children_in_household: 1, tax_exempt_private_pension_income: 14_400}
+  output:
+    ca_tanf_parent_or_spouse: [false, false, true]
+    # The pension is above the maximum. The manual gives $9,753 if this adult
+    # is the grandparent. The child's parent_1_id settles who the parent is.
+    ca_tanf: 0
+
+- name: A parent 45 years older than the child counts as the grandparent without parent IDs.
+  period: 2026
+  input: &claimed_parent
+    people:
+      filer: {age: 26, tax_exempt_private_pension_income: 14_400}
+      claimed: {age: 53, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      child: {age: 8}
+    tax_units:
+      claimant: {members: [filer, claimed, child]}
+    spm_units:
+      family: {members: [filer, claimed, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [filer, claimed, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_parent_or_spouse: [true, false, false]
+    # The manual gives $9,753 if the claimed adult is the child's parent. The
+    # child's parent_1_id or the filer's own parent IDs settle it.
+    ca_tanf: 0
+
+# The next cases check only who the parent is.
+- name: A claimed parent of 42 keeps the child count without parent IDs.
+  period: 2026
+  input:
+    <<: *claimed_parent
+    people:
+      filer: {age: 26, tax_exempt_private_pension_income: 14_400}
+      claimed: {age: 42, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      child: {age: 8}
+  output:
+    ca_tanf_parent_or_spouse: [false, true, false]
+
+- name: A sibling of 42 with the same absent parents keeps the child count.
+  period: 2026
+  input:
+    <<: *claimed_parent
+    people:
+      filer: {age: 26, parent_1_id: 8, parent_2_id: 9, tax_exempt_private_pension_income: 14_400}
+      claimed: {age: 42, parent_1_id: 8, parent_2_id: 9, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      child: {age: 8}
+  output:
+    ca_tanf_parent_or_spouse: [false, true, false]
+
+- name: A sibling of 40 with the same absent parents keeps the child count.
+  period: 2026
+  input:
+    <<: *claimed_parent
+    people:
+      filer: {age: 25, parent_1_id: 8, parent_2_id: 9, employment_income: 20_000}
+      claimed: {age: 40, parent_1_id: 8, parent_2_id: 9, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      child: {age: 7}
+  output:
+    ca_tanf_parent_or_spouse: [false, true, false]
+
+- name: A claimed parent's count can mean one joint filer and the minor.
+  period: 2025
+  input:
+    people:
+      filer: {age: 25, tax_unit_role_input: HEAD, employment_income: 20_000}
+      spouse: {age: 26, tax_unit_role_input: SPOUSE, parent_1_id: 8, parent_2_id: 9}
+      parent: {age: 45, tax_unit_role_input: DEPENDENT, own_children_in_household: 2, receives_ssi: true}
+      child: {age: 7, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      couple: {members: [filer, spouse]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      joint: {members: [filer, spouse, parent, child]}
+    spm_units:
+      family: {members: [filer, spouse, parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [filer, spouse, parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_parent_or_spouse: [false, false, true, false]
+
+- name: A filer's absent parents keep the claimed adult's child count.
+  period: 2026
+  input:
+    <<: *claimed_parent
+    people:
+      filer: {age: 26, parent_1_id: 8, parent_2_id: 9}
+      claimed: {age: 55, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      child: {age: 7}
+  output:
+    ca_tanf_parent_or_spouse: [false, true, false]
+
+- name: A filer who lives elsewhere is not in the claimed adult's child count.
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, tax_unit_role_input: HEAD}
+      parent: {age: 62, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      relative: {age: 64, tax_unit_role_input: DEPENDENT}
+      child: {age: 7, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      filer: {members: [filer]}
+      parent: {members: [parent]}
+      relative: {members: [relative]}
+      child: {members: [child]}
+    tax_units:
+      claimant: {members: [filer, parent, relative, child]}
+    spm_units:
+      elsewhere: {members: [filer]}
+      family: {members: [parent, relative, child], is_tanf_enrolled: true}
+    households:
+      elsewhere: {members: [filer], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home: {members: [parent, relative, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_parent_or_spouse: [false, true, false, false]
+
+# The claimed parent is 43 years older than the own child, and 47 years older
+# than the other family's.
+- name: A claimed grandparent followed by an unrelated claimed parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 4}
+      grandparent: {age: 62, is_tax_unit_dependent: true, own_children_in_household: 1}
+      filer: {age: 26}
+      claimed: {age: 51, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      other_child: {age: 8}
+    tax_units:
+      kin: {members: [parent, child, grandparent]}
+      unrelated: {members: [filer, claimed, other_child]}
+    spm_units:
+      kin: {members: [parent, child, grandparent], is_tanf_enrolled: true}
+      unrelated: {members: [filer, claimed, other_child], is_tanf_enrolled: true}
+    households:
+      kin: {members: [parent, child, grandparent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unrelated: {members: [filer, claimed, other_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_parent_or_spouse: [true, false, false, false, true, false]
+
+- name: A claimed grandparent preceded by an unrelated claimed parent.
+  period: 2026
+  input:
+    people:
+      filer: {age: 26}
+      claimed: {age: 51, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      other_child: {age: 8}
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 4}
+      grandparent: {age: 62, is_tax_unit_dependent: true, own_children_in_household: 1}
+    tax_units:
+      unrelated: {members: [filer, claimed, other_child]}
+      kin: {members: [parent, child, grandparent]}
+    spm_units:
+      unrelated: {members: [filer, claimed, other_child], is_tanf_enrolled: true}
+      kin: {members: [parent, child, grandparent], is_tanf_enrolled: true}
+    households:
+      unrelated: {members: [filer, claimed, other_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      kin: {members: [parent, child, grandparent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_parent_or_spouse: [false, true, false, true, false, false]
