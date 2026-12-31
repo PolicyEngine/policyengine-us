@@ -1,3 +1,12 @@
+## [2.301.25] - 2026-12-31
+
+### Fixed
+
+- From 2021, Ohio's joint filing credit counts a spouse's wages in full alongside exempt interest, U.S. government interest, capital losses and rental losses other than farm rental losses, unless the spouse has an unspecified Ohio addition or subtraction. In 2022, a couple earning $100,000 and $5,000 with $5,000 of exempt interest earned by the second spouse gets $136.73 instead of $0, while $5,000 of capital gain distributions alone for that spouse no longer meets the $500 threshold, reducing the credit from $136.73 to $0. Such distributions no longer count in 2015 through 2020 either. Unmarried parents on one return can receive up to $650 a year in error unless they enter tax unit roles for everyone.
+- WIC counts farm profit and profit from a specified service business from 2009, and Head Start and Early Head Start count both from 2021. An Ohio parent earning $90,000 from a practice with a four-year-old child and no categorical eligibility no longer qualifies for the child's WIC food package or a Head Start place worth about $14,500 a year before inflation adjustments.
+- Round projected federal personal exemption amounts down to a multiple of $50 from 2028. The income test for qualifying relatives now uses the rounded projection.
+
+
 ## [2.301.24] - 2026-12-31
 
 ### Fixed
