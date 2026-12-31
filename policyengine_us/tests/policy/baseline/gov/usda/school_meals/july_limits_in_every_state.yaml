@@ -71,7 +71,9 @@
       ca: {members: [p7, c7], state_code: CA}
       ga: {members: [p8, c8], state_code: GA}
   output:
-    # FL 90 * 5.29 = 476.10. NY, ND ($40,880 to $47,587.50) and GA 90 * 5.99 = 539.10.
+    # FL 90 * 5.29 = 476.10. NY, ND ($40,880 to $42,300) and GA 90 * 5.99 = 539.10.
+    # North Dakota's own limit is 225% from July 2025 ($47,587.50). The model reads
+    # January's 200% for the whole year.
     # PA 90 * (2.37 - 0.39) + 90 * 5.99 = 717.30. CA 180 * 5.99 = 1,078.20.
     # HI ($43,475 to $44,992) and PR ($37,814 to $39,128) 90 * 7.08 = 637.20.
     school_meal_net_subsidy: [476.1000, 539.1000, 717.3000, 539.1000, 637.2000, 637.2000, 1_078.2000, 539.1000]
@@ -325,3 +327,121 @@
   output:
     # Projected reduced-price rate for July onward, 90 * 5.82 = 523.80.
     school_meal_net_subsidy: 523.8000
+
+# Reported SNAP or TANF brings an approval that lasts through June, also when the
+# receipt stops earlier (7 CFR 245.6(c)(1)). Each month has 15 school days.
+- name: Reported SNAP or TANF ends last year's limits from its first month in Florida.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 38, employment_income: 27_000}
+      c1: {age: 9}
+      p2: {age: 38, employment_income: 27_000}
+      c2: {age: 9}
+      p3: {age: 38, employment_income: 27_000}
+      c3: {age: 9}
+      p4: {age: 38, employment_income: 27_000}
+      c4: {age: 9}
+      p5: {age: 38, employment_income: 27_000}
+      c5: {age: 9}
+      p6: {age: 38, employment_income: 27_000}
+      c6: {age: 9}
+    spm_units:
+      january:
+        <<: *unit25
+        receives_snap: &january
+          2025-01: true
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: false
+      spring:
+        <<: *unit25
+        members: [p2, c2]
+        receives_snap: {<<: *january, 2025-01: false, 2025-03: true, 2025-04: true}
+      june:
+        <<: *unit25
+        members: [p3, c3]
+        receives_snap: {<<: *january, 2025-01: false, 2025-06: true}
+      july:
+        <<: *unit25
+        members: [p4, c4]
+        receives_snap: {<<: *january, 2025-01: false, 2025-07: true}
+      tanf:
+        <<: *unit25
+        members: [p5, c5]
+        receives_tanf: *january
+      none:
+        <<: *unit25
+        members: [p6, c6]
+        receives_snap: false
+        receives_tanf: false
+    households:
+      a: {members: [p1, c1], state_code: FL}
+      b: {members: [p2, c2], state_code: FL}
+      c: {members: [p3, c3], state_code: FL}
+      d: {members: [p4, c4], state_code: FL}
+      e: {members: [p5, c5], state_code: FL}
+      f: {members: [p6, c6], state_code: FL}
+  output:
+    # $27,000 lies between the free limits of $26,572 and $27,495. SNAP or TANF in
+    # January gives 180 * 5.99 = 1,078.20. March gives 30 * 5.29 + 150 * 5.99 =
+    # 1,057.20, June 75 * 5.29 + 105 * 5.99 = 1,025.70. July and no receipt give
+    # 90 * 5.29 + 90 * 5.99 = 1,015.20.
+    school_meal_net_subsidy: [1_078.2000, 1_057.2000, 1_025.7000, 1_015.2000, 1_078.2000, 1_015.2000]
+
+- name: A Florida family with SNAP in December leaves another family's January SNAP alone.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &two
+      p1: {age: 38, employment_income: 27_000}
+      c1: {age: 9}
+      p2: {age: 38, employment_income: 27_000}
+      c2: {age: 9}
+    spm_units:
+      a: {<<: *unit25, receives_snap: {2025-01: true}}
+      b: {<<: *unit25, members: [p2, c2], receives_snap: {2025-12: true}}
+    households: &two_homes
+      a: {members: [p1, c1], state_code: FL}
+      b: {members: [p2, c2], state_code: FL}
+  output:
+    # Each amount equals that family's own calculation. SNAP from January gives
+    # 180 * 5.99 = 1,078.20. SNAP from December leaves January through June at last
+    # year's limits, 90 * 5.29 + 90 * 5.99 = 1,015.20.
+    school_meal_net_subsidy: [1_078.2000, 1_015.2000]
+
+- name: Reversing the order leaves the two Florida families' SNAP months independent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: *two
+    spm_units:
+      a: {<<: *unit25, receives_snap: {2025-12: true}}
+      b: {<<: *unit25, members: [p2, c2], receives_snap: {2025-01: true}}
+    households: *two_homes
+  output:
+    # As above, 1,015.20 with SNAP from December and 1,078.20 with SNAP from January.
+    school_meal_net_subsidy: [1_015.2000, 1_078.2000]
+
+- name: SNAP in January alone keeps a Florida family's year at the July limits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 38, employment_income: 27_000}
+      c1: {age: 9}
+    spm_units:
+      a: {<<: *unit25, receives_snap: {2025-01: true}}
+    households: *home
+  output:
+    # 180 * 5.99 = 1,078.20, as beside the family with SNAP in December.
+    school_meal_net_subsidy: 1_078.2000
