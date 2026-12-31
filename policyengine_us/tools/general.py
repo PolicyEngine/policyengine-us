@@ -419,7 +419,9 @@ def earliest_input_year(simulation):
     ``social_security_disability_cola_override``,
     ``social_security_survivors_cola_override`` and
     ``social_security_dependents_cola_override`` are excluded by exact name
-    for the same reason. Legacy ``social_security_*_cola_withheld`` inputs
+    for the same reason. The Kansas answer
+    ``ks_fstc_disability_lasted_all_year`` is excluded too, because it says
+    nothing about a year's income. Legacy ``social_security_*_cola_withheld`` inputs
     still count, preserving their existing income-history behavior. Formulas
     that read this cache their result, so inputs set after they have run do
     not change it.
@@ -438,6 +440,7 @@ def earliest_input_year(simulation):
                 "social_security_disability_cola_override",
                 "social_security_survivors_cola_override",
                 "social_security_dependents_cola_override",
+                "ks_fstc_disability_lasted_all_year",
             )
             and variable in variables
             and not variables[variable].is_neutralized
