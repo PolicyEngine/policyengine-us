@@ -227,6 +227,170 @@
     families: *one_home
     households: *kansas_home
   output:
-    # $800 / 4.3 = $186.05 a week.
-    is_snap_work_registration_exempt_employed: {2026-06: false, 2026-07: true}
-    snap: {2026-06: 0}
+    # $800 / 4.3 = $186.05 a week, but no month beside June has low wages, so
+    # the job can have started within June. The average keeps the 168.
+    is_snap_work_registration_exempt_employed: {2026-06: true, 2026-07: true}
+    snap: {2026-06: 168}
+
+- name: Case 13, $400 a month to March and $3,200 from April, nothing entered for the used months.
+  period: 2026
+  input:
+    people:
+      worker: &no_count
+        age: 35
+        employment_income: 30_000
+        monthly_employment_income:
+          {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 3200, 2026-05: 3200, 2026-06: 3200,
+           2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+    tax_units: *one_home
+    spm_units: *one_home
+    families: *one_home
+    households: *kansas_home
+  output:
+    # 30000 / 52 = $576.92 a week. The time limit reads a blank count as three
+    # used months, so the average stays. With no month used the law gives the
+    # same 3 x 264 = 792.
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-03: true, 2026-04: true}
+    snap: {2026-01: 264, 2026-03: 264, 2026-04: 0, 2026: 792}
+
+- name: Case 14, the same worker with the default of -1 entered.
+  period: 2026
+  input:
+    people:
+      worker:
+        <<: *no_count
+        snap_abawd_countable_months_used: -1
+    tax_units: *one_home
+    spm_units: *one_home
+    families: *one_home
+    households: *kansas_home
+  output:
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-03: true}
+    snap: {2026-01: 264, 2026: 792}
+
+- name: Case 15, the same worker with 0 entered.
+  period: 2026
+  input:
+    people:
+      worker:
+        <<: *no_count
+        snap_abawd_countable_months_used: 0
+    tax_units: *one_home
+    spm_units: *one_home
+    families: *one_home
+    households: *kansas_home
+  output:
+    # Not exempt, but the three months are left: 3 x 264 = 792.
+    is_snap_work_registration_exempt_employed: {2026-01: false, 2026-03: false, 2026-04: true}
+    snap: {2026-01: 264, 2026: 792}
+
+- name: Case 16, a count entered for the year before doesn't stand for this year.
+  period: 2027
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 21_600
+        snap_abawd_countable_months_used: {2026: 3}
+        monthly_employment_income:
+          {2027-01: 400, 2027-02: 400, 2027-03: 400, 2027-04: 400, 2027-05: 400, 2027-06: 400,
+           2027-07: 3200, 2027-08: 3200, 2027-09: 3200, 2027-10: 3200, 2027-11: 3200, 2027-12: 3200}
+    tax_units: *one_home
+    spm_units: *one_home
+    families: *one_home
+    households: *kansas_home
+  output:
+    snap_counts_pay_by_month: true
+    is_snap_work_registration_exempt_employed: {2027-01: true, 2027-07: true}
+
+- name: Case 17, a job that starts late in June, no work hours entered.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 20_000
+        unemployment_compensation: 5_000
+        unemployment_compensation_months: 5
+        unemployment_compensation_start_month: 1
+        snap_abawd_countable_months_used: 3
+        monthly_employment_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 800,
+           2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        monthly_unemployment_compensation:
+          {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *one_home
+    spm_units: *one_home
+    families: *one_home
+    households: *kansas_home
+  output:
+    # 298 - ceil(0.3 x (800 x 0.8 - 209)) = 168.
+    is_snap_work_registration_exempt_employed: {2026-06: true, 2026-07: true}
+    snap: {2026-06: 168}
+
+- name: Case 18, $800 in May and in June, no work hours entered.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 20_800
+        unemployment_compensation: 4_000
+        unemployment_compensation_months: 4
+        unemployment_compensation_start_month: 1
+        snap_abawd_countable_months_used: 3
+        monthly_employment_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 800, 2026-06: 800,
+           2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        monthly_unemployment_compensation:
+          {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *one_home
+    spm_units: *one_home
+    families: *one_home
+    households: *kansas_home
+  output:
+    # Two low months in a row: $800 / 4.3 = $186.05 a week, below $217.50.
+    is_snap_work_registration_exempt_employed: {2026-05: false, 2026-06: false, 2026-07: true}
+    snap: {2026-05: 0, 2026-06: 0}
+
+- name: Case 19, a blank count beside a home that entered three used months.
+  period: 2026
+  input:
+    people:
+      worker: *no_count
+      other: &low_at_the_end
+        age: 35
+        employment_income: 32_800
+        snap_abawd_countable_months_used: 3
+        monthly_employment_income:
+          {2026-01: 3200, 2026-02: 3200, 2026-03: 3200, 2026-04: 3200, 2026-05: 3200, 2026-06: 3200,
+           2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 400, 2026-12: 400}
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: &two_kansas_homes
+      first: {members: [worker], state_code: KS}
+      second: {members: [other], state_code: KS}
+  output:
+    # The first home keeps the 792 of Case 13. The second is over the gross
+    # income limit to October and not exempt in November and December.
+    is_snap_work_registration_exempt_employed:
+      {2026-01: [true, true], 2026-10: [true, true], 2026-11: [true, false], 2026-12: [true, false]}
+    snap: {2026-01: [264, 0], 2026-11: [0, 0], 2026-12: [0, 0], 2026: [792, 0]}
+
+- name: Case 20, the home with three used months first.
+  period: 2026
+  input:
+    people:
+      worker: *low_at_the_end
+      other: *no_count
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas_homes
+  output:
+    is_snap_work_registration_exempt_employed:
+      {2026-01: [true, true], 2026-10: [true, true], 2026-11: [false, true], 2026-12: [false, true]}
+    snap: {2026-01: [0, 264], 2026-11: [0, 0], 2026-12: [0, 0], 2026: [0, 792]}
