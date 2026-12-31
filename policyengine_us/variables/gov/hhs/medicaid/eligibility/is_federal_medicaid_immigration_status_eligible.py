@@ -27,8 +27,9 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
         "from 2027. Medicare Savings Programs (QMB, SLMB and QI) and their "
         "premium calculations use the status list for each month. "
         "Medicare Savings Programs take a person's own yearly entry first, "
-        "but end coverage on October 1, 2026 for statuses the list removes "
-        "unless the lawfully residing option applies. "
+        "but from October 1, 2026 only for statuses that 42 U.S.C. "
+        "1396b(v)(5) keeps, Compact residents among them, and under the "
+        "lawfully residing option. "
         "The test also assumes every state covers qualified noncitizens "
         "who are exempt from or past the bar, though 8 U.S.C. 1612(b)(1) lets "
         "each state decide."
@@ -71,16 +72,18 @@ def _has_own_answer(person, name, year):
         or simulation.default_input_period
     )
 
+    # Core stores a yearly entry from its first month on, so an answer dated July
+    # belongs to the year that starts then.
     def answered(value):
         if isinstance(value, dict):
             return any(
-                item is not None and to_period(str(key)).this_year == year
+                item is not None and to_period(str(key)).start == year.start
                 for key, item in value.items()
             )
         return (
             value is not None
             and default is not None
-            and to_period(default).this_year == year
+            and to_period(default).start == year.start
         )
 
     # Axes repeat the original people in order.
@@ -122,12 +125,14 @@ def federal_medicaid_immigration_status_eligible(person, period, parameters):
     own = _has_own_answer(person, name, year)
     if not own.any():
         return eligible
-    # 42 U.S.C. 1396b(v)(5) ends some statuses on October 1, 2026. An answer
-    # for the year doesn't carry such a status past that day.
+    answer = person(name, year)
+    # From October 1, 2026, 42 U.S.C. 1396b(v)(5) pays only for the statuses on its
+    # list, so an answer for the year carries no other status past that day. The
+    # statute's list also has Compact residents.
     before = parameters("2026-09-30").gov.hhs.medicaid.eligibility
-    ended = (
-        np.isin(immigration_status_str, before.eligible_immigration_statuses)
-        & ~eligible_immigration_status
-        & ~lawfully_residing_option_eligible
-    )
-    return where(own, person(name, year) & ~ended, eligible)
+    if set(before.eligible_immigration_statuses) - set(p.eligible_immigration_statuses):
+        compact = immigration_status == immigration_status.possible_values.COFA_RESIDENT
+        answer = answer & (
+            eligible_immigration_status | compact | lawfully_residing_option_eligible
+        )
+    return where(own, answer, eligible)

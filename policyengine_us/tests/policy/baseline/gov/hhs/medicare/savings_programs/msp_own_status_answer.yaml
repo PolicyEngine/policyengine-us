@@ -230,3 +230,106 @@
   output:
     msp_part_b_premium_coverage: [0.0000, 2_434.8000]
     msp_part_b_premium_coverage_before_medicaid: [0.0000, 2_434.8000]
+
+# $14,400 / 12 - $20 = $1,180, within the $1,330 QMB limit, for both citizens.
+# Part A 12 x $565 = $6,780 and Part B 12 x $202.90 = $2,434.80 each. The answer dated
+# July belongs to the year that starts in July, so citizenship decides for 2026.
+- name: An answer dated January leaves a home with an answer dated July alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      january: &january
+        age: 71
+        medicare_enrolled: true
+        medicare_quarters_of_coverage: 25
+        social_security_retirement: 14_400
+        is_federal_medicaid_immigration_status_eligible: {2026-01: true}
+      july: &july
+        age: 71
+        medicare_enrolled: true
+        medicare_quarters_of_coverage: 25
+        social_security_retirement: 14_400
+        is_federal_medicaid_immigration_status_eligible: {2026-07: true}
+    households:
+      a: {members: [january], state_code: TX}
+      b: {members: [july], state_code: TX}
+    families: &dated
+      a: {members: [january]}
+      b: {members: [july]}
+    tax_units: *dated
+    marital_units: *dated
+    spm_units: *dated
+  output: &both
+    msp_part_a_premium_coverage: [6_780.0000, 6_780.0000]
+    msp_part_b_premium_coverage: [2_434.8000, 2_434.8000]
+
+- name: An answer dated July in the first home gives the same amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      july: *july
+      january: *january
+    households:
+      b: {members: [july], state_code: TX}
+      a: {members: [january], state_code: TX}
+    families: &dated_reverse
+      b: {members: [july]}
+      a: {members: [january]}
+    tax_units: *dated_reverse
+    marital_units: *dated_reverse
+    spm_units: *dated_reverse
+  output: *both
+
+# January starts the year, so the bar holds for all of 2026, 0 x $202.90 = $0.
+- name: A false answer dated January counts for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *resident
+    is_federal_medicaid_immigration_status_eligible: {2026-01: false}
+  output: *zero
+
+# No answer for the year from January, so the default five years give 12 x $202.90.
+- name: A false answer dated February does not count for the year from January
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *resident
+    is_federal_medicaid_immigration_status_eligible: {2026-02: false}
+  output: *full
+
+# 8 USC 1641(c)(4) qualifies T status, but 42 USC 1396b(v)(5) leaves it out from
+# October 1, 2026: 9 x $202.90 = $1,826.10.
+# The model's Medicare list has neither T status nor Compact residents, so these
+# cases enter Medicare eligibility too.
+- name: A true answer for T status ends in September 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &t_status
+    <<: *resident
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    is_medicare_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+  output:
+    msp_part_b_premium_coverage: 1_826.1000
+    msp_part_b_premium_coverage_before_medicaid: 1_826.1000
+
+# T status isn't on the list in any month of 2027, 0 x $209.40 = $0.
+- name: A true answer for T status gives nothing in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *t_status
+  output: *zero
+
+# 42 USC 1396b(v)(5)(B)(iv) keeps Compact residents, 12 x $202.90 = $2,434.80.
+- name: A Compact resident's true answer holds after September 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *resident
+    immigration_status: COFA_RESIDENT
+    is_medicare_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+  output: *full
