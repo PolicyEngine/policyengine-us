@@ -19,7 +19,9 @@ class eitc_relevant_investment_income(Variable):
         "through Form 1040 lines 3b and 7a. The election is not modeled, which "
         "can overstate the credit for a parent who makes it. Capital gains "
         "use each filer's nonzero capital_gains total or their short- and "
-        "long-term components. A tax unit net_capital_gains override "
+        "long-term components. An unrelated member of the tax unit and a "
+        "child whose dependency claim was released aren't on this return. "
+        "A tax unit net_capital_gains override "
         "is not read. The passive basket (lines 11-13) nets rental income, "
         "farm rental income, passive partnership and S corporation income "
         "and passive estate and trust income (Schedule E line 34a column (d) "
@@ -99,7 +101,10 @@ class eitc_relevant_investment_income(Variable):
         # supplied that total. So a net_capital_gains amount supplied for the
         # tax unit is not read.
         person = tax_unit.members
-        filer = ~person("is_tax_unit_dependent", period)
+        # A child whose dependency claim was released files a return of their own.
+        filer = on_federal_return(person, period) & ~person(
+            "eitc_dependency_claim_released", period
+        )
         filer_gains = tax_unit.sum(filer * person_schedule_d_gains(person, period))
         # Capital gain distributions (Form 1099-DIV box 2a) are not negative,
         # so each filer's input is floored at zero, as in irs_gross_income.

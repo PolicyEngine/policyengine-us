@@ -18,4 +18,6 @@ class eitc_dependency_claim_released(Variable):
     Enter is_tax_unit_dependent as false for that child. On the other
     parent's return, enter the child's actual residence using
     eitc_child_lived_with_taxpayer_more_than_half_year instead.
+    The child's own capital gains don't count in the custodial parent's
+    investment income, but the child's wages still count in the parent's earnings.
     """
