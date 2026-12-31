@@ -311,3 +311,82 @@
     dc_tanf_countable_disability_benefits: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     # The payment for everybody at home: $803 for three people, $629 for two.
     dc_tanf: [9_636, 7_548, 9_636, 9_636, 9_636]
+
+- name: Case 10, children who may be two families keep the payment for everybody at home.
+  # 1: an adult of 22 lives with two younger half-siblings who share no parent with
+  # each other. Their fathers, in homes 2 and 3, claim them. One child has $800.
+  # 4: two sisters. One has children of 10 and 8 and a $1,200 pension, the other a
+  # child of 6. The child of 8 gets SSI and shares a father with the child of 6.
+  # 5: an adult of 22 claims a half-sibling of 12 and has an $800 pension.
+  # 6: an adult of 26 claims two own children and a niece of 13, who has $700. The
+  # baby has no eligible immigration status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult1: {age: 22, person_id: 11}
+      first_child1: {age: 12, person_id: 12, is_tax_unit_dependent: true, disability_benefits: 9_600}
+      second_child1: {age: 10, person_id: 13, is_tax_unit_dependent: true}
+      father2: {age: 41, person_id: 21}
+      father3: {age: 44, person_id: 31}
+      first4: {age: 35, person_id: 41, disability_benefits: 14_400}
+      second4: {age: 37, person_id: 42}
+      first_child4: {age: 10, person_id: 43, is_tax_unit_dependent: true, parent_1_id: 41, parent_2_id: 91}
+      second_child4: {age: 8, person_id: 44, is_tax_unit_dependent: true, parent_1_id: 41, parent_2_id: 92, ssi: 5_100}
+      third_child4: {age: 6, person_id: 45, is_tax_unit_dependent: true, parent_1_id: 42, parent_2_id: 92}
+      adult5: {age: 22, person_id: 51, disability_benefits: 9_600}
+      child5: {age: 12, person_id: 52, is_tax_unit_dependent: true}
+      adult6: {age: 26, person_id: 61, own_children_in_household: 2}
+      child6: {age: 9, person_id: 62, is_tax_unit_dependent: true}
+      niece6: {age: 13, person_id: 63, is_tax_unit_dependent: true, disability_benefits: 8_400}
+      baby6: {age: 1, person_id: 64, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED}
+    tax_units:
+      return1: {members: [adult1]}
+      return2: {members: [father2, first_child1]}
+      return3: {members: [father3, second_child1]}
+      return4: {members: [first4, first_child4, second_child4]}
+      return5: {members: [second4, third_child4]}
+      return6: {members: [adult5, child5]}
+      return7: {members: [adult6, child6, niece6, baby6]}
+    spm_units:
+      unit1: {members: [adult1, first_child1, second_child1], dc_tanf_meets_work_requirements: true}
+      unit2: {members: [father2], dc_tanf_meets_work_requirements: true}
+      unit3: {members: [father3], dc_tanf_meets_work_requirements: true}
+      unit4: {members: [first4, second4, first_child4, second_child4, third_child4], dc_tanf_meets_work_requirements: true}
+      unit5: {members: [adult5, child5], dc_tanf_meets_work_requirements: true}
+      unit6: {members: [adult6, child6, niece6, baby6], dc_tanf_meets_work_requirements: true}
+    households:
+      home1: {members: [adult1, first_child1, second_child1], state_code: DC}
+      home2: {members: [father2], state_code: DC}
+      home3: {members: [father3], state_code: DC}
+      home4: {members: [first4, second4, first_child4, second_child4, third_child4], state_code: DC}
+      home5: {members: [adult5, child5], state_code: DC}
+      home6: {members: [adult6, child6, niece6, baby6], state_code: DC}
+  output:
+    dc_tanf_countable_disability_benefits: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    # $803, $983 for four people without SSI, $629 and $983 a month. By law up to
+    # $629 for the child of 10 and the adult in home 1, $629 for the second sister and
+    # the child of 6, $504 for the child in home 5, and $629 for the adult and the
+    # child of 9 in home 6.
+    dc_tanf: [9_636, 0, 0, 11_796, 7_548, 11_796]
+
+- name: Case 11, a child on SSI doesn't make two unrelated children siblings.
+  # Each child shares a parent with the child on SSI, but not with the other one.
+  # Only siblings share a General Assistance unit (ESA Policy Manual, PDF page 93),
+  # and a child on SSI isn't in it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, person_id: 11}
+      first_child: {age: 12, person_id: 12, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 91, parent_2_id: 92, disability_benefits: 4_800}
+      child_on_ssi: {age: 10, person_id: 13, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 92, parent_2_id: 93, ssi: 5_100}
+      third_child: {age: 8, person_id: 14, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 93, parent_2_id: 94}
+    tax_units:
+      return1: {members: [adult, first_child, child_on_ssi, third_child]}
+    spm_units:
+      unit1: {members: [adult, first_child, child_on_ssi, third_child]}
+    households:
+      home1: {members: [adult, first_child, child_on_ssi, third_child], state_code: DC}
+  output:
+    dc_tanf_countable_disability_benefits: [0, 0, 0, 0]
