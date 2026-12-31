@@ -1,3 +1,11 @@
+## [2.301.15] - 2026-12-31
+
+### Fixed
+
+- Count both spouses' resources against Colorado Old Age Pension's limit for married clients, which resources must stay below, and leave out the resources and income of a legally separated spouse. Count a vehicle in full for Orange County General Relief when its net value is above $4,650, and leave out one vehicle worth no more than that. Several vehicles entered only as a total count as one. Round sums of stored amounts to whole cents before comparing them with resource limits in SSI, SNAP, medically needy Medicaid, Medicare Savings Programs and many state and county programs.
+- From 2015, count dependents linked from other tax units, and their income if they must file, in the claiming family's premium tax credit, unless one of them shows a sign of a spouse or that family lists a dependent whom another tax unit claims.
+
+
 ## [2.301.14] - 2026-12-31
 
 ### Fixed
