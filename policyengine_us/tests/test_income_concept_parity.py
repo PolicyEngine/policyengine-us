@@ -573,8 +573,19 @@ RULED_READS = {
     "ks_tanf": {"child_support_received", "ssi"},
     "la_oss": {"ssi"},
     # The shared SSI spouse helper reads VA benefits only to decide whether
-    # to exclude the spouse's income for need-based aid.
-    "ma_state_supplement": {"veterans_benefits"},
+    # to exclude the spouse's income for need-based aid. Its question whether a
+    # person entered the month names the pre-response inputs without reading them.
+    "ma_state_supplement": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+        "veterans_benefits",
+    },
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},

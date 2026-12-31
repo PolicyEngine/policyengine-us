@@ -10,11 +10,10 @@ class ssi_public_income_maintenance_in_month(Variable):
     default_value = -1
     label = "Receives public income-maintenance payments in the month, for SSI"
     documentation = (
-        "Enter all twelve months, with 1 for each month this person receives "
-        "a payment listed in ssi_receives_public_income_maintenance and 0 "
-        "for each month without one. If any month is missing, SSI uses the "
-        "yearly answer for the whole year. Leave this blank for aid all year "
-        "and enter true in ssi_receives_public_income_maintenance."
+        "Enter 1 for each month this person receives a payment listed in "
+        "ssi_receives_public_income_maintenance and 0 for each month without "
+        "one. A month that is left blank takes that yearly answer. For aid "
+        "all year, leave every month blank and enter true there."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/20/416.1161",

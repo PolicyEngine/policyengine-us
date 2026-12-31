@@ -120,7 +120,7 @@
       child: *blind
   output: *full # All months missing, 12 * 994.
 
-- name: Mother reports November aid but leaves December blank
+- name: Blank December takes the yearly yes after entered months
   period: 2026
   absolute_error_margin: 0.5
   input:
@@ -141,7 +141,60 @@
           2026-10: 0
           2026-11: 1
       child: *blind
-  output: *full # Incomplete year, 12 * 994.
+  output: {ssi: [0, 4993.0000]} # 10 * 300.50 + 994 + 994
+
+- name: Aid only in December, which the mother leaves blank beside a yearly yes
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother: &blank_december
+        <<: *annual
+        employment_income: 36_012
+        ssi_public_income_maintenance_in_month: &eleven_zeros
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+      child: *blind
+  # (3001 - 85)/2 - 994 - 20 = 444 counts without aid. 11 * 550 + 994.
+  output:
+    ssi:
+      2026: [0, 7044.0000]
+      2026-11: [0, 550.0000]
+      2026-12: [0, 994.0000]
+
+- name: Blank December without a yearly answer has no aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother: {<<: *worker, employment_income: 36_012, ssi_public_income_maintenance_in_month: *eleven_zeros}
+      child: *blind
+  output: {ssi: [0, 6600.0000]} # 12 * 550
+
+- name: One month of aid entered alone
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *home
+    people:
+      mother: &july_mother {<<: *worker, ssi_public_income_maintenance_in_month: {2026-07: 1}}
+      child: *blind
+  output:
+    ssi:
+      2026: [0, 4299.5000] # 11 * 300.50 + 994
+      2026-07: [0, 994.0000]
+      2026-08: [0, 300.5000]
 
 - name: December aid in 2022 when deemed income otherwise exceeds SSI
   period: 2022
@@ -183,6 +236,17 @@
     households: {home: {members: [claimant, spouse], state_code: TX}}
   # (24012/12 - 85)/2 = 958. Pay 11 * (1491 - 958) + 994.
   output: {ssi: [6857.0000, 0]}
+
+- name: Aid only in December, which the spouse leaves blank beside a yearly yes
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people:
+      claimant: *claimant
+      spouse: {<<: *spouse, employment_income: 21_612, ssi_public_income_maintenance_in_month: *eleven_zeros}
+  # (21612/12 - 85)/2 = 858. Pay 11 * (1491 - 858) + 994.
+  output: {ssi: [7957.0000, 0]}
 
 - name: Spouse receives SNAP counting from October 2024
   period: 2024
@@ -276,6 +340,37 @@
     people: {a: *annual, b: *blind, c: *december_mother, d: *blind}
   # First child receives 12 * 994, second receives 11 * 300.50 + 994.
   output: {ssi: [0, 11928.0000, 0, 4299.5000]}
+
+- name: Blank months stay blank beside unrelated entries for July and the year
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &three
+    people:
+      a: *blank_december
+      b: *blind
+      c: *july_mother
+      d: *blind
+      e: &website_mother {<<: *worker, ssi_public_income_maintenance_in_month: -1}
+      f: *blind
+    tax_units: &three_units
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}, d: {members: [d]}, e: {members: [e]}, f: {members: [f]}}
+    households:
+      one: {members: [a, b], state_code: TX}
+      two: {members: [c, d], state_code: TX}
+      three: {members: [e, f], state_code: TX}
+  # As each family alone, 11 * 550 + 994, 11 * 300.50 + 994 and 12 * 300.50.
+  output: {ssi: [0, 7044.0000, 0, 4299.5000, 0, 3606.0000]}
+
+- name: The same three families in reverse order
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *three
+    people: {a: *website_mother, b: *blind, c: *july_mother, d: *blind, e: *blank_december, f: *blind}
+  output: {ssi: [0, 3606.0000, 0, 4299.5000, 0, 7044.0000]}
 
 - name: December aid leaves a mother's VA payment in the budget
   period: 2026
