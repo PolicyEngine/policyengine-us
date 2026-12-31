@@ -1,1 +1,1 @@
-Fixed South Dakota TANF eligibility so a caretaker's own savings no longer disqualify children in an assistance unit with no parent.
+Fixed South Dakota TANF eligibility so savings entered for a caretaker no longer disqualify children in an assistance unit that shows no parent. SNAP's savings test in South Dakota now counts the savings of people outside that assistance unit.

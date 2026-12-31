@@ -30,6 +30,13 @@ class is_snap_resource_excluded_person(Variable):
         unit_receives_tanf = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
+        # South Dakota's grant covers its assistance unit alone (ARSD 67:10:01:05),
+        # so the savings of a caretaker outside it count. A unit without any
+        # listed member says nothing.
+        south_dakota = person.household("state_code_str", period) == "SD"
+        if south_dakota.any():
+            member = person("sd_tanf_is_assistance_unit_member", period)
+            unit_receives_tanf &= ~south_dakota | member | ~spm_unit.any(member)
         # 7 CFR 273.2(j) counts grants withheld below the minimum.
         unit_receives_tanf |= spm_unit("tanf_grant_withheld", period)
         unit_is_known = tea_unit_is_known(spm_unit, period)
