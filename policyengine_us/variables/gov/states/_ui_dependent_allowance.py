@@ -78,17 +78,25 @@ def weeks_without_other_filer(person, period, paid_weeks, waiting_weeks=0):
     return max_(paid_weeks - overlap, 0)
 
 
-def names_spouse_of_filer(person, period):
+def names_spouse_of_filer(person, period, *, include_larger_units=False):
     """Return whether each person's parent ids name the other member of a
     filer's marital unit, who can file a separate return.
     """
     person_id = person("person_id", period)
     couple = person.marital_unit
+    filer = filers(person, period)
     spouse_id = where(
-        filers(person, period) & (couple.nb_persons() == 2),
+        filer & (couple.nb_persons() == 2),
         couple.sum(person_id) - person_id,
         0,
     )
+    if include_larger_units:
+        # Children can share the unit. Only the two filers identify each other.
+        spouse_id = where(
+            filer & filers_share_marital_unit(person, period),
+            couple.sum(where(filer, person_id, 0)) - person_id,
+            spouse_id,
+        )
     parent_1 = person("parent_1_id", period)
     parent_2 = person("parent_2_id", period)
     named = np.zeros(person.count, dtype=bool)
@@ -100,7 +108,9 @@ def names_spouse_of_filer(person, period):
     return named
 
 
-def parent_id_links(person, period, count_open_links=False):
+def parent_id_links(
+    person, period, count_open_links=False, *, include_larger_units=False
+):
     """Return whether each person's parent ids name a filer of their tax unit,
     and whether the ids show other parents.
 
@@ -118,7 +128,9 @@ def parent_id_links(person, period, count_open_links=False):
         second >= 0, head_or_spouse[second], False
     )
     if count_open_links:
-        names_filer = names_filer | names_spouse_of_filer(person, period)
+        names_filer = names_filer | names_spouse_of_filer(
+            person, period, include_larger_units=include_larger_units
+        )
     # Two different ids that name neither filer identify both parents. A
     # second id that repeats the first names no second parent.
     parent_1 = person("parent_1_id", period)

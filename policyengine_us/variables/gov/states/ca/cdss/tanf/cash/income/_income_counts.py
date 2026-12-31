@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
-    income_is_in_case,
+    PARENT_AGE_GAP,
 )
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     parent_roles,
@@ -10,6 +10,34 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     household_member_indices,
     linked_child_count,
 )
+
+
+def _income_is_in_case(person, year, child):
+    """Whether a person's income surely belongs to the one cash aid case in the home.
+
+    It is false for somebody on SSI. It is also false for everybody in a home
+    without a child, with two tax returns, with a person besides the head and
+    spouse who is old enough to be a child's parent, or with a grandparent who
+    raises a grandchild. Somebody there may be outside the case. ``child`` marks
+    the people whom the program takes for children.
+    """
+    # `person.spm_unit` gives each person the value of the home.
+    home = person.spm_unit
+    age = person("age", year)
+    youngest = home.min(where(child, age, np.inf))
+    one_return = home.sum(person("is_tax_unit_head", year)) == 1
+    possible_parent = ~person("is_tax_unit_head_or_spouse", year) & (
+        age >= youngest + PARENT_AGE_GAP
+    )
+    raises_grandchild = person("is_grandparent_raising_grandchild", year)
+    receives_ssi = (person("ssi", year) > 0) | (add(person, year, ["receives_ssi"]) > 0)
+    return (
+        home.any(child)
+        & one_return
+        & ~home.any(possible_parent)
+        & ~home.any(raises_grandchild)
+        & ~receives_ssi
+    )
 
 
 def is_parent_of_half_sibling(person, year, child):
@@ -59,5 +87,5 @@ def income_counts(person, year, parameters):
     )
     named = named & (person.spm_unit.sum(child) == children)
     parent = person("ca_tanf_parent_or_spouse", year)
-    clear = parent & income_is_in_case(person, year, child)
+    clear = parent & _income_is_in_case(person, year, child)
     return where(person.spm_unit.any(child), named | clear, person("is_pregnant", year))

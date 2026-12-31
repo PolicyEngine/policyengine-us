@@ -1,17 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    income_is_in_case,
+)
 
 
 def farm_and_partnership_profit(person, year):
     """Each person's yearly profit from farming and from working in a partnership.
 
-    A loss in one reduces the profit in the other. A total loss counts as zero.
+    Each of the two counts with at least zero, and only in the case.
     """
-    farm = person("farm_operations_income", year)
+    farm = max_(person("farm_operations_income", year), 0)
     share = person("partnership_income", year)
-    # The passive entry can hold S corporation income too, so it takes away
-    # the partnership share at most.
-    passive = person("passive_partnership_s_corp_income", year)
-    working = np.clip(share - passive, min_(share, 0), max_(share, 0))
-    # Schedule K-1, box 14, shows a partner's earnings from work if entered.
-    from_work = person("partnership_self_employment_net_earnings", year)
-    return max_(farm + where(from_work != 0, from_work, working), 0)
+    passive = max_(person("passive_partnership_s_corp_income", year), 0)
+    # Schedule K-1, box 14, for a partner whose share isn't entered.
+    from_work = max_(person("partnership_self_employment_net_earnings", year), 0)
+    profit = farm + where(share == 0, from_work, max_(share - passive, 0))
+    if not np.any(profit > 0):
+        return profit
+    return where(income_is_in_case(person, year), profit, 0)
