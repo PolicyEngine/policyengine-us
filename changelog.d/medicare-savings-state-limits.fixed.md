@@ -1,0 +1,3 @@
+Other Medicaid eligibility now blocks expanded state QI payments after spend-down. In Massachusetts the 2026 bill rises from $0 to $2,434.80, and entering that bill directly no longer leaves an erroneous $2,434.80 credit. A Maine beneficiary with $36,000 in benefits still counts $2,434.80 toward spend-down and owes $0. States that pay Part B for every Medicaid group, such as Washington, keep paying. Separate Medicaid buy-in and federal QI treatment are unchanged.
+
+At exactly 211% of the poverty guideline, Connecticut beneficiaries now receive SLMB instead of QMB under the expanded limits. Both pay the Part B premium. The correction removes $3,796.60 per person in estimated 2026 cost sharing, or $7,593.20 for two Medicare spouses.

@@ -265,6 +265,7 @@
 
 - name: Massachusetts QI waits for spend-down and QMB removes the premium expense
   # QI needs $34,800 - $240 - $6,264 = $28,296. $26,500 + $2,434.80 suffices.
+  # Medicaid therefore blocks expanded QI, leaving 12 x $202.90 = $2,434.80 due.
   # QMB needs $30,000 - $240 - $6,264 = $23,496 in other expenses alone.
   period: 2026
   absolute_error_margin: 0.01
@@ -279,7 +280,8 @@
     is_medicaid_eligible: [true, false, true, false]
     msp_category:
       2026-01: [NONE, QMB, QMB, QMB]
-    medicare_part_b_premium: [0, 0, 0, 0]
+    msp_part_b_premium_coverage: [0, 2434.80, 2434.80, 2434.80]
+    medicare_part_b_premium: [2434.80, 0, 0, 0]
 
 - name: Indiana QMB lowers SNAP by removing the Part B expense
   # Before, $2,000 - $209 - ($202.90 - $35) = $1,623.10 before shelter.
@@ -309,3 +311,200 @@
   output:
     is_slmb_eligible:
       2026-01: [true, true, true, false, false]
+
+- name: Massachusetts Medicaid blocks expanded QI even when the final bill is supplied
+  # $26,500 + $2,434.80 exceeds the $28,296 spend-down independently of the bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 70
+    social_security_retirement: 34_800
+    bank_account_assets: 1_000
+    other_medical_expenses: 26_500
+    medicare_part_b_premium: 2_434.80
+  output:
+    medicare_part_b_premium_before_buy_in: 2_434.80
+    is_medicaid_eligible: true
+    msp_part_b_premium_coverage: 0
+
+- name: Massachusetts without other bills and Maine retain expanded QI after spend-down
+  # MA $34,560 lies between $33,516 and $35,910. The premium alone is below $28,296.
+  # ME $35,760 lies between $29,526 and $39,900.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MA, ME]
+    age: [70, 70]
+    social_security_retirement: [34800, 36000]
+    bank_account_assets: [1000, 1000]
+    other_medical_expenses: [0, 0]
+  output:
+    medicare_part_b_premium_before_buy_in: [2434.80, 2434.80]
+    is_medicaid_eligible: [false, false]
+    msp_category:
+      2026-02: [QI, QI]
+    msp_part_b_premium_coverage: [2434.80, 2434.80]
+    medicare_part_b_premium: [0, 0]
+
+- name: Rhode Island disabled parent with Medicaid cannot receive expanded QI
+  # $23,760 exceeds $21,546 but falls below $26,812.80 from February.
+  # Medicaid blocks 11 x $202.90 and there is no separate buy-in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        is_disabled: true
+        months_receiving_social_security_disability: 24
+        medicare_enrolled: true
+        is_medicaid_eligible: true
+        social_security_disability: 24_000
+        bank_account_assets: 1_000
+      child:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: RI
+  output:
+    is_qi_eligible:
+      2026-02: [false, false]
+    msp_part_b_premium_coverage: [0, 0]
+    medicaid_part_b_buy_in_premium_coverage: [0, 0]
+    medicare_part_b_premium: [2434.80, 0]
+
+- name: Washington keeps expanded QI because its agreement pays Part B for every Medicaid group
+  # $22,080 - $240 = $21,840 lies between 135% ($21,546) and 138% ($22,024.80).
+  # Medicaid needs $21,840 - $11,928 = $9,912 in expenses.
+  # one: $9,500 + $2,434.80 reaches it only with the premium.
+  # two: $12,000 reaches it alone, and only the first household enters enrollment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        social_security_retirement: 22_080
+        bank_account_assets: 1_000
+        other_medical_expenses: 9_500
+        medicaid_enrolled: true
+      b:
+        age: 70
+        social_security_retirement: 22_080
+        bank_account_assets: 1_000
+        other_medical_expenses: 12_000
+    households:
+      one:
+        members: [a]
+        state_code: WA
+      two:
+        members: [b]
+        state_code: WA
+  output:
+    medicare_part_b_premium: [0, 0]
+
+- name: Medicaid enrollment entered for one Massachusetts household leaves another household's QI intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        social_security_retirement: 34_800
+        bank_account_assets: 1_000
+        other_medical_expenses: 26_500
+        medicaid_enrolled: true
+      b:
+        age: 70
+        social_security_retirement: 34_800
+        bank_account_assets: 1_000
+    households:
+      one:
+        members: [a]
+        state_code: MA
+      two:
+        members: [b]
+        state_code: MA
+  output:
+    is_medicaid_eligible: [true, false]
+    msp_part_b_premium_coverage: [0, 2434.80]
+    medicare_part_b_premium: [2434.80, 0]
+
+- name: Connecticut keeps its expanded QMB limit in January 2018
+  # The state never put the lower limits of January 2018 into practice.
+  # $21,760 and $23,760 are below 2.11 x $12,140 = $25,615.40.
+  # 12 x $134 = $1,608.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CT, CT, CT]
+    age: [70, 70, 70]
+    social_security_retirement: [22000, 24000, 12380]
+    bank_account_assets: [1000, 1000, 1000]
+  output:
+    msp_category:
+      2018-01: [QMB, QMB, QMB]
+      2018-02: [QMB, QMB, QMB]
+      2018-03: [QMB, QMB, QMB]
+      2018-04: [QMB, QMB, QMB]
+      2018-05: [QMB, QMB, QMB]
+      2018-06: [QMB, QMB, QMB]
+      2018-07: [QMB, QMB, QMB]
+      2018-08: [QMB, QMB, QMB]
+      2018-09: [QMB, QMB, QMB]
+      2018-10: [QMB, QMB, QMB]
+      2018-11: [QMB, QMB, QMB]
+      2018-12: [QMB, QMB, QMB]
+    msp_part_b_premium_coverage: [1608, 1608, 1608]
+    medicare_part_b_premium: [0, 0, 0]
+
+- name: Connecticut singles cross from QMB to SLMB at exactly 211 percent
+  # $33,915.60 - $240 = 2.11 x $15,960 = $33,675.60.
+  # Only QMB pays estimated cost sharing of $18,983 x 20% = $3,796.60 annually.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CT, CT, CT]
+    age: [70, 70, 70]
+    social_security_retirement: [33915.59, 33915.60, 33915.61]
+    bank_account_assets: [1000, 1000, 1000]
+  output:
+    msp_category:
+      2026-01: [QMB, SLMB, SLMB]
+    qmb_cost_sharing:
+      2026-01: [316.383333, 0, 0]
+    medicare_part_b_premium: [0, 0, 0]
+
+- name: Connecticut Medicare spouses at 211 percent both receive SLMB
+  # 2 x $22,950.20 - $240 = 2.11 x $21,640 = $45,660.40.
+  # SLMB removes 2 x $3,796.60 = $7,593.20 in estimated annual cost sharing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        social_security_retirement: 22_950.20
+        bank_account_assets: 1_000
+      b:
+        age: 70
+        social_security_retirement: 22_950.20
+        bank_account_assets: 1_000
+    marital_units:
+      couple:
+        members: [a, b]
+    households:
+      home:
+        members: [a, b]
+        state_code: CT
+  output:
+    msp_category:
+      2026-01: [SLMB, SLMB]
+    qmb_cost_sharing:
+      2026-01: [0, 0]
+    medicare_part_b_premium: [0, 0]

@@ -16,6 +16,8 @@ metadata:
       href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download
     - title: Connecticut General Statutes §17b-256f
       href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f
+    - title: Connecticut Office of Legislative Research report 2018-R-0203
+      href: https://cga.ct.gov/2018/rpt/pdf/2018-R-0203.pdf
     - title: State plan supplement 8a to attachment 2.6-A §V
       href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8a.pdf#page=2
     - title: District of Columbia QMB eligibility
@@ -47,6 +49,8 @@ metadata:
 
 CT:
   0000-01-01: 0
+  # A 2017 act lowered this limit from January 1, 2018. The state never put
+  # the lower limit into practice, and a January 2018 act restored this one.
   2014-01-01: 2.31
 DC:
   0000-01-01: 0
