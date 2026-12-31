@@ -1,0 +1,1 @@
+SNAP now counts a partner’s share of partnership profit as self-employment income and as earnings in the 30-hour work test. In Mississippi in 2026, a parent with two children and $24,000 in annual partnership profit receives $4,482 instead of $9,489.
