@@ -432,3 +432,16 @@
     # $4,000 plus $0 or $6,000. Tax = $340 + 5.75% of $45,700 or $50,200.
     ga_retirement_exclusion: [4000.0000, 10000.0000]
     ga_income_tax: [2967.7500, 3226.5000]
+
+- name: Ordinary interest qualifies for the Georgia retirement exclusion in 2025
+  period: 2025
+  input:
+    state_code: GA
+    age: 68
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+  output:
+    # Schedule 1 includes $5,000 of earnings and $5,000 of taxable interest.
+    # ($55,000 - $10,000 - $12,000) × 5.19% = $1,712.70.
+    ga_retirement_exclusion: 10_000.0000
+    ga_income_tax: 1_712.7000
