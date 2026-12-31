@@ -242,3 +242,111 @@
     # The resident made no contributions.
     ira_219g_magi: 85_000.0000
     traditional_ira_deduction: [4_500.0000, 0.0000]
+
+- name: Only includible pay supports the deduction, with waiver pay entered first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40, 40]
+    state_code: [TX, TX, TX, TX, TX]
+    employment_income: [30_000, 39_100, 44_800, 12_300, 30_000]
+    qualified_medicaid_waiver_payments: [30_000, 39_000, 38_000, 12_000, 0]
+    taxable_interest_income: [70_000, 69_400, 70_800, 89_900, 0]
+    ira_active_participant: [true, true, true, true, true]
+    traditional_ira_contributions: [7_500, 7_500, 7_500, 7_500, 7_500]
+  output:
+    # Wages less waiver pay, plus interest.
+    ira_219g_magi: [70_000, 69_500, 77_600, 90_200, 30_000]
+    # 90,200 - 81,000 = 9,200, so 7,500 x 92% = 6,900 comes off for the fourth.
+    ira_219g_deductible_limit: [7_500, 7_500, 7_500, 600, 7_500]
+    # IRC 219(b)(1)(B): includible pay is 0, 100, 6,800, 300 and 30,000.
+    traditional_ira_deduction: [0, 100, 6_800, 300, 7_500]
+    adjusted_gross_income: [70_000, 69_400, 70_800, 89_900, 22_500]
+    # Less 16,100. 1,240 + 4,560 + 22% x (AGI - 66,500) = 6,570, 6,438, 6,746
+    # and 10,948. The worker's 10% x 6,400 = 640 is covered by a saver's credit
+    # of up to 50% x 2,000 = 1,000 (AGI below 24,250).
+    income_tax: [6_570, 6_438, 6_746, 10_948, 0]
+
+- name: Only includible pay supports the deduction, with the worker entered first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    state_code: [TX, TX]
+    employment_income: [30_000, 30_000]
+    qualified_medicaid_waiver_payments: [0, 30_000]
+    taxable_interest_income: [0, 70_000]
+    ira_active_participant: [true, true]
+    traditional_ira_contributions: [7_500, 7_500]
+  output:
+    ira_219g_magi: [30_000, 70_000]
+    traditional_ira_deduction: [7_500, 0]
+
+- name: A separate filer whose only pay is excluded has nothing to deduct.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate_filers
+    people:
+      caregiver: &separate_caregiver
+        age: 40
+        employment_income: 30_000
+        qualified_medicaid_waiver_payments: 30_000
+        ira_active_participant: false
+        traditional_ira_contributions: 7_500
+      spouse:
+        age: 42
+        employment_income: 60_000
+        ira_active_participant: true
+    marital_units:
+      couple: {members: [caregiver, spouse]}
+    tax_units:
+      caregiver_return: {members: [caregiver], filing_status: SEPARATE, cohabitating_spouses: true}
+      spouse_return: {members: [spouse], filing_status: SEPARATE, cohabitating_spouses: true}
+    households:
+      home: {members: [caregiver, spouse], state_code: TX}
+  output:
+    # 30,000 - 30,000 = 0 leaves the full 7,500 limit and no includible pay.
+    ira_219g_magi: [0, 60_000]
+    traditional_ira_deduction: [0, 0]
+
+- name: A separate filer with some includible pay deducts up to the phased limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_filers
+    people:
+      caregiver:
+        <<: *separate_caregiver
+        qualified_medicaid_waiver_payments: 25_000
+      spouse:
+        age: 42
+        employment_income: 60_000
+        ira_active_participant: true
+  output:
+    # 30,000 - 25,000 = 5,000. The spouse's plan takes off 7,500 x 5,000 / 10,000,
+    # which leaves 3,750, below the 5,000 of includible pay.
+    ira_219g_magi: [5_000, 60_000]
+    traditional_ira_deduction: [3_750, 0]
+
+- name: A working retiree deducts only the includible part of the pay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_code: TX
+    employment_income: 22_000
+    qualified_medicaid_waiver_payments: 20_000
+    taxable_pension_income: 42_000
+    social_security_retirement: 36_000
+    ira_active_participant: true
+    traditional_ira_contributions: 8_600
+  output:
+    # 2,000 + 42,000 = 44,000. Add 4,500 + 85% x (44,000 + 18,000 - 34,000).
+    ira_219g_magi: 72_300
+    ira_219g_deductible_limit: 8_600
+    # Includible pay is 22,000 - 20,000.
+    traditional_ira_deduction: 2_000
+    # 4,500 + 85% x (42,000 + 18,000 - 34,000).
+    tax_unit_taxable_social_security: 26_600
+    # 44,000 - 2,000 + 26,600.
+    adjusted_gross_income: 68_600
