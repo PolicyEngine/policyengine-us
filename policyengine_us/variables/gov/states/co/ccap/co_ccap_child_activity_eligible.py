@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.co_ccap_in_eligible_education import (
+    in_eligible_education,
+)
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
@@ -104,7 +107,7 @@ class co_ccap_child_activity_eligible(Variable):
         annual_work = meets_wage_floor(earnings, annual_hours, minimum_wage)
         works = verified_work | annual_work
 
-        studies = person("co_ccap_in_eligible_education", year) & (
+        studies = in_eligible_education(person, year) & (
             education_weeks_remaining(person, period) != 0
         )
         other = person("co_ccap_other_activity", period)

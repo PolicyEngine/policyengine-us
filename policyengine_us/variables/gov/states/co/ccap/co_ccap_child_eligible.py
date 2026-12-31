@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 
 
@@ -59,7 +63,13 @@ class co_ccap_child_eligible(Variable):
         spm_unit = person.spm_unit.reference_entity
         authorized = person("co_ccap_child_has_authorized_care", period)
         has_authorization = spm_unit.any(authorized)
-        entry = spm_unit("co_ccap_is_in_entry_process", period)
+        entry_flag = "co_ccap_is_in_entry_process"
+        entry = spm_unit(entry_flag, period)
+        if has_input_for_period(person.simulation, entry_flag, period):
+            # Core stores true for a family without an entry once another family
+            # has one. An authorization still selects continuation there.
+            entered = reported(spm_unit, entry_flag, period)
+            entry = where(entered, entry, ~has_authorization)
         redetermination = spm_unit("co_ccap_is_in_re_determination_process", period)
         ongoing = spm_unit.project(~(entry | redetermination) & has_authorization)
         # Age-outs wait until redetermination, and the county checks citizenship or
