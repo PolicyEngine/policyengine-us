@@ -938,6 +938,10 @@ FEDERAL_GAPS = {
     "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
+    # The share reads which members are Marketplace enrollees.
+    "marketplace_share_of_year_outside_family_medicaid": (
+        "Marketplace months after family Medicaid: Covered Connecticut"
+    ),
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.
     "effective_takes_up_aca": "ACA take-up response: CT, NM and RI premium help",
@@ -978,6 +982,9 @@ FEDERAL_GAPS = {
 NOT_A_GAP = {
     "aca_ptc_coverage_family_premium_by_month": (
         "the price of a health plan; the household's income isn't read here"
+    ),
+    "enrolls_in_aca_marketplace": (
+        "Marketplace enrollment: Covered Connecticut reads only an entered answer"
     ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
