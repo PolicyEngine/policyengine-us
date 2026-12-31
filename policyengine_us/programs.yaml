@@ -2817,7 +2817,7 @@ programs:
     coverage: NE
     variable: ne_aabd
     parameter_prefix: gov.states.ne.dhhs.aabd
-    verified_years: "2015-2025"
+    verified_years: "2015-2027"
 
   - id: mbta_reduced_fare
     name: MBTA reduced fare

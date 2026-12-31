@@ -1,7 +1,9 @@
 description: Nebraska sets the monthly standard of need at this amount above the federal Supplemental Security Income benefit rate for individuals in alternate living arrangements under the Aid to the Aged, Blind, or Disabled program.
 
-# Inferred, not stated in a rule. Every table found for 2015 through 2026 equals
-# the federal rate for one person plus these amounts. No 2018 table was found.
+# Inferred, not stated in a rule. Every table found for 2015 through 2026, and
+# Title 477's for 2027, equals the federal rate for one person plus these
+# amounts. No 2018 table was found. Title 469's 2027 amounts are $1 higher
+# because it lists the federal rate as $1,030. The rate is $1,029.
 BOARD_AND_ROOM:
   2015-01-01: 4
   # LB 227 raised the included personal needs allowance by $11.
@@ -33,7 +35,7 @@ metadata:
   breakdown:
     - ne_aabd_living_arrangement
   reference:
-    - title: Nebraska DHHS 477-000-044, ABD Standard of Need for payment referrals (2026)
+    - title: Nebraska DHHS 477-000-044, ABD Standard of Need for payment referrals (2026 and 2027)
       href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS 477-000-044, ABD standards for 2024 and 2025
       href: https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1

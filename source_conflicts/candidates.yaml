@@ -19542,6 +19542,38 @@ candidates:
   state: unreviewed
   note: The regulation expressly excepts minor parents with no residence condition. The manual supplies the never-married
     part of the definition in the absence of an earnings-specific definition in the regulation.
+- id: us-ne:aabd-2027-standard-of-need
+  program: ssi-state-supplement
+  years:
+    from: 2027
+    to: 2027
+    type: calendar
+  question: Which of Nebraska's two January 2027 tables sets the AABD standard of need for people living independently?
+  sources:
+  - kind: guidance
+    citation: "Nebraska DHHS Title 469 guidance, 2027 SSI federal benefit rates and AABD standard of need #page 2-3"
+    url: https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=2
+  - kind: guidance
+    citation: Nebraska DHHS 477-000-044, ABD Standard of Need, revised December 21, 2026
+    url: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+  - kind: statute
+    citation: 42 U.S.C. 1382f(a)(2), yearly SSI amounts rounded to the next lower multiple of $12
+    url: https://www.law.cornell.edu/uscode/text/42/1382f
+  - kind: guidance
+    citation: Social Security Administration, SSI Federal Payment Amounts for 2027
+    url: https://www.ssa.gov/oact/cola/SSI.html
+  readings:
+    statute: The federal statute rounds down, which makes the 2027 SSI amounts $1,029 for one person and $1,544 for a couple. Title 477 uses $1,029, and its standards are $799, $1,240 and $1,580 for one, two and three people.
+    other: The Title 469 cash guidance lists the SSI amounts as $1,030 and $1,545. Its standards are $1 higher, at $800, $1,241 and $1,581.
+  example: A person on SSI who lives alone and pays at least $281 a month in rent gets $51 at each table's own SSI amount ($799 + $281 - $1,029, or $800 + $281 - $1,030). Title 469's $800 with the actual $1,029 would give $52.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ne/dhhs/aabd/standard_of_need/independent.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14678
+  state: open
+  note: The model uses Title 477's amounts. Neb. Rev. Stat. 68-1006 and 469 NAC 3-003.01 set no amounts. From 2021 through 2026 the standards for one and two people were $230 and $304 below the federal SSI amounts. Both 2027 tables keep those gaps, so they differ only in the federal amounts. A person whose income is too high for SSI could get $1 a month less than under Title 469.
 - id: us-ne:adc-payment-maximum
   program: tanf
   years:

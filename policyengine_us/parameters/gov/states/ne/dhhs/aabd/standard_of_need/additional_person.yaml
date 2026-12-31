@@ -13,6 +13,7 @@ values:
   2024-01-01: 302
   2025-01-01: 313
   2026-01-01: 327
+  2027-01-01: 345
 metadata:
   unit: currency-USD
   period: month
@@ -24,7 +25,7 @@ metadata:
       href: https://web.archive.org/web/20220124114616id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS 477-000-044, ABD standards for 2024 and 2025
       href: https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
-    - title: Nebraska DHHS 477-000-044, ABD Standard of Need by unit size, 2026
+    - title: Nebraska DHHS 477-000-044, ABD Standard of Need by unit size, 2026 and 2027
       href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS 469-000-211 AABD or SDP Standard of Need
       href: https://dhhs.ne.gov/Documents/469-000-211.pdf#page=1
