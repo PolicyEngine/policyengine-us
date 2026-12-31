@@ -4,8 +4,8 @@ from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month imp
     counted_pay,
 )
 
-# 7 CFR 273.10(c)(2)(i) multiplies weekly pay by 4.3 for a month's pay.
-WEEKS_PER_MONTH = 4.3
+# A full month can contain just four weekly or two biweekly paydays.
+FEWEST_WEEKS_PAID = 4
 
 
 def is_low_pay_month(person, month, limit):
@@ -32,7 +32,9 @@ class is_snap_work_registration_exempt_employed(Variable):
         "the year's average earnings if two conditions hold: "
         "snap_abawd_countable_months_used is entered for the year, and the "
         "month before or after it has such wages too. People with business "
-        "income or usual hours of 30 or more keep the average. "
+        "income or usual hours of at least 80 a month keep the average. "
+        "Low wages are less than four weeks at the weekly threshold "
+        "($870 at $7.25 an hour). "
         "Known limitations: averaging misclassifies people near the 30-hour "
         "threshold, and a part-year worker whose annual earnings reach the "
         "minimum wage x 30 hours x 52 weeks is exempt in every month unless "
@@ -65,7 +67,7 @@ class is_snap_work_registration_exempt_employed(Variable):
         count_entered = has_input_for_period(person.simulation, count, year) and (
             person(count, year) >= 0
         )
-        limit = np.round(earnings_threshold * WEEKS_PER_MONTH, 2)
+        limit = np.round(earnings_threshold * FEWEST_WEEKS_PAID, 2)
         months = year.get_subperiods(MONTH)
         i = period.start.month - 1
         beside = months[max(i - 1, 0) : i] + months[i + 1 : i + 2]
@@ -81,12 +83,17 @@ class is_snap_work_registration_exempt_employed(Variable):
             ],
         )
         usual_hours = person("weekly_hours_worked_before_lsr", year)
+        # Use usual hours in paid months to approximate the time limit's
+        # separate 80-hour monthly test (7 CFR 273.24(a)(1)(i)).
+        hours_limit = parameters(
+            period
+        ).gov.usda.snap.work_requirements.abawd.monthly_hours_threshold
         is_low_pay = (
             is_low_pay_month(person, period, limit)
             & low_beside
             & count_entered
             & (business_income <= 0)
-            & (usual_hours < p.weekly_hours_threshold)
+            & (usual_hours * WEEKS_IN_YEAR / MONTHS_IN_YEAR < hours_limit)
         )
         return (weekly_hours >= p.weekly_hours_threshold) | (
             (weekly_earnings >= earnings_threshold) & ~is_low_pay
