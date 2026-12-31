@@ -5,24 +5,33 @@ description: Idaho provides this base oil or propane heating benefit by heating 
 1:
   1:
     2025-10-01: 776
+    2026-10-01: 792
   2:
     2025-10-01: 808
+    2026-10-01: 825
   3:
     2025-10-01: 840
+    2026-10-01: 858
 2:
   1:
     2025-10-01: 970
+    2026-10-01: 990
   2:
     2025-10-01: 1_010
+    2026-10-01: 1_032
   3:
     2025-10-01: 1_050
+    2026-10-01: 1_073
 3:
   1:
     2025-10-01: 1_164
+    2026-10-01: 1_188
   2:
     2025-10-01: 1_212
+    2026-10-01: 1_238
   3:
     2025-10-01: 1_260
+    2026-10-01: 1_287
 
 metadata:
   propagate_metadata_to_children: true
@@ -38,3 +47,5 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1
