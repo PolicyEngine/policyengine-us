@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -9,7 +12,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def _claimed_second_parent(person, period, child):
-    """Identify a dependent who shares an eligible child with a filer."""
+    """Identify a dependent who shares a qualifying child with a filer."""
     # PM 08-01-07-c: a parent on SSI is always outside the case, and so is
     # a parent whose own disability payment is above the difference between
     # the two payment levels. Social Security of no entered kind, railroad
@@ -20,19 +23,35 @@ def _claimed_second_parent(person, period, child):
         year,
         [
             "social_security_dependents",
+            "social_security_dependents_reported",
             "social_security_retirement",
+            "social_security_retirement_reported",
             "social_security_survivors",
+            "social_security_survivors_reported",
         ],
     )
+    # Another home's entry of a calculated amount leaves zero here
+    # (policyengine-core#810). Work out the SSI then. If the Social Security
+    # total is hidden, the budget can't count it, so the parent stays outside.
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    entered = reported(person, "ssi", period)
+    if np.any(entered) and not np.all(entered):
+        takes_up = person("takes_up_ssi_if_eligible", year)
+        payable = takes_up & (person("ssi_if_takes_up", period) > 0)
+        receives_ssi = receives_ssi | (~entered & payable)
     outside = (
-        (person("ssi", period) > 0)
-        | person("receives_ssi", period)
+        receives_ssi
         | (person("social_security_disability", year) > 0)
-        | ((person("social_security", year) > 0) & (other_kinds == 0))
+        | (person("social_security_disability_reported", year) > 0)
+        | ((person("social_security", year) > 0) != (other_kinds > 0))
         | (person("railroad_benefits", year) > 0)
         | (person("veterans_benefits", year) > 0)
     )
-    dependent = person("is_tax_unit_dependent", period) & ~child & ~outside
+    dependent = (
+        person("is_tax_unit_dependent", period)
+        & ~person("il_tanf_eligible_child", period)
+        & ~outside
+    )
     filer = person("is_tax_unit_head_or_spouse", period)
     returns = person.tax_unit.reference_entity.members_entity_id
     units = person.spm_unit.reference_entity.members_entity_id
@@ -53,15 +72,18 @@ def _claimed_second_parent(person, period, child):
 
     # Counts identify a shared child only if both adults cover every
     # possible child at home and nobody in the SPM unit has a parent ID.
-    # A parent of the filer or spouse is not the child's second parent.
+    # A parent or grandparent of the filer or spouse is not the child's
+    # second parent.
     candidate = (
         dependent
         & ~person("is_parent_of_filer_or_spouse", year)
+        & ~person("is_grandparent_of_filer_or_spouse", year)
+        & ~person("is_parent_or_grandparent_of_filer_or_spouse", year)
         & ~person.spm_unit.any(has_parent_ids(person, period))
     )
     if not np.any(candidate):
         return linked
-    age = person("age", period.this_year)
+    age = person("age_in_month", period)
     own = person("own_children_in_household", period.this_year)
     possible = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.household):
@@ -91,8 +113,9 @@ class il_tanf_adult_in_filing_unit(Variable):
         "when one claims the other on a tax return. Identify the second "
         "parent from the child's parent IDs. Use both adults' own-child "
         "counts and household ages only if nobody in the SPM unit has a "
-        "parent ID, and never for a claimed adult entered as "
-        "is_parent_of_filer_or_spouse. A case can include at most two adults. "
+        "parent ID, and never for a claimed adult entered as a parent or "
+        "grandparent of the filer or spouse. A case can include at most two "
+        "adults. "
         "Leave out a "
         "claimed parent on SSI or with Social Security, railroad or veterans "
         "benefits that could be for their own disability. Social Security "
@@ -134,7 +157,7 @@ class il_tanf_adult_in_filing_unit(Variable):
         )
         # Only the pregnant applicant and her co-resident spouse belong
         # in a pregnancy-only case, even if a parent claims her on a return.
-        claimed = _claimed_second_parent(person, period, child)
+        claimed = _claimed_second_parent(person, period, qualifying_child)
         adult = (person("is_tax_unit_head_or_spouse", period) | claimed) & ~excluded
         limits = parameters(period).gov.states.il.dhs.tanf.age_threshold
         age = person("age_in_month", period)

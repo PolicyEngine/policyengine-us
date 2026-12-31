@@ -570,3 +570,479 @@
     households: {first: *other_house, second: *house}
   output:
     il_tanf: [9384.0000, 7446.0000]  # 9 x 777 + 3 x 797, 9 x 617 + 3 x 631.
+
+# Social Security retirement benefits count as income: a grant of three is
+# $777 a month through September and $797 from October.
+- name: Reported retirement benefits of the claimed parent cover the grant
+  period: 2026
+  input:
+    <<: *home
+    people: &reporting_home
+      filer: &fifty_nine {<<: *filer, age: 59}
+      partner: &reporting_retiree {<<: *partner, age: 63, social_security_retirement_reported: 9600}
+      child: &eight_linked {<<: *child, age: 8}
+  output:
+    il_tanf: 0.0000  # 9,600 / 12 = 800 is above 777 and 797.
+
+- name: Reported retirement benefits one dollar below the October grant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: *fifty_nine
+      partner: {<<: *reporting_retiree, social_security_retirement_reported: 9552}
+      child: *eight_linked
+  output:
+    il_tanf: 3.0000  # 9,552 / 12 = 796, so 9 x 0 + 3 x (797 - 796).
+
+# One home's entry of a calculated amount leaves zero for every other home
+# (policyengine-core#810). The budget can't count the hidden retirement
+# benefits, so the claimed parent stays outside: 9 x 617 + 3 x 631 = 7,446.
+# Alone, the same home gets $0. The home with the entry gets the grant for
+# three less its $600 a month: 9 x 177 + 3 x 197 = 2,184.
+- name: Reported retirement benefits beside a home that enters the total
+  period: 2026
+  input:
+    people:
+      <<: *reporting_home
+      other: &total_filer {<<: *second_filer, social_security: 7200}
+      friend: *second_parent
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446.0000, 2184.0000]
+
+- name: A home that enters the total beside reported retirement benefits
+  period: 2026
+  input:
+    people:
+      other: *total_filer
+      friend: *second_parent
+      kid: *second_child
+      filer: *fifty_nine
+      partner: *reporting_retiree
+      child: *eight_linked
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [2184.0000, 7446.0000]
+
+- name: Reported retirement benefits beside a home that enters the calculated kind
+  period: 2026
+  input:
+    people:
+      <<: *reporting_home
+      other: &other_fifty_nine {<<: *second_filer, age: 59}
+      friend: &direct_retiree {<<: *second_parent, age: 64, social_security_retirement: 7200}
+      kid: &other_eight {<<: *second_child, age: 8}
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446.0000, 2184.0000]
+
+- name: A home that enters the calculated kind beside reported retirement benefits
+  period: 2026
+  input:
+    people:
+      other: *other_fifty_nine
+      friend: *direct_retiree
+      kid: *other_eight
+      filer: *fifty_nine
+      partner: *reporting_retiree
+      child: *eight_linked
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [2184.0000, 7446.0000]
+
+# PM 08-01-07-c keeps a parent with $994 a month of disability benefits out.
+- name: Reported disability benefits beside a home that enters the calculated kind
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      partner: &reporting_disabled {<<: *partner, social_security_disability_reported: 11928}
+      child: *child
+      other: *second_filer
+      friend: &direct_disabled {<<: *second_parent, social_security_disability: 11928}
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446.0000, 7446.0000]  # 9 x 617 + 3 x 631 for two people each.
+
+- name: A home that enters the calculated kind beside reported disability benefits
+  period: 2026
+  input:
+    people:
+      other: *second_filer
+      friend: *direct_disabled
+      kid: *second_child
+      filer: *filer
+      partner: *reporting_disabled
+      child: *child
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [7446.0000, 7446.0000]  # 9 x 617 + 3 x 631 for two people each.
+
+# PM 04-01-02-a leaves "SSI clients" out. A month without an own SSI entry is
+# worked out from the disability, whatever another home enters for that month.
+- name: SSI entered for half a year for a disabled claimed parent
+  period: 2026
+  input:
+    <<: *home
+    people: &early_ssi_home
+      filer: *filer
+      partner:
+        <<: *partner
+        meets_ssi_disability_criteria: true
+        ssi: &early_ssi
+          2026-01: 994
+          2026-02: 994
+          2026-03: 994
+          2026-04: 994
+          2026-05: 994
+          2026-06: 994
+      child: *child
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for the filer and child.
+
+- name: SSI entered for the first half in one home and the second half in another
+  period: 2026
+  input:
+    people:
+      <<: *early_ssi_home
+      other: *second_filer
+      friend: &late_ssi_parent
+        <<: *second_parent
+        meets_ssi_disability_criteria: true
+        ssi: &late_ssi
+          2026-07: 994
+          2026-08: 994
+          2026-09: 994
+          2026-10: 994
+          2026-11: 994
+          2026-12: 994
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446.0000, 7446.0000]  # 9 x 617 + 3 x 631 for two people each.
+
+- name: SSI entered for the second half in one home and the first half in another
+  period: 2026
+  input:
+    people:
+      other: *second_filer
+      friend: *late_ssi_parent
+      kid: *second_child
+      filer: *filer
+      partner: {<<: *partner, meets_ssi_disability_criteria: true, ssi: *early_ssi}
+      child: *child
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [7446.0000, 7446.0000]  # 9 x 617 + 3 x 631 for two people each.
+
+- name: An entered zero of SSI beside a home with SSI
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      partner: &zero_ssi_parent {<<: *partner, meets_ssi_disability_criteria: true, ssi: 0}
+      child: *child
+      other: *second_filer
+      friend: *late_ssi_parent
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [9384.0000, 7446.0000]  # 9 x 777 + 3 x 797, 9 x 617 + 3 x 631.
+
+- name: A home with SSI beside an entered zero of SSI
+  period: 2026
+  input:
+    people:
+      other: *second_filer
+      friend: *late_ssi_parent
+      kid: *second_child
+      filer: *filer
+      partner: *zero_ssi_parent
+      child: *child
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [7446.0000, 9384.0000]  # 9 x 617 + 3 x 631, 9 x 777 + 3 x 797.
+
+- name: A disabled claimed parent who doesn't take up SSI beside a home with SSI
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      partner: {<<: *partner, meets_ssi_disability_criteria: true, takes_up_ssi_if_eligible: false}
+      child: *child
+      other: *second_filer
+      friend: *late_ssi_parent
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [9384.0000, 7446.0000]  # 9 x 777 + 3 x 797, 9 x 617 + 3 x 631.
+
+# A grandmother of 63 is 23 years older than the filer. Without a yearly age
+# the model would take her for 40.
+- name: The claimed grandmother's age is entered by month
+  period: 2026
+  input:
+    <<: *home
+    people: &monthly_age_home
+      filer: *forty
+      partner: &by_month
+        person_id: 2
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        own_children_in_household: 1
+        social_security_retirement_reported: 9600
+        monthly_age:
+          2026-01: 63
+          2026-02: 63
+          2026-03: 63
+          2026-04: 63
+          2026-05: 63
+          2026-06: 63
+          2026-07: 63
+          2026-08: 63
+          2026-09: 63
+          2026-10: 63
+          2026-11: 63
+          2026-12: 63
+      child: *eight
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for the filer and child.
+
+- name: Monthly ages eleven years apart leave both parents in the case
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: *forty
+      partner:
+        person_id: 2
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        own_children_in_household: 1
+        monthly_age:
+          2026-01: 51
+          2026-02: 51
+          2026-03: 51
+          2026-04: 51
+          2026-05: 51
+          2026-06: 51
+          2026-07: 51
+          2026-08: 51
+          2026-09: 51
+          2026-10: 51
+          2026-11: 51
+          2026-12: 51
+      child: *eight
+  output:
+    il_tanf: 9384.0000  # 9 x 777 + 3 x 797.
+
+- name: Monthly ages twelve years apart could be parent and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: *forty
+      partner:
+        person_id: 2
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        own_children_in_household: 1
+        monthly_age:
+          2026-01: 52
+          2026-02: 52
+          2026-03: 52
+          2026-04: 52
+          2026-05: 52
+          2026-06: 52
+          2026-07: 52
+          2026-08: 52
+          2026-09: 52
+          2026-10: 52
+          2026-11: 52
+          2026-12: 52
+      child: *eight
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for the filer and child.
+
+- name: A home with a monthly age beside a home with yearly ages
+  period: 2026
+  input:
+    people:
+      <<: *monthly_age_home
+      other: *counting_filer
+      friend: *counting_partner
+      kid: *unlinked
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446.0000, 9384.0000]  # 9 x 617 + 3 x 631, 9 x 777 + 3 x 797.
+
+# PM 04-01-04: "Parents must be included before optional persons."
+- name: Grandparent flag keeps the filer's retired grandparent outside the case
+  period: 2026
+  input:
+    people:
+      filer: *fifty_three
+      partner: {<<: *one_partner, age: 58, is_parent_of_filer_or_spouse: true}
+      elder:
+        <<: *one_partner
+        person_id: 3
+        age: 63
+        is_grandparent_of_filer_or_spouse: true
+        social_security_retirement_reported: 9600
+      child: *eight
+    marital_units:
+      <<: *single
+      elder: {members: [elder]}
+    tax_units:
+      unit: &with_elder {members: [filer, partner, elder, child]}
+    spm_units:
+      unit: {<<: *with_elder, is_tanf_enrolled: *months}
+    households:
+      home: {<<: *with_elder, state_code: IL}
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for the filer and child.
+
+- name: Combined flag keeps the filer's retired parent or grandparent outside
+  period: 2026
+  input:
+    <<: *home
+    people: &combined_flag_home
+      filer: *fifty_three
+      partner: &combined_flag
+        <<: *one_partner
+        age: 63
+        is_parent_or_grandparent_of_filer_or_spouse: true
+        social_security_retirement_reported: 9600
+      child: *eight
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for the filer and child.
+
+- name: False flags and zero benefits for everyone leave both parents in the case
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer:
+        <<: *twenty_six
+        is_parent_of_filer_or_spouse: false
+        is_grandparent_of_filer_or_spouse: false
+        social_security_retirement_reported: 0
+        social_security_disability_reported: 0
+      partner:
+        <<: *one_partner
+        age: 36
+        is_parent_of_filer_or_spouse: false
+        is_grandparent_of_filer_or_spouse: false
+        social_security_retirement_reported: 0
+        social_security_disability_reported: 0
+      child:
+        <<: *six
+        is_parent_of_filer_or_spouse: false
+        is_grandparent_of_filer_or_spouse: false
+        social_security_retirement_reported: 0
+        social_security_disability_reported: 0
+  output:
+    il_tanf: 9384.0000  # 9 x 777 + 3 x 797.
+
+- name: Combined flag in one home beside a grandparent flag in another
+  period: 2026
+  input:
+    people:
+      <<: *combined_flag_home
+      other: &other_twenty_six {<<: *counting_filer, age: 26}
+      friend: &other_grandparent {<<: *counting_partner, age: 36, is_grandparent_of_filer_or_spouse: true}
+      kid: *six
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446.0000, 7446.0000]  # 9 x 617 + 3 x 631 for two people each.
+
+- name: Grandparent flag in one home beside a combined flag in another
+  period: 2026
+  input:
+    people:
+      other: *other_twenty_six
+      friend: *other_grandparent
+      kid: *six
+      filer: *fifty_three
+      partner: *combined_flag
+      child: *eight
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [7446.0000, 7446.0000]  # 9 x 617 + 3 x 631 for two people each.
+
+# PM 04-01-04 admits "the parent of an eligible child in the case", and
+# PM 04-01-02-a leaves "ineligible noncitizens" out.
+- name: The claimed adult is a parent of the ineligible noncitizen child only
+  period: 2026
+  input: &blended
+    people: &blended_people
+      filer: *filer
+      partner: *partner
+      child: {<<: *unlinked, age: 8, parent_1_id: 1}
+      toddler: &toddler {<<: *child, immigration_status: UNDOCUMENTED}
+    marital_units:
+      <<: *single
+      toddler: {members: [toddler]}
+    tax_units:
+      unit: &with_toddler {members: [filer, partner, child, toddler]}
+    spm_units:
+      unit: {<<: *with_toddler, is_tanf_enrolled: *months}
+    households:
+      home: {<<: *with_toddler, state_code: IL}
+  output:
+    il_tanf: 7446.0000  # 9 x 617 + 3 x 631 for the filer and the citizen child.
+
+- name: The claimed adult is a parent of the younger citizen child
+  period: 2026
+  input:
+    <<: *blended
+    people:
+      <<: *blended_people
+      toddler: {<<: *toddler, immigration_status: CITIZEN}
+  output:
+    il_tanf: 11331.0000  # Four people: 9 x 938 + 3 x 963.
