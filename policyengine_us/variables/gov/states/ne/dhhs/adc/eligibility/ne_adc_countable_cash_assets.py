@@ -105,7 +105,7 @@ def grown_child_outside_unit(person, period):
         return person.filled_array(False)
     year = period.this_year
     return (
-        person("is_adult", year)
+        (person("age_in_month", period) >= 18)
         & _own_child_by_count(person, year)
         & ~person("ne_adc_unit_member", period)
         & ~person("is_parent", year)

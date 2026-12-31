@@ -1,0 +1,261 @@
+# 468 NAC 2-007.10: a child counts through age 17, and in secondary school from
+# age 18 "through the entire month of their 19th birthday".
+# Three people get floor(1,067 * 0.55) = 586 a month in 2026, two people 493.
+- name: Savings of a child who turns 18 in November stop counting then.
+  period: 2026
+  input: &home
+    people: &family
+      parent: &parent {age: 43, immigration_status: CITIZEN, own_children_in_household: 2}
+      child: &child {age: 9, immigration_status: CITIZEN}
+      older: &saver
+        age: 18
+        immigration_status: CITIZEN
+        bank_account_assets: 6_200
+        monthly_age: &eighteen_in_november
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18
+          2026-12: 18
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [older]}
+    spm_units:
+      unit: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: NE}
+  output:
+    ne_adc: 986  # 6,200 > 6,000 through October, then 2 * 493
+
+- name: A yearly age of 17 gives the same result.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older: {<<: *saver, age: 17}
+  output:
+    ne_adc: 986  # 2 * 493
+
+- name: Savings at the limit keep the child in the unit through October.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older: {<<: *saver, bank_account_assets: 6_000}
+  output:
+    ne_adc: 6_846  # 10 * 586 + 2 * 493
+
+- name: Savings one cent above the limit count through October.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older: {<<: *saver, bank_account_assets: 6_000.01}
+  output:
+    ne_adc: 986  # 2 * 493
+
+- name: Survivor benefits of a child who turns 18 in November stop counting then.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older: &turning
+        age: 18
+        immigration_status: CITIZEN
+        survivor_benefits: 9_000
+        monthly_age: *eighteen_in_november
+  output:
+    ne_adc: 986  # 9,000 / 12 = 750 > 586 through October, then 2 * 493
+
+- name: A child with wages leaves the unit on turning 18 in November.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older: &worker
+        age: 18
+        immigration_status: CITIZEN
+        employment_income: 1_200
+        monthly_age: *eighteen_in_november
+  output:
+    # 1,067 - 100 * 0.5 exceeds 586. 10 * 586 + 2 * 493.
+    ne_adc: 6_846
+
+- name: A pupil with wages stays through November, the month of the 19th birthday.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older:
+        age: 19
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        employment_income: 1_200
+        monthly_age: &nineteen_in_november
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 19
+          2026-12: 19
+  output:
+    ne_adc: 6_939  # 11 * 586 + 493
+
+- name: A pupil's savings count through November, the month of the 19th birthday.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older: &pupil_saver
+        age: 19
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        bank_account_assets: 6_200
+        monthly_age: *nineteen_in_november
+  output:
+    ne_adc: 493  # 6,200 > 6,000 through November, then 493
+
+- name: A pupil who turns 19 in December counts all year.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older: {<<: *pupil_saver, monthly_age: {<<: *nineteen_in_november, 2026-11: 18}}
+  output:
+    ne_adc: 0  # 6,200 > 6,000 in every month
+
+- name: In 2022 the yearly age still decides.
+  period: 2022
+  input:
+    <<: *home
+    people:
+      <<: *family
+      older:
+        age: 18
+        immigration_status: CITIZEN
+        employment_income: 1_200
+        monthly_age: &eighteen_in_november_2022
+          2022-01: 17
+          2022-02: 17
+          2022-03: 17
+          2022-04: 17
+          2022-05: 17
+          2022-06: 17
+          2022-07: 17
+          2022-08: 17
+          2022-09: 17
+          2022-10: 17
+          2022-11: 18
+          2022-12: 18
+  output:
+    ne_adc: 5_808  # 12 * floor(881 * 0.55)
+
+- name: Each home enters the demographic test for a different month.
+  period: 2026
+  input: &two_homes
+    people:
+      p1: &saving_parent
+        age: 43
+        immigration_status: CITIZEN
+        own_children_in_household: 1
+        bank_account_assets: 5_000
+      c1: &january
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_person_demographic_tanf_eligible: {2026-01: true}
+      p2: *saving_parent
+      c2: &february
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_person_demographic_tanf_eligible: {2026-02: true}
+    tax_units:
+      t1: {members: [p1]}
+      t2: {members: [c1]}
+      t3: {members: [p2]}
+      t4: {members: [c2]}
+    spm_units:
+      s1: {members: [p1, c1]}
+      s2: {members: [p2, c2]}
+    households:
+      h1: {members: [p1, c1], state_code: NE}
+      h2: {members: [p2, c2], state_code: NE}
+  output:
+    # Both pupils count all year. 5,000 <= 6,000 for two people, 12 * 493.
+    ne_adc: [5_916, 5_916]
+
+- name: The two homes change places.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      p1: *saving_parent
+      c1: *february
+      p2: *saving_parent
+      c2: *january
+  output:
+    ne_adc: [5_916, 5_916]  # 12 * 493
+
+- name: A denial for the year holds only for the pupil who has it.
+  period: 2026
+  input: &denied
+    people:
+      p1: *parent
+      c1: *child
+      o1: &denied_pupil
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_person_demographic_tanf_eligible: {2026: false}
+      p2: *parent
+      c2: *child
+      o2: &pupil {age: 18, immigration_status: CITIZEN, is_in_secondary_school: true}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [o1]}
+      t3: {members: [p2, c2]}
+      t4: {members: [o2]}
+    spm_units:
+      s1: {members: [p1, c1, o1]}
+      s2: {members: [p2, c2, o2]}
+    households:
+      h1: {members: [p1, c1, o1], state_code: NE}
+      h2: {members: [p2, c2, o2], state_code: NE}
+  output:
+    ne_adc: [5_916, 7_032]  # 12 * 493, 12 * 586
+
+- name: The pupil with the denial comes second.
+  period: 2026
+  input:
+    <<: *denied
+    people:
+      p1: *parent
+      c1: *child
+      o1: *pupil
+      p2: *parent
+      c2: *child
+      o2: *denied_pupil
+  output:
+    ne_adc: [7_032, 5_916]  # 12 * 586, 12 * 493

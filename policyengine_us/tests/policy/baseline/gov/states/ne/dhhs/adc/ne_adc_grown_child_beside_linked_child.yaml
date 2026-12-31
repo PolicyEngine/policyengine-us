@@ -1,0 +1,40 @@
+# 468 NAC 2-007.01. A parent's count covers the children whose parent IDs name
+# that parent at any age, so an adopted child of 34 takes one place in it.
+- name: Two linked children fill a count of two, so the partner is a caretaker.
+  period: 2026
+  input: &home
+    people: &family
+      parent: &parent {person_id: 1, age: 45, immigration_status: CITIZEN, own_children_in_household: 2}
+      adopted: &adopted {person_id: 2, age: 34, immigration_status: CITIZEN, parent_1_id: 1}
+      child: &child {person_id: 3, age: 9, immigration_status: CITIZEN, parent_1_id: 1}
+      partner: &partner {person_id: 4, age: 30, immigration_status: CITIZEN, employment_income: 30_000}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [adopted]}
+      t3: {members: [partner]}
+    spm_units:
+      unit: {members: [parent, adopted, child, partner]}
+    households:
+      home: {members: [parent, adopted, child, partner], state_code: NE}
+  output:
+    ne_adc: 0  # 30,000 / 12 * 0.8 = 2,000 > 1,067 for three people
+
+- name: The partner's savings count too.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      partner: {person_id: 4, age: 30, immigration_status: CITIZEN, bank_account_assets: 7_100}
+  output:
+    ne_adc: 0  # 7,100 > 6,000
+
+- name: A count of three has room for a grown child without a parent ID.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, own_children_in_household: 3}
+  output:
+    ne_adc: 5_916  # 12 * floor(897 * 0.55) for the parent and the child of 9

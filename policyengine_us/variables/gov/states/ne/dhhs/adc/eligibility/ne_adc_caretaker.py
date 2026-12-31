@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    co_resident_parent_indices,
     household_member_indices,
 )
 
@@ -20,9 +21,14 @@ def _own_child_by_count(person, period):
     age = person("age", period)
     own = person("own_children_in_household", period)
     units = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, period)
+    row = np.arange(person.count)
     possible = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
-        possible += (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+        # Somebody whose parent ID names this person is a child at any age.
+        named = (first[member] == row) | (second[member] == row)
+        young = age - age[member] >= PARENT_AGE_GAP
+        possible += (member >= 0) & (young | named)
     counts_all = (own > 0) & (own >= possible)
     child = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):

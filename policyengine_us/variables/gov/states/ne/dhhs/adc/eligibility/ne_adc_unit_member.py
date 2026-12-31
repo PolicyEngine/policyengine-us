@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def _entered(person, name, year):
@@ -60,6 +63,23 @@ def monthly_qualification(person, period, parameters, *, grant):
     return where(person.spm_unit.any(compact_child), qualified, annual)
 
 
+def _dependent_child(person, period, parameters):
+    """Whether somebody is a dependent child, or pregnant, in this month.
+
+    An entered is_person_demographic_tanf_eligible holds for its person and month.
+    """
+    limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    pupil = person("is_in_secondary_school", period)
+    age = person("age_in_month", period)
+    if period.start.month > 1:
+        # 468 NAC 2-007.10(3): "through the entire month of their 19th birthday".
+        age = where(pupil, person("age_in_month", period.last_month), age)
+    child = age < where(pupil, limits.student, limits.non_student)
+    name = "is_person_demographic_tanf_eligible"
+    entered = reported(person, name, period)
+    return where(entered, person(name, period), child | person("is_pregnant", period))
+
+
 class ne_adc_unit_member(Variable):
     value_type = bool
     entity = Person
@@ -71,8 +91,11 @@ class ne_adc_unit_member(Variable):
     def formula(person, period, parameters):
         # 468 NAC 2-007.01 and 2-007.10.
         year = period.this_year
-        family_member = person("ne_adc_caretaker", year) | person(
-            "is_person_demographic_tanf_eligible", period
-        )
+        if period.start >= (2023, 1, 1):
+            # A grown child stops being a caretaker then, as in ne_adc_caretaker.
+            child = _dependent_child(person, period, parameters)
+        else:
+            child = person("is_person_demographic_tanf_eligible", period)
+        family_member = person("ne_adc_caretaker", year) | child
         qualified = monthly_qualification(person, period, parameters, grant=False)
         return family_member & qualified & (person("ssi", period) <= 0)
