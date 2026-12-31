@@ -1,0 +1,15 @@
+description: Texas first uses the current year's poverty guideline in this calendar month under Medicaid.
+values:
+  2010-03-01: 3
+
+metadata:
+  unit: month
+  period: year
+  label: Texas Medicaid poverty guideline update month
+  reference:
+    - title: Texas MEPD Handbook M-5200, Medicaid Buy-In Income Limits
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/m-5200-medicaid-buy-income-limits
+    - title: Texas Works Handbook C-1114, prior monthly poverty guidelines and income disregards
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-1110-medical-information
+    - title: Texas Works Handbook C-131.1 and C-131.4, current monthly poverty guidelines and income disregards
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs

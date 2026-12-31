@@ -1,10 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.tx.hhs.medicaid.medically_needy.tx_medicaid_family_medically_needy_income import (
-    current_income,
-)
-from policyengine_us.variables.gov.states.tx.hhs.medicaid.medically_needy._family_budget import (
-    tx_monthly_guideline,
-)
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+
+
+def _whole_monthly_dollars(annual):
+    return np.ceil(np.round(annual / MONTHS_IN_YEAR, 6))
 
 
 class tx_medicaid_family_medically_needy_spend_down(Variable):
@@ -31,6 +30,15 @@ class tx_medicaid_family_medically_needy_spend_down(Variable):
         extra = size - listed
         standard = p.amount[listed] + extra * p.additional_person
 
-        _, disregard = tx_monthly_guideline(person, period, parameters, size)
-        income = current_income(person, period, parameters)
+        # C-131 rounds the guideline and each additional person up before
+        # the disregard.
+        group = person.household("state_group_str", period.this_year)
+        lag = period.start.month < tx.fpg_update_month
+        base = fpg(listed, group, period, parameters, year_lag=lag)
+        next_size = fpg(listed + 1, group, period, parameters, year_lag=lag)
+        guideline = _whole_monthly_dollars(base) + extra * _whole_monthly_dollars(
+            next_size - base
+        )
+        disregard = guideline * shared.fpl_disregard
+        income = person("tx_medicaid_family_medically_needy_income", period)
         return max_(np.round(income - standard - disregard, 2), 0)

@@ -2,8 +2,6 @@
 
 import numpy as np
 
-from policyengine_us.model_api import MONTHS_IN_YEAR
-from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
 )
@@ -64,23 +62,3 @@ def tx_medically_needy_budget(person, period, values, parameters):
     p = parameters(period).gov.hhs.medicaid.household
     child = person("age_in_month", period) < p.child_age_limit.non_student
     return values + spouse_amount + np.where(child, parents, 0)
-
-
-def tx_monthly_guideline(person, period, parameters, size, rate=0):
-    """C-131 rounds each standard and additional person up before the disregard."""
-    tx = parameters(period).gov.states.tx.hhs.medicaid
-    p = tx.medically_needy.income_limit
-    shared = tx.parent.income_limit
-    listed = np.minimum(size, shared.max_household_size).astype(int)
-    extra = size - listed
-    group = person.household("state_group_str", period.this_year)
-    lag = period.start.month < p.guideline_update_month
-    base = fpg(listed, group, period, parameters, year_lag=lag)
-    next_size = fpg(listed + 1, group, period, parameters, year_lag=lag)
-
-    def ceiling(factor):
-        return np.ceil(np.round(base * factor / MONTHS_IN_YEAR, 6)) + extra * np.ceil(
-            np.round((next_size - base) * factor / MONTHS_IN_YEAR, 6)
-        )
-
-    return ceiling(rate), ceiling(1) * shared.fpl_disregard
