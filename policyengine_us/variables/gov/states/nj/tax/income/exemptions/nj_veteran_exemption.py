@@ -11,8 +11,8 @@ class nj_veteran_exemption(Variable):
         "answer, armed forces retired pay counts for either filer. Veterans "
         "benefits count only for the first filer and only if nobody in the "
         "household has answered. Set is_veteran to false for a veteran's "
-        "survivor or anyone whose discharge or release was neither honorable "
-        "nor under honorable circumstances. Set "
+        "survivor. No entry says yet whether a discharge was honorable or under "
+        "honorable circumstances, so any veteran gets the exemption. Set "
         "military_retirement_pay_is_armed_forces to false for NOAA or Public "
         "Health Service commissioned corps pay, including in datasets without "
         "individual situation entries."
@@ -57,7 +57,8 @@ class nj_veteran_exemption(Variable):
         # role. Benefits alone can be survivor payments.
         marital = person.marital_unit
         couple = marital.any(head) & ~marital("is_couple_inferred_from_ages", period)
-        settled = couple | tax_unit.project(tax_unit("tax_unit_roles_supplied", period))
+        role = person("tax_unit_role_input", period)
+        settled = couple | (role == role.possible_values.SPOUSE)
         spouse_veteran = veteran & (entered | ~benefits) & settled
         qualifies = (
             retired_pay | (head & (veteran | unanswered)) | (spouse & spouse_veteran)

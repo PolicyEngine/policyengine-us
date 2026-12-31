@@ -1140,3 +1140,114 @@
     nj_veteran_exemption: [6_000.0000, 6_000.0000]
     nj_taxable_income: [52_000.0000, 52_000.0000]
     nj_main_income_tax: [854.0000, 854.0000]
+
+- name: Joint filer's no for one month holds beside a household that answers for the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, employment_income: 60_000, veterans_benefits: 18_000, is_veteran: {2026-01: false}}
+      b: {age: 42}
+      c: {age: 45, employment_income: 60_000, is_veteran: {2026: false}}
+      d: {age: 42}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+  output:
+    # A survivor's benefits and a no. 60,000 - 2,000 = 58,000 for each couple.
+    # 280 + 525 + 2.45% x 8,000 = 1,001.
+    nj_veteran_exemption: [0.0000, 0.0000]
+    nj_taxable_income: [58_000.0000, 58_000.0000]
+    nj_main_income_tax: [1_001.0000, 1_001.0000]
+
+- name: Joint filer's no for one month holds when the other household is listed first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: {age: 45, employment_income: 60_000, is_veteran: {2026: false}}
+      d: {age: 42}
+      a: {age: 45, employment_income: 60_000, veterans_benefits: 18_000, is_veteran: {2026-07: false}}
+      b: {age: 42}
+    marital_units:
+      second: {members: [c, d]}
+      first: {members: [a, b]}
+    tax_units:
+      second: {members: [c, d]}
+      first: {members: [a, b]}
+    households:
+      second: {members: [c, d], state_code: NJ}
+      first: {members: [a, b], state_code: NJ}
+  output:
+    # As in the case before.
+    nj_veteran_exemption: [0.0000, 0.0000]
+    nj_taxable_income: [58_000.0000, 58_000.0000]
+    nj_main_income_tax: [1_001.0000, 1_001.0000]
+
+- name: Joint filer's yes for one month holds beside a household that answers for the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, employment_income: 60_000}
+      b: {age: 42, is_veteran: {2026-01: true}}
+      c: {age: 45, employment_income: 60_000, is_veteran: {2026: false}}
+      d: {age: 42}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+  output:
+    # 60,000 - 2,000 - 6,000 = 52,000. 280 + 525 + 2.45% x 2,000 = 854.
+    # The second couple as in the case before.
+    nj_veteran_exemption: [6_000.0000, 0.0000]
+    nj_taxable_income: [52_000.0000, 58_000.0000]
+    nj_main_income_tax: [854.0000, 1_001.0000]
+
+- name: Joint filers with entered head and spouse flags need no role entry for both.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      a: {age: 45, is_tax_unit_head: true, tax_unit_role_input: HEAD, is_veteran: false}
+      b: {age: 42, is_tax_unit_spouse: true, is_veteran: false}
+      c: {age: 45, is_tax_unit_head: true, tax_unit_role_input: HEAD, is_veteran: false}
+      d: {age: 42, is_tax_unit_spouse: true, is_veteran: true}
+    tax_units:
+      first: {members: [a, b], filing_status: JOINT}
+      second: {members: [c, d], filing_status: JOINT}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+  output:
+    # No veteran in the first couple. The second filer of the second is one.
+    nj_veteran_exemption: [0.0000, 6_000.0000]
+
+- name: Joint filers entered by roles alone keep the second filer's yes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, employment_income: 60_000, is_veteran: false, tax_unit_role_input: HEAD}
+      b: {age: 42, is_veteran: true, tax_unit_role_input: SPOUSE}
+    marital_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units: {unit: {members: [a, b], filing_status: JOINT}}
+    households: {home: {members: [a, b], state_code: NJ}}
+  output:
+    # 60,000 - 2,000 - 6,000 = 52,000. 280 + 525 + 2.45% x 2,000 = 854.
+    nj_veteran_exemption: 6_000.0000
+    nj_taxable_income: 52_000.0000
+    nj_main_income_tax: 854.0000
