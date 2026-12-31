@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     PARENT_AGE_GAP,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP as SMALLEST_AGE_GAP,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
@@ -18,8 +21,9 @@ class me_tanf_minor_maintains_home(Variable):
         "Whether a person under 18 who lives without any adult is a parent of "
         "another SPM unit member, or is pregnant and alone in the SPM unit. "
         "own_children_in_household, is_parent and the parent ids say who is a "
-        "parent. When a younger child's only parent ID names someone living "
-        "elsewhere, a minor who reports a child counts as the other parent. "
+        "parent. When the only parent ID of a child at least 12 years younger "
+        "names someone living elsewhere, a minor who reports a child counts as "
+        "the other parent. "
         "A sibling who reports no child needs no entry to be left out. "
         "When the child has no parent IDs, anyone at least 15 years older "
         "counts as a parent, including a brother or sister."
@@ -55,7 +59,7 @@ class me_tanf_minor_maintains_home(Variable):
         )
         youngest = unit.min(where(one_absent_parent, age, np.inf))
         entered_parent = entered_parent | (
-            possible_parent(person, period) & (age > youngest)
+            possible_parent(person, period) & (age - youngest >= SMALLEST_AGE_GAP)
         )
         # The age gap isn't Maine's rule. It stands in for a missing entry.
         unnamed_child_age = where(has_ids, np.inf, age)

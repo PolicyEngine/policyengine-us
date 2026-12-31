@@ -201,3 +201,43 @@
     me_tanf_child_only: {2026-01: false}
     # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
     me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+# Somebody less than 12 years younger isn't taken for a minor's child.
+- name: A sibling one year younger is not the child of a minor whose own child lives elsewhere.
+  period: 2026
+  input:
+    people:
+      older: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      younger: {age: 16, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [older, younger], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false]
+    me_tanf_child_only: {2026-01: true}
+    # One ID doesn't rule out a caretaker, so the two-child chart stays as before.
+    # 9 * 495 + 3 * 509 = 5,982. By law nobody here is a caretaker, which a second
+    # parent ID for the younger one would say.
+    me_tanf: {2026-01: 495, 2026-10: 509, 2026: 5_982}
+
+- name: A child 11 years younger is not the minor's child.
+  period: 2026
+  input:
+    people:
+      older: {age: 17, person_id: 1, own_children_in_household: 1, is_tax_unit_dependent: true}
+      younger: {age: 6, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [older, younger], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false]
+    me_tanf_child_only: {2026-01: true}
+
+- name: A child 12 years younger can be the minor's child.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 5, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, child], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
