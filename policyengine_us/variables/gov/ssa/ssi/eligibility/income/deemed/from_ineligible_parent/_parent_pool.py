@@ -15,7 +15,9 @@ def _second_parent_elsewhere(person, period, ineligible_parent):
     two returns, so one of them is missing from the child's tax unit. Both
     parent ids of the child must name people in the home. Every blind or
     disabled child on the two returns must name the same two parents;
-    otherwise nobody is paired. The year has one answer.
+    otherwise nobody is paired. Nor is a parent on public income
+    maintenance, whose income and allowance 416.1161(a)(2) and 416.1165(d)
+    leave out. The year has one answer.
     """
     year = period.this_year
     nobody = np.full(person.count, -1)
@@ -34,18 +36,29 @@ def _second_parent_elsewhere(person, period, ineligible_parent):
     other = where(lowest == highest, highest, -1)
     safe = np.maximum(other, 0)
 
-    # A parent in jail for a month doesn't live with the child then.
+    # A parent in jail for a month doesn't live with the child then. Read the
+    # entered residence too: if another home enters the calculated exclusion,
+    # Core stores false for this one.
     barred = person.filled_array(False)
     for month in year.get_subperiods(MONTH):
-        barred = barred | person("ssi_public_institution_exclusion_applies", month)
+        barred = (
+            barred
+            | person("ssi_public_institution_exclusion_applies", month)
+            | person("ssi_in_public_institution_full_month", month)
+        )
     names_pair = names_both & (other[first] == second) & (other[second] == first)
+    # The lower of the two parents' rows stands for the pair.
+    pair = where(names_pair, np.minimum(first, second), -1)
+    own_pair = np.minimum(np.arange(person.count), safe)
     tax_unit = person.tax_unit
     fits = (
         ineligible_parent
         & ~barred
+        & ~person("ssi_receives_public_income_maintenance", year)
         & (person("ssi_co_resident_spouse_index", year) < 0)
         & (tax_unit.sum(ineligible_parent) == 1)
-        & (tax_unit.sum(child & ~names_pair) == 0)
+        & (tax_unit.min(where(child, pair, person.count)) >= own_pair)
+        & (tax_unit.max(where(child, pair, -1)) <= own_pair)
     )
     unit = tax_unit.reference_entity.members_entity_id
     paired = (
