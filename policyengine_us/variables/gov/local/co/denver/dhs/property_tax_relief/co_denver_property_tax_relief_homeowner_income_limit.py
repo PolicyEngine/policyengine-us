@@ -30,6 +30,11 @@ class co_denver_property_tax_relief_homeowner_income_limit(Variable):
         size = spm_unit("spm_unit_size", period)
         denver_fips = np.full(size.shape, DENVER_COUNTY_FIPS)
         limit = lookup_sized_income_limit(
-            denver_fips, size, period.start.year, "low_income"
+            denver_fips, where(size > 8, 4, size), period.start.year, "low_income"
         )
+        # Beyond HUD's table, apply the 24 CFR 81.17 adjustment once
+        # to this year's four-person amount for the same income series.
+        increment = parameters(period).gov.hud.ami_limit.per_person_exceeding_4.MODERATE
+        factor = 1 + (size - 4) * increment
+        limit = where(size > 8, limit * factor, limit)
         return limit * (p.ami_rate.homeowner / p.hud_ami_share.homeowner)

@@ -153,3 +153,43 @@
   output:
     # max(0 - 10% × 100,000, 0) = 0.
     va_medical_expense_deduction: 0
+
+- name: Virginia preserves small federal medical deductions with omitted expenses
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA, VA, VA]
+    age: [42, 42, 42, 42, 42]
+    real_estate_taxes: [20_000, 20_000, 20_000, 20_000, 20_000]
+    medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+  output:
+    # Both income floors are zero, so the federal amount carries through.
+    va_medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+
+- name: Virginia preserves small federal medical deductions with zero expenses
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA, VA, VA]
+    age: [42, 42, 42, 42, 42]
+    real_estate_taxes: [20_000, 20_000, 20_000, 20_000, 20_000]
+    other_medical_expenses: [0, 0, 0, 0, 0]
+    medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+  output:
+    # Both income floors are zero, so the federal amount carries through.
+    va_medical_expense_deduction: [0, 0.01, 0.99, 1, 1.01]
+
+- name: Virginia applies state coverage and the rounding allowance per return
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, MD, VA]
+    age: [42, 42, 42]
+    employment_income: [100_000, 100_000, 100_000]
+    charitable_cash_donations: [19_000, 19_000, 19_000]
+    other_medical_expenses: [2_000, 2_000, 15_499]
+    medical_expense_deduction: [8_000, 8_000, 8_000]
+  output:
+    # VA uses 8,000 + 7,500 - 10,000. MD has no Virginia deduction.
+    # Exactly $1 below the estimate, VA keeps 15,499 - 10,000.
+    va_medical_expense_deduction: [5_500, 0, 5_499]

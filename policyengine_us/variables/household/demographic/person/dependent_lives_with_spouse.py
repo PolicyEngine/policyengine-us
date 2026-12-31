@@ -4,18 +4,14 @@ from policyengine_us.model_api import *
 def paired_dependent(person, period):
     """Infer marriage independently of an entry about sharing a home."""
     in_couple = person.marital_unit.nb_persons() == 2
-    head_or_spouse = person("is_tax_unit_head_or_spouse", period)
     partner_is_head_or_spouse = spouse(person, period, "is_tax_unit_head_or_spouse")
     # A taxpayer's spouse is never the taxpayer's dependent
     # (IRC 152(d)(2)(H)). A marital unit that pairs a dependent with the
     # head or spouse of the dependent's own tax unit is the single default
     # unit created when a situation lists no marital units, not a marriage.
-    filer_paired_with_dependent = (
-        in_couple & head_or_spouse & ~partner_is_head_or_spouse
-    )
-    paired_with_own_filer = partner_is_head_or_spouse & person.tax_unit.any(
-        filer_paired_with_dependent
-    )
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    partner_tax_unit = person.marital_unit.sum(tax_unit) - tax_unit
+    paired_with_own_filer = partner_is_head_or_spouse & (partner_tax_unit == tax_unit)
     return in_couple & ~paired_with_own_filer
 
 
@@ -25,6 +21,16 @@ def married_dependent(person, period):
     values = status.possible_values
     inferred = paired_dependent(person, period) & ~person("is_separated", period)
     return where(status == values.UNSPECIFIED, inferred, status == values.MARRIED)
+
+
+def inferred_shared_home(person, period):
+    """Whether a dependent without an answer of their own lives with their spouse."""
+    status = person("dependent_marital_status", period)
+    return (
+        (status != status.possible_values.UNMARRIED)
+        & paired_dependent(person, period)
+        & ~person("is_separated", period)
+    )
 
 
 def dependent_uses_separate_loss_limit(person, period):
@@ -59,9 +65,4 @@ class dependent_lives_with_spouse(Variable):
     )
 
     def formula(person, period, parameters):
-        status = person("dependent_marital_status", period)
-        return (
-            (status != status.possible_values.UNMARRIED)
-            & paired_dependent(person, period)
-            & ~person("is_separated", period)
-        )
+        return inferred_shared_home(person, period)

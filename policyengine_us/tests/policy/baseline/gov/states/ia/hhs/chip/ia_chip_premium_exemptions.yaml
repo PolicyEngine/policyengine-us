@@ -1,0 +1,158 @@
+# 42 CFR 457.535 and 441 IAC 86.8(2)"a"(1) exempt individual children.
+# https://www.ecfr.gov/current/title-42/section-457.535
+# https://www.legis.iowa.gov/docs/iac/rule/441.86.8.pdf
+
+- name: An Iowa home with no other entries owes no Hawki premium.
+  period: 2026
+  input:
+    state_code: IA
+  output:
+    # No income reaches the first paid tier. $0 x 12 = $0.
+    ia_chip_premium: 0
+
+- name: An exempt only child pays nothing at exactly 181 percent.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income: 39_168.40}
+      child:
+        age: 8
+        is_chip_eligible_child: true
+        is_american_indian_or_alaska_native_for_chip: true
+    tax_units:
+      unit:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: IA
+  output:
+    # $21,640 x 1.81 = $39,168.40. (1 - 1) x $10 x 12 = $0.
+    ia_chip_premium: 0
+    chip_premium: 0
+
+- name: Only one of two eligible children pays at exactly 181 percent.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 59_730}
+      adult: {age: 35}
+      first:
+        age: 8
+        is_chip_eligible_child: true
+        is_american_indian_or_alaska_native_for_chip: true
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $33,000 x 1.81 = $59,730. (2 - 1) x $10 x 12 = $120.
+    # The federal cap is $59,730 x 5% = $2,986.50, above $120.
+    ia_chip_premium: 120
+    chip_premium: 120
+
+- name: Two children still reach the monthly cap after one of three is exempt.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income: 59_730}
+      first:
+        age: 8
+        is_chip_eligible_child: true
+        is_american_indian_or_alaska_native_for_chip: true
+      second: {age: 10, is_chip_eligible_child: true}
+      third: {age: 12, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [adult, first, second, third]
+    households:
+      home:
+        members: [adult, first, second, third]
+        state_code: IA
+  output:
+    # At 181%, min((3 - 1) x $10, $20) x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Only the paying sibling owes a premium at exactly 243 percent.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 80_190}
+      adult: {age: 35}
+      first:
+        age: 8
+        is_chip_eligible_child: true
+        is_american_indian_or_alaska_native_for_chip: true
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $33,000 x 2.43 = $80,190. (2 - 1) x $20 x 12 = $240.
+    # $80,190 x 5% = $4,009.50, above $240.
+    ia_chip_premium: 240
+    chip_premium: 240
+
+- name: Hawki keeps a child's exemption within that child's home.
+  period: 2026
+  input:
+    people:
+      adult_a: {age: 35}
+      child_a:
+        age: 8
+        is_chip_eligible_child: true
+        is_american_indian_or_alaska_native_for_chip: true
+      adult_b: {age: 35}
+      child_b: {age: 8, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [adult_a, child_a]
+        medicaid_magi: 43_280
+      unit_b:
+        members: [adult_b, child_b]
+        medicaid_magi: 43_280
+    families:
+      family_a: {members: [adult_a, child_a]}
+      family_b: {members: [adult_b, child_b]}
+    spm_units:
+      spm_a: {members: [adult_a, child_a]}
+      spm_b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: IA}
+      home_b: {members: [adult_b, child_b], state_code: IA}
+  output:
+    # Each earns 2 x $21,640. A owes 0 x $10 x 12 = $0.
+    # B left the exemption blank and owes 1 x $10 x 12 = $120.
+    ia_chip_premium: [0, 120]
+
+- name: An exempt adult and an explicit false for the child leave the bill intact.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        is_chip_eligible_child: false
+        is_american_indian_or_alaska_native_for_chip: true
+      child:
+        age: 8
+        is_chip_eligible_child: true
+        is_american_indian_or_alaska_native_for_chip: false
+    tax_units:
+      unit:
+        members: [adult, child]
+        medicaid_magi: 43_280
+    households:
+      home:
+        members: [adult, child]
+        state_code: IA
+  output:
+    # $43,280 / $21,640 = 2. Only the child counts. 1 x $10 x 12 = $120.
+    ia_chip_premium: 120
