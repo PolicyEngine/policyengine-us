@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
-    itemizes_childcare_charges,
+    reports_childcare_charge,
 )
 
 
@@ -11,8 +11,9 @@ class in_ccdf(Variable):
     label = "Indiana CCDF benefit amount"
     documentation = (
         "Enter each child's own pre_subsidy_childcare_expenses to compare it with "
-        "that child's ceiling, and 0 for free care. When only the family's bill "
-        "is entered, it is compared with the sum of the children's ceilings."
+        "that child's ceiling, and 0 for free care. When the children's charges "
+        "leave part of the family's bill open, the whole bill is compared with "
+        "the sum of the children's ceilings."
     )
     definition_period = MONTH
     defined_for = "in_ccdf_eligible"
@@ -29,10 +30,11 @@ class in_ccdf(Variable):
         rate = person("in_ccdf_max_rate_per_child", period)
         monthly_copay = spm_unit("in_ccdf_copay", period)
         family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        itemizes = itemizes_childcare_charges(spm_unit, year)
+        itemizes = itemizes_family_bill(spm_unit, year, rate)
         # Without charges per child, no charge limits a single voucher.
+        person_itemizes = spm_unit.project(itemizes)
         charge = where(
-            spm_unit.project(itemizes),
+            person_itemizes,
             person("pre_subsidy_childcare_expenses", period),
             np.inf,
         )
@@ -51,22 +53,23 @@ class in_ccdf(Variable):
         )
         copay_left = monthly_copay
         subsidy = 0
-        minimums = 0
         for rank in range(int(youngest_first.max()) + 1):
             is_ranked = youngest_first == rank
-            child_copay = min_(spm_unit.project(copay_left), covered) * is_ranked
-            child_subsidy = min_(
-                charge - child_copay, (rate - child_copay) * voucher_share
+            left = spm_unit.project(copay_left)
+            # A copay above a child's covered care leaves the voucher a minimum,
+            # and the next child's voucher bears that much more of the copay.
+            exceeds = np.round(left - covered, 2) > 0
+            kept = where(exceeds & person_itemizes, min_(minimum, covered), 0)
+            child_copay = min_(left, covered - kept) * is_ranked
+            child_subsidy = where(
+                kept > 0,
+                kept * voucher_share,
+                min_(charge - child_copay, (rate - child_copay) * voucher_share),
             )
             subsidy += spm_unit.sum(where(is_ranked, child_subsidy, 0))
-            # A copay above a child's covered care leaves the voucher a minimum.
-            child_covered = spm_unit.sum(where(is_ranked, covered, 0))
-            exceeds = np.round(copay_left - child_covered, 2) > 0
-            child_share = spm_unit.sum(where(is_ranked, voucher_share, 0))
-            minimums += exceeds * min_(minimum, child_covered) * child_share
-            copay_left = max_(copay_left - child_covered, 0)
-        # Only the family's bill is known: compare it with the pooled ceilings,
-        # and keep one minimum for the family.
+            copay_left = copay_left - spm_unit.sum(child_copay)
+        # The charge of some child isn't known: compare the family's bill with
+        # the pooled ceilings, and keep one minimum for the family.
         pooled_rate = spm_unit.sum(rate)
         capped_bill = min_(family_bill, pooled_rate)
         largest_share = spm_unit.max(where(rate > 0, voucher_share, 0))
@@ -75,4 +78,20 @@ class in_ccdf(Variable):
             min_(minimum, capped_bill) * largest_share,
             max_(min_(family_bill - monthly_copay, subsidy), 0),
         )
-        return where(itemizes, subsidy + minimums, pooled_subsidy)
+        return where(itemizes, subsidy, pooled_subsidy)
+
+
+def itemizes_family_bill(spm_unit, year, rate):
+    """Whether the charges entered on children add up to the family's bill.
+
+    A parent's entry is the family's bill and says nothing about one child's
+    charge. A bill of its own that is higher than the children's charges means
+    that some child's charge is missing.
+    """
+    person = spm_unit.members
+    charge = person("pre_subsidy_childcare_expenses", year)
+    entered = reports_childcare_charge(person, year) & (charge > 0)
+    has_voucher_charge = spm_unit.any(entered & (rate > 0))
+    children_charges = spm_unit.sum(charge * entered * person("is_child", year))
+    family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+    return has_voucher_charge & (np.round(family_bill - children_charges) <= 0)

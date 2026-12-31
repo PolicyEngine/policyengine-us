@@ -16,10 +16,16 @@ class childcare_provider_county(Variable):
     documentation = (
         "Enter the county where the child's care is given if it isn't the "
         "family's own. A blank, UNKNOWN or a county in another state uses the "
-        "family's county. Only the state programs whose notes name this entry "
-        "read it. The others use the family's county."
+        "family's county. An entry counts for its own year. Only the state "
+        "programs whose notes name this entry read it. The others use the "
+        "family's county."
     )
     definition_period = YEAR
+
+    # Core carries an entry without a formula into later years, but only until
+    # another household enters one. Every year without an entry starts blank.
+    def formula(person, period, parameters):
+        return County.encode(np.full(person.count, "UNKNOWN"))
 
 
 def childcare_county_str(person, period):

@@ -823,9 +823,10 @@
   output:
     # The younger child's care costs 100 a month, the older one's 400 against 300.
     # 1,000 is above both: 2 * 52 / 12 = 8.67.
-    # 150 uses up the first 100. The rest comes off the 300: 4.33 + 250 = 254.33.
+    # 150 is above the first 100, which keeps 4.33. The other 54.33 of the copay
+    # come off the 300. Both add up to 400 - 150 = 250.
     # Free care has no voucher to keep: 4.33.
-    in_ccdf: [8.67, 254.33, 4.33]
+    in_ccdf: [8.67, 250, 4.33]
 
 - name: A part-time voucher with the child's own charge.
   period: 2026-01
@@ -874,3 +875,72 @@
   output:
     # $1 * 52/12 a month, and half of it.
     in_ccdf: [4.333333, 2.166667]
+
+- name: The family's bill counts whole when a child's charge is missing.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, pre_subsidy_childcare_expenses: {2026: 15_600}}
+      toddler: {age: {2026: 2}, in_ccdf_max_rate_per_child: 1_438.67}
+      three: {age: {2026: 3}, in_ccdf_max_rate_per_child: 879.67, pre_subsidy_childcare_expenses: {2026: 9_360}}
+      four: {age: {2026: 4}, in_ccdf_max_rate_per_child: 879.67}
+      other_three: {age: {2026: 3}, in_ccdf_max_rate_per_child: 879.67, pre_subsidy_childcare_expenses: {2026: 13_000}}
+      other_four: {age: {2026: 4}, in_ccdf_max_rate_per_child: 879.67, pre_subsidy_childcare_expenses: {2026: 5_200}}
+    spm_units:
+      bill_on_the_parent:
+        members: [parent, toddler]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_600}
+      one_charge_of_two:
+        members: [three, four]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 19_760}
+      both_charges:
+        members: [other_three, other_four]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 0
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_200}
+    households:
+      first: {members: [parent, toddler], state_code: {2026: IN}}
+      second: {members: [three, four], state_code: {2026: IN}}
+      third: {members: [other_three, other_four], state_code: {2026: IN}}
+  output:
+    # 15,600 / 12 and 19,760 / 12 are below the ceilings. The last family pays
+    # 250 a week, above the ceiling of 203, and 100: 879.67 + 433.33.
+    in_ccdf: [1_300, 1_646.67, 1_313]
+
+- name: The $1 that a voucher keeps isn't paid on top of the family's bill.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      seven: {age: {2026: 7}, in_ccdf_max_rate_per_child: 234, pre_subsidy_childcare_expenses: {2026: 2_808}}
+      nine: {age: {2026: 9}, in_ccdf_max_rate_per_child: 234, pre_subsidy_childcare_expenses: {2026: 2_808}}
+    spm_units:
+      spm_unit:
+        members: [seven, nine]
+        in_ccdf_eligible: true
+        in_ccdf_copay: 260
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 5_616}
+    households:
+      household: {members: [seven, nine], state_code: {2026: IN}}
+  output:
+    # The first voucher keeps 1 of its 54 a week. The other 7 of the copay of 60
+    # come off the second: 1 + 47 = 48 a week, and 48 + 60 = 2 * 54.
+    in_ccdf: 208
+
+- name: A part-time voucher entered for October alone is full-time in November.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    in_ccdf_eligible: true
+    in_ccdf_max_rate_per_child: 1_000
+    in_ccdf_has_part_time_voucher: {2026-10: true}
+    in_ccdf_copay: 0
+    spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+    state_code: {2026: IN}
+  output:
+    in_ccdf: 1_000

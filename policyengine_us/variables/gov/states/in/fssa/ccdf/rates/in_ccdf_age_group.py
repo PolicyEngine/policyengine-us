@@ -1,6 +1,9 @@
 from importlib import import_module
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 entry_or_calculated = import_module(
     "policyengine_us.variables.gov.states.in.fssa.ccdf.rates._child_entries"
@@ -42,30 +45,37 @@ class in_ccdf_age_group(Variable):
 def calculated_age_group(person, period, parameters):
     p = parameters(period).gov.states["in"].fssa.ccdf.age_group
     age_months = person("age_in_month", period) * MONTHS_IN_YEAR
-    school_status = person("in_ccdf_school_status", period)
-    statuses = school_status.possible_values
     month = period.start.month
+    school_status = known_school_status(person, period, p.school_start_month)
     # A child in all-day kindergarten is a school-age child, one who started
     # early included.
     three_to_five = (age_months < p.preschool_max_months) & (
-        school_status != statuses.IN_SCHOOL
+        school_status != "IN_SCHOOL"
     )
     kindergarten = (age_months >= p.preschool_max_months) & (
         age_months < p.kindergarten_max_months
     )
-    if p.kindergarten_ends_at_school_start:
-        # From October 4, 2026, only a child who hasn't started school, and
-        # only until August of the year that the child turns six. Without an
-        # entry, a child of six is in school.
+    # The rule began on October 4, 2026, and covers 28 of that month's 31 days.
+    # So read it on the month's last day.
+    month_end = parameters(str(period.stop)).gov.states["in"].fssa.ccdf.age_group
+    if month_end.kindergarten_ends_at_school_start:
+        # Only a child who hasn't started school, and only until August of the
+        # year that the child turns six. Without an entry, a child of six is in
+        # school.
         months_since_six = np.round(age_months - p.preschool_max_months, 1)
         # An age entered for the month is the age on its first day. A yearly
         # age stands for the age on January 1 in every month.
         has_monthly_age = person("medicaid_ltss_monthly_age_explicit_marker", period)
         months_of_the_year = where(has_monthly_age, month - 1, 0)
-        turned_six_this_year = months_since_six <= months_of_the_year
+        birth_year = person("birth_year", period.this_year)
+        turned_six_this_year = where(
+            reported(person, "birth_year", period.this_year),
+            period.start.year - birth_year == p.preschool_max_months / MONTHS_IN_YEAR,
+            months_since_six <= months_of_the_year,
+        )
         kindergarten = (
             kindergarten
-            & (school_status == statuses.NOT_STARTED)
+            & (school_status == "NOT_STARTED")
             & turned_six_this_year
             & (month < p.school_start_month)
         )
@@ -82,6 +92,20 @@ def calculated_age_group(person, period, parameters):
         ["INFANT", "TODDLER", "THREE_TO_FIVE", "KINDERGARTEN", "SCHOOL_AGE_OTHER"],
         default="SCHOOL_AGE_BEFORE_AFTER",
     )
+
+
+def known_school_status(person, period, school_start_month):
+    """in_ccdf_school_status or, without one, what is_in_k12_school shows."""
+    year = period.this_year
+    status = person("in_ccdf_school_status", period).decode_to_str().astype(str)
+    in_school = person("is_in_k12_school", year)
+    # The entry is for the year. From January through July, a child under six
+    # who is in school that year may not start until August.
+    counts = reported(person, "is_in_k12_school", year) & (
+        ~in_school | (period.start.month >= school_start_month)
+    )
+    from_year = np.where(in_school, "IN_SCHOOL", "NOT_STARTED")
+    return np.where((status == "UNKNOWN") & counts, from_year, status)
 
 
 def child_age_group(person, period, parameters):

@@ -17,3 +17,8 @@ class in_ccdf_has_part_time_voucher(Variable):
         "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36",
         "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=11",
     )
+
+    # Core carries an entry without a formula into later months, but only until
+    # another household enters one. Every month without an entry starts blank.
+    def formula(person, period, parameters):
+        return np.zeros(person.count, dtype=bool)

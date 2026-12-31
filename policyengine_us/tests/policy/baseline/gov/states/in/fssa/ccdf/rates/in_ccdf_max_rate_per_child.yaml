@@ -994,3 +994,46 @@
   output:
     # Urban: three to five 203, toddler 332, before and after school 54.
     in_ccdf_max_rate_per_child: [879.67, 1_438.67, 234.00]
+
+- name: A provider's county entered for 2025 alone doesn't count in 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2025: JACKSON_COUNTY_IN}
+    households:
+      household:
+        members: [child]
+        state_code: IN
+        county: MARION_COUNTY_IN
+  output:
+    # Marion is urban: 203 * 52 / 12.
+    in_ccdf_max_rate_per_child: 879.67
+
+- name: The same child beside a child with a provider's county for 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2025: JACKSON_COUNTY_IN}
+      neighbor:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2026: MARION_COUNTY_IN}
+    households:
+      first:
+        members: [child]
+        state_code: IN
+        county: MARION_COUNTY_IN
+      second:
+        members: [neighbor]
+        state_code: IN
+        county: JACKSON_COUNTY_IN
+  output:
+    in_ccdf_max_rate_per_child: [879.67, 879.67]
