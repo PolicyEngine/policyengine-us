@@ -2,19 +2,12 @@ from policyengine_us.model_api import *
 
 
 def _exclusions_are_known(person, period):
-    """Joint filers whose Ohio AGI has no unspecified adjustment.
-
-    An amount in oh_other_additions or oh_other_subtractions may be
-    interest, so the exclusion can't be worked out for its owner.
-    """
+    """Joint filers from 2021, whose excluded income in Ohio AGI is worked out."""
     if period.start.year < 2021:
         return np.zeros(person.count, dtype=bool)
     status = person.tax_unit("filing_status", period)
-    return (
-        (status == status.possible_values.JOINT)
-        & ~person("is_tax_unit_dependent", period)
-        & (person("oh_other_additions", period) == 0)
-        & (person("oh_other_subtractions", period) == 0)
+    return (status == status.possible_values.JOINT) & ~person(
+        "is_tax_unit_dependent", period
     )
 
 
@@ -39,6 +32,11 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                 0,
                 person("taxable_interest_income", period)
                 - person("us_govt_interest_person", period),
+            )
+            # An unspecified addition may be interest too.
+            additions = max_(0, person("oh_other_additions", period))
+            ohio_interest = min_(
+                person("interest_income", period), ohio_interest + additions
             )
 
         if deduct_losses and period.start.year >= 2021:
