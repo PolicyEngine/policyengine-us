@@ -28,11 +28,13 @@ def msp_spouses_test_separately(
     # one of them is in a medical treatment facility, as SSI pays them then (20
     # CFR 416.414(b)(2)-(3)). Whether they claim SSI together doesn't matter, and
     # SSI's other living arrangements, such as a public institution, don't
-    # separate them here.
+    # separate them here. Neither does a temporary stay (20 CFR 416.1801(c)).
     medicare = person("is_medicare_eligible", period.this_year)
     both = medicare & msp_spouse_value(medicare, spouse)
     arrangement = person("ssi_federal_living_arrangement", period)
-    in_care = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+    in_care = (
+        arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+    ) & ~person("ssi_temporary_institutionalization_applies", period)
     one_in_care = in_care != msp_spouse_value(in_care, spouse)
     return msp_spouses_are_individuals(person, period, spouse) | (both & one_in_care)
 

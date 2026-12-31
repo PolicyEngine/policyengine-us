@@ -41,7 +41,7 @@ class msp_tests_as_couple(Variable):
     income against the one-person guideline is the stricter test is tested alone,
     which gives the less generous of the two tiers. When exactly one of two Medicare
     spouses is in a medical treatment facility, each uses the one-person guideline
-    for that month. With both in one, the couple guideline still applies
+    for that month, unless ssi_temporary_institutionalization_applies. With both in one, the couple guideline still applies
     (416.414(b)(2)-(3)). With one spouse on Medicare, months in which SSI computes a
     joint claim for each spouse alone leave both tested alone. Spouses whom a Pennsylvania care home separates are tested
     alone from the next month (pa_ssp_spouse_is_individual). A person with no

@@ -39,6 +39,24 @@ class has_aged_or_disabled_medicaid_besides_msp(Variable):
         )
 
 
+def paid_care_closes_qi(person, month, parameters):
+    """Whether Medicaid that pays for most of a person's care closes QI.
+
+    QI is for people "not otherwise eligible for medical assistance". States that
+    pay this person's premium anyway, through a buy-in for all Medicaid groups or
+    Illinois's limit, keep their coverage. The buy-in list starts in 2024 and also
+    stands for earlier years here.
+    """
+    listed = "2024-01-01" if month.start < (2024, 1, 1) else month
+    p = parameters(listed).gov.hhs.medicare
+    state = person.household("state_code_str", month)
+    all_groups = p.part_b.buy_in.covers_all_medicaid_groups[state].astype(bool)
+    income = p.savings_programs.eligibility.income
+    keeps_band = income.state_limit_covers_qi_band[state].astype(bool)
+    pays_for_care = person("ssi_medicaid_pays_majority_of_care", month)
+    return pays_for_care & ~all_groups & ~keeps_band
+
+
 def other_medicaid_buy_in(person, period, all_groups):
     """Return state payment eligibility and the other-Medicaid QI exclusion."""
     eligible = person("has_aged_or_disabled_medicaid_besides_msp", period)

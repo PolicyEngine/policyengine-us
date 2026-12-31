@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
+    paid_care_closes_qi,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
     msp_tier_limits,
@@ -28,9 +29,9 @@ def covered_premium(person, period, parameters, excludes_qi=False):
         asset_eligible = person("msp_asset_eligible", month)
         qmb, slmb, _ = msp_tier_limits(person, month, parameters)
         in_qi_band = ~qmb & ~slmb
-        qi_is_closed = excludes_qi & ~person(
-            "pa_spouse_without_medicaid_as_couple", month
-        )
+        qi_is_closed = (
+            excludes_qi & ~person("pa_spouse_without_medicaid_as_couple", month)
+        ) | paid_care_closes_qi(person, month, parameters)
         eligible_for_coverage = (
             enrolled
             & person("msp_income_eligible", month)
@@ -57,7 +58,8 @@ class msp_part_b_premium_coverage(Variable):
     documentation = """
     Annual standard Part B premium amount paid on the enrollee's behalf through a
     Medicare Savings Program. Other aged or disabled Medicaid excludes QI,
-    but leaves QMB and SLMB intact, each at the state's own income limit.
+    as does Medicaid that pays for most of the person's care, but both leave
+    QMB and SLMB intact, each at the state's own income limit.
     Retain QI-band premium coverage for Illinois pending clarification of
     SMIB coverage.
 
