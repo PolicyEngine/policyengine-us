@@ -1,3 +1,17 @@
+## [2.301.2] - 2026-12-31
+
+### Fixed
+
+- Correct Louisiana income tax for 2021–24 when exemptions exceed the first bracket. Both versions of R.S. 47:295(B) in [Act 395 of 2021, pp. 5–6](https://www.legis.la.gov/legis/ViewDocument.aspx?d=1235793#page=5) apply exemptions from the lowest bracket upward. Exemptions stay entirely at the first rate through $12,500 for single, separate and head of household returns or $25,000 for joint and qualifying surviving spouse returns. In 2024, a head of household earning $30,375 with five children saves $24.75 because the last $1,500 of the $14,000 exemption saves 3.5% instead of 1.85%. Tax before nonrefundable credits falls from $597.875 to $573.125. The [2024 IT-540 table, pp. 18 and 24](https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20%282024%29D18%20INSTRUCTIONS.pdf#page=24) shows $608 with four children and $573 with five. Above eight exemptions, the table subtracts $1,000 from table income per extra exemption and uses column eight. The model counts each allowance once and follows the statute when the shortcut gives a different rate.
+- Nebraska child care subsidy now uses a later reported age under 13 to establish age at renewal and counts children in care by month. For two siblings in 2026, a missing February age followed by age 12 in March restores $700, raising the annual payment from $1,700 to $2,400.
+
+  In-home care now uses reported attendance above zero, up to the authorization, and keeps each sibling's own schedule. Enter an authorization that covers several children for each of them. In 2025, three hours of care under a 36-hour authorization reduce a $5,200 payment by $3,094 to $2,106. Restoring a sibling's 40-hour week alongside a 15-hour authorization raises $10,530 by $17,550 to $28,080.
+- Limit self-employed plan deductions to employer contributions and deductible deferrals. Enter gross deferrals across all businesses in `self_employed_pension_elective_deferrals` (zero for employer money alone, other negatives except -1 count as zero). Omission or -1 keeps the unused-room assumption and cannot identify a SEP. Enter the designated Roth share in `self_employed_pension_roth_elective_deferrals` (default zero, with required Roth catch-ups still excluded). Include only deductible amounts in `self_employed_pension_contributions_desired`. Gross deferrals still use shared room and count for the saver's credit. Form 7206 line 9 uses only deductible deferrals.
+
+  For a $50,000 farm with zero deferrals in 2026, a $20,000 deduction falls to $9,293.52. In 2025, with $30,000 each in wages and shop profit and $21,500 deferred at work, identifying all $2,000 of own-plan deferrals as Roth reduces a $6,000 deduction to $5,576.11. See [2025 IRS Publication 560, Deduction Worksheet, page 39](https://www.irs.gov/pub/irs-prior/p560--2025.pdf#page=39) and IRC §§ 402(g), 404, 414(v) and 415.
+- From October 2024, West Virginia child care recipients whose income rose during enrollment and who qualify for the manual’s §4.7.1 exception can continue through 85% of state median income. Set `wv_ccap_enrolled` to true for those months. A blank or false answer keeps the §3.2.1 and Appendix A intake limit, the lower of 185% of poverty and 85% of state median income. In 2026, a parent earning $38,400 with a four-year-old in Tier II center care for 20 days a month at $8,520 a year receives $6,300 with continuation and $0 at intake.
+
+
 ## [2.301.1] - 2026-12-30
 
 ### Fixed

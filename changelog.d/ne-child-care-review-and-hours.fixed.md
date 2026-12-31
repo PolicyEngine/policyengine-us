@@ -1,3 +1,0 @@
-Nebraska child care subsidy now uses a later reported age under 13 to establish age at renewal and counts children in care by month. For two siblings in 2026, a missing February age followed by age 12 in March restores $700, raising the annual payment from $1,700 to $2,400.
-
-In-home care now uses reported attendance above zero, up to the authorization, and keeps each sibling's own schedule. Enter an authorization that covers several children for each of them. In 2025, three hours of care under a 36-hour authorization reduce a $5,200 payment by $3,094 to $2,106. Restoring a sibling's 40-hour week alongside a 15-hour authorization raises $10,530 by $17,550 to $28,080.
