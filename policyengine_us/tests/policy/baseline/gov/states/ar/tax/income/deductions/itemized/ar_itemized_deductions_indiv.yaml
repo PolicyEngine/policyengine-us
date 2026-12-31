@@ -485,3 +485,29 @@
   output:
     ar_misc_deduction_indiv: 10_000
     ar_itemized_deductions_indiv: [5_500, 4_500]
+
+- name: Arkansas separate columns split interest and state allowed fees
+  period: 2025
+  input:
+    people:
+      head:
+        ar_agi_indiv: 60_000
+        taxable_interest_income: 5_000
+        investment_interest_expense: 5_000
+        other_limited_miscellaneous_deductions: 3_000
+        investment_fees: 3_000
+      spouse:
+        ar_agi_indiv: 40_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # AR3 line 25 = 3,000 fees - 2% x (60,000 + 40,000).
+    ar_misc_deduction_indiv: 1_000
+    # AR3 lines 11 and 25 = min(5,000, 5,000 - 1,000) + 1,000.
+    # The $5,000 total is split at 60% and 40%.
+    ar_itemized_deductions_indiv: [3_000, 2_000]

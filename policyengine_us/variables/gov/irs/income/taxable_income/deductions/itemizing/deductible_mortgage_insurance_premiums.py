@@ -22,9 +22,6 @@ class deductible_mortgage_insurance_premiums(Variable):
     ]
 
     def formula(tax_unit, period, parameters):
-        p = parameters(
-            period
-        ).gov.irs.deductions.itemized.interest.mortgage_insurance_premiums
         premiums = add(
             tax_unit,
             period,
@@ -33,6 +30,12 @@ class deductible_mortgage_insurance_premiums(Variable):
                 "second_residence_mortgage_insurance_premiums",
             ],
         )
+        # The phase-out has no effect when no premiums were paid.
+        if not np.any(premiums):
+            return premiums
+        p = parameters(
+            period
+        ).gov.irs.deductions.itemized.interest.mortgage_insurance_premiums
         agi = tax_unit("adjusted_gross_income", period)
         filing_status = tax_unit("filing_status", period)
         # Worksheet lines 3-5: the deduction falls by the rate for each

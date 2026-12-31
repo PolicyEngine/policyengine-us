@@ -1,0 +1,1 @@
+Limit investment interest to net investment income and report unused interest for carryforward. In 2025, a filer with $15,000 of investment interest and $10,000 of net investment income deducts $10,000 instead of $15,000 and carries $5,000 forward.

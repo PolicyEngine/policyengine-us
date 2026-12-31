@@ -8,13 +8,13 @@ class investment_expenses(Variable):
     unit = USD
     documentation = (
         "Costs of producing investment income, other than interest, that limit "
-        "California's investment interest deduction (Form FTB 3526 line 5), "
+        "federal and California investment interest (Form 4952 and FTB 3526), "
         "such as depreciation on property held for investment. Nothing "
         "deducts this input. To deduct investment fees, use "
-        "other_limited_miscellaneous_deductions. Line 5 also counts the part "
+        "other_limited_miscellaneous_deductions and identify the investment "
+        "part in investment_fees. California line 5 also counts the part "
         "of those fees deducted above the 2% floor, which the model does not "
-        "carry over. For a filer with no investment interest, the model adds "
-        "this amount to California minimum tax income, and it should not. "
+        "carry over. "
         "D.C. subtracts these expenses on Form 4952 line 5 from the income "
         "that limits deductible investment interest. Investment expenses are "
         "your allowed deductions, other than interest expense, directly "
