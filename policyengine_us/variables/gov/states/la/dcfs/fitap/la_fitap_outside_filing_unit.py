@@ -42,6 +42,7 @@ class la_fitap_outside_filing_unit(Variable):
         parent_2 = person("parent_2_id", year)
         both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
         own_row = np.arange(person.count)
+        marked = possible_parent(person, year)
 
         def names(rows, parents):
             return (first[rows] == parents) | (second[rows] == parents)
@@ -56,18 +57,14 @@ class la_fitap_outside_filing_unit(Variable):
             grandparent = ((first[row] >= 0) & names(first[row], own_row)) | (
                 (second[row] >= 0) & names(second[row], own_row)
             )
-            # The model assumes a 12-year parent age gap. Louisiana sets no such limit.
-            too_young = age < age[row] + PARENT_AGE_GAP
+            # A parent mark overrides only the assumed 12-year age gap.
+            # Louisiana sets no such limit.
+            too_young = ~marked & (age < age[row] + PARENT_AGE_GAP)
             parent |= is_child & names(row, own_row)
             may_be_parent |= is_child & ~(
                 both_named[row] | sibling | grandparent | too_young
             )
 
-        # A parent whose own children no id names may be the parent of any child
-        # here, unless ids name both parents of every child.
-        may_be_parent |= possible_parent(person, year) & person.spm_unit.any(
-            child & ~both_named
-        )
         outside = grown & ~parent & ~may_be_parent
         # The legal stepparent and a caretaker's spouse belong to the unit.
         spouse = person("ssi_co_resident_spouse_index", year)
