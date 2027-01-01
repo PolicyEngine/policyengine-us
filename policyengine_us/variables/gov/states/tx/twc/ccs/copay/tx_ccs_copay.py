@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 from policyengine_us.variables.gov.states.tx.twc.ccs.copay.tx_ccs_board_copay import (
     ccs_children_in_care,
 )
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_care_in_month import (
+    ccs_care_months,
+)
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_size import (
     ccs_monthly_smi,
 )
@@ -89,4 +92,8 @@ class tx_ccs_copay(Variable):
                 waived = waived | spm_unit(waiver, period)
         elif period.start.year >= 2021:
             waived = waived | spm_unit.household("is_homeless", period.this_year)
+        # No care is authorized in a month without enrollment, so no fee is due.
+        care = ccs_care_months(spm_unit, period.this_year)
+        if care is not None:
+            waived = waived | ~care[period.start.month - 1]
         return where(waived, 0, share)

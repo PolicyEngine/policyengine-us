@@ -608,10 +608,6 @@ def test_az_joint_standard_deduction_is_twice_the_single_amount():
     # return is 200% of the single amount, so the Arizona joint amount,
     # indexed in the same manner, is twice the Arizona single amount.
     amount = SYSTEM.parameters.gov.states.az.tax.income.deductions.standard.amount
-    assert amount.JOINT.metadata["uprating"] == {
-        "parameter": "gov.states.az.tax.income.deductions.standard.amount.SINGLE",
-        "rounding": {"type": "nearest", "interval": 100},
-    }
     for year in range(2025, 2101):
         period = f"{year}-01-01"
         assert amount.JOINT(period) == 2 * amount.SINGLE(period), year

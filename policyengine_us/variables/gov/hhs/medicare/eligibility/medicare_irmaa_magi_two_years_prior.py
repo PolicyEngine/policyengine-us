@@ -49,8 +49,9 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "Modified adjusted gross income from two years before the benefit "
         "year, which sets Medicare IRMAA charges "
         "(medicare_irmaa_tax_year_magi for that year). Callers may provide "
-        "this value directly for the benefit year. "
-        "When the simulation holds no input for the year two years prior or "
+        "this value directly for the benefit year, including zero for a "
+        "known zero MAGI. "
+        "When the household holds no input for the year two years prior or "
         "any earlier year, every input would read as its default there, so "
         "PolicyEngine instead uses the IRMAA MAGI of the earliest year it "
         "holds inputs for (no earlier than 2015, the first year it models), "
@@ -58,9 +59,12 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita, "
         "the index that extends single-year datasets to later years. A "
         "single-year dataset thus supplies its own year's income to the two "
-        "benefit years whose income year precedes it. Any input supplied for "
-        "the year two years prior, or earlier, turns this off: the year's "
-        "inputs are then taken as given. "
+        "benefit years whose income year precedes it. Any input the household "
+        "holds for the year two years prior, or earlier, turns this off: the "
+        "year's inputs are then taken as given. Another household's input in "
+        "the same simulation doesn't. An array set after the simulation was "
+        "built is an input of every household, and a dataset counts as one "
+        "household. "
         "When the earliest input year is the benefit year itself, as for a "
         "household entered for one year or a dataset's own year, the income "
         "two years prior is imputed from the benefit year's income, so the "
@@ -82,30 +86,39 @@ class medicare_irmaa_magi_two_years_prior(Variable):
 
     def formula(tax_unit, period, parameters):
         prior_period = period.offset(-2, "year")
-        first_input_year = earliest_input_year(tax_unit.simulation)
-        if first_input_year is None or prior_period.start.year < first_input_year:
-            # Inputs start after the year two years prior. Use the earliest
-            # year that has them, which may be the benefit year itself.
-            source_year = max(
-                (period.start.year if first_input_year is None else first_input_year),
-                FIRST_MODELED_YEAR,
-            )
-            source_period = period.offset(source_year - period.start.year, "year")
+        simulation = tax_unit.simulation
+        # Each return follows its own household's inputs, not a neighbor's.
+        # Without any, the benefit year stands in.
+        first_input_year = tax_unit.min(earliest_input_year_by_household(simulation))
+        first_input_year = where(
+            np.isfinite(first_input_year), first_input_year, period.start.year
+        )
+        # Where inputs start after the year two years prior, use the earliest
+        # year that has them, which may be the benefit year itself.
+        source_year = where(
+            first_input_year <= prior_period.start.year,
+            prior_period.start.year,
+            max_(first_input_year, FIRST_MODELED_YEAR),
+        )
+        result = tax_unit.empty_array()
+        for year in np.unique(source_year[source_year >= FIRST_MODELED_YEAR]):
+            source_period = period.offset(int(year) - period.start.year, "year")
             magi = tax_unit("medicare_irmaa_tax_year_magi", source_period)
-            index = reduce(getattr, LOOKBACK_DEFLATOR.split("."), parameters)
-            return (
-                magi
-                * index_at(index, prior_period.start)
-                / index_at(index, source_period.start)
-            )
-        if prior_period.start.year >= FIRST_MODELED_YEAR:
-            return tax_unit("medicare_irmaa_tax_year_magi", prior_period)
+            if source_period != prior_period:
+                index = reduce(getattr, LOOKBACK_DEFLATOR.split("."), parameters)
+                magi = (
+                    magi
+                    * index_at(index, prior_period.start)
+                    / index_at(index, source_period.start)
+                )
+            result = where(source_year == year, magi, result)
+        if np.all(source_year >= FIRST_MODELED_YEAR):
+            return result
         # Inputs reach back to 2013 or 2014, before the parameters begin, so
         # income for those years cannot be computed. Use income provided for
         # them and treat the rest as zero. Reading stored values computes and
         # caches nothing for those years; tax unit roles are the benefit
         # year's.
-        simulation = tax_unit.simulation
         filer_amounts = parameters(
             period
         ).gov.irs.ald.filer_amounts_recorded_on_dependents
@@ -135,4 +148,4 @@ class medicare_irmaa_magi_two_years_prior(Variable):
             if variable not in filer_amounts:
                 amount = where(dependent, 0, amount)
             magi = magi + tax_unit.sum(amount)
-        return magi
+        return where(source_year < FIRST_MODELED_YEAR, magi, result)

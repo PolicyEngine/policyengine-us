@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_disregard_used_this_month import (
+    own_latest_entry,
+)
 
 
 class tx_tanf_earned_income_after_disregard_person(Variable):
@@ -52,10 +55,23 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
             exhausted = used >= p.disregards.continuing_recipient_months
             recipient_disregard = where(unavailable | exhausted, 0, recipient_disregard)
 
+        used_this_month = person("tx_tanf_disregard_used_this_month", period)
         disregard = where(
-            is_continuing_recipient,
+            is_continuing_recipient | used_this_month,
             recipient_disregard,
             applicant_disregard,
         )
+        if used_this_month.any():
+            # A-1425.2 allows the third only in Part A of the need test. In a
+            # month that a worker's count shows as paid, another worker of the
+            # unit who declined or used up the 90% deduction has neither.
+            barred = own_latest_entry(
+                person, "tx_tanf_disregard_unavailable", period
+            ) | (
+                own_latest_entry(person, "tx_tanf_disregard_months_used", period)
+                >= p.disregards.continuing_recipient_months
+            )
+            paid = person.spm_unit.any(used_this_month) & ~is_continuing_recipient
+            disregard = where(barred & paid, 0, disregard)
 
         return max_(after_work_expense - disregard, 0)

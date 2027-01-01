@@ -125,6 +125,7 @@ HOUSEHOLDS = {
     # Every deduction with a formula, in a state with no income tax.
     "TX": {
         "employment_income": 60_000,
+        "net_operating_loss_carryforward_after_2017": 1_000,
         **SELF_EMPLOYED,
         "educator_expense": 250,
         "student_loan_interest": 1_000,

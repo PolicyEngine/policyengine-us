@@ -75,23 +75,25 @@ class ne_adc_immigration_status_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        status = person("immigration_status", period)
-        is_permanent_resident = (
-            status == status.possible_values.LEGAL_PERMANENT_RESIDENT
+        return person("is_citizen_or_legal_immigrant", period) & passes_waiting_period(
+            person, period, parameters
         )
-        years_in_status = person("years_since_us_entry", period)
-        wait = parameters(period).gov.hhs.tanf.five_year_bar_years
-        # The credited quarters follow the same federal rule as the SNAP input.
-        quarters = person("snap_alien_qualifying_quarters", period)
-        passes_permanent_resident_test = (years_in_status >= wait) | (quarters >= 40)
-        # Both monthly ADC tests apply this annual screen from July 2015.
-        if np.any(is_permanent_resident & ~passes_permanent_resident_test):
-            passes_permanent_resident_test |= _prior_status_exception(
-                person, period
-            ) | _military_connection(person, period, parameters)
-        return person("is_citizen_or_legal_immigrant", period) & (
-            ~is_permanent_resident | passes_permanent_resident_test
-        )
+
+
+def passes_waiting_period(person, period, parameters):
+    status = person("immigration_status", period)
+    is_permanent_resident = status == status.possible_values.LEGAL_PERMANENT_RESIDENT
+    years_in_status = person("years_since_us_entry", period)
+    wait = parameters(period).gov.hhs.tanf.five_year_bar_years
+    # The credited quarters follow the same federal rule as the SNAP input.
+    quarters = person("snap_alien_qualifying_quarters", period)
+    passes_permanent_resident_test = (years_in_status >= wait) | (quarters >= 40)
+    # Both monthly ADC tests apply this annual screen from July 2015.
+    if np.any(is_permanent_resident & ~passes_permanent_resident_test):
+        passes_permanent_resident_test |= _prior_status_exception(
+            person, period
+        ) | _military_connection(person, period, parameters)
+    return ~is_permanent_resident | passes_permanent_resident_test
 
 
 def _entered(person, name, period):

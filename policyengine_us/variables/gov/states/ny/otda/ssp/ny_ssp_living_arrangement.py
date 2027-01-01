@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _co_resident_spouse_index,
     _ssi_absent_spouse_total,
     _ssi_couple_total,
 )
@@ -65,8 +66,18 @@ class ny_ssp_living_arrangement(Variable):
             person("ssi_lives_in_medical_treatment_facility", period) & ~protected
         )
         designated = care == NYSSPCareSetting.DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY
-        excluded = (care == NYSSPCareSetting.EXCLUDED) | (
-            (in_facility | designated) & ~medical & ~protected
+        # A child whose $30 rate depends on private insurance gets nothing in a
+        # public facility (Social Services Law 209(1)(d); POMS SI 00520.011 F.4).
+        # NOTE: elsewhere 18 NYCRR 398-3.2(d) asks that Medicaid pay at least half.
+        # No input holds that share, so all these children count as medical.
+        private_insurance = person(
+            "ssi_medical_facility_rate_due_to_combined_coverage", period
+        )
+        public = person("ssi_in_public_institution_full_month", period)
+        excluded = (
+            (care == NYSSPCareSetting.EXCLUDED)
+            | ((in_facility | designated) & ~medical & ~protected)
+            | (private_insurance & public)
         )
         other = federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
         joint = person("ssi_couple_computation_applies", period)
@@ -90,7 +101,14 @@ class ny_ssp_living_arrangement(Variable):
             _ssi_couple_total(person, period.this_year, housemate.astype(int))
             - housemate
         )
-        alone = housemates == where(joint, spouse, 0)
+        # SSI pays homeless spouses as individuals. 398-4.5(a)(1)(x) says that a
+        # homeless person lives alone unless an ineligible spouse or their minor
+        # child is with them, so a spouse on SSI is no housemate.
+        row = _co_resident_spouse_index(person, period.this_year)
+        spouse_on_ssi = (row >= 0) & (person("ssi", period)[np.maximum(row, 0)] > 0)
+        homeless = person.household("is_homeless", period.this_year) & spouse_on_ssi
+        spouse = where(homeless, housemate[np.maximum(row, 0)], spouse)
+        alone = housemates == where(joint | homeless, spouse, 0)
         minor = person("ny_ssp_is_minor", period.this_year)
         return select(
             [
