@@ -10,6 +10,10 @@ from policyengine_us.variables.gov.states.ca.cdss.capi._ca_capi_ssi_ssp_standard
     ca_capi_spouse_ssi_ssp,
     ca_capi_ssi_ssp_standard,
 )
+from policyengine_us.variables.gov.states.ca.cdss.capi.eligibility.ca_capi_resource_eligible_person import (
+    capi_deeming_months,
+    capi_resource_passes,
+)
 from policyengine_us.variables.gov.states.ca.cdss.state_supplement._ca_state_supplement_rates import (
     ca_in_title_xix_facility,
 )
@@ -135,4 +139,11 @@ class ca_capi_person(Variable):
         # who meet their own resource limit can contribute to the grant.
         unit_passes = person.spm_unit("ca_capi_resource_eligible", period.this_year)
         passes = person("ca_capi_resource_eligible_person", period.this_year)
+        months = capi_deeming_months(person, period.this_year)
+        still_deemed = (months >= period.start.month) & (months < MONTHS_IN_YEAR)
+        if np.any(still_deemed):
+            monthly_passes = capi_resource_passes(
+                person, period.this_year, parameters, months, period.start.month
+            )
+            passes = where(still_deemed, monthly_passes, passes)
         return where(unit_passes & ~passes, 0, potential)
