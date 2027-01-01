@@ -29892,6 +29892,73 @@ candidates:
     no input of its own. Line 13 also adds back a net operating loss deduction (Schedule 1 line 8a), which (18)(A) does
     not list; this model has no federal net operating loss deduction. Cases 6, 7 and 11 to 16 in
     vt_renter_credit_income.yaml pin the statute reading. PolicyEngine has recorded no ruling.'
+- id: us-vt:renter-credit-phase-out-before-maximum
+  program: renter-credit
+  years:
+    from: 2026
+    type: tax
+  question: Does the income phase-out start from the full share of fair market rent, with the maximum applied to the
+    result, or from a base already held to the maximum?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii), as amended by 2026 Act 169, sections 8 and 10
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2026 Renter Credit Website Calculator, Calculator sheet cells G13, G15 and G17, and Base Credit Amounts
+      sheet
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 12.5 percent of fair market rent
+      (10 percent again from 2027). The credit as a whole may not exceed $3,250 ($2,500 again from 2027).
+    other: The calculator's base amounts are already held to $3,250, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2026 income of $60,000: $4,250 x 21,060 / 43,660 gives $2,050 under the statute.
+    The calculator starts from $3,250 and gives $1,568.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: ruled
+  note: 'The statute governs. From 2026 fair_market_rent.yaml holds HUD''s own rents, and vt_renter_credit.py applies the
+    maximum after the phase-out. In 2026 only Chittenden County''s three- and four-bedroom rents exceed the maximum. With
+    the 2027 rents, homes in every county except Essex and Orleans can. The cases "Chittenden uses full HUD rent before
+    phase-out" and "Washington three people use full HUD rent before phase-out in 2027" in
+    vt_renter_credit_2026_and_2027.yaml pin the reading. The years through 2025 are in
+    us-vt:renter-credit-phase-out-before-maximum-through-2025.'
+- id: us-vt:renter-credit-phase-out-before-maximum-through-2025
+  program: renter-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Did the income phase-out start from the full share of fair market rent, with the $2,500 maximum applied to the
+    result, or from a base already held to $2,500?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii)
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2025 Renter Credit Website Calculator, Calculator sheet and Base Credit Amounts sheet
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 10 percent of fair market rent.
+      The credit as a whole may not exceed $2,500.
+    other: The calculator's base amounts are already held to $2,500, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2025 income of $60,000: $3,080 x 24,370 / 45,420 gives $1,653 under the statute.
+    The calculator starts from $2,500 and gives $1,341.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: open
+  note: 'Through 2025 fair_market_rent.yaml holds Chittenden County''s largest rents at $2,083 a month. Ten percent of a
+    year of it is $2,499.60, which rounds to $2,500, so PE-US reproduces the department''s amounts. That covers four bedrooms in 2021 and 2023 to
+    2025, and three bedrooms in 2024 and 2025. A 2025 claim that enters vt_renter_credit_months_rented starts from HUD''s
+    own rent instead (reported_rental_period/chittenden_fair_market_rent.yaml). Whether the other claims through 2025 move
+    to the statute is open. From 2026 see us-vt:renter-credit-phase-out-before-maximum.'
 - id: us-vt:renter-credit-statewide-average-fmr
   program: renter-credit
   years:
@@ -45908,9 +45975,8 @@ candidates:
   program: renter-credit
   years:
     from: 2025
-    to: 2025
     type: tax
-  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
+  question: Does the maximum ($2,500, and $3,250 in 2026) limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
   sources:
   - kind: statute
     citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
@@ -45918,10 +45984,13 @@ candidates:
   - kind: calculator
     citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
     url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  - kind: calculator
+    citation: 2026 Vermont Renter Credit Website Calculator, Calculator sheet G7, G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
   readings:
     statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
-    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
-  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
+    other: The Department's workbook starts from its table of annual amounts, already capped at the maximum, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250. In 2026 the first household gets $4,250 x 6/12 = $2,125 instead of $3,250 x 6/12 = $1,625.
   pe_us:
     follows: statute
     code:
@@ -45930,7 +45999,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
-  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+  note: Applies to unsubsidized claims from 2025 on that report the rental months. Through 2026, only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims through 2025 that don't report the months still follow the Department's capped table. From 2026 they follow the statute as well (us-vt:renter-credit-phase-out-before-maximum). For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
 - id: us-wa:wccc-ffn-hourly-rate
   program: wccc
   years:
