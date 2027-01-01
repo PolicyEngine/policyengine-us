@@ -139,8 +139,8 @@
         is_disabled: false
         immigration_status_str: CITIZEN
         # Recognizable needs (size-3 caretaker with second parent) =
-        # 824 x 0.25 = 206/month. Countable income flips at
-        # (206 / 0.67 + 120) x 12 = 5,129.55/year of gross earnings.
+        # 824 x 0.25 = 206/month. Part A leaves no unmet need at
+        # (206 x 3/2 + 120) x 12 = 5,148/year of gross earnings.
         employment_income_before_lsr: 5_125
       spouse:
         age: 28
@@ -188,17 +188,14 @@
   output:
     spm_units:
       spm_unit:
-        # Monthly gross 5,125 / 12 = 427.0833; minus 120 work expense =
-        # 307.0833; minus 1/3 applicant disregard -> countable
-        # 307.0833 x 0.67 = 205.7458 < 206 -> passes. Benefit =
-        # 9 x (418 - 205.7458) + 3 x (425 - 205.7458) = 2,568.05 (rounded).
+        # 5,125 / 12 - 120 = 307.08. Part A counts two thirds, 204.72,
+        # just below 206 (Form H1101, TWH A-1425.2).
         # The 418 and 425 grants are confirmed (MEPD and TW Bulletins 25-15 and 26-16).
-        # 2,568.05 is what the model computes, not what Texas pays. Texas takes off 1/3
-        # only to test an applicant (Form H1101 Part A; TWH A-1425.2). The grant takes off
-        # income after the 90% deduction (Part B; TWH A-1425.3; 1 TAC 372.409), for four
-        # months in any 12: 388 a month, then 395 from October, or 1,552 to 1,573 for 2026.
-        tx_tanf: 2_568.05
-        tanf: 2_568.05
+        # Part B deducts 90% from January through April (TWH A-1425.3,
+        # 1 TAC 372.409). Round income down to 30. From May 307.08 > 206
+        # ends the grant, so only four months pay: 4 x (418 - 30) = 1,552.
+        tx_tanf: 1_552.0
+        tanf: 1_552.0
 - name: tx_tanf_earnings_just_above_recognizable_needs_cliff (tx)
   period: 2026
   absolute_error_margin: 0.1
