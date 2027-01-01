@@ -74,7 +74,7 @@
         <<: *ac
         wi_works_countable_income: {2026-01: 1350, 2026-02: 1350, 2026-03: 1350, 2026-04: 1350, 2026-05: 1350, 2026-06: 1350, 2026-07: 1350, 2026-08: 1350, 2026-09: 1350, 2026-10: 1350, 2026-11: 1350, 2026-12: 1350}
       b: *b
-  # Manual 3.2.7 excludes teen wages. $1,350 x 12 + $19,200 = $35,400 > $31,418.
+  # Manual 3.2.8.1 item 10 excludes teen wages. $1,350 x 12 + $19,200 = $35,400 > $31,418.
   output: {wi_works: [0.0000, 0.0000]}
 
 - name: Teen wages without a reported unit total
@@ -284,3 +284,182 @@
     households: {third: *third, first: *home, second: *second}
   # 40 hours, then $32,000 above the limit, then one full $653 payment.
   output: {wi_works: {2026-01: [0.0000, 0.0000, 653.0000]}}
+
+- name: 2026 reports match wages every month
+  period: 2026
+  input: &matching
+    <<: *pair
+    spm_units: *pair_units
+    people:
+      a: &both
+        age: 35
+        employment_income: 14400
+        farm_operations_income: 14400
+        tanf_gross_earned_income: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 1200, 2026-08: 1200, 2026-09: 1200, 2026-10: 1200, 2026-11: 1200, 2026-12: 1200}
+      c: *child
+  # Manual 3.2.7.4. $14,400 + $14,400 > $24,886.
+  output: {wi_works: 0.0000}
+
+- name: 2026 reports match zero wages every month
+  period: 2026
+  input:
+    <<: *matching
+    people:
+      a:
+        age: 35
+        farm_operations_income: 48000
+        tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  # $48,000 > $24,886.
+  output: {wi_works: 0.0000}
+
+- name: 2026 reports differ by one cent in December
+  period: 2026
+  input:
+    <<: *matching
+    people:
+      a:
+        <<: *both
+        tanf_gross_earned_income: {2026-01: 1200, 2026-12: 1200.01}
+      c: *child
+  # Both reported months are below $24,322.50 / 12. Unreported months
+  # still count $2,400. Two payments of $653.
+  output: {wi_works: 1306.0000}
+
+- name: 2026 reports differ by two cents in December
+  period: 2026
+  input:
+    <<: *matching
+    people:
+      a:
+        <<: *both
+        tanf_gross_earned_income: {2026-01: 1200, 2026-12: 1199.98}
+      c: *child
+  # Two reported months below the limit pay 2 x $653.
+  output: {wi_works: 1306.0000}
+
+- name: 2026 reports from mother with unlinked grandfather
+  period: 2026
+  input: &unknown
+    people:
+      a: &mother
+        age: 30
+        employment_income: 21600
+        tanf_gross_earned_income: {2026-01: 1800, 2026-02: 1800, 2026-03: 1800, 2026-04: 1800, 2026-05: 1800, 2026-06: 1800, 2026-07: 1800, 2026-08: 1800, 2026-09: 1800, 2026-10: 1800, 2026-11: 1800, 2026-12: 1800}
+      c: &eight {age: 8}
+      g: &grandfather {age: 62, employment_income: 30000}
+    marital_units: {a: *a, c: *c, g: *g}
+    tax_units: {ac: *ac, g: *g}
+    spm_units: {acg: *acg}
+    families: {acg: *acg}
+    households:
+      first: &three_home {<<: *acg, state_code: WI}
+  # 49.141(1)(s). $21,600 < $24,322.50 pays 12 x $653.
+  output: {wi_works: 7836.0000}
+
+- name: 2026 reports absent with unlinked grandfather
+  period: 2026
+  input:
+    <<: *unknown
+    people: {a: &silent {age: 30, employment_income: 21600}, c: *eight, g: *grandfather}
+  # Without the report the fallback counts $21,600 + $30,000 > $31,418.
+  output: {wi_works: 0.0000}
+
+- name: 2026 reports in another household after the grandfather
+  period: 2026
+  input: &unlinked_neighbors
+    people: {a: *silent, c: *eight, g: *grandfather, d: *reporter, e: *child}
+    marital_units: {a: *a, c: *c, g: *g, d: {members: [d]}, e: {members: [e]}}
+    tax_units: {ac: *ac, g: *g, de: *de}
+    spm_units: &two_units {acg: *acg, de: *de}
+    families: *two_units
+    households: {first: *three_home, second: *second}
+  # Same fallback. The other family reports $21,600 and gets 12 x $653.
+  output: {wi_works: [0.0000, 7836.0000]}
+
+- name: 2026 reports in another household before the grandfather
+  period: 2026
+  input:
+    <<: *unlinked_neighbors
+    people: {d: *reporter, e: *child, a: *silent, c: *eight, g: *grandfather}
+    spm_units: {de: *de, acg: *acg}
+    households: {second: *second, first: *three_home}
+  output: {wi_works: [7836.0000, 0.0000]}
+
+- name: 2026 reports of unit income with grandmother farming
+  period: 2026
+  input: &grandmother
+    people: &farm_family
+      a: *daughter
+      c: *linked
+      b: &earner {<<: *idle, employment_income: 19200}
+      g: {age: 64, person_id: 4, farm_operations_income: 16800}
+    marital_units: *extended
+    tax_units: *returns
+    families: {f: *abcg}
+    households: {h: {<<: *abcg, state_code: WI}}
+    spm_units:
+      acg:
+        <<: *acg
+        wi_works_countable_income: {2026-01: 1350, 2026-02: 1350, 2026-03: 1350, 2026-04: 1350, 2026-05: 1350, 2026-06: 1350, 2026-07: 1350, 2026-08: 1350, 2026-09: 1350, 2026-10: 1350, 2026-11: 1350, 2026-12: 1350}
+      b: *b
+  # 49.141(1)(s). Grandmother cannot offset $16,200 + $19,200 > $31,418.
+  output: {wi_works: [0.0000, 0.0000]}
+
+- name: 2026 reports of unit income with grandmother earning wages
+  period: 2026
+  input:
+    <<: *grandmother
+    people: &wage_family
+      <<: *farm_family
+      g: {age: 64, person_id: 4, employment_income: 16800}
+  # The same $35,400 exceeds both limits.
+  output: {wi_works: [0.0000, 0.0000]}
+
+- name: 2026 reports absent with grandmother farming
+  period: 2026
+  input:
+    <<: *grandmother
+    spm_units: &no_total {acg: *acg, b: *b}
+  # Only $19,200 counts, below $30,647.50. 12 x $653.
+  output: {wi_works: [7836.0000, 0.0000]}
+
+- name: 2026 reports absent with grandmother earning wages
+  period: 2026
+  input:
+    <<: *grandmother
+    people: *wage_family
+    spm_units: *no_total
+  output: {wi_works: [7836.0000, 0.0000]}
+
+- name: 2026 reports for the year after another farmer
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      a: *farmer
+      c: *child
+      d: &annual {age: 35, tanf_gross_earned_income: 21600}
+      e: *child
+  # $32,000 > $24,886. $21,600 < $24,322.50 pays 12 x $653.
+  output: {wi_works: [0.0000, 7836.0000]}
+
+- name: 2026 reports for the year before another farmer
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {d: *annual, e: *child, a: *farmer, c: *child}
+    spm_units: {de: *de, ac: *ac}
+    households: {second: *second, first: *home}
+  output: {wi_works: [7836.0000, 0.0000]}
+
+- name: 2026 reports of annual income and hours leave other units independent
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units:
+      ac: *ac
+      de: {<<: *de, wi_works_countable_income: 0, wi_works_unsubsidized_hours: 0}
+      wk: *wk
+  # January. $32,000 exceeds the limit, zero pays $653, 40 hours rule out a CSJ.
+  output: {wi_works: {2026-01: [0.0000, 653.0000, 0.0000]}}
