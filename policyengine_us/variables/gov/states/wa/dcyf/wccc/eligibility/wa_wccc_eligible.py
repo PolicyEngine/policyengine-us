@@ -43,9 +43,18 @@ def _has_idle_second_parent(spm_unit, period):
         | (person("medicaid_community_engagement_work_program_hours", year) > 0)
         | person("is_snap_workfare_participant", year)
         # WAC 110-15-0020(2) asks at application and reapplication, so a work
-        # program in one month keeps the aid for the year.
+        # program or positive approved hours in one month keep aid for the year.
         | any_month(
             person, year, ["is_in_work_program", "is_snap_work_program_participant"]
+        )
+        | (
+            np.maximum.reduce(
+                [
+                    person("wa_wccc_approved_activity_hours", month)
+                    for month in year.get_subperiods(MONTH)
+                ]
+            )
+            > 0
         )
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
