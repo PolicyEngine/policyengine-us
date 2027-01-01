@@ -152,7 +152,7 @@ annual earnings to the existing `ss_aime` earnings-history helper and adds
 them before applying each year's wage-base cap. A supplied positive
 `ss_aime_input` retains its baseline precedence. This reform does not append
 an amount to final AIME or alter reported benefits. This bridge inherits
-main's AIME lookback, age rules and separate
+the baseline's AIME calculation and separate
 `gov.ssa.social_security.wage_base` path. The processed current-law wage-indexed
 paths now extend through 2100; tax-cap and benefit-cap reforms remain separate
 policy choices. The opt-in [annual-history calculator](social_security_history.md)

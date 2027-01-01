@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    monthly_qualification,
+)
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     tanf_cash_this_month,
     tea_unit_is_known,
@@ -11,7 +14,8 @@ class is_snap_resource_excluded_person(Variable):
     label = "SNAP excludes this person's resources"
     documentation = (
         "Whether the person receives SSI or public assistance (including withheld TANF), "
-        "so 7 CFR 273.8(e)(17) excludes their resources."
+        "so 7 CFR 273.8(e)(17) excludes their resources, or lives in an "
+        "institution excluded under 7 CFR 273.11(d)."
     )
     definition_period = MONTH
     reference = "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(e)(17)"
@@ -32,11 +36,21 @@ class is_snap_resource_excluded_person(Variable):
         )
         # 7 CFR 273.2(j) counts grants withheld below the minimum.
         unit_receives_tanf |= spm_unit("tanf_grant_withheld", period)
+        # Under 468 NAC 3-006, a withheld ADC grant covers only the
+        # members who qualify for the grant, even in a larger SNAP unit.
+        withheld_adc = spm_unit("ne_adc_has_unissued_grant", period)
+        individually_excluded = receives_ssi
+        if withheld_adc.any():
+            covered = person("ne_adc_unit_member", period) & monthly_qualification(
+                person, period, parameters, grant=True
+            )
+            individually_excluded = receives_ssi | (withheld_adc & covered)
         unit_is_known = tea_unit_is_known(spm_unit, period)
+        resident = person("is_snap_institution_resident", period)
         if not unit_is_known.any():
-            return receives_ssi | unit_receives_tanf
+            return individually_excluded | unit_receives_tanf | resident
         everybody = ~unit_is_known | spm_unit(
             "ar_tea_other_caretaker_would_join", period
         )
         in_tanf_unit = everybody | person("ar_tea_unit_member", period)
-        return receives_ssi | (unit_receives_tanf & in_tanf_unit)
+        return individually_excluded | (unit_receives_tanf & in_tanf_unit) | resident
