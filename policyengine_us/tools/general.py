@@ -392,19 +392,20 @@ def earliest_input_year_by_household(simulation):
         first = earliest_input_year(simulation)
         return np.full(simulation.persons.count, np.inf if first is None else first)
 
-    # The model stores inputs of these variables under another name.
+    # The model stores inputs of these variables under another name. It renames
+    # them before it builds the arrays, so they don't look like one set later.
     renamed = {
         **PRE_RESPONSE_INPUTS,
         **_PAYROLL_OVERRIDE_NAMES,
         "state_code_str": "state_code",
     }
     stored = set()
-    set_later = set()
+    set_later = []
     for name, branch, period in _visible_inputs(simulation):
         stored.add((name, period.start.year))
         later = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
         if (branch, period) in later:
-            set_later.add((name, period.start.year))
+            set_later.append(period.start.year)
 
     default = (
         getattr(simulation, "_ltss_builder_default_period", None)
@@ -437,11 +438,8 @@ def earliest_input_year_by_household(simulation):
                 )
                 home = household_of[members]
                 first[home] = np.minimum(first[home], year)
-                if stored_name != name:
-                    # The model's own renaming looks like an array set later.
-                    set_later.discard((stored_name, year))
 
-    first = np.minimum(first, min((year for _, year in set_later), default=np.inf))
+    first = np.minimum(first, min(set_later, default=np.inf))
     return np.tile(first, cells)[households.members_entity_id]
 
 

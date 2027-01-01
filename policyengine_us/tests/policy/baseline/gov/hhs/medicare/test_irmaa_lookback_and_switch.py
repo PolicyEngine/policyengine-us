@@ -604,6 +604,30 @@ def test_later_array_includes_zero_for_every_worker(variable, amounts):
     )
 
 
+@pytest.mark.parametrize("amount, charges", [(120_000, 3_583.20), (0, 2_434.80)])
+def test_later_array_counts_beside_an_entry_stored_under_its_name(amount, charges):
+    # The model stores entered wages under the name that the array uses, so the
+    # first worker's entry for 2024 and the array share their name and year.
+    workers = {
+        "entered": {"employment_income": {2024: 50_000}},
+        "neighbor": {"employment_income": {2026: 610_000}},
+    }
+    wages = {"entered": 50_000, "neighbor": amount}
+    for order in (list(workers), list(workers)[::-1]):
+        sim = history_simulation(order, workers)
+        sim.set_input(
+            "employment_income_before_lsr",
+            2024,
+            np.array([wages[name] for name in order]),
+        )
+        result = history_results(sim)
+        np.testing.assert_array_equal(result[:, 0], [wages[name] for name in order])
+        np.testing.assert_array_equal(
+            result[[order.index(name) for name in workers], 1:].sum(axis=1).round(2),
+            [2_434.80, charges],
+        )
+
+
 def both_orders(histories, **kwargs):
     """Each return's MAGI and 2026 charges, in both orders of the homes."""
     for order in (list(histories), list(histories)[::-1]):
