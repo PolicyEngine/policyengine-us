@@ -11,7 +11,12 @@ class mt_tuition_subtraction(Variable):
         "return caps both spouses' contributions together: before 2025 at "
         "twice the individual cap, since spouses could elect to treat half of "
         "their total contributions as made by each spouse, and from 2025 at "
-        "the joint return cap."
+        "the joint return cap. "
+        "An amount entered for the whole return in investment_in_529_plan "
+        "counts if nobody on the return has an amount in "
+        "investment_in_529_plan_indv. Enter only what the taxpayer and the "
+        "spouse paid into an account that one of them owns, or that their "
+        "child or stepchild who lives in Montana owns."
     )
     definition_period = YEAR
     reference = (
@@ -33,9 +38,12 @@ class mt_tuition_subtraction(Variable):
         p = parameters(period).gov.states.mt.tax.income.subtractions.tuition
         person = tax_unit.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        contributions = tax_unit.sum(
-            person("investment_in_529_plan_indv", period) * head_or_spouse
-        )
+        amounts = person("investment_in_529_plan_indv", period)
+        contributions = tax_unit.sum(amounts * head_or_spouse)
+        if period.start.year >= 2017:
+            # Even a dependent's contribution may be part of the return total.
+            total = max_(tax_unit("investment_in_529_plan", period), 0)
+            contributions = where(tax_unit.any(amounts != 0), contributions, total)
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
         cap = where(joint, p.joint_cap, p.cap)

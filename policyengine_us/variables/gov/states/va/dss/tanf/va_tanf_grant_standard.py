@@ -13,10 +13,15 @@ from policyengine_us.variables.gov.states.va.dss.tanf.eligibility.va_tanf_child_
 
 def standard_unit_size(spm_unit, period):
     size = spm_unit("va_tanf_unit_size", period)
-    if period.start < (2022, 7, 1):
+    if period.start < (2018, 10, 1):
         return size
     exclude = spm_unit("va_tanf_has_nonparticipating_relative", period.this_year)
-    return where((size == 3) & exclude, 2, size)
+    # A child left out for SSI or immigration status doesn't take the
+    # relative's place. An adult who is left out does (§302.3, one caretaker).
+    person = spm_unit.members
+    left_out = ~person("va_tanf_unit_member", period)
+    child = person("va_tanf_is_dependent_child", period)
+    return where(exclude & ~spm_unit.any(left_out & ~child), size - 1, size)
 
 
 class va_tanf_has_nonparticipating_relative(Variable):
@@ -25,6 +30,11 @@ class va_tanf_has_nonparticipating_relative(Variable):
     definition_period = YEAR
     defined_for = StateCode.VA
     label = "Virginia TANF unit includes a nonparticipating grandparent or stepparent"
+    documentation = (
+        "With several children, each must identify the same sole resident "
+        "parent alongside the same grandparent or stepparent without income. "
+        "Enter false for a relative approved as an essential person (§302.6)."
+    )
     reference = (
         "https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section30/",
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=8",
@@ -59,15 +69,16 @@ class va_tanf_has_nonparticipating_relative(Variable):
 
 
 def _linked_relative(person, year, dependent):
-    # Work at the child's row until the third adult has been identified.
+    # Work at each child's row until the other adult has been identified.
     first, second = co_resident_parent_indices(person, year)
     parent = np.maximum(first, second)
     adult = person("is_adult", year) & ~dependent
+    children = person.spm_unit.sum(dependent)
     unit = person.spm_unit.reference_entity.members_entity_id
     home = person.household.reference_entity.members_entity_id
     child = (
         dependent
-        & (person.spm_unit.nb_persons() == 3)
+        & (person.spm_unit.nb_persons() == children + 2)
         & (person.spm_unit.sum(adult) == 2)
         & ((first >= 0) ^ (second >= 0))
         & adult[parent]
@@ -80,7 +91,9 @@ def _linked_relative(person, year, dependent):
     other = np.full(person.count, -1)
     for member in group_member_indices(person.spm_unit):
         other = where(
-            (member != row) & (member != parent) & (member >= 0), member, other
+            (member != row) & (member != parent) & (member >= 0) & adult[member],
+            member,
+            other,
         )
     ids = person("person_id", year)
     one, two = person("parent_1_id", year), person("parent_2_id", year)
@@ -101,10 +114,18 @@ def _linked_relative(person, year, dependent):
     married = couple[parent] & couple[other] & (marriage[parent] == marriage[other])
     both_named = (one != 0) & (two != 0) & (one != two)
     counts = (
-        person("own_children_in_household", year)[parent] > 0
+        person("own_children_in_household", year)[parent] >= children
     ) & _entered_zero_children(person, year)[other]
     step = married & (both_named | counts) & _can_be_parent(person, year, other)
+    # Manual §302.3(1) includes the spouse of an incapacitated parent.
+    step &= ~person("is_disabled", year)[parent]
     proven = child & ((grandparent & ~married) | step)
+    # Every child must show the same parent beside the same other adult.
+    unit_of = person.spm_unit
+    proven &= ~unit_of.any(dependent & ~proven)
+    proven &= unit_of.max(where(dependent, parent, -1)) == unit_of.min(
+        where(dependent, parent, person.count)
+    )
     result[other[proven]] = True
     return result
 

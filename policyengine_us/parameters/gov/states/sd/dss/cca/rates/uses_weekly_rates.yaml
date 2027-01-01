@@ -2,7 +2,7 @@ description: South Dakota uses this indicator to determine whether the weekly re
 
 # DSS replaced hourly county rates with weekly region rates on August 3,
 # 2026. The monthly model starts the weekly schedule on August 1.
-# hourly.available enables the hourly benefit calculation from July 2024.
+# hourly.available enables the hourly benefit calculation from October 2022.
 values:
   2024-07-01: false
   2026-08-01: true

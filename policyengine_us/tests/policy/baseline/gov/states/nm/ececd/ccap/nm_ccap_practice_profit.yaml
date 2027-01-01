@@ -1,0 +1,105 @@
+# January 2025, new applicant. The two-person limit is 4 * $21,150
+# = $84,600. The model uses a zero copay and caps $12,000 / 12 at $700.
+- name: Home 8, practice profit alone exceeds the New Mexico limit.
+  period: 2025-01
+  input: &home
+    people:
+      parent: &parent
+        age: 30
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+        sstb_self_employment_income: 88_000
+      child: &child
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nm_ccap_provider_type: CENTER
+        nm_ccap_focus_level: TWO_STAR
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nm_ccap_enrolled: false
+        spm_unit_assets: 5_000
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # $88,000 > $84,600, so no subsidy.
+    nm_ccap: 0.0000
+
+- name: Home 9, practice profit below the New Mexico limit.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        sstb_self_employment_income: 80_000
+      child: *child
+  output:
+    # $80,000 < $84,600, so min($1,000, $700) = $700.
+    nm_ccap: 700.0000
+
+- name: Home 10, New Mexico has removed its income limit by December.
+  period: 2025-12
+  input:
+    people:
+      parent:
+        age: {2025: 30}
+        weekly_hours_worked: {2025: 40}
+        immigration_status: {2025: CITIZEN}
+        sstb_self_employment_income: {2025: 88_000}
+      child:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+        immigration_status: {2025: CITIZEN}
+        childcare_hours_per_week: {2025: 40}
+        nm_ccap_provider_type: CENTER
+        nm_ccap_focus_level: TWO_STAR
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nm_ccap_enrolled: false
+        spm_unit_assets: {2025: 5_000}
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: NM}
+  output:
+    # The November 2025 repeal makes $88,000 eligible despite the old $84,600 cap.
+    nm_ccap_income_eligible: true
+
+- name: Home 11, a practice loss leaves New Mexico wages intact.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        employment_income: 80_000
+        sstb_self_employment_income: -12_000
+      child: *child
+  output:
+    # ($80,000 + $0) / 12 = $6,666.6667, below $84,600 / 12.
+    # The $700 center rate caps the $1,000 monthly charge.
+    nm_ccap_countable_income: 6_666.6667
+    nm_ccap: 700.0000
+
+- name: Home 12, New Mexico combines wages and practice profit.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        employment_income: 60_000
+        sstb_self_employment_income: 28_000
+      child: *child
+  output:
+    # $60,000 + $28,000 = $88,000 > $84,600, so no subsidy.
+    nm_ccap: 0.0000
