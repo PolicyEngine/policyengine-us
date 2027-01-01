@@ -303,3 +303,69 @@
   # Both parents are identified. The sibling's report cannot add a third.
   # Two members get 9 * 686 + 3 * 705.
   output: {me_tanf: 8_289}
+
+- name: Reported zero own children before a positive count and a blank
+  period: 2026
+  input:
+    people:
+      a: &a46 {age: 46, person_id: 1}
+      b: &away {<<: *parent, own_children_in_household: 0}
+      c: &nine {<<: *child, age: 9}
+      d: *baby
+      e: &e45 {age: 45, person_id: 5}
+      f: &away2 {<<: *sibling, is_parent: true, own_children_in_household: 0}
+      g: *younger
+      h: &h45 {age: 45, person_id: 8}
+      i: &here {age: 20, person_id: 9, parent_1_id: 8, is_parent: true, own_children_in_household: 1}
+      j: &seven_j {age: 7, person_id: 10, parent_1_id: 8}
+      k: &k45 {age: 45, person_id: 11}
+      l: &unknown {age: 20, person_id: 12, parent_1_id: 11, is_parent: true}
+      m: &seven_m {age: 7, person_id: 13, parent_1_id: 11}
+    tax_units:
+      acd: &acd {members: [a, c, d]}
+      b: &b_only {members: [b]}
+      eg: &eg {members: [e, g]}
+      f: &f_only {members: [f]}
+      hj: &hj {members: [h, j]}
+      i: &i_only {members: [i]}
+      km: &km {members: [k, m]}
+      l: &l_only {members: [l]}
+    spm_units:
+      first: &abcd {members: [a, b, c, d]}
+      second: &efg {members: [e, f, g]}
+      third: &hij {members: [h, i, j]}
+      fourth: &klm {members: [k, l, m]}
+    households:
+      first: &abcd_me {<<: *abcd, state_code: ME}
+      second: &efg_me {<<: *efg, state_code: ME}
+      third: &hij_me {<<: *hij, state_code: ME}
+      fourth: &klm_me {<<: *klm, state_code: ME}
+  # Rule 124A II A(2), E and F. Only b and f report no child at home.
+  # Core stores zero for l too, but the blank leaves the open ID inference intact.
+  # Rules 125A and 127A give three members 9 * 917 + 3 * 943 = 11,082
+  # and two members 9 * 686 + 3 * 705 = 8,289.
+  output: {me_tanf: [11_082.0000, 8_289.0000, 11_082.0000, 11_082.0000]}
+
+- name: Reported zero own children after a blank and a positive count
+  period: 2026
+  input:
+    people:
+      k: *k45
+      l: *unknown
+      m: *seven_m
+      h: *h45
+      i: *here
+      j: *seven_j
+      e: *e45
+      f: *away2
+      g: *younger
+      a: *a46
+      b: *away
+      c: *nine
+      d: *baby
+    tax_units: {km: *km, l: *l_only, hj: *hj, i: *i_only, eg: *eg, f: *f_only, acd: *acd, b: *b_only}
+    spm_units: {first: *klm, second: *hij, third: *efg, fourth: *abcd}
+    households: {first: *klm_me, second: *hij_me, third: *efg_me, fourth: *abcd_me}
+  # Same Rule 124A groups in reverse. Three get 9 * 917 + 3 * 943,
+  # two get 9 * 686 + 3 * 705. The blank still counts as unknown.
+  output: {me_tanf: [11_082.0000, 11_082.0000, 8_289.0000, 11_082.0000]}

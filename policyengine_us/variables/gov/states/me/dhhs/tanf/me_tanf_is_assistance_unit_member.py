@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     PARENT_AGE_GAP,
 )
@@ -89,11 +90,21 @@ class me_tanf_is_assistance_unit_member(Variable):
         second = person("parent_2_id", year)
         open_id = (first == 0) | (second == 0) | (first == second)
         youngest = person.household.min(where(open_id, age, np.inf))
+        # A reported parent may have children only outside this home.
+        # An explicit zero rules out inference, but a child's ID still counts.
+        own_children = person("own_children_in_household", year)
+        none_here = reported(person, "own_children_in_household", year) & (
+            own_children == 0
+        )
         parent_here = (
             is_parent_of_child_in_spm_unit(person, year, has_ids)
             | child_in_other_unit
-            | (person("own_children_in_household", year) > 0)
-            | (person("is_parent", year) & (age - youngest >= SMALLEST_AGE_GAP))
+            | (own_children > 0)
+            | (
+                ~none_here
+                & person("is_parent", year)
+                & (age - youngest >= SMALLEST_AGE_GAP)
+            )
         )
         # Default marital units can pair a parent and an adult child.
         home = person.household.reference_entity.members_entity_id

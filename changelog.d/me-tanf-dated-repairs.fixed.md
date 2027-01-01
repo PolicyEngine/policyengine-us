@@ -1,4 +1,4 @@
-Maine TANF counts a grown child's report of parenthood when someone at home at least 12 years younger has an open parent ID.
+Maine TANF infers that a grown child's own child lives at home when the grown child reports being a parent, leaves the count blank and someone at least 12 years younger has an open parent ID. Entering zero prevents that inference. With no income in 2026, a parent and one younger sibling get $8,289 and a parent and two younger siblings get $11,082.
 Another household's answer about maintaining a home no longer changes a minor parent's grant. Maine infers who maintains a minor's home only if nobody there answered.
 Maine deducts legally required child support paid by a counted adult from that adult's income.
 When a child without parent IDs who lives with an adult filer in the grant turns 18 out of school during the year, Maine TANF stops counting the child and their earnings and other income from that month. Child support received for the child still counts.
