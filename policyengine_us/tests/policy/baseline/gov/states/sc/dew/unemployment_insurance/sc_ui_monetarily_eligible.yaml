@@ -145,3 +145,25 @@
     sc_ui_base_period_wages: [101_058.20, 65_834.84]
   output:
     sc_ui_monetarily_eligible: [true, false]
+
+# In binary floating point, 100 times this amount is not a whole number of cents.
+- name: High quarter equal to a reformed minimum in cents, and a cent less
+  period: 2026
+  input:
+    gov.states.sc.dew.unemployment_insurance.eligibility.min_high_quarter_wages: 1_200.14
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [1_200.14, 1_200.13]
+    sc_ui_base_period_wages: [4_455, 4_455]
+  output:
+    sc_ui_monetarily_eligible: [true, false]
+
+# In binary floating point, 100 times this amount is not a whole number of cents.
+- name: Base period equal to a reformed minimum in cents, and a cent less
+  period: 2026
+  input:
+    gov.states.sc.dew.unemployment_insurance.eligibility.min_base_period_wages: 4_455.02
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [2_000, 2_000]
+    sc_ui_base_period_wages: [4_455.02, 4_455.01]
+  output:
+    sc_ui_monetarily_eligible: [true, false]

@@ -13,5 +13,9 @@ class de_additions(Variable):
     defined_for = StateCode.DE
 
     def formula(person, period, parameters):
+        # The model can't work out the filing status before 2015.
+        return person("de_other_additions", period)
+
+    def formula_2015(person, period, parameters):
         eligible = payments_count_on_return(person.tax_unit.reference_entity, period)
         return where(eligible, person("de_other_additions", period), 0)

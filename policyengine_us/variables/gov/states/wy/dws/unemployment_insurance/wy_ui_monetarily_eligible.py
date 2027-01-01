@@ -53,7 +53,7 @@ class wy_ui_monetarily_eligible(Variable):
         # begins.
         def meets_wage_floor_on(q):
             eligibility = q.gov.states.wy.dws.unemployment_insurance.eligibility
-            return base_period_cents >= eligibility.min_base_period_wages * 100
+            return base_period_cents >= whole_cents(eligibility.min_base_period_wages)
 
         meets_wage_floor = read_for_known_balance(
             person, period, parameters, "2023-07-02", meets_wage_floor_on

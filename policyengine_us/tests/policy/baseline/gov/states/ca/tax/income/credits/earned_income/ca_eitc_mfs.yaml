@@ -113,7 +113,8 @@
     eitc_eligible: true
     ca_eitc_eligible: true
     eitc: 2_937.26
-    ca_eitc: 1_304.835
+    # At the midpoint, ($13,154 - $8,625.50) × 0.289 rounds to $1,309.
+    ca_eitc: 1_309
     ca_yctc: 1_117
 
 - name: MFS parent with legal separation and separate year-end households qualifies in 2025
@@ -141,7 +142,8 @@
     eitc_eligible: true
     ca_eitc_eligible: true
     eitc: 2_937.26
-    ca_eitc: 1_548.173
+    # At the midpoint, ($13,996 - $8,625.50) × 0.289 rounds to $1,552.
+    ca_eitc: 1_552
     ca_yctc: 1_189
 
 - name: Childless MFS remains ineligible even with both separation facts
@@ -331,8 +333,8 @@
     ca_eitc: 0
     ca_yctc: 1_189
 
-# With wages of $10,000 and one child the credit is
-# 85% × 34% × ($6,998 - ($10,000 - $6,998)) = $1,154.84.
+# With wages of $10,000 and one child the band midpoint is $9,975.50.
+# In 2025, ($13,996 - $9,975.50) × 0.289 rounds to $1,162.
 # The final phase-out starts only near $11,800.
 # The fourth return doesn't say whether the partners lived apart, so it keeps
 # the young child credit that a return without ca_separate_return gets.
@@ -374,12 +376,12 @@
       fourth: {members: [d, cd], state_code: CA}
   output:
     ca_eitc_eligible: [false, true, true, true]
-    ca_eitc: [0, 1_154.84, 1_154.84, 0]
+    ca_eitc: [0, 1_162, 1_162, 0]
     ca_yctc: [0, 1_189, 1_189, 1_189]
 
 # A parent with wages of $10,000, a child of 3 and a separate California return.
-# The credit for 2025 is worked out above. For 2026 it is
-# 85% × 34% × ($7,236 - ($10,000 - $7,236)) = $1,292.41.
+# The credit for 2025 is worked out above. For 2026 the same midpoint
+# gives ($14,472 - $9,975.50) × 0.289 rounded to $1,299.
 - name: Separate California parent who leaves living apart blank keeps CalEITC in 2025
   period: 2025
   absolute_error_margin: 0.01
@@ -396,7 +398,7 @@
       home: {members: [parent, child], state_code: CA}
   output:
     ca_eitc_eligible: true
-    ca_eitc: 1_154.84
+    ca_eitc: 1_162
 
 # These are the values that a website stores for entries that nobody filled in.
 - name: Separate California parent with the default of each living apart entry keeps CalEITC in 2025
@@ -418,7 +420,7 @@
       home: {members: [parent, child], state_code: CA}
   output:
     ca_eitc_eligible: true
-    ca_eitc: 1_154.84
+    ca_eitc: 1_162
 
 - name: Separate California parent who enters that the partners lived together gets no CalEITC in 2025
   period: 2025
@@ -471,7 +473,7 @@
       third: {members: [c, cc], state_code: CA}
   output:
     ca_eitc_eligible: [true, false, true]
-    ca_eitc: [1_154.84, 0, 1_154.84]
+    ca_eitc: [1_162, 0, 1_162]
 
 - name: Separate California parent who leaves living apart blank keeps CalEITC in 2026
   period: 2026
@@ -489,7 +491,7 @@
       home: {members: [parent, child], state_code: CA}
   output:
     ca_eitc_eligible: true
-    ca_eitc: 1_292.41
+    ca_eitc: 1_299
 
 # These are the values that a website stores for entries that nobody filled in.
 - name: Separate California parent with the default of each living apart entry keeps CalEITC in 2026
@@ -511,7 +513,7 @@
       home: {members: [parent, child], state_code: CA}
   output:
     ca_eitc_eligible: true
-    ca_eitc: 1_292.41
+    ca_eitc: 1_299
 
 - name: Separate California parent who enters that the partners lived together gets no CalEITC in 2026
   period: 2026
@@ -564,4 +566,4 @@
       third: {members: [c, cc], state_code: CA}
   output:
     ca_eitc_eligible: [true, false, true]
-    ca_eitc: [1_292.41, 0, 1_292.41]
+    ca_eitc: [1_299, 0, 1_299]
