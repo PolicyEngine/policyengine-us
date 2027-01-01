@@ -54,6 +54,9 @@ def gross_cents(person, period, parameters, kind):
     if entered.all():
         return direct
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    # Before July 2010 there is no source list to fill in missing totals.
+    if entered.any() and kind not in sources:
+        return direct
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources[kind]:
         total += annual_cents(person, source, period)

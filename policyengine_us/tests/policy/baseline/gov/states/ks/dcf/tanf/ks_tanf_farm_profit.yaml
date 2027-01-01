@@ -314,3 +314,12 @@
     people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
   output:
     ks_tanf: 0  # The head can be the other parent. 0.40 * (2,000 - 90) > 352.
+
+- name: Farm profit of a Johnson County parent with military retired pay
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, farm_operations_income: 2_400, military_retirement_pay: 1_200}
+  output: {ks_tanf: 3_420.0000}  # 12 * (429 - 0.40 * (200 - 90) - 100).
