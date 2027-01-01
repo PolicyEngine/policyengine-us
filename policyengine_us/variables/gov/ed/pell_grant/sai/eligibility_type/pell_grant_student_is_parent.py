@@ -40,10 +40,22 @@ class pell_grant_student_is_parent(Variable):
     return, or a younger dependent whose relationship permits parenthood.
     If your child lives elsewhere on someone else's return, enter is_parent
     as true. At $45,000 in 2026 this can give the $740 minimum instead of $0.
+
+    HEAD_OF_HOUSEHOLD meets the filing condition, but 20 USC §1070a(a)(2)(D)
+    also requires the student to be a parent. Under 26 USC §2(b)(1)(A)(i),
+    a parent can qualify as head of household even when a parent in another
+    home claims the child. A student supporting a younger sibling can have
+    the same filing status and one-person return.
+
+    For a child living with the student, set the child's parent_1_id or
+    parent_2_id to the student's person_id, even across tax returns. Without
+    parent IDs, enter own_children_in_household or is_parent for the student.
+    Filing status alone cannot establish that relationship.
     """
     reference = (
         "https://uscode.house.gov/us/usc/t20/s1070a/#a-2-D",
         "https://uscode.house.gov/us/usc/t20/s1070a/#b-1-C",
+        "https://uscode.house.gov/us/usc/t26/s2/#b-1-A-i",
     )
 
     def formula(person, period, parameters):

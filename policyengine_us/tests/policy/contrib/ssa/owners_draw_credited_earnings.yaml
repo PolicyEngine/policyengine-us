@@ -64,11 +64,11 @@
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.irs.payroll.social_security.cap: 200_000
     gov.simulation.aime_lookback_years: 0
-    age: 62
+    age: {2036: 62, 2037: 63}
     s_corp_income: 150_000
   output:
     owners_draw_credited_earnings: 0
-    ss_aime: 0
+    ss_aime: {2036: 0, 2037: 0}
     owners_draw_oasdi_tax: 17_177.10
 
 
@@ -78,7 +78,7 @@
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
     gov.contrib.ssa.owners_draw.in_effect: true
-    age: 62
+    age: {2027: 62, 2028: 63}
     s_corp_income: 100_000
     # Explicit zero labor history isolates the draw from historical labor-
     # response parameter coverage, while retaining the default 45-year lookback.
@@ -138,8 +138,9 @@
     owners_draw_credited_earnings: 9_235
     owners_draw_oasdi_tax: 1_145.14
     # Default 10% phase-in: 100,000 * .1 * .9235 = 9,235.
-    # Only the current year has earnings, after age-60 indexing: 9,235 / 420.
-    ss_aime: 21.98809524
+    # Only 2027 has earnings, after age-60 indexing: 9,235 / 420 = 21.99, cut to
+    # the dollar. They count from January 2028 on (42 U.S.C. 415(e) and (f)(2)).
+    ss_aime: {2027: 0, 2028: 21}
 
 
 - name: Joint active NIIT excludes only the actual OASDI taxed owners draw

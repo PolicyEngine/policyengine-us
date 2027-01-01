@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_nese_deduction_rate,
+)
 
 
 def ssi_payable(person, period, parameters, spouse_index, monthly_payable):
@@ -36,6 +39,13 @@ def ssi_payable(person, period, parameters, spouse_index, monthly_payable):
         earned = cents("ssi_earned_income")
     else:
         earned = sum(cents(source) for source in p.sources.earned)
+        # Net profit counts after the section 411(a)(11) deduction.
+        business = sum(
+            cents(source)
+            for source in p.sources.self_employment
+            if source in p.sources.earned
+        )
+        earned -= max_(business, 0) * ssi_nese_deduction_rate(year, parameters)
         if "employment_income" in p.sources.earned:
             earned -= min_(
                 max_(cents("employment_income"), 0),
@@ -58,8 +68,10 @@ def ssi_payable(person, period, parameters, spouse_index, monthly_payable):
     wage_limit = (limit - max_(net, 0)) / (1 - p.exclusions.earned_share)
     payable = wages <= wage_limit
 
+    own_earned = person("ssi_earned_income", year)
     special = (
         person("is_ssi_spousal_deeming_applies_monthly", period)
+        | (person("ssi_earned_income_after_spousal_loss", year) != max_(own_earned, 0))
         | (
             person("ssi_unearned_income_deemed_from_ineligible_parent_monthly", period)
             != 0
