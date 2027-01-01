@@ -1,0 +1,1 @@
+Hawaii child care subsidies now use the income tested for eligibility when a monthly entry is blank. A lone child count no longer makes an unrelated older adult a second caretaker when the child's caretaker names two other parents. In the 2026 examples, annual aid rises from $0 to $4,470 or $4,512.

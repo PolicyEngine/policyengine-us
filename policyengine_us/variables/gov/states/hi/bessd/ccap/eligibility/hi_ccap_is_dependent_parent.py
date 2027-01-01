@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 
@@ -26,6 +27,11 @@ def remaining_own_children(person, period, child):
     age = person("age", period)
     index = np.arange(person.count)
     filer = person("is_tax_unit_head_or_spouse", period)
+    caretaker = (linked_child_count(person, period, child) > 0) | (
+        filer & person.tax_unit.any(child)
+    )
+    unit = person.spm_unit.reference_entity.members_entity_id
+    other_parents = np.zeros(person.count, dtype=bool)
     accounted = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.household):
         at_home = member >= 0
@@ -39,7 +45,21 @@ def remaining_own_children(person, period, child):
             & (age >= age[member] + PARENT_AGE_GAP)
         )
         accounted += named | (at_home & grown)
-    return person("own_children_in_household", period) - accounted
+        # A caretaker who names two other parents cannot explain this
+        # adult's count. That alone does not link the adult to the minor.
+        other_parents |= (
+            at_home
+            & (unit[member] == unit)
+            & caretaker[member]
+            & ~child[member]
+            & ~open_slot[member]
+            & ~named
+            & ~stepparent
+            & (age >= age[member] + PARENT_AGE_GAP)
+        )
+    reported = person("own_children_in_household", period)
+    unresolved = other_parents & (reported == 1) & (accounted == 0)
+    return where(unresolved, 0, reported - accounted)
 
 
 class hi_ccap_is_dependent_parent(Variable):

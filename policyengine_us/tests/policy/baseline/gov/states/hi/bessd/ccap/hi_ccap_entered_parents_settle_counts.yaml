@@ -1,0 +1,112 @@
+# HAR 17-798.3-2, -10(a) and -14. Each family consists of the caretaker
+# and child. The other adults have no activity. A count alone does not
+# link them to the child when the caretaker names two other parents.
+# 12 x ($600 - 7% x $39,000 / 12) = $4,470.
+# 12 x ($600 - 7% x $38,400 / 12) = $4,512.
+- name: Fourteen year gap beside father reporting one child
+  period: 2026
+  input: &pair
+    people: &people
+      worker: &worker
+        age: 24
+        person_id: 1
+        parent_1_id: 91
+        parent_2_id: 92
+        tax_unit_role_input: HEAD
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 39_000
+      child: &child
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      woman: &woman
+        age: 55
+        person_id: 3
+        tax_unit_role_input: HEAD
+        own_children_in_household: 1
+      man: &man {age: 41, person_id: 4, tax_unit_role_input: HEAD}
+      caretaker: &caretaker
+        <<: *worker
+        person_id: 5
+        parent_1_id: 7
+        parent_2_id: 8
+        employment_income_before_lsr: 38_400
+      infant: &infant {<<: *child, person_id: 6, parent_1_id: 5}
+      mother: &mother {<<: *woman, person_id: 7}
+      husband: &husband {<<: *man, age: 54, person_id: 8}
+      father: &father {<<: *woman, person_id: 9}
+    tax_units:
+      a: {members: [worker, child]}
+      b: {members: [woman]}
+      c: {members: [man]}
+      d: {members: [caretaker, infant]}
+      e: {members: [mother]}
+      f: {members: [husband]}
+      g: {members: [father]}
+    marital_units:
+      a: {members: [worker]}
+      b: {members: [child]}
+      c: {members: [woman]}
+      d: {members: [man]}
+      e: {members: [caretaker]}
+      f: {members: [infant]}
+      g: {members: [mother, husband]}
+      h: {members: [father]}
+    families:
+      first: &first {members: [worker, child, woman, man]}
+      second: &second {members: [caretaker, infant, mother, husband, father]}
+    spm_units:
+      first: &one
+        <<: *first
+        takes_up_tanf_if_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+      second: &two {<<: [*second, *one]}
+    households:
+      first: &home1 {<<: *first, state_code: HI}
+      second: &home2 {<<: *second, state_code: HI}
+  output: &forward
+    hi_child_care_subsidies: [4470.0000, 4512.0000]
+    hi_ccap_family_size: [2, 2]
+
+- name: Father reporting one child beside fourteen year gap
+  period: 2026
+  input: &back
+    <<: *pair
+    people: &reversed
+      caretaker: *caretaker
+      infant: *infant
+      mother: *mother
+      husband: *husband
+      father: *father
+      worker: *worker
+      child: *child
+      woman: *woman
+      man: *man
+    families: {second: *second, first: *first}
+    spm_units: {second: *two, first: *one}
+    households: {second: *home2, first: *home1}
+  output: &reverse
+    hi_child_care_subsidies: [4512.0000, 4470.0000]
+    hi_ccap_family_size: [2, 2]
+
+- name: Fifteen year gap beside father reporting no children
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      man: &younger {<<: *man, age: 40}
+      father: &none {<<: *father, own_children_in_household: 0}
+  output: *forward
+
+- name: Father reporting no children beside fifteen year gap
+  period: 2026
+  input:
+    <<: *back
+    people: {<<: *reversed, father: *none, man: *younger}
+  output: *reverse
