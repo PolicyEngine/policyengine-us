@@ -1,4 +1,4 @@
-- name: QBI deduction is added back once, as part of taxable income deductions
+- name: QBI deduction is added back exactly once
   absolute_error_margin: 0.01
   period: 2023
   input:
