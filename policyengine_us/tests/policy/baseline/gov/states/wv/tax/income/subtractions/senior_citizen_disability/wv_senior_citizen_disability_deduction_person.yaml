@@ -475,3 +475,30 @@
     # Only the head's 5,000 of AGI qualifies. No line 40 amount on this return.
     wv_senior_citizen_disability_deduction_person: [5_000, 0]
     wv_subtractions: 5_000
+
+- name: Other subtractions stay when railroad receipts get their own entry and when they end
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 55
+        employment_income: 46_000
+        unemployment_compensation: 3_000
+        wv_railroad_income_subtraction_person: {2025: 3_000, 2026: 0}
+    tax_units:
+      unit:
+        members: [filer]
+        wv_other_subtractions: {2024: 6_000, 2025: 3_000, 2026: 3_000}
+    households:
+      home: {members: [filer], state_code: {2025: WV, 2026: WV}}
+  output:
+    # In 2024 the 3,000 of railroad receipts stood with 3,000 of other subtractions.
+    # 2025: 3,000 on line 40 and 3,000 of others. 49,000 - 6,000 - 2,000 = 41,000.
+    # 2026: no railroad receipts, so only the other 3,000. Each amount is entered for
+    # its year, because an amount left out grows from the year before.
+    wv_subtractions:
+      2025: 6_000
+      2026: 3_000
+    wv_taxable_income:
+      2025: 41_000

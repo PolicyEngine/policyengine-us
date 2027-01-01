@@ -99,3 +99,114 @@
       2024-10: [0, 0, 321, 0]
     snap:
       2024-10: [23, 23, 120, 49]
+
+- name: A prepaid phone from last year stays prepaid beside another home's new answer
+  period: 2026
+  input:
+    people:
+      stays: {age: 40, employment_income: 16_800, rent: 7_200}
+      changes: {age: 40, employment_income: 16_800, rent: 7_200}
+    spm_units:
+      stays:
+        members: [stays]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true}
+      changes:
+        members: [changes]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true, 2026: false}
+    households:
+      stays: {members: [stays], state_code: WV}
+      changes: {members: [changes], state_code: WV}
+    tax_units:
+      stays: {members: [stays]}
+      changes: {members: [changes]}
+    families:
+      stays: {members: [stays]}
+      changes: {members: [changes]}
+  output:
+    # January: net = 911 - (600 + phone - 455.50), so 767 without a phone and 679 with
+    # its $88. SNAP = 298 - ceil(net * 0.30) = 67 or 94.
+    # October: net = 903 - (600 + phone - 451.50), so 755 without a phone and 664 with
+    # its $91. SNAP = 306 - ceil(net * 0.30) = 79 or 106.
+    snap:
+      2026-01: [67, 94]
+      2026-10: [79, 106]
+
+- name: A prepaid phone from last year stays prepaid beside another home's new answer, in the other order
+  period: 2026
+  input:
+    people:
+      changes: {age: 40, employment_income: 16_800, rent: 7_200}
+      stays: {age: 40, employment_income: 16_800, rent: 7_200}
+    spm_units:
+      changes:
+        members: [changes]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true, 2026: false}
+      stays:
+        members: [stays]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true}
+    households:
+      changes: {members: [changes], state_code: WV}
+      stays: {members: [stays], state_code: WV}
+    tax_units:
+      changes: {members: [changes]}
+      stays: {members: [stays]}
+    families:
+      changes: {members: [changes]}
+      stays: {members: [stays]}
+  output:
+    # January: net = 911 - (600 + phone - 455.50), so 767 without a phone and 679 with
+    # its $88. SNAP = 298 - ceil(net * 0.30) = 67 or 94.
+    # October: net = 903 - (600 + phone - 451.50), so 755 without a phone and 664 with
+    # its $91. SNAP = 306 - ceil(net * 0.30) = 79 or 106.
+    snap:
+      2026-01: [94, 67]
+      2026-10: [106, 79]
+
+- name: An entered no for the phone goes before last year's bill
+  period: 2024
+  input:
+    state_code: WV
+    age: 35
+    employment_income: 18_000
+    rent: 7_200
+    phone_cost: {2023: 600}
+    has_phone_expense: {2024: false}
+  output:
+    # Net = 996 - (600 - 498) = 894. SNAP = 292 - ceil(894 * 0.30) = 23.
+    snap:
+      2024-10: 23
+
+- name: An entered no for the phone leaves last year's bill of another home
+  period: 2024
+  input:
+    people:
+      says_no: {age: 35, employment_income: 18_000, rent: 7_200}
+      says_nothing: {age: 35, employment_income: 18_000, rent: 7_200}
+    spm_units:
+      says_no:
+        members: [says_no]
+        phone_cost: {2023: 600}
+        has_phone_expense: {2024: false}
+      says_nothing:
+        members: [says_nothing]
+        phone_cost: {2023: 600}
+    households:
+      says_no: {members: [says_no], state_code: WV}
+      says_nothing: {members: [says_nothing], state_code: WV}
+    tax_units:
+      says_no: {members: [says_no]}
+      says_nothing: {members: [says_nothing]}
+    families:
+      says_no: {members: [says_no]}
+      says_nothing: {members: [says_nothing]}
+  output:
+    # The bill from 2023 still counts for the home without an answer: $86.
+    # Net = 894 without it and 808 with it. SNAP = 292 - ceil(net * 0.30) = 23 or 49.
+    snap_individual_utility_allowance:
+      2024-10: [0, 86]
+    snap:
+      2024-10: [23, 49]
