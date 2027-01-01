@@ -145,10 +145,18 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
     totals = annual_cents(spm_unit.project(unit_income(spm_unit, period, parameters)))
     # Only countable sources can explain an entered total. A dependent's
     # earnings cannot offset the unallocated income of either unit.
-    countable = where(children, child_income, adult_income)
+    # An inferred whole-unit total can already include stepchildren's
+    # wages. Only a reported total is independent of those earnings.
+    name = "wi_works_countable_income"
+    monthly = reported_values(spm_unit, name, period, "spm_units")
+    annual = reported_values(spm_unit, name, year, "spm_units")
+    entered = spm_unit.project(np.not_equal(monthly, None) | np.not_equal(annual, None))
+    countable = where(entered & children, child_income, adult_income)
     extra_income = max_(totals - person.spm_unit.sum(countable), 0)
     income = where(resolved, own_income + extra_income[parent], totals[parent])
-    income += outside_income + unit_sum(where(other_known, extra_income[other], 0))
+    income += outside_income + unit_sum(
+        where(other_known & entered[other], extra_income[other], 0)
+    )
     state = person.household("state_group_str", year)[parent]
     limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
     # Cash entered for a unit can exceed the accounts of its members.
