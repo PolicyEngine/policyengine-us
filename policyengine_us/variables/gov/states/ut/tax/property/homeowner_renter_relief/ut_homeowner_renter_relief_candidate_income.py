@@ -66,6 +66,21 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
         all_children_known = parent_flag & (
             person("own_children_in_household", period) == possible_children
         )
+        # A complete count establishes the same two generations as an ID.
+        # Only the parent's own parents and the parent cannot be children.
+        if np.any(all_children_known):
+            for member in household_member_indices(person):
+                inferred = (
+                    (member >= 0)
+                    & all_children_known[member]
+                    & (member != rows)
+                    & (parents[0][member] != rows)
+                    & (parents[1][member] != rows)
+                )
+                if np.any(inferred):
+                    ancestors.append(where(inferred, member, -1))
+                    for slot in parents:
+                        ancestors.append(where(inferred, slot[member], -1))
         linked = np.isin(rows, np.concatenate([a[filer] for a in ancestors]))
         units = tax_unit.members_entity_id
         total = np.zeros(person.count)
@@ -74,12 +89,6 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             for ancestor in ancestors:
                 related = related | (ancestor == member)
             related = related | (couple & person.marital_unit.any(related))
-            related = related | (
-                all_children_known[member]
-                & (member != rows)
-                & (parents[0][member] != rows)
-                & (parents[1][member] != rows)
-            )
             related = person.tax_unit.any(filer & related)
             same_unit = units == units[member]
             excluded = related | (flagged[member] & (same_unit | ~linked[member]))
