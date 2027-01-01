@@ -1536,8 +1536,10 @@ def test_a_series_no_variable_reads_any_more_still_follows_its_total():
             derived.variables[name] = own
     raised = 1.5 * _value(SOI_RENTAL_INCOME, 2026)
     derived.apply_reform_set({SOI_RENTAL_INCOME: {"2026-01-01.2100-12-31": raised}})
+    # The total has no law value after 2100, so the reform ends it at 2026
+    # and the series holds the value it has there, as on 2.6 · 9.
     assert get_parameter(derived.parameters, series_path)("2027-01-01") == (
-        pytest.approx(raised / _value(POPULATION_PATH, 2027), rel=1e-12)
+        pytest.approx(raised / _value(POPULATION_PATH, 2026), rel=1e-12)
     )
 
 
