@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
     counted_pay,
+    hours_in_paid_months,
 )
 
 # 7 CFR 273.10(c)(2)(i) multiplies weekly pay by 4.3 for a month's pay.
@@ -21,8 +22,9 @@ class is_snap_work_registration_exempt_employed(Variable):
         "ABAWD time limit (7 U.S.C. 2015(o)(3)(D)). Hours and earnings are "
         "annual weekly averages (snap_work_requirement_weekly_hours and "
         "snap_work_requirement_weekly_earnings) applied to every month. In a "
-        "month with wages that SNAP counts by month, usual hours or that "
-        "month's pay, at 4.3 weeks a month, also qualify. "
+        "month with wages that SNAP counts by month, weeks worked are spread "
+        "over the paid months, up to usual weekly hours. That month's pay "
+        "can also qualify at 4.3 weeks a month. "
         "Known limitations: averaging misclassifies people near the 30-hour "
         "threshold, and a part-year worker whose annual earnings reach the "
         "minimum wage x 30 hours x 52 weeks is exempt in every month."
@@ -41,8 +43,7 @@ class is_snap_work_registration_exempt_employed(Variable):
         )
         # A month with wages that SNAP counts by month also qualifies by itself.
         pay = counted_pay(person, period, "monthly_employment_income", 0)
-        usual_hours = person("weekly_hours_worked_before_lsr", period.this_year)
-        weekly_hours = where(pay > 0, usual_hours, weekly_hours)
+        weekly_hours = hours_in_paid_months(person, period.this_year, pay, weekly_hours)
         # 7 U.S.C. 2015(d)(2)(E) uses the same thirty hours in both prongs.
         earnings_threshold = (
             parameters(period).gov.dol.minimum_wage * p.weekly_hours_threshold

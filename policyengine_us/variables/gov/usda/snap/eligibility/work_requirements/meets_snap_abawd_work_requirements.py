@@ -122,8 +122,8 @@ class meets_snap_abawd_work_requirements(Variable):
         "7 CFR 273.24(a)(1)(i) definition of 20 hours a week averaged "
         "monthly; hours worked are averaged over the year, so the result "
         "applies to every month (see snap_work_requirement_weekly_hours), "
-        "except that a month with wages that SNAP counts by month reads usual "
-        "hours."
+        "except that when SNAP counts wages by month, weeks worked are "
+        "spread over paid months, up to usual weekly hours."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.24",

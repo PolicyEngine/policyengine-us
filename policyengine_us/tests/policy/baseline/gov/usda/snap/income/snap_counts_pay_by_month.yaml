@@ -1634,3 +1634,83 @@
   output:
     # Same gross limit and 3 x 90 + 3 x 101 in reverse order.
     snap: [0, 573]
+
+- name: Monthly work for one week per month in Kansas
+  period: 2026
+  input:
+    people:
+      adult: &short_weeks
+        age: 35
+        weekly_hours_worked_before_lsr: 22
+        weeks_worked: 12
+        employment_income: 2460
+        monthly_employment_income: {2026-01: 200, 2026-02: 210, 2026-03: 200, 2026-04: 210, 2026-05: 200, 2026-06: 210, 2026-07: 200, 2026-08: 210, 2026-09: 200, 2026-10: 210, 2026-11: 200, 2026-12: 210}
+        unemployment_compensation: 0
+        snap_abawd_countable_months_used: 3
+    tax_units: *one_adult
+    spm_units: *one_adult
+    households:
+      single: *ks_home
+  output:
+    # 22 x 12 / 12 = 22 hours per month, below 80 under 7 CFR
+    # 273.24(a)(1)(i). No countable months remain and pay is below $935.25.
+    snap_counts_pay_by_month: true
+    is_fulfilling_snap_abawd_work_requirement: {2026-01: false}
+    snap: 0
+
+- name: Monthly work at the Kansas monthly hours boundary
+  period: 2026
+  input:
+    people:
+      worker: &two_weeks
+        <<: *short_weeks
+        weeks_worked: 24
+        weekly_hours_worked_before_lsr: 40
+      above: {<<: *two_weeks, weekly_hours_worked_before_lsr: 40.5}
+      below: {<<: *two_weeks, weekly_hours_worked_before_lsr: 39.5}
+    tax_units: *three_workers
+    spm_units: *three_workers
+    households: &three_ks
+      first: {members: [worker], state_code: KS}
+      second: {members: [above], state_code: KS}
+      third: {members: [below], state_code: KS}
+  output:
+    # 24 / 12 = 2 weeks each month. 80 and 81 meet 7 CFR 273.24(a)(1)(i),
+    # 79 does not. None averages 30 hours per week.
+    is_fulfilling_snap_abawd_work_requirement: {2026-01: [true, true, false]}
+    is_snap_work_registration_exempt_employed: {2026-01: [false, false, false]}
+
+- name: Monthly work at the Kansas weekly registration boundary
+  period: 2026
+  input:
+    people:
+      worker: &half_weeks
+        <<: *short_weeks
+        weeks_worked: 26
+        weekly_hours_worked_before_lsr: 60
+      above: {<<: *half_weeks, weekly_hours_worked_before_lsr: 62}
+      below: {<<: *half_weeks, weekly_hours_worked_before_lsr: 58}
+    tax_units: *three_workers
+    spm_units: *three_workers
+    households: *three_ks
+  output:
+    # 26 / 52 of usual hours gives 30, 31 and 29 hours per week.
+    # 7 CFR 273.7(b)(1)(vii) requires at least 30 at this pay.
+    is_snap_work_registration_exempt_employed: {2026-01: [true, true, false]}
+
+- name: Monthly work one cent above the Kansas earnings exemption
+  period: 2026
+  input:
+    people:
+      adult:
+        <<: *ten_hours
+        employment_income: 5611.56
+        monthly_employment_income: {2026-01: 935.26, 2026-02: 935.26, 2026-03: 935.26, 2026-04: 935.26, 2026-05: 935.26, 2026-06: 935.26, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *one_adult
+    spm_units: *one_adult
+    households:
+      single: *ks_home
+  output:
+    # $935.26 exceeds 30 x $7.25 x 4.3. Six months at
+    # 298 - ceil(0.30 x (935.26 x 0.80 - 209)) = 136, plus 3 x (30 + 41).
+    snap: 1029

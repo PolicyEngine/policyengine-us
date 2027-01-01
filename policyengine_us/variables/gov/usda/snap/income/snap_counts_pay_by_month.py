@@ -32,6 +32,22 @@ def counted_pay(person, period, variable, average):
     return where(by_month & entered, person(variable, period), average)
 
 
+def hours_in_paid_months(person, year, pay, weekly_hours):
+    """Spread weeks worked over paid months, capped at usual weekly hours."""
+    if not np.any(pay > 0):
+        return weekly_hours
+    usual = person("weekly_hours_worked_before_lsr", year)
+    weeks = person("weeks_worked", year)
+    months = year.get_subperiods(MONTH)
+    positive = [person("monthly_employment_income", m) > 0 for m in months]
+    paid = np.count_nonzero(positive, axis=0)
+    # As in snap_work_requirement_weekly_hours, zero weeks means unreported.
+    share = weeks * MONTHS_IN_YEAR / (max_(paid, 1) * WEEKS_IN_YEAR)
+    hours = usual * where(weeks > 0, min_(share, 1), 1)
+    # Keep usual hours when the annual averaging option is off.
+    return where(pay > 0, max_(weekly_hours, hours), weekly_hours)
+
+
 class snap_counts_pay_by_month(Variable):
     value_type = bool
     entity = SPMUnit
