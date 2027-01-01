@@ -69,7 +69,13 @@ class InputSeries:
         values = {str(date): value for date, value in copy["values"].items()}
         growth = copy.get("uprating")
         if growth is not None:
-            values = _grown(values, _plain(growth), inputs)
+            try:
+                values = _grown(values, _plain(growth), inputs)
+            except ValueError as error:
+                raise ValueError(
+                    f"Growing {inputs.path}'s copy of {copy['copy_of']} (its "
+                    f"argument {argument!r}): {error}"
+                ) from error
         return cls.of_values(copy["copy_of"], values)
 
     @classmethod
