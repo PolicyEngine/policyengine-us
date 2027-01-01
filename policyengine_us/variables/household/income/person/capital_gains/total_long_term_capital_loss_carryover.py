@@ -46,9 +46,9 @@ class total_long_term_capital_loss_carryover(Variable):
             person,
             period,
             "long_term_capital_gains",
-            [
+            own=[
                 "long_term_capital_loss_carryover",
                 "own_long_term_capital_loss_carryover",
-                "estate_or_trust_long_term_capital_loss_carryover",
             ],
+            trust="estate_or_trust_long_term_capital_loss_carryover",
         )

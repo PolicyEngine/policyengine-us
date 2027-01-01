@@ -23,42 +23,50 @@ SHORT_TERM = "short_term_capital_gains"
 LONG_TERM = "long_term_capital_gains"
 
 
-def carryover_from_entries(person, period, gains, parts):
-    """The carryover of one holding period, from the inputs in `parts`.
+def carryover_from_entries(person, period, gains, own, trust):
+    """The carryover of one holding period, from the inputs in `own` and `trust`.
 
-    `gains` is the input that includes the carryover as a loss. Core projects
-    every input to later years that have no entry, each on its own. In a
-    household's entries, a projected carryover counts only while the loss can
+    `own` lists the inputs for the person's own loss and for a loss whose origin
+    isn't entered, and `trust` is the input for a loss from a terminated estate
+    or trust. `gains` is the input that includes the carryover as a loss. Core
+    projects every input to later years that have no entry, each on its own. In
+    a household's entries, a projected carryover counts only while the loss can
     still be there:
 
-    1. The person's latest year with a carryover entry decides. A loss entered
-       as the person's own then isn't added to the same loss that an earlier
-       year holds under another input. What is left of an estate's or trust's
-       loss is the person's own carryover after the first year (26 U.S.C.
-       642(h)(1) and 1212(b)(1)).
+    1. A later entry in one of the `own` inputs replaces every earlier one. What
+       is left of an estate's or trust's loss is the person's own carryover
+       after the first year (26 U.S.C. 642(h)(1) and 1212(b)(1)). A later entry
+       in `trust` is another loss, so it replaces only an earlier one in
+       `trust`.
     2. A year without a net loss uses the loss up: 26 U.S.C. 1212(b)(1) carries
        over only the excess of the year's losses over its gains.
-    3. The gains that include the loss have to come along. Core sets them to
-       zero for everyone who left them blank once one person enters them, and
-       it doesn't project a capital_gains total.
+    3. A loss drops out with the gains that include it. Core sets blank gains to
+       zero once another person enters some, and it doesn't project a
+       capital_gains total.
 
     A dataset's records stand for similar people in later years, not for the
-    same person a year on. Its projected amounts count, unless the dataset has
-    another of the inputs for the year. So do the amounts of a calculation that
-    doesn't list its people.
+    same person a year on. Its projected amounts count, unless rule 1 replaces
+    them. So do the amounts of a calculation that doesn't list its people.
     """
+    parts = [*own, trust]
     amounts = {part: entered_amount(person(part, period)) for part in parts}
     if not any(np.any(amount) for amount in amounts.values()):
         return np.zeros(person.count)
     entered = {part: _has_amount(person, part, period) for part in parts}
-    enters_any = np.any(list(entered.values()), axis=0)
-    projects = dict.fromkeys(parts, True)
-    if household_entries(person):
-        projects = _projecting_parts(person, period, gains, parts)
-    return sum(
-        np.where(np.where(enters_any, entered[part], projects[part]), amount, 0)
-        for part, amount in amounts.items()
-    )
+    projects = {part: np.ones(person.count, dtype=bool) for part in parts}
+    # Without a projected amount, the earlier years don't matter.
+    if household_entries(person) and any(
+        np.any(amount[~entered[part]]) for part, amount in amounts.items()
+    ):
+        projects = _projecting_parts(person, period, gains, own, trust)
+    counts = _with_later_entries(projects, entered, own)
+    return sum(np.where(counts[part], amount, 0) for part, amount in amounts.items())
+
+
+def _with_later_entries(counts, entered, own):
+    """Which parts count once the entries of a later year are added."""
+    enters_own = np.any([entered[part] for part in own], axis=0)
+    return {part: entered[part] | (counts[part] & ~enters_own) for part in counts}
 
 
 def net_gains_from_entries(person, period):
@@ -79,10 +87,11 @@ def net_gains_from_entries(person, period):
     )
 
 
-def _projecting_parts(person, period, gains, parts):
+def _projecting_parts(person, period, gains, own, trust):
     """For each part, whether an earlier year's entry still counts."""
-    projects = {part: np.zeros(person.count, dtype=bool) for part in parts}
-    gains_follow = np.ones(person.count, dtype=bool)
+    parts = [*own, trust]
+    counts = {part: np.zeros(person.count, dtype=bool) for part in parts}
+    gains_follow = {part: np.ones(person.count, dtype=bool) for part in parts}
     gains_entered_before = np.zeros(person.count, dtype=bool)
     for year in _entry_years(person, period, [*parts, SHORT_TERM, LONG_TERM, TOTAL]):
         enters_gains = _entered(person, gains, year)
@@ -90,21 +99,22 @@ def _projecting_parts(person, period, gains, parts):
         set_to_zero = enters_gains.any() & gains_entered_before & ~enters_gains
         if year == period:
             return {
-                part: counts
-                & (enters_gains | enters_total | gains_follow & ~set_to_zero)
-                for part, counts in projects.items()
+                part: counts[part]
+                & (enters_gains | enters_total | gains_follow[part] & ~set_to_zero)
+                for part in parts
             }
         entered = {part: _has_amount(person, part, year) for part in parts}
-        enters_any = np.any(list(entered.values()), axis=0)
         remains = ~_used_up(person, year)
-        for part in parts:
-            projects[part] = (
-                np.where(enters_any, entered[part], projects[part]) & remains
-            )
+        counts = {
+            part: counted & remains
+            for part, counted in _with_later_entries(counts, entered, own).items()
+        }
         gains_entered_before |= enters_gains
-        gains_follow = (enters_any | enters_gains | gains_follow & ~set_to_zero) & (
-            gains_entered_before | ~enters_total
-        )
+        gains_follow = {
+            part: (entered[part] | enters_gains | gains_follow[part] & ~set_to_zero)
+            & (gains_entered_before | ~enters_total)
+            for part in parts
+        }
 
 
 def _used_up(person, year):

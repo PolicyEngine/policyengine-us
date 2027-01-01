@@ -101,8 +101,8 @@
 # 1212(b)(1) carries a loss to the next year only as far as it exceeds the
 # year's gains, and a beneficiary's share of an estate's or trust's loss
 # (26 U.S.C. 642(h)(1)) is their own carryover after the first year. So an
-# earlier entry stops counting once the person enters a later one or has a year
-# without a net loss.
+# earlier entry stops counting once the person enters what is left of it or has
+# a year without a net loss. A trust's new loss is another loss.
 - name: A loss entered as the person's own in the next year counts once
   period: 2025
   input:
@@ -167,6 +167,57 @@
       unsplit_then_trust: {members: [unsplit_then_trust]}
   output:
     total_long_term_capital_loss_carryover: [500, 500]
+
+- name: A trust's new loss stands beside what the person has left
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      own:
+        own_long_term_capital_loss_carryover:
+          2024: 3_000
+        estate_or_trust_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+      unsplit:
+        long_term_capital_loss_carryover:
+          2024: 3_000
+        estate_or_trust_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+      no_new_loss:
+        own_long_term_capital_loss_carryover:
+          2024: 3_000
+        estate_or_trust_long_term_capital_loss_carryover:
+          2025: 0
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+      two_trusts:
+        estate_or_trust_long_term_capital_loss_carryover:
+          2024: 3_000
+          2025: 500
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+    tax_units:
+      own: {members: [own]}
+      unsplit: {members: [unsplit]}
+      no_new_loss: {members: [no_new_loss]}
+      two_trusts: {members: [two_trusts]}
+    households:
+      own: {members: [own]}
+      unsplit: {members: [unsplit]}
+      no_new_loss: {members: [no_new_loss]}
+      two_trusts: {members: [two_trusts]}
+  output:
+    # 3,000 projects to 3,775.08. The entry for the second trust takes the place
+    # of the first one's.
+    total_long_term_capital_loss_carryover: [4_275.08, 4_275.08, 3_775.08, 500]
 
 - name: A loss entered without its origin in the next year counts once
   period: 2025

@@ -39,8 +39,6 @@ class total_short_term_capital_loss_carryover(Variable):
             person,
             period,
             "short_term_capital_gains",
-            [
-                "own_short_term_capital_loss_carryover",
-                "estate_or_trust_short_term_capital_loss_carryover",
-            ],
+            own=["own_short_term_capital_loss_carryover"],
+            trust="estate_or_trust_short_term_capital_loss_carryover",
         )

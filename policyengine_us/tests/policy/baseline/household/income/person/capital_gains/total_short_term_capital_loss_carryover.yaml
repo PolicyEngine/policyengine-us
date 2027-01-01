@@ -105,3 +105,24 @@
       one_home: {members: [one_home]}
   output:
     total_short_term_capital_loss_carryover: 500
+
+- name: A trust's new loss stands beside what the person has left
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one_home:
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+        estate_or_trust_short_term_capital_loss_carryover:
+          2025: 500
+        short_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+    tax_units:
+      one_home: {members: [one_home]}
+    households:
+      one_home: {members: [one_home]}
+  output:
+    # 3,775.08 + 500.
+    total_short_term_capital_loss_carryover: 4_275.08
