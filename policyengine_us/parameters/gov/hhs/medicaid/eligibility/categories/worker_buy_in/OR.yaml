@@ -1,0 +1,95 @@
+description: Oregon sets these rules for its Employed Persons with Disabilities Medicaid program.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: OAR 461-160-0780, adjusted income
+      href: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-461-160-0780
+    - title: OAR 461-160-0800, participant fee
+      href: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-461-160-0800
+    - title: OAR 461-160-0015, resource limits
+      href: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-461-160-0015
+    - title: "Oregon transmittal PT-26-005, income standards from March 2026 #page 3-4"
+      href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26005.pdf#page=3
+    - title: Oregon OPEN manual, Employed Persons with Disabilities, age
+      href: https://www.oregon.gov/odhs/benefits/open/open-2024-01.pdf#page=495
+min_age:
+  description: Oregon's Employed Persons with Disabilities program covers workers of at least this age.
+  values:
+    2026-01-01: 18
+  metadata:
+    unit: year
+    label: Oregon Employed Persons with Disabilities minimum age
+individual_resource_limit:
+  description: Oregon's Employed Persons with Disabilities program limits the worker's own countable resources to this amount.
+  values:
+    2026-01-01: 5_000
+  metadata:
+    unit: currency-USD
+    label: Oregon Employed Persons with Disabilities resource limit
+income_limit_fpl:
+  description: Oregon's Employed Persons with Disabilities program limits adjusted income to this multiple of the federal poverty guideline.
+  values:
+    2026-01-01: 2.5
+  metadata:
+    unit: /1
+    label: Oregon Employed Persons with Disabilities income limit
+fpl_month:
+  description: Oregon's Employed Persons with Disabilities program starts using the new year's federal poverty guideline in this month.
+  values:
+    2026-01-01: 3
+  metadata:
+    unit: month
+    label: Oregon Employed Persons with Disabilities guideline month
+excludes_unearned_income:
+  description: Oregon's Employed Persons with Disabilities program leaves unearned income out of adjusted income.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Oregon Employed Persons with Disabilities excludes unearned income
+deducts_work_expenses_after_half:
+  description: Oregon's Employed Persons with Disabilities program deducts impairment-related work expenses after halving earnings.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Oregon Employed Persons with Disabilities deducts work expenses after halving earnings
+premium_amount:
+  description: Oregon's Employed Persons with Disabilities program charges this monthly participant fee, by gross income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: currency-USD
+    label: Oregon Employed Persons with Disabilities participant fee
+  brackets:
+    - threshold:
+        2026-01-01: -.inf
+      amount:
+        2026-01-01: 0
+    - threshold:
+        2026-01-01: 0.75
+      amount:
+        2026-01-01: 50
+    - threshold:
+        2026-01-01: 1
+      amount:
+        2026-01-01: 100
+    - threshold:
+        2026-01-01: 2.5
+      amount:
+        2026-01-01: 150
+premium_includes_threshold:
+  description: Oregon's Employed Persons with Disabilities program charges a band's fee at exactly the income where the band starts.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Oregon Employed Persons with Disabilities fee bands include their threshold
+premium_uses_gross_income:
+  description: Oregon's Employed Persons with Disabilities program bases the participant fee on gross income.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Oregon Employed Persons with Disabilities fee uses gross income

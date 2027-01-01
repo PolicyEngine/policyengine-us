@@ -1,0 +1,557 @@
+# Monthly federal poverty guideline for one person: $1,304.17 in 2025 and
+# $1,330 in 2026. For four people in 2026: $2,750. The 2026 SSI rate is $994.
+- name: Case 1, Arkansas covers a worker whose unearned income reaches the SSI rate.
+  period: 2026
+  input:
+    state_code: AR
+    age: 40
+    employment_income_before_lsr: 96_000
+    social_security_disability: 12_168
+    ssi_countable_resources: 55_000
+  output:
+    # $1,014 - $20 = $994. Pay and savings have no limit.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 2, Arkansas doesn't cover a worker aged 15.
+  period: 2026
+  input:
+    state_code: AR
+    age: 15
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 6_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 3, Colorado covers an older worker with savings once its limit rises in April.
+  period: 2026
+  input:
+    state_code: CO
+    age: 68
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 144_660
+    ssi_countable_resources: 60_000
+  output:
+    # ($12,055 - $85) / 2 = $5,985, or 450% of $1,330. The March limit is $5,869.
+    medicaid_worker_buy_in_eligible: {2026-03: false, 2026-04: true}
+
+- name: Case 4, Florida leaves out a spouse's income and savings.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 65_604
+        ssi_countable_resources: 15_000
+        receives_medicaid_long_term_care_services: true
+      person2:
+        age: 42
+        employment_income_before_lsr: 108_000
+        ssi_countable_resources: 13_500
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: FL}
+  output:
+    # The worker's gross pay of $5,467 is 5.5 x $994.
+    medicaid_worker_buy_in_eligible: {2026-10: [true, false]}
+
+- name: Case 5, Florida doesn't cover a waiver participant above the gross income limit.
+  period: 2026
+  input:
+    state_code: FL
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 65_616
+    receives_medicaid_long_term_care_services: true
+  output:
+    # $5,468 is above 5.5 x $994 = $5,467.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 6, Florida doesn't cover a worker without waiver services.
+  period: 2026
+  input:
+    state_code: FL
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 48_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 7, Georgia covers a worker who gets no disability payment.
+  period: 2026
+  input:
+    state_code: GA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 36_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 8, Georgia doesn't cover a worker at exactly three times the guideline.
+  period: 2026
+  input:
+    state_code: GA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 96_780
+  output:
+    # ($8,065 - $85) / 2 = $3,990.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 9, Georgia doesn't cover a worker whose unearned income reaches the SSI rate.
+  period: 2026
+  input:
+    state_code: GA
+    age: 40
+    employment_income_before_lsr: 24_000
+    social_security_disability: 12_168
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 10, Georgia raises both limits for a family of four.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 120_000
+        ssi_countable_resources: 4_000
+      person2: {age: 42, ssi_countable_resources: 2_399}
+      person3: {age: 10}
+      person4: {age: 8}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    # ($10,000 - $85) / 2 = $4,957.50, below 3 x $2,750.
+    # $6,399 is below $6,000 + 2 x $200.
+    medicaid_worker_buy_in_eligible: {2026-10: [true, false, false, false]}
+
+- name: Case 11, Hawaii covers a worker reported as disabled at any pay and savings.
+  period: 2026
+  input:
+    state_code: HI
+    age: 40
+    is_disabled: true
+    employment_income_before_lsr: 150_000
+    ssi_countable_resources: 250_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 12, Hawaii doesn't cover a worker aged 65 before 2028.
+  period: 2027
+  input:
+    state_code: HI
+    age: 65
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 42_000
+  output:
+    medicaid_worker_buy_in_eligible: {2027-12: false}
+
+- name: Case 13, Hawaii covers a worker aged 65 once federal law ends the age limit in 2028.
+  period: 2028
+  input:
+    state_code: HI
+    age: 65
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 42_000
+  output:
+    medicaid_worker_buy_in_eligible: {2028-01: true}
+
+- name: Case 14, Idaho covers a worker who earns 15 percent of gross income.
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    employment_income_before_lsr: 3_600
+    social_security_disability: 20_400
+    ssi_countable_resources: 10_000
+  output:
+    # $300 of $2,000.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 15, Idaho doesn't cover a worker who earns less than 15 percent of gross income.
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    employment_income_before_lsr: 3_588
+    social_security_disability: 20_412
+  output:
+    # $299 of $2,000.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 16, Idaho counts a couple's savings together.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 36_000
+        ssi_countable_resources: 9_000
+      person2: {age: 42, ssi_countable_resources: 6_001}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: ID}
+  output:
+    # $15,001 is above the couple's $15,000 limit.
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: Case 17, Louisiana covers a worker at its income and savings limits from March.
+  period: 2026
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 64_860
+    ssi_countable_resources: 25_000
+  output:
+    # ($5,405 - $85) / 2 = $2,660, or 200% of $1,330. The February limit is $2,609.
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: Case 18, Louisiana doubles its income limit in July 2025.
+  period: 2025
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 36_000
+  output:
+    # ($3,000 - $85) / 2 = $1,457.50. The limit goes from $1,305 to $2,609.
+    medicaid_worker_buy_in_eligible: {2025-06: false, 2025-07: true}
+
+- name: Case 19, Maryland has no income limit and tests only the worker's own savings.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 150_000
+        ssi_countable_resources: 10_000
+      person2: {age: 42, ssi_countable_resources: 50_000}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: MD}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [true, false]}
+
+- name: Case 20, Maryland doesn't cover a worker above the savings limit.
+  period: 2026
+  input:
+    state_code: MD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 36_000
+    ssi_countable_resources: 10_001
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 21, Maryland leaves out months in a Medicaid facility or in custody.
+  period: 2026
+  input:
+    state_code: MD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 24_000
+    is_in_medicaid_facility: {2026-09: true, 2026-10: false}
+    is_incarcerated: {2026-10: true, 2026-11: false}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: false, 2026-11: true}
+
+- name: Case 22, New Jersey covers a worker aged 64 at any pay and savings.
+  period: 2026
+  input:
+    state_code: NJ
+    age: 64
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 180_000
+    ssi_countable_resources: 120_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 23, the model leaves out New Jersey workers aged 65 because it can't tell when they were found disabled.
+  period: 2028
+  input:
+    state_code: NJ
+    age: 65
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 42_000
+  output:
+    medicaid_worker_buy_in_eligible: {2028-01: false}
+
+- name: Case 24, Oregon covers a worker at both limits and leaves out unearned income.
+  period: 2026
+  input:
+    state_code: OR
+    age: 40
+    employment_income_before_lsr: 80_820
+    social_security_disability: 12_000
+    ssi_countable_resources: 5_000
+  output:
+    # ($6,735 - $85) / 2 = $3,325, or 250% of $1,330.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 25, Oregon rounds its income limit up and raises it in March.
+  period: 2026
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-01: 6_607, 2026-02: 6_608, 2026-03: 6_608}
+  output:
+    # Income of $3,261, then $3,261.50. 250% of $1,304.17 is $3,260.42, so the
+    # limit is $3,261 until March and $3,325 after.
+    medicaid_worker_buy_in_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+
+- name: Case 26, South Carolina uses the new guideline from March.
+  period: 2026
+  input:
+    state_code: SC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 80_220
+    ssi_countable_resources: 9_950
+  output:
+    # ($6,685 - $85) / 2 = $3,300. The limit goes from $3,261 to $3,325.
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: Case 27, South Carolina limits a married worker's unearned income to the guideline for one.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 12_000
+        social_security_disability: 18_000
+      person2: {age: 42}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: SC}
+  output:
+    # $1,500 - $20 = $1,480 is above $1,330 but below $1,804 for two people.
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: Case 28, South Dakota covers a worker just below both limits.
+  period: 2026
+  input:
+    state_code: SD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 80_808
+    ssi_countable_resources: 7_999
+  output:
+    # ($6,734 - $85) / 2 = $3,324.50, below $3,325.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 29, South Dakota doesn't cover a worker with savings at the limit.
+  period: 2026
+  input:
+    state_code: SD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 42_000
+    ssi_countable_resources: 8_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 30, Wyoming covers a blind worker with unearned income at three times the SSI rate.
+  period: 2026
+  input:
+    state_code: WY
+    age: 40
+    is_blind: true
+    employment_income_before_lsr: 150_000
+    social_security_disability: 36_024
+    ssi_countable_resources: 60_000
+  output:
+    # $3,002 - $20 = $2,982. Pay and savings have no limit.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 31, Wyoming doesn't cover a worker with unearned income a dollar higher.
+  period: 2026
+  input:
+    state_code: WY
+    age: 40
+    employment_income_before_lsr: 42_000
+    social_security_disability: 36_036
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 32, a disabled person without pay and a worker without a disability don't qualify.
+  period: 2026
+  input:
+    people:
+      person1: {age: 40, is_disabled: true}
+      person2: {age: 42, employment_income_before_lsr: 42_000}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: HI}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: Case 33, a disabled worker in Alabama has no buy-in.
+  period: 2026
+  input:
+    state_code: AL
+    age: 40
+    is_disabled: true
+    employment_income_before_lsr: 42_000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 34, Louisiana tests a worker's own income before adding a spouse's.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 72_000
+      person2: {age: 42, employment_income_before_lsr: 7_200}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: LA}
+  output:
+    # ($6,000 - $85) / 2 = $2,957.50 is above $2,660 for one person. With the
+    # spouse's $600 it would be $3,257.50, within $3,607 for two.
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: Case 35, Louisiana tests two spouses with disabilities as a couple.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 66_000
+      person2: {age: 42, is_disabled: true}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: LA}
+  output:
+    # ($5,500 - $85) / 2 = $2,707.50, between $2,660 for one person and $3,607
+    # for two.
+    medicaid_worker_buy_in_eligible: {2026-10: [true, false]}
+
+- name: Case 36, South Carolina counts a worker's minor child but not their parent.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 74_400
+      person2: {age: 10, social_security_survivors: 18_000}
+      person3: {age: 62}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: SC}
+  output:
+    # $1,480 + ($6,200 - $65) / 2 = $4,547.50, above $4,509 for two people and
+    # below $5,692 for three.
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false, false]}
+
+- name: Case 37, South Dakota counts a spouse in the family size but not their pay.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 84_000
+      person2: {age: 42, employment_income_before_lsr: 48_000}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: SD}
+  output:
+    # ($7,000 - $85) / 2 = $3,457.50, between $3,325 for one person and $4,509
+    # for two.
+    medicaid_worker_buy_in_eligible: {2026-10: [true, false]}
+
+- name: Case 38, South Carolina raises its savings limit in January 2027.
+  period: 2027
+  input:
+    state_code: SC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income_before_lsr: 42_000
+    ssi_countable_resources: 10_320
+  output:
+    medicaid_worker_buy_in_eligible: {2027-01: true}

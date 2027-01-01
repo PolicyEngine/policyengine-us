@@ -1,0 +1,111 @@
+description: Georgia sets these rules for Georgia Medicaid for Workers with Disabilities.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: "Georgia Medicaid State Plan, attachments 2.2-A and 2.6-A and supplement 8a #page 292,443,447,495"
+      href: https://medicaid.georgia.gov/document/document/posted-state-georgiamedicaid-state-plan-final0/download#page=292
+    - title: Georgia Medicaid Policy Manual, section 2149
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2149/
+    - title: Public Law 119-75, section 6102, no upper age limit from 2028
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm
+# The plan also leaves out up to $10,000 kept in an approved account. The model has no input for one.
+min_age:
+  description: Georgia Medicaid for Workers with Disabilities covers workers of at least this age.
+  values:
+    2007-10-01: 16
+  metadata:
+    unit: year
+    label: Georgia Medicaid for Workers with Disabilities minimum age
+age_limit:
+  description: Georgia Medicaid for Workers with Disabilities covers workers below this age.
+  values:
+    2007-10-01: 65
+    2028-01-01: .inf
+  metadata:
+    unit: year
+    label: Georgia Medicaid for Workers with Disabilities age limit
+limits_are_exclusive:
+  description: Georgia Medicaid for Workers with Disabilities requires income and resources below the limits, not equal to them.
+  values:
+    2007-10-01: true
+  metadata:
+    unit: bool
+    label: Georgia Medicaid for Workers with Disabilities limits are exclusive
+individual_resource_limit:
+  description: Georgia Medicaid for Workers with Disabilities limits countable resources to this amount for one person living alone.
+  values:
+    2007-10-01: 4_000
+  metadata:
+    unit: currency-USD
+    label: Georgia Medicaid for Workers with Disabilities individual resource limit
+couple_resource_limit:
+  description: Georgia Medicaid for Workers with Disabilities limits countable resources to this amount for a family of two.
+  values:
+    2007-10-01: 6_000
+  metadata:
+    unit: currency-USD
+    label: Georgia Medicaid for Workers with Disabilities resource limit for two
+additional_member_resources:
+  description: Georgia Medicaid for Workers with Disabilities raises the resource limit by this amount for each family member beyond two.
+  values:
+    2007-10-01: 200
+  metadata:
+    unit: currency-USD
+    label: Georgia Medicaid for Workers with Disabilities resource limit for each additional member
+income_limit_fpl:
+  description: Georgia Medicaid for Workers with Disabilities limits the worker's own countable income to this multiple of the federal poverty guideline.
+  values:
+    2007-10-01: 3
+  metadata:
+    unit: /1
+    label: Georgia Medicaid for Workers with Disabilities income limit
+uses_family_size:
+  description: Georgia Medicaid for Workers with Disabilities uses the poverty guideline for the worker's family size.
+  values:
+    2007-10-01: true
+  metadata:
+    unit: bool
+    label: Georgia Medicaid for Workers with Disabilities uses family size
+unearned_income_limit_ssi:
+  description: Georgia Medicaid for Workers with Disabilities limits a worker's unearned income, after the general exclusion, to this multiple of the individual federal SSI rate.
+  values:
+    2007-10-01: 1
+  metadata:
+    unit: /1
+    label: Georgia Medicaid for Workers with Disabilities unearned income limit
+premium_amount:
+  description: Georgia Medicaid for Workers with Disabilities charges this monthly premium, by countable income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: currency-USD
+    label: Georgia Medicaid for Workers with Disabilities premium
+  # These amounts never reach the 5% of income that Georgia sets as a cap.
+  brackets:
+    - threshold:
+        2007-10-01: -.inf
+      amount:
+        2007-10-01: 0
+    - threshold:
+        2007-10-01: 1.5
+      amount:
+        2007-10-01: 35
+    - threshold:
+        2007-10-01: 2.5
+      amount:
+        2007-10-01: 50
+premium_includes_threshold:
+  description: Georgia Medicaid for Workers with Disabilities charges a band's premium at exactly the income where the band starts.
+  values:
+    2007-10-01: true
+  metadata:
+    unit: bool
+    label: Georgia Medicaid for Workers with Disabilities premium bands include their threshold
+premium_min_age:
+  description: Georgia Medicaid for Workers with Disabilities charges a premium from this age.
+  values:
+    2007-10-01: 18
+  metadata:
+    unit: year
+    label: Georgia Medicaid for Workers with Disabilities premium minimum age

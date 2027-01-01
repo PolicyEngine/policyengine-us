@@ -1,0 +1,104 @@
+description: Idaho sets these rules for Medicaid for Workers with Disabilities.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: IDAPA 16.03.05.799
+      href: https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.05.799
+    - title: IDAPA 16.03.05.452
+      href: https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.05.452
+    - title: POMS SI 01320.400
+      href: https://secure.ssa.gov/poms.nsf/lnx/0501320400
+    - title: Idaho Code 56-209n
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH2/SECT56-209n/
+    - title: Idaho Department of Health and Welfare, Medicaid program income limits
+      href: https://healthandwelfare.idaho.gov/medicaid-program-income-limits
+    - title: Public Law 119-75, section 6102, no upper age limit from 2028
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm
+min_age:
+  description: Idaho's Medicaid for Workers with Disabilities covers workers of at least this age.
+  values:
+    2026-01-01: 16
+  metadata:
+    unit: year
+    label: Idaho Medicaid for Workers with Disabilities minimum age
+age_limit:
+  description: Idaho's Medicaid for Workers with Disabilities covers workers below this age.
+  values:
+    2026-01-01: 65
+    2028-01-01: .inf
+  metadata:
+    unit: year
+    label: Idaho Medicaid for Workers with Disabilities age limit
+individual_resource_limit:
+  description: Idaho's Medicaid for Workers with Disabilities limits one person's countable resources to this amount.
+  values:
+    2026-01-01: 10_000
+  metadata:
+    unit: currency-USD
+    label: Idaho Medicaid for Workers with Disabilities individual resource limit
+couple_resource_limit:
+  description: Idaho's Medicaid for Workers with Disabilities limits a couple's countable resources to this amount.
+  values:
+    2026-01-01: 15_000
+  metadata:
+    unit: currency-USD
+    label: Idaho Medicaid for Workers with Disabilities couple resource limit
+income_limit_fpl:
+  description: Idaho's Medicaid for Workers with Disabilities limits countable income to this multiple of the federal poverty guideline.
+  values:
+    2026-01-01: 5
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities income limit
+follows_ssi_deeming:
+  description: Idaho's Medicaid for Workers with Disabilities counts a spouse's income as SSI's deeming rules do.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Idaho Medicaid for Workers with Disabilities follows SSI deeming rules
+min_earned_share:
+  description: Idaho's Medicaid for Workers with Disabilities requires earnings to be at least this share of the worker's gross income.
+  values:
+    2026-01-01: 0.15
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities minimum earned share of income
+premium_amount:
+  description: Idaho's Medicaid for Workers with Disabilities charges this monthly premium, by countable income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: currency-USD
+    label: Idaho Medicaid for Workers with Disabilities premium
+  brackets:
+    - threshold:
+        2026-01-01: -.inf
+      amount:
+        2026-01-01: 0
+    - threshold:
+        2026-01-01: 1.33
+      amount:
+        2026-01-01: 10
+premium_includes_threshold:
+  description: Idaho's Medicaid for Workers with Disabilities charges a band's premium at exactly the income where the band starts.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Idaho Medicaid for Workers with Disabilities premium bands include their threshold
+premium_excess_fpl:
+  description: Idaho's Medicaid for Workers with Disabilities replaces the flat premium with a share of the excess when countable income is above this multiple of the federal poverty guideline.
+  values:
+    2026-01-01: 2.5
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities threshold for the premium on excess income
+premium_excess_rate:
+  description: Idaho's Medicaid for Workers with Disabilities charges this share of the countable income above that threshold.
+  values:
+    2026-01-01: 0.075
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities premium rate on excess income

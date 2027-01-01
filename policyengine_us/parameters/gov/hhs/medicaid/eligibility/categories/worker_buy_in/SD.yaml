@@ -1,0 +1,47 @@
+description: South Dakota sets these rules for Medicaid for Workers with Disabilities.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: South Dakota DSS, Medicaid for Workers with Disabilities
+      href: https://dss.sd.gov/economicassistance/medical_programs.aspx
+    - title: ARSD 67:46:01:02(26)
+      href: https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-01-02
+    - title: "South Dakota Medicaid State Plan, attachment 2.6-C #page 3,61"
+      href: https://dss.sd.gov/docs/medicaid/medicaidstateplan/2_Coverage_And_Eligibility/2.6/Attachment_C_Methods_of_Treating_Income_and_Resources.pdf#page=3
+limits_are_exclusive:
+  description: South Dakota's Medicaid for Workers with Disabilities requires income and resources below the limits, not equal to them.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: South Dakota Medicaid for Workers with Disabilities limits are exclusive
+individual_resource_limit:
+  description: South Dakota's Medicaid for Workers with Disabilities limits the worker's own countable resources to this amount.
+  values:
+    2026-01-01: 8_000
+  metadata:
+    unit: currency-USD
+    label: South Dakota Medicaid for Workers with Disabilities resource limit
+income_limit_fpl:
+  description: South Dakota's Medicaid for Workers with Disabilities limits countable income to this multiple of the federal poverty guideline.
+  values:
+    2026-01-01: 2.5
+  metadata:
+    unit: /1
+    label: South Dakota Medicaid for Workers with Disabilities income limit
+# The plan also counts parents a disabled person lives with. The model leaves them out.
+counts_spouse_in_size:
+  description: South Dakota's Medicaid for Workers with Disabilities uses the poverty guideline for two when the worker lives with a spouse.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: South Dakota Medicaid for Workers with Disabilities counts a spouse in the family size
+unearned_income_limit_ssi:
+  description: South Dakota's Medicaid for Workers with Disabilities limits a worker's unearned income, after the general exclusion, to this multiple of the individual federal SSI rate.
+  values:
+    2026-01-01: 1
+  metadata:
+    unit: /1
+    label: South Dakota Medicaid for Workers with Disabilities unearned income limit

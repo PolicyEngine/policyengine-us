@@ -1,0 +1,33 @@
+description: Arkansas sets these rules for its Medicaid group for Workers with Disabilities.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: Arkansas Medical Services Policy Manual, B-330 Workers with Disabilities
+      href: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=61
+    - title: Arkansas DHS, Medicaid Quick Reference Chart
+      href: https://humanservices.arkansas.gov/divisions-shared-services/county-operations/medicaid-quick-reference-chart/
+    - title: Public Law 119-75, section 6102, no upper age limit from 2028
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm
+min_age:
+  description: Arkansas's Workers with Disabilities group covers workers of at least this age.
+  values:
+    2026-01-01: 16
+  metadata:
+    unit: year
+    label: Arkansas Workers with Disabilities minimum age
+age_limit:
+  description: Arkansas's Workers with Disabilities group covers workers below this age.
+  values:
+    2026-01-01: 65
+    2028-01-01: .inf
+  metadata:
+    unit: year
+    label: Arkansas Workers with Disabilities age limit
+unearned_income_limit_ssi:
+  description: Arkansas's Workers with Disabilities group limits a worker's unearned income, after the general exclusion, to this multiple of the individual federal SSI rate.
+  values:
+    2026-01-01: 1
+  metadata:
+    unit: /1
+    label: Arkansas Workers with Disabilities unearned income limit

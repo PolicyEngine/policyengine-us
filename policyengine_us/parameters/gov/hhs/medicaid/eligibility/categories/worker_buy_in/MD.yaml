@@ -1,0 +1,104 @@
+description: Maryland sets these rules for its Medicaid group for Employed Individuals with Disabilities, which has no income limit.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: COMAR 10.09.41.03, .04 and .07
+      href: https://regs.maryland.gov/us/md/exec/comar/10.09.41/index.full.html
+    - title: Public Law 119-75, section 6102, no upper age limit from 2028
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm
+min_age:
+  description: Maryland's Employed Individuals with Disabilities group covers workers of at least this age.
+  values:
+    2026-01-01: 16
+  metadata:
+    unit: year
+    label: Maryland Employed Individuals with Disabilities minimum age
+age_limit:
+  description: Maryland's Employed Individuals with Disabilities group covers workers below this age.
+  values:
+    2026-01-01: 65
+    2028-01-01: .inf
+  metadata:
+    unit: year
+    label: Maryland Employed Individuals with Disabilities age limit
+excludes_institution_residents:
+  description: Maryland's Employed Individuals with Disabilities group leaves out people who live in a Medicaid facility or are in custody.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Maryland Employed Individuals with Disabilities excludes institution residents
+individual_resource_limit:
+  description: Maryland's Employed Individuals with Disabilities group limits the worker's own countable resources to this amount.
+  values:
+    2026-01-01: 10_000
+  metadata:
+    unit: currency-USD
+    label: Maryland Employed Individuals with Disabilities resource limit
+counts_spouse_income:
+  description: Maryland's Employed Individuals with Disabilities group counts a couple's income together.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Maryland Employed Individuals with Disabilities counts a spouse's income
+deducts_employer_plan_premiums:
+  description: Maryland's Employed Individuals with Disabilities group deducts what the worker or spouse pays for an employer's health plan that covers the worker.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Maryland Employed Individuals with Disabilities deducts employer plan premiums
+premium_amount:
+  description: Maryland's Employed Individuals with Disabilities group charges this monthly premium, by countable income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: currency-USD
+    label: Maryland Employed Individuals with Disabilities premium
+  brackets:
+    - threshold:
+        2026-01-01: -.inf
+      amount:
+        2026-01-01: 0
+    - threshold:
+        2026-01-01: 1
+      amount:
+        2026-01-01: 25
+    - threshold:
+        2026-01-01: 2
+      amount:
+        2026-01-01: 40
+    - threshold:
+        2026-01-01: 2.5
+      amount:
+        2026-01-01: 55
+    - threshold:
+        2026-01-01: 3
+      amount:
+        2026-01-01: 0
+premium_rate:
+  description: Maryland's Employed Individuals with Disabilities group charges this share of countable income, by countable income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: /1
+    label: Maryland Employed Individuals with Disabilities premium rate
+  brackets:
+    - threshold:
+        2026-01-01: -.inf
+      amount:
+        2026-01-01: 0
+    - threshold:
+        2026-01-01: 3
+      amount:
+        2026-01-01: 0.04
+    - threshold:
+        2026-01-01: 4.5
+      amount:
+        2026-01-01: 0.05
+    - threshold:
+        2026-01-01: 6
+      amount:
+        2026-01-01: 0.075

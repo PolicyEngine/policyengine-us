@@ -1,0 +1,67 @@
+description: Colorado sets these rules for its Medicaid Buy-In Program for Working Adults with Disabilities.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: "10 CCR 2505-10, section 8.100.6.P #page 125-126"
+      href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12573#page=125
+    - title: Colorado HCPF, Buy-In Program for Working Adults with Disabilities
+      href: https://hcpf.colorado.gov/medicaid-buy-program-working-adults-disabilities
+min_age:
+  description: Colorado's Buy-In Program for Working Adults with Disabilities covers workers of at least this age.
+  values:
+    2026-01-01: 16
+  metadata:
+    unit: year
+    label: Colorado Buy-In for Working Adults with Disabilities minimum age
+income_limit_fpl:
+  description: Colorado's Buy-In Program for Working Adults with Disabilities limits countable income to this multiple of the federal poverty guideline.
+  values:
+    2026-01-01: 4.5
+  metadata:
+    unit: /1
+    label: Colorado Buy-In for Working Adults with Disabilities income limit
+fpl_month:
+  description: Colorado's Buy-In Program for Working Adults with Disabilities starts using the new year's federal poverty guideline in this month.
+  values:
+    2026-01-01: 4
+  metadata:
+    unit: month
+    label: Colorado Buy-In for Working Adults with Disabilities guideline month
+premium_amount:
+  description: Colorado's Buy-In Program for Working Adults with Disabilities charges this monthly premium, by countable income as a share of the federal poverty guideline.
+  metadata:
+    type: single_amount
+    threshold_unit: /1
+    amount_unit: currency-USD
+    label: Colorado Buy-In for Working Adults with Disabilities premium
+  # The premium starts the month after approval. The model has no input for that month, so it charges a new member from the start.
+  # These amounts never reach the 7.5% of income that Colorado sets as a cap.
+  brackets:
+    - threshold:
+        2026-01-01: -.inf
+      amount:
+        2026-01-01: 0
+    - threshold:
+        2026-01-01: 0.4
+      amount:
+        2026-01-01: 25
+    - threshold:
+        2026-01-01: 1.33
+      amount:
+        2026-01-01: 90
+    - threshold:
+        2026-01-01: 2
+      amount:
+        2026-01-01: 130
+    - threshold:
+        2026-01-01: 3
+      amount:
+        2026-01-01: 200
+premium_waived_postpartum:
+  description: Colorado's Buy-In Program for Working Adults with Disabilities waives the premium after a pregnancy ends.
+  values:
+    2026-01-01: true
+  metadata:
+    unit: bool
+    label: Colorado Buy-In for Working Adults with Disabilities premium waived postpartum

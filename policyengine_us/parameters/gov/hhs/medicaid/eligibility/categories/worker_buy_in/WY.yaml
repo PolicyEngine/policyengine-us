@@ -1,0 +1,48 @@
+description: Wyoming sets these rules for its Medicaid group for Employed Individuals with Disabilities.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  reference:
+    - title: Wyoming Medicaid Rules, chapter 18, section 10
+      href: https://health.wyo.gov/wp-content/uploads/2024/04/DOH-Medicaid-Chapter-18.pdf#page=16
+    - title: Wyoming Eligibility Policy Manual, M1003
+      href: https://ecom.wyo.gov/m1000-aged-blind-or-disabled-program/m1003-employed-individuals-with-disabilities-eid
+    - title: Public Law 119-75, section 6102, no upper age limit from 2028
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm
+# The first two months are free. The model has no input for a member's first month, so it charges from the start.
+min_age:
+  description: Wyoming's Employed Individuals with Disabilities group covers workers of at least this age.
+  values:
+    2026-01-01: 16
+  metadata:
+    unit: year
+    label: Wyoming Employed Individuals with Disabilities minimum age
+age_limit:
+  description: Wyoming's Employed Individuals with Disabilities group covers workers below this age.
+  values:
+    2026-01-01: 65
+    2028-01-01: .inf
+  metadata:
+    unit: year
+    label: Wyoming Employed Individuals with Disabilities age limit
+unearned_income_limit_ssi:
+  description: Wyoming's Employed Individuals with Disabilities group limits a worker's unearned income, after the general exclusion, to this multiple of the individual federal SSI rate.
+  values:
+    2026-01-01: 3
+  metadata:
+    unit: /1
+    label: Wyoming Employed Individuals with Disabilities unearned income limit
+premium_gross_rate:
+  description: Wyoming's Employed Individuals with Disabilities group charges this share of gross income.
+  values:
+    2026-01-01: 0.075
+  metadata:
+    unit: /1
+    label: Wyoming Employed Individuals with Disabilities premium rate
+premium_unearned_exclusion:
+  description: Wyoming's Employed Individuals with Disabilities group leaves this much monthly unearned income out of the premium.
+  values:
+    2026-01-01: 50
+  metadata:
+    unit: currency-USD
+    label: Wyoming Employed Individuals with Disabilities unearned income left out of the premium
