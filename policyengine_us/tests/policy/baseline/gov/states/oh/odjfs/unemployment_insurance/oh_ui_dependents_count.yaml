@@ -234,3 +234,29 @@
     people:
       claimant:
         oh_ui_dependents_count: 1
+
+- name: Children count by their age when a claim from the year before began
+  # Each parent has children who reach 17, 18 and 19 in 2027. Parent 1's claim
+  # began December 20, 2026: the first two were under 18 then, and the third
+  # turned 18 that year. Parent 2's claim is new: only the first counts.
+  period: 2027
+  input:
+    people:
+      parent_1: {age: 50, unemployment_insurance_benefit_year_start_day: -12}
+      child_1a: {age: 17, is_tax_unit_dependent: true}
+      child_1b: {age: 18, is_tax_unit_dependent: true}
+      child_1c: {age: 19, is_tax_unit_dependent: true}
+      parent_2: {age: 50}
+      child_2a: {age: 17, is_tax_unit_dependent: true}
+      child_2b: {age: 18, is_tax_unit_dependent: true}
+      child_2c: {age: 19, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [parent_1, child_1a, child_1b, child_1c]}
+      second: {members: [parent_2, child_2a, child_2b, child_2c]}
+    households:
+      first: {members: [parent_1, child_1a, child_1b, child_1c], state_code: OH}
+      second: {members: [parent_2, child_2a, child_2b, child_2c], state_code: OH}
+  output:
+    people:
+      parent_1: {oh_ui_dependents_count: 2}
+      parent_2: {oh_ui_dependents_count: 1}
