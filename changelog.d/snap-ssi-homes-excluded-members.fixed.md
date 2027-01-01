@@ -1,1 +1,1 @@
-SNAP counts a home as categorically eligible when everybody gets SSI except people whom the rule leaves out, such as ineligible noncitizens and students.
+SNAP leaves ineligible noncitizens and ineligible students out when it asks whether everybody in a home gets SSI.
