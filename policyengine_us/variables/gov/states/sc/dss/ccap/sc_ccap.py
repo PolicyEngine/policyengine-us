@@ -24,19 +24,27 @@ class sc_ccap(Variable):
         )
         year = period.this_year
         reported = reported_person_input(person, "pre_subsidy_childcare_expenses", year)
-        child_expenses = where(
-            reported,
-            max_(person("pre_subsidy_childcare_expenses", year), 0) / MONTHS_IN_YEAR,
-            0,
+        expenses = max_(person("pre_subsidy_childcare_expenses", year), 0)
+        in_care = person("sc_ccap_in_care", period)
+        payer = person("is_tax_unit_head_or_spouse", year) & ~in_care
+        payer_bill = spm_unit.sum(where(payer & reported, expenses, 0))
+        reported = reported & ~payer
+
+        # A payer may have repeated the itemized bills or the family total.
+        family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        family_expenses = where(
+            (family_expenses == 0) & ~spm_unit.any(reported),
+            payer_bill / MONTHS_IN_YEAR,
+            family_expenses,
         )
+        child_expenses = where(reported, expenses / MONTHS_IN_YEAR, 0)
         covered_child_expenses = spm_unit.sum(min_(child_expenses, monthly_cap))
 
         # Allocate unitemized expenses among children in care with no bill
         # reported. The covered share excludes children with no authorization.
-        family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         unitemized = max_(family_expenses - spm_unit.sum(child_expenses), 0)
         covered = monthly_cap > 0
-        share_of_bill = ~reported & (person("sc_ccap_in_care", period) | covered)
+        share_of_bill = ~reported & (in_care | covered)
         # If a child is below the minimum hours, split the bill by weekly hours,
         # as long as they are known for everyone who shares it. Else split evenly.
         hours = person("sc_ccap_weekly_care_hours", period)

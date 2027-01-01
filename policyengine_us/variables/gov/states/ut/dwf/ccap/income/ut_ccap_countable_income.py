@@ -20,6 +20,8 @@ class ut_ccap_countable_income(Variable):
         # mirroring the countable income scope of ut_ccap_gross_income.
         is_client = person("ut_ccap_is_client", period.this_year)
         earned_income = add(person, period, p.sources.earned)
+        for source in p.sources.business:
+            earned_income = earned_income + max_(person(source, period), 0)
         # The first $50 of child support received by the family is deducted
         # (R986-700-710(5)(a)).
         child_support_received = add(spm_unit, period, ["child_support_received"])

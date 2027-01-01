@@ -1,0 +1,178 @@
+# Manual §§505, 701.C. Both parents who live with the child must take part in
+# an approved activity, whoever claims whom. A teenager who files alone and has
+# no child is not a caretaker. Full-day center care costs $12,000 / 12 / 20
+# = $50 per day, capped at $32. $24,000 / 12 - $200 = $1,800 is 65% of the
+# guideline for four, $2,750, so there is no copay and $32 x 20 = $640.
+- name: A named idle second parent rules out payment beside an idle teenager who files alone
+  period: 2026-06
+  input: &home
+    people: &people
+      worker: &worker
+        person_id: &one {2025: 1, 2026: 1}
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 24_000, 2026: 24_000}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+        tax_unit_role_input: &head {2025: HEAD, 2026: HEAD}
+      second: &second
+        person_id: &two {2025: 2, 2026: 2}
+        age: {2025: 34, 2026: 34}
+        weekly_hours_worked_before_lsr: {2025: 0, 2026: 0}
+        tax_unit_role_input: &dependent {2025: DEPENDENT, 2026: DEPENDENT}
+      child: &child
+        person_id: {2025: 3, 2026: 3}
+        age: {2025: 2, 2026: 2}
+        parent_1_id: *one
+        parent_2_id: *two
+        tax_unit_role_input: *dependent
+        childcare_hours_per_day: {2025: 8, 2026: 8}
+        childcare_attending_days_per_month: {2025: 20, 2026: 20}
+        wy_ccap_provider_type: CENTER
+      teen: &teen
+        person_id: &four {2025: 4, 2026: 4}
+        age: {2025: 15, 2026: 15}
+        weekly_hours_worked_before_lsr: {2025: 0, 2026: 0}
+        tax_unit_role_input: *head
+    tax_units: &returns
+      family: {members: [worker, second, child]}
+      alone: {members: [teen]}
+    spm_units: &unit
+      unit:
+        members: &members [worker, second, child, teen]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+    households: &house
+      home: {members: *members, state_code: &wy {2025: WY, 2026: WY}}
+  # §701.C asks the second parent, who is idle.
+  output: &denied
+    wy_ccap_activity_eligible: false
+    wy_ccap: 0.0000
+
+- name: The teenager's own work does not stand in for the idle second parent
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: {<<: *teen, weekly_hours_worked_before_lsr: {2026: 10}}
+  # §701.C still asks the second parent, who is idle.
+  output: *denied
+
+- name: Both named parents work and the idle teenager is not asked
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, weekly_hours_worked_before_lsr: {2026: 1}}
+  # Any work hours qualify. $32 x 20 = $640.
+  output: &paid
+    wy_ccap_activity_eligible: true
+    wy_ccap: 640.0000
+
+- name: A claimed partner who is not the child's parent is not asked
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &one_parent {<<: *child, parent_2_id: {2025: 0, 2026: 0}}
+  # The child's only parent at home works. $32 x 20 = $640.
+  output: *paid
+
+- name: A grandmother works and the child's claimed parent of 20 is idle
+  period: 2026-06
+  input: &grandmother_home
+    <<: *home
+    people: &three_generations
+      worker: &grandmother {<<: *worker, age: {2025: 55, 2026: 55}}
+      second: &parent {<<: *second, age: {2025: 20, 2026: 20}}
+      child: &grandchild {<<: *child, parent_1_id: *two, parent_2_id: {2025: 0, 2026: 0}}
+      teen: *teen
+  # §701.C asks the child's parent, who is idle.
+  output: *denied
+
+- name: A grandmother and the child's claimed parent of 20 both work
+  period: 2026-06
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *three_generations
+      second: {<<: *parent, weekly_hours_worked_before_lsr: {2026: 1}}
+  # Neither the grandmother nor the parent is idle. $32 x 20 = $640.
+  output: *paid
+
+- name: A working parent of 17 who files alone brings the idle second parent into the test
+  period: 2026-06
+  input: &young_home
+    <<: *home
+    people: &young_family
+      worker: *grandmother
+      second: &young_father {<<: *second, age: {2025: 19, 2026: 19}}
+      child: &young_child {<<: *child, parent_1_id: *four, parent_2_id: *two}
+      teen: &young_mother {<<: *teen, age: {2025: 17, 2026: 17}, weekly_hours_worked_before_lsr: {2026: 20}}
+  # The mother of 17 works and the father of 19 is idle.
+  output: *denied
+
+- name: Both young parents and the grandmother work
+  period: 2026-06
+  input:
+    <<: *young_home
+    people:
+      <<: *young_family
+      second: {<<: *young_father, weekly_hours_worked_before_lsr: {2026: 1}}
+  # All three take part. $32 x 20 = $640.
+  output: *paid
+
+- name: The idle second parent still counts beside a home that reports a parent
+  period: 2026-06
+  input:
+    people:
+      worker: *grandmother
+      second: *young_father
+      child: *young_child
+      teen: *young_mother
+      neighbor: &neighbor
+        <<: *worker
+        person_id: &five {2025: 5, 2026: 5}
+        is_parent: {2025: true, 2026: true}
+      neighbor_child: &neighbor_child
+        <<: *child
+        person_id: {2025: 6, 2026: 6}
+        parent_1_id: *five
+        parent_2_id: {2025: 0, 2026: 0}
+    tax_units: &three_returns
+      family: {members: [worker, second, child]}
+      alone: {members: [teen]}
+      next_door: &next_door {members: &pair [neighbor, neighbor_child]}
+    spm_units: &two_units
+      unit: &first_unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+      next_unit: &next_unit
+        members: *pair
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+    households:
+      home: &first_house {members: *members, state_code: *wy}
+      next_home: &next_house {members: *pair, state_code: *wy}
+  # The father of 19 is idle. Next door the only parent works.
+  output:
+    wy_ccap_activity_eligible: [false, true]
+
+- name: Reversing the two homes changes neither answer
+  period: 2026-06
+  input:
+    people:
+      neighbor: *neighbor
+      neighbor_child: *neighbor_child
+      worker: *grandmother
+      second: *young_father
+      child: *young_child
+      teen: *young_mother
+    tax_units:
+      next_door: *next_door
+      family: {members: [worker, second, child]}
+      alone: {members: [teen]}
+    spm_units: {next_unit: *next_unit, unit: *first_unit}
+    households: {next_home: *next_house, home: *first_house}
+  # As before, in the other order.
+  output:
+    wy_ccap_activity_eligible: [true, false]

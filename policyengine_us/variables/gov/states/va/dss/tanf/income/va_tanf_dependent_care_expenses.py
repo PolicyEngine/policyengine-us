@@ -48,7 +48,9 @@ class va_tanf_dependent_care_expenses(Variable):
         "Also include all child costs in childcare_expenses, since the "
         "pooled deduction uses only that total for children. A child "
         "claimed elsewhere can count with known payer hours if you enter "
-        "each child's costs or the child is the only one in the home."
+        "each child's costs or the child is the only one in the home. "
+        "Only care for children in the assistance unit counts, so if a "
+        "child receiving SSI also needs care, enter each child's bills."
     )
 
     def formula(person, period, parameters):

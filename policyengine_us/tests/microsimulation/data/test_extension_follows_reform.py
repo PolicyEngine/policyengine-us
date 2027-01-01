@@ -38,7 +38,10 @@ LAST_YEAR = 2036
 SOI_SS = "calibration.gov.irs.soi.social_security"
 CBO_AGI = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 SSA_UPRATING = "gov.ssa.uprating"
-SSA_ZERO_2026 = {SSA_UPRATING: {"2026-01-01.2026-12-31": 0}}
+# A series that only inputs follow. Core refuses a zero in an index on a date
+# that an amount in the law grows on from.
+OUT_OF_POCKET = "calibration.gov.hhs.cms.moop_per_capita"
+OUT_OF_POCKET_ZERO_2026 = {OUT_OF_POCKET: {"2026-01-01.2026-12-31": 0}}
 POPULATION = "calibration.gov.census.populations.total"
 WEIGHTS = ("household_weight", "tax_unit_weight", "spm_unit_weight")
 # Columns that age on a national total, through its per-capita series.
@@ -555,6 +558,13 @@ def test_reformed_simulations_leave_the_shared_system_untouched():
     assert system.can_derive_reform_systems()
 
 
+def _dataset_with_out_of_pocket_spending():
+    """The dataset, with a column that follows ``OUT_OF_POCKET``."""
+    dataset = _dataset()
+    dataset.person["over_the_counter_health_expenses"] = [10_000.0, 0.0, 0.0]
+    return dataset
+
+
 def _assert_recovery_social_security(sim, base_person):
     """The public formulas run on the exact-year legacy and reported inputs."""
     index = sim.tax_benefit_system.parameters.get_child(per_capita_path(SOI_SS))
@@ -576,9 +586,25 @@ def _assert_recovery_social_security(sim, base_person):
         )
 
 
+@pytest.mark.parametrize(
+    "index_path, year",
+    [
+        # Some amounts are last stated in 2026, and grow on from that year.
+        (SSA_UPRATING, 2026),
+        # Some amounts grow from a stated base amount, and need a positive
+        # index in 2030 for that year's amount.
+        ("gov.irs.uprating", 2030),
+    ],
+)
+def test_a_zero_in_an_index_that_amounts_grow_from_stops_the_build(index_path, year):
+    """Core refuses each of these reforms instead of calculating with it."""
+    with pytest.raises(ValueError, match="index"):
+        system.derive_reform_system({index_path: {f"{year}-01-01.{year}-12-31": 0}})
+
+
 def test_recovery_year_preserves_structural_ids(tmp_path):
     """A recovery year keeps population IDs and yields formula-based rent."""
-    dataset = _dataset()
+    dataset = _dataset_with_out_of_pocket_spending()
     dataset.person["parent_1_id"] = [2, 0, 0]
     dataset.person["pre_subsidy_rent"] = [0.0, 0.0, 12_000.0]
     dataset.person["social_security_disability"] = [0.0, 0.0, 7_000.0]
@@ -586,15 +612,16 @@ def test_recovery_year_preserves_structural_ids(tmp_path):
     sim = Microsimulation(
         dataset=dataset,
         dataset_end_year=2026,
-        reform=SSA_ZERO_2026,
+        reform=OUT_OF_POCKET_ZERO_2026,
     )
-    index = sim.tax_benefit_system.parameters.get_child(SSA_UPRATING)
+    index = sim.tax_benefit_system.parameters.get_child(OUT_OF_POCKET)
     assert index("2026-01-01") == 0
     assert sim.dataset.years == [2024, 2025, 2026, 2027]
-    assert not sim.calculate("veterans_benefits", 2026).values.any()
+    column = "over_the_counter_health_expenses"
+    assert not sim.calculate(column, 2026).values.any()
     for year in (2027, 2030):
         expected = 10_000 * index(f"{year}-01-01") / index("2024-01-01")
-        assert sim.calculate("veterans_benefits", year).values[0] == pytest.approx(
+        assert sim.calculate(column, year).values[0] == pytest.approx(
             expected, rel=1e-6
         ), year
     added = sim.dataset[2027].person
@@ -632,9 +659,9 @@ def test_recovery_year_preserves_structural_ids(tmp_path):
 
 
 def test_recovery_year_preserves_required_input_semantics():
-    dataset = _dataset()
+    dataset = _dataset_with_out_of_pocket_spending()
     dataset.person["is_female"] = [True, False, True]
-    policy = system.derive_reform_system(SSA_ZERO_2026)
+    policy = system.derive_reform_system(OUT_OF_POCKET_ZERO_2026)
     policy.auto_carry_over_input_variables = False
 
     def values(end_year):
@@ -657,9 +684,9 @@ def test_recovery_year_preserves_required_input_semantics():
 
 
 def test_recovery_preserves_constructor_migrated_state():
-    dataset = _dataset()
+    dataset = _dataset_with_out_of_pocket_spending()
     dataset.household["state_code_str"] = ["NY", "TX"]
-    policy = system.derive_reform_system(SSA_ZERO_2026)
+    policy = system.derive_reform_system(OUT_OF_POCKET_ZERO_2026)
     policy.auto_carry_over_input_variables = False
 
     def states(end_year):

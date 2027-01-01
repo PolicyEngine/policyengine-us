@@ -1,0 +1,258 @@
+# 922 KAR 2:160 Sections 8 and 11. Annual income, monthly results.
+- name: Case 1, a working partner pays the daily fee.
+  period: 2025-01
+  input: &home
+    people:
+      parent: &partner
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        partnership_income: 36_000
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+    tax_units:
+      t: {members: [parent, child]}
+    spm_units:
+      u: &unit
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 30_000
+    households:
+      h: &house
+        members: [parent, child]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # $36,000 / 12 = $3,000. 20 x ($41 - $8) = $660, or $7,920 over 12 months.
+    ky_ccap_countable_income: 3_000.0000
+    ky_ccap_income_eligible: true
+    ky_ccap: 660.0000
+
+- name: Case 2, partnership profit exceeds the income limit.
+  period: 2025-01
+  input: &high
+    <<: *home
+    people:
+      parent: {<<: *partner, partnership_income: 90_000}
+      child: *child
+  output:
+    # $90,000 / 12 = $7,500 > $4,217, so none of 20 x $41 is paid.
+    ky_ccap_countable_income: 7_500.0000
+    ky_ccap_income_eligible: false
+    ky_ccap: 0.0000
+
+- name: Case 3a, income at the limit qualifies.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *partner, partnership_income: 50_604}
+      child: *child
+  output:
+    # $50,604 / 12 = $4,217, the inclusive limit.
+    ky_ccap_countable_income: 4_217.0000
+    ky_ccap_income_eligible: true
+
+- name: Case 3b, one dollar above the limit fails.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *partner, partnership_income: 50_616}
+      child: *child
+  output:
+    # $50,616 / 12 = $4,218 > $4,217.
+    ky_ccap_countable_income: 4_218.0000
+    ky_ccap_income_eligible: false
+
+- name: Case 4, partnership losses leave wages intact.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *partner, partnership_income: -12_000, employment_income: 36_000}
+      child: *child
+  output:
+    # ($36,000 + max(0, -$12,000)) / 12 = $3,000.
+    ky_ccap_countable_income: 3_000.0000
+
+- name: Case 5a, Schedule K-1 box 14 alone supplies profit.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        partnership_self_employment_net_earnings: 36_000
+      child: *child
+  output:
+    # No share entered, so box 14 gives $36,000 / 12 = $3,000.
+    ky_ccap_countable_income: 3_000.0000
+
+- name: Case 5b, the share and box 14 describe the same profit.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *partner, partnership_self_employment_net_earnings: 36_000}
+      child: *child
+  output:
+    # Count the share once, $36,000 / 12 = $3,000.
+    ky_ccap_countable_income: 3_000.0000
+
+- name: Case 6a, the entire share is passive.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *partner, passive_partnership_s_corp_income: 36_000}
+      child: *child
+  output:
+    # ($36,000 - $36,000) / 12 = $0.
+    ky_ccap_countable_income: 0.0000
+
+- name: Case 6b, only part of the share is passive.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *partner, passive_partnership_s_corp_income: 12_000}
+      child: *child
+  output:
+    # ($36,000 - $12,000) / 12 = $2,000.
+    ky_ccap_countable_income: 2_000.0000
+
+- name: Case 7a, both parents on one return contribute income.
+  period: 2025-01
+  input:
+    people:
+      parent: &earner {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 24_000}
+      other: {age: 32, weekly_hours_worked_before_lsr: 40, partnership_income: 24_000}
+      child: *child
+    tax_units:
+      t: {members: [parent, other, child]}
+    spm_units:
+      u: {<<: *unit, members: [parent, other, child]}
+    households:
+      h: {<<: *house, members: [parent, other, child]}
+  output:
+    # ($24,000 wages + $24,000 profit) / 12 = $4,000.
+    ky_ccap_countable_income: 4_000.0000
+
+- name: Case 7b, the sister filing separately is neither named parent.
+  period: 2025-01
+  input:
+    people:
+      parent: {<<: *earner, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      sister: {age: 28, person_id: 3, partnership_income: 60_000}
+    tax_units:
+      t: {members: [parent, child]}
+      separate: {members: [sister]}
+    spm_units:
+      u: {<<: *unit, members: [parent, child, sister]}
+    households:
+      h: {<<: *house, members: [parent, child, sister]}
+  output:
+    # Exclude the sister's $60,000. $24,000 / 12 = $2,000.
+    ky_ccap_countable_income: 2_000.0000
+
+- name: Case 8, TANF bypasses the limit.
+  period: 2025-01
+  input:
+    <<: *high
+    spm_units:
+      u: {<<: *unit, is_tanf_enrolled: true}
+  output:
+    # $90,000 / 12 = $7,500 > $4,217, but TANF preserves eligibility.
+    ky_ccap_countable_income: 7_500.0000
+    ky_ccap_income_eligible: true
+
+- name: Case 9, practice profit alone still counts.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, sstb_self_employment_income: 90_000}
+      child: *child
+  output:
+    # $90,000 / 12 = $7,500 > $4,217, so aid is zero.
+    ky_ccap_countable_income: 7_500.0000
+    ky_ccap_income_eligible: false
+    ky_ccap: 0.0000
+
+- name: Case 10a, wages alone give the comparison amount.
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      parent: &worker {<<: *earner, employment_income: 36_000}
+      child: *child
+  output:
+    # $36,000 / 12 = $3,000.
+    ky_ccap_countable_income: 3_000.0000
+
+- name: Case 10b, partner first and wage earner second.
+  period: 2025-01
+  input: &pair
+    people: {a: *partner, ca: *child, b: *worker, cb: *child}
+    tax_units:
+      ta: {members: [a, ca]}
+      tb: {members: [b, cb]}
+    spm_units:
+      ua: {<<: *unit, members: [a, ca]}
+      ub: {<<: *unit, members: [b, cb]}
+    households:
+      ha: {<<: *house, members: [a, ca]}
+      hb: {<<: *house, members: [b, cb]}
+  output:
+    # [$36,000 profit, $36,000 wages] / 12 = [$3,000, $3,000].
+    ky_ccap_countable_income: [3_000.0000, 3_000.0000]
+
+- name: Case 10c, wage earner first and partner second.
+  period: 2025-01
+  input:
+    <<: *pair
+    people: {a: *worker, ca: *child, b: *partner, cb: *child}
+  output:
+    # [$36,000 wages, $36,000 profit] / 12 = [$3,000, $3,000].
+    ky_ccap_countable_income: [3_000.0000, 3_000.0000]
+
+- name: Case 11a, May precedes the first full month of the rule.
+  period: 2019-05
+  input: &old
+    people:
+      parent:
+        age: {2019: 30}
+        weekly_hours_worked_before_lsr: {2019: 40}
+        partnership_income: {2019: 90_000}
+      child:
+        age: {2019: 4}
+        immigration_status: {2019: CITIZEN}
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: {2019: 20}
+        childcare_hours_per_day: {2019: 8}
+    tax_units:
+      t: {members: [parent, child]}
+    spm_units:
+      u:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 30_000}
+    households:
+      h:
+        members: [parent, child]
+        state_code: {2019: KY}
+        county_str: {2019: JEFFERSON_COUNTY_KY}
+  output:
+    # The earlier formula excludes all $90,000, leaving $0.
+    ky_ccap_countable_income: 0.0000
+
+- name: Case 11b, June includes partnership profit.
+  period: 2019-06
+  input: *old
+  output:
+    # $90,000 / 12 = $7,500.
+    ky_ccap_countable_income: 7_500.0000

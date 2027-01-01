@@ -1,6 +1,11 @@
 description: Missouri provides this amount as the consolidated standard under the Supplemental Aid to the Blind program.
 values:
   2011-01-01: 510
+  2017-01-01: 794
+  2018-01-01: 810
+  2019-01-01: 833
+  2020-01-01: 846
+  2021-01-01: 857
   # 13 CSR 40-2.120(3)(A)2 raises the standard by each Title II COLA and
   # rounds to the next highest dollar, but DSS publishes nearest-dollar
   # figures ($1,019 x 1.025 = $1,044.48, published as $1,044).
@@ -20,6 +25,20 @@ metadata:
   period: month
   label: Missouri SAB consolidated standard
   reference:
+    - title: Missouri DSS IM-95, January 2017 SAB standard
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_16/im095_16.html
+    - title: Missouri DSS IM-160, January 2018 SAB standard
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_17/im160_17.html
+    - title: Missouri DSS 0410.010.15, Consolidated Standard, January 2017 through January 2022
+      href: https://web.archive.org/web/20220524195007/https://dssmanuals.mo.gov/supplemental-aid-to-the-blind/0410-000-00/0410-010-00/0410-010-15/
+    - title: Missouri DSS IM-172, January 2020 SAB standard
+      href: https://web.archive.org/web/20221205213931/https://dssmanuals.mo.gov/2019/12/02/im-172/
+    - title: Missouri DSS IM-166, January 2021 SAB standard
+      href: https://web.archive.org/web/20230323183151/https://dssmanuals.mo.gov/2020/12/11/im-166-2/
+    - title: Missouri DSS 0410.010.15, The Consolidated Standard
+      href: https://dssmanuals.mo.gov/supplemental-aid-to-the-blind/0410-000-00/0410-010-00/0410-010-15/
+    - title: SSA, Social Security cost-of-living adjustments by year
+      href: https://www.ssa.gov/oact/cola/colaseries.html
     - title: MO DSS MHABD Appendix J (12/2026) — SAB consolidated standard $1,112 effective 01-01-27
       href: https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=2
     - title: 13 CSR 40-2.120(3)(A)2 — Annual increase in the SAB consolidated standard
