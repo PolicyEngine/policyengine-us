@@ -1,1 +1,0 @@
-Louisiana FITAP now counts an adult SSI recipient’s earnings after deductions and unrestricted unearned income when testing whether a caretaker of children on SSI qualified from October 2017 through April 2023.
