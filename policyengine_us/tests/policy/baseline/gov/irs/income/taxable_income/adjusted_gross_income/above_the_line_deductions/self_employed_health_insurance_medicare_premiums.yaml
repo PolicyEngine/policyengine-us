@@ -1,0 +1,387 @@
+# 26 USC 162(l), Form 7206 line 1 and IRS Chief Counsel Advice 201228037.
+- name: Sole proprietor pays the standard Part B premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &owner
+    state_code: TX
+    age: 67
+    is_self_employed: true
+    self_employment_income: 50_000
+    medicare_part_b_premiums_reported: 2_220
+  output:
+    # 12 x $185 fits under $50,000 x (1 - .9235 x .153 / 2).
+    self_employed_health_insurance_premiums: 2_220.0000
+    self_employed_health_insurance_ald_person: 2_220.0000
+    self_employed_health_insurance_ald: 2_220.0000
+    # $50,000 - $3,532.3875 - $2,220.
+    adjusted_gross_income: 44_247.6125
+
+- name: Specified service business profit supports the deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 67
+    is_self_employed: true
+    sstb_self_employment_income: 50_000
+    medicare_part_b_premiums_reported: 2_220
+  output:
+    # The same $46,467.6125 limit covers 12 x $185.
+    self_employed_health_insurance_ald: 2_220.0000
+
+- name: Reported Part B in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *owner, medicare_part_b_premiums_reported: 2_434.80}
+  output:
+    # 12 x $202.90 is below the earnings limit.
+    self_employed_health_insurance_ald: 2_434.8000
+
+- name: Reported Part B before Form 7206
+  period: 2015
+  absolute_error_margin: 0.01
+  input: {<<: *owner, medicare_part_b_premiums_reported: 1_258.80}
+  output:
+    # 12 x $104.90 is below the earnings limit.
+    self_employed_health_insurance_ald: 1_258.8000
+
+- name: Calculated Part B alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &blank
+    state_code: TX
+    age: 67
+    is_self_employed: true
+    self_employment_income: 50_000
+  output:
+    # No reported payment gives $0 on line 1.
+    self_employed_health_insurance_ald: 0
+
+- name: Explicit zero Part B
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, medicare_part_b_premiums_reported: 0}
+  output:
+    # $0 paid gives $0 deductible.
+    self_employed_health_insurance_ald: 0
+
+- name: Refunded Part B
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, medicare_part_b_premiums_reported: -360}
+  output:
+    # max(-$360, $0).
+    self_employed_health_insurance_ald: 0
+
+- name: Total includes Part B
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, health_insurance_premiums: 6_000}
+  output:
+    # $3,780 other premiums + $2,220 Part B.
+    self_employed_health_insurance_ald: 6_000.0000
+
+- name: Total alone covers Part B
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *blank, health_insurance_premiums: 2_220}
+  output:
+    # The full $2,220 total fits under the limit.
+    self_employed_health_insurance_ald: 2_220.0000
+
+- name: Earned income limits the premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, self_employment_income: 2_000}
+  output:
+    # $2,000 x (1 - .9235 x .153 / 2).
+    self_employed_health_insurance_ald: 1_858.7045
+
+- name: Last whole dollar of profit below full deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, self_employment_income: 2_388}
+  output:
+    # $2,388 x .92935225 = $2,219.293173.
+    self_employed_health_insurance_ald: 2_219.2932
+
+- name: First whole dollar of profit covering the premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, self_employment_income: 2_389}
+  output:
+    # min($2,220, $2,389 x .92935225).
+    self_employed_health_insurance_ald: 2_220.0000
+
+- name: Business loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, self_employment_income: -5_000}
+  output:
+    # A $5,000 loss leaves $0 eligible profit.
+    self_employed_health_insurance_ald: 0
+
+- name: Business breaks even
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, self_employment_income: 0}
+  output:
+    # min($2,220, $0).
+    self_employed_health_insurance_ald: 0
+
+- name: Farmer pays Part B directly
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 67
+    is_self_employed: true
+    farm_operations_income: 30_000
+    medicare_part_b_premiums_reported: 2_220
+  output:
+    # min($2,220, $30,000 x .92935225).
+    self_employed_health_insurance_ald: 2_220.0000
+
+- name: Partner without own business or reimbursement
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 67
+    is_self_employed: true
+    partnership_self_employment_net_earnings: 60_000
+    medicare_part_b_premiums_reported: 2_220
+  output:
+    # $0 own profit and $0 reimbursed.
+    self_employed_health_insurance_ald: 0
+
+- name: Employee with wages only
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 67
+    is_self_employed: false
+    employment_income: 50_000
+    medicare_part_b_premiums_reported: 2_220
+  output:
+    # $50,000 wages give $0 self-employment profit.
+    self_employed_health_insurance_ald: 0
+
+- name: Owner has employer coverage
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, has_esi: true}
+  output:
+    # Section 162(l)(2)(B) excludes all 12 months.
+    self_employed_health_insurance_ald: 0
+
+- name: Spouse has employer coverage
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &joint
+    people:
+      first: &payer
+        age: 67
+        is_self_employed: true
+        self_employment_income: 50_000
+        medicare_part_b_premiums_reported: 2_220
+      second: {age: 67, is_self_employed: false, has_esi: true}
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: TX}
+  output:
+    # The spouse's employer plan also excludes all 12 months.
+    self_employed_health_insurance_ald: 0
+
+- name: Retired spouse reports a separate payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *joint
+    people:
+      first: *payer
+      second: {age: 67, is_self_employed: false, medicare_part_b_premiums_reported: 2_220}
+  output:
+    # Only the owner's 12 x $185 is attributed to the business.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0]
+
+- name: Owner pays both premiums
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *joint
+    people:
+      first: {<<: *payer, medicare_part_b_premiums_reported: 4_440}
+      second: {age: 67, is_self_employed: false}
+  output:
+    # Section 162(l)(1)(B) covers the spouse too, 2 x 12 x $185.
+    self_employed_health_insurance_ald_person: [4_440.0000, 0]
+
+- name: Two owners pay separately
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *joint
+    people:
+      first: *payer
+      second: {<<: *payer, self_employment_income: 40_000}
+  output:
+    # Each earns enough to deduct 12 x $185.
+    self_employed_health_insurance_ald_person: [2_220.0000, 2_220.0000]
+
+- name: Schedule A and Missouri exclude the deducted premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *owner
+    state_code: MO
+    medicare_part_b_enrolled: true
+    medicare_part_b_premium: 2_220
+    other_medical_expenses: 1_000
+  output:
+    # $3,220 - $2,220 for Schedule A and $2,220 - $2,220 for Missouri.
+    itemized_medical_expenses: 1_000.0000
+    mo_qualified_health_insurance_premiums: 0
+
+- name: Long-term care remains separate
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *owner, long_term_health_insurance_premiums: 1_000}
+  output:
+    # Line 1 $2,220 + line 2 $1,000, both below the earnings limit.
+    self_employed_health_insurance_ald_person: 3_220.0000
+    self_employed_health_insurance_ald_long_term_care_part: 1_000.0000
+
+- name: Unrelated owners choose premiums independently
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &separate
+    people:
+      a: *payer
+      b: &total {age: 40, is_self_employed: true, self_employment_income: 50_000, health_insurance_premiums: 6_000}
+      c: &none {age: 67, is_self_employed: true, self_employment_income: 50_000}
+      d: &farm {age: 67, is_self_employed: true, farm_operations_income: 30_000, medicare_part_b_premiums_reported: 2_220}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+      t3: {members: [c]}
+      t4: {members: [d]}
+    households:
+      h1: {members: [a], state_code: TX}
+      h2: {members: [b], state_code: TX}
+      h3: {members: [c], state_code: TX}
+      h4: {members: [d], state_code: TX}
+  output:
+    # 12 x $185, $6,000 total, $0 reported, 12 x $185.
+    self_employed_health_insurance_ald_person: [2_220.0000, 6_000.0000, 0, 2_220.0000]
+
+- name: Unrelated owners in reverse order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      a: *farm
+      b: *none
+      c: *total
+      d: *payer
+  output:
+    # 12 x $185, $0 reported, $6,000 total, 12 x $185.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0, 6_000.0000, 2_220.0000]
+
+- name: A partner's own small business limits an unreimbursed premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &partner
+    state_code: TX
+    age: 67
+    is_self_employed: true
+    self_employment_income: 1_000
+    partnership_self_employment_net_earnings: 52_000
+    medicare_part_b_premiums_reported: 2_220
+  output:
+    # The partnership reimburses nothing, so Form 7206 line 13 is the own
+    # business's $1,000 x .92935225 = $929.35225.
+    self_employed_health_insurance_ald: 929.3523
+
+- name: A partner's own business one dollar short of covering the premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *partner, self_employment_income: 2_388}
+  output:
+    # $2,388 x .92935225 = $2,219.293173.
+    self_employed_health_insurance_ald: 2_219.2932
+
+- name: A partner's own business just covers the premium
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *partner, self_employment_income: 2_389}
+  output:
+    # min($2,220, $2,389 x .92935225 = $2,220.22).
+    self_employed_health_insurance_ald: 2_220.0000
+
+- name: Retirement savings in the partner's own business lower the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *partner
+    self_employment_income: 3_000
+    self_employed_pension_contribution_ald_person: 2_700
+    self_employed_pension_plan_business: SCHEDULE_C
+  output:
+    # Form 7206 lines 4 to 10. $3,000 x .92935225 - $2,700 = $88.05675.
+    self_employed_health_insurance_ald: 88.0568
+
+- name: A spouse on a separate return has a plan open to the family
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &couple
+    people:
+      first: *payer
+      second: &offer {age: 60, is_self_employed: false, offered_esi: true, esi_family_coverage_offered: true}
+    tax_units: &two_returns
+      one: {members: [first]}
+      two: {members: [second]}
+    marital_units:
+      married: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: TX}
+  output:
+    # Section 162(l)(2)(B) bars all 12 months, whatever the filing status.
+    self_employed_health_insurance_ald_person: [0, 0]
+
+- name: A separately filing spouse's plan covers only the employee
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: *payer
+      second: {<<: *offer, esi_family_coverage_offered: false}
+  output:
+    # The owner can't join, so 12 x $185 counts.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0]
+
+- name: A separately filing owner whom the spouse's family plan excludes
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {<<: *payer, esi_family_coverage_eligible: false}
+      second: {<<: *offer, esi_family_coverage_eligible: true}
+  output:
+    # The owner can't join, so 12 x $185 counts.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0]
+
+- name: A housemate's family plan does not bar the owner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    marital_units: *two_returns
+  output:
+    # The two aren't married, so 12 x $185 counts.
+    self_employed_health_insurance_ald_person: [2_220.0000, 0]

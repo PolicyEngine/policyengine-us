@@ -26,20 +26,24 @@ class ct_c4k(Variable):
     defined_for = "ct_c4k_eligible"
     label = "Connecticut Care 4 Kids subsidy amount"
     documentation = (
-        "Each eligible child's payment stops at the charge entered for that child "
-        "in pre_subsidy_childcare_expenses, and one child's charge never pays for "
-        "another child. Enter a baby's bill on the baby because a dependent "
-        "parent may have a separate charge for their own care. What "
+        "Each eligible child's payment stops at a charge above 0 entered for that "
+        "child in pre_subsidy_childcare_expenses, and one child's charge never "
+        "pays for another child. A dependent of 18 or older with hours of care "
+        "who isn't a parent keeps the charge entered for them too, including zero. "
+        "A disabled dependent parent who can care for themselves "
+        "and is outside care with no requested hours can report the children's "
+        "bill unless a child in care has a charge entered, including zero. What "
         "spm_unit_pre_subsidy_childcare_expenses holds beyond "
-        "the children's charges goes to the children in care whose charge is left "
+        "these charges goes to the children in care whose charge is left "
         "out. If none is left out, it goes to the children in care with a charge "
         "of 0, because that 0 may stand for an unknown charge. If every child in "
         "care has a charge above 0, it pays for nobody. The model can't tell "
         "whose care costs how much of it, so it normally shares the eligible "
         "children's part in proportion to their rates. With confirmed uniform "
-        "pricing and complete hours for a mix of eligible and ineligible "
-        "recipients, divide the balance by requested hours, exclude reported "
-        "free care and cap each child's share separately."
+        "pricing and complete hours, split unassigned charges by billed hours "
+        "for dependents of any age and cap each eligible child's share separately. "
+        "For a mix of eligible and ineligible recipients, exclude reported free "
+        "care even if every recipient has a charge entered."
     )
     reference = (
         "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-13/",
@@ -63,12 +67,12 @@ class ct_c4k(Variable):
         family_total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         bill = where(family_total > 0, family_total, spm_unit.sum(charge))
 
-        # A dependent who needs care keeps their own bill even as a parent.
-        # Outside care, a self-sufficient parent can report a payer's bill.
+        # Distinguish a dependent parent's own care from a bill they pay.
         # Check the parent signals even if another family supplied is_parent.
         disabled = person("is_disabled", period.this_year)
+        incapable = person("is_incapable_of_self_care", period.this_year)
         dependent = person("is_tax_unit_dependent", period.this_year)
-        needs_care = disabled | person("is_incapable_of_self_care", period.this_year)
+        needs_care = disabled | incapable
         pays = (
             person("is_tax_unit_head_or_spouse", period.this_year)
             | person("is_parent", period.this_year)
@@ -76,10 +80,27 @@ class ct_c4k(Variable):
             | (linked_child_count(person, period.this_year) > 0)
         )
         # An omitted charge is -0.0, distinct from reported free care.
+        entered = ~np.signbit(charge) & has_input_for_period(
+            person.simulation, charge_name, period.this_year
+        )
+        # A disabled parent who can care for themselves and has no hours of care
+        # pays the children's bill, unless a child in care has a charge.
+        payer = (
+            (dependent & disabled & ~incapable & pays)
+            & ~(in_care | has_hours)
+            & ~spm_unit.project(spm_unit.any(in_care & entered))
+        )
+        # A dependent of any age can have hours of care. Without a sign that
+        # they are a parent, a charge entered for them is for that care.
+        additional = dependent & has_hours
         itemized = (
-            (in_care | (dependent & needs_care) | ((is_child | needs_care) & ~pays))
-            & ~np.signbit(charge)
-            & has_input_for_period(person.simulation, charge_name, period.this_year)
+            entered
+            & ~payer
+            & (
+                in_care
+                | (dependent & needs_care)
+                | ((is_child | needs_care | additional) & ~pays)
+            )
         )
         own_charge = where(itemized, charge, 0)
 
@@ -107,14 +128,9 @@ class ct_c4k(Variable):
         other_rate = spm_unit.sum(where(other, weekly_rate, 0)) * p.weeks_per_month
         other_cost = min_(other_rate, other_bill * eligible_share)
 
-        # A disabled dependent below the special needs limit can have billed
-        # hours even if the second parent covers them all. Only count those
-        # hours in the confirmed split, leaving the default estimate intact.
+        # A dependent of any age can have billed hours. Count those hours
+        # only in the confirmed split, leaving the default estimate intact.
         uniform = spm_unit("ct_c4k_uniform_hourly_charges", period.this_year)
-        below_limit = (
-            person("age", period.this_year) < p.age_threshold.special_needs_child
-        )
-        additional = dependent & disabled & below_limit & has_hours
         recipients = other | (additional & ~itemized)
         mixed = spm_unit.any(recipients & eligible_child) & spm_unit.any(
             recipients & ~eligible_child
@@ -128,7 +144,11 @@ class ct_c4k(Variable):
         price = other_bill / where(total_hours > 0, total_hours, 1)
         shares = billed_hours * spm_unit.project(price)
         hourly_cost = spm_unit.sum(min_(shares, weekly_rate * p.weeks_per_month))
-        other_cost = where(uniform & mixed & complete, hourly_cost, other_cost)
+        other_cost = where(
+            uniform & complete & (mixed | spm_unit.any(unassigned)),
+            hourly_cost,
+            other_cost,
+        )
         capped_cost = min_(itemized_cost + other_cost, bill)
 
         family_fee = spm_unit("ct_c4k_family_fee", period)

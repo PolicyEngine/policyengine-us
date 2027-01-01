@@ -18,6 +18,8 @@ metadata:
     href: https://www.ftb.ca.gov/forms/2024/2024-540-p.pdf#page=2
   - title: 2025 Instructions for Schedule P (540)
     href: https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html
+  - title: 2026 Instructions for Schedule P (540), line 22
+    href: https://www.ftb.ca.gov/forms/2026/2026-540-p-instructions.html
   # The legal code provides the amounts as of 1998, before inflation adjustments.
   - title: Cal. Rev. & Tax. Code § 17062(b)(6)
     href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17062
@@ -29,6 +31,7 @@ JOINT:
     2023-01-01: 435_855
     2024-01-01: 450_238
     2025-01-01: 463_745
+    2026-01-01: 479_512
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 292_763
@@ -36,6 +39,7 @@ HEAD_OF_HOUSEHOLD:
     2023-01-01: 326_891
     2024-01-01: 337_678
     2025-01-01: 347_808
+    2026-01-01: 359_633
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 390_351
@@ -43,6 +47,7 @@ SURVIVING_SPOUSE:
     2023-01-01: 435_855
     2024-01-01: 450_238
     2025-01-01: 463_745
+    2026-01-01: 479_512
 SINGLE:
   values:
     2021-01-01: 292_763
@@ -50,6 +55,7 @@ SINGLE:
     2023-01-01: 326_891
     2024-01-01: 337_678
     2025-01-01: 347_808
+    2026-01-01: 359_633
 SEPARATE:
   values:
     2021-01-01: 195_172
@@ -57,3 +63,4 @@ SEPARATE:
     2023-01-01: 217_924
     2024-01-01: 225_115
     2025-01-01: 231_868
+    2026-01-01: 239_752
