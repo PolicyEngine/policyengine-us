@@ -21,9 +21,10 @@ class vt_ccfap_family_fpg(Variable):
             return guideline
 
         year = period.this_year
-        # Families of two use the schedule's column for three.
+        # The October 2024 schedule runs from "3 or less" to "6 or more".
         smallest = parameters(period).gov.states.vt.dcf.ccfap.income.min_family_size
-        size = max_(spm_unit("spm_unit_size", year) - outside, smallest)
+        size = spm_unit("spm_unit_size", year) - outside
+        size = min_(max_(size, smallest), 6)
         state_group = spm_unit.household("state_group_str", year)
         family_guideline = fpg(size, state_group, year, parameters) / MONTHS_IN_YEAR
         return where(outside > 0, family_guideline, guideline)

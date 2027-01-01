@@ -1,8 +1,24 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
 )
+
+
+def _spouse_rows(person, year, row):
+    """Return spouse rows and age-only flags independently for each home."""
+    couples = couples_by_household(person.simulation)
+    if couples is not None:
+        # Charts repeat each household's people in the same order.
+        partners, guessed = couples
+        place = row % len(partners)
+        spouse = partners[place]
+        return where(spouse >= 0, row - place + spouse, -1), guessed[place]
+
+    couple = person.marital_unit
+    spouse = where(couple.nb_persons() == 2, couple.sum(row) - row, -1)
+    return spouse.astype(int), couple("is_couple_inferred_from_ages", year)
 
 
 class vt_ccfap_outside_family(Variable):
@@ -45,7 +61,8 @@ class vt_ccfap_outside_family(Variable):
         row = np.arange(person.count)
         named_parent = person.filled_array(False)
         needs_spouse_check = person.filled_array(False)
-        married = person.marital_unit.nb_persons() == 2
+        spouse_row, guessed = _spouse_rows(person, year, row)
+        has_spouse = spouse_row >= 0
         shown = person.spm_unit.any(child)
         for other in group_member_indices(person.spm_unit):
             is_child = (other >= 0) & child[other]
@@ -54,11 +71,17 @@ class vt_ccfap_outside_family(Variable):
             grandparent = sole_parent[other] & ~child[named]
             grandparent &= (first[named] == row) | (second[named] == row)
             needs_spouse_check |= is_child & ~grandparent
-            # A grandparent's spouse is ruled out like the grandparent.
-            grandparent |= married & person.marital_unit.any(is_child & grandparent)
+            # Age alone can pair a grandparent with an unnamed parent.
+            # Keep both unless the child names the other adult as a parent.
+            linked = is_child & grandparent
+            spouse_linked = has_spouse & linked[spouse_row]
+            unclear = guessed & (linked != spouse_linked)
+            unclear &= (row != named) & (spouse_row != named)
+            grandparent = ~unclear & (linked | spouse_linked)
             shown &= ~is_child | grandparent | both_named[other]
 
-        spouse = person.marital_unit.any(named_parent | reported)
+        kept = named_parent | reported
+        spouse = kept | (has_spouse & kept[spouse_row])
         shown &= ~(needs_spouse_check & spouse)
 
         # A minor caretaker may apply through a guardian. A reported
