@@ -47,3 +47,39 @@
     wa_birth_to_three_eceap:
       2026-06: [0, 0, 0, 1_970.4167]
       2026-07: [0, 1_970.4167, 0, 1_970.4167]
+
+- name: A resident spouse claimed by a grandparent counts but an age-inferred partner does not.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 22, person_id: 1, employment_income: {2025: 15_200, 2026: 76_000}}
+      child: {age: 1, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 3}
+      spouse: {age: 21, is_tax_unit_dependent: true, employment_income: {2025: 79_000, 2026: 0}}
+      grandparent: {age: 51, employment_income: {2025: 99_000, 2026: 99_000}}
+      other: {age: 22, person_id: 3, employment_income: {2025: 15_200, 2026: 76_000}}
+      toddler: {age: 1, person_id: 4, wa_eceap_parent_or_guardian_1_id: 3, wa_eceap_applicant_family_size: 3}
+      adult: {age: 21, employment_income: {2025: 79_000, 2026: 0}}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      single: {members: [grandparent]}
+      first_child: {members: [child]}
+      inferred: {members: [other, adult], is_couple_inferred_from_ages: true}
+      second_child: {members: [toddler]}
+    tax_units:
+      first: {members: [parent, child]}
+      grand: {members: [grandparent, spouse]}
+      second: {members: [other, toddler, adult]}
+    spm_units:
+      first: {members: [parent, child, spouse, grandparent], tanf: {2025: 0, 2026: 0}}
+      second: {members: [other, toddler, adult], tanf: {2025: 0, 2026: 0}}
+    households:
+      first: {members: [parent, child, spouse, grandparent], state_code: WA}
+      second: {members: [other, toddler, adult], state_code: WA}
+  output:
+    # PAO-42(1)(a). $15,200 + $79,000 = $94,200 exceeds both $27,320 × 1.30
+    # and $139,313 × .84 × .50. The inferred pair keeps only $15,200.
+    # $23,645 / 12 = $1,970.4167.
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0, 0, 0, 0, 1_970.4167, 0]
+      2026-07: [0, 0, 0, 0, 0, 1_970.4167, 0]

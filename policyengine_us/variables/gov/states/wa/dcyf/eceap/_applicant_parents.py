@@ -64,8 +64,6 @@ def named_parent_income(
             & (spouse != rows)
             & (household[spouse] == household)
             & ~marriage("is_couple_inferred_from_ages", year)[parent]
-            & ~dependent[parent]
-            & ~dependent[spouse]
         )
         first = where(include & (first < 0), spouse, first)
         second = where(include & (second < 0), spouse, second)
