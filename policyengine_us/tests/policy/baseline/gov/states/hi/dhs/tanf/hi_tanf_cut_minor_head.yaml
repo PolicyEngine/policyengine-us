@@ -87,7 +87,11 @@
       second: *leaver
       child: &one {age: 1}
   output:
-    hi_tanf: 9_456  # 12 x 788
+    # The head is married to the parent, so he is a stepparent. HAR 17-656.1-7(b)
+    # names stepparents as specified relatives, and 17-656.1-2 makes a specified
+    # relative under 18 who heads the home an independent minor parent. He is the
+    # only adult and a student, so no cut: 12 x 985.
+    hi_tanf: 11_820
 
 - name: The student head leaves parenthood blank
   period: 2026
@@ -252,7 +256,8 @@
       other_second: *leaver
       other_child: *one
   output:
-    hi_tanf: [9_456, 11_820]  # 12 x [788, 985]
+    # Each head is the parent's spouse and a student, so 12 x 985 each.
+    hi_tanf: [11_820, 11_820]
 
 - name: Only the second student head denies parenthood
   period: 2026
@@ -260,4 +265,25 @@
     <<: *reverse
     people: *answers
   output:
-    hi_tanf: [11_820, 9_456]  # 12 x [985, 788]
+    # Each head is the parent's spouse and a student, so 12 x 985 each.
+    hi_tanf: [11_820, 11_820]
+
+# HAR 17-656.1-7(b) names uncles. The uncle heads the home, so he is the only
+# adult, and his sister's absence from school doesn't matter.
+- name: The student head is the brother of a parent who left school
+  period: 2026
+  input:
+    people:
+      uncle: {person_id: 1, parent_1_id: 9, age: 17, is_parent: false, is_household_head: true, is_in_k12_school: true}
+      mother: {person_id: 2, parent_1_id: 9, age: 16, is_parent: true, is_household_head: false, is_in_k12_school: false}
+      child: {person_id: 3, parent_1_id: 2, age: 1}
+    marital_units:
+      uncle: {members: [uncle]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    spm_units:
+      a: {members: [uncle, mother, child], hi_tanf_full_months_received: 2}
+    households:
+      a: {members: [uncle, mother, child], state_code: HI}
+  output:
+    hi_tanf: 11_820  # 12 x 985

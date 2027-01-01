@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
-    reported,
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
     full_time_student,
@@ -87,25 +86,16 @@ class hi_tanf_payment_standard(Variable):
             adult = grown | head | (possible_head & ~spm_unit.project(has_head))
 
             # A minor head beside a minor parent has their own work status.
-            # A student head who denies parenthood may be another relative.
-            # With no relationship entry, withhold the student exception only
-            # if a minor parent in this grant must work and is out of school.
             open_head = (
                 minor
                 & head
                 & ~minor_parent
                 & spm_unit.project(spm_unit.any(member & minor_parent))
             )
+            # The student exception covers a minor head who is any specified
+            # relative of the child, not only a parent (HAR 17-656.1-2).
             student_head = minor & head & enrolled
             if np.any(open_head):
-                denied_parent = reported(person, "is_parent", year) & ~person(
-                    "is_parent", year
-                )
-                student_head = student_head & ~(
-                    open_head
-                    & denied_parent
-                    & spm_unit.project(spm_unit.any(working & minor_parent & ~enrolled))
-                )
                 work = where(
                     open_head & ~entered, adult_work_eligibility(person, period), work
                 )
