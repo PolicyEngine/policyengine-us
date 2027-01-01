@@ -417,3 +417,91 @@
   output:
     # 3 x 930 - 2,501.25 = 3 x 96.25.
     ct_covered_connecticut: 288.7500
+
+- name: Partial Silver credit for December with only tax-exempt interest
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *december_only
+    employment_income: 0
+    tax_exempt_interest_income: 25_000
+  output:
+    # IRC 36B(b)(2) allows 930 - 1,155 / 12 in December.
+    ct_covered_connecticut: 282.2500
+
+- name: Partial Silver credit for an interest recipient after a January to November reporter
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &interest_pair
+    people:
+      a: *adult
+      b: &interest_buyer {age: 40, tax_exempt_interest_income: 25_000}
+    tax_units:
+      reporter: &early_reporter
+        members: [a]
+        slcsp:
+          2026-01: 930
+          2026-02: 930
+          2026-03: 930
+          2026-04: 930
+          2026-05: 930
+          2026-06: 930
+          2026-07: 930
+          2026-08: 930
+          2026-09: 930
+          2026-10: 930
+          2026-11: 930
+      buyer: &last_plan
+        <<: *ratio_plan
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *last_month, 2026-12: 1_118.63}
+    households: {one: *one, two: *two}
+  output: &interest_result
+    tax_units:
+      buyer:
+        # 96.25 + 0.2 x 932.1948.
+        ct_covered_connecticut: 282.6890
+
+- name: Partial Silver credit for an interest recipient before a January to November reporter
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {b: *interest_buyer, a: *adult}
+    tax_units: {buyer: *last_plan, reporter: *early_reporter}
+    households: {two: *two, one: *one}
+  output: *interest_result
+
+- name: Partial Silver credit through September after an October to December reporter
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      reporter: *reporter
+      buyer: &nine_month_plan
+        <<: *ratio_plan
+        monthly_selected_marketplace_plan_premium_proxy:
+          2026-01: 1_118.63
+          2026-02: 1_118.63
+          2026-03: 1_118.63
+          2026-04: 1_118.63
+          2026-05: 1_118.63
+          2026-06: 1_118.63
+          2026-07: 1_118.63
+          2026-08: 1_118.63
+          2026-09: 1_118.63
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output: &nine_month_result
+    tax_units:
+      buyer:
+        # 9 x (96.25 + 0.2 x 932.1948), before rounding.
+        ct_covered_connecticut: 2_544.2006
+
+- name: Partial Silver credit through September before an October to December reporter
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *reversed_pair
+    tax_units: {buyer: *nine_month_plan, reporter: *reporter}
+  output: *nine_month_result

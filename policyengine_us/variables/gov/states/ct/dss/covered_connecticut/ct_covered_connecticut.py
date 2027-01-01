@@ -141,12 +141,13 @@ class ct_covered_connecticut(Variable):
         partial = chosen_silver & ~refund_only & ~covered.all(axis=0)
         if partial.any():
             # IRC 36B(b)(2) subtracts one twelfth of the annual contribution
-            # from that month's benchmark. Preserve the annual filing gate
-            # and a reform that removes the credit.
+            # from that month's benchmark. Taking up a monthly credit means
+            # filing. A reform that removes the credit leaves nothing to subtract.
             contribution = (slcsp_annual - aca_ptc) / MONTHS_IN_YEAR
             has_credit = aca_ptc > 0
             missing_month = (benchmark == 0).any(axis=0)
-            if (partial & missing_month).any():
+            no_credit_amount = False
+            if (partial & (missing_month | (aca_ptc == 0))).any():
                 # A short benchmark history can exhaust the annual credit
                 # even when a covered month has a positive credit.
                 required = max_(0, tax_unit("aca_magi", period)) * tax_unit(
@@ -157,11 +158,11 @@ class ct_covered_connecticut(Variable):
                 )
                 if not federal_credit_abolished(parameters, period):
                     has_credit |= (
-                        missing_month
-                        & (aca_ptc == 0)
-                        & (slcsp_annual <= required)
-                        & tax_unit("files_return_for_aca_ptc", period)
+                        missing_month & (aca_ptc == 0) & (slcsp_annual <= required)
                     )
+                    # An entered credit can leave a stored zero for another
+                    # household whose calculated credit would be positive.
+                    no_credit_amount = (aca_ptc == 0) & (slcsp_annual > required)
             credit = where(has_credit, max_(0, benchmark - contribution), 0)
             # Keep the quoted cents when the plan matches the benchmark.
             quoted = use_months & (price_ratio == 1) & (entered >= 0)
@@ -179,9 +180,11 @@ class ct_covered_connecticut(Variable):
             annual = max_(0, slcsp_annual * price_ratio - aca_ptc) * min_(
                 fraction, outside
             )
+            total = monthly.sum(axis=0) * share_outside
+            total = where(no_credit_amount, min_(total, annual), total)
             plan_residual = where(
                 partial,
-                where(priced, monthly.sum(axis=0) * share_outside, annual),
+                where(priced, total, annual),
                 plan_residual,
             )
         person = tax_unit.members
