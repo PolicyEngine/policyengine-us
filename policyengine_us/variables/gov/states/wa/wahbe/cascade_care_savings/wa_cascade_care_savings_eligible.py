@@ -35,6 +35,8 @@ class wa_cascade_care_savings_eligible(Variable):
         "Cascade-enrolled), some filing exclusions in Section 4(3), and the "
         "COFA Islander Premium Assistance test. Refugees, asylees and others "
         "losing the credit still get $0 through the status route (issue 9553)."
+        " A couple reporting a refund-only joint return loses assistance only "
+        "if the household has a positive federal advance credit to accept."
     )
 
     def formula(tax_unit, period, parameters):
@@ -50,4 +52,12 @@ class wa_cascade_care_savings_eligible(Variable):
         has_eligible_member = (
             add(tax_unit, period, ["wa_cascade_care_savings_member_eligible"]) > 0
         )
-        return in_effect & income_eligible & has_eligible_member
+        # RCW 43.71.110(4)(a)(iv) and Section 4(1)(e): the household accepts
+        # all advance credits for which it is eligible. A couple whose joint
+        # return is reported as filed only for a refund accepts none.
+        status = tax_unit("filing_status", period)
+        joint = status == status.possible_values.JOINT
+        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
+        credit = tax_unit("aca_ptc_before_filing_gate", period)
+        accepts_credit = ~(refund_only & (credit > 0))
+        return in_effect & income_eligible & has_eligible_member & accepts_credit
