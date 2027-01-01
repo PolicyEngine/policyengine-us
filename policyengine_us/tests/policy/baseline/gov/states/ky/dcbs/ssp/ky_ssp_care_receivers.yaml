@@ -1,0 +1,24 @@
+- name: Both spouses receive care when each has the caretaker category
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CARETAKER}
+      b: {age: 69, ky_ssp_category: CARETAKER}
+      c: {age: 70, ky_ssp_category: CARETAKER}
+      d: {age: 69}
+      e: {age: 70, ky_ssp_category: CARETAKER}
+      f: {age: 70, ky_ssp_category: PCH}
+      g: {age: 69, ky_ssp_category: PCH}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e]}
+      fourth: {members: [f, g]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+      third: {members: [e], state_code: KY}
+      fourth: {members: [f, g], state_code: KY}
+  output:
+    # 921 KAR 2:015 section 9(1)(c)2 and 3: one or both requiring care.
+    ky_ssp_care_receivers: [BOTH, BOTH, ONE, ONE, ONE, ONE, ONE]

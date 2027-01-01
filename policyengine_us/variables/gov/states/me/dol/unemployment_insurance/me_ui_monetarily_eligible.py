@@ -58,6 +58,7 @@ class me_ui_monetarily_eligible(Variable):
             "2023-06-01",
             meets_minimums,
             last_filing_day=34,
+            filing_days=person("unemployment_insurance_filing_day", period),
             maximum="gov.states.me.dol.unemployment_insurance.wba.max_amount",
         )
         # The helper clips a future start to the last day of the period.

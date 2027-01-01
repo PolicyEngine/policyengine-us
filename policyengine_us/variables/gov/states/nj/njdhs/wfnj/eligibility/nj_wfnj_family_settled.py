@@ -79,8 +79,9 @@ class nj_wfnj_family_settled(Variable):
       own K-12 answer is false without positive middle or secondary school
       evidence. A false on full-time school settles
       the earnings rule even when another child could have left school.
-      A K-12 false alone shows a school leaver only if nobody else in the
-      unit is in K-12 by that entry, under 6, or 16 or 17.
+      When several children are 16 or 17, each needs a K-12 entry of
+      their own to identify school leavers. Without individual rows,
+      a false is ambiguous if another child could be out of school.
     - A part-time student of 18 identified by nj_wfnj_part_time_student
       is left out of every settled family, regardless of parent entries.
 
@@ -241,13 +242,24 @@ class nj_wfnj_family_settled(Variable):
         # such rows can't show whom false is meant for. It can be another child whom
         # the law doesn't require to be in school.
         old_enough_to_leave = age >= LEAVING_AGE
-        may_be_out = (age < REQUIRED_AGE) | (old_enough_to_leave & (age < ADULT_AGE))
+        teen = old_enough_to_leave & (age < ADULT_AGE)
+        may_be_out = (age < REQUIRED_AGE) | teen
         others_may_be_out = person.spm_unit.sum(may_be_out) > may_be_out
         left_school = (
             old_enough_to_leave
             & entered_for(person, "is_in_k12_school", year)
             & ~others_may_be_out
             & ~person.spm_unit.any(person("is_in_k12_school", year))
+        )
+        # A sibling's missing row also reads as false. Only relax the
+        # sibling restriction when every teenager has a personal entry.
+        documented = entered_for(person, "is_in_k12_school", year, require_rows=True)
+        all_documented = ~person.spm_unit.any(teen & ~documented)
+        left_school = left_school | (
+            teen
+            & (person.spm_unit.sum(teen) > 1)
+            & all_documented
+            & ~person("is_in_k12_school", year)
         )
         # A part-time pupil and a school leaver both have countable pay.
         part_time_teen = (

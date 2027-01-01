@@ -1,0 +1,17 @@
+description: The model counts wages as weekly pay under the Child Care Assistance program if nothing says how often they are paid. This is an assumption of the model, not a rule of Iowa's. Most private establishments pay weekly or every two weeks, and Iowa counts four weekly or two biweekly paychecks as a month's wages.
+values:
+  # The assumption covers the months of the July 2022 and July 2023 fee charts. In other
+  # months, wages without a pay schedule are a twelfth of the year's.
+  2015-01-01: false
+  2022-07-01: true
+  2024-07-01: false
+
+metadata:
+  unit: bool
+  period: year
+  label: Iowa CCA weekly pay assumed without a pay schedule
+  reference:
+    - title: Bureau of Labor Statistics, Length of pay periods in the Current Employment Statistics survey, February 2023 — 27.0 percent of private establishments pay weekly and 43.0 percent every two weeks
+      href: https://www.bls.gov/ces/publications/length-pay-period.htm
+    - title: IAC 441-170.2(1)"c"(3) before ARC 0773D, effective January 1, 2027 — Income received weekly or once every two weeks
+      href: https://www.legis.iowa.gov/docs/iac/chapter/11-11-2026.441.170.pdf#page=4

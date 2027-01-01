@@ -22,7 +22,10 @@ class ia_fip_nonexempt_earned_income_person(Variable):
         # The shared inputs already report net self-employment income. Each source
         # is cut to cents by itself, and a loss cannot offset wages or profit from
         # a separate enterprise.
-        sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+        sources = [
+            *parameters(period).gov.hhs.tanf.cash.income.sources.earned,
+            "disability_benefits_from_employer_funds",
+        ]
         nonexempt = sum(
             max_(monthly_amount(person, source, period), 0) for source in sources
         )

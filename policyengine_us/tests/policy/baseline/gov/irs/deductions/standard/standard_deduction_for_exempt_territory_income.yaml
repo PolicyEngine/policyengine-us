@@ -1,0 +1,612 @@
+# IRS Publication 570 (2024), pp. 30, 33-34. Exclude the share of the
+# full standard deduction equal to excluded income / total gross income.
+- name: Joint filers with two children and federal wages in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000}
+      spouse: {age: 40, employment_income: 50_000}
+      child1: {age: 8}
+      child2: {age: 10}
+    tax_units:
+      unit: {members: [head, spouse, child1, child2], puerto_rico_income: 40_000}
+    households:
+      home: {members: [head, spouse, child1, child2], state_code: PR}
+  output:
+    # 32,200 × 4/9 excluded. Tax on 50,000 - 32,200 × 5/9 is 2,480 + 12% × 7,311.11.
+    standard_deduction_for_exempt_territory_income: 14_311.1111
+    taxable_income: 32_111.1111
+    income_tax_before_credits: 3_357.3333
+
+- name: Federal wages in 2024 use the same deduction for AMT and the QBI limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000}
+      spouse: {age: 40, employment_income: 50_000}
+      child1: {age: 8}
+      child2: {age: 10}
+    tax_units:
+      unit: {members: [head, spouse, child1, child2], puerto_rico_income: 40_000}
+    households:
+      home: {members: [head, spouse, child1, child2], state_code: PR}
+  output:
+    # 29,200 × 4/9 excluded. Tax on 50,000 - 29,200 × 5/9 is 2,320 + 12% × 10,577.78.
+    standard_deduction_for_exempt_territory_income: 12_977.7778
+    taxable_income: 33_777.7778
+    income_tax_before_credits: 3_589.3333
+    amt_excluded_deductions: 16_222.2222
+    taxable_income_less_qbid: 33_777.7778
+
+- name: Joint filers exclude one fifth of wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 24_000}
+      spouse: {age: 40, employment_income: 96_000}
+    tax_units:
+      unit: {members: [head, spouse], puerto_rico_income: 24_000}
+    households:
+      home: {members: [head, spouse], state_code: PR}
+  output:
+    # 29,200 / 5 excluded. Tax on 96,000 - 23,360 is 2,320 + 12% × 49,440.
+    standard_deduction_for_exempt_territory_income: 5_840.0000
+    taxable_income: 72_640.0000
+    income_tax_before_credits: 8_252.8000
+
+- name: The additional standard deduction for an older spouse is divided too
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 67, employment_income: 35_000}
+      spouse: {age: 40, employment_income: 6_000}
+    tax_units:
+      unit: {members: [head, spouse], puerto_rico_income: 35_000}
+    households:
+      home: {members: [head, spouse], state_code: PR}
+  output:
+    # (29,200 + 1,550) × 35/41 excluded. Tax is 10% × (6,000 - 4,500).
+    standard_deduction_for_exempt_territory_income: 26_250.0000
+    taxable_income: 1_500.0000
+    income_tax_before_credits: 150.0000
+
+- name: American Samoa exclusion in the Publication 570 filing example
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 28_000}
+    tax_units:
+      unit: {members: [head], specified_possession_income: 20_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 14,600 × 20/28 excluded. Tax is 10% × (8,000 - 14,600 × 8/28).
+    standard_deduction_for_exempt_territory_income: 10_428.5714
+    taxable_income: 3_828.5714
+    income_tax_before_credits: 382.8571
+
+- name: Single filer with a local job and a federal job
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 50_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 15,750 × 3/5 excluded. Tax on 20,000 - 6,300 is 1,192.50 + 12% × 1,775.
+    standard_deduction_for_exempt_territory_income: 9_450.0000
+    taxable_income: 13_700.0000
+    income_tax_before_credits: 1_405.5000
+
+- name: Joint filers with federal wages in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 35_000}
+      spouse: {age: 40, employment_income: 45_000}
+    tax_units:
+      unit: {members: [head, spouse], puerto_rico_income: 35_000}
+    households:
+      home: {members: [head, spouse], state_code: PR}
+  output:
+    # 31,500 × 35/80 excluded. Tax on 45,000 - 17,718.75 is 2,385 + 12% × 3,431.25.
+    standard_deduction_for_exempt_territory_income: 13_781.2500
+    taxable_income: 27_281.2500
+    income_tax_before_credits: 2_796.7500
+
+- name: The separate section 151 senior deduction remains whole
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 67, employment_income: 50_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 20_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 17,750 × 2/5 excluded. Tax on 30,000 - 10,650 - 6,000 is 1,192.50 + 12% × 1,425.
+    standard_deduction_for_exempt_territory_income: 7_100.0000
+    taxable_income: 13_350.0000
+    income_tax_before_credits: 1_363.5000
+
+- name: Ten dollars below the full standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 15_740}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 5_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 15,750 × 5,000 / 15,740 excluded. The remaining 10,746.82 covers 10,740.
+    standard_deduction_for_exempt_territory_income: 5_003.1766
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Gross pay equals the full standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 15_750}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 5_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 15,750 × 5,000 / 15,750 excluded. 10,750 - 10,750 leaves no tax.
+    standard_deduction_for_exempt_territory_income: 5_000.0000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Ten dollars above the full standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 15_760}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 5_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 15,750 × 5,000 / 15,760 excluded. Tax is 10% × (10,760 - 10,753.1726).
+    standard_deduction_for_exempt_territory_income: 4_996.8274
+    taxable_income: 6.8274
+    income_tax_before_credits: 0.6827
+
+- name: All wages are exempt
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 15,750 × 30,000 / 30,000 excluded. No taxable wages remain.
+    standard_deduction_for_exempt_territory_income: 15_750.0000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Exclusion larger than wages cannot remove more than the full deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 35_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 15,750 × min(35,000 / 30,000, 1) excluded. Taxable income floors at zero.
+    standard_deduction_for_exempt_territory_income: 15_750.0000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: No exclusion entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000}
+      spouse: {age: 40, employment_income: 50_000}
+      child1: {age: 8}
+      child2: {age: 10}
+    tax_units:
+      unit: {members: [head, spouse, child1, child2]}
+    households:
+      home: {members: [head, spouse, child1, child2], state_code: PR}
+  output:
+    # Full 32,200 allowed. Tax on 90,000 - 32,200 is 2,480 + 12% × 33,000.
+    standard_deduction_for_exempt_territory_income: 0.0000
+    taxable_income: 57_800.0000
+    income_tax_before_credits: 6_440.0000
+
+- name: Explicit zero exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000}
+      spouse: {age: 40, employment_income: 50_000}
+      child1: {age: 8}
+      child2: {age: 10}
+    tax_units:
+      unit: {members: [head, spouse, child1, child2], puerto_rico_income: 0}
+    households:
+      home: {members: [head, spouse, child1, child2], state_code: PR}
+  output:
+    # Full 32,200 allowed. Tax on 90,000 - 32,200 is 2,480 + 12% × 33,000.
+    standard_deduction_for_exempt_territory_income: 0.0000
+    taxable_income: 57_800.0000
+    income_tax_before_credits: 6_440.0000
+
+- name: Joint filers already itemizing continue to itemize
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 24_000, charitable_cash_donations: 35_000}
+      spouse: {age: 40, employment_income: 96_000}
+    tax_units:
+      unit: {members: [head, spouse], puerto_rico_income: 24_000}
+    households:
+      home: {members: [head, spouse], state_code: PR}
+  output:
+    # 29,200 / 5 excluded. Itemized deductions remain undivided.
+    # Tax on 96,000 - 35,000 is 2,320 + 12% × 37,800.
+    standard_deduction_for_exempt_territory_income: 5_840.0000
+    tax_unit_itemizes: true
+    taxable_income: 61_000.0000
+    income_tax_before_credits: 6_856.0000
+
+- name: A donation exceeds only the taxable share of the standard deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    # Compare the two taxes, also where CI's update_itemization.sh turns that off.
+    gov.simulation.branch_to_determine_itemization: true
+    people:
+      head: {age: 40, employment_income: 40_000, charitable_cash_donations: 20_000}
+      spouse: {age: 40, employment_income: 50_000}
+      child1: {age: 8}
+      child2: {age: 10}
+    tax_units:
+      unit: {members: [head, spouse, child1, child2], puerto_rico_income: 40_000}
+    households:
+      home: {members: [head, spouse, child1, child2], state_code: PR}
+  output:
+    # 29,200 × 4/9 excluded. Itemized deductions aren't divided yet, so
+    # 20,000 beats 16,222.22. Tax on 30,000 is 2,320 + 12% × 6,800
+    # instead of the 3,589.33 due when both deductions are divided.
+    standard_deduction_for_exempt_territory_income: 12_977.7778
+    tax_unit_itemizes: true
+    taxable_income: 30_000.0000
+    income_tax_before_credits: 3_136.0000
+
+- name: Only the first household reports exempt income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 40_000}
+      b: {age: 40, employment_income: 50_000}
+      c: {age: 8}
+      d: {age: 10}
+      e: {age: 40, employment_income: 90_000}
+      f: {age: 40}
+      g: {age: 8}
+      h: {age: 10}
+    tax_units:
+      first: {members: [a, b, c, d], puerto_rico_income: 40_000}
+      second: {members: [e, f, g, h]}
+    households:
+      home1: {members: [a, b, c, d], state_code: PR}
+      home2: {members: [e, f, g, h], state_code: PR}
+  output:
+    # 50,000 - 32,200 × 5/9 and 90,000 - 32,200. Each owes 2,480 + 12% above 24,800.
+    standard_deduction_for_exempt_territory_income: [14_311.1111, 0.0000]
+    taxable_income: [32_111.1111, 57_800.0000]
+    income_tax_before_credits: [3_357.3333, 6_440.0000]
+
+- name: Only the second household reports exempt income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      e: {age: 40, employment_income: 90_000}
+      f: {age: 40}
+      g: {age: 8}
+      h: {age: 10}
+      a: {age: 40, employment_income: 40_000}
+      b: {age: 40, employment_income: 50_000}
+      c: {age: 8}
+      d: {age: 10}
+    tax_units:
+      first: {members: [e, f, g, h]}
+      second: {members: [a, b, c, d], puerto_rico_income: 40_000}
+    households:
+      home1: {members: [e, f, g, h], state_code: PR}
+      home2: {members: [a, b, c, d], state_code: PR}
+  output:
+    # 90,000 - 32,200 and 50,000 - 32,200 × 5/9. Each owes 2,480 + 12% above 24,800.
+    standard_deduction_for_exempt_territory_income: [0.0000, 14_311.1111]
+    taxable_income: [57_800.0000, 32_111.1111]
+    income_tax_before_credits: [6_440.0000, 3_357.3333]
+
+- name: A long-term gain counts before an equal short-term loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 60_000, long_term_capital_gains: 180_000, short_term_capital_gains: -180_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Publication 570 (2024), p. 31 counts gains, but not losses.
+    # 14,600 × 30,000 / 240,000 excluded. Tax on 30,000 - 12,775 is
+    # 1,160 + 12% × 5,625.
+    standard_deduction_for_exempt_territory_income: 1_825.0000
+    taxable_income: 17_225.0000
+    income_tax_before_credits: 1_835.0000
+
+- name: A short-term gain counts before an equal long-term loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 60_000, long_term_capital_gains: -180_000, short_term_capital_gains: 180_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Publication 570 (2024), p. 31 counts gains, but not losses.
+    # 14,600 × 30,000 / 240,000 excluded. Tax on 30,000 - 12,775 is
+    # 1,160 + 12% × 5,625.
+    standard_deduction_for_exempt_territory_income: 1_825.0000
+    taxable_income: 17_225.0000
+    income_tax_before_credits: 1_835.0000
+
+- name: A gain of 3,000 beside an equal loss and 6,000 of taxable wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, long_term_capital_gains: 3_000, short_term_capital_gains: -3_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 12_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 14,600 × 12,000 / 21,000 excluded. The remaining 6,257.14 covers 6,000.
+    standard_deduction_for_exempt_territory_income: 8_342.8571
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: A gain of 2,380 beside an equal loss and 6,000 of taxable wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, long_term_capital_gains: 2_380, short_term_capital_gains: -2_380}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 12_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 14,600 × 12,000 / 20,380 excluded. The remaining 6,003.34 covers 6,000.
+    standard_deduction_for_exempt_territory_income: 8_596.6634
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: A gain of 2,360 beside an equal loss and 6,000 of taxable wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, long_term_capital_gains: 2_360, short_term_capital_gains: -2_360}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 12_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # 14,600 × 12,000 / 20,360 excluded. Tax is 10% × (6,000 - 5,994.8919).
+    standard_deduction_for_exempt_territory_income: 8_605.1081
+    taxable_income: 5.1081
+    income_tax_before_credits: 0.5108
+
+- name: Rent counts before equal expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 60_000, rental_income: 0, expenses_deducted_from_business_and_rental_income: 180_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 180,000. 14,600 × 30,000 / 240,000 excluded. Tax on
+    # 30,000 - 12,775 is 1,160 + 12% × 5,625.
+    standard_deduction_for_exempt_territory_income: 1_825.0000
+    taxable_income: 17_225.0000
+    income_tax_before_credits: 1_835.0000
+
+- name: Net rent of 6,000 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, rental_income: 6_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 14,000. 14,600 × 18,000 / 32,000 excluded. The remaining
+    # 6,387.50 covers 6,000.
+    standard_deduction_for_exempt_territory_income: 8_212.5000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Net rent of 6,500 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, rental_income: 6_500, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 14,500. 14,600 × 18,000 / 32,500 excluded. The remaining
+    # 6,513.85 covers 6,500.
+    standard_deduction_for_exempt_territory_income: 8_086.1538
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Net rent of 6,540 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, rental_income: 6_540, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 14,540. 14,600 × 18,000 / 32,540 excluded. Tax is
+    # 10% × (6,540 - 6,523.7861).
+    standard_deduction_for_exempt_territory_income: 8_076.2139
+    taxable_income: 16.2139
+    income_tax_before_credits: 1.6214
+
+- name: A rental loss is not added back twice
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 26_000, rental_income: -2_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross rent is 6,000 and gross income 32,000. 14,600 × 18,000 / 32,000
+    # excluded. The remaining 6,387.50 covers 26,000 - 18,000 - 2,000.
+    standard_deduction_for_exempt_territory_income: 8_212.5000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Side business with a profit of 6,000 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, self_employment_income: 6_000, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross receipts are 14,000. 14,600 × 18,000 / 32,000 excluded. The remaining
+    # 6,387.50 covers 6,000 less half of the self-employment tax, 5,576.11.
+    standard_deduction_for_exempt_territory_income: 8_212.5000
+    taxable_income: 0.0000
+    income_tax_before_credits: 0.0000
+
+- name: Side business with a profit of 8,000 after 8,000 of expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 18_000, self_employment_income: 8_000, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      unit: {members: [head], puerto_rico_income: 18_000}
+    households:
+      home: {members: [head], state_code: PR}
+  output:
+    # Gross receipts are 16,000. 14,600 × 18,000 / 34,000 excluded, 6,870.5882
+    # allowed. AGI is 8,000 less half of 8,000 × 0.9235 × 15.3%, 7,434.8180.
+    # The QBI deduction is 20% × 564.2298. Tax is 10% × 80% × 564.2298.
+    standard_deduction_for_exempt_territory_income: 7_729.4118
+    taxable_income: 451.3838
+    income_tax_before_credits: 45.1384
+
+- name: A child's rental expenses leave the parent's share alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 50_000}
+      child: {age: 10, rental_income: 100, expenses_deducted_from_business_and_rental_income: 5_000}
+    tax_units:
+      unit: {members: [head, child], puerto_rico_income: 30_000}
+    households:
+      home: {members: [head, child], state_code: PR}
+  output:
+    # 21,900 × 30,000 / 50,000 excluded. Tax is 10% × (20,000 - 8,760).
+    standard_deduction_for_exempt_territory_income: 13_140.0000
+    taxable_income: 11_240.0000
+    income_tax_before_credits: 1_124.0000
+
+- name: Only the first household enters rental expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 18_000, rental_income: 6_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+      b: {age: 40, employment_income: 24_000}
+    tax_units:
+      first: {members: [a], puerto_rico_income: 18_000}
+      second: {members: [b], puerto_rico_income: 18_000}
+    households:
+      home1: {members: [a], state_code: PR}
+      home2: {members: [b], state_code: PR}
+  output:
+    # The landlord excludes 14,600 × 18 / 32 and 6,387.50 covers 6,000. The wage
+    # earner excludes 14,600 × 18 / 24 and owes 10% × (6,000 - 3,650).
+    standard_deduction_for_exempt_territory_income: [8_212.5000, 10_950.0000]
+    taxable_income: [0.0000, 2_350.0000]
+    income_tax_before_credits: [0.0000, 235.0000]
+
+- name: Only the second household enters rental expenses
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 24_000}
+      b: {age: 40, employment_income: 18_000, rental_income: 6_000, rental_income_would_be_qualified: false, expenses_deducted_from_business_and_rental_income: 8_000}
+    tax_units:
+      first: {members: [a], puerto_rico_income: 18_000}
+      second: {members: [b], puerto_rico_income: 18_000}
+    households:
+      home1: {members: [a], state_code: PR}
+      home2: {members: [b], state_code: PR}
+  output:
+    # The landlord excludes 14,600 × 18 / 32 and 6,387.50 covers 6,000. The wage
+    # earner excludes 14,600 × 18 / 24 and owes 10% × (6,000 - 3,650).
+    standard_deduction_for_exempt_territory_income: [10_950.0000, 8_212.5000]
+    taxable_income: [2_350.0000, 0.0000]
+    income_tax_before_credits: [235.0000, 0.0000]

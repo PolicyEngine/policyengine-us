@@ -1,13 +1,24 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
+)
+from policyengine_us.variables.gov.states.nm.hca.nm_works.income.nm_works_gross_income import (
+    is_clear_member,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
 
 
 def no_parental_support(person, period, cash):
+    # A military pension that counts in the case is support too.
+    pension = counted_military_pension(person, period)
+    if np.any(pension > 0):
+        pension = where(is_clear_member(person, period.this_year), pension, 0)
     return (
         (person("nm_works_earned_income_person", period) == 0)
         & (person("tanf_gross_unearned_income", period) == 0)
+        & (pension == 0)
         & (cash == 0)
         & (person.spm_unit("nm_works_available_real_estate_equity", period) == 0)
     )

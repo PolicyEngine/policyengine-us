@@ -1,0 +1,321 @@
+# A child under 18 who gets SSI's $30 rate in a medical facility only because
+# private insurance, alone or with Medicaid, pays more than half of the cost.
+# SI SF01415.110 A gives such a child code A in a private facility ($239.94, or
+# $324.32 if blind). SI SF01415.170 A pays code J ($32) only where Medicaid pays
+# more than half. SI 00520.011 F.4 pays nothing in a public facility unless the
+# state has a rate for these children.
+- name: A disabled child claimed as a dependent gets code A in a private facility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: 40
+        own_children_in_household: 1
+      child: &private_child
+        age: 12
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+    <<: &one_home
+      marital_units:
+        first: {members: [parent]}
+        second: {members: [child]}
+      tax_units:
+        unit: {members: [parent, child]}
+      spm_units:
+        unit: {members: [parent, child]}
+      households:
+        home: {members: [parent, child], state_code: CA}
+  output:
+    # Medicaid pays 40% and private insurance 20%. 12 x $30 = $360 and
+    # 12 x $239.94 = $2,879.28, together $3,239.28.
+    ssi: [0, 360]
+    ca_state_supplement_person: [0, 2_879.28]
+
+- name: The entry for Medicaid and private insurance together gives the same amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_home
+    people:
+      parent: *parent
+      child: &combined_child
+        age: 12
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+  output:
+    ssi: [0, 360]
+    ca_state_supplement_person: [0, 2_879.28]
+
+- name: A public facility gives the child the federal amount alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_home
+    people:
+      parent: *parent
+      child:
+        <<: *combined_child
+        ssi_in_public_institution_full_month: true
+  output:
+    # 12 x $30 = $360.
+    ssi: [0, 360]
+    ca_state_supplement_person: [0, 0]
+
+- name: A blind child keeps the whole supplement beside a parent who earns $60,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_home
+    people:
+      parent: &earner
+        <<: *parent
+        employment_income: 60_000
+      child:
+        <<: *combined_child
+        is_blind: true
+  output:
+    # 20 CFR 416.1165(g)(6) and 416.2025(b) leave out the parent's income.
+    # 12 x $30 = $360 and 12 x $324.32 = $3,891.84, together $4,251.84.
+    ssi: [0, 360]
+    ca_state_supplement_person: [0, 3_891.84]
+
+- name: The parent's income still counts for the same blind child at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_home
+    people:
+      parent: *earner
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+        is_blind: true
+        meets_ssi_disability_criteria: true
+  output:
+    # ($5,000 - $85) / 2 - $994 - $20 = $1,443.50, above $994 + $324.32.
+    ssi: [0, 0]
+    ca_state_supplement_person: [0, 0]
+
+- name: Where the child lives, who pays and the 18th birthday decide the share
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Medicaid 40% and private insurance 20% of the cost, in a private facility.
+      private: &combined_in_march
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+      # The same shares in a public facility.
+      public:
+        <<: *combined_in_march
+        ssi_in_public_institution_full_month: true
+      # Medicaid 60% and private insurance 10%.
+      medicaid:
+        <<: *combined_in_march
+        ssi_medicaid_pays_majority_of_care: true
+      # At home with a parent.
+      home:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+      seventeen:
+        <<: *combined_in_march
+        age: {2026: 17}
+      eighteen:
+        <<: *combined_in_march
+        age: {2026: 18}
+      parent_1: &parent_in_march
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+      parent_2: *parent_in_march
+      parent_3: *parent_in_march
+      parent_4: *parent_in_march
+      parent_5: *parent_in_march
+      parent_6: *parent_in_march
+    marital_units:
+      child_1: {members: [private]}
+      child_2: {members: [public]}
+      child_3: {members: [medicaid]}
+      child_4: {members: [home]}
+      child_5: {members: [seventeen]}
+      child_6: {members: [eighteen]}
+      parent_1: {members: [parent_1]}
+      parent_2: {members: [parent_2]}
+      parent_3: {members: [parent_3]}
+      parent_4: {members: [parent_4]}
+      parent_5: {members: [parent_5]}
+      parent_6: {members: [parent_6]}
+    tax_units: &six_units
+      unit_1: {members: [parent_1, private]}
+      unit_2: {members: [parent_2, public]}
+      unit_3: {members: [parent_3, medicaid]}
+      unit_4: {members: [parent_4, home]}
+      unit_5: {members: [parent_5, seventeen]}
+      unit_6: {members: [parent_6, eighteen]}
+    spm_units: *six_units
+    households:
+      home_1: {members: [parent_1, private], state_code: {2026: CA}}
+      home_2: {members: [parent_2, public], state_code: {2026: CA}}
+      home_3: {members: [parent_3, medicaid], state_code: {2026: CA}}
+      home_4: {members: [parent_4, home], state_code: {2026: CA}}
+      home_5: {members: [parent_5, seventeen], state_code: {2026: CA}}
+      home_6: {members: [parent_6, eighteen], state_code: {2026: CA}}
+  output:
+    # At 18 private insurance no longer sets the $30 rate (SI 00520.011 E.3).
+    # Codes A, none, J, E, A and A.
+    ssi: [30, 30, 30, 994, 30, 994, 0, 0, 0, 0, 0, 0]
+    ca_state_supplement_person: [239.94, 0, 32, 97.27, 239.94, 239.94, 0, 0, 0, 0, 0, 0]
+
+- name: A home without a kitchen adds nothing for a child in a private facility
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 12}
+        meets_ssi_disability_criteria: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: CA}
+        living_arrangements_allow_for_food_preparation: {2026: false}
+  output:
+    # Code A, not code C: $239.94, not $239.94 + $128.87 = $368.81.
+    ssi: [0, 30]
+    ca_state_supplement_person: [0, 239.94]
+
+- name: The yearly facility input doesn't bring code J to a child in a private facility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Medicaid 40% and private insurance 20% of the cost.
+      private: &flagged
+        age: 12
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        ca_in_medical_care_facility: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+      # Medicaid 51%.
+      medicaid:
+        <<: *flagged
+        ssi_medicaid_pays_majority_of_care: true
+      parent_1: &flagged_parent
+        age: 40
+        own_children_in_household: 1
+      parent_2: *flagged_parent
+    marital_units:
+      first: {members: [private]}
+      second: {members: [medicaid]}
+      third: {members: [parent_1]}
+      fourth: {members: [parent_2]}
+    tax_units: &flagged_units
+      first: {members: [private, parent_1]}
+      second: {members: [medicaid, parent_2]}
+    spm_units: *flagged_units
+    households:
+      first: {members: [private, parent_1], state_code: CA}
+      second: {members: [medicaid, parent_2], state_code: CA}
+  output:
+    # 12 x $30 = $360 each. Code A: 12 x $239.94 = $2,879.28, together $3,239.28.
+    # Code J: 12 x $32 = $384, together $744.
+    ssi: [360, 360, 0, 0]
+    ca_state_supplement_person: [2_879.28, 384, 0, 0]
+
+- name: A month in a medical facility isn't one in a child's nonmedical home
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The child lives in a nonmedical home and spends March in a private hospital.
+      # Medicaid pays 40% and private insurance 20% there.
+      older_entry: &hospital_in_march
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+        in_out_of_home_care_facility: {2026: true}
+        ssi_lives_in_medical_treatment_facility: {2026-03: true, 2026-04: false}
+        ssi_private_insurance_helps_pay_majority_of_care: {2026-03: true}
+      newer_entry: &newer_in_march
+        <<: *hospital_in_march
+        ssi_private_insurance_helps_pay_majority_of_care: {2026-03: false}
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: {2026-03: true}
+      # The same shares in a public hospital.
+      public:
+        <<: *newer_in_march
+        ssi_in_public_institution_full_month: {2026-03: true, 2026-04: false}
+      # Medicaid 51%.
+      medicaid:
+        <<: *hospital_in_march
+        ssi_medicaid_pays_majority_of_care: {2026-03: true}
+      parent_1: &march_parent
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+      parent_2: *march_parent
+      parent_3: *march_parent
+      parent_4: *march_parent
+    marital_units:
+      m1: {members: [older_entry]}
+      m2: {members: [newer_entry]}
+      m3: {members: [public]}
+      m4: {members: [medicaid]}
+      m5: {members: [parent_1]}
+      m6: {members: [parent_2]}
+      m7: {members: [parent_3]}
+      m8: {members: [parent_4]}
+    tax_units: &march_units
+      u1: {members: [older_entry, parent_1]}
+      u2: {members: [newer_entry, parent_2]}
+      u3: {members: [public, parent_3]}
+      u4: {members: [medicaid, parent_4]}
+    spm_units: *march_units
+    households:
+      h1: {members: [older_entry, parent_1], state_code: {2026: CA}}
+      h2: {members: [newer_entry, parent_2], state_code: {2026: CA}}
+      h3: {members: [public, parent_3], state_code: {2026: CA}}
+      h4: {members: [medicaid, parent_4], state_code: {2026: CA}}
+  output:
+    ssi:
+      2026-02: [994, 994, 994, 994, 0, 0, 0, 0]
+      2026-03: [30, 30, 30, 30, 0, 0, 0, 0]
+      2026-04: [994, 994, 994, 994, 0, 0, 0, 0]
+    # February and April: code B, $1,626.07 - $994 = $632.07. March: code A,
+    # $1,233.94 - $994 = $239.94, nothing in the public hospital, and code J, $32.
+    ca_state_supplement_person:
+      2026-02: [632.07, 632.07, 632.07, 632.07, 0, 0, 0, 0]
+      2026-03: [239.94, 239.94, 0, 32, 0, 0, 0, 0]
+      2026-04: [632.07, 632.07, 632.07, 632.07, 0, 0, 0, 0]
+
+- name: The yearly nonmedical home entry doesn't bring code B to a child in a private facility all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_home
+    people:
+      parent: *parent
+      child:
+        <<: *private_child
+        in_out_of_home_care_facility: true
+  output:
+    # 12 x $30 = $360 and 12 x $239.94 = $2,879.28, together $3,239.28.
+    ssi: [0, 360]
+    ca_state_supplement_person: [0, 2_879.28]

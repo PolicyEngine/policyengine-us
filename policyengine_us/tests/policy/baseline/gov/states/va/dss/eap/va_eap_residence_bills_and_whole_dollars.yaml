@@ -1,0 +1,403 @@
+# A.9 and B.8.a (October 2017). For a Fairfax worker, 15,000 / 23,472
+# falls in the 63% band. (9 + 10 + 16 + 0 + 43) x 3.950584 = 308.1456.
+- name: Maryland at application rules out Virginia fuel aid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &worker
+    people:
+      adult: &adult
+        age: {2025: 40, 2026: 41}
+        employment_income: {2025: 15_000, 2026: 15_000}
+        ssi: {2025: 0, 2026: 0}
+    spm_units:
+      unit: &gas
+        members: [adult]
+        heating_type: NATURAL_GAS
+        gas_expense: 850
+        tanf: 0
+    households:
+      home: &mover
+        members: [adult]
+        state_code: {2025: MD, 2026: VA}
+        county: {2026: FAIRFAX_COUNTY_VA}
+  output:
+    # B.8.a excludes the otherwise payable 78 points.
+    va_eap_eligible: false
+    va_eap: 0
+
+- name: Prior SSI cannot qualify a Maryland applicant for Virginia fuel aid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    people:
+      adult:
+        age: {2025: 45, 2026: 46}
+        is_disabled: {2025: true, 2026: true}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {2025-09: 967, 2025-10: 967, 2025-11: 967, 2026: 0}
+        employment_income: {2025: 0, 2026: 1_200}
+  output:
+    # B.8.a excludes (9 + 25 + 16 + 15 + 43) x 3.950584 = 426.6631.
+    va_eap_eligible: false
+    va_eap: 0
+
+- name: Virginia in both years.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    households:
+      home: &resident
+        <<: *mover
+        state_code: {2025: VA, 2026: VA}
+  output:
+    # Virginia at application, 78 x 3.950584.
+    va_eap: 308.1456
+
+- name: No prior location leaves the worker eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    households:
+      home: &unknown
+        <<: *mover
+        state_code: {2026: VA}
+  output:
+    # No evidence against residence, 78 x 3.950584.
+    va_eap: 308.1456
+
+- name: Montgomery County establishes Maryland residence without a state.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    households:
+      home:
+        <<: *unknown
+        county: &montgomery {2025: MONTGOMERY_COUNTY_MD, 2026: FAIRFAX_COUNTY_VA}
+  output:
+    # B.8.a excludes the 78 points for a Maryland county.
+    va_eap: 0
+
+- name: Montgomery County FIPS establishes Maryland residence without a state.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    households:
+      home:
+        <<: *unknown
+        county_fips: {2025: "24031"}
+  output:
+    # FIPS 24031 is outside Virginia, so B.8.a excludes the 78 points.
+    va_eap: 0
+
+- name: Moving from Arlington to Fairfax keeps Virginia residence.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    households:
+      home:
+        <<: *unknown
+        county: {2025: ARLINGTON_COUNTY_VA, 2026: FAIRFAX_COUNTY_VA}
+  output:
+    # Both counties are in Virginia, 78 x 3.950584.
+    va_eap: 308.1456
+
+- name: Explicit Virginia state takes precedence over a Maryland county.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    households:
+      home:
+        <<: *resident
+        county: *montgomery
+  output:
+    # Virginia at application, 78 x 3.950584.
+    va_eap: 308.1456
+
+- name: Fall 2016 precedes the dated residence rule.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    people:
+      adult:
+        age: {2016: 40, 2017: 41}
+        employment_income: {2016: 12_000, 2017: 12_000}
+        ssi: {2016: 0, 2017: 0}
+    households:
+      home: {members: [adult], state_code: {2016: MD, 2017: VA}, county: FAIRFAX_COUNTY_VA}
+  output:
+    # 12,000 < 17,820 before the B.8.a start.
+    va_eap_eligible: true
+
+- name: Fall 2017 is the first application under the dated residence rule.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker
+    people:
+      adult:
+        age: {2017: 40, 2018: 41}
+        employment_income: {2017: 12_000, 2018: 12_000}
+        ssi: {2017: 0, 2018: 0}
+    households:
+      home: {members: [adult], state_code: {2017: MD, 2018: VA}, county: FAIRFAX_COUNTY_VA}
+  output:
+    # B.8.a excludes the Maryland applicant despite wages of only 12,000.
+    va_eap_eligible: false
+
+- name: Prior state is specific to each application, Maryland first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    spm_units:
+      a: {<<: *gas, members: [a]}
+      b: {<<: *gas, members: [b]}
+      c: {<<: *gas, members: [c]}
+    households:
+      a: {<<: *mover, members: [a]}
+      b: {<<: *unknown, members: [b]}
+      c: {<<: *resident, members: [c]}
+  output:
+    # Only Maryland loses 78 x 3.950584.
+    va_eap: [0, 308.1456, 308.1456]
+
+- name: Prior state is specific to each application, Maryland last.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    spm_units:
+      a: {<<: *gas, members: [a]}
+      b: {<<: *gas, members: [b]}
+      c: {<<: *gas, members: [c]}
+    households:
+      a: {<<: *resident, members: [a]}
+      b: {<<: *unknown, members: [b]}
+      c: {<<: *mover, members: [c]}
+  output:
+    # Both earlier rows keep 78 x 3.950584.
+    va_eap: [308.1456, 308.1456, 0]
+
+- name: A state number beside another home's state name, number first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    spm_units:
+      a: {<<: *gas, members: [a]}
+      b: {<<: *gas, members: [b]}
+      c: {<<: *gas, members: [c]}
+    households:
+      a: &number {<<: *unknown, members: [a], state_fips: {2025: 51}}
+      b: &name {<<: *unknown, members: [b], state_name: {2025: VA}}
+      c: {<<: *unknown, members: [c], state_fips: {2025: 24}}
+  output:
+    # 51 is Virginia and 24 is Maryland. Each home is read by its own entry:
+    # the first two keep 78 x 3.950584, and B.8.a excludes the third.
+    va_eap: [308.1456, 308.1456, 0]
+
+- name: A state number beside another home's state name, name first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    spm_units:
+      a: {<<: *gas, members: [a]}
+      b: {<<: *gas, members: [b]}
+      c: {<<: *gas, members: [c]}
+    households:
+      a: {<<: *name, members: [a], state_name: {2025: MD}}
+      b: {<<: *name, members: [b]}
+      c: {<<: *number, members: [c]}
+  output:
+    # B.8.a excludes the Maryland name, the others keep 78 x 3.950584.
+    va_eap: [0, 308.1456, 308.1456]
+
+- name: Cooling bills must exceed 99 cents with or without a reported balance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: &senior {age: 61, ssi: 0}
+      penny: *senior
+      below: *senior
+      dollar: *senior
+      above: *senior
+      small_expense: *senior
+      full_expense: *senior
+    spm_units:
+      paid: &cooling
+        members: [paid]
+        tanf: 0
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_200
+        va_eap_cooling_balance: 0
+      penny: {<<: *cooling, members: [penny], va_eap_cooling_balance: 0.01}
+      below: {<<: *cooling, members: [below], va_eap_cooling_balance: 0.99}
+      dollar: {<<: *cooling, members: [dollar], va_eap_cooling_balance: 1.00}
+      above: {<<: *cooling, members: [above], va_eap_cooling_balance: 1.01}
+      small_expense: &expense
+        members: [small_expense]
+        tanf: 0
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 0.99
+      full_expense: {<<: *expense, members: [full_expense], pre_subsidy_electricity_expense: 1.00}
+    households:
+      paid: &fairfax {members: [paid], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      penny: {<<: *fairfax, members: [penny]}
+      below: {<<: *fairfax, members: [below]}
+      dollar: {<<: *fairfax, members: [dollar]}
+      above: {<<: *fairfax, members: [above]}
+      small_expense: {<<: *fairfax, members: [small_expense]}
+      full_expense: {<<: *fairfax, members: [full_expense]}
+  output:
+    # J.7.g excludes 0 through 99 cents. The $1 and $1.01 bills are below
+    # the cap and paid in full. Eligibility catches even a one-cent error.
+    va_eap_cooling_eligible: [false, false, false, true, true, false, true]
+    va_eap_cooling: [0, 0, 0, 1.0000, 1.0100, 0, 1.0000]
+
+- name: Summer 2023 uses the May 2022 payment rule.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people: {paid: *senior}
+    spm_units:
+      unit: {<<: *cooling, va_eap_cooling_balance: 0.99}
+    households: {home: *fairfax}
+  output:
+    # The January 2023 limit is 0.99, so an equal balance pays zero.
+    va_eap_cooling: 0
+
+- name: Summer 2022 keeps the earlier positive expense test.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people: {paid: *senior}
+    spm_units:
+      unit: {<<: *expense, members: [paid]}
+    households: {home: *fairfax}
+  output:
+    # The model reads the limit on January 1, so summer 2022 keeps the
+    # earlier test of a bill above zero.
+    va_eap_cooling: 0.9900
+
+- name: Whole dollars move one worker onto the 2023 limit and two workers above it.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      down: {age: 40, employment_income: 20_381, ssi: 0}
+      up: {age: 40, employment_income: 20_382, ssi: 0}
+      first: {age: 40, employment_income: 13_734, ssi: 0}
+      second: {age: 41, employment_income: 13_722, ssi: 0}
+    spm_units:
+      down: {<<: *gas, members: [down]}
+      up: {<<: *gas, members: [up]}
+      pair: {<<: *gas, members: [first, second]}
+    households:
+      down: {<<: *fairfax, members: [down]}
+      up: {<<: *fairfax, members: [up]}
+      pair: {<<: *fairfax, members: [first, second]}
+  output:
+    # C.5.a: 20,381 / 12 = 1,698.42 rounds to 1,698, exactly 20,376 a year.
+    # (9 + 1 + 16 + 0 + 43) x 4.226444 = 291.6246.
+    # 20,382 / 12 = 1,698.50 rounds to 1,699, above the limit.
+    # 1,144.50 and 1,143.50 round separately to 1,145 and 1,144.
+    # (1,145 + 1,144) x 12 = 27,468 > 27,456.
+    va_eap_eligible: [true, false, false]
+    va_eap: [291.6246, 0, 0]
+
+- name: Whole dollars put a worker at the 2025 limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &single
+    people:
+      adult: {age: 40, employment_income: 22_589, ssi: 0}
+    spm_units: {unit: *gas}
+    households:
+      home: {<<: *fairfax, members: [adult]}
+  output:
+    # 22,589 / 12 = 1,882.42 rounds to 1,882, exactly 22,584 a year.
+    # (9 + 1 + 16 + 0 + 43) x 4.531665 = 312.6849.
+    va_eap: 312.6849
+
+- name: Half a dollar changes a Fairfax worker's 2023 income points.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      down: {age: 61, employment_income: 8_753.99, ssi: 0}
+      up: {age: 61, employment_income: 8_754.00, ssi: 0}
+    spm_units:
+      down: {<<: *gas, members: [down]}
+      up: {<<: *gas, members: [up]}
+    households:
+      down: {<<: *fairfax, members: [down]}
+      up: {<<: *fairfax, members: [up]}
+  output:
+    # 8,753.99 / 12 < 729.50, so 729 x 12 - 600 = 8,148 (39.99%).
+    # 8,754 / 12 = 729.50, so 730 x 12 - 600 = 8,160 (40.05%).
+    # 106 and 103 points respectively, each worth 4.226444.
+    va_eap: [448.0031, 435.3237]
+
+- name: Benefit year 2017 keeps the yearly sum.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 17_825, ssi: 0}
+  output:
+    # $17,825 is above 1,485 x 12 = $17,820. Virginia's own limit was
+    # then 130 percent of the guideline (Appendix B, January 2003).
+    va_eap_eligible: false
+
+- name: Benefit year 2016 retains annual dollars before the dated rule.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 17_657, ssi: 0}
+  output:
+    # Without monthly rounding, 17,657 exceeds 1,471 x 12 = 17,652.
+    va_eap_eligible: false
+
+- name: Fall 2021 rounding boundary, benefit year 2021 keeps the yearly sum.
+  period: 2021
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 19_145, ssi: 0}
+  output:
+    # $19,145 exceeds 1,595 x 12 = $19,140.
+    va_eap_eligible: false
+
+- name: Fall 2021 rounding boundary, rounding down to the 2022 limit.
+  period: 2022
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 19_325, ssi: 0}
+  output:
+    # $19,325 / 12 is about $1,610.42, so C.5.a counts $1,610 a month.
+    # 1,610 x 12 = $19,320, exactly the limit.
+    va_eap_eligible: true
+
+- name: Fall 2021 rounding boundary, fifty cents rounds above the 2022 limit.
+  period: 2022
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 19_326, ssi: 0}
+  output:
+    # $19,326 / 12 = $1,610.50, so C.5.a counts $1,611, above $1,610.
+    va_eap_eligible: false

@@ -30,9 +30,7 @@ class ct_ssp_countable_income(Variable):
         ) + spouse_unearned_income_ssi_excludes(
             person, period, person("ssi_gross_unearned_income", period)
         )
-        deemed_earned = person(
-            "ssi_earned_income_deemed_from_ineligible_spouse_monthly", period
-        )
+        deemed_earned = person("ct_ssp_spouse_earned_income", period)
         # UPM 5020.70 B.1 and B.2.b: a spouse's income is not deemed once "one
         # spouse has left the home and does not return", as a facility resident
         # has.
@@ -56,7 +54,7 @@ class ct_ssp_countable_income(Variable):
             total_unearned - in_facility * protected_pension - unearned_disregard, 0
         )
 
-        gross_earned = person("ssi_earned_income", period) + where(
+        gross_earned = person("ct_ssp_own_earned_income", period) + where(
             in_facility, 0, deemed_earned
         )
         earned_disregard = person("ct_ssp_earned_income_disregard", period)

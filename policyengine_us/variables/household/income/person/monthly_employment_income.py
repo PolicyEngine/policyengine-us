@@ -11,7 +11,7 @@ class monthly_employment_income(Variable):
     default_value = -1
     label = "Wages received in the month"
     documentation = (
-        "Only SNAP uses this entry so far. Enter all twelve months, with zero "
+        "Only SNAP and SSI use this entry so far. Enter all twelve months, with zero "
         "for a month without this pay. An incomplete year counts as missing "
         "(-1). Enter the year's total in employment_income too, "
         "because taxes and every other program use that amount. If you have "

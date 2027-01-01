@@ -1,0 +1,344 @@
+# 55 Pa. Code § 3042.98 and Appendix B. Convert weekly dollars to
+# monthly dollars with 52 / 12, without rounding the monthly result.
+- name: Two children at $36,000 in June 2026
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &family
+    people: &people
+      parent:
+        age: &adult {2024: 30, 2025: 30, 2026: 30}
+        employment_income: {2024: 36_000, 2025: 36_000, 2026: 36_000}
+      child: &child {age: {2024: 4, 2025: 4, 2026: 4}}
+      sibling: {age: {2024: 7, 2025: 7, 2026: 7}}
+    spm_units: {unit: {members: [parent, child, sibling]}}
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: &pa {2024: PA, 2025: PA, 2026: PA}
+  output:
+    pa_ccw_copay: 160.3333  # $37 * 52 / 12
+
+- name: Two children at $28,000
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 28_000}}}
+  output:
+    pa_ccw_copay: 112.6667  # $26 * 52 / 12
+
+- name: Two children at $48,000
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 48_000}}}
+  output:
+    pa_ccw_copay: 238.3333  # $55 * 52 / 12
+
+- name: Last cent of the $35 row
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 35_311}}}
+  output:
+    pa_ccw_copay: 151.6667  # $35 * 52 / 12
+
+- name: First cent of the $37 row
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 35_311.01}}}
+  output:
+    pa_ccw_copay: 160.3333  # $37 * 52 / 12
+
+- name: Last cent of the $37 row
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 36_916}}}
+  output:
+    pa_ccw_copay: 160.3333  # $37 * 52 / 12
+
+- name: First cent of the $39 row
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 36_916.01}}}
+  output:
+    pa_ccw_copay: 169.0000  # $39 * 52 / 12
+
+- name: Three children at the upper end of the $79 row
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &four
+    people: &four_people
+      <<: *people
+      parent: {age: *adult, employment_income: {2026: 65_918}}
+      youngest: {age: {2024: 2, 2025: 2, 2026: 2}}
+    spm_units: {unit: {members: [parent, child, sibling, youngest]}}
+    households: {home: {members: [parent, child, sibling, youngest], state_code: *pa}}
+  output:
+    pa_ccw_copay: 342.3333  # $79 * 52 / 12
+
+- name: First cent above $65,918 selects the $83 row
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *four
+    people: {<<: *four_people, parent: {age: *adult, employment_income: {2026: 65_918.01}}}
+  output:
+    pa_ccw_copay: 359.6667  # $83 * 52 / 12
+
+- name: Exactly at the poverty guideline
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 27_320}}}
+  output:
+    pa_ccw_copay: 112.6667  # min($26, round(1366 / 52)) * 52 / 12
+
+- name: One cent above the guideline changes only the ceiling
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 27_320.01}}}
+  output:
+    pa_ccw_copay: 112.6667  # min($26, $37) * 52 / 12
+
+- name: Minimum with zero wages
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 0}}}
+  output:
+    pa_ccw_copay: 21.6667  # $5 minimum * 52 / 12
+
+- name: Minimum with $5,000 wages
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 5_000}}}
+  output:
+    pa_ccw_copay: 21.6667  # $5 minimum * 52 / 12
+
+- name: Enrolled family above 235 percent of poverty
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people: {<<: *people, parent: {age: *adult, employment_income: {2026: 70_000}}}
+    spm_units: {unit: {members: [parent, child, sibling], pa_ccw_enrolled: true}}
+  output:
+    pa_ccw_copay: 407.3333  # min($116, round(4900 / 52)) = $94 * 52 / 12
+
+- name: Homeless family with a positive chart amount
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    households:
+      home: {members: [parent, child, sibling], state_code: *pa, is_homeless: {2026: true}}
+  output:
+    pa_ccw_copay: 0.0000  # Waived under § 3042.146
+
+- name: Before the first available chart
+  period: 2024-04
+  absolute_error_margin: 0.001
+  input: *family
+  output:
+    pa_ccw_copay: 208.0000  # round(2520 / 52) * 52 / 12
+
+- name: May 1 precedes the May 6 start
+  period: 2024-05
+  absolute_error_margin: 0.001
+  input: *family
+  output:
+    pa_ccw_copay: 208.0000  # round(2520 / 52) * 52 / 12
+
+- name: June 2024 uses the first chart
+  period: 2024-06
+  absolute_error_margin: 0.001
+  input: *family
+  output:
+    pa_ccw_copay: 160.3333  # 2024 chart $37 * 52 / 12
+
+- name: May 2025 still uses the first chart
+  period: 2025-05
+  absolute_error_margin: 0.001
+  input: *family
+  output:
+    pa_ccw_copay: 160.3333  # 2024 chart $37 * 52 / 12
+
+- name: June 2025 uses the second chart
+  period: 2025-06
+  absolute_error_margin: 0.001
+  input: *family
+  output:
+    pa_ccw_copay: 156.0000  # 2025 chart $36 * 52 / 12
+
+- name: May 2026 still uses the second chart
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: *family
+  output:
+    pa_ccw_copay: 156.0000  # 2025 chart $36 * 52 / 12
+
+- name: Size thirteen remains outside the chart
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: *adult, employment_income: {2026: 100_000}}
+      a: {age: {2026: 1}}
+      b: {age: {2026: 2}}
+      c: {age: {2026: 3}}
+      d: {age: {2026: 4}}
+      e: {age: {2026: 5}}
+      f: {age: {2026: 6}}
+      g: {age: {2026: 7}}
+      h: {age: {2026: 8}}
+      i: {age: {2026: 9}}
+      j: {age: {2026: 10}}
+      k: {age: {2026: 11}}
+      l: {age: {2026: 12}}
+    spm_units:
+      unit:
+        members: &large [parent, a, b, c, d, e, f, g, h, i, j, k, l]
+    households:
+      home: {members: *large, state_code: *pa}
+  output:
+    pa_ccw_copay: 585.0000  # round(7000 / 52) = $135, times 52 / 12
+
+- name: One child at $30,000
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &two
+    people: {parent: {age: *adult, employment_income: {2026: 30_000}}, child: *child}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: *pa}}
+  output:
+    pa_ccw_copay: 134.3333  # $31 * 52 / 12
+
+- name: Last printed row for two in 2024
+  period: 2024-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *two
+    people: {parent: {age: *adult, employment_income: {2024: 61_320}}, child: *child}
+  output:
+    pa_ccw_copay: 359.6667  # min(140, round(61320 * .07 / 52)) = 83, times 52 / 12
+
+- name: Last printed row for two in 2025
+  period: 2025-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *two
+    people: {parent: {age: *adult, employment_income: {2025: 63_450}}, child: *child}
+  output:
+    pa_ccw_copay: 368.3333  # min(145, round(63450 * .07 / 52)) = 85, times 52 / 12
+
+- name: Last printed row for two in 2026
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *two
+    people: {parent: {age: *adult, employment_income: {2026: 64_920}}, child: *child}
+  output:
+    pa_ccw_copay: 377.0000  # min(148, round(64920 * .07 / 52)) = 87, times 52 / 12
+
+- name: Last printed row for four in 2024
+  period: 2024-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *four
+    people: {<<: *four_people, parent: {age: *adult, employment_income: {2024: 93_600}}}
+  output:
+    pa_ccw_copay: 546.0000  # min(214, round(93600 * .07 / 52)) = 126, times 52 / 12
+
+- name: Last printed row for four in 2025
+  period: 2025-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *four
+    people: {<<: *four_people, parent: {age: *adult, employment_income: {2025: 96_450}}}
+  output:
+    pa_ccw_copay: 563.3333  # min(220, round(96450 * .07 / 52)) = 130, times 52 / 12
+
+- name: Last printed row for four in 2026
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *four
+    people: {<<: *four_people, parent: {age: *adult, employment_income: {2026: 99_000}}}
+  output:
+    pa_ccw_copay: 576.3333  # min(226, round(99000 * .07 / 52)) = 133, times 52 / 12
+
+- name: Three unrelated families in size order 3, 4, 2
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people: &mixed
+      <<: *people
+      p4: {age: *adult, employment_income: {2026: 65_918.01}}
+      a: *child
+      b: {age: {2026: 7}}
+      c: {age: {2026: 2}}
+      p2: {age: *adult, employment_income: {2026: 30_000}}
+      d: *child
+    spm_units:
+      three: {members: &first [parent, child, sibling]}
+      four: {members: &second [p4, a, b, c]}
+      two: {members: &third [p2, d]}
+    households: &homes
+      home3: {members: *first, state_code: *pa}
+      home4: {members: *second, state_code: *pa}
+      home2: {members: *third, state_code: *pa}
+  output:
+    pa_ccw_copay: [160.3333, 359.6667, 134.3333]  # [37, 83, 31] * 52 / 12
+
+- name: Same families in size order 2, 3, 4
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people: *mixed
+    spm_units:
+      two: {members: *third}
+      three: {members: *first}
+      four: {members: *second}
+    households: *homes
+  output:
+    pa_ccw_copay: [134.3333, 160.3333, 359.6667]  # [31, 37, 83] * 52 / 12
+
+- name: Annual aid reflects both 2026 monthly copayment rates
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+      child: &care
+        age: 4
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        pa_ccw_provider_type: CENTER
+        pa_ccw_age_group: PRE_SCHOOL
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 22
+      sibling: {<<: *care, age: 7, pa_ccw_age_group: SCHOOL_AGE}
+    tax_units: {tax: {members: *first}}
+    spm_units:
+      unit: {members: *first, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: *first, state_code: PA, pa_ccw_region: 17}
+  output:
+    # Both center limits exceed $500 per child per month.
+    # $12,000 - (5 * $36 + 7 * $37) * 52 / 12, up from $12,000 - 48 * 52.
+    pa_ccw: 10_097.6667
