@@ -783,3 +783,24 @@
     ssi: 30
     # OAR 461-155-0250(4)(c) (effective 1-01-25): 79.07 - 30 = 49.07.
     or_ssp: 49.07
+
+- name: Oregon applies its January 2017 room and board and nursing standards.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 65
+        or_ssp_category: INITIAL_ROOM_BOARD
+        or_ssp_approved_initial_room_board: 900
+      person2:
+        age: 80
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      first: {members: [person1], state_code: OR}
+      second: {members: [person2], state_code: OR}
+  output:
+    # OAR 461-155-0270 caps the first payment. Under OAR 461-155-0250
+    # the second is the $60.18 standard less $30 SSI.
+    or_ssp: [571, 30.18]
