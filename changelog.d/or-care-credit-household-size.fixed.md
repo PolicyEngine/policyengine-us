@@ -1,0 +1,3 @@
+Oregon's Working Family Household and Dependent Care Credit now counts at most eight household members from 2016. From 2019 it leaves out unrelated dependents, a partner's young child included, unless they have a disability or can't care for themselves.
+In 2025, a parent earning $52,000 with a four-year-old child, $12,000 in care costs and an unrelated dependent partner who doesn't qualify for care gets $2,160 instead of $5,400. A parent earning $28,000 who also claims the partner's twelve-year-old gets $7,080 instead of $8,160.
+A family of nine with a youngest child of four, $120,000 in income and $24,000 in qualifying costs gets $7,920 instead of $10,320 in 2025.

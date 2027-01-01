@@ -8,8 +8,8 @@ class snap_prorated_members_pay_all_bills(Variable):
     label = "SNAP treats all bills as paid by the members with prorated income"
     documentation = (
         "In Texas a prorated member pays every housing and dependent care bill "
-        "if no other household member has income. An ineligible student is not a "
-        "household member, so a student's income doesn't change this. Cash "
+        "if no other household member has income. Income of ineligible students "
+        "and institution residents does not change this. Cash "
         "assistance for the whole unit is income that other members share."
     )
     # Texas, A-1362.3
@@ -22,7 +22,7 @@ class snap_prorated_members_pay_all_bills(Variable):
         listed = np.isin(state, p.ineligible_members.sole_income_member_pays_states)
         has_income = person("snap_own_income_person", period) > 0
         prorated = person("is_snap_prorated_income_member", period)
-        others = ~prorated & ~person("is_snap_ineligible_student", period)
+        others = ~prorated & ~person("is_snap_nonhousehold_member", period)
         unit_aid = add(spm_unit, period, p.sources.unearned_spm_unit) > 0
         return (
             listed

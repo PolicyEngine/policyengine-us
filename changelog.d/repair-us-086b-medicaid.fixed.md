@@ -1,1 +1,0 @@
-Minnesota now counts individuals with exactly $3,000 and couples with exactly $6,000 in countable resources as meeting the asset test for the optional Medicaid pathway for seniors and people with disabilities.

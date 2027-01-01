@@ -6,7 +6,8 @@
 # worked (capped at 52; 52 when not reported).
 # is_snap_work_registration_exempt_employed adds the month's farm profit
 # (snap_counted_farm_profit) x 12 / 52, whatever the toggle and the weeks worked.
-# In a month with farm profit, wages entered for all twelve months count that way too.
+# In a month with farm profit, wages entered for all twelve months count that way too if
+# the month has no wages or is a low-pay month (snap_low_pay_months_not_exempt.yaml).
 
 - name: Case 1, wages averaged over 52 weeks.
   period: 2026
@@ -1152,3 +1153,452 @@
       # The amounts of case 40. The farmer's profit is after the 6,000 of costs.
       # (200 + 242.49 + 500) x 12 / 52 = 217.4977 and (200 + 242.50 + 500) x 12 / 52 = 217.5000.
       2026-06: [false, true, false]
+
+- name: Case 49, farm profit lifts low wages over the threshold in the same month.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 7_200
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # $400 of wages is a low-pay month, but 7,200 / 12 = 600 of farm profit comes on top:
+      # (400 + 600) x 12 / 52 = 230.7692, above 217.50.
+      2026-01: true
+      2026-07: true
+    snap:
+      # 1,000 - 200 - 209 = 591. 30% is 177.30, rounded up to 178; 298 - 178 = 120.
+      2026-01: 120
+      # 3,200 + 600 = 3,800, above the 1,696 gross income limit.
+      2026-07: 0
+      2026: 720
+
+- name: Case 50, low wages and farm profit that stay below the threshold together.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 1_200
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # (400 + 100) x 12 / 52 = 115.3846
+      2026-01: false
+      2026-06: false
+      2026-07: true
+    snap:
+      # The three months are used up and nothing exempts the farmer.
+      2026-01: 0
+      2026: 0
+
+- name: Case 51, pay of $225 every Wednesday exempts the farmer beside a small farm profit.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 11_700
+        monthly_employment_income: {2026-01: 900, 2026-02: 900, 2026-03: 900, 2026-04: 1125, 2026-05: 900, 2026-06: 900, 2026-07: 1125, 2026-08: 900, 2026-09: 1125, 2026-10: 900, 2026-11: 900, 2026-12: 1125}
+        farm_operations_income: 120
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+  output:
+    # $225 a week is above 217.50, also in a month with four paydays. 120 / 12 = 10 of farm
+    # profit a month takes nothing away.
+    is_snap_work_registration_exempt_employed:
+      2026-01: true
+      2026-04: true
+      2026-12: true
+    snap:
+      # 910 - 182 - 209 = 519. 30% is 155.70, rounded up to 156; 298 - 156 = 142.
+      2026-01: 142
+      # 142, 88, 152 and 98 a month, for 6, 3, 2 and 1 months.
+      2026: 1518
+
+- name: Case 52, wages on each side of four weeks at the threshold beside a small farm profit.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 24_420
+        monthly_employment_income: {2026-01: 870, 2026-02: 870, 2026-03: 870, 2026-04: 870, 2026-05: 870, 2026-06: 870, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 120
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 24_419.94
+        monthly_employment_income: {2026-01: 869.99, 2026-02: 869.99, 2026-03: 869.99, 2026-04: 869.99, 2026-05: 869.99, 2026-06: 869.99, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 120
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      other_farmer_home:
+        members: [other_farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      other_farmer_home:
+        members: [other_farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # 4 x 217.50 = 870. The year's average of 469.62 a week counts at 870. One cent less is a
+      # low-pay month: (869.99 + 10) x 12 / 52 = 203.0746.
+      2026-06: [true, false]
+    snap:
+      # 880 - 176 - 209 = 495. 30% is 148.50, rounded up to 149; 298 - 149 = 149.
+      2026-06: [149, 0]
+
+- name: Case 53, low wages beside farm profit with and without an entry for the months used.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: -1
+        employment_income: 30_000
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 3200, 2026-05: 3200, 2026-06: 3200, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 1_200
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 30_000
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 3200, 2026-05: 3200, 2026-06: 3200, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 1_200
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      other_farmer_home:
+        members: [other_farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      other_farmer_home:
+        members: [other_farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # Without an entry the year's average stays, as without a farm: 30,000 / 52 = 576.92.
+      2026-01: [true, false]
+    snap:
+      # 500 - 100 - 209 = 191. 30% is 57.30, rounded up to 58; 298 - 58 = 240.
+      2026-01: [240, 0]
+      2026: [720, 0]
+
+- name: Case 54, usual hours of 79 and 80 a month on returning to work beside a small farm profit.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 18.23076923
+        weeks_worked: 26
+        snap_abawd_countable_months_used: 3
+        employment_income: 14_400
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 800, 2026-08: 800, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 240
+        unemployment_compensation: 6_000
+        unemployment_compensation_months: 6
+        unemployment_compensation_start_month: 1
+        monthly_unemployment_compensation: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 18.46153846
+        weeks_worked: 26
+        snap_abawd_countable_months_used: 3
+        employment_income: 14_400
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 800, 2026-08: 800, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 240
+        unemployment_compensation: 6_000
+        unemployment_compensation_months: 6
+        unemployment_compensation_start_month: 1
+        monthly_unemployment_compensation: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      other_farmer_home:
+        members: [other_farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      other_farmer_home:
+        members: [other_farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # Below 80 hours a month, July counts at (800 + 20) x 12 / 52 = 189.2308.
+      2026-07: [false, true]
+    snap:
+      # 820 - 164 - 209 = 447. 30% is 134.10, rounded up to 135; 298 - 135 = 163.
+      2026-07: [0, 163]
+
+- name: Case 55, a job that starts late in June beside a small farm profit.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        snap_abawd_countable_months_used: 3
+        employment_income: 20_000
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 800, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 240
+        unemployment_compensation: 5_000
+        unemployment_compensation_months: 5
+        unemployment_compensation_start_month: 1
+        monthly_unemployment_compensation: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # No month beside June has low wages, so the year's average stays.
+      2026-06: true
+    snap:
+      # 163 as in case 54.
+      2026-06: 163
+
+- name: Case 56, no wages before July, and a year's average above the threshold.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 12_000
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 2000, 2026-08: 2000, 2026-09: 2000, 2026-10: 2000, 2026-11: 2000, 2026-12: 2000}
+        farm_operations_income: 1_200
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # 12,000 / 52 = 230.77 on average, but only 100 x 12 / 52 = 23.0769 of farm profit in June.
+      2026-06: false
+      2026-07: true
+    snap:
+      2026-06: 0
+      2026: 0
+
+- name: Case 57, low wages of a farmer's partner who has no farm profit.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # The farmer's profit isn't the partner's earnings.
+      2026-01: [true, false]
+      2026-07: [true, true]
+    snap:
+      # The partner is left out and half of the 400 counts (7 CFR 273.11(c)(2)): 1,000 + 200 = 1,200.
+      # 1,200 - 240 - 209 = 751. 30% is 225.30, rounded up to 226; 298 - 226 = 72.
+      2026-01: 72
+
+- name: Case 58, the farmer of case 49 beside a worker with the same wages and no farm.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 7_200
+      worker:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      worker_home:
+        members: [worker]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      worker_home:
+        members: [worker]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      2026-01: [true, false]
+      2026-07: [true, true]
+    snap:
+      2026: [720, 0]
+
+- name: Case 59, the households of case 58 in the other order.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      worker:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 7_200
+    spm_units:
+      worker_home:
+        members: [worker]
+        housing_cost: 0
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+    households:
+      worker_home:
+        members: [worker]
+        state_code: KS
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      2026-01: [false, true]
+      2026-07: [true, true]
+    snap:
+      2026: [0, 720]
+
+- name: Case 60, low wages and farm profit beside an aged partner.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 21_600
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+        farm_operations_income: 1_200
+      partner:
+        age: 66
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # SNAP averages the household's wages, because a member is aged. The farmer still doesn't
+    # earn 217.50 a week before July: (400 + 100) x 12 / 52 = 115.3846.
+    snap_counts_pay_by_month: false
+    is_snap_work_registration_exempt_employed:
+      2026-01: [false, false]
+      2026-07: [true, false]

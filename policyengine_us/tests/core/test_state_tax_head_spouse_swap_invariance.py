@@ -25,8 +25,8 @@ On main these depended on the label:
   deduction accepted an incapacitated spouse but not an incapacitated head.
 - Missouri's property tax credit tested the survivor pathway, and Oklahoma's
   the disability pathway, on the head only.
-- Oregon's working family household and dependent care credit excluded a
-  disabled head as a qualifying spouse and counted only the head's earnings.
+- Oregon's working family household and dependent care credit counted only
+  the head's earnings in its employment test.
 - Mississippi's health savings account and self-employed adjustments put a
   tax-unit deduction with no per-person split on the head's column.
 
