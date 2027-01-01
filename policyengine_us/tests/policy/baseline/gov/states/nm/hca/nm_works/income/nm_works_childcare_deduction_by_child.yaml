@@ -1,0 +1,180 @@
+# 8.102.520.12(D)(1), (3) NMAC. Annual bills / 12 give monthly charges.
+- name: Each child's limit applies only to their own bill alongside pooled bills.
+  period: 2026-01
+  input:
+    people: &people
+      a: {age: 30}
+      a1: {age: 3, pre_subsidy_childcare_expenses: 4_200}
+      a2: {age: 8}
+      b: {age: 30}
+      b1: {age: 1, pre_subsidy_childcare_expenses: 3_000}
+      b2: {age: 5, pre_subsidy_childcare_expenses: 600}
+      c: {age: 30}
+      c1: {age: 3, pre_subsidy_childcare_expenses: 2_100}
+      c2: {age: 8, pre_subsidy_childcare_expenses: 2_100}
+      d: {age: 30}
+      d1: {age: 1, pre_subsidy_childcare_expenses: 2_400}
+      e: {age: 30}
+      e1: {age: 3}
+      e2: {age: 8}
+      f: {age: 30}
+      f1: {age: 1}
+      f2: {age: 5}
+      g: {age: 30}
+      g1: {age: 3}
+      g2: {age: 8}
+      h: {age: 30}
+      h1: {age: 1}
+    spm_units:
+      a: &a {members: [a, a1, a2], child_care_subsidies: 0}
+      b: &b {members: [b, b1, b2], child_care_subsidies: 0}
+      c: &c {members: [c, c1, c2], child_care_subsidies: 0}
+      d: &d {members: [d, d1], child_care_subsidies: 0}
+      e: &e {members: [e, e1, e2], spm_unit_pre_subsidy_childcare_expenses: 4_200, child_care_subsidies: 0}
+      f: &f {members: [f, f1, f2], spm_unit_pre_subsidy_childcare_expenses: 3_600, child_care_subsidies: 0}
+      g: &g {members: [g, g1, g2], spm_unit_pre_subsidy_childcare_expenses: 4_200, child_care_subsidies: 0}
+      h: &h {members: [h, h1], spm_unit_pre_subsidy_childcare_expenses: 2_400, child_care_subsidies: 0}
+    tax_units: &returns
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+      g: {members: [g, g1, g2]}
+      h: {members: [h, h1]}
+    households: &homes
+      a: {members: [a, a1, a2], state_code: NM}
+      b: {members: [b, b1, b2], state_code: NM}
+      c: {members: [c, c1, c2], state_code: NM}
+      d: {members: [d, d1], state_code: NM}
+      e: {members: [e, e1, e2], state_code: NM}
+      f: {members: [f, f1, f2], state_code: NM}
+      g: {members: [g, g1, g2], state_code: NM}
+      h: {members: [h, h1], state_code: NM}
+  output:
+    # 175 + 0, 200 + 50, 175 + 175, 200. Pooled bills retain combined limits.
+    nm_works_childcare_deduction: [175.0000, 250.0000, 350.0000, 200.0000, 350.0000, 300.0000, 350.0000, 200.0000]
+
+- name: Reversing the benefit groups leaves every deduction unchanged.
+  period: 2026-01
+  input:
+    people: *people
+    spm_units: {h: *h, g: *g, f: *f, e: *e, d: *d, c: *c, b: *b, a: *a}
+    tax_units: *returns
+    households: *homes
+  output:
+    nm_works_childcare_deduction: [200.0000, 350.0000, 300.0000, 350.0000, 200.0000, 350.0000, 250.0000, 175.0000]
+
+- name: An unused sibling limit cannot cover even one extra cent at ages one and two.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 30}
+      a1: {age: 1, pre_subsidy_childcare_expenses: 2_400}
+      a2: {age: 8}
+      b: {age: 30}
+      b1: {age: 1, pre_subsidy_childcare_expenses: 2_400.12}
+      b2: {age: 8}
+      c: {age: 30}
+      c1: {age: 2, pre_subsidy_childcare_expenses: 2_100}
+      c2: {age: 8}
+      d: {age: 30}
+      d1: {age: 2, pre_subsidy_childcare_expenses: 2_100.12}
+      d2: {age: 8}
+    spm_units:
+      a: *a
+      b: *b
+      c: *c
+      d: {members: [d, d1, d2], child_care_subsidies: 0}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NM}
+      b: {members: [b, b1, b2], state_code: NM}
+      c: {members: [c, c1, c2], state_code: NM}
+      d: {members: [d, d1, d2], state_code: NM}
+  output:
+    nm_works_childcare_deduction: [200.0000, 200.0000, 175.0000, 175.0000]
+
+- name: A subsidy leaves an identifiable payment only with one charged child.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 30}
+      a1: {age: 3, pre_subsidy_childcare_expenses: 4_200}
+      a2: {age: 8}
+      b: {age: 30}
+      b1: {age: 1, pre_subsidy_childcare_expenses: 3_000}
+      b2: {age: 5, pre_subsidy_childcare_expenses: 600}
+    spm_units:
+      a: {members: [a, a1, a2], child_care_subsidies: 300}
+      b: {members: [b, b1, b2], child_care_subsidies: 300}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NM}
+      b: {members: [b, b1, b2], state_code: NM}
+  output:
+    # min(350 - 25, 175) and min(250 + 50 - 25, 375).
+    nm_works_childcare_deduction: [175.0000, 275.0000]
+
+- name: Pooled bills retain the extra cent and explicit zero payments stay zero.
+  period: 2026-01
+  input:
+    people: &boundary
+      a: {age: 30}
+      a1: {age: 1}
+      a2: {age: 8}
+      b: {age: 30}
+      b1: {age: 1}
+      b2: {age: 8}
+      c: {age: 30}
+      c1: {age: 2}
+      c2: {age: 8}
+      d: {age: 30}
+      d1: {age: 2}
+      d2: {age: 8}
+      e: {age: 30}
+      e1: {age: 1, pre_subsidy_childcare_expenses: 2_400.12}
+      e2: {age: 8}
+      f: {age: 30}
+      f1: {age: 2, pre_subsidy_childcare_expenses: 2_100.12}
+      f2: {age: 8}
+    spm_units:
+      a: &one {members: [a, a1, a2], spm_unit_pre_subsidy_childcare_expenses: 2_400, child_care_subsidies: 0}
+      b: &over_one {members: [b, b1, b2], spm_unit_pre_subsidy_childcare_expenses: 2_400.12, child_care_subsidies: 0}
+      c: &two {members: [c, c1, c2], spm_unit_pre_subsidy_childcare_expenses: 2_100, child_care_subsidies: 0}
+      d: &over_two {members: [d, d1, d2], spm_unit_pre_subsidy_childcare_expenses: 2_100.12, child_care_subsidies: 0}
+      e: &zero {members: [e, e1, e2], childcare_expenses: 0, child_care_subsidies: 0}
+      f: &pregnancy {members: [f, f1, f2], nm_works_pregnancy_only: true, child_care_subsidies: 0}
+    tax_units: &boundary_returns
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+    households: &boundary_homes
+      a: {members: [a, a1, a2], state_code: NM}
+      b: {members: [b, b1, b2], state_code: NM}
+      c: {members: [c, c1, c2], state_code: NM}
+      d: {members: [d, d1, d2], state_code: NM}
+      e: {members: [e, e1, e2], state_code: NM}
+      f: {members: [f, f1, f2], state_code: NM}
+  output:
+    nm_works_childcare_deduction: [200.0000, 200.0100, 175.0000, 175.0100, 0.0000, 0.0000]
+
+- name: A zero payment and a pregnancy-only case before the pooled bills.
+  period: 2026-01
+  input:
+    people: *boundary
+    spm_units: {f: *pregnancy, e: *zero, d: *over_two, c: *two, b: *over_one, a: *one}
+    tax_units: *boundary_returns
+    households: *boundary_homes
+  output:
+    nm_works_childcare_deduction: [0.0000, 0.0000, 175.0100, 175.0000, 200.0100, 200.0000]
