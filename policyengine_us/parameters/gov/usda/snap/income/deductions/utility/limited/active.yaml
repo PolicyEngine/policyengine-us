@@ -57,6 +57,17 @@ DE:
   2021-10-01: true
 FL:
   2010-01-01: false
+  # Fla. Admin. Code R. 65A-1.603 sets a basic utility allowance (BUA) in
+  # each version checked: in paragraph (3) of the versions amended 8-22-05
+  # to 2-5-25 and in paragraph (2) of the version amended 10-21-26. The
+  # switch starts with FY2016, the first fiscal year whose Florida BUA
+  # amount is stored in main.yaml.
+  2015-10-01:
+    value: true
+    metadata:
+      reference:
+        - title: Fla. Admin. Code R. 65A-1.603(3), Basic Utility Allowance (final rule text, notice 17051938)
+          href: https://www.flrules.org/Gateway/View_notice.asp?id=17051938
   2021-10-01: true
 GA:
   2010-01-01: false
