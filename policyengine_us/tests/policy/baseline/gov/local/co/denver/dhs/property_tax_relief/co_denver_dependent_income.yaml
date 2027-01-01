@@ -1,0 +1,430 @@
+- name: Owner qualifies after excluding a child's wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # 84,000 - 9,000 = 75,000. 1,800 - 1,428 x 75,000 / 83,400 = 515.83.
+    co_denver_property_tax_relief_income: 75_000
+    co_denver_property_tax_relief: 515.83
+
+- name: Owner at the limit after excluding dependent wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 83_400, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 83,400 / 83,400 = 372.
+    co_denver_property_tax_relief: 372
+
+- name: Owner one dollar above the limit even without dependent wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 83_401, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # 83,401 > 83,400, so the rebate is zero.
+    co_denver_property_tax_relief: 0
+
+- name: Renter qualifies after excluding a grandchild's wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 64, employment_income: 28_000, rent: 12_000, bank_account_assets: 3_000}
+      grandchild: {age: 17, employment_income: 7_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [renter, grandchild]}
+    spm_units:
+      unit: {members: [renter, grandchild]}
+    households:
+      home: {members: [renter, grandchild], state_code: CO, in_denver: true}
+  output:
+    # 1,000 - 628 x 28,000 / 33,650 = 477.44.
+    co_denver_property_tax_relief: 477.44
+
+- name: Owner with only Social Security and dependent wages.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 68, social_security_retirement: 18_000, real_estate_taxes: 4_327}
+      child: {age: 17, employment_income: 11_812, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # Both sources excluded. 1,800 - 1,428 x 0 / 62,592 = 1,800.
+    co_denver_property_tax_relief: 1_800
+
+- name: Renter with only Social Security and dependent wages.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 68, social_security_retirement: 18_000, rent: 2_045}
+      child: {age: 17, employment_income: 11_598, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [renter, child]}
+    spm_units:
+      unit: {members: [renter, child]}
+    households:
+      home: {members: [renter, child], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # Both sources excluded. 1,000 - 628 x 0 / 31,296 = 1,000.
+    co_denver_property_tax_relief: 1_000
+
+- name: Only the older owner's wages count.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 68, employment_income: 14_424, social_security_retirement: 18_000, real_estate_taxes: 4_011}
+      child: {age: 17, employment_income: 11_435, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 14,424 / 83,400 = 1,553.03.
+    co_denver_property_tax_relief: 1_553.03
+
+- name: Adult dependent student counts toward size but contributes no income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 60_000, real_estate_taxes: 3_000}
+      child: {age: 9, is_tax_unit_dependent: true}
+      student: {age: 20, employment_income: 14_000, is_full_time_student: true, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child, student]}
+    spm_units:
+      unit: {members: [owner, child, student]}
+    households:
+      home: {members: [owner, child, student], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 60,000 / 93,800 = 886.57.
+    co_denver_property_tax_relief: 886.57
+
+- name: Owner with dependent wages at the 2026 limit schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 75,000 / 85,450 = 546.64.
+    co_denver_property_tax_relief: 546.64
+
+- name: Denver owner with Social Security and no county.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 70, social_security_retirement: 18_000, real_estate_taxes: 3_000}
+    tax_units:
+      return1: {members: [owner]}
+    spm_units:
+      unit: {members: [owner]}
+    households:
+      home: {members: [owner], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 0 / 54,768 = 1,800.
+    co_denver_property_tax_relief: 1_800
+
+- name: Denver renters with Social Security with and without a county.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 70, social_security_retirement: 18_000, rent: 3_000}
+      other: {age: 70, social_security_retirement: 18_000, rent: 3_000}
+    tax_units:
+      return1: {members: [renter]}
+      return2: {members: [other]}
+    spm_units:
+      first: {members: [renter]}
+      second: {members: [other]}
+    households:
+      home: {members: [renter], state_code: CO, in_denver: true}
+      comparison: {members: [other], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # Both get 1,000 - 628 x 0 / 22,820 = 1,000.
+    co_denver_property_tax_relief: [1_000, 1_000]
+
+- name: Denver owners with wages with and without a county.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 70, employment_income: 30_000, real_estate_taxes: 3_000, bank_account_assets: 3_000}
+      other: {age: 70, employment_income: 30_000, real_estate_taxes: 3_000, bank_account_assets: 3_000}
+    tax_units:
+      return1: {members: [owner]}
+      return2: {members: [other]}
+    spm_units:
+      first: {members: [owner]}
+      second: {members: [other]}
+    households:
+      home: {members: [owner], state_code: CO, in_denver: true}
+      comparison: {members: [other], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # 130,400 x 0.7 x 0.6 = 54,768. Both round 1,800 - 1,428 x 30,000 / 54,768 to 1,018.
+    co_denver_property_tax_relief: [1_018, 1_018]
+
+- name: Denver renters with wages in the first modeled year with and without a county.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      renter: {age: 70, employment_income: 10_000, rent: 6_000, bank_account_assets: 3_000}
+      other: {age: 70, employment_income: 10_000, rent: 6_000, bank_account_assets: 3_000}
+    tax_units:
+      return1: {members: [renter]}
+      return2: {members: [other]}
+    spm_units:
+      first: {members: [renter]}
+      second: {members: [other]}
+    households:
+      home: {members: [renter], state_code: CO, in_denver: true}
+      comparison: {members: [other], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # 125,500 x 0.7 x 0.25 = 21,962.50. Both round 1,000 - 628 x 10,000 / 21,962.50 to 714.
+    co_denver_property_tax_relief: [714, 714]
+
+- name: Dependent parent paying rent is the applicant.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 50, is_tax_unit_head: true}
+      parent: {age: 80, taxable_pension_income: 20_000, rent: 6_000, bank_account_assets: 3_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [head, parent]}
+    spm_units:
+      unit: {members: [head, parent]}
+    households:
+      home: {members: [head, parent], state_code: CO, in_denver: true}
+  output:
+    # Applicant pension counts. 1,000 - 628 x 20,000 / 33,650 = 626.75.
+    co_denver_property_tax_relief: 626.75
+
+- name: Both spouses' wages count.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 40_000, real_estate_taxes: 3_000, is_tax_unit_head: true}
+      spouse: {age: 45, employment_income: 40_000, is_tax_unit_spouse: true}
+      child: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, spouse, child]}
+    spm_units:
+      unit: {members: [owner, spouse, child]}
+    households:
+      home: {members: [owner, spouse, child], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x (40,000 + 40,000) / 93,800 = 582.09.
+    co_denver_property_tax_relief: 582.09
+
+- name: An unmarried partner filing separately contributes wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 40_000, real_estate_taxes: 3_000, is_tax_unit_head: true}
+      partner: {age: 45, employment_income: 40_000, is_tax_unit_head: true}
+      child: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+      return2: {members: [partner]}
+    spm_units:
+      unit: {members: [owner, partner, child]}
+    households:
+      home: {members: [owner, partner, child], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x (40,000 + 40,000) / 93,800 = 582.09.
+    co_denver_property_tax_relief: 582.09
+
+- name: Before 2023 the existing calculation still includes dependent income.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 68, social_security_retirement: 18_000, real_estate_taxes: 4_327}
+      child: {age: 17, employment_income: 11_812, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # Before 2023, round 1,800 - 1,428 x 11,812 / 56,544 to 1,502.
+    co_denver_property_tax_relief: 1_502
+
+- name: Dependent child and dependent applicant in separate homes.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000, is_tax_unit_dependent: true}
+      head: {age: 50, is_tax_unit_head: true}
+      parent: {age: 80, taxable_pension_income: 20_000, rent: 6_000, bank_account_assets: 3_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+      return2: {members: [head, parent]}
+    spm_units:
+      first: {members: [owner, child]}
+      second: {members: [head, parent]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+      other: {members: [head, parent], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 75,000 / 83,400 and 1,000 - 628 x 20,000 / 33,650.
+    co_denver_property_tax_relief: [515.83, 626.75]
+
+- name: Dependent applicant first and dependent child second.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 50, is_tax_unit_head: true}
+      parent: {age: 80, taxable_pension_income: 20_000, rent: 6_000, bank_account_assets: 3_000, is_tax_unit_dependent: true}
+      owner: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [head, parent]}
+      return2: {members: [owner, child]}
+    spm_units:
+      first: {members: [head, parent]}
+      second: {members: [owner, child]}
+    households:
+      home: {members: [head, parent], state_code: CO, in_denver: true}
+      other: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # 1,000 - 628 x 20,000 / 33,650 and 1,800 - 1,428 x 75,000 / 83,400.
+    co_denver_property_tax_relief: [626.75, 515.83]
+
+- name: Denver owners with Social Security with and without a county.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 70, social_security_retirement: 18_000, real_estate_taxes: 3_000}
+      other: {age: 70, social_security_retirement: 18_000, real_estate_taxes: 3_000}
+    tax_units:
+      return1: {members: [owner]}
+      return2: {members: [other]}
+    spm_units:
+      first: {members: [owner]}
+      second: {members: [other]}
+    households:
+      home: {members: [owner], state_code: CO, in_denver: true}
+      comparison: {members: [other], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # Both get 1,800 - 1,428 x 0 / 54,768 = 1,800.
+    co_denver_property_tax_relief: [1_800, 1_800]
+
+- name: Denver return without roles before a Texas return with roles.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000}
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      dependent: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [owner, child]}
+      return2: {members: [head, spouse, dependent]}
+    spm_units:
+      first: {members: [owner, child]}
+      second: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+      other: {members: [head, spouse, dependent], state_code: TX, in_denver: false}
+  output:
+    # The minor qualifies the owner. Exclude 9,000 of dependent income (guidelines p. 4).
+    # 1,800 - 1,428 x 75,000 / 83,400 = 515.83. Texas is outside Denver.
+    co_denver_property_tax_relief: [515.83, 0]
+
+- name: Texas return with roles before a Denver return without roles.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      dependent: {age: 9, is_tax_unit_dependent: true}
+      owner: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000}
+    tax_units:
+      return1: {members: [head, spouse, dependent]}
+      return2: {members: [owner, child]}
+    spm_units:
+      first: {members: [head, spouse, dependent]}
+      second: {members: [owner, child]}
+    households:
+      home: {members: [head, spouse, dependent], state_code: TX, in_denver: false}
+      other: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # Texas is outside Denver. The minor qualifies the Denver owner.
+    # Exclude 9,000 of dependent income (guidelines p. 4). 1,800 - 1,428 x 75,000 / 83,400 = 515.83.
+    co_denver_property_tax_relief: [0, 515.83]
+
+- name: Explicit zero payments and nondependent owner preserve the rebate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000, rent: 0, is_tax_unit_dependent: false}
+      child: {age: 17, employment_income: 9_000, is_tax_unit_dependent: true, rent: 0, real_estate_taxes: 0}
+    tax_units:
+      return1: {members: [owner, child]}
+    spm_units:
+      unit: {members: [owner, child]}
+    households:
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 75,000 / 83,400 = 515.83.
+    co_denver_property_tax_relief: 515.83

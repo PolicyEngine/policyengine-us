@@ -33,3 +33,26 @@
     state_code: CA
   output:
     ca_capi_resource_eligible: false
+
+# 833.82 + (5,666.18 - 4,500.00) = 2,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a vehicle that total exactly the resource limit pass
+  period: 2025
+  input:
+    bank_account_assets: 833.82
+    household_vehicles_value: 5_666.18
+    age: 70
+    state_code: CA
+  output:
+    ca_capi_resource_eligible: true
+
+# 833.82 + (5,666.19 - 4,500.00) = 2,000.01, a cent over the limit.
+- name: Cash and a vehicle a cent over the resource limit fail
+  period: 2025
+  input:
+    bank_account_assets: 833.82
+    household_vehicles_value: 5_666.19
+    age: 70
+    state_code: CA
+  output:
+    ca_capi_resource_eligible: false

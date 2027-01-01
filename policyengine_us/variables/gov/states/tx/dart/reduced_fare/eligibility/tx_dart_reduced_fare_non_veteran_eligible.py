@@ -16,7 +16,13 @@ class tx_dart_reduced_fare_non_veteran_eligible(Variable):
         # Eligible due to age
         age_eligible = person("tx_dart_reduced_fare_age_eligible", period)
         # Disability
-        is_disabled = person("is_disabled", period)
+        is_disabled = (
+            person("is_disabled", period)
+            | person("is_service_connected_disabled_veteran", period)
+            | person("is_fully_disabled_service_connected_veteran", period)
+            | person("is_permanently_disabled_veteran", period)
+            | (person("social_security_disability", period) > 0)
+        )
         # Student (high school, college, or trade school)
         student_eligible = person("is_full_time_student", period)
         # Enrolled in applicable programs (Discount GoPass)
@@ -31,6 +37,12 @@ class tx_dart_reduced_fare_non_veteran_eligible(Variable):
         ):
             enrolled_eligible = enrolled_eligible | (
                 person.spm_unit("tx_ceap", period) > 0
+            )
+
+        if parameters(period).gov.states.tx.dart.reduced_fare.count_housing_vouchers:
+            # The SPM unit reports housing assistance without a voucher subtype.
+            enrolled_eligible = enrolled_eligible | person.spm_unit(
+                "receives_housing_assistance", period
             )
 
         return age_eligible | is_disabled | student_eligible | enrolled_eligible

@@ -186,6 +186,41 @@
     # Both earlier rows keep 78 x 3.950584.
     va_eap: [308.1456, 308.1456, 0]
 
+- name: A state number beside another home's state name, number first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    spm_units:
+      a: {<<: *gas, members: [a]}
+      b: {<<: *gas, members: [b]}
+      c: {<<: *gas, members: [c]}
+    households:
+      a: &number {<<: *unknown, members: [a], state_fips: {2025: 51}}
+      b: &name {<<: *unknown, members: [b], state_name: {2025: VA}}
+      c: {<<: *unknown, members: [c], state_fips: {2025: 24}}
+  output:
+    # 51 is Virginia and 24 is Maryland. Each home is read by its own entry:
+    # the first two keep 78 x 3.950584, and B.8.a excludes the third.
+    va_eap: [308.1456, 308.1456, 0]
+
+- name: A state number beside another home's state name, name first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *adult, b: *adult, c: *adult}
+    spm_units:
+      a: {<<: *gas, members: [a]}
+      b: {<<: *gas, members: [b]}
+      c: {<<: *gas, members: [c]}
+    households:
+      a: {<<: *name, members: [a], state_name: {2025: MD}}
+      b: {<<: *name, members: [b]}
+      c: {<<: *number, members: [c]}
+  output:
+    # B.8.a excludes the Maryland name, the others keep 78 x 3.950584.
+    va_eap: [0, 308.1456, 308.1456]
+
 - name: Cooling bills must exceed 99 cents with or without a reported balance.
   period: 2026
   absolute_error_margin: 0.01
@@ -294,7 +329,7 @@
     # (9 + 1 + 16 + 0 + 43) x 4.531665 = 312.6849.
     va_eap: 312.6849
 
-- name: Half a dollar changes the Fairfax retiree's 2023 income points.
+- name: Half a dollar changes a Fairfax worker's 2023 income points.
   period: 2023
   absolute_error_margin: 0.01
   input:
