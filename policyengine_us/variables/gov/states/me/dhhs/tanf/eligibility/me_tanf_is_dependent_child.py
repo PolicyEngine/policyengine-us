@@ -62,19 +62,31 @@ class me_tanf_is_child_in_assistance_unit(Variable):
         oldest = age == person.spm_unit.max(age)
         # Chapter II, E(3)(b): a minor parent who is married, or who doesn't live
         # with an adult relative, maintains the home.
-        filer = person("is_tax_unit_head_or_spouse", year)
         tax = person.tax_unit
         head = person("is_tax_unit_head", year)
-        spouse = person("is_tax_unit_spouse", year)
-        first, second = co_resident_parent_indices(person, year)
         returns = tax.reference_entity.members_entity_id
+        marital = person.marital_unit
+        couple = (marital.nb_persons() == 2) & marital.any(head)
+        # A minor or someone beside another household's spouse entry can
+        # lack a spouse role even when the couple entered their marriage.
+        spouse_entered = annual_entry(person, "is_tax_unit_spouse", year)
+        roles_supplied = tax("tax_unit_roles_supplied", year)
+        partner = (
+            couple
+            & (marital.min(returns) == marital.max(returns))
+            & ~marital("is_couple_inferred_from_ages", year)
+            & ~marital.any(person("is_separated", year))
+            & ~head
+            & ~roles_supplied
+            & ~spouse_entered
+        )
+        spouse = person("is_tax_unit_spouse", year) | partner
+        filer = person("is_tax_unit_head_or_spouse", year) | partner
+        first, second = co_resident_parent_indices(person, year)
         parent_filer = ((first >= 0) & filer[first] & (returns[first] == returns)) | (
             (second >= 0) & filer[second] & (returns[second] == returns)
         )
-        roles = tax("tax_unit_roles_supplied", year) | tax.any(
-            spouse & annual_entry(person, "is_tax_unit_spouse", year)
-        )
-        couple = (person.marital_unit.nb_persons() == 2) & person.marital_unit.any(head)
+        roles = roles_supplied | tax.any(spouse & spouse_entered)
         married = (
             tax.any(head)
             & tax.any(spouse & (roles | couple))

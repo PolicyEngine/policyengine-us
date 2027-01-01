@@ -1,0 +1,90 @@
+# 7 CFR 273.9(b)(2)(ii) counts strike pay, but (c)(1) excludes goods.
+- name: Only the cash part of each Nebraska worker's strike pay counts
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    age: [72, 72, 72, 72, 72, 72]
+    social_security_retirement: [15_000, 15_000, 15_000, 15_000, 15_000, 15_000]
+    strike_benefits: [2_000, 2_000, 2_000, 0, 2_000, 2_000]
+    strike_benefits_in_kind: [2_000, 500, 3_000, 1_000, 0, -100]
+    ssi: [0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+  output:
+    # (15,000 + cash of 0, 1,500, 0, 0, 2,000 or 2,000) / 12.
+    snap_unearned_income_person:
+      2027-01: &monthly [1_250.0000, 1_375.0000, 1_250.0000, 1_250.0000, 1_416.6667, 1_416.6667]
+    snap_unearned_income:
+      2027-01: *monthly
+    # Even the lowest net income gives 306 - ceil(0.30 * (1,250 - 217))
+    # below the FY2027 one-person minimum of $25.
+    snap:
+      2027-01: [25, 25, 25, 25, 25, 25]
+
+- name: Goods in one home leave a second home's tax-exempt cash fully counted
+  period: 2027
+  input:
+    people:
+      first: &goods
+        age: 72
+        social_security_retirement: 15_000
+        strike_benefits: 2_000
+        strike_benefits_in_kind: 2_000
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+      second: &cash
+        age: 72
+        social_security_retirement: 15_000
+        strike_benefits: 2_000
+        tax_exempt_strike_benefits: 2_000
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+    spm_units: &units
+      a: {members: [first], tanf: 0}
+      b: {members: [second], tanf: 0}
+    households: &homes
+      a: {members: [first], state_code: NE}
+      b: {members: [second], state_code: NE}
+  output:
+    snap_unearned_income:
+      2027-01: [1_250.0000, 1_416.6667] # 15,000 / 12 and 17,000 / 12
+
+- name: Tax-exempt cash still counts when the home receiving goods comes last
+  period: 2027
+  input:
+    people:
+      first: *cash
+      second: *goods
+    spm_units: *units
+    households: *homes
+  output:
+    snap_unearned_income:
+      2027-01: [1_416.6667, 1_250.0000] # 17,000 / 12 and 15,000 / 12
+
+- name: Two workers share a home and only one receives cash
+  period: 2027
+  input:
+    people:
+      first: &worker
+        age: 40
+        weekly_hours_worked_before_lsr: 40
+        strike_benefits: 2_000
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+      second:
+        <<: *worker
+        strike_benefits_in_kind: 2_000
+    spm_units:
+      unit: {members: [first, second], tanf: 0}
+    households:
+      home: {members: [first, second], state_code: NE}
+  output:
+    # 2,000 / 12 from the first worker alone.
+    snap_unearned_income_person:
+      2027-01: [166.6667, 0.0000]
+    snap_unearned_income:
+      2027-01: 166.6667
