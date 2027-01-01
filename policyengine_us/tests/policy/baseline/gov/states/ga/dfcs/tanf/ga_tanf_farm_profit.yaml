@@ -556,8 +556,8 @@
       aunt: {age: 40, farm_operations_income: 6_000}
       sister: {age: 35, is_tax_unit_dependent: true, own_children_in_household: 1}
   # The entries don't say whose the other child is, so the aunt's profit stays out.
-  # 12 × 330 = 3,960. If it's hers, section 1205 makes a case for each sister,
-  # 12 × (235 + 356 - 250) = 4,092.
+  # 12 × 330 = 3,960. If it's hers, section 1205 lets each sister have a case of
+  # her own, 12 × (235 + 356 - 250) = 4,092.
   output: {ga_tanf: 3_960}
 
 - name: A grandfather's count of one is the grown parent without parent IDs
