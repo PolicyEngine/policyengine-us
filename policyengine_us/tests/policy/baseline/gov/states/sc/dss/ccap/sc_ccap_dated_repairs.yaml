@@ -211,3 +211,60 @@
   output:
     sc_ccap: [0.0000, 7_280.0000]
     sc_ccap_copay: [0.0000, 0.0000]
+
+- name: Only the second child with ten hours shares a $10,000 family total
+  period: 2026
+  input: &total
+    <<: *assigned
+    people:
+      parent: *worker
+      young: *off
+      pupil: *on
+    spm_units:
+      assigned: &large {<<: *bill, spm_unit_pre_subsidy_childcare_expenses: 10_000}
+  output:
+    # The 40-hour child has no share. The only charge is for 10 < 15
+    # hours, so none of the $10,000 is covered.
+    sc_ccap: 0.0000
+
+- name: A $10,000 total without assignments covers the infant's hourly share
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *total
+    people:
+      parent: *worker
+      young: *full
+      pupil: *short
+  output:
+    # $10,000 x 40 / 50 = $8,000, below the $11,076 cap.
+    sc_ccap: 8_000.0000
+
+- name: Only the first family assigns its $10,000 total to the pupil
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &total_pair
+    <<: *bill_pair
+    people:
+      parent: *worker
+      young: *off
+      pupil: *on
+      adult: *worker
+      baby: *full
+      student: *short
+    spm_units:
+      assigned: *large
+      split: &pooled {<<: *split, spm_unit_pre_subsidy_childcare_expenses: 10_000}
+  output:
+    sc_ccap: [0.0000, 8_000.0000]
+
+- name: Only the second family assigns its $10,000 total to the pupil
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *total_pair
+    spm_units:
+      split: *pooled
+      assigned: *large
+  output:
+    sc_ccap: [8_000.0000, 0.0000]
