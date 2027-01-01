@@ -1,6 +1,31 @@
 from policyengine_us.model_api import *
 
 
+# The model gives the age of 40 to a person whose age was left blank, so an
+# age of 40 settles nothing.
+BLANK_AGE = 40
+
+
+def cannot_be_own_child(person, period):
+    """Whether the entries rule out a natural or adopted child of the filers.
+
+    O.C.G.A. 48-7A-2 counts no other dependent. A younger dependent can be a
+    stepchild or a grandchild, whom no entry tells from an own child.
+    """
+    filer = person("is_tax_unit_head_or_spouse", period)
+    age = person("age", period)
+    known = age != BLANK_AGE
+    oldest_filer = person.tax_unit.max(where(filer, age, 0))
+    at_least_as_old = (
+        known & (age >= oldest_filer) & ~person.tax_unit.any(filer & ~known)
+    )
+    return (
+        at_least_as_old
+        | person("is_parent_or_grandparent_of_filer_or_spouse", period)
+        | ~person("is_related_to_head_or_spouse", period)
+    )
+
+
 class ga_low_income_credit_potential(Variable):
     value_type = float
     entity = TaxUnit
@@ -8,6 +33,8 @@ class ga_low_income_credit_potential(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html#t48c7As48-7A-2",
+        "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=35",
         "https://dor.georgia.gov/document/document/2022-it-511-individual-income-tax-booklet/download",
         # O.C.G.A. 48-7A-3: separate returns (a)(2), SNAP (e), inmates (e.1).
         "https://law.justia.com/codes/georgia/title-48/chapter-7a/section-48-7a-3/",
@@ -26,6 +53,7 @@ class ga_low_income_credit_potential(Variable):
     def formula(tax_unit, period, parameters):
         # Georgia lawmakers count both spouses under O.C.G.A. 48-7A-3(a)(1).
         # They set the amount per credit unit in subsection (b).
+        # O.C.G.A. 48-7A-2 limits dependent units to natural or legally adopted children.
         # Either eligible spouse can claim for both spouse units. Filers
         # who qualify as dependents outside the filing exception cannot
         # count child units under IRC 152(b)(1). Lawmakers extended the exclusion
@@ -36,8 +64,14 @@ class ga_low_income_credit_potential(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        exemptions = where(filer_is_dependent, size - dependents, size)
         person = tax_unit.members
+        other_dependents = tax_unit.sum(
+            person("is_tax_unit_dependent", period)
+            & cannot_be_own_child(person, period)
+        )
+        exemptions = where(
+            filer_is_dependent, size - dependents, size - other_dependents
+        )
         filer = person("is_tax_unit_head_or_spouse", period)
         excluded = person("claimed_as_dependent_on_another_return", period) | person(
             "claimable_as_dependent_on_another_return", period

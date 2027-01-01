@@ -38,8 +38,12 @@ class dc_ui(Variable):
       since. Set it to true even if the benefits were later repaid, which is
       the model's choice.
     - unemployment_insurance_prior_weekly_benefit_amount: that year's full
-      weekly benefit amount. Left at zero, the claimant does not meet the test.
-      That does not end the claim: it rests on the wages left.
+      weekly benefit amount. Left at zero, the test uses the highest weekly
+      maximum in force before the calendar year in which the new claim began,
+      $444 for 2026. For a claim that began last year, enter its first day as a
+      negative unemployment_insurance_benefit_year_start_day. Enter the actual
+      amount if pay is less than ten times the maximum. Without it the claim
+      rests on the wages left.
     - unemployment_insurance_insured_wages_since_prior_benefit_year: covered
       pay since that year began, as described below. Enter zero for a claimant
       who was paid in that year and has performed no services for pay since it
@@ -56,7 +60,8 @@ class dc_ui(Variable):
       dc_ui_base_period_wages_after_removal and
       dc_ui_quarters_with_wages_after_removal. Left blank, they mean that
       nothing is left, and the model pays nothing. If the law takes nothing
-      away, enter the same three figures again.
+      away, enter the same three figures again. If you enter the same total and
+      leave either of the others blank, the model takes it from the full record.
     - Example, with 2026 amounts: the earlier weekly benefit amount was $444,
       so the test is $4,440. The claimant received $10,000 between the end of
       the earlier base period and the start of the earlier year, and since then
@@ -87,10 +92,15 @@ class dc_ui(Variable):
     - Example: a claim filed Monday, February 3, 2025 has a year that began
       February 2 and a base period that ended September 30, 2024. Take out pay
       received from October 1, 2024 to February 1, 2025.
-    - Single precision does not hold every cent above $131,072. The limits that
-      D.C. compares wages with are all far lower, so this does not move a
-      claimant across one. dc_ui_monetarily_eligible allows for it when it
-      checks the wages left against the full record.
+    - The total left always counts as entered. The number of quarters left can stay
+      blank if the total and the highest quarter left are entered. The highest
+      quarter left can stay blank if nothing was lost, or if it gives the maximum
+      weekly benefit amount even after losing all that was lost. With both blank and
+      wages lost, the other entries must also show that two quarters are left. They
+      do if the total left is more than the full record's highest quarter. The law
+      takes pay out of two quarters at most, so they also do if the full record has
+      four quarters, or if it has three and the total left is less than its highest
+      one. Otherwise the model refuses the claim. To be safe, enter all three.
     - If the new year begins six or more calendar quarters after the quarter in
       which the earlier year began, the new base period holds no such pay. In
       the example, that is a new year from July 2026 on.
@@ -219,12 +229,12 @@ class dc_ui(Variable):
       dc_ui_base_period_wages_after_removal and
       dc_ui_quarters_with_wages_after_removal. The four in dollars grow with
       incomes when carried over. That does not change whether the ten times is
-      met, but it can change the wage tests and the weekly benefit amount. The
-      1.5-times test reads grown wages to the nearest cent. So a total close to
-      1.5 times the highest quarter, or to $35 or $70 less, can land on the
-      other side of that line. That can cost $1 a week, or at the $70 the whole
-      claim. Entering the wages again avoids it. If only some are entered again, the wages
-      left can grow past the full ones, and the model then refuses the claim.
+      met, but it can change the wage tests with limits in dollars and the weekly
+      benefit amount. If the total is less than 1.5 times the highest quarter, the
+      difference grows too and can pass $35 or $70. That can cost $1 a week, or at
+      the $70 the whole claim. Entering the wages again avoids it. If only some are
+      entered again, the wages left can grow past the full ones, and the model then
+      refuses the claim.
       dc_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and dc_ui_gross_weekly_earnings, which grows with
@@ -271,7 +281,8 @@ class dc_ui(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/51-103",
         # 7 DCMR 321, what employers report as wages
         "https://dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=7-3",
-        # Claimant's Rights and Responsibilities, January 2020
+        # Claimant's Rights and Responsibilities, file dated January 3, 2020 and
+        # revised May 2019
         "https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4",
         # 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
         "https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html",

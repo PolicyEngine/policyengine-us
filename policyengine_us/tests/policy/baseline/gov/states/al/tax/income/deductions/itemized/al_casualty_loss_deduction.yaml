@@ -5,7 +5,10 @@
     casualty_loss: 2_000
     al_agi: 1_000
   output:
-    al_casualty_loss_deduction: 1_900
+    # 2021 Form 40 booklet p. 20: "the amount of EACH separate casualty
+    # or theft loss is more than $100". Unstated cause keeps the whole loss.
+    # 2,000 - 100 - 10% of 1,000 = 1,800.
+    al_casualty_loss_deduction: 1_800
 
 - name: Capped at 0
   period: 2021

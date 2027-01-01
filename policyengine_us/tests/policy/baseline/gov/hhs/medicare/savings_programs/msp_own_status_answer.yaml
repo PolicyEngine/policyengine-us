@@ -1,0 +1,335 @@
+# Texas in 2026: $17,400 / 12 - $20 = $1,430, in the $1,330 to $1,596 SLMB band.
+# 8 USC 1613(a): the answer reports the five-year bar, so 0 x $202.90 = $0.
+- name: A resident reports the bar without reporting years since entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &barred
+    age: 71
+    state_code: TX
+    medicare_enrolled: true
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    social_security_retirement: 17_400
+    is_federal_medicaid_immigration_status_eligible: false
+  output:
+    is_slmb_eligible:
+      2026-01: false
+      2026-12: false
+    msp_part_b_premium_coverage: 0.0000
+    msp_part_b_premium_coverage_before_medicaid: 0.0000
+
+# Without an answer the default five years give 12 x $202.90 = $2,434.80.
+- name: A resident with neither answer nor years uses the five-year default
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &resident
+    age: 71
+    state_code: TX
+    medicare_enrolled: true
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    social_security_retirement: 17_400
+  output: &full
+    msp_part_b_premium_coverage: 2_434.8000
+    msp_part_b_premium_coverage_before_medicaid: 2_434.8000
+
+# Two years < five, so 0 x $202.90 = $0.
+- name: Two years without an exemption or answer
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *resident, years_since_us_entry: 2}
+  output: &zero
+    msp_part_b_premium_coverage: 0.0000
+    msp_part_b_premium_coverage_before_medicaid: 0.0000
+
+# Four years < five, so 0 x $202.90 = $0.
+- name: One year short of the five-year wait
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *resident, years_since_us_entry: 4}
+  output: *zero
+
+# Five years completes the wait, so 12 x $202.90 = $2,434.80.
+- name: Exactly five years without an answer
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *resident, years_since_us_entry: 5}
+  output: *full
+
+# 8 USC 1613(b)(2)(A): the veteran reports the exemption, 12 x $202.90 = $2,434.80.
+- name: A veteran reports eligibility without entering veteran status
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &exempt
+    <<: *resident
+    years_since_us_entry: 2
+    is_federal_medicaid_immigration_status_eligible: true
+  output: *full
+
+# The dated exemption covers the same 12 x $202.90 = $2,434.80.
+- name: An explicit year on the veteran's answer gives the same coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *exempt
+    is_federal_medicaid_immigration_status_eligible: {2026: true}
+  output: *full
+
+# Veteran status exempts the resident without an answer, 12 x $202.90 = $2,434.80.
+- name: Veteran status alone establishes the exemption
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &veteran
+    <<: *resident
+    years_since_us_entry: 2
+    is_veteran: true
+  output: *full
+
+# Contradictory input gives 0 x $202.90 = $0 despite the statutory veteran exemption.
+- name: A veteran's explicit false answer takes precedence over the facts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *veteran
+    is_federal_medicaid_immigration_status_eligible: false
+  output: *zero
+
+# The reported bar excludes all months, 0 x $185 = $0.
+- name: A resident reports the bar in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *barred
+  output: *zero
+
+# The reported bar excludes all months, 0 x $209.40 = $0.
+- name: A resident reports the bar in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *barred
+  output: *zero
+
+# 42 USC 1396b(v)(5): January through September only, 9 x $202.90 = $1,826.10.
+- name: An asylee's true answer ends with the September status list
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &asylee
+    age: 70
+    state_code: WA
+    medicare_enrolled: true
+    immigration_status: ASYLEE
+    social_security_retirement: 12_000
+    is_federal_medicaid_immigration_status_eligible: true
+  output:
+    msp_part_b_premium_coverage: 1_826.1000
+    msp_part_b_premium_coverage_before_medicaid: 1_826.1000
+
+# All months follow the cutoff, 0 x $209.40 = $0.
+- name: An asylee's true answer cannot restore coverage in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *asylee
+  output: *zero
+
+# The false answer also excludes January through September, 0 x $202.90 = $0.
+- name: An asylee reports ineligibility for all of 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *asylee
+    is_federal_medicaid_immigration_status_eligible: false
+  output: *zero
+
+# No current answer, so the default five years give 12 x $202.90 = $2,434.80.
+- name: Last year's false answer does not carry forward
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *resident
+    is_federal_medicaid_immigration_status_eligible: {2025: false}
+  output: *full
+
+# Resident, citizen and asylee get 0, 12 and 9 months x $202.90 respectively.
+- name: A false answer in the first home leaves two other homes alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident: &first
+        age: 71
+        medicare_enrolled: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        social_security_retirement: 17_400
+        is_federal_medicaid_immigration_status_eligible: false
+      citizen: &second
+        age: 71
+        medicare_enrolled: true
+        immigration_status: CITIZEN
+        social_security_retirement: 17_400
+      asylee: &third
+        age: 70
+        medicare_enrolled: true
+        immigration_status: ASYLEE
+        social_security_retirement: 12_000
+    households:
+      a: {members: [resident], state_code: TX}
+      b: {members: [citizen], state_code: TX}
+      c: {members: [asylee], state_code: WA}
+    families: &separate
+      a: {members: [resident]}
+      b: {members: [citizen]}
+      c: {members: [asylee]}
+    tax_units: *separate
+    marital_units: *separate
+    spm_units: *separate
+  output:
+    msp_part_b_premium_coverage: [0.0000, 2_434.8000, 1_826.1000]
+    msp_part_b_premium_coverage_before_medicaid: [0.0000, 2_434.8000, 1_826.1000]
+
+# Reverse the people and their homes, 9, 12 and 0 months x $202.90.
+- name: A false answer in the last home leaves two other homes alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      asylee: *third
+      citizen: *second
+      resident: *first
+    households:
+      c: {members: [asylee], state_code: WA}
+      b: {members: [citizen], state_code: TX}
+      a: {members: [resident], state_code: TX}
+    families: &reverse
+      c: {members: [asylee]}
+      b: {members: [citizen]}
+      a: {members: [resident]}
+    tax_units: *reverse
+    marital_units: *reverse
+    spm_units: *reverse
+  output:
+    msp_part_b_premium_coverage: [1_826.1000, 2_434.8000, 0.0000]
+    msp_part_b_premium_coverage_before_medicaid: [1_826.1000, 2_434.8000, 0.0000]
+
+# ($8,700 + $8,700) / 12 - $20 = $1,430, below the couple QMB limit.
+# Husband reports the bar, wife meets the default wait: 0 and 12 x $202.90.
+- name: A husband's false answer does not bar his wife
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: {<<: *first, social_security_retirement: 8_700}
+      wife:
+        age: 71
+        medicare_enrolled: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        social_security_retirement: 8_700
+    households:
+      home: {members: [husband, wife], state_code: TX}
+    marital_units: &couple
+      pair: {members: [husband, wife]}
+    families: *couple
+    tax_units: *couple
+    spm_units: *couple
+  output:
+    msp_part_b_premium_coverage: [0.0000, 2_434.8000]
+    msp_part_b_premium_coverage_before_medicaid: [0.0000, 2_434.8000]
+
+# $14,400 / 12 - $20 = $1,180, within the $1,330 QMB limit, for both citizens.
+# Part A 12 x $565 = $6,780 and Part B 12 x $202.90 = $2,434.80 each. The answer dated
+# July belongs to the year that starts in July, so citizenship decides for 2026.
+- name: An answer dated January leaves a home with an answer dated July alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      january: &january
+        age: 71
+        medicare_enrolled: true
+        medicare_quarters_of_coverage: 25
+        social_security_retirement: 14_400
+        is_federal_medicaid_immigration_status_eligible: {2026-01: true}
+      july: &july
+        age: 71
+        medicare_enrolled: true
+        medicare_quarters_of_coverage: 25
+        social_security_retirement: 14_400
+        is_federal_medicaid_immigration_status_eligible: {2026-07: true}
+    households:
+      a: {members: [january], state_code: TX}
+      b: {members: [july], state_code: TX}
+    families: &dated
+      a: {members: [january]}
+      b: {members: [july]}
+    tax_units: *dated
+    marital_units: *dated
+    spm_units: *dated
+  output: &both
+    msp_part_a_premium_coverage: [6_780.0000, 6_780.0000]
+    msp_part_b_premium_coverage: [2_434.8000, 2_434.8000]
+
+- name: An answer dated July in the first home gives the same amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      july: *july
+      january: *january
+    households:
+      b: {members: [july], state_code: TX}
+      a: {members: [january], state_code: TX}
+    families: &dated_reverse
+      b: {members: [july]}
+      a: {members: [january]}
+    tax_units: *dated_reverse
+    marital_units: *dated_reverse
+    spm_units: *dated_reverse
+  output: *both
+
+# January starts the year, so the bar holds for all of 2026, 0 x $202.90 = $0.
+- name: A false answer dated January counts for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *resident
+    is_federal_medicaid_immigration_status_eligible: {2026-01: false}
+  output: *zero
+
+# No answer for the year from January, so the default five years give 12 x $202.90.
+- name: A false answer dated February does not count for the year from January
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *resident
+    is_federal_medicaid_immigration_status_eligible: {2026-02: false}
+  output: *full
+
+# 8 USC 1641(c)(4) qualifies T status, but 42 USC 1396b(v)(5) leaves it out from
+# October 1, 2026: 9 x $202.90 = $1,826.10.
+# The model's Medicare list has neither T status nor Compact residents, so these
+# cases enter Medicare eligibility too.
+- name: A true answer for T status ends in September 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &t_status
+    <<: *resident
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    is_medicare_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+  output:
+    msp_part_b_premium_coverage: 1_826.1000
+    msp_part_b_premium_coverage_before_medicaid: 1_826.1000
+
+# T status isn't on the list in any month of 2027, 0 x $209.40 = $0.
+- name: A true answer for T status gives nothing in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *t_status
+  output: *zero
+
+# 42 USC 1396b(v)(5)(B)(iv) keeps Compact residents, 12 x $202.90 = $2,434.80.
+- name: A Compact resident's true answer holds after September 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *resident
+    immigration_status: COFA_RESIDENT
+    is_medicare_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+  output: *full
