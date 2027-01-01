@@ -234,7 +234,8 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
        family says the two aren't married, or either has a false input for
        the role step 4 gives them. A tax unit whose ``filing_status`` input is JOINT
        skips the age test, since only a married couple files jointly (26 USC
-       6013(a)).
+       6013(a)). Otherwise exclude candidates with a false
+       ``is_related_to_head_or_spouse`` input unless all candidates have it.
 
     Only married people file separately (26 USC 1(d)), so two people who
     each file the only separate returns in their household (``filing_status``
@@ -939,6 +940,7 @@ _FALLBACK_INPUTS = (
     "is_in_k12_school",
     "is_in_secondary_school",
     "is_permanently_and_totally_disabled",
+    "is_related_to_head_or_spouse",
 )
 
 
@@ -974,11 +976,14 @@ def _fallback_years(members, people, default_period):
 
     An undated input lands in the default period, so it names that year. The
     default period alone doesn't: Simulation's default input year can differ
-    from the year a payload's inputs are dated for.
+    from the year a payload's inputs are dated for. Nor does a relationship
+    input: in a year without ages, defaults would settle the couple.
     """
     years = set()
     for name in members:
         for variable in _FALLBACK_INPUTS + ("monthly_age",):
+            if variable == "is_related_to_head_or_spouse":
+                continue
             for start, _ in _dated_values(people[name], variable, default_period):
                 if start is not None:
                     years.add(start.year)
@@ -1144,6 +1149,14 @@ def _fallback_pair_in_year(
             for name in adults
             if not _is_true(value(name, "is_tax_unit_dependent"))
         ] or adults
+        # As in head_or_spouse_candidates. Only a couple files jointly, so with
+        # a JOINT return (no age test) everybody stays a candidate.
+        if age_test:
+            candidates = [
+                name
+                for name in candidates
+                if _is_true(value(name, "is_related_to_head_or_spouse", True))
+            ] or candidates
 
         p_head = head
         p_spouse = spouse

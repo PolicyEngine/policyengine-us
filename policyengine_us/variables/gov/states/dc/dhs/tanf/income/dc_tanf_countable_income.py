@@ -3,6 +3,7 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_parent_entries,
     dc_tanf_receives_ssi,
+    dc_tanf_unrelated_child,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
@@ -21,9 +22,8 @@ def deemed_parent_wages(person, period, parameters):
     home = person.spm_unit
     member = person("dc_tanf_is_assistance_unit_member", period)
     adult = person("is_tax_unit_head_or_spouse", period)
-    child = person("dc_pap_eligible_child", period) & ~person(
-        "dc_gac_eligible_child", period
-    )
+    unrelated_child = dc_tanf_unrelated_child(person, period)
+    child = person("dc_pap_eligible_child", period) & ~unrelated_child
     year = period.this_year
     _, parent, others_named, _ = dc_tanf_parent_entries(person, period, child)
     # Another family's explicit is_parent can suppress the inferred value.
@@ -49,10 +49,7 @@ def deemed_parent_wages(person, period, parameters):
     # Removing a separate filer must not replace that person's income
     # with a full grant when the SSI parent has wages to deem.
     separate_filer = home.any(
-        adult
-        & ~member
-        & ~may_be_parent
-        & person.tax_unit.any(person("dc_gac_eligible_child", period))
+        adult & ~member & ~may_be_parent & person.tax_unit.any(unrelated_child)
     )
     must_work = home.any(
         member & adult & ~person("dc_tanf_work_requirement_exempt", period)

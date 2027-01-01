@@ -1,0 +1,33 @@
+description: Los Angeles County deducts these additional cash income sources from each General Relief case's budget.
+values:
+  2022-01-01:
+    - pension_income
+    - military_retirement_income
+    - retirement_distributions
+    - railroad_benefits_excluding_lump_sums
+    - interest_income
+    - dividend_income
+    - rental_income
+    - farm_rent_income
+    - farm_operations_income
+    - partnership_s_corp_income
+    - estate_income
+    - capital_gains
+    - non_sch_d_capital_gains
+    - disability_benefits
+    - workers_compensation
+    - survivor_benefits
+    - alimony_income
+    - strike_benefits
+    - financial_assistance
+    - gambling_winnings
+    - miscellaneous_income
+metadata:
+  unit: list
+  period: year
+  label: Additional cash income by Los Angeles County General Relief case
+  reference:
+    - title: Los Angeles County Code 2.102.100(A), Income Exemption Assessment
+      href: https://dpss.lacounty.gov/content/dam/dpss/documents/en/gr/gr-redesign/assessments/Income%20Exemption%20Assessment.pdf#page=2
+    - title: GR 44-101 Income
+      href: https://my.dpss.lacounty.gov/public/en/home/epolicy/program/gr/income/income.html

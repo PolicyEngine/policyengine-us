@@ -128,8 +128,10 @@
       home1: {members: [head1, spouse1], state_code: ME}
   output:
     me_529_plan_subtraction: 1000
-    # The 1,000 subtraction lowers tax by 82.94.
-    me_income_tax: 11815.51
+    # 200,000 - 1,000 - 12,600 - 2 x 4,000 = 178,400.
+    # Under § 5111(3-D), 2,041 + 7.95% x (178,400 - 41,850) = 12,896.73.
+    # The 1,000 subtraction lowers tax by 79.50.
+    me_income_tax: 12896.73
 
 - name: 2025 ambiguous wages retain the federal AGI fallback
   period: 2025
@@ -158,3 +160,34 @@
       home: {members: [parent, child], state_code: ME}
   output:
     me_529_plan_subtraction: 0
+
+- name: 2015 Maine allows ambiguous wages when even the higher cent meets the joint limit
+  period: 2015
+  input:
+    people:
+      head1: {age: 68, is_tax_unit_head: true, employment_income: 134004.65, social_security_retirement: 34216.58, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse1: {age: 67, is_tax_unit_spouse: true, employment_income: 21764.14, social_security_retirement: 17820.12}
+      head2: {age: 68, is_tax_unit_head: true, employment_income: 134004.66, social_security_retirement: 34216.58, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse2: {age: 67, is_tax_unit_spouse: true, employment_income: 21764.14, social_security_retirement: 17820.12}
+      head3: {age: 68, is_tax_unit_head: true, employment_income: 134004.65, social_security_retirement: 34216.58, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse3: {age: 67, is_tax_unit_spouse: true, employment_income: 21764.13, social_security_retirement: 17820.12}
+      head4: {age: 68, is_tax_unit_head: true, employment_income: 134004.65, social_security_retirement: 34216.58, investment_in_529_plan_indv: 250, count_529_contribution_beneficiaries: 1}
+      spouse4: {age: 67, is_tax_unit_spouse: true, employment_income: 21764.15, social_security_retirement: 17820.12}
+    tax_units:
+      unit1: {members: [head1, spouse1], filing_status: JOINT}
+      unit2: {members: [head2, spouse2], filing_status: JOINT}
+      unit3: {members: [head3, spouse3], filing_status: JOINT}
+      unit4: {members: [head4, spouse4], filing_status: JOINT}
+    households:
+      home1: {members: [head1, spouse1], state_code: ME}
+      home2: {members: [head2, spouse2], state_code: ME}
+      home3: {members: [head3, spouse3], state_code: ME}
+      home4: {members: [head4, spouse4], state_code: ME}
+  output:
+    # IRC 86(a)(2)(B): 85% of (34,216.58 + 17,820.12) rounds to 44,231.20.
+    # Both first wages store as 134,004.65625. Using 134,004.66 gives
+    # AGIs of 200,000, 200,000, 199,999.99 and 200,000.01 respectively.
+    # Maine PL 2005, c. 519, LLL-3 allows min(250, 1 x 250) at equality.
+    # Only the last return could exceed the limit, so it retains zero.
+    me_529_plan_subtraction_agi_eligible: [true, true, true, false]
+    me_529_plan_subtraction: [250, 250, 250, 0]

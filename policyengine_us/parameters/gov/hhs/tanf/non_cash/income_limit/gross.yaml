@@ -123,6 +123,11 @@ ND:
   2015-10-01: 2
 OH:
   2015-10-01: 1.3
+  # Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024: "gross income at
+  # or below two hundred per cent of the federal poverty level", with or without
+  # an elderly or disabled member. The household must also be given a notice and a
+  # text message about the Ohio careline, which the model assumes.
+  2024-10-01: 2
 OK:
   2015-10-01: 1.3
 OR:
@@ -172,6 +177,12 @@ metadata:
   period: year
   label: SNAP BBCE gross income limit
   reference:
+    - title: "Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024"
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+    - title: "Ohio Adm. Code 5101:4-2-02(B)(1), effective November 1, 2026"
+      href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20261101.pdf#page=1
+    - title: "Ohio Food Assistance Transmittal Letter 451 (August 9, 2024)"
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Transmittal%20Letters/2024/FATL_451_-_BBCE.pdf#page=1
     - title: "Indiana Senate Enrolled Act 1 (2026), Section 5, amending IC 12-14-30-4 (effective July 1, 2026)"
       href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=3
     - title: "Indiana DFR SNAP/TANF Program Policy Manual Transmittal #11 (2026): April 2026 removal of BBCE from sections 2414.10.05 and 3005.05.00"
