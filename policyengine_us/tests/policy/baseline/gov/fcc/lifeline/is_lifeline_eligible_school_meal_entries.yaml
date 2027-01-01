@@ -94,3 +94,25 @@
       u2: {<<: *enters_income, members: [p2, c2]}
   output:
     lifeline: [0, 111]
+
+- name: The first family enters that it qualifies for free school meals by category
+  period: 2015
+  input:
+    <<: *two_families
+    spm_units:
+      u1: {<<: *blank, members: [p1, c1], meets_school_meal_categorical_eligibility: true}
+      u2: *blank
+  output:
+    # $32,000 is over both income limits, so only the entry opens the lunch route.
+    lifeline: [111, 0]
+
+- name: The first family's child is entered as qualifying for free school meals by category
+  period: 2015
+  input:
+    <<: *two_families
+    people: {<<: *people, c1: {<<: *child, is_school_meal_categorically_eligible: true}}
+    spm_units:
+      u1: {<<: *blank, members: [p1, c1]}
+      u2: *blank
+  output:
+    lifeline: [111, 0]
