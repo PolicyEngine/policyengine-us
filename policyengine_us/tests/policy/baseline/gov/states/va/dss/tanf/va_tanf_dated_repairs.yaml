@@ -1,0 +1,84 @@
+# Virginia TANF Manual §§ 302.8 A–B and 304 Appendix 2, Arlington.
+# Four people get $681 until the younger parent turns 18. Then 2 × $489.
+- name: Younger parent turns 18 in December
+  period: 2026
+  input: &generations
+    people: &december
+      older: &older {age: 48, person_id: 1}
+      younger: &younger {age: 18, person_id: 2, parent_1_id: 1, social_security_birth_month: 12}
+      schoolchild: &schoolchild {age: 7, person_id: 3, parent_1_id: 1}
+      baby: &baby {age: 1, person_id: 4, parent_1_id: 2}
+    tax_units: &four
+      first: &first {members: [older, younger, schoolchild, baby]}
+    families: *four
+    spm_units: *four
+    households:
+      first: &home {<<: *first, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    va_tanf: {2026-11: 681, 2026-12: 978, 2026: 8469} # 11 × 681 + 978
+
+- name: Younger parent turns 18 in July
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *december, younger: {<<: *younger, social_security_birth_month: 7}}
+  output:
+    va_tanf: 9954 # 6 × (681 + 978)
+
+- name: Younger parent turns 18 in January
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *december, younger: {<<: *younger, social_security_birth_month: 1}}
+  output:
+    va_tanf: 11736 # 12 × 978
+
+- name: December parent beside a parent with no reported birth month
+  period: 2026
+  input: &birthdays
+    people:
+      <<: *december
+      adult: {age: 48, person_id: 5}
+      parent: {age: 18, person_id: 6, parent_1_id: 5}
+      child: {age: 7, person_id: 7, parent_1_id: 5}
+      infant: {age: 1, person_id: 8, parent_1_id: 6}
+    tax_units: &both
+      first: *first
+      second: &second {members: [adult, parent, child, infant]}
+    families: *both
+    spm_units: *both
+    households:
+      first: *home
+      second: &other {<<: [*second, *home]}
+  output:
+    va_tanf: [8469, 11736] # Missing month keeps 12 × 978.
+
+- name: Parent with no reported month before the December parent
+  period: 2026
+  input:
+    <<: *birthdays
+    spm_units: {second: *second, first: *first}
+  output:
+    va_tanf: [11736, 8469]
+
+- name: July parent beside a January parent
+  period: 2026
+  input: &summer
+    <<: *birthdays
+    people:
+      <<: *december
+      younger: {<<: *younger, social_security_birth_month: 7}
+      adult: {age: 48, person_id: 5}
+      parent: {age: 18, person_id: 6, parent_1_id: 5, social_security_birth_month: 1}
+      child: {age: 7, person_id: 7, parent_1_id: 5}
+      infant: {age: 1, person_id: 8, parent_1_id: 6}
+  output:
+    va_tanf: [9954, 11736]
+
+- name: January parent before the July parent
+  period: 2026
+  input:
+    <<: *summer
+    spm_units: {second: *second, first: *first}
+  output:
+    va_tanf: [11736, 9954]

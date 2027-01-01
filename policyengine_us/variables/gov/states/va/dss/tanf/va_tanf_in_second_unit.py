@@ -23,7 +23,9 @@ class va_tanf_in_second_unit(Variable):
             return linked
 
         months = period.get_subperiods(MONTH)
-        child = person("va_tanf_is_dependent_child", months[0])
+        # Identify the potential units at year end. A younger parent can
+        # still be a minor in earlier months (§ 302.8 A).
+        child = person("va_tanf_is_dependent_child", months[-1])
         adult = ~child
         unit = person.spm_unit
         unit_id = unit.reference_entity.members_entity_id
@@ -54,9 +56,13 @@ class va_tanf_in_second_unit(Variable):
             if not np.any(eligible):
                 break
             limit = parameters(month).gov.states.va.dss.tanf.eligibility.age_limit
-            valid = person("va_tanf_is_dependent_child", month) == child
+            minor = person("age_in_month", month) < limit.non_student
+            minor_parent = younger & minor
+            valid = person("va_tanf_is_dependent_child", month) == (
+                child | minor_parent
+            )
             valid &= person("va_tanf_unit_member", month)
-            valid &= child | (person("age_in_month", month) >= limit.non_student)
+            valid &= child | younger | ~minor
             sources = parameters(month).gov.hhs.tanf.cash.income.sources
             for source in (*sources.earned, *sources.unearned):
                 valid &= add(person, month, [source]) == 0
@@ -78,3 +84,25 @@ class va_tanf_second_unit_size(Variable):
     label = "Size of the second Virginia TANF assistance unit"
     reference = va_tanf_in_second_unit.reference
     adds = ["va_tanf_in_second_unit"]
+
+
+def monthly_second_unit_size(spm_unit, period, parameters):
+    year = period.this_year
+    size = spm_unit("va_tanf_second_unit_size", year)
+    if not np.any(size):
+        return size
+    person = spm_unit.members
+    parent = person("va_tanf_in_second_unit", year) & ~person(
+        "va_tanf_is_dependent_child", year.get_subperiods(MONTH)[-1]
+    )
+    limit = parameters(period).gov.states.va.dss.tanf.eligibility.age_limit.non_student
+    age = person("age_in_month", period)
+    birth = person("social_security_birth_month", year)
+    # Annual age is age at year end. Prefer an actual monthly age.
+    before_birthday = (
+        (person("age", year) == limit)
+        & (birth > period.start.month)
+        & (birth <= 12)
+        & ~person("medicaid_ltss_monthly_age_explicit_marker", period)
+    )
+    return where(spm_unit.any(parent & ((age < limit) | before_birthday)), 0, size)

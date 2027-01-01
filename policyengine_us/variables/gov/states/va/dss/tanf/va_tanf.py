@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_grant_standard import (
     grant_standard,
 )
+from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_in_second_unit import (
+    monthly_second_unit_size,
+)
 
 
 class va_tanf(Variable):
@@ -65,7 +68,7 @@ class va_tanf(Variable):
         combined = payable(payment, maximum)
         if period.start < (2018, 10, 1):
             return combined
-        second = spm_unit("va_tanf_second_unit_size", period.this_year)
+        second = monthly_second_unit_size(spm_unit, period, parameters)
         if not np.any(second):
             return combined
         # Manual § 302.8 B. Each unit has one parent and no income.
