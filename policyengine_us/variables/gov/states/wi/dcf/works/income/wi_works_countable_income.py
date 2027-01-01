@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     earnings_and_profit,
+    reported_values,
     unit_values,
 )
 
@@ -64,10 +65,17 @@ def unit_income(spm_unit, period, parameters, *, use_input=True):
             - annual_cents(child_support)
         )
         group = spm_unit.sum(where(member, cents, 0)) / (100 * MONTHS_IN_YEAR)
+        # For an unknown group preserve the entered monthly vector only
+        # within the reporting unit. Other units still need restored wages.
+        name = "tanf_gross_earned_income"
+        reported = np.not_equal(reported_values(person, name, period), None)
+        whole_earnings = where(
+            spm_unit.any(reported),
+            spm_unit.sum(person(name, period)),
+            spm_unit.sum(earnings),
+        )
         whole_unit = (
-            spm_unit.sum(earnings)
-            + spm_unit.sum(unearned)
-            - spm_unit.sum(child_support)
+            whole_earnings + spm_unit.sum(unearned) - spm_unit.sum(child_support)
         )
         return where(spm_unit("wi_works_group_is_known", year), group, whole_unit)
 
