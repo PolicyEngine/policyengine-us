@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility._pregnancy import (
+    dependent_child,
+)
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_immigration_status_eligible import (
     passes_waiting_period,
 )
@@ -71,6 +75,10 @@ def calculated_unit_member(person, period, parameters, *, qualified=None):
     family_member = person("ne_adc_caretaker", year) | person(
         "is_person_demographic_tanf_eligible", period
     )
+    if period.start.year >= FIRST_MODELED_YEAR:
+        # Federal eligibility uses annual age and can omit the child
+        # even in the months leading up to the birthday.
+        family_member = family_member | dependent_child(person, period, parameters)
     if qualified is None:
         qualified = monthly_qualification(person, period, parameters, grant=False)
     return family_member & qualified & (person("ssi", period) <= 0)

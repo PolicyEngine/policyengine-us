@@ -471,7 +471,7 @@
     # By law $1,172 and $1,464: K gets 4 × $293 for March to June.
     ne_adc: {2015: [1_190.2000, 1_464]}  # A gets 4 × $366
 
-- name: L - A child turning 18 in July qualifies the home through June
+- name: L - A child turning 18 in July qualifies the home through July
   keywords: [monthly_age]
   absolute_error_margin: 0.001
   period: 2015
@@ -507,10 +507,10 @@
     households:
       home: {members: [parent, child], state_code: {2015: NE}}
   output:
-    ne_adc_eligible: &through_june {2015-01: true, 2015-06: true, 2015-07: false, 2015-09: true}
+    ne_adc_eligible: &through_july {2015-01: true, 2015-06: true, 2015-07: true, 2015-09: true}
     # By law $3,515: 7 × $293 for two + 4 × $366. July, the month of the 18th
     # birthday, counts.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366 as July's four reaches six
+    ne_adc: {2015: 3_515}
 
 - name: M - After the July birthday pregnancy month six qualifies the home
   keywords: [monthly_age]
@@ -525,10 +525,10 @@
         is_tax_unit_head: {2015: true}
       child: *july_birthday
   output:
-    ne_adc_eligible: &birthday_gap {2015-01: true, 2015-06: true, 2015-07: false, 2015-08: false, 2015-09: true}
+    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: true, 2015-08: false, 2015-09: true}
     # By law $3,515: 7 × $293 for two + 4 × $366. July, the month of the 18th
     # birthday, counts.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366
+    ne_adc: {2015: 3_515}
 
 - name: N - A child turning 18 in April qualifies the home through April
   keywords: [monthly_age]
@@ -549,9 +549,9 @@
     # 468 NAC 2-007 counts the month of the 18th birthday.
     ne_adc_eligible: {2015-03: true, 2015-04: true, 2015-05: false, 2015-06: false, 2015-07: false, 2015-09: true}
     # By law $2,636: 4 × $293 for two + 4 × $366.
-    ne_adc: {2015: 2_654.2000}  # 4 × $297.55 + 4 × $366
+    ne_adc: {2015: 2_636}
 
-- name: O - A secondary school student turning 19 in July qualifies the home through June
+- name: O - A secondary school student turning 19 in July qualifies the home through July
   keywords: [monthly_age]
   absolute_error_margin: 0.001
   period: 2015
@@ -579,10 +579,10 @@
           2015-11: 19
           2015-12: 19
   output:
-    ne_adc_eligible: *through_june
+    ne_adc_eligible: *through_july
     # By law $3,515: 7 × $293 for two + 4 × $366. July, the month of the 19th
     # birthday, counts.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366 as July's four reaches six
+    ne_adc: {2015: 3_515}
 
 - name: P - A pregnant teenager qualifies herself until turning 18 in July
   keywords: [monthly_age]
@@ -599,7 +599,7 @@
     tax_units:
       tax: {members: [woman]}
   output:
-    ne_adc_eligible: *birthday_gap
+    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: false, 2015-08: false, 2015-09: true}
     # By law $1,464: 4 × $366. Alone in the home a 17-year-old isn't a dependent
     # child herself (468 NAC 2-006.01), so nothing is due before month six.
     ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366
@@ -635,8 +635,6 @@
           2015-06: 18
   output:
     ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false, 2015-09: true}
-    # By law $1,757: $293 for two + 4 × $366. Somebody who is 18 in all twelve
-    # months turned 18 in January, and the month of the birthday counts.
     ne_adc: {2015: 1_464.0000}  # 4 × $366
 
 - name: S - The July birthday qualifies only the first home
@@ -657,11 +655,11 @@
   output:
     ne_adc_eligible:
       2015-06: [true, false]
-      2015-07: [false, false]
+      2015-07: [true, false]
       2015-09: [true, true]
     # By law $3,515 and $1,464: the family gets 7 × $293 + 4 × $366. July, the
     # month of the 18th birthday, counts.
-    ne_adc: {2015: [3_249.3000, 1_464.0000]}  # 6 × $297.55 + 4 × $366, then 4 × $366
+    ne_adc: {2015: [3_515, 1_464]}  # Second home gets 4 × $366
 
 - name: T - The July birthday qualifies only the second home
   keywords: [monthly_age]
@@ -681,11 +679,11 @@
   output:
     ne_adc_eligible:
       2015-06: [false, true]
-      2015-07: [false, false]
+      2015-07: [false, true]
       2015-09: [true, true]
     # By law $1,464 and $3,515: the family gets 7 × $293 + 4 × $366. July, the
     # month of the 18th birthday, counts.
-    ne_adc: {2015: [1_464.0000, 3_249.3000]}  # 4 × $366, then 6 × $297.55 + 4 × $366
+    ne_adc: {2015: [1_464, 3_515]}  # First home gets 4 × $366
 
 - name: U - A June birthday keeps June, for 18 and for 19 in secondary school
   keywords: [monthly_age]
@@ -734,7 +732,7 @@
       2015-07: [false, false, false]
       2015-09: [true, true, true]
     # By law $1,464, $3,222 and $3,222: each family gets 6 × $293 + 4 × $366.
-    ne_adc: {2015: [1_464.0000, 3_249.3000, 3_249.3000]}  # 4 × $366, then 6 × $297.55 + 4 × $366 twice
+    ne_adc: {2015: [1_464, 3_222, 3_222]}  # First home gets 4 × $366
 
 - name: V - A June birthday beside a woman without a child, the family first
   keywords: [monthly_age]
@@ -754,7 +752,7 @@
       single: {members: [woman], state_code: {2015: NE}}
   output:
     # By law $3,222 and $1,464: the family gets 6 × $293 + 4 × $366.
-    ne_adc: {2015: [3_249.3000, 1_464.0000]}  # 6 × $297.55 + 4 × $366, then 4 × $366
+    ne_adc: {2015: [3_222, 1_464]}  # Second home gets 4 × $366
 
 # W has one in January, three in March and five in May, so June is month six.
 # June pays $297.55 and months seven through nine run from July to September.

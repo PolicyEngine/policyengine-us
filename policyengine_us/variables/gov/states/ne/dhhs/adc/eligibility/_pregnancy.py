@@ -1,13 +1,13 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
-    monthly_qualification,
-)
 
 
 def dependent_child(members, period, parameters):
     p = parameters(period).gov
-    age = members("age_in_month", period)
+    # 468 NAC 2-007 covers the entire birthday month. In January use
+    # January's age because the prior month belongs to another year.
+    before = period.last_month if period.start.month > 1 else period
+    age = members("age_in_month", before)
     is_student = members("is_in_secondary_school", period)
     age_limits = p.hhs.tanf.cash.eligibility.age_limit
     return age < where(is_student, age_limits.student, age_limits.non_student)
@@ -40,6 +40,10 @@ def qualifying_pregnancy(members, period, parameters):
 
 def outside_unborn_unit(person, period, parameters):
     """People outside a grant unit whose only dependent child is unborn."""
+    from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+        monthly_qualification,
+    )
+
     member = person("ne_adc_unit_member", period)
     qualified = monthly_qualification(person, period, parameters, grant=True)
     pregnant = member & qualified & qualifying_pregnancy(person, period, parameters)
