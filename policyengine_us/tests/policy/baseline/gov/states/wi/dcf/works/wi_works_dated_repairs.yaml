@@ -1,0 +1,31 @@
+- name: February subsidy outside W-2 counts toward the parent's hours
+  period: 2026
+  input: &pair
+    people:
+      a: &worker
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 32
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: false, 2026-03: true, 2026-04: false, 2026-05: true, 2026-06: false, 2026-07: true, 2026-08: false, 2026-09: true, 2026-10: false, 2026-11: true, 2026-12: true}
+      c: &child {age: 5}
+    marital_units: &single
+      a: &a {members: [a]}
+      c: &c {members: [c]}
+    tax_units: &pair_units
+      ac: &ac {members: [a, c]}
+    spm_units:
+      ac:
+        <<: *ac
+        wi_works_unsubsidized_hours: {2026-01: 40, 2026-02: 40, 2026-03: 40, 2026-04: 0, 2026-05: 40, 2026-06: 0, 2026-07: 40, 2026-08: 0, 2026-09: 40, 2026-10: 0, 2026-11: 40, 2026-12: 40}
+    households:
+      home: &home {<<: *ac, state_code: WI}
+  # Manual 7.4.1.5 counts February, leaving four months x $653.
+  output: {wi_works: 2612.0000}
+
+- name: Parent without a separate February hours report
+  period: 2026
+  input:
+    <<: *pair
+    spm_units: *pair_units
+  # Five false months x $653 when no additional hours are reported.
+  output: {wi_works: 3265.0000}
