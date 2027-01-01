@@ -1,1 +1,1 @@
-SNAP now counts no rent as earned when managed properties show an annual loss of $2 or more. Smaller losses still look like a blank answer, so enter zero for a loss.
+SNAP applies management hours to all net rent when the managed amount is omitted. An entered loss, including $1 or $1.99, leaves all positive net rent unearned. In prior-year flat arrays without individual records, the legacy -1 blank still cannot be distinguished from a $1 annual loss.

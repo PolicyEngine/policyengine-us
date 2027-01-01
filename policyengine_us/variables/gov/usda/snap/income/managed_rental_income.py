@@ -8,10 +8,10 @@ class managed_rental_income(Variable):
     label = "Net rent from managed properties"
     documentation = (
         "Part of rental_income covered by rental_management_hours_per_week. "
-        "Omit when the hours apply to all rent. Enter zero if none qualifies "
-        "or if the managed properties make a loss. A loss entered as a negative "
-        "amount counts as zero, except that annual losses under $2 are treated "
-        "as blank."
+        "Omit when the hours apply to all rent. Enter zero if none qualifies. "
+        "A reported loss counts as zero profit. Prior-year flat arrays without "
+        "person records use -1 for a blank. Use individual records to carry "
+        "an actual $1 loss forward."
     )
     default_value = -1
     unit = USD

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values
 
 
 class snap_earned_rental_income(Variable):
@@ -16,9 +17,19 @@ class snap_earned_rental_income(Variable):
         threshold = parameters(period).gov.usda.snap.income.rental_management_hours
         hours = person("rental_management_hours_per_week", period)
         rent = max_(person("rental_income", period), 0)
-        managed = person("managed_rental_income", period)
-        # Another household's earlier-year entry can uprate a blank from
-        # -1 to about -1.03. Keep that range blank but count larger losses as zero.
-        blank = (managed < 0) & (managed > -2)
-        amount = where(blank, rent, clip(managed, 0, rent))
+        name = "managed_rental_income"
+        years = person.get_holder(name).get_input_periods(person.simulation.branch_name)
+        entered = np.zeros(person.count, dtype=bool)
+        for year in sorted(years, reverse=True):
+            if year.start > period.start:
+                continue
+            values = entered_values(person, name, year)
+            if values is None:
+                # Legacy flat arrays use -1 for a carried blank. Check the
+                # original array, before uprating, only when records are absent.
+                entered = (year == period) | (person(name, year) != -1)
+                break
+            entered |= np.array([value is not None for value in values])
+        managed = person(name, period)
+        amount = where(entered, clip(managed, 0, rent), rent)
         return where(hours >= threshold, amount, 0)

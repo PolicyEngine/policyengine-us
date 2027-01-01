@@ -1,4 +1,4 @@
-- name: Managed losses leave only unearned rent, including at the $2 cutoff.
+- name: Managed losses leave only unearned rent, including losses of $1 and $1.99.
   period: 2027-01
   absolute_error_margin: 0.001
   input:
@@ -12,10 +12,11 @@
       2027: [-600, -25_000, -1, 0, 5_000, -600, -2, -1.99]
   output:
     # 7 CFR 273.9(b)(1)(ii): only qualifying net rent at 20+ hours is earned.
-    # Blank defaults to all rent. 12,000 / 12 = 1,000. A partial year's
-    # split is 5,000 / 12 earned and 7,000 / 12 unearned.
-    snap_earned_rental_income: [0.0000, 0.0000, 1000.0000, 0.0000, 416.6667, 0.0000, 0.0000, 1000.0000]
-    snap_rental_income: [1000.0000, 1000.0000, 0.0000, 1000.0000, 583.3333, 1000.0000, 1000.0000, 0.0000]
+    # For every loss, including -1 and -1.99, max(0, loss) / 12 = 0 earned.
+    # Zero profit or 19.99 hours also leaves 12,000 / 12 = 1,000 unearned.
+    # Partial profit gives 5,000 / 12 earned and 7,000 / 12 unearned.
+    snap_earned_rental_income: [0.0000, 0.0000, 0.0000, 0.0000, 416.6667, 0.0000, 0.0000, 0.0000]
+    snap_rental_income: [1000.0000, 1000.0000, 1000.0000, 1000.0000, 583.3333, 1000.0000, 1000.0000, 1000.0000]
 
 - name: A loss removes the earned income deduction from the SNAP calculation.
   period: 2027-01
@@ -120,3 +121,75 @@
     # The second household's uprated amount is capped at 12,000 / 12.
     snap_earned_rental_income: [1000.0000, 1000.0000]
     snap_rental_income: [0.0000, 0.0000]
+
+- name: A blank stays earned beside a second household's long-carried loss.
+  period: 2060-01
+  input:
+    people:
+      first:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+      second:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+        managed_rental_income:
+          2026: -1
+    households:
+      one:
+        members: [first]
+        state_code: NE
+      two:
+        members: [second]
+        state_code: NE
+  output:
+    # At 20 hours the blank covers 12,000 / 12 = 1,000. The carried
+    # loss has no positive profit, leaving 12,000 / 12 unearned.
+    snap_earned_rental_income: [1000.0000, 0.0000]
+    snap_rental_income: [0.0000, 1000.0000]
+
+- name: A blank stays earned beside a first household's long-carried loss.
+  period: 2060-01
+  input:
+    people:
+      first:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+        managed_rental_income:
+          2026: -1
+      second:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+    households:
+      one:
+        members: [first]
+        state_code: NE
+      two:
+        members: [second]
+        state_code: NE
+  output:
+    # The loss leaves 12,000 / 12 unearned. The second person's hours
+    # apply to all 12,000 / 12 = 1,000 of monthly rent.
+    snap_earned_rental_income: [0.0000, 1000.0000]
+    snap_rental_income: [1000.0000, 0.0000]
+
+- name: Only positive managed profit is earned around zero and the former loss cutoff.
+  period: 2027-01
+  absolute_error_margin: 0.0001
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45, 45]
+    rental_income:
+      2027: [12_000, 12_000, 12_000, 12_000, 12_000, 12_000]
+    rental_management_hours_per_week:
+      2027: [20, 20, 20, 20, 20, 20]
+    managed_rental_income:
+      2027: [-2.01, -1.01, -0.99, -0.01, 0, 0.01]
+  output:
+    # At 20 hours only 0.01 / 12 is earned in the last case, leaving
+    # 11,999.99 / 12 unearned. All others leave 12,000 / 12 unearned.
+    snap_earned_rental_income: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0008]
+    snap_rental_income: [1000.0000, 1000.0000, 1000.0000, 1000.0000, 1000.0000, 999.9992]
