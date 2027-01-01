@@ -547,3 +547,51 @@
   output:
     # min(47,000, 2 × 26,200) and min(21,600, 26,200) in reverse order.
     co_collegeinvest_subtraction: [47_000.0000, 21_600.0000]
+
+- name: Disabled pensioner aged 70 with a paying sibling aged 60 before a non-disabled pensioner
+  period: 2026
+  input:
+    people:
+      payer: {age: 60, investment_in_529_plan_indv: 18_000}
+      sibling: {age: 70, taxable_private_pension_income: 12_500, is_permanently_and_totally_disabled: true}
+      other: {age: 60, investment_in_529_plan_indv: 18_000}
+      filer: {age: 70, taxable_private_pension_income: 12_500}
+    marital_units:
+      a: {members: [payer]}
+      b: {members: [sibling]}
+      c: {members: [other]}
+      d: {members: [filer]}
+    tax_units:
+      siblings: {members: [payer, sibling], filing_status: SINGLE}
+      control: {members: [other, filer], filing_status: SINGLE}
+    households:
+      one: {members: [payer, sibling], state_code: CO}
+      two: {members: [other, filer], state_code: CO}
+  output:
+    # IRC 152(c)(3)(B) still applies at 70. The payer gets min(18,000, 26,200).
+    # The other return's sole earner paid zero.
+    co_collegeinvest_subtraction: [18_000.0000, 0.0000]
+
+- name: Disabled pensioner aged 70 on a two-beneficiary return after a non-disabled pensioner
+  period: 2022
+  input:
+    people:
+      other: {age: 60, count_529_contribution_beneficiaries: 2}
+      filer: {age: 70, taxable_private_pension_income: 12_500}
+      reporter: {age: 60, count_529_contribution_beneficiaries: 2}
+      sibling: {age: 70, taxable_private_pension_income: 12_500, is_permanently_and_totally_disabled: true}
+    marital_units:
+      a: {members: [other]}
+      b: {members: [filer]}
+      c: {members: [reporter]}
+      d: {members: [sibling]}
+    tax_units:
+      control: {members: [other, filer], filing_status: SINGLE, investment_in_529_plan: 40_000}
+      siblings: {members: [reporter, sibling], filing_status: SINGLE, investment_in_529_plan: 40_000}
+    households:
+      one: {members: [other, filer], state_code: CO}
+      two: {members: [reporter, sibling], state_code: CO}
+  output:
+    # C.R.S. 39-22-104(4)(i)(II): min(40,000, 20,000) for the sole filer
+    # versus min(40,000, 2 × 20,000) for the sibling reporting two beneficiaries.
+    co_collegeinvest_subtraction: [20_000.0000, 40_000.0000]
