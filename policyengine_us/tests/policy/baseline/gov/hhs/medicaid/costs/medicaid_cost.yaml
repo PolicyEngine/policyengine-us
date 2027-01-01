@@ -1,0 +1,73 @@
+- name: Louisiana has no expansion group in 2015 even for an adult under 138 percent.
+  period: 2015
+  input:
+    state_code: LA
+    age: 30
+    employment_income_before_lsr: 12_000
+  output:
+    # 12,000 / 11,770 = 102%, but no eligible months before July 2016.
+    medicaid_category: NONE
+    medicaid_cost: 0
+
+- name: Louisiana expansion covers July through December while other coverage continues.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, employment_income_before_lsr: 12_000, medicaid_cost_if_enrolled: 5_694.0874}
+      pregnant: {age: 30, is_pregnant: true, medicaid_cost_if_enrolled: 6_000}
+      covered: {age: 30, medicaid_transitional_coverage_months: 12, medicaid_cost_if_enrolled: 6_000}
+      above: {age: 30, medicaid_income_level: 1.39, medicaid_cost_if_enrolled: 6_000}
+    tax_units:
+      a: {members: [adult]}
+      b: {members: [pregnant]}
+      c: {members: [covered]}
+      d: {members: [above]}
+    households:
+      a: {members: [adult], state_code: LA}
+      b: {members: [pregnant], state_code: LA}
+      c: {members: [covered], state_code: LA}
+      d: {members: [above], state_code: LA}
+  output:
+    # 5,694.0874 x 6/12. Pregnancy and full family coverage retain 12/12.
+    # 139% exceeds the adult limit.
+    medicaid_cost: [2_847.04, 6_000, 6_000, 0]
+
+- name: Alaska expansion covers September through December in 2015.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: AK
+    age: 30
+    employment_income_before_lsr: 12_000
+  output:
+    # 5,908.4326 x 4/12.
+    medicaid_category: ADULT
+    medicaid_cost: 1_969.48
+
+- name: Louisiana still covers the inclusive adult limit throughout 2018.
+  period: 2018
+  input:
+    state_code: LA
+    age: 30
+    medicaid_income_level: 1.38
+    medicaid_cost_if_enrolled: 6_000
+  output:
+    # 133% + 5 percentage points = 138%, so 6,000 x 12/12.
+    medicaid_category: ADULT
+    medicaid_cost: 6_000
+
+- name: Louisiana's medically needy limits cover an expansion adult for all of 2016.
+  period: 2016
+  input:
+    state_code: [LA, LA, LA, LA]
+    age: [40, 40, 40, 40]
+    employment_income_before_lsr: [12_000, 12_000, 12_000, 12_000]
+    meets_medicaid_medically_needy_limits: [false, true, false, false]
+    is_medically_needy_for_medicaid: [false, false, false, true]
+    medicaid_cost_if_enrolled: [6_000, 6_000, 6_000, 6_000]
+  output:
+    # 12,000 / 11,880 = 101%, so all four are in the expansion group from July: 6,000 x 6/12
+    # = 3,000. The other route, by its limits or as an entered answer, keeps 12/12.
+    medicaid_category: [ADULT, ADULT, ADULT, ADULT]
+    medicaid_cost: [3_000, 6_000, 3_000, 6_000]

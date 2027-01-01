@@ -11,16 +11,20 @@ from policyengine_us.model_api import *
 PRE_HR1_WAIVER_SNAPSHOT = "2025-07-03"
 
 
-def in_listed_abawd_waiver_area(p, state_code, county):
-    # p is gov.usda.snap.work_requirements.abawd at some instant. Sub-state
-    # waivers match the County enum name; statewide waivers match state_code.
+def in_listed_abawd_waiver_area(p, state_code, county, city):
+    # Sub-state waivers match enum names within the household's state.
     in_waived_county = np.zeros_like(state_code, dtype=bool)
     for state in p.waived_counties:
         in_waived_county |= (state_code == state.upper()) & np.isin(
             county,
             p.waived_counties[state],
         )
-    return in_waived_county | np.isin(state_code, p.waived_states)
+    in_waived_city = np.zeros_like(state_code, dtype=bool)
+    for state in p.waived_cities:
+        in_waived_city |= (state_code == state.upper()) & np.isin(
+            city, p.waived_cities[state]
+        )
+    return in_waived_county | in_waived_city | np.isin(state_code, p.waived_states)
 
 
 class is_in_snap_abawd_waived_area(Variable):
@@ -41,7 +45,8 @@ class is_in_snap_abawd_waived_area(Variable):
     documentation = (
         "Whether the person lives in an area where the USDA Food and "
         "Nutrition Service has waived the SNAP ABAWD time limit under "
-        "7 U.S.C. 2015(o)(4) and 7 CFR 273.24(f). Sub-state waivers are "
+        "7 U.S.C. 2015(o)(4) and 7 CFR 273.24(f). City waivers use the "
+        "household's snap_abawd_waived_city entry. County waivers are "
         "matched on the County enum name via county_str (which derives "
         "from county_fips when a FIPS code is provided, so either input "
         "form matches); statewide waivers are matched on state_code. A "
@@ -72,7 +77,10 @@ class is_in_snap_abawd_waived_area(Variable):
         p = parameters(period).gov.usda.snap.work_requirements.abawd
         county = person.household("county_str", period.this_year)
         state_code = person.household("state_code_str", period.this_year)
-        in_waived_area = in_listed_abawd_waiver_area(p, state_code, county)
+        city = person.household(
+            "snap_abawd_waived_city", period.this_year
+        ).decode_to_str()
+        in_waived_area = in_listed_abawd_waiver_area(p, state_code, county, city)
         # Through the snapshot day, the dated lists already are the
         # pre-enactment geography, so both switch values give current law.
         if (
@@ -85,4 +93,6 @@ class is_in_snap_abawd_waived_area(Variable):
         p_pre = parameters(
             PRE_HR1_WAIVER_SNAPSHOT
         ).gov.usda.snap.work_requirements.abawd
-        return in_waived_area | in_listed_abawd_waiver_area(p_pre, state_code, county)
+        return in_waived_area | in_listed_abawd_waiver_area(
+            p_pre, state_code, county, city
+        )

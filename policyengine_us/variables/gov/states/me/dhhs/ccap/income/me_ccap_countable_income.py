@@ -12,7 +12,9 @@ class me_ccap_countable_income(Variable):
         "are $140,000.04 and $140,000.05, and $150,650.93 and $150,650.94. "
         "For independent wards with assigned charges this total reports "
         "income of children in paid care. Each has a separate income test "
-        "and fee. Unassigned bills and undivided income still pool wards."
+        "and fee. Unassigned bills and undivided income still pool wards. "
+        "From 2020 through 2023 only the ward in care counts if just one has "
+        "care hours and parent IDs account for every own child reported."
     )
     unit = USD
     definition_period = MONTH

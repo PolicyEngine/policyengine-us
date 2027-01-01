@@ -266,24 +266,43 @@ class sd_ui(Variable):
       enter both inputs as these notes say.
 
     Claims that continue past January 1, and later claims. Each calendar year
-    is worked out on its own. The model charges a new waiting week and gives a
-    new maximum benefit in each one, whatever the claim has already used.
+    is worked out on its own, but a claim has one waiting week and one maximum
+    benefit.
+    - For a claim that began last year, enter its start day, as explained under
+      the maximum weekly benefit amount, and what it was paid before January 1 in
+      unemployment_insurance_benefits_already_paid. The model takes that off the
+      maximum benefit, and charges no second waiting week if it is above zero.
+    - If no amount is entered, the model uses its own benefit for last year, if
+      that year has the claim's start day and weeks_unemployed. A week out of work
+      for which the claim could be paid then also shows that the waiting week was
+      served. Enter an earlier benefit year, and the pay since, for both years. The
+      model counts pay for the four-times test up to the day the claim was filed,
+      so a claim has one result. If the two years give different ones, whichever
+      is wrong, the model doesn't use last year's benefit or weeks.
+    - Someone who lived in another state last year needs the amount entered: the
+      model works out South Dakota benefits only for a year with South Dakota as
+      the state.
+    - If neither is entered, the model charges a waiting week and gives the whole
+      maximum benefit, which can be too little or too much. Zero as the amount
+      paid doesn't show whether the waiting week was served. Then the model
+      charges one, unless last year's weeks show it.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
       claim's own benefit year as an earlier one.
-    - Enter all four wage inputs again for the new year:
+    - Enter the day the benefit year began as a negative number, as explained
+      under the maximum weekly benefit amount. The model then keeps last year's
+      amounts of the four wage inputs that have no entry for the new year:
       sd_ui_high_quarter_wages, sd_ui_base_period_wages,
       sd_ui_high_quarter_wages_after_removal and
-      sd_ui_base_period_wages_after_removal. Unlike the claim history, they
-      grow with incomes when carried over. Growth can raise the weekly benefit
-      amount and with it the four-times test. A claimant who met the test can
-      then fall short, and is paid only on the wages left, or nothing if those
-      are blank. If only some are entered again, the wages left can grow past
-      the full ones, and the model then refuses the claim.
-      sd_ui_second_high_quarter_wages grows too, but no formula reads it.
-    - Enter the day the benefit year began as a negative number, as explained
-      under the maximum weekly benefit amount.
+      sd_ui_base_period_wages_after_removal. Entering the same amounts again
+      gives the same result. With several people, either enter an input again for
+      all of them or for none.
+    - Without that day, they grow with incomes, as for a new claim. Growth can
+      raise the weekly benefit amount and with it the four-times test. A
+      claimant who met the test can then fall short, and is paid only on the
+      wages left, or nothing if those are blank.
+      sd_ui_second_high_quarter_wages always grows, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and sd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -333,8 +352,7 @@ class sd_ui(Variable):
     workers' compensation, and other offsets; concurrent-employer wage
     exclusions; limits on when seasonal wages can be used; the agency's
     nonstatutory 40-hour partial-benefit test; Extended Benefits; trade and
-    training extensions; work sharing; and weeks or benefits already used
-    before January 1.
+    training extensions; and work sharing.
 
     Microsimulation limitation: wage, weekly-earnings and claim-history inputs
     default to zero or false and are not imputed, so this program is inert in
@@ -371,9 +389,13 @@ class sd_ui(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.sd.dlr.unemployment_insurance
         weekly_payable = person("sd_ui_weekly_payable", period)
+        # The maximum is a total for the claim, so what it was paid before this year
+        # comes off it.
         maximum_benefit_amount = person("sd_ui_maximum_benefit_amount", period)
+        already_paid = person("sd_ui_benefits_already_paid", period)
+        left_to_pay = max_(maximum_benefit_amount - already_paid, 0)
         weeks_unemployed = person("weeks_unemployed", period)
-        weeks_paid = max_(weeks_unemployed - p.waiting_weeks, 0)
-        return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
+        waiting_weeks = person("sd_ui_waiting_weeks", period)
+        weeks_paid = max_(weeks_unemployed - waiting_weeks, 0)
+        return min_(weekly_payable * weeks_paid, left_to_pay)

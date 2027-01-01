@@ -1,1 +1,0 @@
-Wisconsin's school property tax credit and homestead credit count rent entered for one kind only, with or without heat, when it covers all of the person's rent. For example, entering only $5,600 of rent with heat gives a school credit of $134.40 in 2025 instead of $0.

@@ -1,0 +1,17 @@
+description: Utah counts net income from each of these businesses as earned income under the Child Care Assistance Program.
+values:
+  2020-01-01:
+    - sstb_self_employment_income
+    - farm_operations_income
+
+metadata:
+  unit: list
+  period: year
+  label: Utah CCAP business profit sources
+  reference:
+    - title: Utah Admin. Code R986-700-710(4)(a)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-700-710
+    - title: Utah Admin. Code R986-200-236(2)(h)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-200-236
+    - title: Utah DWS Office of Child Care subsidy fact sheet (OCC_2_09/24/25)
+      href: https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=2

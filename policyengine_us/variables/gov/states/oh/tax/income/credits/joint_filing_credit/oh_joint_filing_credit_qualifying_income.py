@@ -31,7 +31,7 @@ class oh_joint_filing_credit_qualifying_income(Variable):
         excluded = person("oh_joint_filing_credit_agi_subtractions", period)
         subtractions = excluded - deducted_gain
         # A deducted loss is a negative exclusion: taking it out adds it back, so
-        # wages count in full. Where an unspecified adjustment may be interest,
-        # the exclusion never turns into an addition.
+        # wages count in full. Before 2021 and off joint returns, the exclusion
+        # never turns into an addition.
         known = _exclusions_are_known(person, period)
         return agi - where(known, subtractions, max_(0, subtractions))

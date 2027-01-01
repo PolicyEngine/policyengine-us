@@ -1,0 +1,246 @@
+# Maine TANF Rule 124A II E(3)(b), Rules 125A and 127A, Table 2.
+- name: A dependent minor reports a baby whose only parent ID names the absent parent.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: Rent of 600 a month qualifies the dependent minor and baby for the housing allowance.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true, pre_subsidy_rent: 7_200}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # IV G. 600 exceeds half the grant. 9 * (686 + 300) + 3 * (705 + 300) = 11,889.
+    me_tanf: {2026-01: 986, 2026-10: 1_005, 2026: 11_889}
+
+- name: An own child count identifies the minor parent without an is_parent answer.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: Two distinct absent IDs show that nobody at home is the baby sister's caretaker.
+  period: 2026
+  input:
+    people:
+      older: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      sister: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 8, is_tax_unit_dependent: true}
+    household: {members: [older, sister], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false]
+    me_tanf_child_only: {2026-01: true}
+    # Rule 124A II E(1), E(3)(b). No caretaker, so 12 * 0 = 0.
+    me_tanf: {2026-01: 0, 2026-10: 0, 2026: 0}
+
+- name: An ID naming the resident mother identifies her directly.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: No IDs leave the existing age gap inference in place.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: The minor who heads the tax unit keeps the parent grant.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_head: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: An adult at home prevents the minor from maintaining the home.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+      adult: {age: 40, person_id: 3, is_tax_unit_head: true}
+    household: {members: [mother, baby, adult], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false, false]
+    me_tanf_child_only: {2026-01: false}
+    # Three people including an adult. 9 * 917 + 3 * 943 = 11,082.
+    me_tanf: {2026-01: 917, 2026-10: 943, 2026: 11_082}
+
+- name: A mother of 18 is an adult.
+  period: 2026
+  input:
+    people:
+      mother: {age: 18, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with an adult. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: A parent in the first home does not make a brother in the second home a parent.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+      brother: {age: 17, person_id: 1, is_tax_unit_dependent: true}
+      sister: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    tax_units:
+      parent: {members: [mother, baby]}
+      siblings: {members: [brother, sister]}
+    spm_units:
+      parent: {members: [mother, baby]}
+      siblings: {members: [brother, sister]}
+    households:
+      parent: {members: [mother, baby], state_code: ME}
+      siblings: {members: [brother, sister], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false, false, false]
+    me_tanf_child_only: {2026-01: [false, true]}
+    # Parent grant 9 * 686 + 3 * 705 = 8,289. One ID leaves the siblings on the
+    # two-child chart: 9 * 495 + 3 * 509 = 5,982.
+    me_tanf: {2026-01: [686, 495], 2026-10: [705, 509], 2026: [8_289, 5_982]}
+
+- name: Siblings first keep their amount when a parent reports a baby in another home.
+  period: 2026
+  input:
+    people:
+      brother: {age: 17, person_id: 1, is_tax_unit_dependent: true}
+      sister: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    tax_units:
+      siblings: {members: [brother, sister]}
+      parent: {members: [mother, baby]}
+    spm_units:
+      siblings: {members: [brother, sister]}
+      parent: {members: [mother, baby]}
+    households:
+      siblings: {members: [brother, sister], state_code: ME}
+      parent: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false, true, false]
+    me_tanf_child_only: {2026-01: [true, false]}
+    # Two-child chart for the siblings 9 * 495 + 3 * 509 = 5,982. Parent grant
+    # 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: [495, 686], 2026-10: [509, 705], 2026: [5_982, 8_289]}
+
+- name: A brother and sister alone need no explicit denial of parenthood.
+  period: 2026
+  input:
+    people:
+      brother: {age: 17, person_id: 1, is_tax_unit_dependent: true}
+      sister: {age: 1, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [brother, sister], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false]
+    me_tanf_child_only: {2026-01: true}
+    # One ID doesn't say that the brother isn't the parent. Two-child chart:
+    # 9 * 495 + 3 * 509 = 5,982.
+    me_tanf: {2026-01: 495, 2026-10: 509, 2026: 5_982}
+
+- name: A repeated ID names just one absent parent.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: Only the second ID names an absent parent.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      baby: {age: 1, person_id: 2, parent_2_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, baby], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+# Somebody less than 12 years younger isn't taken for a minor's child.
+- name: A sibling one year younger is not the child of a minor whose own child lives elsewhere.
+  period: 2026
+  input:
+    people:
+      older: {age: 17, person_id: 1, is_parent: true, is_tax_unit_dependent: true}
+      younger: {age: 16, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [older, younger], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false]
+    me_tanf_child_only: {2026-01: true}
+    # One ID doesn't rule out a caretaker, so the two-child chart stays as before.
+    # 9 * 495 + 3 * 509 = 5,982. By law nobody here is a caretaker, which a second
+    # parent ID for the younger one would say.
+    me_tanf: {2026-01: 495, 2026-10: 509, 2026: 5_982}
+
+- name: A child 11 years younger is not the minor's child.
+  period: 2026
+  input:
+    people:
+      older: {age: 17, person_id: 1, own_children_in_household: 1, is_tax_unit_dependent: true}
+      younger: {age: 6, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [older, younger], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [false, false]
+    me_tanf_child_only: {2026-01: true}
+
+- name: A child 12 years younger can be the minor's child.
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 5, person_id: 2, parent_1_id: 9, is_tax_unit_dependent: true}
+    household: {members: [mother, child], state_code: ME}
+  output:
+    me_tanf_minor_maintains_home: [true, false]
+    me_tanf_child_only: {2026-01: false}
+    # Two people with a parent. 9 * 686 + 3 * 705 = 8,289.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
