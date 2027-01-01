@@ -14,19 +14,19 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
     reference = "https://files.tax.utah.gov/tax/forms/current/tc-90cb.pdf#page=4"
     defined_for = StateCode.UT
     documentation = (
-        "Parent IDs identify the parents and grandparents of each prospective "
-        "claimant or spouse across returns. A flag without a resolved link "
-        "retains its household-wide exclusion for other returns. Neither "
-        "claimant nor spouse is excluded from their own return."
+        "Parent IDs can identify ancestors of either spouse across returns. "
+        "A flagged parent whose children account for every other resident "
+        "is a parent of each. A flag with no resolved filer link keeps its "
+        "household-wide exclusion for other returns. A partial link alone "
+        "cannot distinguish siblings from unrelated filers."
     )
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         income = person("ut_homeowner_renter_relief_member_income", period)
         filer = person("is_tax_unit_head_or_spouse", period)
-        flagged = person("is_parent_of_filer_or_spouse", period) | person(
-            "is_grandparent_of_filer_or_spouse", period
-        )
+        parent_flag = person("is_parent_of_filer_or_spouse", period)
+        flagged = parent_flag | person("is_grandparent_of_filer_or_spouse", period)
         parents = co_resident_parent_indices(person, period)
         if not np.any(flagged | (parents[0] >= 0) | (parents[1] >= 0)):
             return tax_unit.value_from_first_person(person.household.sum(income))
@@ -37,6 +37,22 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             for slot in parents:
                 ancestors.append(where(parent >= 0, slot[parent], -1))
         rows = np.arange(person.count)
+        # A two-person marital unit can span returns. Only share links
+        # within the home, and never treat a known parent as a spouse.
+        homes = person.household.reference_entity.members_entity_id
+        marriages = person.marital_unit.reference_entity.members_entity_id
+        paired_with_parent = np.any(
+            [(p >= 0) & (marriages[p] == marriages) for p in parents], axis=0
+        )
+        couple = (
+            (person.marital_unit.nb_persons() == 2)
+            & (person.marital_unit.min(homes) == person.marital_unit.max(homes))
+            & ~person.marital_unit.any(paired_with_parent)
+        )
+        parent_of_all_others = parent_flag & (
+            person("own_children_in_household", period)
+            == person.household.nb_persons() - 1
+        )
         linked = np.isin(rows, np.concatenate([a[filer] for a in ancestors]))
         units = tax_unit.members_entity_id
         total = np.zeros(person.count)
@@ -44,6 +60,8 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             related = np.zeros(person.count, dtype=bool)
             for ancestor in ancestors:
                 related = related | (ancestor == member)
+            related = related | (couple & person.marital_unit.any(related))
+            related = related | (parent_of_all_others[member] & (member != rows))
             related = person.tax_unit.any(filer & related)
             same_unit = units == units[member]
             excluded = related | (flagged[member] & (same_unit | ~linked[member]))

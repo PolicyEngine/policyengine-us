@@ -19,11 +19,12 @@ class ut_homeowner_renter_relief_household_income(Variable):
         "Counts adult household members' income: federal adjusted gross income "
         "plus nontaxable income (Utah Code 59-2a-101(15), (17)). A tax unit "
         "dependent's adjusted gross income is on their own return "
-        "(dependent_adjusted_gross_income). Members under 18 and members who "
-        "are a parent or grandparent of the claimant or spouse are left out "
-        "(59-2a-101(15)(b)). Reports the selected return's income. Without "
-        "an eligible claimant, prefer a return paying rent or property tax, "
-        "then an unflagged head, breaking ties in household order."
+        "(dependent_adjusted_gross_income). Members under 18 and members "
+        "identified as a parent or grandparent of the claimant or spouse "
+        "are left out (59-2a-101(15)(b)). Prefer the year's selected return. "
+        "For 2024 income without a current claimant, prefer the selected "
+        "2025 homeowner. Otherwise prefer a payer, then an unflagged head, "
+        "breaking ties in household order."
     )
     defined_for = StateCode.UT
 
@@ -40,16 +41,21 @@ class ut_homeowner_renter_relief_household_income(Variable):
         flagged = person("is_parent_of_filer_or_spouse", period) | person(
             "is_grandparent_of_filer_or_spouse", period
         )
-        priority = (~flagged).astype(int)
-        # 2024 supplies prior-year income for the first modeled credit.
-        if period.start.year >= 2025:
-            selected = person.tax_unit(
-                "ut_homeowner_renter_relief_selected_claimant", period
+        # Selection uses candidate income directly, never this report.
+        selected = person.tax_unit(
+            "ut_homeowner_renter_relief_selected_claimant", period
+        )
+        pays = person.tax_unit.any(
+            (person("rent", period) > 0) | (person("real_estate_taxes", period) > 0)
+        )
+        priority = (~flagged).astype(int) + 2 * pays + 8 * selected
+        if period.start.year == 2024:
+            claim_year = period.offset(1)
+            owner = person.tax_unit.any(person("real_estate_taxes", claim_year) > 0)
+            selected_owner = owner & person.tax_unit(
+                "ut_homeowner_renter_relief_selected_claimant", claim_year
             )
-            pays = person.tax_unit.any(
-                (person("rent", period) > 0) | (person("real_estate_taxes", period) > 0)
-            )
-            priority = priority + 2 * pays + 4 * selected
+            priority = priority + 4 * selected_owner
         rank = person.get_rank(person.household, -priority, condition=head)
         ranked = household.sum(income * head * (rank == 0))
         return where(different & household.any(head), ranked, first)

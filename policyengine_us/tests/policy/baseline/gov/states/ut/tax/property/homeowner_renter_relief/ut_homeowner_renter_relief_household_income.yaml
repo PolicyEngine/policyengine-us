@@ -125,3 +125,178 @@
     # Prior-year income of 10,000 + 2,000 excludes both ancestors.
     # The 1,412 maximum exceeds the owner's 1,000 property tax.
     ut_homeowners_credit: [1_000, 0, 0]
+
+- name: Utah review - separately filing spouses and an unrelated return
+  period: 2025
+  input:
+    people:
+      renter: {age: 70, employment_income: 9_000, rent: 16_000, ssi: 0}
+      spouse: {age: 68, employment_income: 5_000, parent_1_id: 3, ssi: 0}
+      parent: {age: 90, person_id: 3, employment_income: 3_000, is_parent_of_filer_or_spouse: true, ssi: 0}
+      other: {age: 70, employment_income: 9_000, rent: 14_000, ssi: 0}
+      roommate: {age: 68, employment_income: 5_000, parent_1_id: 6, ssi: 0}
+      unrelated: {age: 90, person_id: 6, employment_income: 3_000, is_parent_of_filer_or_spouse: true, own_children_in_household: 1, ssi: 0}
+    marital_units:
+      couple: {members: [renter, spouse]}
+      single1: {members: [parent]}
+      single2: {members: [other]}
+      single3: {members: [roommate]}
+      single4: {members: [unrelated]}
+    tax_units:
+      a: {members: [renter]}
+      b: {members: [spouse]}
+      c: {members: [parent]}
+      d: {members: [other]}
+      e: {members: [roommate]}
+      f: {members: [unrelated]}
+    households:
+      married: {members: [renter, spouse, parent], state_code: UT}
+      separate: {members: [other, roommate, unrelated], state_code: UT}
+  output:
+    # TC-90CB excludes the spouse's parent. At 9,000 + 5,000,
+    # min(16,000 x 9.5%, 1,412) = 1,412. The roommate's parent
+    # counts, so at 17,000 min(14,000 x 8.5%, 1,245) = 1,190.
+    ut_homeowner_renter_relief_household_income: [14_000, 17_000]
+    ut_renters_credit: [1_412, 0, 0, 1_190, 0, 0]
+
+- name: Utah review - two children exhaust the other residents
+  period: 2025
+  input:
+    people:
+      renter: {age: 70, employment_income: 9_000, rent: 14_000, ssi: 0}
+      sibling: {age: 68, employment_income: 5_000, parent_1_id: 3, ssi: 0}
+      parent: {age: 90, person_id: 3, employment_income: 3_000, is_parent_of_filer_or_spouse: true, own_children_in_household: 2, ssi: 0}
+    tax_units:
+      a: {members: [renter]}
+      b: {members: [sibling]}
+      c: {members: [parent]}
+    households:
+      home: {members: [renter, sibling, parent], state_code: UT}
+  output:
+    # Both residents are children. TC-90CB excludes 3,000 for each,
+    # while the parent counts all 17,000. At 14,000 of income,
+    # min(14,000 x 9.5%, 1,412) = 1,330.
+    ut_homeowner_renter_relief_candidate_income: [14_000, 14_000, 17_000]
+    ut_renters_credit: [1_330, 0, 0]
+
+- name: Utah review - prior income follows the selected homeowner in either order
+  period: 2025
+  input:
+    people:
+      owner: {age: 70, parent_1_id: {2024: 2}, employment_income: {2024: 26_000}, real_estate_taxes: 1_000, ssi: 0}
+      parent: {age: 90, person_id: {2024: 2}, employment_income: {2024: 25_000}, real_estate_taxes: 1_000, ssi: 0}
+      older: {age: 90, person_id: {2024: 3}, employment_income: {2024: 25_000}, real_estate_taxes: 1_000, ssi: 0}
+      younger: {age: 70, parent_1_id: {2024: 3}, employment_income: {2024: 26_000}, real_estate_taxes: 1_000, ssi: 0}
+    tax_units:
+      a: {members: [owner]}
+      b: {members: [parent]}
+      c: {members: [older]}
+      d: {members: [younger]}
+    households:
+      first: {members: [owner, parent], state_code: {2024: UT, 2025: UT}}
+      second: {members: [older, younger], state_code: {2024: UT, 2025: UT}}
+  output:
+    # The parents count 26,000 + 25,000 > 44,221. Each child excludes
+    # 25,000 under 59-2a-101(15)(b). At 26,000, min(1,000, 835) = 835.
+    ut_homeowner_renter_relief_selected_claimant: [true, false, false, true]
+    ut_homeowner_renter_relief_household_income: {2024: [26_000, 26_000]}
+    ut_homeowners_credit: [835, 0, 0, 835]
+
+- name: Utah review - separate spouses at the homeowner and renter limit
+  period: 2025
+  input:
+    people:
+      below: {age: 70, rent: 12_000, real_estate_taxes: 600, employment_income: {2024: 39_221, 2025: 39_221}}
+      spouse1: {age: 55, parent_1_id: {2024: 3, 2025: 3}, employment_income: {2024: 4_999.99, 2025: 4_999.99}}
+      parent1: {age: 90, person_id: {2024: 3, 2025: 3}, is_parent_of_filer_or_spouse: {2024: true, 2025: true}, employment_income: {2024: 3_000, 2025: 3_000}}
+      exact: {age: 70, rent: 12_000, real_estate_taxes: 600, employment_income: {2024: 39_221, 2025: 39_221}}
+      spouse2: {age: 55, parent_1_id: {2024: 6, 2025: 6}, employment_income: {2024: 5_000, 2025: 5_000}}
+      parent2: {age: 90, person_id: {2024: 6, 2025: 6}, is_parent_of_filer_or_spouse: {2024: true, 2025: true}, employment_income: {2024: 3_000, 2025: 3_000}}
+      above: {age: 70, rent: 12_000, real_estate_taxes: 600, employment_income: {2024: 39_221, 2025: 39_221}}
+      spouse3: {age: 55, parent_1_id: {2024: 9, 2025: 9}, employment_income: {2024: 5_000.01, 2025: 5_000.01}}
+      parent3: {age: 90, person_id: {2024: 9, 2025: 9}, is_parent_of_filer_or_spouse: {2024: true, 2025: true}, employment_income: {2024: 3_000, 2025: 3_000}}
+    marital_units:
+      pair1: {members: [below, spouse1]}
+      pair2: {members: [exact, spouse2]}
+      pair3: {members: [above, spouse3]}
+      single1: {members: [parent1]}
+      single2: {members: [parent2]}
+      single3: {members: [parent3]}
+    tax_units:
+      a: {members: [below]}
+      b: {members: [spouse1]}
+      c: {members: [parent1]}
+      d: {members: [exact]}
+      e: {members: [spouse2]}
+      f: {members: [parent2]}
+      g: {members: [above]}
+      h: {members: [spouse3]}
+      i: {members: [parent3]}
+    households:
+      low: {members: [below, spouse1, parent1], state_code: {2024: UT, 2025: UT}}
+      limit: {members: [exact, spouse2, parent2], state_code: {2024: UT, 2025: UT}}
+      high: {members: [above, spouse3, parent3], state_code: {2024: UT, 2025: UT}}
+  output:
+    # Excluding each spouse's parent leaves 44,220.99, 44,221 or
+    # 44,221.01. The first two qualify. The 2025 schedule caps both
+    # 12,000 x 2.5% = 300 and 600 of tax at 262.
+    ut_renters_credit: [262, 0, 0, 262, 0, 0, 0, 0, 0]
+    ut_homeowners_credit: [262, 0, 0, 262, 0, 0, 0, 0, 0]
+
+- name: Utah review - unflagged spouse ancestry and a partial sibling link
+  period: 2025
+  input:
+    people:
+      renter: {age: 70, employment_income: 9_000, rent: 6_000, ssi: 0}
+      spouse: {age: 50, employment_income: 5_000, parent_2_id: 3}
+      parent: {age: 72, person_id: 3, parent_1_id: 4, employment_income: 3_000, ssi: 0}
+      grandparent: {age: 92, person_id: 4, employment_income: 25_000, ssi: 0}
+      other: {age: 70, employment_income: 9_000, rent: 6_000, ssi: 0}
+      child: {age: 68, employment_income: 5_000, parent_1_id: 7, ssi: 0}
+      flagged: {age: 90, person_id: 7, employment_income: 3_000, is_parent_of_filer_or_spouse: true, ssi: 0}
+    marital_units:
+      couple: {members: [renter, spouse]}
+      single1: {members: [parent]}
+      single2: {members: [grandparent]}
+      single3: {members: [other]}
+      single4: {members: [child]}
+      single5: {members: [flagged]}
+    tax_units:
+      a: {members: [renter]}
+      b: {members: [spouse]}
+      c: {members: [parent]}
+      d: {members: [grandparent]}
+      e: {members: [other]}
+      f: {members: [child]}
+      g: {members: [flagged]}
+    households:
+      married: {members: [renter, spouse, parent, grandparent], state_code: UT}
+      ambiguous: {members: [other, child, flagged], state_code: UT}
+  output:
+    # TC-90CB excludes both ancestors. At 14,000, 6,000 x 9.5% = 570.
+    # Only the second home's child names the parent. Unrelated filers
+    # count 17,000 (6,000 x 8.5% = 510). Siblings would need 570,
+    # but no second parent link or child count distinguishes them.
+    ut_renters_credit: [570, 0, 0, 0, 510, 0, 0]
+
+- name: Utah review - current selection in 2024 in both orders
+  period: 2024
+  input:
+    people:
+      renter: {age: 70, parent_1_id: 2, employment_income: 26_000, rent: 12_000, ssi: 0}
+      parent: {age: 90, person_id: 2, employment_income: 25_000, rent: 12_000, ssi: 0}
+      older: {age: 90, person_id: 3, employment_income: 25_000, rent: 12_000, ssi: 0}
+      younger: {age: 70, parent_1_id: 3, employment_income: 26_000, rent: 12_000, ssi: 0}
+    tax_units:
+      a: {members: [renter]}
+      b: {members: [parent]}
+      c: {members: [older]}
+      d: {members: [younger]}
+    households:
+      first: {members: [renter, parent], state_code: UT}
+      second: {members: [older, younger], state_code: UT}
+  output:
+    # Under the modeled 2025 schedule only the children qualify.
+    # Each excludes 25,000 from 51,000. No historical rate is asserted.
+    ut_homeowner_renter_relief_selected_claimant: [true, false, false, true]
+    ut_homeowner_renter_relief_household_income: [26_000, 26_000]
