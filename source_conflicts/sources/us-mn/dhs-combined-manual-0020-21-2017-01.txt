@@ -1,0 +1,11 @@
+Source: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128644
+Source SHA-256: 88a64dab207a5eecb6e55aaf43ee9097ddce7ac976e6654832008ad8459b292c
+Extraction: DHS Combined Manual 0020.21, January 2017. HTML text of the monthly standards table with line breaks between rows.
+
+MSA MONTHLY ASSISTANCE STANDARDS
+Person living alone (or some people with ineligible spouses or eligible for MA waivers, GRH plan, or a shelter special need) $796.00
+Person living with others (or some people with ineligible spouses) $582.66
+Married couple living alone $1,194.00
+Married couple living with others $799.34
+Married couple living alone (pre-1994) $1,209.00
+Married couple living with others (pre-1994). (See explanations below.) $1,062.34

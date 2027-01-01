@@ -1,0 +1,18 @@
+description: Minnesota limits the representative payee fee to this share of the recipient's gross income under Minnesota Supplemental Aid.
+
+values:
+  2011-01-01: null
+  2017-01-01: 0.10
+  2024-01-01: null
+
+metadata:
+  unit: /1
+  period: month
+  label: Minnesota Supplemental Aid representative payee fee gross income limit
+  reference:
+    - title: Minnesota Statutes 2017, section 256D.44, subdivision 5(f)
+      href: https://www.revisor.mn.gov/statutes/2017/cite/256D.44#stat.256D.44.5
+    - title: Minnesota Statutes 2022, section 256D.44, subdivision 5(f)
+      href: https://www.revisor.mn.gov/statutes/2022/cite/256D.44#stat.256D.44.5
+    - title: 2023 Minnesota Laws, chapter 70, article 10, section 22, effective January 1, 2024
+      href: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/70/

@@ -316,10 +316,9 @@
     mn_msa_assistance_standard: 128
 
 - name: The standards follow SSI every January from 2012 to 2023
-  # Alone: SSI plus $61 for one person and $91 for a couple. With others: the
-  # 2011 standard plus two thirds of SSI's increase since 2011. House Research
-  # lists the 2012, 2015, 2018 and 2021 standards in whole dollars, and DHS's
-  # Combined Manual the 2019 ones, with $606.66 and $835.34.
+  # DHS Combined Manual 0020.21 gives the shared standards to the cent
+  # from January 2017. Earlier estimates use the 2011 standard plus
+  # two thirds of SSI's increase since 2011.
   period: 2011-01
   absolute_error_margin: 0.001
   input:
@@ -348,14 +347,14 @@
       2014-01: [782, 573.33, 1_173, 1_173, 785.33, 785.33]
       2015-01: [794, 581.33, 1_191, 1_191, 797.33, 797.33]
       2016-01: [794, 581.33, 1_191, 1_191, 797.33, 797.33]
-      2017-01: [796, 582.67, 1_194, 1_194, 799.33, 799.33]
-      2018-01: [811, 592.67, 1_216, 1_216, 814, 814]
+      2017-01: [796, 582.66, 1_194, 1_194, 799.34, 799.34]
+      2018-01: [811, 592.66, 1_216, 1_216, 814, 814]
       2019-01: [832, 606.66, 1_248, 1_248, 835.34, 835.34]
-      2020-01: [844, 614.67, 1_266, 1_266, 847.33, 847.33]
+      2020-01: [844, 614.66, 1_266, 1_266, 847.34, 847.34]
       2021-01: [855, 622, 1_282, 1_282, 858, 858]
       2022-01: [902, 653.33, 1_352, 1_352, 904.67, 904.67]
       2023-01: [975, 702, 1_462, 1_462, 978, 978]
-      2024-01: [1_004, 721, 1_506, 1_506, 1_007, 1_007]
+      2024-01: [1_004, 721.33, 1_506, 1_506, 1_007.34, 1_007.34]
 
 - name: Case HCBS, waiver eligibility gives an individual living with others the living-alone standard in 2026.
   period: 2026-01
@@ -434,8 +433,8 @@
       alone: {members: [a, b], state_code: MN}
       shared: {members: [c, d, housemate], state_code: MN}
   output:
-    # House Research p. 6. Living alone pays ($1,521 - ($1,415 - $20)) / 2.
-    mn_msa_assistance_standard: [1521, 1521, 1270, 1270, 721]
+    # Combined Manual 0020.21 (April 2024), PDF p. 17. Living alone pays ($1,521 - ($1,415 - $20)) / 2.
+    mn_msa_assistance_standard: [1521, 1521, 1270.34, 1270.34, 721.33]
     mn_msa_person: [63, 63, 0, 0, 0]
 
 - name: Grandfathered living-alone rates follow the annual SSI increases
@@ -628,3 +627,90 @@
       2021-01: [1121, 1121, 735, 735]
       # The first home now uses the 2026 individual rate. The second gets $1,582 + $15.
       2026-01: [1055, 1055, 1597, 1597]
+
+- name: Minnesota uses the dated personal needs allowance for a Medicaid facility resident.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2017: 70, 2018: 71, 2019: 72, 2020: 73, 2021: 74, 2022: 75, 2023: 76, 2024: 77}
+    state_code: {2017: MN, 2018: MN, 2019: MN, 2020: MN, 2021: MN, 2022: MN, 2023: MN, 2024: MN}
+    ssi_lives_in_medical_treatment_facility: &in_care
+      2017-01: true
+      2018-01: true
+      2019-01: true
+      2020-01: true
+      2021-01: true
+      2022-01: true
+      2023-01: true
+      2024-01: true
+    ssi_medicaid_pays_majority_of_care: *in_care
+  output:
+    # DHS Appendix F. MSA pays the personal allowance less $30 federal SSI.
+    mn_msa_assistance_standard:
+      2017-01: 97
+      2018-01: 99
+      2019-01: 102
+      2020-01: 104
+      2021-01: 105
+      2022-01: 111
+      2023-01: 121
+      2024-01: 125
+    mn_msa:
+      2017-01: 67
+      2018-01: 69
+      2019-01: 72
+      2020-01: 74
+      2021-01: 75
+      2022-01: 81
+      2023-01: 91
+      2024-01: 95
+
+- name: Minnesota distinguishes pre-1994 couples living alone and with others.
+  period: 2017-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &alone
+        age: {2017: 70, 2018: 71, 2019: 72, 2020: 73, 2021: 74, 2022: 75, 2023: 76}
+        mn_msa_received_since_before_1994: {2017-01: true, 2018-01: true, 2019-01: true, 2020-01: true, 2021-01: true, 2022-01: true, 2023-01: true}
+      b: *alone
+      c: *alone
+      d: *alone
+      housemate:
+        age: {2017: 34, 2018: 35, 2019: 36, 2020: 37, 2021: 38, 2022: 39, 2023: 40}
+    marital_units: &units
+      couple1: {members: [a, b]}
+      couple2: {members: [c, d]}
+      other: {members: [housemate]}
+    tax_units: *units
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d, housemate]}
+    households:
+      alone:
+        members: [a, b]
+        state_code: &states {2017: MN, 2018: MN, 2019: MN, 2020: MN, 2021: MN, 2022: MN, 2023: MN}
+      shared: {members: [c, d, housemate], state_code: *states}
+  output:
+    # DHS Combined Manual 0020.21, each January table, including the
+    # living-with-others individual standard for the housemate.
+    mn_msa_assistance_standard:
+      2017-01: [1_209, 1_209, 1_062.34, 1_062.34, 582.66]
+      2018-01: [1_231, 1_231, 1_077, 1_077, 592.66]
+      2019-01: [1_263, 1_263, 1_098.34, 1_098.34, 606.66]
+      2020-01: [1_281, 1_281, 1_110.34, 1_110.34, 614.66]
+      2021-01: [1_297, 1_297, 1_121, 1_121, 622]
+      2022-01: [1_367, 1_367, 1_167.67, 1_167.67, 653.33]
+      2023-01: [1_477, 1_477, 1_241, 1_241, 702]
+
+- name: A known Minnesota facility payment applies even when only a neighbor reports an arrangement.
+  period: 2019-01
+  input:
+    people:
+      other: {age: 70, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+      resident: {age: 70, is_in_medicaid_facility: true}
+    households:
+      home: {members: [other], state_code: MN}
+      care: {members: [resident], state_code: MN}
+  output:
+    mn_msa_assistance_standard: [832, 102]

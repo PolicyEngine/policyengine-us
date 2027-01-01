@@ -343,6 +343,17 @@
     # 256D.425 subd. 1: only excess income leaves a person without SSI eligible.
     mn_msa_eligible_person: [false, true]
 
+- name: Minnesota starts disability-based aid in the eighteenth birthday month.
+  period: 2019
+  input:
+    state_code: MN
+    age: 18
+    monthly_age: {2019-05: 17, 2019-06: 18}
+    meets_ssi_disability_criteria: true
+  output:
+    mn_msa_eligible_person: {2019-05: false, 2019-06: true}
+    mn_msa: {2019-05: 0, 2019-06: 81}
+
 - name: Age attainment in July with a supplied birth month.
   period: 2026
   input:

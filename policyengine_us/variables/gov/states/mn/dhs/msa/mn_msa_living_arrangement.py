@@ -103,7 +103,7 @@ class mn_msa_living_arrangement(Variable):
         "with others if anybody except the spouse shares the household, their "
         "own minor children included, or if the federal SSI living "
         "arrangement is another person's household. Somebody in a Medicaid "
-        "facility does not count as sharing the household. From 2019, people "
+        "facility does not count as sharing the household. From 2017, people "
         "with SSI of their own count as living alone if homeless (is_homeless) "
         "or displaced (mn_msa_is_displaced_by_disaster for either member "
         "of a qualifying couple), unless SSI places them in another person's "
@@ -113,11 +113,10 @@ class mn_msa_living_arrangement(Variable):
         "A homeless child also counts as living alone when parental income "
         "alone prevents an SSI payment. "
         "Since January 2018 the state also treats a person in a shared home "
-        "as living alone if they are a separate household: somebody who 'Is "
-        "subject to an individual written lease or rental agreement', "
-        "'Purchases, prepares, and eats meals separately from others in the "
-        "household' and 'Has exclusive use of part of the residence' "
-        "(Combined Manual 0020.21, Bulletin 17-69-01). That excludes "
+        "as living alone if they have an individual lease or rental "
+        "agreement, purchase, prepare and eat meals separately, and have "
+        "exclusive use of part of the residence. Combined Manual 0020.21 "
+        "specifies a written agreement from September 2018. That excludes "
         "somebody in another person's household for SSI. The model reads "
         "people in one SPM unit as eating together, so they live with "
         "others. When only people of other SPM units share the home, "
@@ -142,6 +141,11 @@ class mn_msa_living_arrangement(Variable):
     )
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.3",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128644",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128645",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128647",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=141891",
+        "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=144646",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=5",
         "https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=6",
@@ -182,7 +186,7 @@ class mn_msa_living_arrangement(Variable):
         at_home = (~in_medicaid_facility).astype(int)
         self_and_spouse = _ssi_couple_total(person, period.this_year, at_home)
         shares_home = person.household.sum(at_home) > self_and_spouse
-        if period.start.year >= 2019:
+        if period.start.year >= 2017:
             # Social Security assigns homeless people to arrangement A
             # (POMS SI 00835.060 E.1). That
             # includes a child with a parent, because a family without a
@@ -208,8 +212,8 @@ class mn_msa_living_arrangement(Variable):
             )
             # Combined Manual 0020.21 (April 2024, p. 17, and January 2026,
             # pp. 4-5) specifies arrangement A for disaster displacement. The
-            # edition of March 2019 only asks for the full rate, which C has,
-            # too. Apply it individually after sharing the report.
+            # January 2017 to January 2024 editions ask for the full rate,
+            # which C has too. Apply it individually after sharing the report.
             if period.start >= instant("2024-04-01"):
                 displaced = displaced & (
                     federal_arrangement
@@ -247,7 +251,7 @@ class mn_msa_living_arrangement(Variable):
             _ssi_couple_total(person, period.this_year, with_others.astype(int)) > 0
         )
         # Since January 2018 a separate household in a shared home counts as
-        # living alone: an individual written lease, separate meals and
+        # living alone: an individual lease, separate meals and
         # exclusive use of part of the residence (Bulletin 17-69-01). The
         # entries rule it out for people who share an SPM unit, which the model
         # reads as eating together, as in SNAP, and in SSI's arrangement B. For

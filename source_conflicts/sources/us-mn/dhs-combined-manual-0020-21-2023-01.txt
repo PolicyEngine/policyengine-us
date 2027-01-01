@@ -1,0 +1,11 @@
+Source: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=132212
+Source SHA-256: 389e04445625db9c03fe58c80e72215025778fb02b807ca1d345eeb58edd39d1
+Extraction: DHS Combined Manual 0020.21, January 2023. HTML text of the monthly standards table with line breaks between rows.
+
+MSA MONTHLY ASSISTANCE STANDARDS
+Person living alone $975.00
+Person living with others $702.00
+Married couple living alone $1,462.00
+Married couple living with others $978.00
+Married couple living alone (pre-1994) $1,477.00
+Married couple living with others (pre-1994). $1,241.00

@@ -25,6 +25,13 @@ class mn_msa_assistance_standard(Variable):
         )
         held = unsettled_amounts(period, parameters).assistance_standard
         category = person("mn_msa_payment_category", period)
+        # A known Medicaid placement has its own standard even if another
+        # person entered an arrangement. Keep the prospective fallback
+        # in unsettled_amounts for years after the last published schedules.
+        if period.start.year < 2024:
+            unsettled = unsettled & (
+                category != MNMSALivingArrangement.MEDICAID_FACILITY
+            )
         # The held 2011 table lacks the protected couple rates. Index each
         # table only for people whose standard comes from that table.
         standard = np.empty(category.shape)

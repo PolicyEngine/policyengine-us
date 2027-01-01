@@ -17,15 +17,18 @@ class mn_msa_eligible_person(Variable):
     )
 
     def formula(person, period, parameters):
-        # Per Minn. Stat. § 256D.44 Subd. 1: aged 65+, blind, or 18+ with a
+        # Per Minn. Stat. § 256D.425 Subd. 1: aged 65+, blind, or 18+ with a
         # disability; resource/gross/net income tests; MN resident; citizen
         # or qualified noncitizen; in a qualifying living arrangement.
-        age = person("age", period.this_year)
-        aged = person("is_ssi_aged", period.this_year) & ssi_age_reached(
-            person, period, parameters
-        )
+        age = person("age_in_month", period)
+        p = parameters(period).gov.states.mn.dhs.msa.eligibility
+        aged = (
+            age >= parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        ) & ssi_age_reached(person, period, parameters)
         blind = person("is_blind", period.this_year)
-        disabled_adult = (age >= 18) & person("is_ssi_disabled", period.this_year)
+        disabled_adult = (age >= p.disabled_minimum_age) & person(
+            "is_ssi_disabled", period.this_year
+        )
         arrangement = person("mn_msa_payment_category", period)
         # 256D.425 subd. 1: the person receives SSI or would except for excess
         # income. Neither holds in a month that a public institution bars.

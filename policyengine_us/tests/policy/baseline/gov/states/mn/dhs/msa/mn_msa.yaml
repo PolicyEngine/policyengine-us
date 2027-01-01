@@ -204,12 +204,14 @@
       2026-01: 81
       2027-01: 81
 
-- name: A presidential disaster first changes the standard in 2019
-  period: 2018-01
+- name: A displaced guest on full SSI gets the living-alone standard from at least January 2017.
+  period: 2017-01
   input:
     people:
-      guest: {age: {2018: 73, 2019: 73}, mn_msa_is_displaced_by_disaster: {2018: true, 2019: true}}
-      host: {age: {2018: 39, 2019: 39}}
+      guest:
+        age: {2017: 72, 2018: 73, 2019: 74}
+        mn_msa_is_displaced_by_disaster: {2017-01: true, 2018-12: true, 2019-01: true}
+      host: {age: {2017: 38, 2018: 39, 2019: 40}}
     marital_units: &unrelated
       guest: {members: [guest]}
       host: {members: [host]}
@@ -217,10 +219,13 @@
     spm_units:
       unit: {members: [guest, host]}
     households:
-      home: {members: [guest, host], state_code: {2018: MN, 2019: MN}}
+      home: {members: [guest, host], state_code: {2017: MN, 2018: MN, 2019: MN}}
   output:
+    # DHS 0020.21 gives $796, $811 and $832 for the displaced guest.
+    # Subtract $735, $750 and $771 respectively, less the $20 disregard.
     mn_msa:
-      2018-12: 0
+      2017-01: 81
+      2018-12: 81
       2019-01: 81
 
 - name: A displaced couple keeps both payee and guardian allowances

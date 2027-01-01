@@ -231,9 +231,9 @@
     mn_msa_living_arrangement:
       2017-12: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
       2018-01: [UNSETTLED, UNSETTLED]
-    # 2017: $582.67 - ($500 - $20) = $102.67. 2018, unsettled: $735 - $480 = $255.
+    # 2017: $582.66 - ($500 - $20) = $102.66. 2018, unsettled: $735 - $480 = $255.
     mn_msa:
-      2017-12: [102.67, 0]
+      2017-12: [102.66, 0]
       2018-01: [255, 0]
 
 - name: A couple with a roommate keeps the earlier amount until the SPM unit settles it

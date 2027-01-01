@@ -14,6 +14,7 @@ class mn_msa_representative_payee_fee(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
+        "https://www.revisor.mn.gov/statutes/2017/cite/256D.44#stat.256D.44.5",
         "https://www.revisor.mn.gov/statutes/cite/256D.44",
         "https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=7",
     )
@@ -25,8 +26,15 @@ class mn_msa_representative_payee_fee(Variable):
             effective_arrangement(person, period) == MNMSALivingArrangement.UNSETTLED
         )
         held = unsettled_amounts(period, parameters).special_needs
-        return uses_payee * where(
+        amount = where(
             unsettled,
             held.representative_payee_fee.amount,
             p.representative_payee_fee.amount,
         )
+        # Subd. 5(f) applied to the recipient, unlike the unit-wide guardian
+        # fee. The 2024 amendment removed this percentage limit.
+        fee = p.representative_payee_fee
+        if hasattr(fee, "gross_income_rate"):
+            gross = person("mn_msa_gross_income", period)
+            amount = min_(amount, max_(gross, 0) * fee.gross_income_rate)
+        return uses_payee * amount

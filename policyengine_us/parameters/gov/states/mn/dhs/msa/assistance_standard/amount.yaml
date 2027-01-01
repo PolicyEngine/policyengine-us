@@ -12,6 +12,22 @@ metadata:
       href: https://www.revisor.mn.gov/statutes/cite/256D.44
     - title: Minn. Stat. § 256D.44 Subd. 3 (Standards of assistance for basic needs)
       href: https://www.revisor.mn.gov/statutes/cite/256D.44
+    - title: SSA POMS SI 00835.901, exhibits I through R (Federal benefit rates and one-third reductions, 2017–2026)
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500835901
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2017)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128644
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2018)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128645
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2020)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128650
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2021)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128652
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2022)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=129605
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2023)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=132212
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2024)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=141891
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2026)
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2025)
@@ -38,6 +54,14 @@ metadata:
       href: https://www.lrl.mn.gov/docs/2018/other/181220.pdf#page=56
     - title: "MN DHS Combined Manual 0020.21 - MSA Assistance Standards (03/2019) #page 14-15"
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2017 and 2018
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far9.htm
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2019 and 2020
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far17.htm
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2021
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far19.htm
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2022 and 2023
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far26.htm
     - title: Minn. Stat. § 256B.35 Subd. 1 (Personal needs allowance)
       href: https://www.revisor.mn.gov/statutes/cite/256B.35
     - title: MN DHS Health Care Programs Eligibility Policy Manual Appendix F (December 7, 2026), Clothing and Personal Needs Allowance
@@ -49,34 +73,28 @@ metadata:
 # plus the SSI cost-of-living increase, $35 for one person ($1,029 - $994) and
 # $53 for a couple ($1,544 - $1,491). Replace them when DHS lists its own.
 #
-# A standard for people living with others gets two thirds of the increase, in
-# dollars and cents. This is an estimate until DHS lists its own amounts. It
-# takes the 2021 standards to the 2026 ones exactly:
-#   individual          $622 + ($994 - $794) x 2/3 = $755.33
-#   couple              $858 + ($1,491 - $1,191) x 2/3 = $1,058
-#   couple, pre-1994  $1,121 + ($1,491 - $1,191) x 2/3 = $1,321
-# DHS's own lists fit two thirds within a cent and aren't rounded to whole
-# dollars: $721.33 for one person and $1,007.34 for a couple in 2024, $737.33
-# and $1,030.67 in 2025. The 2024 amounts below are House Research's, which
-# drop the cents.
+# The 2027 shared standards estimate two thirds of the SSI increase.
+# For 2017 through 2026 every DHS shared standard matches the federal
+# benefit rate less SSA's published one-third reduction (SI 00835.901),
+# plus $92.66 for an individual, $64 for a couple or $327 for a couple
+# receiving aid since before 1994. In 2024, $1,415 - $471.66 + $64
+# gives $1,007.34. These differences describe the published schedules.
+# The statutory requirement to round the increase up remains under review.
+# Candidate: us-mn:msa-shared-standard-increase
 #
-# 2012 to 2023. These amounts are worked out from SSI's rates, which stand in
-# the comments below, and not copied from a list:
+# The 2012 to 2016 ordinary standards use these estimates from SSI rates:
 #   individual alone        SSI for one person + $61
 #   couple alone            SSI for a couple + $91
 #   individual with others  $542 + (SSI for one person - $674) x 2/3
 #   couple with others      $738 + (SSI for a couple - $1,011) x 2/3
-# $674 and $1,011 are the SSI rates of 2011. The result agrees with every list
-# found: House Research's for 2012, 2015, 2018 and 2021, in whole dollars, and
-# DHS's for 2019. DHS's shared amounts for 2019 are a cent off ($606.66 and
-# $835.34), and the model uses DHS's. No list was found for the other years.
+# $674 and $1,011 are the SSI rates of 2011.
 #
-# The personal needs allowance is not filled in for 2012 to 2023.
-# DHS 0020.21 (March 2019) lists protected couples at $1,263 - $1,248 = $15
-# above the ordinary standard alone and $1,098.34 - $835.34 = $263 above
-# it with others. Under § 256D.44 subds. 1 and 3(e)-(f), each pair gets
-# the same January SSI adjustment. Apply the differences to the annual
-# amounts above from January 2019. Earlier protected rates are unverified.
+# For 2017 through 2026, use the annual DHS tables in Combined Manual
+# 0020.21, including the cents in the shared standards. For example,
+# the January 2020 table lists $614.66, $847.34 and $1,110.34.
+# Each table gives the pre-1994 couple $15 more when living alone and
+# $263 more when sharing, matching the differences between the
+# standards in § 256D.44 subd. 3(b), (d), (e) and (f).
 
 INDIVIDUAL_LIVING_ALONE:
   2011-01-01: 735
@@ -105,14 +123,14 @@ INDIVIDUAL_LIVING_WITH_OTHERS:
   2014-01-01: 573.33  # SSI $721
   2015-01-01: 581.33  # SSI $733
   2016-01-01: 581.33  # SSI $733
-  2017-01-01: 582.67  # SSI $735
-  2018-01-01: 592.67  # SSI $750
+  2017-01-01: 582.66  # SSI $735
+  2018-01-01: 592.66  # SSI $750
   2019-01-01: 606.66  # SSI $771, as DHS lists it
-  2020-01-01: 614.67  # SSI $783
+  2020-01-01: 614.66  # SSI $783
   2021-01-01: 622  # SSI $794
   2022-01-01: 653.33  # SSI $841
   2023-01-01: 702  # SSI $914
-  2024-01-01: 721
+  2024-01-01: 721.33
   2025-01-01: 737.33
   2026-01-01: 755.33
   # $755 1/3 + $35 x 2/3 ($23 1/3) = $778 2/3.
@@ -145,14 +163,14 @@ COUPLE_LIVING_WITH_OTHERS:
   2014-01-01: 785.33  # SSI $1,082
   2015-01-01: 797.33  # SSI $1,100
   2016-01-01: 797.33  # SSI $1,100
-  2017-01-01: 799.33  # SSI $1,103
+  2017-01-01: 799.34  # SSI $1,103
   2018-01-01: 814  # SSI $1,125
   2019-01-01: 835.34  # SSI $1,157, as DHS lists it
-  2020-01-01: 847.33  # SSI $1,175
+  2020-01-01: 847.34  # SSI $1,175
   2021-01-01: 858  # SSI $1,191
   2022-01-01: 904.67  # SSI $1,261
   2023-01-01: 978  # SSI $1,371
-  2024-01-01: 1_007
+  2024-01-01: 1_007.34
   2025-01-01: 1_030.67
   2026-01-01: 1_058
   # $1,058 + $53 x 2/3 ($35 1/3).
@@ -160,6 +178,8 @@ COUPLE_LIVING_WITH_OTHERS:
 
 COUPLE_LIVING_ALONE_PRE_1994:
   2011-01-01: null
+  2017-01-01: 1_209
+  2018-01-01: 1_231
   2019-01-01: 1_263
   2020-01-01: 1_281
   2021-01-01: 1_297
@@ -174,12 +194,14 @@ COUPLE_LIVING_ALONE_PRE_1994:
 
 COUPLE_LIVING_WITH_OTHERS_PRE_1994:
   2011-01-01: null
+  2017-01-01: 1_062.34
+  2018-01-01: 1_077
   2019-01-01: 1_098.34
-  2020-01-01: 1_110.33
+  2020-01-01: 1_110.34
   2021-01-01: 1_121
   2022-01-01: 1_167.67
   2023-01-01: 1_241
-  2024-01-01: 1_270
+  2024-01-01: 1_270.34
   # As DHS lists it (Combined Manual 0020.21, 01/2025).
   2025-01-01: 1_293.67
   2026-01-01: 1_321
@@ -188,6 +210,13 @@ COUPLE_LIVING_WITH_OTHERS_PRE_1994:
 
 MEDICAID_FACILITY:
   2011-01-01: 89
+  2017-01-01: 97
+  2018-01-01: 99
+  2019-01-01: 102
+  2020-01-01: 104
+  2021-01-01: 105
+  2022-01-01: 111
+  2023-01-01: 121
   2024-01-01: 125
   2025-01-01: 128
   2026-01-01: 132
