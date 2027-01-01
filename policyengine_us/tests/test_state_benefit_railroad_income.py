@@ -554,6 +554,9 @@ NO_RAILROAD_INCOME = {
     # keeps them from working are work-exempt.
     "variables/gov/local/ca/marin/general_relief/eligibility/"
     "ca_marin_general_relief_work_exempt.py": SIGNAL,
+    # Alameda GA 9-2-4.41 uses disability as an exemption from the time limit.
+    "variables/gov/local/ca/ala/ga/eligibility/"
+    "ca_ala_general_assistance_exempt_from_time_limit.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
     # LAC 28:CLXV.509.A.5.a: receipt of "Social Security Administration disability
