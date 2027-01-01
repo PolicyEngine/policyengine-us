@@ -9,6 +9,10 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income import (
     _INCOME_PARTS,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_receives_ssi,
+    il_tanf_ssi_hidden_by_entry,
+)
 
 # Don't restore disability benefits. PM 08-01-07-c exempts a parent's own
 # benefit up to the SSI payment level, but this formula counts it in full.
@@ -97,9 +101,11 @@ class il_tanf_gross_unearned_income(Variable):
         # "There is no income available for the month expenses exceed gross rental
         # income."
         sources = parameters(period).gov.states.il.dhs.tanf.income.sources.unearned
+        receives_ssi = il_tanf_receives_ssi(person, period)
+        hidden_ssi = il_tanf_ssi_hidden_by_entry(person, period, receives_ssi)
         total = 0
         for source in sources:
-            hidden = _hidden_amount(person, source, period.this_year)
+            hidden = _hidden_amount(person, source, period.this_year) * ~receives_ssi
             amount = person(source, period) + hidden / MONTHS_IN_YEAR
             total = total + max_(amount, 0)
-        return total
+        return total * ~hidden_ssi

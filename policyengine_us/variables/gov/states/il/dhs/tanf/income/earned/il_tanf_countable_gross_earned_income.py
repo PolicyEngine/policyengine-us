@@ -1,6 +1,9 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_ssi_hidden_by_entry,
+)
 from policyengine_us.variables.gov.states.il.dhs.tanf.income.unearned.il_tanf_countable_unearned_income import (
     il_tanf_drop_cents,
 )
@@ -29,6 +32,8 @@ def il_tanf_budgeted_earnings(person, period):
     available, so a month's earnings count as one paycheck.
     """
     earnings = person("il_tanf_gross_earned_income", period)
+    # PM 10-04-04: these wages leave the parent on SSI with no liability.
+    earnings = earnings * ~il_tanf_ssi_hidden_by_entry(person, period)
     whole_dollars = il_tanf_drop_cents(earnings)
     if period.start.date >= date(2026, 10, 1):
         return whole_dollars

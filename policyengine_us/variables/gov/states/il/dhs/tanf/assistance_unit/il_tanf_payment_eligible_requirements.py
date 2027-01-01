@@ -32,3 +32,11 @@ def il_tanf_receives_ssi(person, period):
         )
         paid = where(reported(person, "ssi", period), paid, calculated)
     return paid | person("receives_ssi", period)
+
+
+def il_tanf_ssi_hidden_by_entry(person, period, receives_ssi=None):
+    """Whether another person's SSI entry hides this person's calculated SSI."""
+    if receives_ssi is None:
+        receives_ssi = il_tanf_receives_ssi(person, period)
+    shown = (person("ssi", period) > 0) | person("receives_ssi", period)
+    return receives_ssi & ~shown

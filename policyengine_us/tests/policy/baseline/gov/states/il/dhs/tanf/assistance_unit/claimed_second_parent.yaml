@@ -1320,3 +1320,143 @@
     people: {partner: *private_spouse, filer: *total_spouse, child: *child}
   output:
     il_tanf: 4584.0000
+
+# PM 08-01-07-c and WAG 10-04-04 exclude the SSI parent. The unrelated
+# adult has no child. In both orders, 1,200 - 199 - 994 = 7 < 3 x 466,
+# so the child gets 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with 1200 monthly wages before entered SSI
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &working_ssi
+        <<: *filer
+        age: 36
+        meets_ssi_disability_criteria: true
+        employment_income: 14400
+      child: &five {<<: *only_child, age: 5}
+      other: &other_ssi {<<: *ssi_adult, age: 38}
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+# 1,200 - 199 - 994 < 1,398. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with entered SSI before 1200 monthly wages
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *other_ssi, filer: *working_ssi, child: *five}
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+# 1,000 - 199 - 994 < 1,398. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with 1000 monthly wages before entered SSI
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &lower_wages {<<: *working_ssi, employment_income: 12000}
+      child: *five
+      other: *other_ssi
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+# 1,000 - 199 - 994 < 1,398. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with entered SSI before 1000 monthly wages
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *other_ssi, filer: *lower_wages, child: *five}
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+# 4,800 / 12 = 400 < 1,398. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with a private pension before entered SSI
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &pension_ssi
+        <<: *filer
+        age: 36
+        meets_ssi_disability_criteria: true
+        taxable_private_pension_income: 4800
+      child: *five
+      other: *other_ssi
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+# 4,800 / 12 = 400 < 1,398. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with entered SSI before a private pension
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *other_ssi, filer: *pension_ssi, child: *five}
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+# 4,800 / 12 = 400 < 1,398. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with reported receipt before an entered pension total
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &reported_ssi
+        <<: *filer
+        age: 36
+        receives_ssi: *months
+        taxable_private_pension_income: 4800
+      child: *five
+      other: &other_pension {<<: *second_filer, age: 38, pension_income: 7200}
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+# 4,800 / 12 = 400 < 1,398. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: SSI budget with an entered pension total before reported receipt
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *other_pension, filer: *reported_ssi, child: *five}
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+# No SSI. 25% x 1,200 = 300. 9 x (617 - 300) + 3 x (631 - 300) = 3,846.
+- name: SSI budget with a nondisabled worker before entered SSI
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &worker {<<: *filer, age: 36, employment_income: 14400}
+      child: *five
+      other: *other_ssi
+  output:
+    il_tanf: [3846.0000, 0.0000]
+
+# No SSI. 25% x 1,200 = 300. 9 x (617 - 300) + 3 x (631 - 300) = 3,846.
+- name: SSI budget with entered SSI before a nondisabled worker
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *other_ssi, filer: *worker, child: *five}
+  output:
+    il_tanf: [0.0000, 3846.0000]
+
+# Explicit zero SSI. 9 x (617 - 1,200 / 4) + 3 x (631 - 1,200 / 4) = 3,846.
+- name: SSI budget with explicit zero before positive SSI
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &worker_zero {<<: *working_ssi, ssi: 0}
+      child: *five
+      other: *other_ssi
+  output:
+    il_tanf: [3846.0000, 0.0000]
+
+# Explicit zero SSI. 9 x (617 - 1,200 / 4) + 3 x (631 - 1,200 / 4) = 3,846.
+- name: SSI budget with positive SSI before explicit zero
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *other_ssi, filer: *worker_zero, child: *five}
+  output:
+    il_tanf: [0.0000, 3846.0000]
