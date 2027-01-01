@@ -18,8 +18,9 @@ class is_head_start_income_eligible(Variable):
         countable_income = spm_unit("head_start_countable_income", period)
         guideline = spm_unit("spm_unit_fpg", period)
         if period.start.year >= 2021:
-            outside = spm_unit.sum(person("is_outside_head_start_family", period))
-            size = spm_unit("spm_unit_size", period) - outside
+            outside_mask = person("is_outside_head_start_family", period)
+            outside = spm_unit.sum(outside_mask)
+            size = spm_unit.sum(~outside_mask)
             state_group = person.household("state_group_str", period)
             guideline = where(
                 outside > 0, fpg(size, state_group, period, parameters), guideline

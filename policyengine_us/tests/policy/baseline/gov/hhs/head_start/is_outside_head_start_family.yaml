@@ -481,3 +481,51 @@
       unit: {members: [parent, child, relative], head_start_gross_income: 27_320.01}
   output:
     is_head_start_income_eligible: [false, false, false]
+
+- name: Another household entering its tax unit guideline leaves the grown child in the family
+  period: 2026
+  input: &two_homes
+    people:
+      parent: &parent_20k {<<: *parent, employment_income: 20_000}
+      child: *child
+      relative: {<<: *grown, employment_income: 10_000}
+      neighbor: &neighbor {age: 35, person_id: 4}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [relative]}
+      other: {members: [neighbor], tax_unit_fpg: 20_000}
+    spm_units:
+      # Neither home qualifies through SNAP or TANF.
+      unit: {members: [parent, child, relative], snap: 0, tanf: 0}
+      other: {members: [neighbor], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, relative], state_code: OH}
+      other: {members: [neighbor], state_code: OH}
+  output:
+    # 45 CFR 1305.2 and 1302.12(c)(1)(i). $10,000 < $15,960 keeps
+    # all three together. $20,000 + $10,000 > $15,960 + 2 × $5,680.
+    # The neighbor has no income or eligible child.
+    is_outside_head_start_family: [false, false, false, false]
+    head_start_gross_income: [30_000.0000, 0.0000]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Another household entering its tax unit size leaves the grown child in the family
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      parent: *parent_20k
+      child: *child
+      relative: {<<: *grown, employment_income: 12_000}
+      neighbor: *neighbor
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [relative]}
+      other: {members: [neighbor], tax_unit_size: 2}
+  output:
+    # 45 CFR 1305.2 and 1302.12(c)(1)(i). $12,000 < $15,960 keeps
+    # all three together. $20,000 + $12,000 > $15,960 + 2 × $5,680.
+    # The neighbor has no income or eligible child.
+    is_outside_head_start_family: [false, false, false, false]
+    head_start_gross_income: [32_000.0000, 0.0000]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000]

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -57,6 +58,12 @@ class is_outside_head_start_family(Variable):
         )
         tied = tax_unit.any(grown_child | grandparent)
         income = tax_unit.sum(head_start_person_income(person, period, parameters))
-        supports_itself = income > tax_unit("tax_unit_fpg", period)
+        # Another household may have entered a tax unit size or guideline.
+        supports_itself = income > fpg(
+            tax_unit.sum(person.filled_array(1)),
+            person.household("state_group_str", period),
+            period,
+            parameters,
+        )
         unnamed = person.spm_unit.any(minor & (first < 0) & (second < 0))
         return own_unit & tied & supports_itself & ~unnamed
