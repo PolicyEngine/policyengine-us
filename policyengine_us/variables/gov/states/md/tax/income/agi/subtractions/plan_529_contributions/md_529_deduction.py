@@ -72,11 +72,18 @@ class md_529_deduction(Variable):
         # child, only the one below the income limit can be a dependent.
         # An entered role or head flag says who files instead.
         role = members("tax_unit_role_input", period)
-        has_role = tax_unit.any(role != role.possible_values.UNSPECIFIED)
-        # Flags that name the filers don't need everybody's role. A return
-        # whose flags name no filer still does, and stops without them.
-        named = tax_unit.any(first) & (~joint | tax_unit.any(second))
-        if (has_role & ~named).any():
+        roles = role.possible_values
+        has_role = tax_unit.any(role != roles.UNSPECIFIED)
+        # Roles for everybody name one head and at most one spouse. Roles for
+        # some need flags that name one head, and a spouse on a joint return.
+        # Any other list stops here.
+        all_roles = tax_unit.all(role != roles.UNSPECIFIED)
+        one_head = tax_unit.sum(role == roles.HEAD) == 1
+        valid = one_head & (tax_unit.sum(role == roles.SPOUSE) <= 1)
+        named = (tax_unit.sum(first) == 1) & (
+            ~joint | (tax_unit.sum(second & ~first) == 1)
+        )
+        if (has_role & ~where(all_roles, valid, named)).any():
             tax_unit("tax_unit_roles_supplied", period)
         inferred = ~joint & ~has_role
         if has_input_for_period(members.simulation, "is_tax_unit_head", period):
@@ -95,6 +102,14 @@ class md_529_deduction(Variable):
         not_filer = members("is_parent_of_filer_or_spouse", period) | ~members(
             "is_related_to_head_or_spouse", period
         )
+        # An earlier calculation can have stored the other adult as a dependent
+        # of the inferred head. Only an entered flag rules somebody out here.
+        if not has_input_for_period(
+            members.simulation, "is_tax_unit_dependent", period
+        ):
+            adults = ~members("is_child", period)
+            told = (tax_unit.sum(adults) == 2) & (tax_unit.sum(adults & not_filer) == 1)
+            candidates = where(tax_unit.project(told), adults, candidates)
         shown = tax_unit.sum(candidates & not_filer) == 1
         check_income = (
             inferred
@@ -114,7 +129,11 @@ class md_529_deduction(Variable):
             use_income = tax_unit.project(identified)
             dependent = where(tax_unit.project(shown), not_filer, below)
             head = where(use_income, candidates & ~dependent, head)
-            counts = where(use_income & candidates & dependent, 0, counts)
+            # A dependent who gave can have a count of their own. Somebody who
+            # gave nothing, or who can be a child, can be a beneficiary. That
+            # count holds for the filer, as a minor's does.
+            own_count = dependent & ~possible_child & (amounts > 0)
+            counts = where(use_income & candidates & own_count, 0, counts)
 
         # Section 10-208(o)(2)(i) assigns the subtraction to the contributor.
         # Only remove a dependent's contribution from an unexplained total
