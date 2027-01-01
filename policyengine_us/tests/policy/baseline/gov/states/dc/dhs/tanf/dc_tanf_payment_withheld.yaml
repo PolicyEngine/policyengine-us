@@ -1,0 +1,269 @@
+- name: Five dollars before sanction preserves SNAP work eligibility
+  period: 2026
+  input: &five
+    people:
+      parent: &parent {age: 40, weekly_hours_worked: 10, pension_income: 7488}
+      child: &child {age: 15, is_tax_unit_dependent: true}
+    tax_units: {t: &pair {members: [parent, child]}}
+    spm_units: {u: &enrolled {<<: *pair, is_tanf_enrolled: true}}
+    households: {home: &dc {<<: *pair, state_code: DC}}
+  output:
+    # 629 - 624 = 5 withheld. SNAP no longer counts the $4.70 payment.
+    tanf: 0
+    dc_tanf_payment_withheld: {2026-10: true}
+    is_tanf_recipient_paid_or_withheld: true
+    people:
+      parent: &meets {meets_snap_work_requirements_person: {2026-10: true}}
+    snap: {2026-10: 439}
+
+- name: SNAP without asking for TANF first
+  period: 2026
+  input: *five
+  output: {snap: {2026-10: 439}}
+
+- name: Ten dollars before sanction leaves a payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *five
+    people: {parent: {<<: *parent, pension_income: 7428}, child: *child}
+  output:
+    # (629 - 619) x .94 x 12.
+    tanf: 112.80
+    dc_tanf_payment_withheld: {2026-10: false}
+    is_tanf_recipient_paid_or_withheld: true
+    people: {parent: *meets}
+    snap: {2026-10: 438}
+
+- name: No grant to withhold at the payment level
+  period: 2026
+  input:
+    <<: *five
+    people: {parent: {<<: *parent, pension_income: 7548}, child: *child}
+  output:
+    # 629 - 629 = 0.
+    tanf: 0
+    dc_tanf_payment_withheld: {2026-10: false}
+    is_tanf_recipient_paid_or_withheld: false
+    people:
+      parent: &fails {meets_snap_work_requirements_person: {2026-10: false}}
+    snap: {2026-10: 276}
+
+- name: District family beside Mississippi
+  period: 2026
+  input: &neighbors
+    people: {parent: *parent, child: *child, other: *parent, sibling: *child}
+    tax_units: {t: *pair, s: &second {members: [other, sibling]}}
+    spm_units: {u: *enrolled, v: &also_enrolled {<<: *second, is_tanf_enrolled: true}}
+    households: {home: *dc, away: {<<: *second, state_code: MS}}
+  output:
+    tanf: [0, 0]
+    dc_tanf_payment_withheld: {2026-10: [true, false]}
+    is_tanf_recipient_paid_or_withheld: [true, false]
+    people: {parent: *meets, other: *fails}
+    snap: {2026-10: [439, 277]}
+
+- name: Mississippi beside the District family
+  period: 2026
+  input:
+    <<: *neighbors
+    households: {home: {<<: *pair, state_code: MS}, away: &also_dc {<<: *second, state_code: DC}}
+  output:
+    tanf: [0, 0]
+    dc_tanf_payment_withheld: {2026-10: [false, true]}
+    is_tanf_recipient_paid_or_withheld: [false, true]
+    people: {parent: *fails, other: *meets}
+    snap: {2026-10: [277, 439]}
+
+- name: January entry for another family leaves subsequent months open
+  period: 2026
+  input: &january
+    <<: *neighbors
+    people: {parent: *parent, child: *child, other: &adult {age: 40}, sibling: *child}
+    households: {home: *dc, away: *also_dc}
+    spm_units: {u: *enrolled, v: {<<: *second, dc_tanf: {2026-01: 100}}}
+  output:
+    is_tanf_recipient_paid_or_withheld: [true, true]
+    dc_tanf_payment_withheld: {2026-10: [true, false]}
+
+- name: January entry for the first family leaves subsequent months open
+  period: 2026
+  input:
+    <<: *january
+    people: {parent: *adult, child: *child, other: *parent, sibling: *child}
+    spm_units: {u: {<<: *pair, dc_tanf: {2026-01: 100}}, v: *also_enrolled}
+  output:
+    is_tanf_recipient_paid_or_withheld: [true, true]
+    dc_tanf_payment_withheld: {2026-10: [false, true]}
+
+- name: Entered zero TANF overrides modeled withholding
+  period: 2026
+  input:
+    <<: *five
+    spm_units: {u: {<<: *enrolled, tanf: 0}}
+  output: &none
+    dc_tanf_payment_withheld: {2026-10: false}
+    is_tanf_recipient_paid_or_withheld: false
+
+- name: Family declines TANF
+  period: 2026
+  input:
+    <<: *five
+    spm_units: {u: {<<: *enrolled, takes_up_tanf_if_eligible: false}}
+  output: *none
+
+- name: TANF abolished
+  period: 2026
+  input:
+    <<: *five
+    gov.hhs.tanf.abolish_tanf: true
+  output: *none
+
+- name: Five withheld dollars preserve eligibility across programs while zero does not
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      parent: &worker {age: 35, weekly_hours_worked: 20, employment_income: 9408, medicaid_enrolled: false, is_head_start_income_eligible: false}
+      child: &young {age: 3, is_tax_unit_dependent: true, medicaid_enrolled: false, is_head_start_income_eligible: false}
+      other: {<<: *worker, employment_income: 9468}
+      sibling: *young
+    households: {home: *dc, away: *also_dc}
+    spm_units:
+      u: &unit {<<: *pair, snap: 0, receives_snap: false, is_tanf_non_cash_eligible: false}
+      v: {<<: *unit, members: [other, sibling]}
+  output:
+    # 629 - (784 - 160) = 5 and 629 - (789 - 160) = 0.
+    tanf: [0, 0]
+    is_tanf_recipient_paid_or_withheld: [true, false]
+    meets_school_meal_categorical_eligibility: [true, false]
+    school_meal_categorical_eligibility_months: [12, 0]
+    meets_snap_categorical_eligibility: {2026-01: [true, false]}
+    people:
+      child:
+        meets_wic_categorical_eligibility: {2026-01: true}
+        is_snap_resource_excluded_person: {2026-01: true}
+        is_head_start_categorically_eligible: true
+        head_start_qualifying_months: 12
+      sibling:
+        meets_wic_categorical_eligibility: {2026-01: false}
+        is_snap_resource_excluded_person: {2026-01: false}
+        is_head_start_categorically_eligible: false
+
+- name: Student exception with a withheld grant
+  period: 2026
+  input:
+    <<: *five
+    people:
+      parent: {age: 40, is_full_time_college_student: true, pension_income: 7488}
+      child: {<<: *child, age: 13}
+    spm_units: {u: *pair}
+  output:
+    tanf: 0
+    dc_tanf_payment_withheld: {2026-10: true}
+    people:
+      parent: {meets_snap_non_parent_student_exception: {2026-10: true}}
+
+- name: Before the 2021 recipient formula
+  period: 2020
+  input:
+    <<: *five
+    people:
+      parent: {age: 40, weekly_hours_worked: 30, pension_income: 6120}
+      child: {<<: *child, age: 8}
+    spm_units: {u: *pair}
+  # 515 - 510 = 5 withheld.
+  output: {tanf: 0, is_tanf_recipient_paid_or_withheld: true}
+
+- name: Ten dollars before any sanction
+  period: 2026
+  input: &sanctions
+    people:
+      p1: &at {age: 30, pension_income: 9516}
+      p2: *at
+      p3: *at
+      c1: &three {age: 3, is_tax_unit_dependent: true}
+      c2: *three
+      c3: *three
+      d1: &seven {age: 7, is_tax_unit_dependent: true}
+      d2: *seven
+      d3: *seven
+    tax_units:
+      t1: &first {members: [p1, c1, d1]}
+      t2: &next {members: [p2, c2, d2]}
+      t3: &last {members: [p3, c3, d3]}
+    spm_units:
+      u1: {<<: *first, is_tanf_enrolled: true, dc_tanf_work_sanction: UNKNOWN}
+      u2: {<<: *next, is_tanf_enrolled: true, dc_tanf_work_sanction: NONE}
+      u3: {<<: *last, is_tanf_enrolled: true, dc_tanf_work_sanction: IMPOSED}
+    households:
+      h1: {<<: *first, state_code: DC}
+      h2: {<<: *next, state_code: DC}
+      h3: {<<: *last, state_code: DC}
+  output: {dc_tanf_payment_withheld: {2026-10: [false, false, false]}}
+
+- name: One cent below ten before any sanction
+  period: 2026
+  input:
+    <<: *sanctions
+    people:
+      p1: &below {age: 30, pension_income: 9516.12}
+      p2: *below
+      p3: *below
+      c1: *three
+      c2: *three
+      c3: *three
+      d1: *seven
+      d2: *seven
+      d3: *seven
+  output: {dc_tanf_payment_withheld: {2026-10: [true, true, true]}}
+
+- name: Two student families enter a zero payment for different months
+  period: 2026
+  input: &students
+    <<: *neighbors
+    people:
+      parent: &student {age: 40, is_full_time_college_student: true, pension_income: 7488}
+      child: &teen {<<: *child, age: 13}
+      other: *student
+      sibling: *teen
+    households: {home: *dc, away: *also_dc}
+    spm_units:
+      u: {<<: *pair, dc_tanf: {2026-01: 0}}
+      v: {<<: *second, dc_tanf: {2026-02: 0}}
+  output:
+    # 629 - 624 = 5 is withheld in each month without an entry of the family's own.
+    dc_tanf_payment_withheld: {2026-01: [false, true], 2026-02: [true, false], 2026-03: [true, true]}
+    # SNAP for two is 546 - .3 x (624 - 209) = 421, and 439 from October. In the month
+    # entered the student gets none, and the child's own amount is 298.
+    # 298 + 8 x 421 + 3 x 439.
+    snap: {2026: [4983, 4983], 2026-01: [298, 421], 2026-02: [421, 298]}
+
+- name: The two student families in the other order
+  period: 2026
+  input:
+    <<: *students
+    spm_units:
+      u: {<<: *pair, dc_tanf: {2026-02: 0}}
+      v: {<<: *second, dc_tanf: {2026-01: 0}}
+  output:
+    dc_tanf_payment_withheld: {2026-01: [true, false], 2026-02: [false, true], 2026-03: [true, true]}
+    snap: {2026: [4983, 4983], 2026-01: [421, 298], 2026-02: [298, 421]}
+
+- name: A payment of zero for the whole year beside a family without an entry
+  period: 2026
+  input: &whole_year
+    <<: *students
+    spm_units: {u: {<<: *pair, dc_tanf: 0}, v: *second}
+  output:
+    dc_tanf_payment_withheld: {2026-10: [false, true]}
+    is_tanf_recipient_paid_or_withheld: [false, true]
+
+- name: A family without an entry beside a payment of zero for the whole year
+  period: 2026
+  input:
+    <<: *whole_year
+    spm_units: {u: *pair, v: {<<: *second, dc_tanf: 0}}
+  output:
+    dc_tanf_payment_withheld: {2026-10: [true, false]}
+    is_tanf_recipient_paid_or_withheld: [true, false]
