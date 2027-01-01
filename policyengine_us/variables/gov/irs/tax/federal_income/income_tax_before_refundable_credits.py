@@ -23,6 +23,7 @@ class income_tax_before_refundable_credits(Variable):
                     "net_investment_income_tax",
                     "recapture_of_investment_credit",
                     "unreported_payroll_tax",
+                    "pfic_deferred_tax_interest",
                     "qualified_retirement_penalty",
                 ],
             )
