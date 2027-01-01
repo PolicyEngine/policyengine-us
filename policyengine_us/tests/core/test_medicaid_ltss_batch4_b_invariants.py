@@ -6237,11 +6237,15 @@ def test_batch4_round79_regressions():
             self.update_variable(medicaid_ltss_interest_income)
             self.update_variable(medicaid_ltss_dividend_income)
 
-            def _zero_cpi_jun(params):
-                params.gov.bls.cpi.cpi_u.update(period="month:2026-06", value=0.0)
+            def _zero_index_jun(params):
+                # Any parameter can stand in for the index. No other parameter
+                # grows from this one, and core refuses growth from zero.
+                params.gov.usda.snap.expected_contribution.update(
+                    period="month:2026-06", value=0.0
+                )
                 return params
 
-            self.modify_parameters(_zero_cpi_jun)
+            self.modify_parameters(_zero_index_jun)
 
     s2 = _batch4_sim(
         reform=_ZeroIdxAndWarmR79,
@@ -6266,10 +6270,10 @@ def test_batch4_round79_regressions():
     )
     s2.tax_benefit_system.variables[
         "medicaid_ltss_interest_income"
-    ]._uprating = "gov.bls.cpi.cpi_u"
+    ]._uprating = "gov.usda.snap.expected_contribution"
     s2.tax_benefit_system.variables[
         "medicaid_ltss_dividend_income"
-    ]._uprating = "gov.bls.cpi.cpi_u"
+    ]._uprating = "gov.usda.snap.expected_contribution"
     assert s2.calculate("medicaid_ltss_interest_income", "2026-07").tolist() == [
         0.0,
         200.0,
@@ -6300,7 +6304,7 @@ def test_batch4_round79_regressions():
     )
     s3.tax_benefit_system.variables[
         "medicaid_ltss_interest_income"
-    ]._uprating = "gov.bls.cpi.cpi_u"
+    ]._uprating = "gov.usda.snap.expected_contribution"
     warm = s3.get_branch("warm")
     cold = s3.get_branch("cold")
     _ = warm.calculate("medicaid_ltss_interest_income", "2026-08")
