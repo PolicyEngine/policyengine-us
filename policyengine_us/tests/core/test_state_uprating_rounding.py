@@ -136,9 +136,13 @@ def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
             value = parameter(f"{year}-01-01")
             assert value == floor(value) and value >= previous
             previous = value
-    # A bracket whose table amount is $0 stays at $0.
-    assert zero_amounts
+    # A bracket whose table amount is $0 doesn't grow: it keeps its law
+    # values, the last dated 2021, and stays at $0.
+    assert len(zero_amounts) == 6
     for parameter in zero_amounts:
+        assert max(entry.instant_str for entry in parameter.values_list) == (
+            "2021-01-01"
+        )
         for year in range(2027, 2101):
             assert parameter(f"{year}-01-01") == 0
     # FYI-109, 2026 table, modified gross income of $0 to $1,000: $230 for
