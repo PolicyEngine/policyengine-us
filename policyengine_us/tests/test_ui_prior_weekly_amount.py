@@ -65,10 +65,8 @@ def test_the_start_day_sets_the_highest_possible_prior_maximum():
         days = np.array([*range(-364, 0), *range(1, length + 1)])
         offsets = np.where(days < 0, days, days - 1).astype("timedelta64[D]")
         latest = january_1 + offsets - np.timedelta64(364, "D")
-        # The maximums rise every year, so the latest possible start has the highest.
-        expected = [
-            maximum(str(max(day, np.datetime64("2014-01-01")))) for day in latest
-        ]
+        # The maximums never fall, so the latest possible start has the highest.
+        expected = [maximum(str(day)) for day in latest]
         found = highest_possible_prior_maximum(maximum, year, days)
         assert found.tolist() == expected, year
         undated = highest_possible_prior_maximum(maximum, year, np.array([0, 1, 999]))

@@ -8,9 +8,12 @@ values:
   # effective January 1 through December 31, 2026. The $5,500 monetary requirement (§ 35A-4-201(16)) and
   # the $50,700 taxable wage base for 2026 (§ 35A-4-208(2)) come from the same
   # wage and bound the statutory cap to $806 or $807.
-  # Each amount is for claims that take effect in its calendar year. 2014 to 2019 and
+  # Each amount is for claims that take effect in its calendar year. 2013 to 2019 and
   # 2022 come from the federal comparison of state laws of each January. For 2020, 2021
   # and 2023 it has the same amounts as Utah's schedules.
+  # No claim from 2013 is modeled. Its maximum is the highest that the claim before one
+  # from 2014 can have had, which the test for a later benefit year needs.
+  2013-01-01: 479
   2014-01-01: 487
   2015-01-01: 496
   2016-01-01: 509
@@ -38,6 +41,8 @@ metadata:
       href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
     - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126 (Internet Archive copy of July 1, 2026)
       href: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2013
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2013.pdf#page=4
     - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2014
       href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2014.pdf#page=4
     - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2015

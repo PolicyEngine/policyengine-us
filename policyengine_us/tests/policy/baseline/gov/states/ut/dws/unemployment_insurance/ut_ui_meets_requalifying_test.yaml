@@ -3407,3 +3407,20 @@
     ut_ui_meets_requalifying_test: {2023: [false, false, true], 2024: [false, false, true]}
     # 20,000 / 26 - 5 = 764.
     ut_ui_weekly_benefit_amount: {2023: [712, 712, 712], 2024: [712, 712, 712]}
+
+- name: A repeat claim from December 28, 2014, in 2015
+  period: 2015
+  absolute_error_margin: 0
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [22_100, 22_100]
+    ut_ui_base_period_wages: [36_000, 36_000]
+    ut_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [2_874, 2_873.99]
+    unemployment_insurance_benefit_year_start_day: [-4, -4]
+  output:
+    # The claim before it began on December 29, 2013 or earlier, at $479 or less: 6 x 479 =
+    # 2,874.
+    ut_ui_meets_requalifying_test: [true, false]
+    ut_ui_weekly_benefit_amount: [487, 487]
