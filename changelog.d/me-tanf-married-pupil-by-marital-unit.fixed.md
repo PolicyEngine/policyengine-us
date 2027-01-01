@@ -1,0 +1,1 @@
+Count a married student's wages for Maine TANF when the couple's marital unit identifies them as filing together for their child. In 2026, this lowers the annual grant from $13,956 to $13,032 for a family of four with $7,200 in student wages.
