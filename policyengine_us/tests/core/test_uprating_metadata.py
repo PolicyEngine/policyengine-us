@@ -54,13 +54,6 @@ def files_metadata():
         yield from metadata_blocks(contents, name)
 
 
-# Core's rewrite script leaves the state median incomes' block in its old form
-# (``start_instant``). Core reads the four-part form of it as the same rule,
-# but builds 12 fewer dated entries from it for the territories, which the file
-# doesn't list and whose amounts are 0, though their values stay the same.
-LEFT_AS_THEY_ARE = {"gov/hhs/smi/amount.yaml"}
-
-
 # The keys of the forms before the four parts. ``rounding`` is in both.
 OLDER_KEYS = {"parameter", "base", "start_instant", "at_defined_interval"}
 
@@ -69,13 +62,10 @@ def test_uprating_metadata_is_structured():
     not_structured = [
         where
         for where, metadata in files_metadata()
-        if where not in LEFT_AS_THEY_ARE
-        and (
-            (uprating := metadata.get("uprating")) == "self"
-            or (
-                isinstance(uprating, dict)
-                and ("index" not in uprating or not OLDER_KEYS.isdisjoint(uprating))
-            )
+        if (uprating := metadata.get("uprating")) == "self"
+        or (
+            isinstance(uprating, dict)
+            and ("index" not in uprating or not OLDER_KEYS.isdisjoint(uprating))
         )
     ]
     assert not_structured == []
