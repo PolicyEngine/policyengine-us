@@ -89,10 +89,10 @@ class ky_ccap_activity_eligible(Variable):
         filer = person("is_tax_unit_head_or_spouse", period.this_year)
         work_eligible = where(with_all == without, with_all, works_enough(filer))
         is_tanf = spm_unit("is_tanf_enrolled", period)
-        is_protection_permanency = spm_unit.any(
-            person("is_in_foster_care", period)
-            | person("receives_or_needs_protective_services", period.this_year)
+        marked = person("is_in_foster_care", period) | person(
+            "receives_or_needs_protective_services", period.this_year
         )
+        is_protection_permanency = family_total(spm_unit, period, marked) > 0
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
         # The funded worker input already certifies Section 4(1) compliance.
         verified_activity = spm_unit(

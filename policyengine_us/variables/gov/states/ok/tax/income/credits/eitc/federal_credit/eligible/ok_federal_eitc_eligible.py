@@ -51,6 +51,9 @@ class ok_federal_eitc_eligible(Variable):
             parameters,
             separate_filer_eligible=eitc.eligibility.separate_filer,
         )
+        marital_eligible &= ~tax_unit(
+            "eitc_childless_filer_with_spouse_on_another_return", period
+        )
         # IRC 32(c)(1)(E) and 32(m), part of the 2020 law: the filer and any
         # spouse need a social security number valid for the EITC.
         filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)

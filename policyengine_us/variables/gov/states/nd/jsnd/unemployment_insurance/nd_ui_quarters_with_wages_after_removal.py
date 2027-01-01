@@ -8,7 +8,8 @@ class nd_ui_quarters_with_wages_after_removal(Variable):
     wages to take out.
 
     Used only for a claimant who falls short of nd_ui_meets_requalifying_test.
-    Left at zero, that claimant gets nothing. If the law takes nothing away,
+    Left at zero, that claimant gets nothing, unless the total left is all of
+    nd_ui_base_period_wages. If the law takes nothing away,
     enter the number in nd_ui_quarters_with_wages here too.
 
     A later year without its own value keeps the last number entered.

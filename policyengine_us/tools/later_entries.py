@@ -16,7 +16,19 @@ so a branch or clone made later starts with them.
 """
 
 import numpy as np
-from policyengine_core.periods import period as to_period
+from policyengine_core.periods import DAY, MONTH, YEAR, period as to_period
+
+
+def _named_period(holder, period):
+    """The month or year that a script names, also if it writes a date.
+
+    Core stores an array set for July 1 as July's, or for January 1 as the year's.
+    """
+    period = to_period(period)
+    unit = holder.variable.definition_period
+    if period.unit == DAY and unit in (MONTH, YEAR):
+        return period.start.period(unit)
+    return period
 
 
 def own_input_periods(holder, branch_name):
@@ -36,7 +48,7 @@ def repeats_stored(holder, branch_name, period, array):
     the script's own does, also if it holds the same values or if the script has
     set it before.
     """
-    period = to_period(period)
+    period = _named_period(holder, period)
     if period in getattr(holder, "_later_entries", {}):
         return False
     stored = holder.get_array(period, branch_name)
@@ -53,9 +65,11 @@ def note_later_entry(holder, branch_name, period, array, held):
 
     ``held`` are the periods that had an input before. When a year is set for a
     monthly variable, Core fills only the months without an input, so a month
-    that had one isn't noted.
+    that had one isn't noted. The same goes for a date, which Core reads as the
+    month or year that starts there.
     """
-    period = to_period(period)
+    named = _named_period(holder, period)
+    period = to_period(period) if named in held else named
     noted = dict(getattr(holder, "_later_entries", {}))
     kind = holder.variable.value_type
     # Core reads a yes, a no or a count written as text, and works out an amount
@@ -89,5 +103,8 @@ def later_entry(simulation, name, period):
 
     An array that the model sets on a branch leaves the note as it is.
     """
-    note = getattr(simulation.get_holder(name), "_later_entries", {}).get(period)
+    # Bare records, without a built simulation, have no holders and no notes.
+    get_holder = getattr(simulation, "get_holder", None)
+    holder = get_holder and get_holder(name)
+    note = getattr(holder, "_later_entries", {}).get(period)
     return note and note[:2]

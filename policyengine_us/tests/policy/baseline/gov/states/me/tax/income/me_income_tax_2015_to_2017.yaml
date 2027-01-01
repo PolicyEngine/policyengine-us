@@ -1,0 +1,158 @@
+# 36 M.R.S. §§ 5111, 5124-A and 5124-B. Use unrounded marginal sums.
+- name: 2015 single filers at the zero-rate limit and above it, including above $70,000
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 15_500}
+      b: {age: 40, is_tax_unit_head: true, employment_income: 20_000}
+      c: {age: 40, is_tax_unit_head: true, employment_income: 90_000}
+    tax_units:
+      first: {members: [a], filing_status: SINGLE}
+      second: {members: [b], filing_status: SINGLE}
+      third: {members: [c], filing_status: SINGLE}
+    households:
+      home1: {members: [a], state_code: ME}
+      home2: {members: [b], state_code: ME}
+      home3: {members: [c], state_code: ME}
+  output:
+    # Wages less 6,300 and 4,000 leave 5,200, 9,700 and 79,700.
+    # Zero, 6.5% x 4,500 and 1,020.50 + 7.95% x 58,800.
+    me_deductions: [6_300, 6_300, 6_300]
+    me_income_tax_before_credits: [0, 292.50, 5_695.10]
+
+- name: 2015 unrelated single, head of household and joint filers use their own schedules
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 50_000}
+      b: {age: 40, is_tax_unit_head: true, employment_income: 45_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+      c: {age: 40, is_tax_unit_head: true, employment_income: 80_000}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      younger: {age: 8, is_tax_unit_dependent: true}
+      older: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [a], filing_status: SINGLE}
+      second: {members: [b, child], filing_status: HEAD_OF_HOUSEHOLD}
+      third: {members: [c, spouse, younger, older], filing_status: JOINT}
+    households:
+      home1: {members: [a], state_code: ME}
+      home2: {members: [b, child], state_code: ME}
+      home3: {members: [c, spouse, younger, older], state_code: ME}
+  output:
+    # 50,000 - 6,300 - 4,000 = 39,700. Tax = 1,020.50 + 7.95% x 18,800.
+    # 45,000 - 9,250 - 8,000 = 27,750. Tax = 6.5% x 19,900.
+    # 80,000 - 12,600 - 16,000 = 51,400. Tax = 2,041 + 7.95% x 9,550.
+    me_deductions: [6_300, 9_250, 12_600]
+    me_income_tax_before_credits: [2_515.10, 1_293.50, 2_800.23]
+
+- name: 2015 joint filers above $140,000 retain the full federal deduction
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 200_000}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: ME}
+  output:
+    # 200,000 - 12,600 - 8,000 = 179,400. Tax = 2,041 + 7.95% x 137,550.
+    me_deductions: 12_600
+    me_income_tax_before_credits: 12_976.23
+
+- name: 2015 single taxable income one cent either side of both thresholds
+  period: 2015
+  absolute_error_margin: 0.0002
+  input:
+    state_code: [ME, ME, ME, ME, ME, ME]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    me_taxable_income: [5_199.99, 5_200, 5_200.01, 20_899.99, 20_900, 20_900.01]
+  output:
+    # 6.5% x 15,700 = 1,020.50. One cent adds 0.00065 or 0.000795.
+    me_income_tax_before_credits: [0, 0, 0.00065, 1_020.49935, 1_020.50, 1_020.500795]
+
+- name: 2016 single filers in the middle and top brackets and with an age addition
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 50_000}
+      b: {age: 40, is_tax_unit_head: true, employment_income: 65_000}
+      c: {age: 66, is_tax_unit_head: true, employment_income: 50_000}
+    tax_units:
+      first: {members: [a], filing_status: SINGLE}
+      second: {members: [b], filing_status: SINGLE}
+      third: {members: [c], filing_status: SINGLE}
+    households:
+      home1: {members: [a], state_code: ME}
+      home2: {members: [b], state_code: ME}
+      home3: {members: [c], state_code: ME}
+  output:
+    # After 4,050 exemptions and deductions (11,600 + 1,550 at age 66):
+    # 34,350 gives 5.8% x 21,050 + 6.75% x 13,300.
+    # 49,350 gives 1,220.90 + 6.75% x 16,450 + 7.15% x 11,850.
+    # 32,800 gives 1,220.90 + 6.75% x 11,750.
+    me_deductions: [11_600, 11_600, 13_150]
+    me_income_tax_before_credits: [2_118.65, 3_178.55, 2_014.03]
+
+- name: 2016 head of household and joint filers above the top thresholds
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 90_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+      b: {age: 40, is_tax_unit_head: true, employment_income: 130_000}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      younger: {age: 8, is_tax_unit_dependent: true}
+      older: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [a, child], filing_status: HEAD_OF_HOUSEHOLD}
+      second: {members: [b, spouse, younger, older], filing_status: JOINT}
+    households:
+      home1: {members: [a, child], state_code: ME}
+      home2: {members: [b, spouse, younger, older], state_code: ME}
+  output:
+    # 90,000 - 17,400 - 8,100 = 64,500. Tax = 5.8% x 31,550 + 6.75% x 24,700 + 7.15% x 8,250.
+    # 130,000 - 23,200 - 16,200 = 90,600. Tax = 5.8% x 42,100 + 6.75% x 32,900 + 7.15% x 15,600.
+    me_deductions: [17_400, 23_200]
+    me_income_tax_before_credits: [4_087.03, 5_777.95]
+
+- name: 2017 single and joint filers still use the 2016 basic deductions
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, employment_income: 50_000}
+      b: {age: 40, is_tax_unit_head: true, employment_income: 80_000}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      younger: {age: 8, is_tax_unit_dependent: true}
+      older: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [a], filing_status: SINGLE}
+      second: {members: [b, spouse, younger, older], filing_status: JOINT}
+    households:
+      home1: {members: [a], state_code: ME}
+      home2: {members: [b, spouse, younger, older], state_code: ME}
+  output:
+    # 50,000 - 11,600 - 4,050 = 34,350. Tax = 1,220.90 + 6.75% x 13,300.
+    # 80,000 - 23,200 - 16,200 = 40,600. Tax = 5.8% x 40,600.
+    me_deductions: [11_600, 23_200]
+    me_income_tax_before_credits: [2_118.65, 2_354.80]
+
+- name: 2018 single filer keeps the higher basic deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 40
+    employment_income: 50_000
+    filing_status: SINGLE
+  output:
+    # 50,000 - 12,000 - 4,150 = 33,850. Tax = 1,220.90 + 6.75% x 12,800.
+    me_deductions: 12_000
+    me_income_tax_before_credits: 2_084.90

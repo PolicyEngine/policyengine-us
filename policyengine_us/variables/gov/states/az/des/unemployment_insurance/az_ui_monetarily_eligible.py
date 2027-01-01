@@ -44,7 +44,7 @@ class az_ui_monetarily_eligible(Variable):
         meets_alternate_test = (
             (quarters_with_wages >= p.eligibility.minimum_quarters)
             & (weekly_benefit == p.wba.max_amount)
-            & (base_period_cents >= p.eligibility.taxable_wage_limit * 100)
+            & (base_period_cents >= whole_cents(p.eligibility.taxable_wage_limit))
         )
         meets_base_period_test = meets_high_quarter_test | meets_alternate_test
         meets_requalifying_test = person("az_ui_meets_requalifying_test", period)

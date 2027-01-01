@@ -723,3 +723,72 @@ def test_an_enrollment_month_before_the_first_modeled_year_in_delaware():
     # No fee is known for 2014, so none caps October's: 7% of $36,000 / 12.
     result = simulation.calculate("de_poc_copay", october)
     np.testing.assert_allclose(result, [210], atol=0.01)
+
+
+# --- Where a later array meets a chart, or a date ---------------------------------
+
+
+def test_a_later_array_stands_before_a_chart_in_kentucky():
+    records = families(
+        "KY", {"parent": {"age": {YEAR: 35}}, "child": {"age": {YEAR: 5}}}
+    )
+    axis = {"name": EARNED, "period": str(YEAR), "min": 0, "max": 24_000, "count": 2}
+    simulation = Simulation(situation=records | {"axes": [[axis]]})
+    january, february = map(to_period, MONTHS[:2])
+
+    def entered(month):
+        return entered_values(simulation.person, EARNED, month)
+
+    # The chart gives the parent $0 and $24,000 / 12. The child has no entry.
+    assert entered(january) == [0, None, 2_000, None]
+    # Read and set again unchanged, it is still the chart's.
+    simulation.set_input(EARNED, january, simulation.calculate(EARNED, january))
+    assert entered(january) == [0, None, 2_000, None]
+    # The script's own array has an amount for each person at each point.
+    simulation.set_input(EARNED, january, np.array([300.0, 0.0, 500.0, 0.0]))
+    assert entered(january) == [300, 0, 500, 0]
+    assert who_entered(simulation, EARNED, january) == [True] * 4
+    # It fills January only, so the chart stands in February.
+    assert entered(february) == [0, None, 2_000, None]
+    name = "ky_ktap_gross_earned_income"
+    assert simulation.calculate(name, january).tolist() == [300, 0, 500, 0]
+    assert simulation.calculate(name, february).tolist() == [0, 0, 2_000, 0]
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        f"{YEAR}-01",
+        f"{YEAR}-1",
+        f"month:{YEAR}-01",
+        f"{YEAR}-01-01",
+        f"day:{YEAR}-01-01",
+    ],
+)
+def test_a_later_month_counts_however_it_is_written_in_illinois(written):
+    january, february = MONTHS[:2]
+    worker = {
+        "age": {YEAR: 40},
+        "il_hbwd_eligible": {january: True},
+        "il_hbwd_countable_unearned_income": {january: 0},
+    }
+    simulation = Simulation(situation=families("IL", {"worker": worker}))
+    simulation.set_input(HBWD_EARNINGS, written, np.array([250.999]))
+    person = simulation.person
+    assert entered_values(person, HBWD_EARNINGS, to_period(january)) == [250.999]
+    assert who_entered(simulation, HBWD_EARNINGS, february) == [False]
+    # A month's $250.999 is $251.00 to the cent, where the premium of $6 starts.
+    np.testing.assert_allclose(simulation.calculate("il_hbwd_premium", january), [6])
+
+
+def test_an_array_read_and_set_again_with_a_date_stays_blank_in_delaware():
+    first_day = f"{YEAR}-01-01"
+    simulation = working_teen()
+    simulation.set_input(SCHOOL, first_day, simulation.calculate(SCHOOL, YEAR))
+    assert who_entered(simulation, SCHOOL) == [False, False]
+    np.testing.assert_allclose(countable_income(simulation), [0])
+    # The script's own answers for the year count: $12,000 / 12 = $1,000.
+    simulation = working_teen()
+    simulation.set_input(SCHOOL, first_day, np.array([False, False]))
+    assert who_entered(simulation, SCHOOL) == [True, True]
+    np.testing.assert_allclose(countable_income(simulation), [1_000])
