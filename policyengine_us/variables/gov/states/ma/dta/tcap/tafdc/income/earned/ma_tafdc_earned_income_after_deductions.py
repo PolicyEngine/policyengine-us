@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deductions.ma_tafdc_dependent_care_payer import (
+    care_payers,
+)
 
 
 class ma_tafdc_earned_income_after_deductions(Variable):
@@ -35,16 +38,16 @@ class ma_tafdc_earned_income_after_deductions(Variable):
         dependent_care_deduction = spm_unit("ma_tafdc_dependent_care_deduction", period)
         # Per 106 CMR 704.275(B)(3), the dependent care deduction is not
         # applied to income from a renter, roomer, or boarder. It reduces only
-        # the unit members' other earned income, after each member's
-        # work-related expense deduction.
+        # each payer's other earnings after their work expense. As in the
+        # grant, named co-payers share the bill equally.
         other_earned_income = gross_earned_income - person(
             "ma_tcap_roomer_and_boarder_income", period
         )
-        deductible_earned_income = spm_unit.sum(
-            max_(other_earned_income - work_related_expense_deduction, 0) * in_unit
-        )
-        applied_dependent_care_deduction = min_(
-            dependent_care_deduction, deductible_earned_income
+        payer = care_payers(person, period)
+        per_payer = dependent_care_deduction / max_(1, spm_unit.sum(payer))
+        available = max_(other_earned_income - work_related_expense_deduction, 0)
+        applied_dependent_care_deduction = spm_unit.sum(
+            min_(spm_unit.project(per_payer), available) * payer
         )
         return max_(
             spm_unit.sum(gross_earned_income * in_unit)

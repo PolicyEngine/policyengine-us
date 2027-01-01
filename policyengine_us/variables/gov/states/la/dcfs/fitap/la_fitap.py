@@ -13,7 +13,7 @@ class la_fitap(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.la.dcfs.fitap
         flat_grant = spm_unit("la_fitap_flat_grant", period)
-        countable_income = spm_unit("la_fitap_countable_income", period)
+        countable_income = spm_unit("la_fitap_filing_unit_income", period)
 
         # DCFS manual B-641-1-FITAP: the deficit between the flat grant and
         # countable income, rounded down. If the rounded deficit is $10 or
