@@ -492,3 +492,75 @@
     <<: *separate_spouses
     people: {<<: *people, adult: *saver}
   output: {dc_tanf: 0.0000}  # $3,500 > $3,000.
+
+# is_parent means a child at home. Her student of 18 files alone and names no
+# second parent, so the entry can mean that child (section 4-205.15(a)(1), (2)).
+- name: Household evidence, a partner entered as a parent stays in.
+  period: 2026
+  input: &entered_parent
+    people: &entered_people
+      mother: *mother
+      child: *child
+      partner: &partner {age: 40, person_id: 3, is_parent: true, weekly_hours_worked: 35}
+      pupil: &pupil {age: 18, person_id: 4, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units: &entered_returns
+      family: &her_return {members: [mother, child]}
+      separate: &partner_return {members: [partner]}
+      own: &pupil_return {members: [pupil]}
+    spm_units:
+      unit: &entered_four {members: [mother, child, partner, pupil]}
+    households:
+      residence: &entered_home {<<: *entered_four, state_code: DC}
+  output: {dc_tanf: 11_796.0000}  # Two parents, the child and the student, 12 x $983.
+
+- name: Household evidence, without the entry nothing shows the other adult as a parent.
+  period: 2026
+  input:
+    <<: *entered_parent
+    people: {<<: *entered_people, partner: {age: 40, person_id: 3, weekly_hours_worked: 35}}
+  output: {dc_tanf: 9_636.0000}  # Mother, child and student, 12 x $803.
+
+- name: Household evidence, the entered parent comes before a home with a brother.
+  period: 2026
+  input:
+    people:
+      <<: *entered_people
+      mother2: &mother2 {<<: *mother, person_id: 11}
+      child2: &child2 {<<: *child, person_id: 12, parent_1_id: 11}
+      brother2: &brother2 {<<: *brother, person_id: 13}
+    tax_units:
+      <<: *entered_returns
+      family2: &family2 {members: [mother2, child2]}
+      separate2: &separate2 {members: [brother2]}
+    spm_units:
+      unit: *entered_four
+      unit2: &unit2 {members: [mother2, child2, brother2]}
+    households:
+      residence: *entered_home
+      residence2: &residence2 {<<: *unit2, state_code: DC}
+  output: {dc_tanf: [11_796.0000, 7_548.0000]}  # Four people, then two without the brother.
+
+- name: Household evidence, the entered parent comes after a home with a brother.
+  period: 2026
+  input:
+    people:
+      mother2: *mother2
+      child2: *child2
+      brother2: *brother2
+      mother: *mother
+      child: *child
+      partner: *partner
+      pupil: *pupil
+    tax_units:
+      family2: *family2
+      separate2: *separate2
+      family: *her_return
+      separate: *partner_return
+      own: *pupil_return
+    spm_units:
+      unit2: *unit2
+      unit: *entered_four
+    households:
+      residence2: *residence2
+      residence: *entered_home
+  output: {dc_tanf: [7_548.0000, 11_796.0000]}  # Two people without the brother, then four.

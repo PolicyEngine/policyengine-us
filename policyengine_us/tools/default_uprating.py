@@ -67,6 +67,8 @@ INPUT_VARIABLES = [
     "taxable_401k_distributions",
     "farm_rent_income",
     "unreported_payroll_tax",
+    "pfic_deferred_tax",
+    "pfic_deferred_tax_interest",
     "traditional_ira_contributions_desired",
     "tax_exempt_401k_distributions",
     "alimony_expense",

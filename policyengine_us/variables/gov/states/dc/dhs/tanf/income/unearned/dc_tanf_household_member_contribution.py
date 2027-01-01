@@ -16,7 +16,7 @@ class dc_tanf_household_member_contribution(Variable):
         "shelter given in kind don't count. Blank means that nobody has reported a "
         "contribution. The model can keep adults in the unit whom no entry shows "
         "as parents. The contribution then counts only as far as it is more than "
-        "the income of those adults which counts already."
+        "the income of those adults which counts already, before child care costs."
     )
     # An entry counts in its own month only.
     calculate_output = calculate_output_add
