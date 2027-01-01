@@ -343,11 +343,13 @@
     ar_uses_low_income_tax_tables: false
     ar_net_taxable_income_joint: [22_180, 0]
     ar_low_income_tax_joint: [376, 0]
-    # Separate path: indiv tax $554.69, additional credit $60 (income < $25,800)
-    #   net separate = $554.69 - $60 = $494.69
+    # Separate path: $27,000 - $2,410 = $24,590, row $24,500-$24,600: $553
+    #   (2024 instructions, PDF p. 31), additional credit $60 for each spouse
+    #   (incomes of $24,590 and $0 < $25,800)
+    #   net separate = $553 - 2 * $60 = $433
     # Joint path: low income table $376, additional credit $0 (AGI > $26,900);
     #   regular table $472 - $120 = $352, the lower one
-    # Joint ($352) < Separate ($494.69) → files jointly
+    # Joint ($352) < Separate ($433) → files jointly
     ar_files_separately: false
     # Personal credits: 2 * $29 = $58
     ar_personal_credits: [58]
