@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_prote
     nv_ccdp_child_in_month,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_established_spouse_indices,
     medicaid_parent_indices,
 )
 from policyengine_us.variables.household.demographic.age.age_in_month import (
@@ -121,7 +122,23 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
         period
     ).gov.states.nv.dwss.ccdp.eligibility.foster_minor_parent_age_limit
     parents_ok = np.ones(person.count, dtype=bool)
-    for parent in co_resident_parent_indices(person, year):
+    first, second = co_resident_parent_indices(person, year)
+    # MS 219 applies across poverty units. Use the ordinary activity test's
+    # unique child match only when both parents report one child at home.
+    counts = person("own_children_in_household", year)
+    missing = served & (person("parent_2_id", year) == 0) & (counts[first] == 1)
+    if np.any(missing):
+        _, candidate = medicaid_parent_indices(person, year)
+        spouse = medicaid_established_spouse_indices(person, year)
+        match = (
+            missing
+            & (candidate >= 0)
+            & (counts[candidate] == 1)
+            & (spouse[first] < 0)
+            & (spouse[candidate] < 0)
+        )
+        second = where(match, candidate, second)
+    for parent in (first, second):
         parent_age = where(certified, protected_age[parent], age[parent])
         pupil = (parent_age < limit) & (k12[parent] | ~answered[parent])
         parents_ok = parents_ok & (
