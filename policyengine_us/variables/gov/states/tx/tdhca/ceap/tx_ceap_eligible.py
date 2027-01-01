@@ -3,7 +3,10 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     entered_values,
     reported,
 )
-from policyengine_us.variables.gov.states.tx.tdhca.ceap.tx_ceap import ceap_fpg
+from policyengine_us.variables.gov.states.tx.tdhca.ceap.tx_ceap import (
+    ceap_fpg,
+    ceap_qualified,
+)
 
 
 class tx_ceap_eligible(Variable):
@@ -40,7 +43,8 @@ class tx_ceap_eligible(Variable):
         income = spm_unit("tx_ceap_countable_income", period)
 
         # FPG-based limit (always applies)
-        fpg = ceap_fpg(spm_unit, period, parameters)
+        qualified = ceap_qualified(spm_unit, period, parameters)
+        fpg = ceap_fpg(spm_unit, period, parameters, qualified)
         fpg_limit = fpg * p.income_limit
 
         # SMI-based limit (FY 2024 only, removed in FY 2025+)
@@ -110,9 +114,8 @@ class tx_ceap_eligible(Variable):
         ssi = spm_unit.any(receives_ssi)
         categorically_eligible = tanf | snap | ssi
         if period.start.year >= 2026:
-            qualified = person("is_citizen_or_legal_immigrant", period)
             categorically_eligible = categorically_eligible | spm_unit.any(
                 qualified & person("receives_veterans_pension", period)
             )
 
-        return income_eligible | categorically_eligible
+        return spm_unit.any(qualified) & (income_eligible | categorically_eligible)

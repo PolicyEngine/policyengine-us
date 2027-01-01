@@ -13,10 +13,9 @@ def ceap_qualified(spm_unit, period, parameters):
     return qualified
 
 
-def ceap_fpg(spm_unit, period, parameters):
+def ceap_fpg(spm_unit, period, parameters, qualified):
     # 10 TAC 6.309(c)(1)-(2): in mixed households all adults' income
     # counts, but only qualified members determine the guideline.
-    qualified = ceap_qualified(spm_unit, period, parameters)
     size = spm_unit.sum(qualified)
     mixed = (size > 0) & spm_unit.any(~qualified)
     guideline = spm_unit("spm_unit_fpg", period)
@@ -53,7 +52,8 @@ class tx_ceap(Variable):
         p = parameters(period).gov.states.tx.tdhca.ceap.utility_assistance
 
         income = spm_unit("tx_ceap_countable_income", period)
-        fpg = ceap_fpg(spm_unit, period, parameters)
+        qualified = ceap_qualified(spm_unit, period, parameters)
+        fpg = ceap_fpg(spm_unit, period, parameters, qualified)
 
         # Determine FPG ratio for income bracket
         fpg_ratio = where(fpg > 0, income / fpg, 0)
@@ -91,4 +91,4 @@ class tx_ceap(Variable):
             vulnerable, energy_expenses, energy_expenses * bill_share
         )
 
-        return min_(max_amount, payable_expenses)
+        return where(spm_unit.any(qualified), min_(max_amount, payable_expenses), 0)
