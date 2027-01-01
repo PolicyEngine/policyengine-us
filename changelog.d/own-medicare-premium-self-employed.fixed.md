@@ -1,1 +1,0 @@
-A self-employed person who reports paying Medicare Part B premiums can now deduct them under the self-employed health insurance deduction, up to the earnings of their own business or farm. In 2025, $2,220 in premiums on $50,000 of profit lowers federal income tax by about $213. Leaving the premium blank gives the same result as before.
