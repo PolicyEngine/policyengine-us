@@ -48,7 +48,7 @@ def premiums_in_parts(person, period, amount):
     )
     part_b = amount("medicare_part_b_premiums_reported")
     parts = max_(insurance, 0) + max_(part_b, 0)
-    # A person's own total replaces that person's parts.
+    # A person's own nonzero total replaces that person's parts.
     no_total = amount("health_insurance_premiums") == 0
     # The regulation is in effect since August 30, 2017.
     return parts * (no_total & (period.start >= (2017, 9, 1)))

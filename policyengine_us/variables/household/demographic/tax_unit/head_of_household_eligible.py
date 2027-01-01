@@ -162,7 +162,13 @@ class head_of_household_eligible(Variable):
         treated_unmarried_qualifies = tax_unit.sum(resident_child) > 0
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         surviving_spouse = tax_unit("surviving_spouse_eligible", period)
-        unmarried_qualifies = has_qualifying_person & ~married & ~is_separated
+        # 26 USC 2(b)(1) and 7703(b)(3) exclude spouses sharing the home.
+        unmarried_qualifies = (
+            has_qualifying_person
+            & ~married
+            & ~is_separated
+            & ~tax_unit("files_apart_from_resident_spouse", period)
+        )
         # ~married masks the JOINT-with-is_separated=true case: a JOINT
         # filer cannot use IRC 7703(b)(1) because they have not filed a
         # separate return. MFS filers (spouse in a different tax unit) have

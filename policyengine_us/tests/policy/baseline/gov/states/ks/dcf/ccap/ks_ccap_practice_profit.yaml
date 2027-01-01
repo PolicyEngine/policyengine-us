@@ -1,0 +1,477 @@
+# KEESM 6300 counts profit from services. May 2026 F-1 limit for two: $5,439.
+- name: Home 1, practice profit exceeds the income limit
+  period: 2026
+  input: &home
+    people: &people
+      parent: &high
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        sstb_self_employment_income: 90_000
+      baby: &baby
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        ks_ccap_provider_type: {2026-05: CENTER}
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 9_000
+    tax_units: {first: &first {members: [parent, baby]}}
+    spm_units:
+      first: &unit
+        members: [parent, baby]
+        spm_unit_pre_subsidy_childcare_expenses: 9_000
+    households:
+      first: &house {members: [parent, baby], state_code: KS, county: FINNEY_COUNTY_KS}
+  output:
+    # $90,000 / 12 = $7,500 > $5,439, so no benefit.
+    ks_ccap_countable_income: {2026-05: 7_500.0000}
+    ks_ccap_income_eligible: {2026-05: false}
+    ks_ccap: {2026-05: 0.0000}
+
+- name: Home 2, practice profit incurs a family share
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: &low {<<: *high, sstb_self_employment_income: 24_000}, baby: *baby}
+  output: &low_result
+    # $24,000 / 12 = $2,000. Min($9,000 / 12, $5.26 x 40 x 52 / 12) - $60 = $690.
+    ks_ccap_countable_income: {2026-05: 2_000.0000}
+    ks_ccap: {2026-05: 690.0000}
+
+- name: Home 2, ordinary business profit incurs the same share
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, self_employment_income: 24_000}
+      baby: *baby
+  # $24,000 / 12 = $2,000. The same $750 bill less $60 gives $690.
+  output: *low_result
+
+- name: Home 3, practice profit at the inclusive limit
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: {<<: *high, sstb_self_employment_income: 65_268}, baby: *baby}
+  output:
+    # $65,268 / 12 = $5,439, exactly the limit.
+    ks_ccap_countable_income: {2026-05: 5_439.0000}
+    ks_ccap_income_eligible: {2026-05: true}
+
+- name: Home 3, practice profit one dollar above the monthly limit
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: {<<: *high, sstb_self_employment_income: 65_280}, baby: *baby}
+  output:
+    # $65,280 / 12 = $5,440 > $5,439.
+    ks_ccap_countable_income: {2026-05: 5_440.0000}
+    ks_ccap_income_eligible: {2026-05: false}
+
+- name: Home 4, a practice loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *high, employment_income_before_lsr: 24_000, sstb_self_employment_income: -12_000}
+      baby: *baby
+  # ($24,000 + max(-$12,000, 0)) / 12 = $2,000.
+  output: &wages_only {ks_ccap_countable_income: {2026-05: 2_000.0000}}
+
+- name: Home 4, an ordinary business loss still offsets practice profit
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: {<<: *low, self_employment_income: -12_000}, baby: *baby}
+  # ($24,000 - $12,000) / 12 = $1,000.
+  output: {ks_ccap_countable_income: {2026-05: 1_000.0000}}
+
+- name: Home 5, both parents on one return
+  period: 2026
+  input: &three
+    people:
+      parent: &worker {age: 30, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 24_000}
+      other: {<<: *low, age: 32}
+      baby: *baby
+    tax_units: {first: {members: &members [parent, other, baby]}}
+    spm_units: {first: {<<: *unit, members: *members}}
+    households: {first: {<<: *house, members: *members}}
+  # ($24,000 wages + $24,000 profit) / 12 = $4,000.
+  output: {ks_ccap_countable_income: {2026-05: 4_000.0000}}
+
+- name: Home 6, a nonparent child's earnings are exempt
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent: *worker
+      other: {age: 16, is_tax_unit_dependent: true, sstb_self_employment_income: 6_000}
+      baby: *baby
+  # KEESM 6410 exempts the child's $6,000. $24,000 / 12 = $2,000.
+  output: *wages_only
+
+- name: Home 7, retired grandmother files separately
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent: *worker
+      other: {age: 62, social_security: 12_000, sstb_self_employment_income: 6_000}
+      baby: *baby
+    tax_units: {first: *first, second: {members: [other]}}
+  # KEESM 4410 excludes grandmother's income. $24,000 / 12 = $2,000.
+  output: *wages_only
+
+- name: Home 8, TANF waives the income test
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {first: {<<: *unit, is_tanf_enrolled: {2026-05: true}}}
+  # KEESM 7540 waives the test even though $90,000 / 12 > $5,439.
+  output: {ks_ccap_income_eligible: {2026-05: true}}
+
+- name: Home 9, practice profit starts with the July 2021 earned income list
+  period: 2021
+  input:
+    <<: *home
+    people:
+      parent: *high
+      baby: {<<: *baby, ks_ccap_provider_type: {2021-06: CENTER, 2021-07: CENTER}}
+  # June stays at zero. July counts $90,000 / 12 = $7,500.
+  output: {ks_ccap_countable_income: {2021-06: 0.0000, 2021-07: 7_500.0000}}
+
+- name: Home 10, two practices and a wage earner in separate families
+  period: 2026
+  input: &batch
+    people:
+      parent: *high
+      baby: *baby
+      second_parent: *low
+      second_baby: *baby
+      third_parent: *worker
+      third_baby: *baby
+    tax_units:
+      first: *first
+      second: &second {members: &pair2 [second_parent, second_baby]}
+      third: &third {members: &pair3 [third_parent, third_baby]}
+    spm_units:
+      first: *unit
+      second: &unit2 {<<: *unit, members: *pair2}
+      third: &unit3 {<<: *unit, members: *pair3}
+    households:
+      first: *house
+      second: &house2 {<<: *house, members: *pair2}
+      third: &house3 {<<: *house, members: *pair3}
+  # [$90,000, $24,000, $24,000] / 12, each family separately.
+  output: {ks_ccap_countable_income: {2026-05: [7_500.0000, 2_000.0000, 2_000.0000]}}
+
+- name: Home 10, reverse family order
+  period: 2026
+  input:
+    <<: *batch
+    tax_units: {first: *third, second: *second, third: *first}
+    spm_units: {first: *unit3, second: *unit2, third: *unit}
+    households: {first: *house3, second: *house2, third: *house}
+  # [$24,000, $24,000, $90,000] / 12, each family separately.
+  output: {ks_ccap_countable_income: {2026-05: [2_000.0000, 2_000.0000, 7_500.0000]}}
+
+# KEESM 6410 exempts a child's earnings until 19 at high school.
+- name: Home 11, a pupil of 18 at high school
+  period: 2026
+  input: &with_pupil
+    <<: *three
+    people: &pupil_home
+      parent: *worker
+      other: &pupil {age: 18, is_tax_unit_dependent: true, is_in_secondary_school: true, sstb_self_employment_income: 9_000}
+      baby: *baby
+  output:
+    # $24,000 / 12 = $2,000 for three, no share of the $750 bill.
+    ks_ccap_countable_income: {2026-05: 2_000.0000}
+    ks_ccap: {2026-05: 750.0000}
+
+- name: Home 11, the pupil is 19
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: {<<: *pupil, age: 19}}
+  # ($24,000 + $9,000) / 12 = $2,750.
+  output: &both_earn {ks_ccap_countable_income: {2026-05: 2_750.0000}}
+
+- name: Home 11, the dependent of 18 has left school
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: {<<: *pupil, is_in_secondary_school: false}}
+  # ($24,000 + $9,000) / 12 = $2,750.
+  output: *both_earn
+
+- name: Home 11, a pupil of 18 with wages
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: {age: 18, is_tax_unit_dependent: true, is_in_secondary_school: true, employment_income_before_lsr: 9_000}}
+  # The $9,000 are exempt whatever the work. $24,000 / 12 = $2,000.
+  output: *wages_only
+
+# KEESM 4410 counts the head's boyfriend and leaves out the grandmother.
+- name: Home 12, the head's partner and a grandmother with a practice
+  period: 2026
+  input: &extended
+    <<: *home
+    people: &extended_people
+      parent: {<<: *worker, person_id: 1, parent_1_id: 3, is_household_head: true}
+      partner: {<<: *worker, age: 32, person_id: 2, is_unmarried_partner_of_household_head: true}
+      grandmother: {<<: *high, age: 58, person_id: 3}
+      baby: {<<: *baby, parent_1_id: 1}
+    tax_units:
+      first: *first
+      second: {members: [partner]}
+      third: {members: [grandmother]}
+    spm_units: {first: {<<: *unit, members: &all_four [parent, partner, grandmother, baby]}}
+    households: {first: {<<: *house, members: *all_four}}
+  output:
+    # $48,000 / 12 = $4,000 for three, $750 - $116.
+    ks_ccap_family_size: {2026-05: 3}
+    ks_ccap_countable_income: {2026-05: 4_000.0000}
+    ks_ccap: {2026-05: 634.0000}
+
+- name: Home 12, nobody is entered as the head
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      parent: {<<: *worker, person_id: 1, parent_1_id: 3}
+  output:
+    # The entry doesn't say whose partner. All four count, $138,000 / 12.
+    ks_ccap_family_size: {2026-05: 4}
+    ks_ccap_countable_income: {2026-05: 11_500.0000}
+    ks_ccap: {2026-05: 0.0000}
+
+# KEESM 7541. Both families report TANF in May and June, and each enters
+# its enrollment for one of the two months only.
+- name: Home 13, two TANF families enter different months
+  period: 2026
+  input: &on_tanf
+    people:
+      parent: *low
+      baby: &two_months {<<: *baby, ks_ccap_provider_type: {2026-05: CENTER, 2026-06: CENTER}}
+      second_parent: *low
+      second_baby: *two_months
+    tax_units: {first: *first, second: *second}
+    spm_units:
+      first: &may {<<: *unit, receives_tanf: {2026-05: true, 2026-06: true}, is_tanf_enrolled: {2026-05: true}}
+      second: &june {<<: *unit, members: *pair2, receives_tanf: {2026-05: true, 2026-06: true}, is_tanf_enrolled: {2026-06: true}}
+    households: {first: *house, second: *house2}
+  # No share for either, the whole $750 in both months.
+  output: {ks_ccap: {2026-05: [750.0000, 750.0000], 2026-06: [750.0000, 750.0000]}}
+
+- name: Home 13, reverse family order
+  period: 2026
+  input:
+    <<: *on_tanf
+    tax_units: {second: *second, first: *first}
+    spm_units: {second: *june, first: *may}
+    households: {second: *house2, first: *house}
+  # No share for either, the whole $750 in both months.
+  output: {ks_ccap: {2026-05: [750.0000, 750.0000], 2026-06: [750.0000, 750.0000]}}
+
+- name: Home 13, a family enters that its TANF has ended
+  period: 2026
+  input:
+    <<: *on_tanf
+    spm_units:
+      first: {<<: *may, is_tanf_enrolled: {2026-05: false}}
+      second: *june
+  # The entered false stands. $24,000 / 12 = $2,000 costs $60 in May.
+  output: {ks_ccap: {2026-05: [690.0000, 750.0000], 2026-06: [750.0000, 750.0000]}}
+
+# KEESM 6410 counts the earnings of a pupil responsible for her own baby.
+- name: Home 14, a pupil parent beside a family entering is_parent
+  period: 2026
+  input: &pupil_pair
+    people: &pair_people
+      parent: *worker
+      other: &mother {<<: *pupil, own_children_in_household: 1}
+      baby: *baby
+      second_parent: {<<: *low, is_parent: true}
+      second_baby: *baby
+    tax_units: {first: &three_tax {members: *members}, second: *second}
+    spm_units: {first: &three_unit {<<: *unit, members: *members}, second: *unit2}
+    households: {first: &three_house {<<: *house, members: *members}, second: *house2}
+  # ($24,000 + $9,000) / 12 = $2,750 and $24,000 / 12 = $2,000.
+  # May F-1 shares of $82 and $60 leave $668 and $690 of each $750 bill.
+  output: &pair_result
+    ks_ccap_countable_income: {2026-05: [2_750.0000, 2_000.0000]}
+    ks_ccap: {2026-05: [668.0000, 690.0000]}
+
+- name: Home 14, reverse family order
+  period: 2026
+  input:
+    <<: *pupil_pair
+    tax_units: {first: *second, second: *three_tax}
+    spm_units: {first: *unit2, second: *three_unit}
+    households: {first: *house2, second: *three_house}
+  # Same two bills less $60 and $82 in reverse order.
+  output: &reverse_result
+    ks_ccap_countable_income: {2026-05: [2_000.0000, 2_750.0000]}
+    ks_ccap: {2026-05: [690.0000, 668.0000]}
+
+- name: Home 14, the pupil parent earns wages in the paired calculation
+  period: 2026
+  input: &wage_pair
+    <<: *pupil_pair
+    people:
+      <<: *pair_people
+      other: &wage_mother {<<: *mother, sstb_self_employment_income: 0, employment_income_before_lsr: 9_000}
+  # The same $9,000 counts as wages. The two shares are unchanged.
+  output: *pair_result
+
+- name: Home 14, the pupil parent earns wages without another family
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: *wage_mother}
+  # $33,000 / 12 = $2,750. F-1 leaves $9,000 - 4 x $80 - 8 x $82.
+  output:
+    ks_ccap_countable_income: {2026-05: 2_750.0000}
+    ks_ccap: 8_024.0000
+
+- name: Home 14, a child identifies the pupil parent by ID alone
+  period: 2026
+  input: &linked_pair
+    <<: *pupil_pair
+    people:
+      <<: *pair_people
+      other: {<<: *pupil, person_id: 2}
+      baby: {<<: *baby, person_id: 3, parent_1_id: 2}
+  # The link establishes responsibility, so the same $9,000 counts.
+  output: *pair_result
+
+- name: Home 14, a pupil of 18 files alone and is claimed on another return
+  period: 2026
+  input: &claimed_pupil
+    <<: *with_pupil
+    people: &claimed_people
+      parent: {<<: *worker, person_id: 1}
+      other: &claimed {age: 18, person_id: 2, parent_1_id: 1, weekly_hours_worked_before_lsr: 20, is_in_secondary_school: true, claimed_as_dependent_on_another_return: true, sstb_self_employment_income: 9_000}
+      baby: {<<: *baby, person_id: 3, parent_1_id: 1}
+    tax_units: {first: *first, second: {members: [other]}}
+  # KEESM 6410 exempts $9,000. $24,000 / 12 = $2,000 for three,
+  # below the F-1 share threshold all year, so aid is 12 x $750.
+  output:
+    ks_ccap_countable_income: {2026-05: 2_000.0000}
+    ks_ccap: 9_000.0000
+
+- name: Home 14, the separately claimed pupil in 2025
+  period: 2025
+  input: *claimed_pupil
+  # $24,000 / 12 = $2,000 for three also leaves all 12 x $750 in 2025.
+  output:
+    ks_ccap_countable_income: {2025-05: 2_000.0000}
+    ks_ccap: 9_000.0000
+
+- name: Home 14, the separately claimed pupil at 17
+  period: 2026
+  input:
+    <<: *claimed_pupil
+    people: {<<: *claimed_people, other: {<<: *claimed, age: 17}}
+  # Under 18, only $24,000 / 12 counts.
+  output: *wages_only
+
+- name: Home 14, the separately claimed pupil at 19
+  period: 2026
+  input:
+    <<: *claimed_pupil
+    people: {<<: *claimed_people, other: {<<: *claimed, age: 19}}
+  # The exemption ends at 19, so ($24,000 + $9,000) / 12 counts.
+  output: *both_earn
+
+- name: Home 14, wage earner in reverse family order
+  period: 2026
+  input:
+    <<: *wage_pair
+    tax_units: {first: *second, second: *three_tax}
+    spm_units: {first: *unit2, second: *three_unit}
+    households: {first: *house2, second: *three_house}
+  # $750 less $60 for two and $82 for three.
+  output: *reverse_result
+
+- name: Home 14, linked parent in reverse family order
+  period: 2026
+  input:
+    <<: *linked_pair
+    tax_units: {first: *second, second: *three_tax}
+    spm_units: {first: *unit2, second: *three_unit}
+    households: {first: *house2, second: *three_house}
+  # $750 less $60 for two and $82 for three.
+  output: *reverse_result
+
+# KEESM 4410 keeps the baby's parent in the family, whoever the caretaker is.
+- name: Home 15, grandmother and her partner beside the possible mother
+  period: 2026
+  input: &possible_mother
+    <<: *home
+    people: &possible_people
+      grandmother: {<<: *worker, age: 47, person_id: 1, is_household_head: true}
+      partner: {<<: *worker, age: 47, person_id: 2, is_unmarried_partner_of_household_head: true}
+      daughter: &daughter {age: 22, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, is_parent: true, weekly_hours_worked_before_lsr: 10, employment_income_before_lsr: 4_680}
+      baby: &nameless {<<: *baby, person_id: 4}
+    tax_units: {first: &claimed_by_her {members: [grandmother, daughter, baby]}, second: &alone {members: [partner]}}
+    spm_units: {first: &unit4 {<<: *unit, members: &home4 [grandmother, partner, daughter, baby]}}
+    households: {first: &house4 {<<: *house, members: *home4}}
+  output:
+    # All four count, $52,680 / 12. Her 10 hours fall short of 20.
+    ks_ccap_family_size: {2026-05: 4}
+    ks_ccap_countable_income: {2026-05: 4_390.0000}
+    ks_ccap: {2026-05: 0.0000}
+
+- name: Home 15, the possible mother works 20 hours
+  period: 2026
+  input:
+    <<: *possible_mother
+    people:
+      <<: *possible_people
+      daughter: {<<: *daughter, weekly_hours_worked_before_lsr: 20, employment_income_before_lsr: 9_360}
+  # $57,360 / 12 = $4,780 for four. F-1 takes $140 of the $750 bill.
+  output: {ks_ccap_family_size: {2026-05: 4}, ks_ccap: {2026-05: 610.0000}}
+
+- name: Home 15, the baby names the grandmother as the parent
+  period: 2026
+  input:
+    <<: *possible_mother
+    people: {<<: *possible_people, baby: {<<: *nameless, parent_1_id: 1}}
+  # The grown daughter is outside. $48,000 / 12 = $4,000 for three, $750 - $116.
+  output: {ks_ccap_family_size: {2026-05: 3}, ks_ccap: {2026-05: 634.0000}}
+
+- name: Home 15, both parents and a grandmother say that they are parents
+  period: 2026
+  input:
+    <<: *possible_mother
+    people:
+      grandmother: {<<: *high, age: 58, is_parent: true}
+      partner: {<<: *worker, age: 28, is_parent: true, is_unmarried_partner_of_household_head: true}
+      daughter: {<<: *worker, is_parent: true, is_household_head: true}
+      baby: *baby
+    tax_units: {first: {members: [daughter, baby]}, second: *alone, third: {members: [grandmother]}}
+  # The couple and the baby count. $48,000 / 12 = $4,000 for three, $750 - $116.
+  output: {ks_ccap_family_size: {2026-05: 3}, ks_ccap: {2026-05: 634.0000}}
+
+- name: Home 15, beside another family
+  period: 2026
+  input: &beside_another
+    people: {<<: *possible_people, second_parent: {<<: *low, is_parent: true}, second_baby: *baby}
+    tax_units: {first: *claimed_by_her, second: *alone, third: *second}
+    spm_units: {first: *unit4, second: *unit2}
+    households: {first: *house4, second: *house2}
+  # No aid for the first. $750 less $60 for the second.
+  output: {ks_ccap: {2026-05: [0.0000, 690.0000]}}
+
+- name: Home 15, beside another family in reverse order
+  period: 2026
+  input:
+    <<: *beside_another
+    tax_units: {first: *second, second: *claimed_by_her, third: *alone}
+    spm_units: {first: *unit2, second: *unit4}
+    households: {first: *house2, second: *house4}
+  # $750 less $60 for the first. No aid for the second.
+  output: {ks_ccap: {2026-05: [690.0000, 0.0000]}}

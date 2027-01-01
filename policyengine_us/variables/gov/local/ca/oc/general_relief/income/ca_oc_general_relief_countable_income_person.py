@@ -42,7 +42,7 @@ class ca_oc_general_relief_countable_income_person(Variable):
         )
         # People may enter their premiums in parts instead of as one total. The
         # other premiums are a part of the premiums without Medicare Part B, so
-        # the higher of the two counts, once. A total replaces the parts.
+        # the higher of the two counts, once. A nonzero total replaces the parts.
         insurance = max_(
             person("health_insurance_premiums_without_medicare_part_b", period),
             person("other_health_insurance_premiums", period),
