@@ -1,6 +1,8 @@
 # Erie County centers, manual 305.4.1 and 55 Pa. Code 3042.92.
 # Annual charges, monthly caps of 48.70 * 20 and 32.18 * 20 in 2026.
-# Copay = round(36,000 * .07 / 52) * 52 / 12 = 208.
+# Under 55 Pa. Code 3042.98, the weekly limit is round(36,000 * .07 / 52) = 48.
+# In January 2026 the May 2025 chart gives three people $36 from $34,445.01,
+# so min(36, 48) * 52 / 12 = 156. Before May 6, 2024 use 48 * 52 / 12 = 208.
 - name: Home A, only the children report charges.
   period: 2026-01
   absolute_error_margin: 0.001
@@ -35,7 +37,7 @@
     households:
       home: &erie {members: *family, state_code: PA, pa_ccw_region: 1}
   output:
-    pa_ccw: 1_166.0000  # min(1,200, 974) + min(400, 643.60) - 208
+    pa_ccw: 1_218.0000  # min(1,200, 974) + min(400, 643.60) - 156
 
 - name: Home A, pupil first.
   period: 2026-01
@@ -49,7 +51,7 @@
     households:
       home: {<<: *erie, members: *swap}
   output:
-    pa_ccw: 1_166.0000  # 400 + 974 - 208
+    pa_ccw: 1_218.0000  # 400 + 974 - 156
 
 - name: Home A, website supplies a zero total.
   period: 2026-01
@@ -59,7 +61,7 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 0}
   output:
-    pa_ccw: 1_166.0000  # 974 + 400 - 208
+    pa_ccw: 1_218.0000  # 974 + 400 - 156
 
 - name: Home B, toddler only.
   period: 2026-01
@@ -73,7 +75,8 @@
     households:
       home: {<<: *erie, members: *pair}
   output:
-    pa_ccw: 766.0000  # 974 - 208
+    # The two-person chart row starting at $34,792.01 sets $40 a week.
+    pa_ccw: 800.6667  # 974 - min(40, 48) * 52 / 12
 
 - name: Home C, both charges below their caps.
   period: 2026-01
@@ -84,7 +87,7 @@
       <<: *people
       toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 9_600}
   output:
-    pa_ccw: 992.0000  # 800 + 400 - 208
+    pa_ccw: 1_044.0000  # 800 + 400 - 156
 
 - name: Pupil charge omitted.
   period: 2026-01

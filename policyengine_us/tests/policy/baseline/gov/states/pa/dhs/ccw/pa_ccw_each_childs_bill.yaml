@@ -1,6 +1,9 @@
 # Erie County centers, annual bills and monthly benefits. Manual 305.4.1.
 # In 2026 the caps are 48.70 * 20 = 974 and 32.18 * 20 = 643.60.
-# One copay under 55 Pa. Code 3042.91(c): round(36,000 * .07 / 52) * 52 / 12 = 208.
+# Under 55 Pa. Code 3042.91(c) and 3042.98, the family pays once.
+# The weekly limit is round(36,000 * .07 / 52) = 48. Before May 6, 2024
+# this gives 48 * 52 / 12 = 208. For three people in January 2026 the
+# May 2025 chart row from $34,445.01 gives min(36, 48) * 52 / 12 = 156.
 - name: Case 1, unused school-age allowance cannot cover the toddler.
   period: 2026-01
   absolute_error_margin: 0.001
@@ -209,15 +212,16 @@
       toddler: &short
         <<: *toddler
         childcare_attending_days_per_month: 4
-        pre_subsidy_childcare_expenses: 3_600
+        pre_subsidy_childcare_expenses: 648.96
       pupil: &short_pupil
         <<: *pupil
         childcare_attending_days_per_month: 4
-        pre_subsidy_childcare_expenses: 480
+        pre_subsidy_childcare_expenses: 1_800
     spm_units:
-      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 4_080}
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2_448.96}
   output:
-    pa_ccw: 26.8000  # 48.70 * 4 + 40 - 208 > 5 * 52 / 12
+    # Four days cap the pupil at 32.18 * 4 = 128.72, below 1,800 / 12.
+    pa_ccw: 26.8000  # 648.96 / 12 + 128.72 - 156 > 5 * 52 / 12
 
 - name: Case 15, four days below the minimum payment.
   period: 2026-01
@@ -226,12 +230,12 @@
     <<: *home
     people:
       mother: *mother
-      toddler: *short
-      pupil: {<<: *short_pupil, pre_subsidy_childcare_expenses: 360}
+      toddler: {<<: *short, pre_subsidy_childcare_expenses: 528.96}
+      pupil: *short_pupil
     spm_units:
-      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 3_960}
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2_328.96}
   output:
-    pa_ccw: 0.0000  # 194.80 + 30 - 208 = 16.80 < 5 * 52 / 12 (3042.92(c))
+    pa_ccw: 0.0000  # 528.96 / 12 + 32.18 * 4 - 156 = 16.80 < 5 * 52 / 12 (3042.92(c))
 
 - name: Case 16, December before the first full month of Chapter 3042.
   period: 2023-12
