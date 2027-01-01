@@ -68,22 +68,22 @@ def dependent_traditional_ira_deduction_amount(
         magi = np.float64(agi_before_ira + taxable_social_security)
         if not with_line_1e:
             return magi
-        # Whole cents stay whole. A real fraction of a cent stays too, because
-        # the deduction ends exactly at the end of the phaseout.
-        has_fraction = np.abs(agi_before_ira - np.round(agi_before_ira, 2)) >= 1e-4
-        return where(has_fraction, magi, np.round(magi, 2))
+        # Remove binary addition noise before testing for whole cents. Keep
+        # entered fractions even when they differ from a cent by less than
+        # $0.0001. Only round calculated Social Security on whole-cent inputs.
+        agi = np.round(agi_before_ira, 9)
+        return where(agi == np.round(agi, 2), np.round(magi, 2), np.round(magi, 9))
 
     magi = modified_agi(with_line_1e)
     if with_line_1e:
         is_open = care_benefits_are_open(person, period, parameters)
         if is_open.any():
             magi = where(is_open, modified_agi(with_line_1e=False), magi)
-    fraction = clip((magi - start) / width, 0, 1)
-    # Section 219(g)(2)(C) rounds the reduction down to a multiple of $10.
-    reduction = (
-        np.floor(np.round(dollar_limit * fraction, 6) / p.rounding_interval)
-        * p.rounding_interval
-    )
+    # IRC 219(g)(2)(C): floor the number of $10 intervals directly.
+    # Rounding the reduction first can turn $9.999999975 into $10.
+    excess = clip(magi - start, 0, width)
+    intervals = dollar_limit * excess / (width * p.rounding_interval)
+    reduction = np.floor(intervals) * p.rounding_interval
     phased_limit = where(
         magi >= start + width,
         0,
