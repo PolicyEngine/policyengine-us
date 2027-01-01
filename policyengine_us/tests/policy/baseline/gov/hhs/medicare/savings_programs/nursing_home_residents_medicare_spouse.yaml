@@ -1,0 +1,255 @@
+# Spouses who are both on Medicare, one of them in a nursing home, and two more
+# entries. 2026: 12 x $202.90 = $2,434.80. Limits for QMB, SLMB and QI are $15,960,
+# $19,152 and $21,546 for one person and $21,640, $25,968 and $29,214 for two.
+# 42 USC 1396r-5(b)(1) leaves the income of the spouse at home out for the
+# resident. The spouse at home is tested alone too (42 CFR 435.602(a)(2)(iii)).
+
+# Alone $17,000 - $240 = $16,760 is SLMB, which other Medicaid leaves open.
+# The spouse at home has $12,300 - $240 = $12,060, which is QMB.
+- name: Resident in a Medicaid facility is tested alone beside a Medicare spouse
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      resident: &funded
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 17_000
+        is_in_medicaid_facility: true
+      spouse: &retiree
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12_300
+    marital_units: &pair
+      pair: {members: [resident, spouse]}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      pair: {members: [resident, spouse], state_code: TX}
+  output: &both
+    msp_category: {2026-02: [SLMB, QMB]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+- name: Resident whose care Medicaid mostly pays is tested alone too
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 17_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      spouse: *retiree
+  output: *both
+
+# Alone $20,160 is in the QI band, which other Medicaid closes under 42 USC
+# 1396a(a)(10)(E)(iv). The spouse at home has $6,000 - $240 = $5,760, which is
+# QMB. The $5,000 keep the spouse off SSI, and the couple may own $14,910.
+- name: Medicaid closes QI for a resident with a Medicare spouse
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *funded, taxable_pension_income: 20_400}
+      spouse: {<<: *retiree, taxable_pension_income: 6_000, bank_account_assets: 5_000}
+  output: &spouse_only
+    msp_category: {2026-02: [NONE, QMB]}
+    msp_part_b_premium_coverage: [0.0000, 2434.8000]
+    medicare_part_b_premium: [2434.8000, 0.0000]
+
+# Alone $24,000 - $240 = $23,760 is above $21,546. The spouse at home has
+# $3,000 - $240 = $2,760, which is QMB.
+- name: Self-paying resident above the limit for one person
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &private
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 24_000
+        ssi_lives_in_medical_treatment_facility: true
+      spouse: {<<: *retiree, taxable_pension_income: 3_000, bank_account_assets: 5_000}
+  output: *spouse_only
+
+# Alone $20,160 is QI, and no Medicaid closes it. The spouse at home has $12,060,
+# which is QMB. Together $20,400 + $12,300 - $240 = $32,460 is above $29,214.
+- name: Self-paying resident gets QI despite the spouse's pension
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *private, taxable_pension_income: 20_400}
+      spouse: *retiree
+  output: &each_alone
+    msp_category: {2026-02: [QI, QMB]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# The website enters the default of every plain input.
+- name: The same couple with every default entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident:
+        <<: *private
+        taxable_pension_income: 20_400
+        ssi_medicaid_pays_majority_of_care: false
+        ssi_temporary_institutionalization_applies: false
+        is_in_medicaid_facility: false
+        receives_medicaid: false
+        medicaid_ltss_setting: &unknown {2026-01: UNKNOWN, 2026-02: UNKNOWN, 2026-03: UNKNOWN, 2026-04: UNKNOWN, 2026-05: UNKNOWN, 2026-06: UNKNOWN, 2026-07: UNKNOWN, 2026-08: UNKNOWN, 2026-09: UNKNOWN, 2026-10: UNKNOWN, 2026-11: UNKNOWN, 2026-12: UNKNOWN}
+      spouse:
+        <<: *retiree
+        ssi_lives_in_medical_treatment_facility: false
+        ssi_medicaid_pays_majority_of_care: false
+        ssi_temporary_institutionalization_applies: false
+        is_in_medicaid_facility: false
+        receives_medicaid: false
+        medicaid_ltss_setting: *unknown
+  output: *each_alone
+
+# Together $12,400 x 2 - $240 = $24,560 is SLMB. Each alone, $12,160 would be QMB.
+- name: Two Medicare spouses who both live in the facility stay together
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &both_in {<<: *funded, taxable_pension_income: 12_400}
+      spouse: *both_in
+  output:
+    msp_category: {2026-02: [SLMB, SLMB]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000]
+
+# Together $29,060 is QI, as before this rule. Alone, $16,760 would be SLMB and
+# $12,060 QMB (42 CFR 435.602(a)(2)(iii)), so $2,434.80 is due to each.
+- name: Two Medicare spouses in Medicaid facilities keep the help in the QI band
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: *funded
+      spouse: {<<: *retiree, is_in_medicaid_facility: true}
+  output:
+    msp_category: {2026-02: [QI, QI]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000]
+
+# A stay entered as temporary keeps the test for two, $29,060.
+- name: Temporary stay keeps two Medicare spouses together
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *private, taxable_pension_income: 17_000, ssi_temporary_institutionalization_applies: true}
+      spouse: *retiree
+  output:
+    msp_category: {2026-02: [QI, QI]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000]
+
+# $17,000 + $12,453 - $240 = $29,213 would be QI together, and $29,214 wouldn't.
+# That limit doesn't decide here: alone the spouses at home have $12,213 and
+# $12,214, which is QMB. The resident has $16,760 in both homes.
+- name: One dollar apart at the limit for two
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident_1: *funded
+      below: {<<: *retiree, taxable_pension_income: 12_453}
+      resident_2: *funded
+      at: {<<: *retiree, taxable_pension_income: 12_454}
+    marital_units: &limit
+      below: {members: [resident_1, below]}
+      at: {members: [resident_2, at]}
+    tax_units: *limit
+    spm_units: *limit
+    families: *limit
+    households:
+      below: {members: [resident_1, below], state_code: TX}
+      at: {members: [resident_2, at], state_code: TX}
+  output:
+    msp_category: {2026-02: [SLMB, QMB, SLMB, QMB]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000, 2434.8000, 2434.8000]
+
+# The couple at home has $20,400 + $12,300 - $240 = $32,460, above $29,214.
+- name: A resident beside an unrelated Medicare couple at home
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *funded
+      spouse: *retiree
+      husband: &husband {<<: *retiree, taxable_pension_income: 20_400}
+      wife: *retiree
+    marital_units: &homes
+      a: {members: [resident, spouse]}
+      b: {members: [husband, wife]}
+    tax_units: *homes
+    spm_units: *homes
+    families: *homes
+    households:
+      a: &a {members: [resident, spouse], state_code: TX}
+      b: &b {members: [husband, wife], state_code: TX}
+  output:
+    msp_category: {2026-02: [SLMB, QMB, NONE, NONE]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000, 0.0000, 0.0000]
+
+- name: The same two couples in the other order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      husband: *husband
+      wife: *retiree
+      resident: *funded
+      spouse: *retiree
+    marital_units: &reverse
+      b: {members: [husband, wife]}
+      a: {members: [resident, spouse]}
+    tax_units: *reverse
+    spm_units: *reverse
+    families: *reverse
+    households: {b: *b, a: *a}
+  output:
+    msp_category: {2026-02: [NONE, NONE, SLMB, QMB]}
+    msp_part_b_premium_coverage: [0.0000, 0.0000, 2434.8000, 2434.8000]
+
+# The spouse is no community spouse under 42 USC 1396r-5(h)(1), so the wages
+# count: $11,760 + ($40,000 - $780) / 2 = $31,370 > $29,214.
+- name: Working spouse with an institutional setting
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *private, taxable_pension_income: 12_000}
+      spouse:
+        age: 60
+        employment_income: 40_000
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL, 2026-02: INSTITUTIONAL, 2026-03: INSTITUTIONAL, 2026-04: INSTITUTIONAL, 2026-05: INSTITUTIONAL, 2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL, 2026-08: INSTITUTIONAL, 2026-09: INSTITUTIONAL, 2026-10: INSTITUTIONAL, 2026-11: INSTITUTIONAL, 2026-12: INSTITUTIONAL}
+  output: &none
+    msp_category: {2026-02: [NONE, NONE]}
+    msp_part_b_premium_coverage: [0.0000, 0.0000]
+
+# $20,160 is in the QI band, which the entered Medicaid closes.
+- name: Resident entered as receiving Medicaid gets no QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *private, taxable_pension_income: 20_400, receives_medicaid: true}
+      spouse: {age: 60, employment_income: 40_000}
+  output: *none
