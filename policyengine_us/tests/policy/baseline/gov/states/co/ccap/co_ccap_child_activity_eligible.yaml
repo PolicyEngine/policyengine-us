@@ -1,0 +1,2697 @@
+# 8 CCR 1403-1 section 3.111(B)(1), (D), (E) and (G); 3.115(C); 3.116(A); 3.119(D); 3.121(B)(3).
+# Federal minimum wage $7.25: 40 hours for 52 weeks is 2,080 hours, so the floor is $15,080.
+- name: Case 1, single parent with wages and no recorded hours meets the requirement.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 20_000
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # With no hours reported, nothing shows a rate below $7.25.
+    co_ccap_eligible_children: 1
+
+- name: Case 2, single parent with no activity does not meet the requirement.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 3, wages exactly at the minimum wage floor for the hours worked meet the requirement.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 15_080
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 4, wages a dollar below the floor fail 3.111(G)(1)(b).
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 15_079
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 5, 26 weeks of work above the floor count in January, since no monthly report says otherwise.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 26
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # 40 x 26 = 1,040 hours x $7.25 = $7,540 <= $10,000
+    co_ccap_eligible_children: 1
+
+- name: Case 6, with no weeks reported, $10,000 counts as pay for part of the year.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # $10,000 / (40 x $7.25) = 34.48, so the pay can belong to 34 weeks at the minimum wage or more.
+    co_ccap_eligible_children: 1
+
+- name: Case 7, self-employment income above the floor meets 3.111(G)(2).
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        self_employment_income: 20_000
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # 30 x 52 = 1,560 hours x $7.25 = $11,310 <= $20,000
+    co_ccap_eligible_children: 1
+
+- name: Case 8, a business loss fails 3.111(G)(2)(c).
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        self_employment_income: -5_000
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 9, a business loss does not erase wages.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 20_000
+        self_employment_income: -30_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 10, a full-time college student meets 3.111(G)(4)(a)(1), which the model takes to be a first bachelor's degree or less.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 11, two parents who both work meet 3.111(D)(1)(c)(1).
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+      parent2:
+        age: 30
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 12, one parent working and the other at home and able to provide care fail 3.111(D)(1)(c).
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+      parent2:
+        age: 30
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 13, one parent working and the other incapacitated meet 3.111(D)(1)(c)(3).
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+      parent2:
+        age: 30
+        is_disabled: true
+        co_ccap_incapacitated: true
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 14, an incapacitated single parent with no activity fails 3.111(E).
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_disabled: true
+        co_ccap_incapacitated: true
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 15, two incapacitated parents with no activity fail, since neither is in an activity.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 30
+        is_disabled: true
+        co_ccap_incapacitated: true
+      parent2:
+        age: 30
+        is_disabled: true
+        co_ccap_incapacitated: true
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 16, an incarcerated parent counts as absent under 3.111(D)(1)(b), so the working parent qualifies.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+      parent2:
+        age: 30
+        is_incarcerated: true
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 17, a retired grandparent who files separately is not a caretaker under 3.103(C).
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 70
+      parent:
+        age: 30
+        employment_income: 20_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [grandparent, parent, child]
+    tax_units:
+      grandparent_tax_unit:
+        members: [grandparent]
+      parent_tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [grandparent, parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 18, a working grandparent who files separately does not supply the claiming parent's activity.
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 60
+        employment_income: 50_000
+        weekly_hours_worked_before_lsr: 40
+      parent:
+        age: 30
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [grandparent, parent, child]
+    tax_units:
+      grandparent_tax_unit:
+        members: [grandparent]
+      parent_tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [grandparent, parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 19, the activity input covers job search and other activities the model does not track.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        co_ccap_other_activity: JOB_SEARCH
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 20, TANF receipt alone does not meet the requirement, since 3.115(C) holds caretakers of children on basic cash assistance to the low-income test.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 21, an at-home referral alone gives no activity waiver.
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 50
+      child:
+        age: 3
+        receives_or_needs_protective_services: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: CO
+  output:
+    # Zero active caretakers and zero qualifying placements or authorizations.
+    co_ccap_eligible_children: 0
+
+- name: Case 22, an eligible child in foster care exempts the household under 3.118(A) and 3.119(D).
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 50
+      child:
+        age: 3
+        is_in_foster_care: true
+        co_ccap_child_welfare_activity_waiver: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 23, homelessness outside an authorized stabilization period gives no activity waiver.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+        is_homeless: true
+  output:
+    # Zero active caretakers and zero authorized stabilization months.
+    co_ccap_eligible_children: 0
+
+- name: Case 24, a working parent with an eligible child receives the subsidy through the full pipeline.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 3
+        childcare_hours_per_day: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+  output:
+    co_ccap_eligible_children: 1
+    co_ccap_eligible: true
+    # $1,000 a month less the $128 parent fee in court_supervision.yaml Case 5.
+    co_ccap_subsidy: 872
+
+- name: Case 25, the same family with the same income from a pension receives nothing.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        pension_income: 30_000
+      child:
+        age: 3
+        childcare_hours_per_day: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+  output:
+    co_ccap_eligible_children: 0
+    co_ccap_eligible: false
+    co_ccap_subsidy: 0
+
+- name: Case 26, a graduate student is not in a first bachelor's degree program, so the student fails 3.111(G)(4)(a)(1).
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+        co_ccap_in_ineligible_education: true
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 27, a part-time college student meets 3.111(G)(4)(a)(1), which sets no full-time requirement.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_part_time_college_student: true
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 28, a Colorado Works participant in allowable work activities meets 3.116(A) through the activity input.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        co_ccap_other_activity: COLORADO_WORKS
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 29, a father whom the child's parent ids name counts as a caretaker under 3.111(D)(2) though he files separately, so his lack of activity blocks the working mother.
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+      father:
+        person_id: 2
+        age: 30
+      child:
+        person_id: 3
+        age: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      spm_unit:
+        members: [mother, father, child]
+    tax_units:
+      mother_tax_unit:
+        members: [mother, child]
+      father_tax_unit:
+        members: [father]
+    households:
+      household:
+        members: [mother, father, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Case 30, the same father working supplies the activity beside an incapacitated mother under 3.111(D)(1)(c)(3).
+  period: 2026-01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 30
+        is_disabled: true
+        co_ccap_incapacitated: true
+      father:
+        person_id: 2
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+      child:
+        person_id: 3
+        age: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      spm_unit:
+        members: [mother, father, child]
+    tax_units:
+      mother_tax_unit:
+        members: [mother, child]
+      father_tax_unit:
+        members: [father]
+    households:
+      household:
+        members: [mother, father, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 1
+
+- name: Case 31, a working grandparent whom the mother's parent ids name is still not the child's caretaker, so the inactive mother fails.
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        person_id: 1
+        age: 60
+        employment_income: 50_000
+        weekly_hours_worked_before_lsr: 40
+      mother:
+        person_id: 2
+        age: 30
+        parent_1_id: 1
+      child:
+        person_id: 3
+        age: 3
+        parent_1_id: 2
+    spm_units:
+      spm_unit:
+        members: [grandparent, mother, child]
+    tax_units:
+      grandparent_tax_unit:
+        members: [grandparent]
+      mother_tax_unit:
+        members: [mother, child]
+    households:
+      household:
+        members: [grandparent, mother, child]
+        state_code: CO
+  output:
+    co_ccap_eligible_children: 0
+
+- name: Separate service-business earnings meet the wage floor
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, sstb_self_employment_income: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: &activity_child {age: 3, childcare_hours_per_day: 8}
+    spm_units: &activity_single {family: {members: [parent, child]}}
+    tax_units: *activity_single
+    households: &activity_home {home: {members: [parent, child], state_code: CO}}
+  # $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_eligible_children: 1}
+
+- name: A working partner's share meets the wage floor
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 15080, partnership_self_employment_net_earnings: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # 3.111(I)(2). $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_eligible_children: 1}
+
+- name: A passive partner's share is not work
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 40000}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # No self-employment earnings on Schedule K-1.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Net active farm earnings meet the wage floor
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, farm_operations_income: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Fifty-two-week cap on an out-of-range weeks input
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 16000, weekly_hours_worked_before_lsr: 40, weeks_worked: 60}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # $7.25 × 40 × 52 = $15,080, below $16,000.
+  output: {co_ccap_eligible_children: 1}
+
+- name: A caretaker unable to care for themself alongside a working caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: &activity_worker {age: 35, employment_income: 30000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      other: {age: 34, is_incapable_of_self_care: true}
+      child: *activity_child
+    spm_units: &activity_three {family: {members: [parent, other, child]}}
+    tax_units: *activity_three
+    households: &activity_three_home {home: {members: [parent, other, child], state_code: CO}}
+  # $30,000 > $15,080. One active and one presumed incapacitated.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Child welfare waiver for an age-ineligible sibling does not waive the activity test
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      other: {age: 15, co_ccap_child_welfare_activity_waiver: true}
+      child: *activity_child
+    spm_units: *activity_three
+    tax_units: *activity_three
+    households: *activity_three_home
+  # Age 15 exceeds the ordinary limit. Zero eligible children have a waiver.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Two working parents qualify only in the child's SPM unit
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, person_id: 1}
+      other: {<<: *activity_worker, person_id: 2}
+      child: &activity_linked_child {<<: *activity_child, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units: &activity_split {family: {members: [parent, child]}, apart: {members: [other]}}
+    tax_units: *activity_split
+    households: *activity_three_home
+  # Both earn $30,000 > $15,080. Only family contains the eligible child.
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Inactive co-resident father blocks eligibility across SPM units
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, person_id: 1}
+      other: {age: 34, person_id: 2}
+      child: *activity_linked_child
+    spm_units: *activity_split
+    tax_units: *activity_split
+    households: *activity_three_home
+  # One of the two linked caretakers has neither an activity nor incapacity.
+  output: {co_ccap_eligible_children: [0, 0]}
+
+- name: Noncaretaking grandmother claims a linked teen parent and the teen's baby
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: true}
+      other: {age: 60, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three
+    tax_units: *activity_three
+    households: *activity_three_home
+  # One linked caretaker, one basic education activity.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Sole enrolled teen in the baby's tax unit qualifies without parent links
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, is_in_secondary_school: true}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # No adult filers. The only older member is the caretaker and is enrolled.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Linked 17-year-old explicitly reported as unenrolled fails
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_secondary_school: false}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The linked caretaker has no reported school or other activity.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Denver high school parent receives the full subsidy
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 19, is_in_secondary_school: true}
+      child: *activity_child
+    spm_units: &activity_denver_expenses
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    tax_units: *activity_single
+    households: &activity_denver {home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}}
+  # One qualifying student. $12,000 / 12 − $0 fee = $1,000.
+  output: {co_ccap_eligible_children: 1, co_ccap_eligible: true, co_ccap_subsidy: 1000}
+
+- name: A job that begins in July does not qualify in January
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 26
+        co_ccap_work_hours: {"2026-01": 0, "2026-07": 160}
+        co_ccap_work_wages: {"2026-07": 1600}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # No January hours. July wages of $1,600 / 160 hours meet the $7.25 floor.
+  output:
+    co_ccap_eligible_children: {"2026-01": 0, "2026-07": 1}
+
+- name: Approved job search preserves January care and stops after the authorized months
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: {2025: 20000, 2026: 0}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 0}
+        co_ccap_other_activity: {"2026-01": JOB_SEARCH, "2026-02": JOB_SEARCH, "2026-03": JOB_SEARCH, "2026-04": JOB_SEARCH}
+      child: *activity_child
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        co_ccap_is_in_entry_process: {"2026-01": false}
+        # The January decision continues until the next reported review.
+        co_ccap_is_in_re_determination_process: {"2026-01": true, "2026-05": true}
+    tax_units: *activity_single
+    households: *activity_denver
+  # The December job met $20,000 / 2,080 > $7.25. January job search is
+  # authorized after job loss. $12,000 / 12 − $0 fee = $1,000.
+  output:
+    co_ccap_eligible_children: {"2026-01": 1, "2026-05": 0}
+    co_ccap_eligible: {"2026-01": true, "2026-05": false}
+    co_ccap_subsidy: {"2026-01": 1000, "2026-05": 0}
+
+- name: A qualifying wage job is evaluated apart from a loss-making business
+  period: 2026-01
+  input:
+    people:
+      parent:
+        <<: *activity_worker
+        employment_income: 7800
+        self_employment_income: -1000
+        co_ccap_work_hours: 40
+        co_ccap_work_wages: 600
+        co_ccap_business_hours: 120
+        co_ccap_business_profit: -80
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # January wages: $600 / 40 hours = $15 per hour.
+  # The 120 January hours in the separate loss-making business do not count.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Self-employment uses CCCAP profit after verified allowable expenses
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        self_employment_income: 12000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        co_ccap_business_hours: 160
+        co_ccap_business_profit: 1500
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The verified CCCAP profit is separate from the $12,000 annual tax profit.
+  # January CCCAP profit: $1,500 / 160 hours = $9.375, above $7.25.
+  output: {co_ccap_eligible_children: 1}
+
+- name: One dollar of earnings with no recorded hours counts as work
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 1}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # $1 is at least $7.25 × zero reported hours.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Foster placement without an open case gives no activity waiver
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {<<: *activity_child, is_in_foster_care: true}
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # Zero qualifying protective-services placements with open cases.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Homelessness waives activity only during authorized stabilization
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child: *activity_child
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_homelessness_stabilization: {"2026-01": true}
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: CO, is_homeless: {2026: true}}
+  # One authorized month passes. September has zero authorized time.
+  output:
+    co_ccap_eligible_children: {"2026-01": 1, "2026-09": 0}
+
+- name: A disability excuses a second caretaker when no medical statement is entered
+  period: 2026-01
+  input:
+    people:
+      parent: *activity_worker
+      other: {age: 34, is_disabled: true}
+      child: *activity_child
+    spm_units: *activity_three
+    tax_units: *activity_three
+    households: *activity_three_home
+  # 3.111(D)(1)(c)(3). One caretaker works. The other has a disability,
+  # and nobody entered that they can care for the child.
+  output: {co_ccap_eligible_children: 1}
+
+- name: College ceases to qualify when all county-approved weeks are used
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_full_time_college_student: true
+        co_ccap_education_weeks_remaining: {"2026-01": 1, "2026-02": 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The remaining approved weeks fall from 1 to 0.
+  output:
+    co_ccap_eligible_children: {"2026-01": 1, "2026-02": 0}
+
+- name: Colorado Works approval in one month does not continue all year
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-01": COLORADO_WORKS}}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, child], meets_ccdf_activity_test: {2026: true}}
+    tax_units: *activity_single
+    households: *activity_home
+  # There is one approved activity in January and zero in September.
+  output:
+    co_ccap_eligible_children: {"2026-01": 1, "2026-09": 0}
+
+- name: Qualifying substance use treatment starts counting in July 2026
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-06": SUBSTANCE_USE_TREATMENT, "2026-07": SUBSTANCE_USE_TREATMENT}}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # June precedes July 1. In July one qualifying treatment activity counts.
+  output:
+    co_ccap_eligible_children: {"2026-06": 0, "2026-07": 1}
+
+- name: Denver teen parent with reported K-12 enrollment receives care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, person_id: 1, is_in_k12_school: true}
+      child: {<<: *activity_child, person_id: 2, parent_1_id: 1, pre_subsidy_childcare_expenses: 12000}
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_denver
+  # One enrolled caretaker. The bill is entered for the child, because the
+  # model splits a unit's bill among all its children, a teen parent included.
+  # $12,000 / 12 - $0 fee = $1,000.
+  output:
+    co_ccap_in_eligible_education: {2026: [true, false]}
+    co_ccap_eligible_children: 1
+    co_ccap_eligible: true
+    co_ccap_subsidy: 1000
+
+- name: Denver parent with reported full-time enrollment receives care
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_student: true}
+      child: &activity_one_parent_child {<<: *activity_child, person_id: 2, parent_1_id: 1}
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # One enrolled caretaker. $12,000 / 12 - $0 fee = $1,000.
+  output:
+    co_ccap_in_eligible_education: {2026: [true, false]}
+    co_ccap_eligible_children: 1
+    co_ccap_eligible: true
+    co_ccap_subsidy: 1000
+
+- name: The inactive stepfather counts alongside the linked mother
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2, tax_unit_role_input: SPOUSE}
+      child: {<<: *activity_child, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1}
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    tax_units: *activity_three
+    households: *activity_three_home
+  # Both share custody and support the child. Only 1 of 2 caretakers qualifies.
+  output: {co_ccap_eligible_children: 0, co_ccap_eligible: false, co_ccap_subsidy: 0}
+
+- name: Zero business hours leave ongoing wage work eligible
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, co_ccap_business_hours: 0}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $30,000 / (40 × 52) > $7.25. $12,000 / 12 - $128 fee = $872.
+  output: {co_ccap_eligible_children: 1, co_ccap_eligible: true, co_ccap_subsidy: 872}
+
+- name: Zero wage hours leave ongoing business work eligible
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52, co_ccap_work_hours: 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The business earns $15,080 / (40 × 52) = $7.25 per hour.
+  output: {co_ccap_eligible_children: 1}
+
+- name: A verified wage month takes precedence over annual wage earnings
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *activity_worker, co_ccap_work_hours: 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # Zero wage hours in January and $0 in business earnings give no qualifying work.
+  output: {co_ccap_eligible_children: 0}
+
+- name: A protected break counts only in the reported month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-01": PROTECTED_BREAK}}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # One covered activity in January and zero in February.
+  output: {co_ccap_eligible_children: {"2026-01": 1, "2026-02": 0}}
+
+- name: A business launch counts only in the approved month
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {"2026-01": BUSINESS_LAUNCH}}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # One approved activity in January and zero in February.
+  output: {co_ccap_eligible_children: {"2026-01": 1, "2026-02": 0}}
+
+- name: Zero business hours in a month override annual self-employment earnings
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, self_employment_income: 15080, weekly_hours_worked_before_lsr: 40, weeks_worked: 52, co_ccap_business_hours: 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # $15,080 / (40 × 52) meets $7.25, but January reports no business hours.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Forty weeks of work a year keep a Denver parent's care in January
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30000, weekly_hours_worked_before_lsr: 40, weeks_worked: 40}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $30,000 / (40 × 40) = $18.75 an hour. $12,000 / 12 - $128 fee = $872.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 872}
+
+- name: Two enrolled teens in the baby's tax unit leave the caretaker unknown
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 17, is_in_secondary_school: true}
+      other: {age: 16, is_in_secondary_school: true}
+      child: *activity_child
+    spm_units: *activity_three
+    tax_units: *activity_three
+    households: *activity_three_home
+  # No adult filers, and either teen could be the parent.
+  output: {co_ccap_eligible_children: 0}
+
+- name: A younger enrolled sibling is not an older child's caretaker
+  period: 2026-01
+  input:
+    people:
+      sibling: {age: 14, is_in_secondary_school: true}
+      child: {age: 15, is_disabled: true, childcare_hours_per_day: 8}
+    spm_units: &activity_siblings {family: {members: [sibling, child]}}
+    tax_units: *activity_siblings
+    households: {home: {members: [sibling, child], state_code: CO}}
+  # No adult filers, and the only other member is younger than the child.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Care already authorized goes on when the parent has no activity
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, pension_income: 30000}
+      child: {age: 3, childcare_hours_per_day: 8, co_ccap_child_has_authorized_care: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  # The activity test comes at application and redetermination. $1,000 less the $128 fee in Case 24.
+  output: {co_ccap_subsidy: 872}
+
+- name: The same parent loses the care at redetermination
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, pension_income: 30000}
+      child: {age: 3, childcare_hours_per_day: 8, co_ccap_child_has_authorized_care: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12000, co_ccap_is_in_re_determination_process: true}
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  # 3.111(B)(1).
+  output: {co_ccap_subsidy: 0}
+
+# At the $7.25 minimum wage, 140.6 hours x $7.25 = $1,019.35 and
+# 150.32 hours x $7.25 = $1,089.82. 3.111(G)(1)(b) and (G)(2)(d) ask for pay that
+# "equals at least" that. Income is below the federal poverty guideline, so the
+# fee is 1% of it: $12,232.20 / 12 x 1% = $10.19, or $10. $1,000 - $10 = $990.
+- name: Verified wages at the floor and a cent below it for 140.6 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_floor: {age: 30, employment_income: 12_232.20, co_ccap_work_hours: 140.6, co_ccap_work_wages: 1_019.35}
+      child_a: *activity_child
+      below: {age: 30, employment_income: 12_232.20, co_ccap_work_hours: 140.6, co_ccap_work_wages: 1_019.34}
+      child_b: *activity_child
+    spm_units:
+      family_a: {members: [at_floor, child_a], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family_b: {members: [below, child_b], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    tax_units: {family_a: {members: [at_floor, child_a]}, family_b: {members: [below, child_b]}}
+    households:
+      home_a: {members: [at_floor, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      home_b: {members: [below, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [990, 0]}
+
+- name: Verified wages at the floor and a cent below it for 150.32 hours
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_work_hours: 150.32, co_ccap_work_wages: 1_089.82}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_work_hours: 150.32, co_ccap_work_wages: 1_089.81}
+      child_b: *activity_child
+    spm_units: &activity_pair {family_a: {members: [at_floor, child_a]}, family_b: {members: [below, child_b]}}
+    tax_units: *activity_pair
+    households: &activity_pair_homes
+      home_a: {members: [at_floor, child_a], state_code: CO}
+      home_b: {members: [below, child_b], state_code: CO}
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified business profit at the floor and a cent below it for 140.6 hours
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_business_hours: 140.6, co_ccap_business_profit: 1_019.35}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_business_hours: 140.6, co_ccap_business_profit: 1_019.34}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified business profit at the floor and a cent below it for 150.32 hours
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_business_hours: 150.32, co_ccap_business_profit: 1_089.82}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_business_hours: 150.32, co_ccap_business_profit: 1_089.81}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Annual wages at the floor and a cent below it for fractional weekly hours
+  period: 2026-01
+  input:
+    people:
+      # 20.2 x 52 x $7.25 = $7,615.40.
+      at_floor: {age: 30, employment_income: 7615.40, weekly_hours_worked_before_lsr: 20.2, weeks_worked: 52}
+      child_a: *activity_child
+      below: {age: 30, employment_income: 7615.39, weekly_hours_worked_before_lsr: 20.2, weeks_worked: 52}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: No pay for a few reported seconds of work is not work
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, co_ccap_work_hours: 0.0005, co_ccap_work_wages: 0}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  # The floor rounds to $0.00, but there is no pay.
+  output: {co_ccap_eligible_children: 0}
+
+- name: A grandmother on the enrolled mother's return is not a caretaker when the child names only the mother
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 60, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: &activity_three_denver_expenses
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    tax_units: *activity_three
+    marital_units: {mother: {members: [parent]}, grandmother: {members: [other]}, child: {members: [child]}}
+    households: &activity_three_denver {home: {members: [parent, other, child], state_code: CO, county: DENVER_COUNTY_CO}}
+  # The model infers that the grandmother is a filer, but the named mother is
+  # the only caretaker. $12,000 / 12 - $0 fee = $1,000.
+  output: {co_ccap_eligible_children: 1, co_ccap_eligible: true, co_ccap_subsidy: 1_000}
+
+- name: An inactive stepfather in the mother's marital unit who files separately is a caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units: &activity_stepfather_apart {mother: {members: [parent, child]}, stepfather: {members: [other]}}
+    marital_units: &activity_stepfather_marriage {couple: {members: [parent, other]}, child: {members: [child]}}
+    households: *activity_three_denver
+  # 3.111(D)(2). One of the two caretakers has no activity.
+  output: {co_ccap_eligible_children: 0, co_ccap_eligible: false, co_ccap_subsidy: 0}
+
+- name: A mother's spouse who lives in another home is not a caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+      other: {age: 32, person_id: 2}
+    spm_units: {family: {members: [parent, child]}, apart: {members: [other]}}
+    tax_units: {family: {members: [parent, child]}, apart: {members: [other]}}
+    marital_units: {couple: {members: [parent, other]}, child: {members: [child]}}
+    households:
+      home: {members: [parent, child], state_code: CO}
+      away: {members: [other], state_code: CO}
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: One parent's graduate study leaves another family's study counting
+  period: 2026-01
+  input:
+    people:
+      graduate: {age: 30, person_id: 1, is_full_time_college_student: true, co_ccap_in_ineligible_education: true}
+      child_a: {<<: *activity_child, person_id: 2, parent_1_id: 1}
+      undergraduate: {age: 30, person_id: 3, is_full_time_college_student: true}
+      child_b: {<<: *activity_child, person_id: 4, parent_1_id: 3}
+    spm_units: &activity_students
+      family_a: {members: [graduate, child_a], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+      family_b: {members: [undergraduate, child_b], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {family_a: {members: [graduate, child_a]}, family_b: {members: [undergraduate, child_b]}}
+    households: &activity_student_homes
+      home_a: {members: [graduate, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      home_b: {members: [undergraduate, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  # $4,800 / 12 = $400 isn't covered. $7,200 / 12 - $0 fee = $600 is.
+  output: {co_ccap_subsidy: [0, 600]}
+
+- name: Both families' study counts when neither reports study that doesn't
+  period: 2026-01
+  input:
+    people:
+      graduate: {age: 30, person_id: 1, is_full_time_college_student: true}
+      child_a: {<<: *activity_child, person_id: 2, parent_1_id: 1}
+      undergraduate: {age: 30, person_id: 3, is_full_time_college_student: true}
+      child_b: {<<: *activity_child, person_id: 4, parent_1_id: 3}
+    spm_units: *activity_students
+    tax_units: {family_a: {members: [graduate, child_a]}, family_b: {members: [undergraduate, child_b]}}
+    households: *activity_student_homes
+  # $4,800 / 12 = $400 and $7,200 / 12 = $600, with no fee.
+  output: {co_ccap_subsidy: [400, 600]}
+
+- name: One caretaker's medical statement leaves another family's caretaker excused
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker_a: *activity_worker
+      stated: {age: 34, co_ccap_incapacitated: true}
+      child_a: *activity_child
+      worker_b: *activity_worker
+      unable: {age: 34, is_incapable_of_self_care: true}
+      child_b: *activity_child
+    spm_units: &activity_two_couples
+      family_a: {members: [worker_a, stated, child_a]}
+      family_b: {members: [worker_b, unable, child_b]}
+    tax_units: *activity_two_couples
+    households:
+      home_a: {members: [worker_a, stated, child_a], state_code: CO}
+      home_b: {members: [worker_b, unable, child_b], state_code: CO}
+  # 3.111(D)(1)(c)(3). Each family has one worker and one caretaker who can't provide care.
+  output: {co_ccap_eligible_children: [1, 1]}
+
+- name: A medical statement excuses a caretaker only in the month it covers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2, co_ccap_incapacitated: {"2026-01": true}}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units: *activity_stepfather_apart
+    marital_units: *activity_stepfather_marriage
+    households: *activity_three_denver
+  # 3.111(D)(1)(c)(3). The stepfather has a statement for January only.
+  # $12,000 / 12 - $0 fee = $1,000.
+  output:
+    co_ccap_eligible_children: {"2026-01": 1, "2026-02": 0, "2026-12": 0}
+    co_ccap_subsidy: {"2026-01": 1_000, "2026-02": 0, "2026-12": 0}
+
+- name: Verified wages at the floor and a cent below it when the floor ends in half a cent
+  period: 2026-01
+  input:
+    people:
+      # 140.62 x $7.25 = $1,019.495, which rounds to $1,019.50.
+      at_floor: {age: 30, co_ccap_work_hours: 140.62, co_ccap_work_wages: 1_019.50}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_work_hours: 140.62, co_ccap_work_wages: 1_019.49}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified business profit at the floor and a cent below it when the floor ends in half a cent
+  period: 2026-01
+  input:
+    people:
+      at_floor: {age: 30, co_ccap_business_hours: 140.62, co_ccap_business_profit: 1_019.50}
+      child_a: *activity_child
+      below: {age: 30, co_ccap_business_hours: 140.62, co_ccap_business_profit: 1_019.49}
+      child_b: *activity_child
+    spm_units: *activity_pair
+    tax_units: *activity_pair
+    households: *activity_pair_homes
+  output: {co_ccap_eligible_children: [1, 0]}
+
+- name: Verified monthly wages test the activity and yearly wages set the fee once
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, co_ccap_work_hours: 160, co_ccap_work_wages: 2_500}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $2,500 / 160 = $15.63 an hour. Income is $30,000 / 12 = $2,500, not $5,000.
+  # $2,500 x 1% + ($2,500 - $1,762.50) x 14% = $128.25, so the fee is $128.
+  output: {co_ccap_countable_income: 2_500, co_ccap_subsidy: 872}
+
+- name: A partner's earnings that count as work count once as income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 30_000, partnership_self_employment_net_earnings: 30_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # 3.111(I)(2). $30,000 / 12 = $2,500, with the same $128 fee as wages.
+  output: {co_ccap_countable_income: 2_500, co_ccap_eligible_children: 1, co_ccap_subsidy: 872}
+
+- name: A partner's profit beyond the self-employment part counts once
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 40_000, partnership_self_employment_net_earnings: 30_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $40,000 / 12 = $3,333.33, not $70,000 / 12.
+  # $3,333.33 x 1% + ($3,333.33 - $1,762.50) x 14% = $253.25, so the fee is $253.
+  output: {co_ccap_countable_income: 3_333.33, co_ccap_eligible_children: 1, co_ccap_subsidy: 747}
+
+- name: Entered hours show that a partner without box 14 works
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 30_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $30,000 / (40 x 52) = $14.42 an hour. The same $128 fee as with box 14.
+  output: {co_ccap_countable_income: 2_500, co_ccap_eligible_children: 1, co_ccap_subsidy: 872}
+
+- name: Entered hours do not turn a passive share into work
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 40_000, passive_partnership_s_corp_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # The whole share is passive, so no pay stands beside the hours.
+  output: {co_ccap_countable_income: 0, co_ccap_eligible_children: 0, co_ccap_subsidy: 0}
+
+- name: A partner who earns $100,000 is over the income limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 100_000, partnership_self_employment_net_earnings: 100_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $100,000 / 12 = $8,333.33. Denver's limit is 225% x $1,762.50 = $3,965.63.
+  output: {co_ccap_countable_income: 8_333.33, co_ccap_eligible: false, co_ccap_subsidy: 0}
+
+- name: An enrolled sole teen caretaker turns 13 in the review month
+  period: 2026
+  input:
+    people:
+      parent: {age: 12, monthly_age: {2026-01: 12, 2026-02: 13}, is_in_secondary_school: true}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  output:
+    co_ccap_child_activity_eligible:
+      2026-01: [false, false]
+      2026-02: [false, true]
+
+- name: Age alone does not make the grandmother a second caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 60, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units: *activity_three
+    households: *activity_three_denver
+  # One enrolled parent, $12,000 / 12 less a zero fee.
+  output: {co_ccap_subsidy: 1_000}
+
+- name: A second student's February report cannot restore the first student's exhausted weeks
+  period: 2026
+  input:
+    people:
+      a: {age: 30, is_full_time_college_student: true, co_ccap_education_weeks_remaining: {2026-01: 0}}
+      first: {<<: *activity_child, pre_subsidy_childcare_expenses: 4_800}
+      b: {age: 30, is_full_time_college_student: true, co_ccap_education_weeks_remaining: {2026-02: 4}}
+      second: {<<: *activity_child, pre_subsidy_childcare_expenses: 7_200}
+    spm_units: &week_units
+      one: {members: [a, first]}
+      two: {members: [b, second]}
+    tax_units: *week_units
+    households:
+      one: {members: [a, first], state_code: CO, county: DENVER_COUNTY_CO}
+      two: {members: [b, second], state_code: CO, county: DENVER_COUNTY_CO}
+  # A has no weeks left. B has no fee and receives $7,200 / 12.
+  output:
+    co_ccap_subsidy:
+      2026-01: [0, 600]
+      2026-02: [0, 600]
+      2026-03: [0, 600]
+
+- name: Early historical months keep the existing child tests before the activity series
+  period: 2015-01
+  input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
+  output:
+    co_ccap_child_eligible: true
+
+- name: The earnings series starts in January 2020
+  period: 2020-01
+  input:
+    people:
+      parent:
+        age: {2019: 30, 2020: 31}
+        partnership_self_employment_net_earnings: {2019: 12_000, 2020: 12_000}
+        weekly_hours_worked_before_lsr: {2019: 40, 2020: 40}
+        weeks_worked: {2019: 52, 2020: 52}
+      child:
+        age: {2019: 3, 2020: 4}
+        is_tax_unit_dependent: {2019: true, 2020: true}
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: {2019: CO, 2020: CO}}
+  # Preserve 2019. From 2020 $12,000 / 12 counts, but $12,000 is
+  # below the $7.25 x 40 x 52 = $15,080 activity floor.
+  output:
+    co_ccap_countable_income: {2019-12: 0, 2020-01: 1_000}
+    co_ccap_child_eligible: {2019-12: [false, true], 2020-01: [false, false]}
+
+- name: An open case without a new review retains the January decision
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {2026-01: COLORADO_WORKS}}
+      child: {<<: *activity_child, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: {2026-01: true, 2026-02: false, 2026-03: false}
+        co_ccap_is_in_re_determination_process: {2026-03: true}
+    tax_units: *activity_single
+    households: *activity_denver
+  # $12,000 / 12 and no fee until the March review finds no activity.
+  output:
+    co_ccap_subsidy: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 0}
+
+- name: Two married filing separately returns identify the inactive spouse
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units:
+      mother: {members: [parent, child], filing_status: SEPARATE}
+      husband: {members: [other], filing_status: SEPARATE}
+    households: *activity_three_denver
+  # Section 3.111(D)(2) requires both spouses to qualify. None of
+  # the $12,000 / 12 monthly charge is covered.
+  output: {co_ccap_subsidy: 0}
+
+- name: Two older filers next door cannot displace a child's sole resident caretaker
+  period: 2026-01
+  input:
+    people:
+      first: {age: 41}
+      second: {age: 40}
+      child_a: {<<: *activity_child, is_tax_unit_dependent: true}
+      worker: {age: 30, is_full_time_college_student: true}
+      child_b: {<<: *activity_child, is_tax_unit_dependent: true}
+    spm_units:
+      a: {members: [first, second, child_a], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+      b: {members: [worker, child_b], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      a: {members: [first, second, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      b: {members: [worker, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  # Neither adult in A qualifies. B receives $7,200 / 12 less a zero fee.
+  output: {co_ccap_subsidy: [0, 600]}
+
+# 8 CCR 1403-1 3.103(C), 3.111(D)-(E). A shared return alone does
+# not make another adult a caretaker. No income means no parent fee.
+- name: Own count 1, a student and an unrelated adult share a return
+  period: 2026-01
+  input: &count_home
+    people: &count_people
+      parent: &count_student {age: 35, is_full_time_college_student: true, own_children_in_household: 1}
+      other: {age: 30}
+      child: *activity_child
+    spm_units: {family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}}
+    tax_units: *activity_three
+    marital_units: &count_singles {a: {members: [parent]}, b: {members: [other]}, c: {members: [child]}}
+    households: *activity_three_denver
+  # Only the child is at least 12 years younger. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 2, a couple inferred from ages
+  period: 2026-01
+  input:
+    people: *count_people
+    spm_units: {family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}}
+    tax_units: *activity_three
+    households: *activity_three_denver
+  # Ages alone do not establish marriage. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 3, no parent information
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: &count_missing
+      <<: *count_people
+      parent: {age: 35, is_full_time_college_student: true}
+  # The inactive filer still blocks all $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 4, an inactive spouse
+  period: 2026-01
+  input:
+    <<: *count_home
+    marital_units: *activity_stepfather_marriage
+  # Both spouses must qualify. None of $800 is covered.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 5, both adults report the child
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 30, own_children_in_household: 1}}
+  # The second parent has no activity, blocking all $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 6, the other adult is eleven years younger
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 24}}
+  # 35 - 24 = 11 leaves only the child. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 7, the other adult is twelve years younger
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 23}}
+  # 35 - 23 = 12 leaves two possibilities. The inactive filer blocks $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 8, a grandmother shares the return
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 60}}
+  # Only the student reports a child. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 9a, a grandmother also reports one child
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 60, own_children_in_household: 1}}
+  # The grandmother's unmatched count keeps the inactive filer test. $0.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 9b, the student names the grandmother
+  period: 2026-01
+  input:
+    <<: *count_home
+    people:
+      parent: {<<: *count_student, person_id: 1, parent_1_id: 2}
+      other: {age: 60, person_id: 2, own_children_in_household: 1}
+      child: {<<: *activity_child, person_id: 3}
+  # 1 - 1 linked child leaves the grandmother no unmatched count. $9,600 / 12.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 10a, a child names only the incapacitated parent
+  period: 2026-01
+  input: &count_link
+    people: &count_link_people
+      parent: {age: 30, person_id: 1, co_ccap_incapacitated: true}
+      other: {<<: *count_student, age: 32, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: {family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    tax_units: *activity_three
+    marital_units: *count_singles
+    households: *activity_three_denver
+  # One studies and one is incapacitated, 3.111(D)(1)(c). $7,200 / 12.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 10b, the student files separately
+  period: 2026-01
+  input:
+    <<: *count_link
+    tax_units: &count_apart {a: {members: [parent, child]}, b: {members: [other]}}
+  # The student's count still supplies the second activity. $7,200 / 12.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 11, the second parent works
+  period: 2026-01
+  input:
+    <<: *count_link
+    people:
+      <<: *count_link_people
+      other: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 18_000}
+  # $7,200 / 12 - ($18,000 / 12 x 1%) = $600 - $15.
+  output: {co_ccap_subsidy: 585.0000}
+
+- name: Own count 12, neither parent has an activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people:
+      <<: *count_link_people
+      other: &count_idle {age: 32, person_id: 2, own_children_in_household: 1}
+  # Incapacity alone cannot qualify the family for any of $600.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 13, the named parent can care and has no activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people: {<<: *count_link_people, parent: {age: 30, person_id: 1}}
+  # The named parent blocks all $600 under 3.111(D).
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 14, an inactive adult cannot cancel a named student's activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people: &count_active_first
+      <<: *count_link_people
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: *count_idle
+  # A count can only add activity. $7,200 / 12 remains, though a
+  # known inactive second parent would disqualify the family under 3.111(D).
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 15, an inactive adult filing alone cannot cancel a filer's activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people: {<<: *count_active_first, child: *activity_child}
+    tax_units: *count_apart
+  # The student's return still qualifies for $7,200 / 12. Naming both
+  # parents would establish the second caretaker and reduce this to $0.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 16a, two teen parents in secondary school
+  period: 2026-01
+  input: &count_teens
+    <<: *count_link
+    people: &count_teen_people
+      parent: &count_school {age: 17, is_in_secondary_school: true, own_children_in_household: 1}
+      other: {<<: *count_school, age: 16}
+      child: {<<: *activity_child, age: 1, pre_subsidy_childcare_expenses: 7_200}
+    spm_units: *activity_three
+  # Both study, so the infant's full $7,200 / 12 is covered.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 16b, only one teen parent in school
+  period: 2026-01
+  input:
+    <<: *count_teens
+    people: {<<: *count_teen_people, other: {age: 16, own_children_in_household: 1}}
+  # Both report the infant. One inactive parent blocks all $600.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 17a, the count covers both children
+  period: 2026-01
+  input: &count_four
+    people: &count_four_people
+      <<: *count_people
+      parent: {<<: *count_student, own_children_in_household: 2}
+      sibling: {<<: *activity_child, age: 5}
+    spm_units: &count_four_unit {family: {members: [parent, other, child, sibling]}}
+    tax_units: *count_four_unit
+    marital_units: {<<: *count_singles, d: {members: [sibling]}}
+    households: {home: {members: [parent, other, child, sibling], state_code: CO, county: DENVER_COUNTY_CO}}
+  # Two reported and two possible, so both qualify.
+  output: {co_ccap_eligible_children: 2}
+
+- name: Own count 17b, one reported child out of two
+  period: 2026-01
+  input:
+    <<: *count_four
+    people: {<<: *count_four_people, parent: *count_student}
+  # 1 < 2 cannot identify either child. The inactive filer still blocks both.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Own count 18, a teen exactly twelve years older
+  period: 2026-01
+  input: &count_young
+    <<: *count_teens
+    people: &count_young_people
+      parent: {<<: *count_school, age: 15}
+      other: {age: 14, is_in_secondary_school: true}
+      child: *activity_child
+  # 15 - 3 = 12 identifies one child.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Own count 19, a teen eleven years older
+  period: 2026-01
+  input:
+    <<: *count_young
+    people: {<<: *count_young_people, child: {<<: *activity_child, age: 4}}
+  # 15 - 4 = 11 cannot establish parentage. Two teens leave no sole caretaker.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Own count boundary, a teen thirteen years older
+  period: 2026-01
+  input:
+    <<: *count_young
+    people: {<<: *count_young_people, child: {<<: *activity_child, age: 2}}
+  # 15 - 2 = 13 identifies one child.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Own count defaults, only the student reports a child
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: &count_zeros
+      parent: *count_student
+      other: {age: 30, own_children_in_household: 0}
+      child: {<<: *activity_child, own_children_in_household: 0}
+  # Explicit zeros leave $9,600 / 12 covered.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count defaults, all three report zero
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_zeros, parent: {age: 35, is_full_time_college_student: true, own_children_in_household: 0}}
+  # No count identifies the student. The inactive filer blocks all $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count isolation, the first family reports a child
+  period: 2026-01
+  input: &count_neighbors
+    people:
+      <<: *count_people
+      student: {age: 35, is_full_time_college_student: true}
+      adult: {age: 30}
+      kid: *activity_child
+    spm_units:
+      a: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      b: {members: [student, adult, kid], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    tax_units:
+      a: {members: [parent, other, child]}
+      b: {members: [student, adult, kid]}
+    marital_units: {<<: *count_singles, d: {members: [student]}, e: {members: [adult]}, f: {members: [kid]}}
+    households:
+      a: {members: [parent, other, child], state_code: CO, county: DENVER_COUNTY_CO}
+      b: {members: [student, adult, kid], state_code: CO, county: DENVER_COUNTY_CO}
+  # Only the first student reports a child and receives $9,600 / 12.
+  output: {co_ccap_subsidy: [800.0000, 0.0000]}
+
+- name: Own count isolation, the second family reports a child
+  period: 2026-01
+  input:
+    <<: *count_neighbors
+    people:
+      <<: *count_missing
+      student: *count_student
+      adult: {age: 30}
+      kid: *activity_child
+  # Reversing the families reverses which one receives $9,600 / 12.
+  output: {co_ccap_subsidy: [0.0000, 800.0000]}
+
+- name: Annual pay 1, wages without weeks
+  period: 2026-01
+  input: &annual_home
+    people:
+      parent: &annual_job {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 10_400}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: *activity_single
+    households: *activity_denver
+  # No weeks establish a rate. $7,200 / 12 - floor($866.67 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 2, wages for half a year
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, weeks_worked: 26}
+      child: *activity_child
+  # $10,400 exceeds 40 x 26 x $7.25 = $7,540. $600 - $8 = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 3, wages for a full year
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_full_job {<<: *annual_job, weeks_worked: 52}
+      child: *activity_child
+  # $10,400 falls below 40 x 52 x $7.25 = $15,080.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 4, business without weeks
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_business {age: 30, weekly_hours_worked_before_lsr: 40, self_employment_income: 10_400}
+      child: *activity_child
+  # Positive profit with no weeks. $600 - floor($866.67 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 5, business for a full year
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_full_business {<<: *annual_business, weeks_worked: 52}
+      child: *activity_child
+  # $10,400 falls below 40 x 52 x $7.25 = $15,080.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 6, less than one week's wages without weeks
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, employment_income: 289.99}
+      child: *activity_child
+  # No known hours for the year. $600 - floor($289.99 / 12 x 1%) = $600.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 600.0000}
+
+- name: Annual pay 7, one cent below the weekly floor
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_week {<<: *annual_job, employment_income: 289.99, weeks_worked: 1}
+      child: *activity_child
+  # $289.99 falls short of 40 x $7.25 = $290.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 8, exactly the weekly floor
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_week, employment_income: 290}
+      child: *activity_child
+  # $290 = 40 x $7.25. $600 - floor($290 / 12 x 1%) = $600.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 600.0000}
+
+- name: Annual pay 9, wages and a business loss share hours
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_loss {<<: *annual_full_job, employment_income: 12_000, self_employment_income: -1_200}
+      child: *activity_child
+  # Job hours unknown. $600 - ($12,000 - $1,200) / 12 x 1% = $591.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 591.0000}
+
+- name: Annual pay 10, only the loss is verified monthly
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &monthly_loss {<<: *annual_loss, co_ccap_business_hours: 130, co_ccap_business_profit: -100}
+      child: *activity_child
+  # The job can pay $12,000 / (2,080 - 130 x 12) = $23.08. $600 - $9 = $591.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 591.0000}
+
+- name: Annual pay 11, verified job qualifies beside a loss
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *monthly_loss, co_ccap_work_hours: 43.33, co_ccap_work_wages: 1_000}
+      child: *activity_child
+  # $1,000 exceeds 43.33 x $7.25 = $314.14. $600 - $9 = $591.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 591.0000}
+
+- name: Annual pay 12, neither verified activity qualifies
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent:
+        <<: *monthly_loss
+        co_ccap_work_hours: 151.67
+        co_ccap_work_wages: 1_000
+        co_ccap_business_hours: 21.67
+      child: *activity_child
+  # $1,000 falls below 151.67 x $7.25 = $1,099.61 and the business loses $100.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 13, only the lower paying business is verified
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent:
+        <<: *annual_full_job
+        employment_income: 9_000
+        self_employment_income: 1_200
+        co_ccap_business_hours: 100
+        co_ccap_business_profit: 100
+      child: *activity_child
+  # $100 / 100 fails but wages count. $600 - floor($850 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 14, only the lower paying job is verified
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent:
+        <<: *annual_full_business
+        employment_income: 1_200
+        self_employment_income: 9_000
+        co_ccap_work_hours: 100
+        co_ccap_work_wages: 100
+      child: *activity_child
+  # $100 / 100 fails but profit counts. $600 - floor($850 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 15, passive partnership share leaves job hours intact
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_full_job, partnership_income: 1_200}
+      child: *activity_child
+  # Only the job counts. $10,400 < 2,080 x $7.25 = $15,080.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 16, a loss alone without weeks
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_business, self_employment_income: -1_200}
+      child: *activity_child
+  # A loss of $1,200 leaves $0 of positive earnings.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 17, zero monthly job hours override wages
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, co_ccap_work_hours: 0}
+      child: *activity_child
+  # Zero hours in January exclude the $10,400 annual wages for this month.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay one cent above the weekly floor
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_week, employment_income: 290.01}
+      child: *activity_child
+  # $290.01 exceeds 40 x $7.25. $600 - floor($290.01 / 12 x 1%) = $600.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 600.0000}
+
+- name: Annual pay with explicit defaults for both people
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, weeks_worked: 0, self_employment_income: 0}
+      child: {<<: *activity_child, weeks_worked: 0, self_employment_income: 0}
+  # Zero weeks leave the wage rate unknown. $600 - floor($866.67 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay isolation, missing weeks first
+  period: 2026-01
+  input: &annual_neighbors
+    people:
+      first: *annual_job
+      child_a: *activity_child
+      second: *annual_full_job
+      child_b: *activity_child
+    spm_units:
+      a: {members: [first, child_a], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      b: {members: [second, child_b], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      a: {members: [first, child_a]}
+      b: {members: [second, child_b]}
+    households:
+      a: {members: [first, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      b: {members: [second, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  # Only the second job fails the $15,080 floor. The first gets $600 - $8.
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [592.0000, 0.0000]}
+
+- name: Annual pay isolation, missing weeks second
+  period: 2026-01
+  input:
+    <<: *annual_neighbors
+    people:
+      first: *annual_full_job
+      child_a: *activity_child
+      second: *annual_job
+      child_b: *activity_child
+  # Only the first job fails the $15,080 floor. The second gets $600 - $8.
+  output: {co_ccap_eligible_children: [0, 1], co_ccap_subsidy: [0.0000, 592.0000]}
+
+- name: Annual pay isolation, combined hours first
+  period: 2026-01
+  input:
+    <<: *annual_neighbors
+    people:
+      first: *annual_loss
+      child_a: *activity_child
+      second: *annual_full_business
+      child_b: *activity_child
+  # Wages qualify for $600 - $9. The separate business earns less than $15,080.
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [591.0000, 0.0000]}
+
+- name: Annual pay isolation, combined hours second
+  period: 2026-01
+  input:
+    <<: *annual_neighbors
+    people:
+      first: *annual_full_business
+      child_a: *activity_child
+      second: *annual_loss
+      child_b: *activity_child
+  # The separate business earns less than $15,080. Wages qualify for $600 - $9.
+  output: {co_ccap_eligible_children: [0, 1], co_ccap_subsidy: [0.0000, 591.0000]}
+
+- name: Caretaker excuse 1, disability beside a worker without a medical entry
+  period: 2026
+  input: &excuse_home
+    people: &excuse_people
+      parent: &excuse_worker {age: 35, employment_income: 12_000}
+      other: &excuse_disabled {age: 34, is_disabled: true}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: *activity_three
+    marital_units: *activity_stepfather_marriage
+    households: *activity_three_denver
+  # $600 - 1% of $1,000 = $590 each month, or $7,080.
+  output: {co_ccap_subsidy: {2026-01: 590.0000, 2026: 7080.0000}}
+
+- name: Caretaker excuse 2, an explicit no overrides disability all year
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      <<: *excuse_people
+      other: &excuse_no {<<: *excuse_disabled, co_ccap_incapacitated: false}
+  # The second caretaker can provide care, so none of the 12 months qualifies.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 3, an explicit no covers January alone
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      <<: *excuse_people
+      other: {<<: *excuse_disabled, co_ccap_incapacitated: {2026-01: false}}
+  # January pays nothing. February through December pay 11 x ($600 - $10).
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026-02: 590.0000, 2026: 6490.0000}}
+
+- name: Caretaker excuse 4, disability beside a student
+  period: 2026
+  input:
+    <<: *excuse_home
+    people: {<<: *excuse_people, parent: {age: 35, is_full_time_college_student: true}}
+  # No wages means no fee, so all 12 months pay $600.
+  output: {co_ccap_subsidy: {2026-01: 600.0000, 2026: 7200.0000}}
+
+- name: Caretaker excuse 5, the child names both parents on separate returns
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      parent: {<<: *excuse_worker, person_id: 1}
+      other: {<<: *excuse_disabled, person_id: 2}
+      child: *activity_linked_child
+    tax_units: *count_apart
+    marital_units: *count_singles
+  # One works and one is excused, so 12 x ($600 - $10) = $7,080.
+  output: {co_ccap_subsidy: {2026-01: 590.0000, 2026: 7080.0000}}
+
+- name: Caretaker excuse 6, a statement beside a worker
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      <<: *excuse_people
+      other: &excuse_yes {age: 34, co_ccap_incapacitated: true}
+  # Medical verification covers all 12 months at $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: 590.0000, 2026: 7080.0000}}
+
+- name: Caretaker excuse 7, an inactive second parent can provide care
+  period: 2026
+  input:
+    <<: *excuse_home
+    people: {<<: *excuse_people, other: {age: 34}}
+  # No excuse for the second caretaker means zero eligible months.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 8, a single parent with a disability and no activity
+  period: 2026
+  input:
+    people:
+      parent: &excuse_alone {age: 35, is_disabled: true}
+      child: *activity_child
+    spm_units: {family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    tax_units: *activity_single
+    households: *activity_denver
+  # Section 3.111(E) excludes all 12 months without an active caretaker.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 9, both parents have disabilities and neither is active
+  period: 2026
+  input:
+    <<: *excuse_home
+    people: {<<: *excuse_people, parent: *excuse_alone}
+  # Section 3.111(D)(1)(c)(3) needs one active caretaker, so $0 all year.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 10, student files apart from the medically excused claimant
+  period: 2026
+  input: &excuse_apart
+    people: &excuse_split_people
+      parent: &excuse_claimant {age: 35, own_children_in_household: 1, co_ccap_incapacitated: true}
+      other: &excuse_student {age: 34, own_children_in_household: 1, is_full_time_college_student: true}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    tax_units: *count_apart
+    marital_units: *count_singles
+    households: *activity_three_denver
+  # Both counts identify the child. No fee leaves 12 x $700.
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026: 8400.0000}}
+
+- name: Caretaker excuse 11, worker files apart from the medically excused claimant
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      other: {age: 34, own_children_in_household: 1, employment_income: 9_600}
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 5_856}
+  # $488 - 1% of $800 = $480 a month, or $5,760.
+  output: {co_ccap_subsidy: {2026-01: 480.0000, 2026: 5760.0000}}
+
+- name: Caretaker excuse 12, claimant has a disability and student files apart
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: {<<: *excuse_alone, own_children_in_household: 1}
+  # Disability excuses the claimant beside the student for 12 x ($700 - $0).
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026: 8400.0000}}
+
+- name: Caretaker excuse 13, only the separately filing student reports a child
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: {age: 35, co_ccap_incapacitated: true}
+  # The student's count identifies the only child, giving 12 x $700 with no fee.
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026: 8400.0000}}
+
+- name: Caretaker excuse 14, the claimant has a statement for January only
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: {<<: *excuse_claimant, co_ccap_incapacitated: {2026-01: true}}
+  # Only January qualifies, so $700 + 11 x $0 = $700.
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026-02: 0.0000, 2026: 700.0000}}
+
+- name: Caretaker excuse 15, the claimant can provide care
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: &excuse_able {age: 35, own_children_in_household: 1}
+  # The inactive claimant blocks all 12 payments.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 16, neither separately filing parent is active
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      other: {age: 34, own_children_in_household: 1}
+  # Neither parent supplies an activity in any month, so $0.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 17, the grandmother's count can cover the mother
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      parent: {<<: *excuse_claimant, age: 30}
+      other: {age: 60, employment_income: 12_000, own_children_in_household: 1}
+      child: *activity_child
+  # One count for two possible children cannot establish parenthood.
+  # Section 3.111(E) leaves the inactive mother $0 instead of $700 - $10.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse isolation, disability then statement
+  period: 2026
+  input: &excuse_pair
+    people: &excuse_pair_people
+      a: *excuse_worker
+      b: *excuse_disabled
+      c: *activity_child
+      d: *excuse_worker
+      e: *excuse_yes
+      f: *activity_child
+    spm_units:
+      one: {members: [a, b, c], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      two: {members: [d, e, f], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {one: {members: [a, b, c]}, two: {members: [d, e, f]}}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [d, e]}
+      c: {members: [c]}
+      f: {members: [f]}
+    households:
+      one: {members: [a, b, c], state_code: CO, county: DENVER_COUNTY_CO}
+      two: {members: [d, e, f], state_code: CO, county: DENVER_COUNTY_CO}
+  # Each worker qualifies beside an excused caretaker for $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: [590.0000, 590.0000]}}
+
+- name: Caretaker excuse isolation, statement then disability
+  period: 2026
+  input:
+    <<: *excuse_pair
+    people: {<<: *excuse_pair_people, b: *excuse_yes, e: *excuse_disabled}
+  # Both retain $600 - $10 after reversing the statements.
+  output: {co_ccap_subsidy: {2026-01: [590.0000, 590.0000]}}
+
+- name: Caretaker excuse isolation, missing then negative statement
+  period: 2026
+  input:
+    <<: *excuse_pair
+    people: {<<: *excuse_pair_people, e: *excuse_no}
+  # Only the first family receives $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: [590.0000, 0.0000]}}
+
+- name: Caretaker excuse isolation, negative then missing statement
+  period: 2026
+  input:
+    <<: *excuse_pair
+    people: {<<: *excuse_pair_people, b: *excuse_no, e: *excuse_disabled}
+  # Only the second family receives $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: [0.0000, 590.0000]}}
+
+- name: Caretaker excuse isolation, excused claimant then able claimant
+  period: 2026
+  input: &excuse_split_pair
+    <<: *excuse_pair
+    people: &excuse_split_pair_people
+      a: *excuse_claimant
+      b: *excuse_student
+      c: *activity_child
+      d: *excuse_able
+      e: *excuse_student
+      f: *activity_child
+    spm_units:
+      one: {members: [a, b, c], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      two: {members: [d, e, f], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    tax_units:
+      first: {members: [a, c]}
+      b: {members: [b]}
+      second: {members: [d, f]}
+      e: {members: [e]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+  # Only the first student supplies the activity for $700 - $0.
+  output: {co_ccap_subsidy: {2026-01: [700.0000, 0.0000]}}
+
+- name: Caretaker excuse isolation, able claimant then excused claimant
+  period: 2026
+  input:
+    <<: *excuse_split_pair
+    people: {<<: *excuse_split_pair_people, a: *excuse_able, d: *excuse_claimant}
+  # Only the second student supplies the activity for $700 - $0.
+  output: {co_ccap_subsidy: {2026-01: [0.0000, 700.0000]}}
+
+- name: Caretaker excuse with website defaults and no medical entry
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      parent: {<<: *excuse_worker, is_disabled: false, is_incapable_of_self_care: false, own_children_in_household: 0}
+      other: {<<: *excuse_disabled, is_incapable_of_self_care: false, own_children_in_household: 0}
+      child: {<<: *activity_child, is_disabled: false, is_incapable_of_self_care: false, own_children_in_household: 0}
+  # No medical answer overrides the disability, so $600 - $10 = $590.
+  output: {co_ccap_subsidy: {2026-01: 590.0000}}
+
+- name: A partner's whole profit counts as pay when box 14 is smaller
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 18_000, partnership_self_employment_net_earnings: 12_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: *activity_denver_expenses
+    tax_units: *activity_single
+    households: *activity_denver
+  # $18,000 / (40 x 52) = $8.65 an hour, although $12,000 alone is $5.77.
+  # $18,000 / 12 = $1,500. 1% of it is the $15 fee. $1,000 - $15 = $985.
+  output: {co_ccap_countable_income: 1_500, co_ccap_eligible_children: 1, co_ccap_subsidy: 985}
+
+- name: Partners one dollar below, at and one dollar above the wage floor
+  period: 2026-01
+  input:
+    people:
+      below: &floor_partner {age: 30, partnership_income: 15_079, partnership_self_employment_net_earnings: 12_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      below_child: *activity_child
+      at: {<<: *floor_partner, partnership_income: 15_080}
+      at_child: *activity_child
+      above: {<<: *floor_partner, partnership_income: 15_081}
+      above_child: *activity_child
+      passive: {<<: *floor_partner, partnership_income: 18_000, passive_partnership_s_corp_income: 3_000}
+      passive_child: *activity_child
+      loss: {<<: *floor_partner, partnership_income: 15_080, partnership_self_employment_net_earnings: -2_000}
+      loss_child: *activity_child
+      second_business: {<<: *floor_partner, partnership_income: 14_080, self_employment_income: 1_000}
+      second_business_child: *activity_child
+    spm_units: &floor_units
+      below: {members: [below, below_child]}
+      at: {members: [at, at_child]}
+      above: {members: [above, above_child]}
+      passive: {members: [passive, passive_child]}
+      loss: {members: [loss, loss_child]}
+      second_business: {members: [second_business, second_business_child]}
+    tax_units: *floor_units
+    households:
+      below: {members: [below, below_child], state_code: CO}
+      at: {members: [at, at_child], state_code: CO}
+      above: {members: [above, above_child], state_code: CO}
+      passive: {members: [passive, passive_child], state_code: CO}
+      loss: {members: [loss, loss_child], state_code: CO}
+      second_business: {members: [second_business, second_business_child], state_code: CO}
+  # The floor is $7.25 x 40 x 52 = $15,080. Without the passive $3,000 the
+  # fourth partner has $15,000. The last one has $14,080 + $1,000 = $15,080.
+  output: {co_ccap_eligible_children: [0, 1, 1, 0, 1, 1]}
+
+- name: Entered hours show that a partner without box 14 works in 2020 too
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: &partner_2020 {age: 30, partnership_income: 15_600, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      paid_child: *activity_child
+      short: {<<: *partner_2020, partnership_income: 14_400}
+      short_child: *activity_child
+    spm_units:
+      paid: {members: [paid, paid_child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      short: {members: [short, short_child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      paid: {members: [paid, paid_child]}
+      short: {members: [short, short_child]}
+    households:
+      paid: {members: [paid, paid_child], state_code: CO, county: DENVER_COUNTY_CO}
+      short: {members: [short, short_child], state_code: CO, county: DENVER_COUNTY_CO}
+  # $15,600 / 2,080 = $7.50 an hour, $14,400 / 2,080 = $6.92, the floor is $7.25.
+  # Countable income has no profit without box 14 before August 14, 2023, so
+  # there is no fee: $7,200 / 12 = $600.
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [600, 0]}
+
+- name: A partner without box 14 adds up the profit and a side business
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, partnership_income: 18_000, self_employment_income: 1_200, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      child: *activity_child
+    spm_units: {family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    tax_units: *activity_single
+    households: *activity_denver
+  # ($18,000 + $1,200) / (40 x 52) = $9.23 an hour, above $7.25.
+  # $19,200 / 12 = $1,600. 1% of it is the $16 fee. $7,200 / 12 - $16 = $584.
+  output: {co_ccap_countable_income: 1_600, co_ccap_eligible_children: 1, co_ccap_subsidy: 584}
+
+- name: Partners without box 14 and with a side business around the wage floor
+  period: 2026-01
+  input:
+    people:
+      below: &side_partner {age: 30, partnership_income: 13_879, self_employment_income: 1_200, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      below_child: *activity_child
+      at: {<<: *side_partner, partnership_income: 13_880}
+      at_child: *activity_child
+      above: {<<: *side_partner, partnership_income: 13_881}
+      above_child: *activity_child
+      passive: {<<: *side_partner, partnership_income: 18_000, passive_partnership_s_corp_income: 18_000}
+      passive_child: *activity_child
+    spm_units: &side_units
+      below: {members: [below, below_child]}
+      at: {members: [at, at_child]}
+      above: {members: [above, above_child]}
+      passive: {members: [passive, passive_child]}
+    tax_units: *side_units
+    households:
+      below: {members: [below, below_child], state_code: CO}
+      at: {members: [at, at_child], state_code: CO}
+      above: {members: [above, above_child], state_code: CO}
+      passive: {members: [passive, passive_child], state_code: CO}
+  # The floor is $7.25 x 40 x 52 = $15,080, and $13,880 + $1,200 reaches it.
+  # Without the passive $18,000 the last partner has only the $1,200.
+  output: {co_ccap_eligible_children: [0, 1, 1, 0]}
