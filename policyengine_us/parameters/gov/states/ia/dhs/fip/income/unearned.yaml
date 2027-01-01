@@ -16,6 +16,10 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
+    # Rule 441-41.27(1) counts "any income in cash that is not gained by labor or
+    # service". Manual 4-E, page 29, adds the Medicare premium withheld from
+    # railroad retirement, which this amount already includes.
+    - railroad_benefits
 
 metadata:
   unit: list
@@ -26,5 +30,7 @@ metadata:
       href: https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=20
     - title: Iowa HHS Employees' Manual 4-E, page 29, retirement benefits
       href: https://hhs.iowa.gov/media/3970/download#page=34
+    - title: Iowa Administrative Code 441-41.27(1), July 2010 edition
+      href: https://www.legis.iowa.gov/docs/iac/chapter/07-14-2010.441.41.pdf#page=20
     - title: Iowa Administrative Code 441-41.27(7)(ae), July 2010 edition
       href: https://www.legis.iowa.gov/docs/iac/chapter/07-14-2010.441.41.pdf#page=27

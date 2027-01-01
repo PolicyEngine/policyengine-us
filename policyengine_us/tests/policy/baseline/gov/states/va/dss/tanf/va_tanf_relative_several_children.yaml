@@ -1,0 +1,435 @@
+# Virginia TANF Manual, Chapter 300, §§ 302.3–302.7 and § 304 Appendix 2.
+- name: Two children share one caretaker in Arlington
+  period: 2026
+  input: &home
+    people: &people
+      mother: &mother {age: 33, person_id: 11, parent_1_id: 12}
+      relative: &grandmother {age: 60, person_id: 12}
+      older: &older {age: 8, parent_1_id: 11}
+      younger: &younger {age: 5, parent_1_id: 11}
+    tax_units: &four
+      unit: {members: &members [mother, relative, older, younger]}
+    families: *four
+    spm_units: *four
+    households:
+      home: &arlington {members: *members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    va_tanf: 7_044 # Mother and two children, 12 × $587.
+
+- name: Two children share one caretaker in Pittsylvania
+  period: 2026
+  input:
+    <<: *home
+    households:
+      home: {<<: *arlington, county_str: PITTSYLVANIA_COUNTY_VA}
+  output:
+    va_tanf: 5_784 # Group II, 12 × $482 for three.
+
+- name: All three children share one caretaker
+  period: 2026
+  input:
+    people:
+      <<: *people
+      youngest: {age: 3, parent_1_id: 11}
+    tax_units: &five
+      unit: {members: &five_members [mother, relative, older, younger, youngest]}
+    families: *five
+    spm_units: *five
+    households:
+      home: {<<: *arlington, members: *five_members}
+  output:
+    va_tanf: 8_172 # Mother and three children, 12 × $681.
+
+- name: Married stepfather reports no children of his own
+  period: 2026
+  input: &married
+    <<: *home
+    people: &step_family
+      <<: *people
+      mother: &wife {age: 33, person_id: 11, own_children_in_household: 2}
+      relative: &husband {age: 35, person_id: 12, own_children_in_household: 0}
+    marital_units:
+      couple: {members: [mother, relative]}
+      first: {members: [older]}
+      second: {members: [younger]}
+  output:
+    va_tanf: 7_044 # One caretaker and two children, 12 × $587.
+
+- name: Mother reports only one of the two children
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *step_family
+      mother: {<<: *wife, own_children_in_household: 1}
+  output:
+    va_tanf: 8_172 # Incomplete counts retain four, 12 × $681.
+
+- name: Each spouse has a child of their own
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *step_family
+      mother: {<<: *wife, own_children_in_household: 1}
+      relative: {<<: *husband, own_children_in_household: 1}
+      younger: {age: 5, parent_1_id: 12}
+  output:
+    va_tanf: 8_172 # Two caretakers under § 302.3, 12 × $681.
+
+- name: Younger child names the stepfather as second parent
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *step_family
+      younger: {<<: *younger, parent_2_id: 12}
+  output:
+    va_tanf: 8_172 # Both parents are named, 12 × $681 for four.
+
+- name: Partner without marriage or child counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: &unlinked {age: 33, person_id: 11}
+      relative: {age: 35, person_id: 12}
+  output:
+    va_tanf: 8_172 # No established relationship, 12 × $681.
+
+- name: Incapacitated parent and spouse both count
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *step_family
+      mother: {<<: *wife, is_disabled: true}
+  output:
+    va_tanf: 8_172 # Section 302.3 includes both, 12 × $681.
+
+- name: One child still has one caretaker
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      relative: *grandmother
+      older: *older
+    tax_units: &three
+      unit: {members: &three_members [mother, relative, older]}
+    families: *three
+    spm_units: *three
+    households:
+      home: {<<: *arlington, members: *three_members}
+  output:
+    va_tanf: 5_868 # Mother and one child, 12 × $489.
+
+- name: Mother has no link to grandmother
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, mother: *unlinked}
+  output:
+    va_tanf: 8_172 # No grandparent link, 12 × $681.
+
+- name: One child has no parent link
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: {age: 5}}
+  output:
+    va_tanf: 8_172 # Only one link proven, 12 × $681.
+
+- name: Younger child names grandmother instead of mother
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: {age: 5, parent_1_id: 12}}
+  output:
+    # TANF Manual 302.8 B: each adult is responsible for one child only, so the
+    # home holds two assistance units of two, 12 × ($489 + $489).
+    va_tanf: 11_736
+
+- name: Grandmother receives a pension
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      relative: {<<: *grandmother, pension_income: 1_200}
+  output:
+    va_tanf: 6_972 # Retain four and count pension, 12 × ($681 - $100).
+
+- name: Younger child receives SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: {<<: *younger, receives_ssi: true}}
+  output:
+    va_tanf: 5_868 # Mother and older child (§§ 302.3 and 302.7), 12 × $489.
+
+- name: Grandmother receives SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, relative: {<<: *grandmother, receives_ssi: true}}
+  output:
+    va_tanf: 7_044 # Already reduced to three, 12 × $587.
+
+- name: Younger child fails the immigration test
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: {<<: *younger, immigration_status: UNDOCUMENTED}}
+  output:
+    va_tanf: 5_868 # Mother and older child (§§ 302.3 and 302.7), 12 × $489.
+
+- name: Grandmother fails the immigration test
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, relative: {<<: *grandmother, immigration_status: UNDOCUMENTED}}
+  output:
+    va_tanf: 7_044 # Already reduced to three, 12 × $587.
+
+- name: The mother's brother is a third adult
+  period: 2026
+  input: &extended
+    people:
+      <<: *people
+      adult: {age: 30, parent_1_id: 12}
+    tax_units: &extended_unit
+      unit: {members: &extended_members [mother, relative, older, younger, adult]}
+    families: *extended_unit
+    spm_units: *extended_unit
+    households:
+      home: {<<: *arlington, members: *extended_members}
+  output:
+    va_tanf: 9_732 # Three adults retain five, 12 × $811.
+
+- name: A grown sibling lives with the two children
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      <<: *people
+      adult: {age: 21, parent_1_id: 11}
+  output:
+    va_tanf: 9_732 # Three adults retain five, 12 × $811.
+
+- name: Family includes grandmother as an essential person
+  period: 2026
+  input:
+    <<: *home
+    spm_units:
+      unit: {members: *members, va_tanf_has_nonparticipating_relative: false}
+  output:
+    va_tanf: 8_172 # Section 302.6 includes grandmother, 12 × $681.
+
+- name: Survivor benefits leave exactly the minimum payment
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, survivor_benefits: 6_924}
+  output:
+    va_tanf: 10 # $587 - $6,924 / 12 = $10.
+
+- name: Survivor benefits leave less than the minimum payment
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, survivor_benefits: 6_936}
+  output:
+    va_tanf: 0 # $587 - $6,936 / 12 = $9, below $10.
+
+- name: September precedes the October 2018 caretaker rule
+  period: 2018
+  input: *home
+  output:
+    va_tanf: {2018-09: 487} # Floor of $589 × 0.8282 for four.
+
+- name: October 2018 applies the caretaker rule
+  period: 2018
+  input: *home
+  output:
+    va_tanf: {2018-10: 420} # Floor of $508 × 0.8282 for three.
+
+- name: Both 2022 payment tables use three members
+  period: 2022
+  input: *home
+  output:
+    va_tanf: 6_876 # 6 × $559 + 6 × $587.
+
+- name: Only the last family supplies child counts
+  period: 2026
+  input: &mixed
+    people:
+      a1: *mother
+      a2: *grandmother
+      a3: *older
+      a4: *younger
+      b1: &b1 {age: 33, person_id: 21}
+      b2: &b2 {age: 60, person_id: 22}
+      b3: &b3 {age: 8, parent_1_id: 21}
+      b4: &b4 {age: 5, parent_1_id: 21}
+      c1: &c1 {age: 33, person_id: 31, parent_1_id: 32}
+      c2: &c2 {age: 60, person_id: 32}
+      c3: &c3 {age: 8, parent_1_id: 31}
+      d1: &d1 {<<: *wife, person_id: 41}
+      d2: &d2 {<<: *husband, person_id: 42}
+      d3: &d3 {age: 8, parent_1_id: 41}
+      d4: &d4 {age: 5, parent_1_id: 41}
+    tax_units: &units
+      a: &a {members: &am [a1, a2, a3, a4]}
+      b: &b {members: &bm [b1, b2, b3, b4]}
+      c: &c {members: &cm [c1, c2, c3]}
+      d: &d {members: &dm [d1, d2, d3, d4]}
+    families: *units
+    spm_units: *units
+    households:
+      a: &ha {<<: *arlington, members: *am}
+      b: &hb {<<: *arlington, members: *bm}
+      c: &hc {<<: *arlington, members: *cm}
+      d: &hd {<<: *arlington, members: *dm}
+    marital_units:
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      a3: {members: [a3]}
+      a4: {members: [a4]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      b3: {members: [b3]}
+      b4: {members: [b4]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      c3: {members: [c3]}
+      spouses: {members: [d1, d2]}
+      d3: {members: [d3]}
+      d4: {members: [d4]}
+  output:
+    # Sizes 3, 4, 2, 3 give 12 × ($587, $681, $489, $587).
+    va_tanf: [7_044, 8_172, 5_868, 7_044]
+
+- name: Only the first family supplies child counts
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      d1: *d1
+      d2: *d2
+      d3: *d3
+      d4: *d4
+      c1: *c1
+      c2: *c2
+      c3: *c3
+      b1: *b1
+      b2: *b2
+      b3: *b3
+      b4: *b4
+      a1: *mother
+      a2: *grandmother
+      a3: *older
+      a4: *younger
+    tax_units: &reverse {d: *d, c: *c, b: *b, a: *a}
+    families: *reverse
+    spm_units: *reverse
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    # Sizes 3, 2, 4, 3 give 12 × ($587, $489, $681, $587).
+    va_tanf: [7_044, 5_868, 8_172, 7_044]
+
+# A child who receives SSI or fails the immigration test is left out (§302.7).
+# Only one caretaker counts (§302.3), so the relative is left out as well.
+- name: An entered yes leaves the relative out beside a child on SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: {<<: *younger, receives_ssi: true}}
+    spm_units:
+      unit: {members: *members, va_tanf_has_nonparticipating_relative: true}
+  output:
+    va_tanf: 5_868 # Mother and older child, 12 × $489.
+
+- name: An entered yes keeps the grandmother as caretaker when the mother receives SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, receives_ssi: true}}
+    spm_units:
+      unit: {members: *members, va_tanf_has_nonparticipating_relative: true}
+  output:
+    va_tanf: 7_044 # Grandmother and two children, 12 × $587.
+
+- name: The only child receives SSI
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      relative: *grandmother
+      older: {<<: *older, receives_ssi: true}
+    tax_units: *three
+    families: *three
+    spm_units: *three
+    households:
+      home: {<<: *arlington, members: *three_members}
+  output:
+    va_tanf: 4_392 # 22VAC40-295-30(C) keeps the mother alone, 12 × $366.
+
+- name: A veteran stepfather's service lets one child in while the other receives SSI
+  period: 2026
+  input:
+    <<: *married
+    people:
+      mother: {age: 33, person_id: 11}
+      relative: {age: 35, person_id: 12, is_veteran: true}
+      older: {age: 8, parent_1_id: 11, parent_2_id: 99, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      younger: {age: 5, parent_1_id: 11, parent_2_id: 99, receives_ssi: true}
+  output:
+    # 8 USC 1613(b)(2)(C) waives the five years for the older child.
+    va_tanf: 5_868 # Mother and older child, 12 × $489.
+
+- name: A family with a child on SSI beside a family without one
+  period: 2026
+  input: &ssi_pair
+    people:
+      a1: *mother
+      a2: *grandmother
+      a3: *older
+      a4: &a4 {<<: *younger, receives_ssi: true}
+      e1: &e1 {age: 33, person_id: 51, parent_1_id: 52}
+      e2: &e2 {age: 60, person_id: 52}
+      e3: &e3 {age: 8, parent_1_id: 51}
+      e4: &e4 {age: 5, parent_1_id: 51}
+    tax_units: &pair_units
+      a: *a
+      e: &e {members: &em [e1, e2, e3, e4]}
+    families: *pair_units
+    spm_units: *pair_units
+    households:
+      a: *ha
+      e: &he {<<: *arlington, members: *em}
+  output:
+    va_tanf: [5_868, 7_044] # Two and three members, 12 × ($489, $587).
+
+- name: The same two families in the other order
+  period: 2026
+  input:
+    people:
+      e1: *e1
+      e2: *e2
+      e3: *e3
+      e4: *e4
+      a1: *mother
+      a2: *grandmother
+      a3: *older
+      a4: *a4
+    tax_units: &reversed_pair {e: *e, a: *a}
+    families: *reversed_pair
+    spm_units: *reversed_pair
+    households: {e: *he, a: *ha}
+  output:
+    va_tanf: [7_044, 5_868] # Three and two members, 12 × ($587, $489).

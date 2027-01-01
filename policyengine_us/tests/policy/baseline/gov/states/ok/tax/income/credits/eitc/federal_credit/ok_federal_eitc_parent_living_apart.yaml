@@ -1,0 +1,464 @@
+# Form 511-EIC and 2020 IRC 32(d), 7703(b). A dependent adult son can
+# establish unmarried status without qualifying for the EITC child rate.
+# $8,000 is below $8,790. 5% of min($8,000 x 7.65%, $538) = $26.90.
+- name: Dependent son aged 26 at home
+  period: 2026
+  input: &home
+    people: &people
+      parent: &parent {age: 40, employment_income: 8_000}
+      spouse: &spouse {age: 38}
+      dependent: &adult {age: 26, is_tax_unit_dependent: true}
+    tax_units: &returns
+      first: &first
+        members: [parent, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_spouses_lived_apart_last_six_months: true
+      second: &second {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: &couple {members: [parent, spouse]}
+    households:
+      home: &house {members: [parent, spouse, dependent], state_code: OK}
+  output: &credit
+    ok_eitc: [26.9000, 0.0000]
+
+- name: Adult son in the phase-in range
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, employment_income: 4_000}
+  output:
+    # $4,000 x 7.65% x 5%.
+    ok_eitc: [15.3000, 0.0000]
+
+- name: Explicit false overrides separation
+  period: 2026
+  input:
+    <<: *home
+    people: &separated
+      <<: *people
+      parent: {<<: *parent, is_separated: true}
+    tax_units:
+      <<: *returns
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: false}
+  output: &zero
+    ok_eitc: [0.0000, 0.0000]
+
+- name: Separation implies six months apart without an entry
+  period: 2026
+  input:
+    <<: *home
+    people: *separated
+    tax_units:
+      <<: *returns
+      first: &implicit {members: [parent, dependent], filing_status: HEAD_OF_HOUSEHOLD}
+  output: *credit
+
+- name: Inferred separation before another family's explicit entry
+  period: 2026
+  input: &mixed
+    people:
+      <<: *separated
+      other_parent: {<<: *parent, is_separated: false}
+      other_spouse: *spouse
+      other_dependent: *adult
+    tax_units:
+      first: *implicit
+      second: *second
+      third: &third {<<: *first, members: [other_parent, other_dependent]}
+      fourth: &fourth {members: [other_spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: *couple
+      other_couple: {members: [other_parent, other_spouse]}
+    households:
+      home: *house
+      other_home: {members: [other_parent, other_spouse, other_dependent], state_code: OK}
+  output: &both
+    ok_eitc: [26.9000, 0.0000, 26.9000, 0.0000]
+
+- name: Inferred separation after another family's explicit entry
+  period: 2026
+  input:
+    <<: *mixed
+    tax_units:
+      third: *third
+      fourth: *fourth
+      first: *implicit
+      second: *second
+  output: *both
+
+- name: Dependent mother alone cannot establish unmarried status
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      dependent: {<<: *adult, age: 70, is_parent_of_filer_or_spouse: true}
+  output: *zero
+
+- name: Son lives elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      dependent: {<<: *adult, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+  output: *zero
+
+- name: Other parent may claim the child under IRC 152(e)
+  period: 2026
+  input: &alone
+    <<: *home
+    people: {parent: *parent, spouse: *spouse}
+    tax_units:
+      <<: *returns
+      first: &solo {<<: *first, members: [parent]}
+    households:
+      home: {members: [parent, spouse], state_code: OK}
+  output: *credit
+
+- name: Eight-year-old qualifying child retains the one-child rate
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      dependent: {<<: *adult, age: 8}
+  output:
+    # $8,000 x 34% x 5%.
+    ok_eitc: [136.0000, 0.0000]
+
+- name: Separate filer without dependents
+  period: 2026
+  input:
+    <<: *alone
+    tax_units:
+      <<: *returns
+      first: {<<: *solo, filing_status: SEPARATE}
+  output: *zero
+
+- name: Single filer without dependents
+  period: 2026
+  input:
+    <<: *alone
+    tax_units:
+      <<: *returns
+      first: {<<: *solo, filing_status: SINGLE}
+  output: *zero
+
+- name: Filing status inferred for both spouses
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1}
+    tax_units:
+      first: {members: [parent, dependent], eitc_spouses_lived_apart_last_six_months: true}
+      second: {members: [spouse]}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    ok_eitc: [26.9000, 0.0000]
+
+- name: First year Oklahoma returns to 2020 rules
+  period: 2022
+  input: *home
+  output: *credit
+
+- name: Federal 2020 rules already include IRC 7703(b)
+  period: 2020
+  input: *home
+  output:
+    ok_federal_eitc: [538.0000, 0.0000]
+
+- name: Current federal rules in 2021 require a qualifying child here
+  period: 2021
+  input: *home
+  output:
+    ok_federal_eitc: [0.0000, 0.0000]
+
+- name: Spouses in distinct marital units
+  period: 2026
+  input:
+    <<: *home
+    marital_units:
+      one: {members: [parent]}
+      two: {members: [spouse]}
+  output: *credit
+
+# A younger brother or niece and an adult son have identical inputs.
+# IRC 152(f)(1) excludes the brother and niece. SEPARATE gives the legal $0.
+- name: Brother or niece entered like the adult son receives the same modeled credit
+  period: 2026
+  input: *home
+  output: *credit
+
+- name: Brother or niece with the correct separate filing status
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      <<: *returns
+      first: {<<: *first, filing_status: SEPARATE}
+  output: *zero
+
+- name: Adult son at home but spouses did not live apart for six months
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      <<: *returns
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: false}
+  output: *zero
+
+# IRC 7703(b)(1) requires a child under 152(f)(1). A younger relative
+# alone is insufficient. With a son aged 26, the childless rate gives
+# 5% x min($8,000 x 7.65%, $538) = $26.90. The spouse has no earnings.
+- name: Relationship test with inferred status and no evidence of a child
+  period: 2026
+  input: &inferred
+    <<: *home
+    people: &review_people
+      parent: &filer {<<: *parent, age: 48, person_id: 1}
+      spouse: &partner {age: 50, person_id: 2}
+      dependent: &relative {<<: *adult, person_id: 3}
+    tax_units:
+      first: &inferred_first {members: [parent, dependent], eitc_spouses_lived_apart_last_six_months: true}
+      second: &inferred_second {members: [spouse]}
+  output: *zero
+
+- name: Relationship test with inferred status and a niece with zero own children reported by the filer
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      parent: {<<: *filer, own_children_in_household: 0}
+  output: *zero
+
+- name: Relationship test with inferred status and a parent id naming the filer
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      dependent: {<<: *relative, parent_1_id: 1}
+  output: *credit
+
+- name: Relationship test with inferred status and a dependent brother
+  period: 2026
+  input:
+    <<: *inferred
+    people: &brother
+      <<: *review_people
+      parent: {<<: *filer, parent_1_id: 7}
+      dependent: {<<: *relative, parent_1_id: 7}
+  output: *zero
+
+- name: Relationship test with a shared parent despite entered head of household status
+  period: 2026
+  input:
+    <<: *home
+    people: *brother
+  output: *zero
+
+# Only the second household reports a child. Its $26.90 must not
+# carry over to the first household, whichever return comes first.
+- name: Relationship test with an inferred niece case before a son shown by count
+  period: 2026
+  input: &two_homes
+    <<: *mixed
+    people:
+      <<: *review_people
+      other_parent: {<<: *parent, age: 48, own_children_in_household: 1}
+      other_spouse: {age: 50}
+      other_dependent: *adult
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      third: &counted {<<: *inferred_first, members: [other_parent, other_dependent]}
+      fourth: &other_return {members: [other_spouse]}
+  output:
+    ok_eitc: [0.0000, 0.0000, 26.9000, 0.0000]
+
+- name: Relationship test with a son shown by count before an inferred niece case
+  period: 2026
+  input:
+    <<: *two_homes
+    tax_units:
+      third: *counted
+      fourth: *other_return
+      first: *inferred_first
+      second: *inferred_second
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000, 0.0000]
+
+# An entered status can stand in for missing IDs only on its own return.
+- name: Relationship test with inferred status before another household's entered status
+  period: 2026
+  input: &mixed_status
+    <<: *two_homes
+    people:
+      <<: *review_people
+      other_parent: *parent
+      other_spouse: *spouse
+      other_dependent: *adult
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      third: *third
+      fourth: *fourth
+  output:
+    ok_eitc: [0.0000, 0.0000, 26.9000, 0.0000]
+
+- name: Relationship test with entered status before another household's inferred status
+  period: 2026
+  input:
+    <<: *mixed_status
+    tax_units:
+      third: *third
+      fourth: *fourth
+      first: *inferred_first
+      second: *inferred_second
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000, 0.0000]
+
+# IRC 7703(b): neither parent is the couple, and the son files separately.
+# No dependent child means $0. The spouse has no earnings and the son is 20.
+- name: Child count with a niece naming both parents and a son on another return
+  period: 2026
+  input: &son_files
+    people: &with_niece
+      parent: &one_child {<<: *filer, employment_income: 8_190, own_children_in_household: 1}
+      spouse: &one_partner {<<: *partner, own_children_in_household: 1}
+      dependent: &niece {<<: *relative, age: 27, parent_1_id: 8, parent_2_id: 9}
+      son: &son {age: 20, person_id: 4, employment_income: 18_000, parent_1_id: 1}
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      son_return: &son_return {members: [son]}
+    marital_units:
+      couple: *couple
+      son_unit: &son_unit {members: [son]}
+    households:
+      home: &four_people {members: [parent, spouse, dependent, son], state_code: OK}
+  output: &three_zero
+    ok_eitc: [0.0000, 0.0000, 0.0000]
+
+# One reported child minus one linked son leaves zero for the dependent, so $0.
+- name: Child count exhausted by the son on his own return
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      dependent: {<<: *relative, age: 27}
+  output: *three_zero
+
+# Two minus one leaves one child. 5% x min($8,190 x 7.65%, $538) = $26.90.
+- name: Child count leaves room for the dependent aged 26
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      parent: &two_children {<<: *one_child, own_children_in_household: 2}
+      spouse: &two_partner {<<: *one_partner, own_children_in_household: 2}
+      dependent: *relative
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000]
+
+# Even with one count left, two other parents exclude the niece, so $0.
+- name: Child count cannot override two other parents
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      parent: *two_children
+      spouse: *two_partner
+  output: *three_zero
+
+# One unknown parent leaves room for the filer. 5% x min($612, $538) = $26.90.
+- name: Child count with one other parent named
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      parent: {<<: *filer, own_children_in_household: 1}
+      dependent: {<<: *relative, parent_1_id: 8}
+  output: *credit
+
+# The niece gives $0. The other home has one unused count and gets 5% x $538.
+- name: Child count exhausted before another household with a dependent child
+  period: 2026
+  input: &both_counts
+    people:
+      <<: *with_niece
+      other_parent: &other_filer {<<: *filer, own_children_in_household: 1}
+      other_spouse: *partner
+      other_dependent: *relative
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      son_return: *son_return
+      third: *counted
+      fourth: *other_return
+    marital_units:
+      couple: *couple
+      son_unit: *son_unit
+      other_couple: {members: [other_parent, other_spouse]}
+    households:
+      home: *four_people
+      other_home: &other_home {members: [other_parent, other_spouse, other_dependent], state_code: OK}
+  output:
+    ok_eitc: [0.0000, 0.0000, 0.0000, 26.9000, 0.0000]
+
+# Reverse the homes. 5% x $538 = $26.90 for the child and $0 for the niece.
+- name: Child count available before another household with an exhausted count
+  period: 2026
+  input:
+    <<: *both_counts
+    people:
+      other_parent: *other_filer
+      other_spouse: *partner
+      other_dependent: *relative
+      parent: *one_child
+      spouse: *one_partner
+      dependent: *niece
+      son: *son
+    tax_units:
+      third: *counted
+      fourth: *other_return
+      first: *inferred_first
+      second: *inferred_second
+      son_return: *son_return
+    households:
+      other_home: *other_home
+      home: *four_people
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+# Zero reported minus one linked child leaves no evidence for the niece, so $0.
+- name: Child count below the number of linked children
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      parent: {<<: *one_child, own_children_in_household: 0}
+      dependent: {<<: *relative, age: 27}
+  output: *three_zero
+
+# IRC 152(f)(1) includes stepchildren. 5% x min($612, $538) = $26.90.
+- name: Child count with a stepchild aged 47 naming the spouse and another parent
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      parent: {<<: *filer, own_children_in_household: 1}
+      dependent: {<<: *relative, age: 47, parent_1_id: 8, parent_2_id: 2}
+  output: *credit

@@ -5,9 +5,16 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def own_birth_year(person, year):
+    """Core supplies zero for missing years when another person enters one."""
+    entered = person("birth_year", year)
+    calculated = (year.start.year - person("age", year)).astype(entered.dtype)
+    return where(entered > 0, entered, calculated)
+
+
 def unborn_children(person, period, parameters):
     birth_month = person("social_security_birth_month", period.this_year)
-    birth_year = person("birth_year", period.this_year)
+    birth_year = own_birth_year(person, period.this_year)
     birth_month_known = (birth_month > 0) & (birth_month <= MONTHS_IN_YEAR)
     before_birth = (birth_year > period.start.year) | (
         birth_month_known
@@ -25,7 +32,9 @@ def child_roster(person, period):
     parent = (person("own_children_in_household", year) > 0) | (
         linked_child_count(person, year) > 0
     )
-    child = person("is_child", year) | (person("birth_year", year) >= period.start.year)
+    child = person("is_child", year) | (
+        own_birth_year(person, year) >= period.start.year
+    )
     return (first >= 0) | (second >= 0) | (child & ~parent)
 
 

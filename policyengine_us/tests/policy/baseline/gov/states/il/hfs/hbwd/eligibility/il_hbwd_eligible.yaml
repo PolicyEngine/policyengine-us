@@ -169,7 +169,8 @@
 # SSDI: 800 - 25 = 775.
 # The count of 1,714.42 is above the 1,330 limit, so the person is not otherwise
 # eligible. Income of 22,800 is 143% of the guideline, above the adult limit.
-# Premium under 120.510(n)(3): earned 939.42 and unearned 800 give 75.
+# Premium under 120.510(n)(3), with the 25 taken off wages: earned 914.42 and unearned
+# 800 give 75.
 - name: Case 13, Illinois's count leaves a worker on SSDI and Medicare in the buy-in.
   period: 2026
   absolute_error_margin: 0.01
@@ -194,7 +195,7 @@
 # Wages: 1,500 - 93 Social Security tax - 62.18 Illinois withholding - 50 = 1,294.82.
 # SSDI: 600 - 25 = 575.
 # The count of 1,869.82 is above the 1,330 limit. Income of 25,200 is 158% of the
-# guideline, above the adult limit. The premium is left out: earned 1,294.82 and
+# guideline, above the adult limit. The premium is left out: earned 1,269.82 and
 # unearned 600 fall on the 120.510(n)(3) cell in issue 10471.
 - name: Case 14, Illinois's count leaves a worker on SSDI without Medicare in the buy-in.
   period: 2026
@@ -259,7 +260,8 @@
 # SSDI: 500 - 25 = 475.
 # The count of 1,378.88 is above the 1,330 limit, and 100 a month of expenses bring
 # it to 1,278.88 (435.121(e)(5)). Covered only after that spenddown, this SSI
-# recipient may choose the program under 89 Ill. Adm. Code 120.510(c).
+# recipient may choose the program under 89 Ill. Adm. Code 120.510(c). Its premium
+# takes the 25 off wages: earned 878.88 and unearned 500 give 38 a month, 456 a year.
 - name: Case 17, an SSI recipient who needs a spenddown keeps the buy-in.
   period: 2026
   absolute_error_margin: 0.01
@@ -279,6 +281,7 @@
     medicaid_category: SSI_RECIPIENT
     il_hbwd_eligible:
       2026-01: true
+    medicaid_premium: 456
 
 # Reported SSI is the only regular coverage: no SSI disability criteria are supplied,
 # so the aged, blind and disabled group is closed, and the adult group leaves out SSI

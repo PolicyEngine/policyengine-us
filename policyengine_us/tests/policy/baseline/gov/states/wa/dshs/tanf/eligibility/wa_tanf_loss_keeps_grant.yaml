@@ -1,0 +1,23 @@
+- name: An entry for one home leaves the loss of another home alone
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_loss: &refugee_who_pays {age: {2024: 45}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, employment_income_before_lsr: {2024: 13_656}, self_employment_income_before_lsr: {2024: -7_920}, child_support_expense: {2024: 12}}
+      spouse_1: &refugee_with_ssi {age: {2024: 44}, immigration_status: {2024: REFUGEE}, years_since_us_entry: {2024: 0}, is_disabled: {2024: true}, receives_ssi: true, ssi: 943}
+      without_loss: {<<: *refugee_who_pays, self_employment_income_before_lsr: {2024: 0}}
+      spouse_2: *refugee_with_ssi
+    marital_units:
+      with_loss: {members: [with_loss, spouse_1]}
+      without_loss: {members: [without_loss, spouse_2]}
+    spm_units:
+      with_loss: {members: [with_loss, spouse_1]}
+      without_loss: {members: [without_loss, spouse_2], wa_tanf_loss_keeps_grant: true}
+    households:
+      with_loss: {members: [with_loss, spouse_1], state_code: {2024: WA}}
+      without_loss: {members: [without_loss, spouse_2], state_code: {2024: WA}}
+  output:
+    # The loss keeps both spouses in the first unit, with the standard for two. The
+    # second home has no loss, so the spouse on SSI stays out: the standard for one.
+    wa_tanf_payment_standard: [570, 450]
+    wa_rca: [331, 331]
