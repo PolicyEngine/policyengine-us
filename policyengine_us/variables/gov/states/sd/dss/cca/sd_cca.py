@@ -115,7 +115,11 @@ class sd_cca(Variable):
             if p.uses_weekly_rates
             else parameters("2026-08-01").gov.states.sd.dss.cca
         )
-        school_age = person("age", year) >= p.hourly.age_group.preschool_age_limit
+        age = person("age", year)
+        school_age = (age >= p.hourly.age_group.preschool_age_limit) | (
+            (age * MONTHS_IN_YEAR >= service.age_group.school_age_min_months)
+            & person("is_in_k12_school", year)
+        )
         charges = stored_cents(person("after_school_expenses", year))
         after_school = max_(charges, 0) / (100 * MONTHS_IN_YEAR)
         no_hours = person("childcare_hours_per_week", year) <= 0
