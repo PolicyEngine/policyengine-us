@@ -4,7 +4,8 @@ A simulation keeps the household records that it was built from. Rules read them
 to see for whom an amount was entered, because Core fills the blanks with
 defaults. The records don't learn of an array that a script sets later with
 ``simulation.set_input``. Such an array holds a value for everybody, so everybody
-counts as having entered one, also if it is the default.
+counts as having entered one, also if it is the default. An array that a script
+read from the simulation and sets again unchanged isn't an entry.
 
 ``system.py`` calls these functions where it already wraps ``Holder.set_input``
 and ``Holder.delete_arrays``. It leaves out the arrays that the model sets for
@@ -28,6 +29,25 @@ def own_input_periods(holder, branch_name):
     return stored.intersection(holder.get_input_periods(branch_name))
 
 
+def repeats_stored(holder, branch_name, period, array):
+    """Whether a script sets again the very array that it read from the simulation.
+
+    Such an array says nothing new about who entered a value. An array or list of
+    the script's own does, also if it holds the same values or if the script has
+    set it before.
+    """
+    period = to_period(period)
+    if period in getattr(holder, "_later_entries", {}):
+        return False
+    stored = holder.get_array(period, branch_name)
+    given = np.asarray(array)
+    return (
+        stored is not None
+        and np.shares_memory(given, stored)
+        and np.array_equal(given, stored)
+    )
+
+
 def note_later_entry(holder, branch_name, period, array, held):
     """Note the periods that an array set for ``period`` has filled.
 
@@ -37,11 +57,18 @@ def note_later_entry(holder, branch_name, period, array, held):
     """
     period = to_period(period)
     noted = dict(getattr(holder, "_later_entries", {}))
+    kind = holder.variable.value_type
+    # Core reads a yes, a no or a count written as text, and works out an amount
+    # written as a sum. Take its result for these.
+    read_by_core = kind in (bool, int) or (kind is float and isinstance(array, str))
     for when in own_input_periods(holder, branch_name):
-        if when == period:
-            # Core stores 32 bits. Keep the script's own numbers.
-            noted[when] = period, np.array(array, ndmin=1), branch_name
-        elif when not in held:
+        if when == period and not read_by_core:
+            values = np.array(array, ndmin=1)
+            if kind is float:
+                # Core stores 32 bits. Keep the script's own numbers.
+                values = values.astype(np.float64)
+            noted[when] = period, values, branch_name
+        elif when == period or when not in held:
             values = holder.get_array(when, branch_name)
             noted[when] = period, values, branch_name
     holder._later_entries = noted

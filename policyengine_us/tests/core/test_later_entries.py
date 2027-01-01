@@ -587,3 +587,139 @@ def test_a_later_year_leaves_a_month_as_it_was_in_illinois(set_again):
     # over 11 months, and $909.0909 x 12 = $10,909.09, not $909.09 x 12.
     np.testing.assert_allclose(_hbwd_cents(simulation), [301_200, 0])
     np.testing.assert_allclose(_hbwd_cents(simulation, february), [1_090_909, 0])
+
+
+# --- What the model can read, and what says nothing new --------------------------
+
+
+@pytest.mark.parametrize("yes", [" true ", b"True", True])
+def test_a_yes_written_as_text_keeps_the_energy_payment_in_texas(yes):
+    def simulation(entries):
+        retiree = {"age": {YEAR: 70}, "social_security_retirement": {YEAR: 30_000}}
+        records = families("TX", {"retiree": retiree})
+        records["spm_units"]["home_0"] |= {"electricity_expense": {YEAR: 960}} | entries
+        return Simulation(situation=records)
+
+    receives_snap = {"receives_snap": dict.fromkeys(MONTHS, True)}
+    later = simulation(receives_snap)
+    for month in MONTHS:
+        later.set_input("receives_snap", month, np.array([yes]))
+    january = to_period(MONTHS[0])
+    assert entered_values(later.spm_unit, "receives_snap", january) == [True]
+    # $30,000 is over 150% of the poverty line for one person, so the household
+    # qualifies through SNAP only. Its bill of $960 is under the largest payment.
+    payments = [
+        case.calculate("tx_ceap", YEAR).tolist()
+        for case in (simulation({}), simulation(receives_snap), later)
+    ]
+    assert payments == [[0], [960], [960]]
+
+
+@pytest.mark.parametrize(
+    "charges",
+    [
+        [0, 25_000],
+        np.array([0, 25_000], dtype=object),
+        np.array(["0", "25000"]),
+        np.array([0.0, 25_000.0]),
+    ],
+    ids=["list", "objects", "text", "numbers"],
+)
+def test_a_charge_is_read_from_any_array_in_delaware(charges):
+    parent = {"age": {YEAR: 30}, WAGES: {YEAR: 20_000}}
+    infant = {
+        "age": {YEAR: 0},
+        "is_tax_unit_dependent": {YEAR: True},
+        "childcare_hours_per_day": {YEAR: 8},
+    }
+    records = families("DE", {"parent": parent, "infant": infant})
+    records["tax_units"] = {"return": {"members": list(records["people"])}}
+    simulation = Simulation(situation=records)
+    simulation.set_input("pre_subsidy_childcare_expenses", YEAR, charges)
+    # The center rate for an infant is $325 a week, x 52 / 12 = $1,408.33. Below
+    # 150% of the poverty line the family pays no fee.
+    result = simulation.calculate("de_poc", MONTHS[0])
+    np.testing.assert_allclose(result, [1_408.33], atol=0.01)
+
+
+def test_an_amount_written_as_a_sum_in_delaware():
+    records = families("DE", {"parent": {"age": {YEAR: 35}}})
+    simulation = Simulation(situation=records)
+    simulation.set_input(WAGES, YEAR, "10_000 + 2_000")
+    assert entered_values(simulation.person, WAGES, to_period(YEAR)) == [12_000]
+    np.testing.assert_allclose(countable_income(simulation), [1_000])
+
+
+def two_families_with_a_working_teenager():
+    """Main's own case in de_poc.yaml. Only the second teenager has answers."""
+    parent = {
+        "age": {YEAR: 35},
+        WAGES: {YEAR: 36_000},
+        "is_tax_unit_dependent": {YEAR: False},
+    }
+    child = {
+        "age": {YEAR: 4},
+        "is_tax_unit_dependent": {YEAR: True},
+        "childcare_hours_per_day": {YEAR: 8},
+    }
+    teen = {
+        "age": {YEAR: 17},
+        "is_tax_unit_dependent": {YEAR: True},
+        WAGES: {YEAR: 20_000},
+    }
+    worker = teen | {SCHOOL: {YEAR: False}, STUDENT: {YEAR: False}}
+    records = families(
+        "DE",
+        {"parent": parent, "child": child, "teen": teen},
+        {"parent": parent, "child": child, "teen": worker},
+    )
+    units = records["spm_units"]
+    records["tax_units"] = {name: dict(unit) for name, unit in units.items()}
+    for unit in units.values():
+        unit["spm_unit_pre_subsidy_childcare_expenses"] = {YEAR: 12_000}
+    return Simulation(situation=records)
+
+
+def test_answers_read_and_set_again_unchanged_in_delaware():
+    simulation = two_families_with_a_working_teenager()
+    answers = simulation.calculate(SCHOOL, YEAR)
+    simulation.set_input(SCHOOL, YEAR, answers)
+    # Nobody has answered for the first teenager, who is still taken for a pupil.
+    # The center rate of $255 x 52 / 12 = $1,105 pays for the child of 4. The second
+    # teenager's pay counts, and the family is over the limit.
+    assert who_entered(simulation, SCHOOL) == [False] * 5 + [True]
+    np.testing.assert_allclose(simulation.calculate("de_poc", MONTHS[0]), [1_105, 0])
+
+
+@pytest.mark.parametrize("answers", [[False] * 6, np.zeros(6, dtype=bool)])
+def test_a_scripts_own_answers_count_if_the_simulation_holds_the_same(answers):
+    simulation = two_families_with_a_working_teenager()
+    assert simulation.calculate(SCHOOL, YEAR).tolist() == [False] * 6
+    simulation.set_input(SCHOOL, YEAR, answers)
+    # Both teenagers are out of school, and $20,000 of pay puts both families over
+    # the limit.
+    assert who_entered(simulation, SCHOOL) == [True] * 6
+    np.testing.assert_allclose(simulation.calculate("de_poc", MONTHS[0]), [0, 0])
+
+
+def test_an_array_that_a_script_changes_and_sets_again_holds_its_new_numbers():
+    simulation = parent_and_child("DE")
+    hours = np.array([10, 0], dtype=np.float32)
+    simulation.set_input("weekly_hours_worked", YEAR, hours)
+    hours[0] = 30
+    simulation.set_input("weekly_hours_worked", YEAR, hours)
+    year = to_period(YEAR)
+    entered = entered_values(simulation.person, "weekly_hours_worked", year)
+    assert entered == [30, 0]
+
+
+def test_an_enrollment_month_before_the_first_modeled_year_in_delaware():
+    october = MONTHS[9]
+    parent = {"age": {YEAR: 30}, WAGES: {YEAR: 36_000}}
+    records = families("DE", {"parent": parent, "child": {"age": {YEAR: 4}}})
+    records["spm_units"]["home_0"]["de_poc_enrolled"] = {october: True}
+    simulation = Simulation(situation=records)
+    simulation.set_input("de_poc_enrolled", "2014-12", np.array([False]))
+    # No fee is known for 2014, so none caps October's: 7% of $36,000 / 12.
+    result = simulation.calculate("de_poc_copay", october)
+    np.testing.assert_allclose(result, [210], atol=0.01)

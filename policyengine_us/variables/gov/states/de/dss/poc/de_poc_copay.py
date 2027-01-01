@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     monthly_income,
     monthly_fpg,
@@ -46,6 +47,8 @@ class de_poc_copay(Variable):
         for month in sorted(enrollment | renewals, reverse=True):
             if month.unit != MONTH or month.start >= period.start:
                 continue
+            if month.start.year < FIRST_MODELED_YEAR:
+                break
             start = np.zeros_like(ongoing)
             if month in enrollment:
                 start |= reported(spm_unit, "de_poc_enrolled", month) & ~spm_unit(
