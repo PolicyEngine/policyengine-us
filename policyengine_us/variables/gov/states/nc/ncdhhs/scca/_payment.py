@@ -11,12 +11,14 @@ def nc_scca_child_bills(spm_unit, year):
     """Each child's own bill, the rest of the family's bill, and who can share it.
 
     A bill entered for one child stays with that child. An entered 0 means free
-    care only beside another child's own bill. A charge entered for an adult,
+    care beside another child's own bill or when another child can take
+    the pooled bill. A charge entered for an adult,
     such as the parent who pays, isn't a bill for a child.
     """
     person = spm_unit.members
     charge = person("pre_subsidy_childcare_expenses", year)
-    entered = reports_childcare_charge(person, year) & (person("age", year) < 18)
+    minor = person("age", year) < 18
+    entered = reports_childcare_charge(person, year) & minor
     has_own_bill = entered & spm_unit.project(spm_unit.any(entered & (charge > 0)))
     own_bill = where(has_own_bill, charge, 0)
     family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
@@ -26,7 +28,12 @@ def nc_scca_child_bills(spm_unit, year):
     # Core stores False for everyone who gives no answer once someone does.
     sharing = "shares_childcare_bill"
     left_out = reported(person, sharing, year) & ~person(sharing, year)
-    return own_bill, rest, ~has_own_bill & ~left_out
+    free = (
+        entered
+        & (charge == 0)
+        & spm_unit.project(spm_unit.any(minor & ~entered & ~left_out))
+    )
+    return own_bill, rest, ~has_own_bill & ~left_out & ~free
 
 
 def nc_scca_payment_after_fee(spm_unit, period, amount):
