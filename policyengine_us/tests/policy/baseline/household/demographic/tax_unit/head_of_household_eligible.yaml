@@ -1889,3 +1889,61 @@
   output:
     filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD]
     income_tax_before_credits: [1_420, 585]
+
+# IRC 7703(b)(1) and 152(f)(1)(C): a sibling qualifies through a foster
+# placement still in effect in January. Each child's latest answer controls.
+# Head of household: (30,000 - 24,150) x 10% = 585.
+# Separate: 12,400 x 10% + (30,000 - 16,100 - 12,400) x 12% = 1,420.
+- name: Another family's December answer leaves a November placement alone
+  period: 2026
+  input:
+    <<: *two_placements
+    people:
+      <<: *carried_people
+      placed: &november_placement {<<: *placed, is_in_foster_care: {2025-11: true}}
+      other: *other_caregiver
+      ward: &december_no {<<: *other_ward, is_in_foster_care: {2025-12: false}}
+  output: &head_then_separate
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585.0000, 1420.0000]
+
+- name: The December answer comes first beside a November placement
+  period: 2026
+  input: &reversed_placements
+    marital_units: *placement_units
+    tax_units:
+      other: *other_return
+      caregiver: *foster_return
+    households:
+      other: {<<: *other_return, state_code: WI}
+      caregiver: {<<: *foster_return, state_code: WI}
+    people:
+      other: *other_caregiver
+      ward: *december_no
+      caregiver: &placed_caregiver {person_id: 41, parent_1_id: 81, parent_2_id: 82, age: 35, is_separated: true, employment_income: 30_000}
+      placed: *november_placement
+  output: &separate_then_head
+    filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD]
+    income_tax_before_credits: [1420.0000, 585.0000]
+
+- name: A December answer ending a November placement overrides the earlier yes
+  period: 2026
+  input:
+    <<: *two_placements
+    people:
+      <<: *carried_people
+      placed: &ended_placement {<<: *placed, is_in_foster_care: {2025-11: true, 2025-12: false}}
+      other: *other_caregiver
+      ward: &december_yes {<<: *other_ward, is_in_foster_care: {2025-12: true}}
+  output: *separate_then_head
+
+- name: A December answer starting a placement comes first beside an ended one
+  period: 2026
+  input:
+    <<: *reversed_placements
+    people:
+      other: *other_caregiver
+      ward: *december_yes
+      caregiver: *placed_caregiver
+      placed: *ended_placement
+  output: *head_then_separate

@@ -106,11 +106,23 @@ class head_of_household_eligible(Variable):
             name = "is_in_foster_care"
             months = period.get_subperiods(MONTH)
             foster_child = np.any([person(name, month) for month in months], axis=0)
-            # Another family's entry for January stores false for a person
-            # without one, whom December's answer still describes.
-            foster_child = foster_child | (
-                person(name, months[0].last_month) & ~reported(person, name, months[0])
+            # Another family's entry stores false for people without an answer.
+            # Carry each person's last explicit answer into January, even a no.
+            unanswered = ~reported(person, name, months[0])
+            simulation = person.simulation
+            inputs = simulation.get_holder(name).get_input_periods(
+                simulation.branch_name
             )
+            for month in sorted(
+                (entry for entry in inputs if entry.start < months[0].start),
+                key=lambda entry: entry.start,
+                reverse=True,
+            ):
+                answered = reported(person, name, month)
+                foster_child = foster_child | (
+                    unanswered & answered & person(name, month)
+                )
+                unanswered = unanswered & ~answered
             other_relative = other_relative & ~stepchild & ~foster_child
             # Missing parent links can also describe a dependent adult child.
             possible_child = ~other_relative & ~fails_child_relationship_test(
