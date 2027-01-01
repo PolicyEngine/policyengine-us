@@ -359,3 +359,35 @@ def test_wyoming_supplement_follows_a_chart_of_july_winnings():
     # W.S. 42-2-103(d) pays $20 for each month without other income. A prize
     # of $36 in July ends July's payment: $20 * 11 = $220.
     np.testing.assert_array_equal(sim.calculate("wy_ssp", 2026), [240.0000, 220.0000])
+
+
+def test_covering_period_yields_to_month_and_first_day():
+    entries = {2026: 120, "month:2026-04:6": 36, "2026-06": 0, "2026-07-01": 4}
+    sim = Simulation(situation={"people": {"a": {PRIZE: entries}}})
+    people = sim.populations["person"]
+    for month, expected in [(4, 36.0000), (6, 0.0000), (7, 4.0000), (10, 120.0000)]:
+        assert entered_values(people, PRIZE, period(f"2026-{month:02}")) == [expected]
+
+
+def test_covering_calendar_year_preserves_the_entered_total():
+    sim = Simulation(situation={"people": {"a": {PRIZE: {2026: 120}}, "b": {}}})
+    people = sim.populations["person"]
+    assert entered_values(people, PRIZE, MONTH) == [120.0000, None]
+    assert reported(people, PRIZE, MONTH).tolist() == [True, False]
+
+
+def test_covering_income_axis_counts_only_the_selected_person_and_months():
+    axis = {"name": PRIZE, "period": "year:2026-04", "min": 0, "max": 120, "count": 2}
+    sim = Simulation(situation={"people": {"a": {}, "b": {}}, "axes": [[axis]]})
+    people = sim.populations["person"]
+    for month in ("2026-04", "2026-09", "2027-03"):
+        # Core divides a rolling year's $120 by 12, giving $10 per month.
+        assert entered_values(people, PRIZE, period(month)) == [
+            0.0000,
+            None,
+            10.0000,
+            None,
+        ]
+        assert reported(people, PRIZE, period(month)).tolist() == [True, False] * 2
+    for month in ("2026-03", "2027-04"):
+        assert not reported(people, PRIZE, period(month)).any()

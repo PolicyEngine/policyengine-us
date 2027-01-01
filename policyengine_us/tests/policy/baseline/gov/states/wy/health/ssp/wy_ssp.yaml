@@ -575,3 +575,19 @@
       second: {members: [yearly], state_code: WY}
   output:
     wy_ssp: [240, 0]
+
+- name: Rolling year of winnings starts in July
+  keywords: [covering-period]
+  period: 2026
+  input:
+    people:
+      winner:
+        age: 71
+        gambling_winnings: {2026: 60, 2027: 60}
+        wy_ssp_monthly_gambling_winnings: {"year:2026-07": 120}
+    households:
+      home: {members: [winner], state_code: WY}
+  # $120 / 12 = $10 each month from July. Under W.S. 42-2-103(d)
+  # only January through June qualify, for 6 x $20.
+  output:
+    wy_ssp: 120.0000
