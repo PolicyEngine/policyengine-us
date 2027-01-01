@@ -1102,3 +1102,232 @@
     marital_units: {pensioner: *alone, retiree: *retiree_single}
     households: {pensioner: *entered_home, retiree: *retiree_home}
   output: *threshold18
+
+- name: Michigan closing - private pension at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &private66 {age: 66, taxable_private_pension_income: 30_000}}
+  # ($30,000 - $20,000 - $4,000) x 4.25%.
+  output: &private_tax {mi_income_tax_before_non_refundable_credits: 255.0000}
+
+- name: Michigan closing - only the pension can be deducted at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &mixed66 {age: 66, employment_income: 40_000, taxable_private_pension_income: 15_000}}
+  # ($55,000 - $15,000 - $4,000) x 4.25%.
+  output: &mixed_tax {mi_income_tax_before_non_refundable_credits: 1_530.0000}
+
+- name: Michigan closing - uncovered pension after retirement in 2015
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &later66 {<<: *public66, year_of_retirement: 2015}}
+  # ($60,000 - $20,000 - $15,000 - $4,000) x 4.25%.
+  output: *pension66
+
+- name: Michigan closing - uncovered pension without retirement year
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people:
+      retiree: &undated66 {age: 66, taxable_public_pension_income: 60_000, retirement_benefits_from_ss_exempt_employment: 60_000}
+  # The same $35,000 cap applies regardless of retirement year.
+  output: *pension66
+
+- name: Michigan closing - single pensioners before an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {retiree: *private66, worker: *mixed66, older: *later66, senior: *undated66, pensioner: *neighbor17}
+    tax_units: {retiree: *retiree_unit, worker: *working66_unit, older: *older_unit, senior: *senior_unit, pensioner: *entered_unit}
+    marital_units: {retiree: *retiree_single, worker: *worker_single, older: *older_single, senior: *senior_single, pensioner: *alone}
+    households: {retiree: *retiree_home, worker: *working66_home, older: *older_home, senior: *senior_home, pensioner: *entered_home}
+  # Each keeps the calculation above. The neighbor subtracts all $3,500.
+  output: &single_pensions
+    tax_units: {retiree: *private_tax, worker: *mixed_tax, older: *pension66, senior: *pension66, pensioner: *no_tax}
+
+- name: Michigan closing - single pensioners after an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *neighbor17, senior: *undated66, older: *later66, worker: *mixed66, retiree: *private66}
+    tax_units: {pensioner: *entered_unit, senior: *senior_unit, older: *older_unit, worker: *working66_unit, retiree: *retiree_unit}
+    marital_units: {pensioner: *alone, senior: *senior_single, older: *older_single, worker: *worker_single, retiree: *retiree_single}
+    households: {pensioner: *entered_home, senior: *senior_home, older: *older_home, worker: *working66_home, retiree: *retiree_home}
+  output: *single_pensions
+
+- name: Michigan closing - older spouse receives IRA distributions at 66
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {head: &ira66 {age: 66, taxable_ira_distributions: 50_000}, spouse: &partner64 {age: 64}}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  # ($50,000 - $40,000 - 2 x $4,050) x 4.25%.
+  output: &ira_tax {mi_income_tax_before_non_refundable_credits: 80.7500}
+
+- name: Michigan closing - joint IRA before an entered deduction
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {head: *ira66, spouse: *partner64, pensioner: *neighbor17}
+    tax_units: {couple: *joint_unit, pensioner: *entered_unit}
+    marital_units: {couple: *partners, pensioner: *alone}
+    households: {couple: *joint_home, pensioner: *entered_home}
+  output: &ira_pair
+    tax_units: {couple: *ira_tax, pensioner: *no_tax}
+
+- name: Michigan closing - joint IRA after an entered deduction
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *neighbor17, head: *ira66, spouse: *partner64}
+    tax_units: {pensioner: *entered_unit, couple: *joint_unit}
+    marital_units: {pensioner: *alone, couple: *partners}
+    households: {pensioner: *entered_home, couple: *joint_home}
+  output: *ira_pair
+
+- name: Michigan closing - one cent below, at and above the single pension cap
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI, MI]
+    age: [66, 66, 66]
+    employment_income: [10_000, 10_000, 10_000]
+    taxable_private_pension_income: [19_999.99, 20_000, 20_000.01]
+  output:
+    # Deduct the lesser of pension and $20,000. Tax $6,000 plus
+    # any excess pension at 4.25% after the $4,000 exemption.
+    mi_retirement_benefits_deduction_tier_two: [19_999.9900, 20_000.0000, 20_000.0000]
+    mi_income_tax_before_non_refundable_credits: [255.0000, 255.0000, 255.0004]
+
+- name: Michigan closing - wages and a pension with no entered federal total
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &equal66 {<<: *private66, employment_income: 30_000}}
+  # ($60,000 - $20,000 - $4,000) x 4.25%.
+  output: *mixed_tax
+
+- name: Michigan closing - missing pension exhausts the cap beside a federal total
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {retiree: *equal66, worker: {age: 73, taxable_pension_income: 3_500}}
+    tax_units: {retiree: *retiree_unit, worker: *working66_unit}
+    marital_units: {retiree: *retiree_single, worker: *worker_single}
+    households: {retiree: *retiree_home, worker: *working66_home}
+  output:
+    # Only wages reach AGI. ($30,000 - $4,000) x 4.25%.
+    tax_units:
+      retiree: {mi_retirement_benefits_deduction_tier_two: 0.0000, mi_income_tax_before_non_refundable_credits: 1_105.0000}
+      worker: *no_tax
+
+- name: Michigan closing - youngest tier two pensioner and wage earner in 2015
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI]
+    age: [63, 63]
+    employment_income: [0, 60_000]
+    taxable_private_pension_income: [30_000, 0]
+  output: &early_tax
+    # Tax $30,000 less $20,000 or all $60,000, less $4,000 each, at 4.25%.
+    mi_income_tax_before_non_refundable_credits: [255.0000, 2_380.0000]
+
+- name: Michigan closing - same birth year in 2016
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI]
+    age: [64, 64]
+    employment_income: [0, 60_000]
+    taxable_private_pension_income: [30_000, 0]
+  output: *early_tax
+
+- name: Michigan closing - first tier three pensioner and tier two wage earners
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI, MI]
+    age: [64, 66, 67]
+    employment_income: [0, 60_000, 60_000]
+    taxable_private_pension_income: [30_000, 0, 0]
+  output:
+    # Only age 67 deducts $20,000. Subtract $4,000 each and apply 4.25%.
+    mi_income_tax_before_non_refundable_credits: [1_105.0000, 2_380.0000, 1_530.0000]
+
+- name: Michigan closing - wage earner aged 40 in 2018
+  period: 2018
+  absolute_error_margin: 0.001
+  input: {state_code: MI, age: 40, employment_income: 30_000}
+  # ($30,000 - $4,050) x 4.25%.
+  output: {mi_income_tax_before_non_refundable_credits: 1_102.8750}
+
+- name: Michigan closing - first tier three wage earner at 67 in 2020
+  period: 2020
+  absolute_error_margin: 0.001
+  input: &wages_at_67 {state_code: MI, age: 67, employment_income: 30_000}
+  # The exemption and deduction together remove $20,000. Tax $10,000 at 4.25%.
+  output: &tier_three_tax {mi_income_tax_before_non_refundable_credits: 425.0000}
+
+- name: Michigan closing - wage earner born in 1960 reaches 67 in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: *wages_at_67
+  output: *tier_three_tax
+
+- name: Michigan closing - two spouses with pensions from work outside Social Security
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: &uncovered40 {age: 66, taxable_public_pension_income: 40_000, retirement_benefits_from_ss_exempt_employment: 40_000}
+      spouse: {<<: *uncovered40, age: 60}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  output:
+    # $40,000 + 2 x $15,000. Tax ($80,000 - $70,000 - $8,000) at 4.25%.
+    mi_retirement_benefits_deduction_tier_two: 70_000.0000
+    mi_income_tax_before_non_refundable_credits: 85.0000
+
+- name: Michigan closing - younger spouse qualifies at 59 and a half or with disability
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &head66 {age: 66}
+      b: &accounts {age: 58.5, taxable_ira_distributions: 1_000, taxable_sep_distributions: 2_000, taxable_roth_conversions: 3_000}
+      c: *head66
+      d: {<<: *accounts, age: 59.5}
+      e: *head66
+      f: {<<: *accounts, age: 60.5}
+      g: *head66
+      h: {<<: *accounts, is_disabled: true}
+    tax_units:
+      below: {members: [a, b], filing_status: JOINT}
+      at: {members: [c, d], filing_status: JOINT}
+      above: {members: [e, f], filing_status: JOINT}
+      disabled: {members: [g, h], filing_status: JOINT}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+      disabled: {members: [g, h]}
+    households:
+      below: {members: [a, b], state_code: MI}
+      at: {members: [c, d], state_code: MI}
+      above: {members: [e, f], state_code: MI}
+      disabled: {members: [g, h], state_code: MI}
+  output:
+    # MCL 206.30(8)(a)(ii) allows all $1,000 + $2,000 + $3,000 when eligible.
+    mi_retirement_benefits_deduction_tier_two: [0.0000, 6_000.0000, 6_000.0000, 6_000.0000]

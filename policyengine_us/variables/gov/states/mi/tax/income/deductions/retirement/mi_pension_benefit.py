@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 def calculated_pension_benefit(tax_unit, period):
     """Each return's retirement deduction, worked out without an entry."""
     tier_one = tax_unit("mi_retirement_benefits_deduction_tier_one", period)
+    tier_two = tax_unit("mi_retirement_benefits_deduction_tier_two", period)
     tier_three = tax_unit("mi_retirement_benefits_deduction_tier_three", period)
     expanded = tax_unit("mi_expanded_retirement_benefits_deduction", period)
     standard_deduction = tax_unit("mi_standard_deduction", period)
@@ -14,7 +15,9 @@ def calculated_pension_benefit(tax_unit, period):
     # Taxpayers who claim the expanded deduction via the standard deduction
     # (e.g. Tier 2 filers) do not double-claim it as a pension benefit.
     expanded_pension = where(standard_deduction >= expanded, 0, expanded)
-    return max_(tier_one + tier_three, expanded_pension)
+    # A pension from work outside Social Security can qualify under both tiers.
+    regular_pension = max_(tier_one + tier_three, tier_two)
+    return max_(regular_pension, expanded_pension)
 
 
 def pension_gap(person, period):
