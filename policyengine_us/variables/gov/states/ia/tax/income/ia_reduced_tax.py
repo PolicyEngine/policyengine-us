@@ -5,6 +5,26 @@ from policyengine_us.variables.gov.states.ia.tax.income._separate_filers import 
 )
 
 
+def _single_filer_cap(tax_unit, period, parameters):
+    # logic follows Tax Reduction Worksheet
+    modified_income = tax_unit("ia_modified_income", period)  # Line 1
+    p = parameters(period).gov.states.ia.tax.income.tax_reduction
+    is_elderly = tax_unit("age_head", period) >= p.elderly_age
+    modified_income_threshold = where(  # Line 2
+        is_elderly, p.threshold.elderly, p.threshold.nonelderly
+    )
+    amount = max_(0, modified_income - modified_income_threshold)  # Line 3
+    # The worksheet covers single tax units. Iowa Code 422.5 withholds relief
+    # from a claimed dependent only when the claiming person's net income
+    # is over the limit; the worksheet's wider bar on any filer "claimed
+    # as a dependent on another person's Iowa return" gives way to it.
+    # Otherwise the cap is infinite, so it cannot erase tax.
+    filing_status = tax_unit("filing_status", period)
+    is_single = filing_status == filing_status.possible_values.SINGLE
+    disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
+    return where(is_single & ~disqualified, amount, np.inf)
+
+
 class ia_reduced_tax(Variable):
     value_type = float
     entity = TaxUnit
@@ -28,27 +48,11 @@ class ia_reduced_tax(Variable):
     defined_for = StateCode.IA
 
     def formula(tax_unit, period, parameters):
-        # logic follows Tax Reduction Worksheet
-        modified_income = tax_unit("ia_modified_income", period)  # Line 1
-        p = parameters(period).gov.states.ia.tax.income.tax_reduction
-        is_elderly = tax_unit("age_head", period) >= p.elderly_age
-        modified_income_threshold = where(  # Line 2
-            is_elderly, p.threshold.elderly, p.threshold.nonelderly
-        )
-        amount = max_(0, modified_income - modified_income_threshold)  # Line 3
-        # The worksheet covers single tax units. Iowa Code 422.5 withholds relief
-        # from a claimed dependent only when the claiming person's net income
-        # is over the limit; the worksheet's wider bar on any filer "claimed
-        # as a dependent on another person's Iowa return" gives way to it.
-        # Otherwise the cap is infinite, so it cannot erase tax.
-        filing_status = tax_unit("filing_status", period)
-        is_single = filing_status == filing_status.possible_values.SINGLE
-        disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
-        return where(is_single & ~disqualified, amount, np.inf)
+        return _single_filer_cap(tax_unit, period, parameters)
         # see ia_income_tax_before_refundable_credits formula for variable use
 
     def formula_2023(tax_unit, period, parameters):
-        single_cap = ia_reduced_tax.formula(tax_unit, period, parameters)
+        single_cap = _single_filer_cap(tax_unit, period, parameters)
         separate, spouse = separate_filers(tax_unit, period)
         income, individual_limit, couple_qualifies = separate_filer_income_limits(
             tax_unit, period, parameters, spouse

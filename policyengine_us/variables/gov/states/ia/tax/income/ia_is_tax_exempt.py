@@ -5,6 +5,29 @@ from policyengine_us.variables.gov.states.ia.tax.income._separate_filers import 
 )
 
 
+def _exempt_on_own_return(tax_unit, period, parameters):
+    filing_status = tax_unit("filing_status", period)
+    is_single = filing_status == filing_status.possible_values.SINGLE
+    p = parameters(period).gov.states.ia.tax.income.tax_exempt
+    elderly_head = tax_unit("age_head", period) >= p.elderly_age
+    elderly_spouse = tax_unit("age_spouse", period) >= p.elderly_age
+    is_elderly = elderly_head | elderly_spouse
+    pil = p.income_limit
+    modified_income_limit = where(
+        is_single,
+        where(is_elderly, pil.single_elderly, pil.single_nonelderly),
+        where(is_elderly, pil.other_elderly, pil.other_nonelderly),
+    )
+    exempt = tax_unit("ia_modified_income", period) <= modified_income_limit
+    # Iowa Code 422.5 denies the exemption to a claimed dependent only
+    # when the person claiming them has net income over the limit. The
+    # instructions instead test the dependent's own income against
+    # $5,000 and limit the exemption to filers not claimed on another
+    # Iowa return; the statute governs.
+    disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
+    return exempt & ~disqualified
+
+
 class ia_is_tax_exempt(Variable):
     value_type = bool
     entity = TaxUnit
@@ -29,29 +52,10 @@ class ia_is_tax_exempt(Variable):
     defined_for = StateCode.IA
 
     def formula(tax_unit, period, parameters):
-        filing_status = tax_unit("filing_status", period)
-        is_single = filing_status == filing_status.possible_values.SINGLE
-        p = parameters(period).gov.states.ia.tax.income.tax_exempt
-        elderly_head = tax_unit("age_head", period) >= p.elderly_age
-        elderly_spouse = tax_unit("age_spouse", period) >= p.elderly_age
-        is_elderly = elderly_head | elderly_spouse
-        pil = p.income_limit
-        modified_income_limit = where(
-            is_single,
-            where(is_elderly, pil.single_elderly, pil.single_nonelderly),
-            where(is_elderly, pil.other_elderly, pil.other_nonelderly),
-        )
-        exempt = tax_unit("ia_modified_income", period) <= modified_income_limit
-        # Iowa Code 422.5 denies the exemption to a claimed dependent only
-        # when the person claiming them has net income over the limit. The
-        # instructions instead test the dependent's own income against
-        # $5,000 and limit the exemption to filers not claimed on another
-        # Iowa return; the statute governs.
-        disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
-        return exempt & ~disqualified
+        return _exempt_on_own_return(tax_unit, period, parameters)
 
     def formula_2023(tax_unit, period, parameters):
-        exempt = ia_is_tax_exempt.formula(tax_unit, period, parameters)
+        exempt = _exempt_on_own_return(tax_unit, period, parameters)
         separate, spouse = separate_filers(tax_unit, period)
         # Iowa Code 422.5(2)(a) and (3)(a) also bar the couple when either spouse
         # elects to carry a net operating loss.

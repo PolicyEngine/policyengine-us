@@ -4,6 +4,13 @@ from policyengine_us.variables.gov.states.ia.tax.income._separate_filers import 
 )
 
 
+def _not_single_or_disqualified(tax_unit, period):
+    filing_status = tax_unit("filing_status", period)
+    nonsingle = filing_status != filing_status.possible_values.SINGLE
+    disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
+    return nonsingle & ~disqualified
+
+
 class ia_alternate_tax_eligible(Variable):
     value_type = bool
     entity = TaxUnit
@@ -21,13 +28,10 @@ class ia_alternate_tax_eligible(Variable):
     defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
-        filing_status = tax_unit("filing_status", period)
-        nonsingle = filing_status != filing_status.possible_values.SINGLE
-        disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
-        return nonsingle & ~disqualified
+        return _not_single_or_disqualified(tax_unit, period)
 
     def formula_2023(tax_unit, period, parameters):
-        eligible = ia_alternate_tax_eligible.formula(tax_unit, period, parameters)
+        eligible = _not_single_or_disqualified(tax_unit, period)
         # Iowa Code 422.5(2)(b) and (3)(b): an election by either spouse to
         # carry a net operating loss bars both separate returns.
         return eligible & ~separate_filer_carries_loss(tax_unit, period)

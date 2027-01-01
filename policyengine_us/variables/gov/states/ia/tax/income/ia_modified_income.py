@@ -1,6 +1,19 @@
 from policyengine_us.model_api import *
 
 
+def _worksheet_income(tax_unit, period, parameters):
+    sources = parameters(period).gov.states.ia.tax.income.modified_income.sources
+    worksheet_sources = {
+        "ia_taxable_income_consolidated": "ia_modified_income_worksheet_taxable_income",
+        "taxable_income_deductions": "ia_modified_income_deduction_add_back",
+    }
+    return add(
+        tax_unit,
+        period,
+        [worksheet_sources.get(source, source) for source in sources],
+    )
+
+
 class ia_modified_income(Variable):
     value_type = float
     entity = TaxUnit
@@ -23,19 +36,10 @@ class ia_modified_income(Variable):
         return add(tax_unit, period, sources)
 
     def formula_2023(tax_unit, period, parameters):
-        sources = parameters(period).gov.states.ia.tax.income.modified_income.sources
-        worksheet_sources = {
-            "ia_taxable_income_consolidated": "ia_modified_income_worksheet_taxable_income",
-            "taxable_income_deductions": "ia_modified_income_deduction_add_back",
-        }
-        return add(
-            tax_unit,
-            period,
-            [worksheet_sources.get(source, source) for source in sources],
-        )
+        return _worksheet_income(tax_unit, period, parameters)
 
     def formula_2025(tax_unit, period, parameters):
-        income = ia_modified_income.formula_2023(tax_unit, period, parameters)
+        income = _worksheet_income(tax_unit, period, parameters)
         # Lump sums count only as far as Iowa taxes them from 2025.
         lump_sum = tax_unit("form_4972_lumpsum_distributions", period)
         # Another home's entry of the exempt amount stores zero here. If every

@@ -1,6 +1,13 @@
 from policyengine_us.model_api import *
 
 
+def _federal_taxable_income_with_modifications(tax_unit, period):
+    fed_taxable_income = tax_unit("taxable_income", period)
+    modifications = tax_unit("ia_taxable_income_modifications_consolidated", period)
+    # Modifications include additions and subtractions
+    return max_(0, fed_taxable_income + modifications)
+
+
 class ia_taxable_income_consolidated(Variable):
     value_type = float
     entity = TaxUnit
@@ -14,15 +21,10 @@ class ia_taxable_income_consolidated(Variable):
     defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
-        fed_taxable_income = tax_unit("taxable_income", period)
-        modifications = tax_unit("ia_taxable_income_modifications_consolidated", period)
-        # Modifications include additions and subtractions
-        return max_(0, fed_taxable_income + modifications)
+        return _federal_taxable_income_with_modifications(tax_unit, period)
 
     def formula_2024(tax_unit, period, parameters):
-        taxable_income = ia_taxable_income_consolidated.formula(
-            tax_unit, period, parameters
-        )
+        taxable_income = _federal_taxable_income_with_modifications(tax_unit, period)
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         # Apply the rate schedule after the signed federal amount and Iowa
