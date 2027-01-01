@@ -15,6 +15,7 @@ values:
   # a BLS observation, both grow at CBO's projected rate for each tax year.
   1988-01-01: 1
 metadata:
+  index_parameter: true
   unit: /1
   label: C-CPI-U for base-year IRS indexing
   reference:

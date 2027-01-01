@@ -64,7 +64,10 @@ def _draw(person, period, parameters, output):
         period.start.year,
         inputs=lambda name: person(_DRAW_INPUT_VARIABLES[name], period),
         parameters=OwnersDrawParameters.from_policy_parameters(
-            parameters(period).gov, year=period.start.year, output=output
+            parameters(period).gov,
+            current_law_gov=parameters.current_law(period).gov,
+            year=period.start.year,
+            output=output,
         ),
         output=output,
         overrides=lambda name: person(f"owners_draw_{name}", period),

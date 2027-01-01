@@ -13,6 +13,7 @@ values:
   2022-01-01: 313_230_845_000
   2023-01-01: 336_070_296_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI qualified dividend income
   uprating: calibration.gov.cbo.income_by_source.qualified_dividend_income

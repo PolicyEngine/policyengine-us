@@ -2,5 +2,6 @@ description: Uprating index for IRS tax parameters (December 1999 = 100%).
 values:
   2010-01-01: 1
 metadata:
+  index_parameter: true
   unit: /1
   label: Uprating index for IRS tax parameters

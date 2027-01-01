@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this employer-sponsored insurance spending per enrollee, which is the premium per covered person, employer and employee shares together.
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CMS employer-sponsored insurance premium per enrollee
   reference:

@@ -14,6 +14,7 @@ values:
   2022-01-01: 77_731_595_000
   2023-01-01: 70_482_448_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI short-term capital gains
   uprating: calibration.gov.cbo.income_by_source.net_capital_gain

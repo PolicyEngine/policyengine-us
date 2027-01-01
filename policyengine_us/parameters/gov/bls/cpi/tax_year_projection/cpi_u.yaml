@@ -17,10 +17,10 @@ values:
   2036-01-01: 404.081
   # Values for 2037-2100 are set programmatically in uprating_extensions.py.
 metadata:
+  index_parameter: true
   unit: /1
   period: year
   label: CBO tax-year CPI-U projection
-  economy: false
   reference:
     - title: CBO | Tax Parameters and Effective Marginal Tax Rates | February 2026
       # Sheet 1. Tax Parameters, row 152: Consumer price index, all urban

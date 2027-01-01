@@ -508,9 +508,17 @@ def history_parameters_at(
     eligibility_year,
     claim_year,
     *,
+    current_law_parameters,
     birth_year=None,
     donut_variant="custom",
 ):
+    """The dated policy values an earnings history's calculation reads.
+
+    ``parameters`` is the run's parameter tree, and ``current_law_parameters``
+    gives current law's at an instant (a formula's
+    ``parameters.current_law``), from which each year's owners' draw ceiling
+    is read.
+    """
     years = [row.year for row in history.through_claim(claim_year, birth_year)]
     from types import SimpleNamespace as Node
 
@@ -528,7 +536,9 @@ def history_parameters_at(
                 self_employment=parameters.gov.irs.self_employment(when),
             ),
         )
-        owners[year] = OwnersDrawParameters.from_policy_parameters(gov)
+        owners[year] = OwnersDrawParameters.from_policy_parameters(
+            gov, current_law_gov=current_law_parameters(when).gov
+        )
     return HistoryParameters(
         wage_base={
             year: parameters.gov.ssa.social_security(f"{year}-01-01").wage_base

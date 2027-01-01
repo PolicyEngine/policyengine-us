@@ -13,6 +13,7 @@ values:
   2022-01-01: 30_247_572_000
   2023-01-01: 30_939_046_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI unemployment compensation
   # Years after the last SOI total grow with CBO's unemployment compensation

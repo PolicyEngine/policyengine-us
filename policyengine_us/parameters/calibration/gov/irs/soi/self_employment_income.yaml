@@ -13,6 +13,7 @@ values:
   2022-01-01: 543_564_980_000
   2023-01-01: 530_380_019_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI self-employment income
   uprating: calibration.gov.cbo.income_by_source.self_employment_income

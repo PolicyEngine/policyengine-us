@@ -1386,9 +1386,9 @@ values:
   2036-02-01: 416.5 # Calendar year 2036 average.
   # Values for 2037-2100 are set programmatically in uprating_extensions.py
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CPI-U
-  economy: false
   reference:
     - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), monthly values through November 2026
       href: https://data.bls.gov/timeseries/CUUR0000SA0

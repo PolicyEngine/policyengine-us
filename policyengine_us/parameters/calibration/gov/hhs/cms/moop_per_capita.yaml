@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this out-of-pocket health spending per capita.
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CMS out-of-pocket health spending per capita
   reference:

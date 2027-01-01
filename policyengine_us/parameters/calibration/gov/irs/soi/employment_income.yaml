@@ -18,6 +18,7 @@ values:
   2022-01-01: 9_738_950_972_000
   2023-01-01: 10_204_095_705_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI employment income
   uprating: calibration.gov.cbo.income_by_source.employment_income

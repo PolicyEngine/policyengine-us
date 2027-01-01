@@ -19,6 +19,7 @@ values:
   2035-01-01: 55_920_000_000
   2036-01-01: 57_450_000_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: Unemployment compensation outlays
   reference:

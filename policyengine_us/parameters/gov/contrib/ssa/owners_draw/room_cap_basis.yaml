@@ -1,4 +1,4 @@
-description: "The owners' draw OASDI ceiling: 0 uses the current-law cap preserved before reforms, and 1 imposes no ceiling."
+description: "The owners' draw OASDI ceiling: 0 uses current law's cap, which a reform to the cap leaves unchanged, and 1 imposes no ceiling."
 values:
   0000-01-01: 0
 metadata:

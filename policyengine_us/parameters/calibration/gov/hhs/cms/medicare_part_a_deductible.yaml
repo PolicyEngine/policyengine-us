@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) sets, and the Medicare Trustees project, this Medicare Part A inpatient hospital deductible per benefit period.
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: year
   label: Medicare Part A inpatient hospital deductible

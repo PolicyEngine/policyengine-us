@@ -26,7 +26,7 @@ values:
   2037-01-01: 415.980 # CY2036: 321.943 * 416.542 / 322.378
   # Values for 2038-2100 are set programmatically in uprating_extensions.py
 metadata:
-  economy: false
+  index_parameter: true
   unit: currency-USD
   label: HHS poverty guideline uprating
   reference:

@@ -38,7 +38,6 @@ from policyengine_us.tools.parameters import (
 from policyengine_us.reforms import create_structural_reforms_from_parameters
 from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
 from policyengine_us.parameters.uprating_extensions import (
-    CURRENT_LAW_PAYROLL_CAP_COPIES,
     set_all_uprating_parameters,
 )
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
@@ -212,22 +211,6 @@ def _add_per_capita_series_that_parameters_grow_from(system) -> None:
 
 def _project_california_income_tax_amounts(system) -> None:
     uprate_ca_income_tax_parameters(system.parameters)
-
-
-def _copy_current_law_payroll_cap(system) -> None:
-    """Keep the law's payroll cap where a reform to the cap doesn't reach it.
-
-    Owners' draw can keep this ceiling independently or explicitly select no
-    ceiling; the employer payroll tax response holds employer cost at
-    current-law taxes on it.
-    """
-    for path, label in CURRENT_LAW_PAYROLL_CAP_COPIES.items():
-        copy = system.parameters.gov.irs.payroll.social_security.cap.clone()
-        copy.name = path
-        copy.metadata.update(label=label, economy=False)
-        copy.metadata.pop("uprating", None)
-        parent, _, child = path.rpartition(".")
-        system.parameters.get_child(parent).add_child(child, copy)
 
 
 def _mark_nothing_as_modified(system) -> None:
@@ -1590,6 +1573,18 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     variables_dir = COUNTRY_DIR / "variables"
     parameters_dir = COUNTRY_DIR / "parameters"
     first_parameter_instant = f"{FIRST_MODELED_YEAR}-01-01"
+    # Reading or changing one of these raises ``RemovedParameterError`` with
+    # its message.
+    removed_parameters = {
+        path: (
+            "It was a copy of gov.irs.payroll.social_security.cap. A formula "
+            "reads current law's cap with parameters.current_law(period)."
+        )
+        for path in (
+            "gov.contrib.ssa.owners_draw.current_law_cap",
+            "gov.simulation.employer_payroll_tax_incidence.current_law_cap",
+        )
+    }
     parameter_steps = (
         # Before the parameters' structure is matched to the variables, and
         # before each calculated variable gets an abolition switch.
@@ -1611,11 +1606,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             after="grow",
         ),
         ParameterStep("add_default_uprating", add_default_uprating, after="grow"),
-        ParameterStep(
-            "copy_current_law_payroll_cap",
-            _copy_current_law_payroll_cap,
-            after="backdate",
-        ),
         ParameterStep(
             "mark_nothing_as_modified",
             _mark_nothing_as_modified,

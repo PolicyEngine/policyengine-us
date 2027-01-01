@@ -95,10 +95,10 @@ values:
   2034-01-01: 98_514.73 # CBO CBB(2036) = 258_600
   # Values for 2035-2100 are set programmatically in uprating_extensions.py
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: year
   label: National Average Wage Index
-  economy: false
   reference:
     - title: Social Security National Average Wage Index
       href: https://www.ssa.gov/oact/cola/AWI.html#Series

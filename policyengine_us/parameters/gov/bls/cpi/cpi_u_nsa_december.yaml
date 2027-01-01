@@ -16,9 +16,9 @@ values:
   2024-12-01: 315.605
   2025-12-01: 324.054
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CPI-U, not seasonally adjusted, December
-  economy: false
   reference:
     - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0)
       href: https://data.bls.gov/timeseries/CUUR0000SA0

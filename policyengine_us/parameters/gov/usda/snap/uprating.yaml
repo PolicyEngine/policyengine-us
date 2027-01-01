@@ -37,9 +37,9 @@ values:
   2036-10-01: 419.448 # 2036Q2: 333.952 * 415.373 / 330.708
   # Values for 2037-2100 are set programmatically in uprating_extensions.py
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SNAP uprating
-  economy: false
   reference:
     - title: 7 U.S. Code § 2012(u)(3)(C)
       href: https://uscode.house.gov/us/usc/t7/s2012/#u-3-C

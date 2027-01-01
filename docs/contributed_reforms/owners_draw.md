@@ -25,8 +25,10 @@ All settings are under `gov.contrib.ssa.owners_draw`.
 
 The derived share is `min(max((year - start_year + 1) / phase_in_years, 0), 1)`.
 Activation and start-year checks still apply to explicit share overrides.
-The current-law cap is copied before user reforms, so removing the general
-payroll cap does not silently remove this draw ceiling.
+The ceiling is current law's cap, read with `parameters.current_law(period)`,
+so removing the general payroll cap does not silently remove this draw
+ceiling. A run's current-law side grows the cap on the run's wage index, so a
+scenario such as the Trustees' economic assumptions moves the ceiling with it.
 
 ## Input contract and signed losses
 
@@ -74,7 +76,7 @@ This independent floor preserves existing SE computations; it is a specific
 modeling choice rather than an integrated new SECA statute.
 
 Let W be existing taxable wages, S the already adjusted and capped existing
-`social_security_taxable_self_employment_income`, and C the preserved cap.
+`social_security_taxable_self_employment_income`, and C current law's cap.
 For the default cap basis:
 
 ```text

@@ -16,10 +16,10 @@ values:
   2036-01-01: 217.68
   # Values for 2037-2100 are set programmatically in uprating_extensions.py.
 metadata:
+  index_parameter: true
   unit: /1
   period: year
   label: CBO tax-year Chained CPI-U projection
-  economy: false
   reference:
     - title: 26 U.S. Code § 1(f)(6) - C-CPI-U
       href: https://www.law.cornell.edu/uscode/text/26/1#f_6

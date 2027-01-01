@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services reports and projects this amount of CHIP spending per enrollee.
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: year
   label: CMS CHIP spending per enrollee

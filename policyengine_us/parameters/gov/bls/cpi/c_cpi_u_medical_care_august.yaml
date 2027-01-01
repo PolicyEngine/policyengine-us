@@ -32,9 +32,9 @@ values:
   2025-08-01: 219.791
   2026-08-01: 222.917
 metadata:
+  index_parameter: true
   unit: /1
   label: Chained CPI-U medical care, August
-  economy: false
   reference:
     - title: BLS | Chained CPI-U, U.S. city average, medical care (SUUR0000SAM)
       href: https://data.bls.gov/timeseries/SUUR0000SAM

@@ -1413,9 +1413,9 @@ values:
   2036-11-01: 411.106 # 2036Q4: 420.036 * 328.896 / 336.040
   # Values for 2037-2100 are set programmatically in uprating_extensions.py
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CPI-W
-  economy: false
   reference:
     - title: BLS | CPI-W, U.S. city average, all items, not seasonally adjusted (CWUR0000SA0), monthly values through November 2026
       href: https://data.bls.gov/timeseries/CWUR0000SA0

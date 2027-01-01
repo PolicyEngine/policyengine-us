@@ -1,5 +1,6 @@
 description: Uprating factor for Affordable Care Act benchmark (second lowest cost silver plan) premiums based on national average.
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: ACA benchmark premium uprating
   reference:

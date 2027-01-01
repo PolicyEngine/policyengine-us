@@ -17,6 +17,7 @@ values:
   2022-01-01: 911_698_884_000
   2023-01-01: 932_130_236_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI taxable pension income
   uprating: calibration.gov.cbo.income_by_source.taxable_pension_income

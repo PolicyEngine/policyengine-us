@@ -127,6 +127,7 @@ def calculator_output(person, period, parameters, output):
                     history,
                     benchmark,
                     month_number(record.entitlement_month) // 12,
+                    current_law_parameters=parameters.current_law,
                     birth_year=record.birth_date.year,
                     donut_variant=text("donut_variant"),
                 ),

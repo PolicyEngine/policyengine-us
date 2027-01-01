@@ -250,6 +250,7 @@ additional_person:
 
 metadata:
   unit: currency-USD
+  economy: false
   reference:
     - title: HHS Historical Poverty Guidelines Through 2026
       href: https://aspe.hhs.gov/sites/default/files/documents/ca4d59081203b81022bdb86b64ae36cc/Historical%20Poverty%20Guidelines%20Through%202026.xlsx

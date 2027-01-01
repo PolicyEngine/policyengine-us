@@ -34,9 +34,9 @@ values:
   # and later years hold the 2100 value; see set_all_uprating_parameters in
   # uprating_extensions.py.
 metadata:
+  index_parameter: true
   unit: /1
   label: CPI-U medical care
-  economy: false
   reference:
     - title: BLS | CPI-U, U.S. city average, medical care, not seasonally adjusted (CUUR0000SAM), annual averages through December 2025
       href: https://data.bls.gov/timeseries/CUUR0000SAM

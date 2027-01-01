@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this per capita Gross Domestic Product series in the National Health Expenditure Accounts, which the IRS uses under Rev. Proc. 2014-37 to measure income growth for ACA applicable percentage indexing.
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CMS NHEA Gross Domestic Product per capita
   reference:

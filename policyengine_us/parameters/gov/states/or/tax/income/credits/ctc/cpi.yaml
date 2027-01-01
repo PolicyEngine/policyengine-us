@@ -6,6 +6,7 @@ values:
   # averaged CPI-U for the 12 months ending August 31 of the year before.
   2023-01-01: 1
 metadata:
+  index_parameter: true
   unit: /1
   label: Oregon Child Tax Credit cost-of-living index
   reference:

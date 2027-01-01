@@ -68,6 +68,7 @@ from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.holders import helpers as core_helpers_module
 from policyengine_core.holders import holder as core_holder
 from policyengine_core.periods import Period
+from policyengine_core.populations import population as core_population
 from policyengine_core.simulations import simulation as core_simulation
 from policyengine_core.simulations import simulation_builder as core_builder
 from policyengine_core.tools import simulation_dumper as core_dumper_module
@@ -221,6 +222,136 @@ def execute_core_members(core_class, names, namespace, module_prefix=CORE_PACKAG
     for code in compiled_core_members(core_class, names, module_prefix):
         exec(code, namespace)
     return {name: namespace[name] for name in names}
+
+
+def class_body(cls):
+    """The statements of the first top-level class of ``cls``'s module file
+    that is named like ``cls``, else an empty list."""
+    for statement in source_tree(class_source(cls)).body:
+        if isinstance(statement, ast.ClassDef) and statement.name == cls.__name__:
+            return statement.body
+    return []
+
+
+def member_nodes(cls, name):
+    """Every definition of the method or property ``name`` in ``cls``'s own
+    body: a property with a setter has two."""
+    return [
+        node
+        for node in class_body(cls)
+        if isinstance(node, ast.FunctionDef) and node.name == name
+    ]
+
+
+def defining_class(core_class, name, module_prefix=CORE_PACKAGE):
+    """The first class in ``core_class``'s inheritance in the package named
+    by ``module_prefix`` that defines ``name``, else None."""
+    for cls in walked_classes(core_class, module_prefix):
+        if member_nodes(cls, name):
+            return cls
+    return None
+
+
+def attribute_names(nodes):
+    """Each name that ``nodes`` read as an attribute of anything, such as
+    ``_adopt`` in ``self._adopt()`` or in ``simulation._adopt()``."""
+    return {
+        child.attr
+        for node in nodes
+        for child in ast.walk(node)
+        if isinstance(child, ast.Attribute)
+    }
+
+
+@lru_cache(maxsize=None)
+def names_set_on_instances(source, class_name):
+    """Each name that a method of a class called ``class_name`` in ``source``
+    assigns as ``self.<name>``, at any depth of the file."""
+    names = set()
+    for node in ast.walk(source_tree(source)):
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            for child in ast.walk(node):
+                targets = []
+                if isinstance(child, ast.Assign):
+                    targets = child.targets
+                elif isinstance(child, (ast.AnnAssign, ast.AugAssign)):
+                    targets = [child.target]
+                names.update(
+                    target.attr
+                    for target in targets
+                    if isinstance(target, ast.Attribute)
+                    and isinstance(target.value, ast.Name)
+                    and target.value.id == "self"
+                )
+    return frozenset(names)
+
+
+def copy_members_the_copies_use(
+    stand_ins, copied, namespace, module_prefix=CORE_PACKAGE, stand_in_file=None
+):
+    """Copy Core's methods and properties that the copied methods use.
+
+    ``stand_ins`` maps each Core class to the fixture class that stands for
+    it, and ``copied`` maps a Core class to the names of the methods already
+    copied from it. A copied method uses a name it reads as an attribute of
+    anything, because a method of one class calls another class's method
+    through an object it holds. Each name that the Core class, or a class it
+    inherits from, defines as a method or property, and that its stand-in
+    lacks, is compiled from Core's file into ``namespace`` and set on the
+    stand-in, and what it uses is copied in turn, until nothing is missing.
+    A name the stand-in's own methods set on its instances is left out, as a
+    copied property would take the place of that value; ``stand_in_file`` is
+    the file that defines the stand-ins, this one if not given. So is a name
+    the installed Core doesn't define, and one whose definition can't be
+    made in ``namespace`` because a decorator or default value reads a name
+    it lacks: a copied method that calls it then stops with the
+    ``AttributeError`` that names it. Returns the names copied onto each
+    stand-in, by Core class.
+    """
+    stand_in_file = Path(__file__) if stand_in_file is None else stand_in_file
+    added = {core_class: [] for core_class in stand_ins}
+    to_read = [
+        (core_class, name) for core_class, names in copied.items() for name in names
+    ]
+    read = set()
+    while to_read:
+        core_class, name = to_read.pop()
+        if (core_class, name) in read:
+            continue
+        read.add((core_class, name))
+        owner = defining_class(core_class, name, module_prefix)
+        if owner is None:
+            continue
+        for used in sorted(attribute_names(member_nodes(owner, name))):
+            for other_class, stand_in in stand_ins.items():
+                if hasattr(stand_in, used) or used in names_set_on_instances(
+                    stand_in_file, stand_in.__name__
+                ):
+                    continue
+                used_owner = defining_class(other_class, used, module_prefix)
+                if used_owner is None:
+                    continue
+                # A module-level value of the same name stays as it was.
+                earlier = namespace.get(used, NO_DEFAULT)
+                try:
+                    exec(
+                        compile_nodes(
+                            class_source(used_owner), member_nodes(used_owner, used)
+                        ),
+                        namespace,
+                    )
+                    member = namespace[used]
+                except NameError:
+                    continue
+                finally:
+                    if earlier is NO_DEFAULT:
+                        namespace.pop(used, None)
+                    else:
+                        namespace[used] = earlier
+                setattr(stand_in, used, member)
+                added[other_class].append(used)
+                to_read.append((other_class, used))
+    return added
 
 
 def core_modules(core_classes, module_prefix=CORE_PACKAGE):
@@ -983,6 +1114,23 @@ class Backend:
             core_builder.SimulationBuilder, builder_methods, namespace
         ).items():
             setattr(Builder, name, method)
+        # Later Core releases add methods that the copied ones call, such as a
+        # builder's step that gives a simulation its populations. Copy each
+        # one the stand-ins lack.
+        self.copied_because_used = copy_members_the_copies_use(
+            {
+                core_holder.Holder: Holder,
+                core_simulation.Simulation: Simulation,
+                core_builder.SimulationBuilder: Builder,
+                core_population.Population: Population,
+            },
+            {
+                core_holder.Holder: holder_methods,
+                core_simulation.Simulation: sim_methods,
+                core_builder.SimulationBuilder: builder_methods,
+            },
+            namespace,
+        )
 
         def module(name, **values):
             result = types.ModuleType(name)

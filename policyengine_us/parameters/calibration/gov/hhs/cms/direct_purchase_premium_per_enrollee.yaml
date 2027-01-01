@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this direct purchase insurance spending per enrollee, which is the premium per covered person for private plans bought outside an employer, before any premium tax credit.
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CMS direct purchase insurance premium per enrollee
   reference:

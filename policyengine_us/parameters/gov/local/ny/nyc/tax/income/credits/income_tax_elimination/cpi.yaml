@@ -6,6 +6,7 @@ values:
   # (§ 1310(h)(3)(A)). Its 2025 value, the base, is the 2024 index.
   2025-01-01: 1
 metadata:
+  index_parameter: true
   unit: /1
   label: NYC income tax elimination credit cost-of-living index
   reference:

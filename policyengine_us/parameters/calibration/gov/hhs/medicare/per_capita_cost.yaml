@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this Medicare spending per enrollee, which is all Medicare spending, including payments to Medicare Advantage plans, Part D and program administration, divided by average enrollment in Part A, Part B or both.
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: year
   label: CMS Medicare spending per enrollee

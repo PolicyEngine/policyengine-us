@@ -14,6 +14,7 @@ values:
   2022-01-01: 51_428_727_000
   2023-01-01: 56_372_332_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI rental income
   uprating: calibration.gov.cbo.income_by_source.adjusted_gross_income

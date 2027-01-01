@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this Medicaid spending per enrollee, which is total Medicaid expenditures (federal and state, including benefits and program administration) divided by average Medicaid enrollment.
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: year
   label: CMS Medicaid spending per enrollee

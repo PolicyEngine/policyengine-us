@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) sets, and the Medicare Trustees project, this standard monthly Medicare Part B premium per enrollee.
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: month
   label: Medicare Part B standard monthly premium per enrollee

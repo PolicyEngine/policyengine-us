@@ -10,6 +10,7 @@ values:
   2026-01-01: 364.969
 
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: year
   label: California income tax CPI uprating

@@ -1,6 +1,7 @@
 description: HHS publishes these nonuniform annual poverty guidelines for 2016.
 metadata:
   propagate_metadata_to_children: true
+  economy: false
   reference:
     - title: 'Annual Update of the HHS Poverty Guidelines, 81 FR 4036-4037 #page 1-2'
       href: https://www.govinfo.gov/content/pkg/FR-2016-01-25/pdf/2016-01450.pdf#page=1

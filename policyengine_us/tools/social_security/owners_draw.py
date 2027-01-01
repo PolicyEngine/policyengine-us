@@ -46,8 +46,13 @@ class OwnersDrawParameters:
     benefit_credit: bool = True
 
     @classmethod
-    def from_policy_parameters(cls, gov, *, year=None, output=None):
+    def from_policy_parameters(cls, gov, *, current_law_gov, year=None, output=None):
         """Read annual policy values, preserving each Variable's lazy lookup.
+
+        ``gov`` is the run's ``gov`` node for the year, and ``current_law_gov``
+        current law's, from which the draw's ceiling, current law's payroll
+        cap, is read; so a reform to the cap moves the ceiling only with
+        ``room_cap_basis`` 1.
 
         A selected stage uses Person overrides for all earlier stages, so it
         reads only its direct parameters. In particular a disabled stage must
@@ -80,7 +85,9 @@ class OwnersDrawParameters:
             if enabled and output == "oasdi_room":
                 values["room_cap_basis"] = draw.room_cap_basis
                 if values["room_cap_basis"] == 0:
-                    values["current_law_cap"] = draw.current_law_cap
+                    values["current_law_cap"] = (
+                        current_law_gov.irs.payroll.social_security.cap
+                    )
             if output == "oasdi_tax":
                 values["oasdi_rate"] = gov.irs.self_employment.rate.social_security
             if output == "hi_tax":
@@ -103,7 +110,7 @@ class OwnersDrawParameters:
             oasdi_rate=gov.irs.self_employment.rate.social_security,
             hi_rate=gov.irs.self_employment.rate.medicare,
             reporting_floor=gov.irs.self_employment.net_earnings_exemption,
-            current_law_cap=draw.current_law_cap,
+            current_law_cap=current_law_gov.irs.payroll.social_security.cap,
             room_cap_basis=draw.room_cap_basis,
             include_hi=draw.include_hi,
             benefit_credit=draw.benefit_credit,

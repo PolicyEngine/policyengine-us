@@ -7,6 +7,7 @@ values:
   # to 2016, the CPI-U over the same months on the denominator's scale.
   1998-01-01: 1
 metadata:
+  index_parameter: true
   unit: /1
   label: C-CPI-U for HSA contribution limit indexing
   reference:

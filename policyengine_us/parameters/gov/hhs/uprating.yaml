@@ -26,7 +26,7 @@ values:
   2036-01-01: 412.265 # 328.4 * 416.542 / 331.807
   # Values for 2037-2100 are set programmatically in uprating_extensions.py
 metadata:
-  economy: false
+  index_parameter: true
   unit: currency-USD
   label: HHS uprating
   reference:

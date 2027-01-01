@@ -18,6 +18,7 @@ values:
   # CBO's annual unchained growth proxies future chained August growth.
   1997-01-01: 1
 metadata:
+  index_parameter: true
   unit: /1
   label: Medical care C-CPI-U for long-term care premium limit indexing
   reference:

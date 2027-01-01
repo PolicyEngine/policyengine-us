@@ -3,6 +3,7 @@ values:
   # September 2011 through August 2012, the statutory base window.
   2013-01-01: 228.14941666666667
 metadata:
+  index_parameter: true
   label: New York itemized deduction phase-out CPI-U
   unit: /1
   period: year

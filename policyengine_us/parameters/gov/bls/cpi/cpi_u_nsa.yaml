@@ -366,9 +366,9 @@ values:
   2026-10-01: 337.511
   2026-11-01: 336.040
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CPI-U, not seasonally adjusted
-  economy: false
   reference:
     - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0), January 1997 through November 2026
       href: https://data.bls.gov/timeseries/CUUR0000SA0

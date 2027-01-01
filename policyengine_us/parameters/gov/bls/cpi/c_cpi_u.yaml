@@ -337,7 +337,7 @@ values:
   2036-02-01: 223.5 # Calendar year 2036 average.
   # Values for 2037-2100 are set programmatically in uprating_extensions.py
 metadata:
-  economy: false
+  index_parameter: true
   unit: currency-USD
   label: Chained CPI-U
   reference:

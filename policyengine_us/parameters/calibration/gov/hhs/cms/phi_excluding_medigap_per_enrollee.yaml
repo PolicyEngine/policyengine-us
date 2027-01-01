@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this private health insurance spending per enrollee excluding Medigap, which the IRS uses under Rev. Proc. 2014-37 and 90 FR 27074 to index the ACA applicable percentage table.
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CMS private health insurance spending per enrollee excluding Medigap
   reference:

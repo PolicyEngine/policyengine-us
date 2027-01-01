@@ -34,7 +34,7 @@ values:
   2036-01-01: 403.287 # 2035Q3: 328.746 * 408.476 / 332.976
   # Values for 2037-2100 are set programmatically in uprating_extensions.py
 metadata:
-  economy: false
+  index_parameter: true
   unit: currency-USD
   label: SSA uprating
   reference:

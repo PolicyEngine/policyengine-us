@@ -34,9 +34,9 @@ values:
   2025-08-01: 583.875
   2026-08-01: 593.003
 metadata:
+  index_parameter: true
   unit: /1
   label: CPI-U medical care, not seasonally adjusted, August
-  economy: false
   reference:
     - title: BLS | CPI-U, U.S. city average, medical care, not seasonally adjusted (CUUR0000SAM)
       href: https://data.bls.gov/timeseries/CUUR0000SAM

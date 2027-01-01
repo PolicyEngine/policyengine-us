@@ -13,6 +13,7 @@ values:
   2022-01-01: -25_342_708_000
   2023-01-01: -27_788_190_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI farm income
   uprating: calibration.gov.cbo.income_by_source.adjusted_gross_income

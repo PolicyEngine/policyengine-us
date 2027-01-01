@@ -1,3 +1,5 @@
 metadata:
+  # Every parameter below passes its metadata on. The price indexes here
+  # have an effect in a society-wide run; each folder and fpg.yaml and
+  # fpg_table.yaml say that their parameters don't.
   propagate_metadata_to_children: true
-  economy: false

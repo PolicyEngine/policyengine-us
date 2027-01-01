@@ -13,6 +13,7 @@ values:
   2022-01-01: 871_307_268_000
   2023-01-01: 973_642_779_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI social security
   uprating: calibration.gov.cbo.social_security

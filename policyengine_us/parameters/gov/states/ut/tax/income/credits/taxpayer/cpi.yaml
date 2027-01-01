@@ -7,6 +7,7 @@ values:
   # value, the base, is the calendar year 2020 index.
   2021-01-01: 1
 metadata:
+  index_parameter: true
   unit: /1
   label: Utah taxpayer credit cost-of-living index
   reference:

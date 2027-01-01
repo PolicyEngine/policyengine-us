@@ -69,6 +69,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     get_parameter_paths,
     get_scoped_uprating_dependency_names,
 )
+from policyengine_core.taxbenefitsystems.index_parameters import INDEX_PARAMETER_KEY
 
 POPULATION_PATH = "calibration.gov.census.populations.total"
 # Families of national totals. A path elsewhere under ``calibration`` may be a
@@ -337,7 +338,10 @@ def _add_per_capita_parameter(
             "metadata": {
                 "unit": metadata["unit"],
                 "label": metadata["label"],
-                "economy": False,
+                # Growth series: each run's current-law system takes this
+                # series from the run, and a change to it has an effect in a
+                # society-wide run.
+                INDEX_PARAMETER_KEY: True,
                 "household": False,
                 DERIVED_FROM: path,
             },

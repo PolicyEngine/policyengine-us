@@ -87,6 +87,7 @@ values:
   2035-01-01: 2_631_845_000_000
   2036-01-01: 2_746_540_000_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: Social Security benefits
   reference:

@@ -1,5 +1,6 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this per capita National Health Expenditures series, which measures total U.S. health care spending per resident.
 metadata:
+  index_parameter: true
   unit: currency-USD
   period: year
   label: CMS National Health Expenditures per capita

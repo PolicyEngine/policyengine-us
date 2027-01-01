@@ -41,9 +41,9 @@ values:
   2025-09-01: 324.8
   2026-09-01: 336.94
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: CPI-U, not seasonally adjusted, September
-  economy: false
   reference:
     - title: BLS | CPI-U, U.S. city average, all items, not seasonally adjusted (CUUR0000SA0)
       href: https://data.bls.gov/timeseries/CUUR0000SA0

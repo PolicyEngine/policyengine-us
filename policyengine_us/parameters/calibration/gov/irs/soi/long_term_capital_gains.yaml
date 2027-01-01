@@ -13,6 +13,7 @@ values:
   2022-01-01: 1_351_166_751_000
   2023-01-01: 971_279_947_000
 metadata:
+  index_parameter: true
   unit: currency-USD
   label: SOI long-term capital gains
   uprating: calibration.gov.cbo.income_by_source.net_capital_gain

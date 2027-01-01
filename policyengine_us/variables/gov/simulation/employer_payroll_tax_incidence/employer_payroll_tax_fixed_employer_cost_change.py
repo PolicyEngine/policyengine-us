@@ -71,7 +71,7 @@ def abolishes(gov, variables):
     return False
 
 
-def federal_employer_payroll_tax_components(gov, state_code, cap=None):
+def federal_employer_payroll_tax_components(gov, state_code):
     """Federal employer payroll taxes on payroll wages, as (rate, base) pairs.
 
     Each tax is ``rate * min(wages, base)``, as in
@@ -96,7 +96,6 @@ def federal_employer_payroll_tax_components(gov, state_code, cap=None):
     Args:
         gov: The ``gov`` parameter node for one period.
         state_code: Each person's state code.
-        cap: The Social Security taxable maximum to use, if not ``gov``'s own.
 
     Returns:
         A list of (rate, base) pairs.
@@ -104,8 +103,7 @@ def federal_employer_payroll_tax_components(gov, state_code, cap=None):
     payroll = gov.irs.payroll
     social_security = payroll.social_security
     federal_unemployment = payroll.federal_unemployment
-    if cap is None:
-        cap = social_security.cap
+    cap = social_security.cap
     social_security_rate = social_security.rate.employer * (
         not abolishes(gov, SOCIAL_SECURITY_VARIABLES)
     )
@@ -516,27 +514,22 @@ class EmployerCostSchedule(NamedTuple):
 def employer_cost_schedules(baseline_system, reform_system, period, state_code):
     """The baseline and reform schedules the employer's cost is held across.
 
-    The baseline's taxable maximum is the reform's copy of the current-law
-    cap, ``gov.simulation.employer_payroll_tax_incidence.current_law_cap``:
-    policy reforms leave it alone, while scenario reforms extend it with the
-    live cap. It is this variable's own copy, so a policy that edits the
-    owners' draw copy moves no wages. Each system's employer tax formulas
-    must be ones the components model (``check_employer_tax_formulas``).
+    Each schedule's taxable maximum is its own system's cap. The baseline
+    system is the run's current-law system, which a policy reform leaves at
+    current law and which grows the cap on the run's wage index, so a reform
+    to the cap moves the reform side alone and a scenario such as the
+    Trustees' economic assumptions moves no wages. Each system's employer tax
+    formulas must be ones the components model
+    (``check_employer_tax_formulas``).
     """
     for system in (baseline_system, reform_system):
         check_employer_tax_formulas(system, period)
+    baseline_gov = baseline_system.parameters(period).gov
     reform_gov = reform_system.parameters(period).gov
-    current_law_cap = (
-        reform_gov.simulation.employer_payroll_tax_incidence.current_law_cap
-    )
     baseline = EmployerCostSchedule(
-        federal_employer_payroll_tax_components(
-            baseline_system.parameters(period).gov,
-            state_code,
-            cap=current_law_cap,
-        ),
+        federal_employer_payroll_tax_components(baseline_gov, state_code),
         payroll_wage_rule(baseline_system, period),
-        current_law_cap,
+        baseline_gov.irs.payroll.social_security.cap,
     )
     reform = EmployerCostSchedule(
         federal_employer_payroll_tax_components(reform_gov, state_code),
@@ -653,11 +646,11 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "The reformed pay is the one whose reformed federal employer taxes "
         "bring it to that cost, and "
         "gov.simulation.employer_payroll_tax_incidence.employee_share of the "
-        "difference applies. The current-law taxable maximum is the reform's "
-        "copy in gov.simulation.employer_payroll_tax_incidence.current_law_cap: "
-        "policy reforms leave it alone, while scenario reforms such as the "
-        "Trustees' economic assumptions extend it with the live cap, so a "
-        "scenario is not read as a tax change. Each side's payroll wages "
+        "difference applies. The current-law taxable maximum is the cap of "
+        "the run's current-law system, which a policy reform leaves at "
+        "current law and which grows the cap on the run's wage index, so a "
+        "scenario such as the Trustees' economic assumptions is not read as "
+        "a tax change. Each side's payroll wages "
         "leave out the fica_pre_tax_contributions its own simulation "
         "calculates and, under the tax-exempt reform, exempt tips and "
         "overtime. The reform side's total is this simulation's, so a "
