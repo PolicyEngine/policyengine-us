@@ -201,7 +201,7 @@
   output:
     # The teenager is the filer, and a filer whom another taxpayer can claim has no
     # federal exemption (26 U.S.C. 151(d)(2)): $0.
-    ne_exemptions: [0, 142]
+    ne_exemptions: [0, 132]
 
 - name: A claimed filer of 17 alone on a return beside a return that enters its size in 2021
   period: 2021

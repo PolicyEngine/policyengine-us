@@ -106,3 +106,13 @@
     state_code: HI
   output:
     hi_military_pay_exclusion: 8_082
+
+- name: The 2026 cap is $9,030
+  # https://files.hawaii.gov/tax/forms/2026/n11ins.pdf#page=15
+  period: 2026
+  input:
+    military_service_income: 10_000
+    is_tax_unit_head_or_spouse: true
+    state_code: HI
+  output:
+    hi_military_pay_exclusion: 9_030

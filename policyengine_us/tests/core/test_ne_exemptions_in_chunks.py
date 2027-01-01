@@ -39,12 +39,11 @@ def _two_homes(entity, name, values):
 @pytest.mark.parametrize(
     "entity, name, values, expected",
     [
-        # A stored credit of zero looks like one that Core filled in, so both
-        # people count, 2 × $176. By law $176: without tax or earnings the
-        # return takes no federal credit.
-        ("tax_unit", "ctc", 0.0, 352),
-        ("tax_unit", "ctc_value", 0.0, 352),
-        ("tax_unit", "refundable_ctc", 0.0, 352),
+        # The file stores a credit of zero for every return, so only the filer
+        # counts: without tax or earnings the return takes no federal credit.
+        ("tax_unit", "ctc", 0.0, 176),
+        ("tax_unit", "ctc_value", 0.0, 176),
+        ("tax_unit", "refundable_ctc", 0.0, 176),
         # Stored roles hide nothing about a parent and a child. One filer.
         ("person", "is_tax_unit_head", [True, False, True, False], 176),
         ("person", "is_tax_unit_spouse", False, 176),

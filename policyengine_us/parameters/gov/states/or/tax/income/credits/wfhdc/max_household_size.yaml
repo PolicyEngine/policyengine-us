@@ -1,0 +1,17 @@
+description: Oregon counts at most this many household members for its working family household and dependent care credit.
+values:
+  0000-01-01: .inf
+  2016-01-01: 8
+metadata:
+  unit: people
+  period: year
+  label: Oregon working family household and dependent care credit maximum household size
+  reference:
+    - title: ORS 315.264(3) and applicability note (2017)
+      href: https://www.oregonlegislature.gov/bills_laws/archive/2017ors315.pdf#page=30
+    - title: ORS 315.264(3)
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors315.html
+    - title: 2019 Schedule OR-WFHDC instructions, income limits
+      href: https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-inst_101-195-1_2019.pdf#page=1
+    - title: 2025 Schedule OR-WFHDC instructions, income limits
+      href: https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-inst_101-195-1_2025.pdf#page=1

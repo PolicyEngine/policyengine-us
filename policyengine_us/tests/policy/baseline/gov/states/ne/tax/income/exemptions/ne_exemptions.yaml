@@ -351,10 +351,10 @@
     households: {home: {members: [head, spouse, dependent], state_code: NE}}
   output:
     # 2017 Form 1040N, line 4: the federal exemptions, 2 + 1. The federal child
-    # credit ends at 17. 3 × $142, the amount that the model has for 2017.
+    # credit ends at 17. 3 × $132.
     ctc_value: 0
     exemptions_count: 3
-    ne_exemptions: 426
+    ne_exemptions: 396
 
 - name: Through 2017 a child counts after the federal child credit has phased out
   period: 2017
@@ -375,8 +375,8 @@
       other_home: {members: [other], state_code: NE}
   output:
     # $1,000 - 40 × $50 < $0, and the federal return still has 3 exemptions.
-    # 3 × $142. The student can be claimed elsewhere and has no federal exemption.
-    ne_exemptions: [426, 0, 142]
+    # 3 × $132. The student can be claimed elsewhere and has no federal exemption.
+    ne_exemptions: [396, 0, 132]
 
 - name: The first year of the federal exemption count in the model
   period: 2015
@@ -385,8 +385,8 @@
     tax_units: {family: {members: [head, spouse, dependent]}}
     households: {home: {members: [head, spouse, dependent], state_code: NE}}
   output:
-    # 3 × $142.
-    ne_exemptions: 426
+    # 3 × $130.
+    ne_exemptions: 390
 
 - name: From 2018 a dependent of 17 counts through the credit for other dependents
   period: 2018
@@ -395,9 +395,9 @@
     tax_units: {family: {members: [head, spouse, dependent]}}
     households: {home: {members: [head, spouse, dependent], state_code: NE}}
   output:
-    # 2 filers + 1 credit of $500 = 3 × $142.
+    # 2 filers + 1 credit of $500 = 3 × $134.
     ctc_value: 500
-    ne_exemptions: 426
+    ne_exemptions: 402
 
 - name: Another return that enters its refundable credit changes nobody else's exemptions
   period: 2025
@@ -434,17 +434,15 @@
     # On a joint return $500 - 9 × $50 = $50 is left: 3 × $171.
     ne_exemptions: [513, 171]
 
-- name: A return on its own that enters a federal credit of 0 counts its dependent
+- name: A return on its own that enters a federal credit of 0 has one credit
   period: 2025
   input:
     people: {parent: *parent, child: *child}
     tax_units: {family: {members: [parent, child], ctc_value: 0}}
     households: {home: {members: [parent, child], state_code: NE}}
   output:
-    # As on main, everybody on the return counts, 2 × $171: the model can't tell
-    # an entered 0 from one that Core stores because of another return's entry
-    # (policyengine-core#810). By law $171: 1 filer + no credit taken.
-    ne_exemptions: 342
+    # "plus the number of credits taken": 1 filer + no credit taken = 1 × $171.
+    ne_exemptions: 171
 
 - name: Through 2017 another return that enters its size or its exemptions changes nobody else's
   period: 2017
@@ -465,9 +463,9 @@
       young_home: {members: [mother, baby], state_code: NE}
       other_home: {members: [other], state_code: NE}
   output:
-    # 3 × $142. A claimable filer has no federal exemption and no dependents
-    # (26 U.S.C. 151(d)(2), 152(b)(1)): $0. The other return: 1 × $142.
-    ne_exemptions: [426, 0, 142]
+    # 3 × $132. A claimable filer has no federal exemption and no dependents
+    # (26 U.S.C. 151(d)(2), 152(b)(1)): $0. The other return: 1 × $132.
+    ne_exemptions: [396, 0, 132]
 
 - name: Through 2017 a boarder who can't be claimed is no exemption beside a return that enters its size
   period: 2017
@@ -485,8 +483,8 @@
       other_home: {members: [other], state_code: NE}
   output:
     # An unrelated person counts only after living with the filer all year
-    # (26 U.S.C. 152(d)(2)(H)): 2 × $142. The other return: 1 × $142.
-    ne_exemptions: [284, 142]
+    # (26 U.S.C. 152(d)(2)(H)): 2 × $132. The other return: 1 × $132.
+    ne_exemptions: [264, 132]
 
 - name: Joint filers under repeal alone in 2025
   period: 2025

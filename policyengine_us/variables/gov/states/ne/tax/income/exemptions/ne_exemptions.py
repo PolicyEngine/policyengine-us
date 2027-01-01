@@ -19,8 +19,15 @@ from policyengine_us.variables.household.demographic.tax_unit._spouse_may_be_dep
 PERSON_FACTS = (
     "is_tax_unit_head_or_spouse",
     "is_irs_qualifying_child",
+    "is_qualifying_child_dependent",
+    "tax_filer_provides_over_half_of_support",
+    "meets_ctc_identification_requirements",
+    "ctc_qualifying_child_ignoring_filer_identification",
+    "ctc_qualifying_child",
+    "ctc_child_individual_maximum",
     "ctc_adult_individual_maximum",
     "ctc_individual_maximum",
+    "irs_employment_income",
 )
 TAX_UNIT_FACTS = (
     "adjusted_gross_income",
@@ -28,6 +35,15 @@ TAX_UNIT_FACTS = (
     "income_tax_before_credits",
     "ctc_limiting_tax_liability",
     "ctc_maximum",
+    "ctc_maximum_with_arpa_addition",
+    "filer_meets_ctc_identification_requirements",
+    "filer_meets_child_ctc_identification_requirements",
+    "ctc_phase_out_threshold",
+    "ctc_refundable_maximum",
+    "eitc_earned_income",
+    "actc_earned_income",
+    "ctc_phase_in_relevant_earnings",
+    "ctc_phase_in",
     "ctc",
     "ctc_value",
     "refundable_ctc",
@@ -118,8 +134,8 @@ def federal_exemption_count(tax_unit, period, parameters):
 def return_reads_zero(tax_unit, period):
     """Whether one of the facts above is stored as zero for the whole return.
 
-    A return's own zero looks the same as one that Core stored. The values are
-    read only if somebody in the run entered them, so no calculation starts.
+    A fact of the return that it enters itself as zero hides nothing. The values
+    are read only if somebody in the run entered them, so no calculation starts.
     """
     simulation = tax_unit.simulation
     reads_zero = tax_unit.filled_array(False)
@@ -129,7 +145,8 @@ def return_reads_zero(tax_unit, period):
             reads_zero = reads_zero | ~has_value
     for name in TAX_UNIT_FACTS:
         if has_input_for_period(simulation, name, period):
-            reads_zero = reads_zero | (tax_unit(name, period) == 0)
+            no_value = tax_unit(name, period) == 0
+            reads_zero = reads_zero | (no_value & ~reported(tax_unit, name, period))
     return reads_zero
 
 
@@ -141,8 +158,12 @@ def eligibility_hidden(person, period, parameters):
     """
     student = "is_full_time_student"
     relative = "is_qualifying_relative_dependent"
-    studies = person("is_full_time_college_student", period) | person(
-        "is_in_secondary_school", period
+    # From 5 to 17 the model assumes school, and the credit doesn't depend on it.
+    in_school = person("is_in_k12_school", period) & ~person("is_child", period)
+    studies = (
+        person("is_full_time_college_student", period)
+        | person("is_in_secondary_school", period)
+        | in_school
     )
     hidden = studies & ~person(student, period) & ~reported(person, student, period)
     if has_input_for_period(person.simulation, relative, period):
