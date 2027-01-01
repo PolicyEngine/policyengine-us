@@ -1,7 +1,7 @@
 description: Nebraska considers a pregnant person eligible through the unborn child starting in this month of pregnancy under the Aid to Dependent Children program.
 values:
   # The definition counts the expected birth month (9) and the three months before it.
-  2015-07-01: 6
+  2014-07-08: 6
 metadata:
   unit: month
   period: month

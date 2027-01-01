@@ -2,14 +2,11 @@
 # the expected birth month and the preceding three months.
 # 468 NAC 3-006 (July 8, 2014) includes the unborn child from month six.
 # https://dhhs.ne.gov/Documents/Title-468-Complete.pdf#page=119
-# Through June the model retains 55% of $541 ($297.55) or $667 ($366.85).
-# July and August use form 468-000-322: $222, $293 or $364 for one to three.
+# Through August use form 468-000-322, $222, $293 or $364 for one to three.
 # From September LB607 pays 55% of $541, $667 or $793 ($436.15 for three),
 # rounded down to $297, $366 or $436.
 # The form of July 8, 2014 (https://dhhs.ne.gov/Documents/468-000-322.pdf) was
 # the lawful maximum from January on, and the unborn child counted then too.
-# Where the expected year isn't the lawful one, "By law" gives the lawful
-# amount and the reason.
 - name: A - April pregnancy starts qualifying in September
   period: 2015
   absolute_error_margin: 0.01
@@ -90,7 +87,7 @@
   output:
     ne_adc_eligible: {2015-02: false, 2015-03: true, 2015-06: true, 2015-07: false}
     # By law $1,172: 4 × $293, the maximum for two before September 2015.
-    ne_adc: {2015: 1_190.20}  # 4 × $297.55
+    ne_adc: {2015: 1_172}
 
 - name: D - Month eight in July implies month six in May
   period: 2015
@@ -110,7 +107,7 @@
   output:
     ne_adc_eligible: {2015-04: false, 2015-05: true, 2015-08: true, 2015-09: false}
     # By law $1,172: 4 × $293. May and June had the same maximum for two.
-    ne_adc: {2015: 1_181.10}  # 2 × $297.55 + 2 × $293
+    ne_adc: {2015: 1_172}
 
 - name: E - Married adults qualify from September
   period: 2015
@@ -136,10 +133,10 @@
     <<: *single
     people: {woman: *adult}
   output: &unknown
-    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: false}
+    ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false}
     # By law $0: aid needs a verified month of birth (43-504(2)), and none is
     # given. With one it covers at most four months.
-    ne_adc: {2015: 1_785.30}  # 6 × $297.55
+    ne_adc: {2015: 0}
 
 - name: Zero in every month gives no timing information
   period: 2015
@@ -182,9 +179,9 @@
           2015-11: 6
           2015-12: 6
   output:
-    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: false, 2015-08: false, 2015-09: false}
+    ne_adc_eligible: {2015-01: true, 2015-06: false, 2015-07: false, 2015-08: false, 2015-09: false}
     # By law $1,172: 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: 1_785.30}  # 6 × $297.55 + 6 × $0 since month nine was April
+    ne_adc: {2015: 1_172}
 
 - name: A four-year-old qualifies the unit independently
   period: 2015
@@ -201,7 +198,7 @@
     ne_adc_eligible: {2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true}
     # By law $4,088: 8 × $293 + 4 × $436. The maximum for two was $293 from
     # January on.
-    ne_adc: {2015: 4_531.10}  # 6 × $366.85 + 2 × $293 + 4 × $436
+    ne_adc: {2015: 4_088}
 
 - name: An 18-year-old secondary school pupil qualifies the unit
   period: 2015
@@ -274,9 +271,9 @@
       one: {members: [first], state_code: {2015: NE}}
       two: {members: [second], state_code: {2015: NE}}
   output:
-    ne_adc_eligible: {2015-06: [false, true], 2015-08: [false, false], 2015-09: [true, false]}
+    ne_adc_eligible: {2015-06: [false, false], 2015-08: [false, false], 2015-09: [true, false]}
     # By law $1,464 and $0: the second woman gives no month of birth.
-    ne_adc: {2015: [1_464, 1_785.30]}  # 4 × $366 and 6 × $297.55
+    ne_adc: {2015: [1_464, 0]}  # 4 × $366 and no verified month
 
 - name: Undated pregnancy first and April pregnancy second
   period: 2015
@@ -285,9 +282,9 @@
     <<: *neighbors
     people: {first: *adult, second: *april}
   output:
-    ne_adc_eligible: {2015-06: [true, false], 2015-08: [false, false], 2015-09: [false, true]}
+    ne_adc_eligible: {2015-06: [false, false], 2015-08: [false, false], 2015-09: [false, true]}
     # By law $0 and $1,464: the first woman gives no month of birth.
-    ne_adc: {2015: [1_785.30, 1_464]}  # 6 × $297.55 and 4 × $366
+    ne_adc: {2015: [0, 1_464]}  # No verified month and 4 × $366
 
 - name: Neighbors reach month six in September and March respectively
   period: 2015
@@ -309,10 +306,10 @@
       2015-08: [false, false]
       2015-09: [true, false]
     # By law $1,464 and $1,172: March to June pay 4 × $293 for two.
-    ne_adc: {2015: [1_464, 1_190.20]}  # 4 × $366 and 4 × $297.55
+    ne_adc: {2015: [1_464, 1_172]}  # 4 × $366 and 4 × $293
 
 # In each pair A receives 4 × $366 = $1,464 for September to December.
-# F and G exclude January only. February to June pay 5 × $297.55 = $1,487.75.
+# F and G reach month six in March and month nine in June.
 - name: F - Sparse entry of four in January alone
   period: 2015
   absolute_error_margin: 0.01
@@ -323,9 +320,9 @@
         <<: *adult
         current_pregnancy_month: {2015-01: 4}
   output: &after_january
-    ne_adc_eligible: {2015-01: false, 2015-02: true, 2015-06: true, 2015-07: false}
+    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-06: true, 2015-07: false}
     # By law $1,172: 4 × $293 for March to June. February is month five.
-    ne_adc: {2015: 1_487.7500}
+    ne_adc: {2015: 1_172}
 
 - name: F - Sparse entry of four before A
   period: 2015
@@ -336,12 +333,12 @@
   output:
     ne_adc_eligible:
       2015-01: [false, false]
-      2015-02: [true, false]
+      2015-02: [false, false]
       2015-06: [true, false]
       2015-07: [false, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: F gets 4 × $293 for March to June.
-    ne_adc: {2015: [1_487.7500, 1_464]}  # A gets 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
 - name: F - Sparse entry of four after A
   period: 2015
@@ -352,12 +349,12 @@
   output:
     ne_adc_eligible:
       2015-01: [false, false]
-      2015-02: [false, true]
+      2015-02: [false, false]
       2015-06: [false, true]
       2015-07: [false, false]
       2015-09: [true, false]
     # By law $1,464 and $1,172: F gets 4 × $293 for March to June.
-    ne_adc: {2015: [1_464, 1_487.7500]}  # A gets 4 × $366
+    ne_adc: {2015: [1_464, 1_172]}  # A gets 4 × $366
 
 - name: G - Sparse entry of four for the year repeats every month
   period: 2015
@@ -371,7 +368,7 @@
   # By law $1,172: 4 × $293 for March to June. February is month five.
   output: *after_january
 
-# H reaches month nine in July alone. Beside A the missing July entry is zero.
+# H reaches month nine in July.
 - name: H - Sparse entry of five in March alone
   period: 2015
   absolute_error_margin: 0.01
@@ -384,7 +381,7 @@
   output:
     ne_adc_eligible: {2015-01: false, 2015-03: false, 2015-04: true, 2015-06: true, 2015-07: true}
     # By law $1,172: 4 × $293 for April to July.
-    ne_adc: {2015: 1_185.6500}  # 3 × $297.55 + $293
+    ne_adc: {2015: 1_172}
 
 - name: H - Sparse entry of five in March beside A
   period: 2015
@@ -403,7 +400,7 @@
     # Beside A the model loses July.
     ne_adc: {2015: [892.6500, 1_464]}  # 3 × $297.55 and 4 × $366
 
-# I qualifies in January and keeps February to June. 6 × $297.55 = $1,785.30.
+# I qualifies from January through April.
 - name: I - Sparse entry of six before A
   period: 2015
   absolute_error_margin: 0.01
@@ -418,11 +415,11 @@
     ne_adc_eligible:
       2015-01: [true, false]
       2015-02: [true, false]
-      2015-06: [true, false]
+      2015-06: [false, false]
       2015-07: [false, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: I gets 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: [1_785.3000, 1_464]}  # A gets 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
 - name: I - Sparse entry of six after A
   period: 2015
@@ -434,11 +431,11 @@
     ne_adc_eligible:
       2015-01: [false, true]
       2015-02: [false, true]
-      2015-06: [false, true]
+      2015-06: [false, false]
       2015-07: [false, false]
       2015-09: [true, false]
     # By law $1,464 and $1,172: I gets 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: [1_464, 1_785.3000]}  # A gets 4 × $366
+    ne_adc: {2015: [1_464, 1_172]}  # A gets 4 × $366
 
 # J advances from six in January to nine in April. July through December pay $0.
 - name: J - Sparse entry of six in January alone
@@ -448,9 +445,9 @@
     <<: *single
     people: {woman: *january_six}
   output:
-    ne_adc_eligible: {2015-01: true, 2015-02: true, 2015-06: true, 2015-07: false, 2015-12: false}
+    ne_adc_eligible: {2015-01: true, 2015-02: true, 2015-06: false, 2015-07: false, 2015-12: false}
     # By law $1,172: 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: 1_785.3000}  # 6 × $297.55 + 6 × $0
+    ne_adc: {2015: 1_172}
 
 # K reaches six in March and keeps June. March to June pay 4 × $297.55 = $1,190.20.
 - name: K - Sparse entry of eight in May beside A
