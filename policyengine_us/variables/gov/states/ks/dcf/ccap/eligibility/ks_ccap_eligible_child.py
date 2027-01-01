@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ks_ccap_eligible_child(Variable):
@@ -14,7 +17,7 @@ class ks_ccap_eligible_child(Variable):
         # court supervision. Eligibility-period extensions after the ordinary
         # age cutoff remain unmodeled.
         p = parameters(period).gov.states.ks.dcf.ccap.eligibility
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         has_special_needs = person("is_disabled", period.this_year) | person(
             "has_developmental_delay", period.this_year
         )

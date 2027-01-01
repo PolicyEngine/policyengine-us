@@ -1,0 +1,1 @@
+Kansas child care assistance now uses each person's age in the benefit month when available, so a child turning 13 later in the year can still qualify. The same age applies to provider rates, earnings exemptions and caretaker tests.

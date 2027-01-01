@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     linked_child_count,
 )
@@ -30,7 +33,7 @@ class ks_ccap_countable_income(Variable):
         p = parameters(period).gov.states.ks.dcf.ccap.income.countable_income
         person = spm_unit.members
         year = period.this_year
-        age = person("age", year)
+        age = each_age_in_month(person, period)
         pupil = person("is_in_secondary_school", year) | person(
             "is_in_k12_school", year
         )
