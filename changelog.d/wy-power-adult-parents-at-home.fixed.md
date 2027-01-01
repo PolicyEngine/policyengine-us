@@ -1,0 +1,1 @@
+Corrected Wyoming POWER assistance units for adult parents living with grandparents and for emancipated minors. In 2026, a parent and baby with two working grandparents can receive $10,374 instead of $0, or $10,374 instead of $6,624 with a grandparent on SSI. Beside two grandparents without income they receive $10,374 instead of $11,046.
