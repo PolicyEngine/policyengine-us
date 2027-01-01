@@ -36,6 +36,47 @@ def receives_ssi(person, period):
     return person("receives_ssi", period) | (person("ssi", period) > 0)
 
 
+def excluded_for_long_custody(person, period, p):
+    """Two consecutive full months in jail establish an absence over 45 days.
+
+    Exclude the person only if a parent, stepparent or caretaker remains at
+    home, including someone on SSI. Keep the usual rules for shared homes
+    with another TEA family.
+    """
+
+    def in_jail_all_month(month):
+        return person("is_incarcerated", month) & person(
+            "ssi_in_public_institution_full_month", month
+        )
+
+    current = in_jail_all_month(period)
+    if not current.any():
+        return current
+    away = current & (
+        in_jail_all_month(period.last_month) | in_jail_all_month(period.offset(1))
+    )
+    # 20 CAR § 502-909(a)(2): a family on TEA keeps the grant for the month in which
+    # somebody leaves. In January a blank December doesn't show when that was.
+    if period.start.month > 1 or has_input_for_period(
+        person.simulation, "is_incarcerated", period.last_month
+    ):
+        # Another family's enrollment entry makes a blank read as false.
+        on_tea = person.spm_unit("is_tanf_enrolled", period) | person.spm_unit(
+            "receives_tanf", period
+        )
+        away = away & (person("is_incarcerated", period.last_month) | ~on_tea)
+    if not away.any():
+        return away
+    caretaker = parent_or_stepparent(person, period, p) | caretaker_candidates(
+        person, period, p.child_age_limit, can_join=True
+    )
+    return (
+        away
+        & person.spm_unit.any(caretaker & ~away)
+        & ~has_other_family(person, period)
+    )
+
+
 def under_age_limit(person, period, age_limit):
     age = person("age_in_month", period)
     return (age >= 0) & (age < age_limit)
@@ -723,6 +764,7 @@ def may_be_unshown_parent(person, period, p):
         child[member[is_parent]] = False
     outside = (
         ~person("ar_tea_income_and_resources_count", period)
+        & ~excluded_for_long_custody(person, period, p)
         & person("ar_tea_immigration_status_eligible", period)
         & ~receives_ssi(person, period)
         & ~outside_minor_parent_application(person, period)

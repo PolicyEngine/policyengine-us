@@ -8,6 +8,9 @@ class wa_pte_owner_occupant(Variable):
     documentation = (
         "Include joint ownership by spouses, domestic partners or cotenants. "
         "Report the exemption once for the qualifying residence. "
+        "The bill estimate needs it for a surviving spouse or domestic partner "
+        "under wa_pte_partner_death_year. For anyone else it takes payment of "
+        "real_estate_taxes as ownership. "
         "An answer carries into later years until one is entered for anyone in "
         "the same simulation."
     )
