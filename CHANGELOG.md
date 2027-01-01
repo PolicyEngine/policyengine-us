@@ -1,3 +1,11 @@
+## [2.306.40] - 2027-01-01
+
+### Fixed
+
+- Missouri's child care subsidy now deducts health premiums entered in parts from September 2017, raising aid for 2026 from $0 to $20,400 for a new applicant earning $34,500 and paying $3,000 in premiums. Orange County General Relief does the same from February 2022, raising aid for 2026 from $0 to $660 for a worker earning $6,000 and paying $1,200 in premiums, and leaves out people who get only California's supplement to SSI. Energy assistance in North Dakota from 2026 now also deducts premiums entered only as other health insurance premiums. A family's entered monthly income no longer makes other families in the same calculation eligible for Missouri's child care subsidy.
+- Kansas child care aid now counts the entered partner of a parent who heads the household. From January 2026 a retired grandmother who lives with them can then be left out of the family. In one example with $48,000 of wages and $7,200 of care costs, the aid rises from $0 to $5,792 a year. The partner now also has to work 20 hours a week if the parent claims them as a dependent. A family that got $7,200 gets $0 if that partner doesn't work.
+
+
 ## [2.306.39] - 2027-01-01
 
 ### Fixed
