@@ -407,8 +407,8 @@
     medicaid_household_income: [64_000, 64_000, 64_000, 64_000]
 
 - name: Both of A's parents are named in the low-wage in-law case.
-  # Both parents' wages count for A, $28,000 + $36,000. Neither child
-  # has a filing obligation. A's spouse lives with A and both parents.
+  # Both parents report only A. Under (d)(2)(i) A's $6,000 is excluded,
+  # but B has no parent here, so A counts $28,000 + $36,000 + $4,000.
   period: 2025
   input:
     <<: *linked
@@ -419,8 +419,11 @@
   output:
     people:
       a:
-        medicaid_household_income: 64_000
+        medicaid_household_income: 68_000
         medicaid_household_size: 4
+      b:
+        medicaid_household_income: 4_000
+        medicaid_household_income_member: 4_000
 
 - name: Ohio counts the spouse's expected child once.
   # Each spouse counts three people plus one expected child. Only B's
@@ -445,3 +448,270 @@
       a: {<<: *a, is_separated: true}
   output:
     medicaid_household_size: [2, 2, 2, 2]
+
+- name: A student dependent lives with a separately filing spouse without parent IDs.
+  # Under (f)(2) and (4) the student adds $19,000 to the parent's $28,000.
+  period: 2025
+  input: &student_home
+    people:
+      pa: *pa
+      student: {age: 19, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      spouse: {age: 21, employment_income: 19_000, tax_unit_role_input: HEAD}
+    tax_units:
+      parent: {members: [pa, student], filing_status: HEAD_OF_HOUSEHOLD}
+      separate: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      parent: {members: [pa]}
+      couple: {members: [student, spouse]}
+    families:
+      family: &trio {members: [pa, student, spouse]}
+    spm_units:
+      unit: *trio
+    households:
+      home: {<<: *trio, state_code: OH}
+  output:
+    people:
+      pa:
+        medicaid_household_size: 2
+        medicaid_household_income: 28_000
+      student:
+        medicaid_household_size: 3
+        medicaid_household_income: 47_000
+
+- name: A student dependent does not count a spouse living elsewhere.
+  period: 2025
+  input:
+    <<: *student_home
+    households:
+      home: {members: [pa, student], state_code: OH}
+      away: {members: [spouse], state_code: OH}
+  output:
+    people:
+      student:
+        medicaid_household_size: 2
+        medicaid_household_income: 28_000
+
+- name: A dependent counts a spouse filing separately when the mother is named.
+  # Ohio's 2026 adult limits put $35,000 above $29,880 for two
+  # and below $37,704 for three. Only the dependent adds the spouse.
+  period: 2026
+  input: &named_trio
+    people: &named_family
+      mother: {age: 49, person_id: 1, employment_income: 35_000, tax_unit_role_input: HEAD}
+      dependent: &adult {age: 21, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      partner: {age: 20, tax_unit_role_input: HEAD}
+    tax_units: &separate_returns
+      mother: {members: [mother, dependent]}
+      partner: {members: [partner]}
+    marital_units: &young_marriage
+      mother: {members: [mother]}
+      young: {members: [dependent, partner]}
+    families: &young_family
+      young: &young_members {members: [mother, dependent, partner]}
+    spm_units: *young_family
+    households:
+      young: &young_ohio {<<: *young_members, state_code: OH}
+  output: &young_result
+    people:
+      mother: {medicaid_household_size: 2}
+      dependent: {medicaid_household_size: 3, medicaid_household_income: 35_000, is_medicaid_eligible: true}
+
+- name: Another couple answering false leaves the named mother's family unchanged.
+  period: 2026
+  input: &combined_homes
+    people:
+      <<: [*named_family, *people]
+      a: &apart_a {<<: *a, dependent_lives_with_spouse: false}
+      b: &apart_b {<<: *b, dependent_lives_with_spouse: false}
+    tax_units:
+      <<: *separate_returns
+      ta: &other_ta {members: [pa, a]}
+      tb: &other_tb {members: [pb, b]}
+    marital_units:
+      <<: [*young_marriage, *marriages]
+    families: &combined_families
+      young: *young_members
+      other: *four
+    spm_units: *combined_families
+    households:
+      young: *young_ohio
+      other: {<<: *four, state_code: OH}
+  output: *young_result
+
+- name: With only a child count the dependent adds the spouse claimed elsewhere.
+  period: 2026
+  input:
+    <<: *named_trio
+    people: &by_count
+      mother: {age: 49, own_children_in_household: 1, employment_income: 35_000, tax_unit_role_input: HEAD}
+      dependent: {age: 21, tax_unit_role_input: DEPENDENT}
+      partner: {age: 20, tax_unit_role_input: DEPENDENT, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      mother: *young_members
+  output: *young_result
+
+- name: Another couple answering false leaves the child-count household unchanged.
+  period: 2026
+  input:
+    <<: *combined_homes
+    people:
+      <<: [*by_count, *people]
+      a: *apart_a
+      b: *apart_b
+    tax_units:
+      mother: *young_members
+      ta: *other_ta
+      tb: *other_tb
+  output: *young_result
+
+- name: The dependent's own false answer excludes the separately filing spouse.
+  period: 2026
+  input:
+    <<: *named_trio
+    people:
+      <<: *named_family
+      dependent: {<<: *adult, dependent_lives_with_spouse: false}
+  output:
+    people:
+      dependent: {medicaid_household_size: 2, medicaid_household_income: 35_000, is_medicaid_eligible: false}
+
+- name: Ohio student keeps a separately filing spouse when the parent marries a dependent.
+  # 42 CFR 435.603(f)(2), (4) include both spouses but not the older parent.
+  period: 2026
+  input: &generations
+    people: &five_people
+      parent: &claimant {age: 49, person_id: 1, own_children_in_household: 1, employment_income: 41_000, tax_unit_role_input: HEAD}
+      student: &student {age: 20, person_id: 2, parent_1_id: 1, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      spouse: &earner {age: 21, person_id: 3, employment_income: 0, tax_unit_role_input: HEAD}
+      stepparent: {age: 46, person_id: 4, parent_1_id: 5, tax_unit_role_input: DEPENDENT}
+      grandparent: {age: 68, person_id: 5, own_children_in_household: 1, employment_income: 39_000, tax_unit_role_input: HEAD}
+    tax_units: &three_returns
+      first: {members: [parent, student], cohabitating_spouses: true}
+      second: &second_return {members: [spouse], cohabitating_spouses: true}
+      third: {members: [grandparent, stepparent]}
+    marital_units: &two_couples
+      parents: {members: [parent, stepparent]}
+      students: &students {members: [student, spouse]}
+      older: {members: [grandparent]}
+    families: &five_family
+      home: &five_members {members: [parent, student, spouse, stepparent, grandparent]}
+    spm_units: *five_family
+    households: &five_home
+      home: {<<: *five_members, state_code: OH}
+  output: &student_benefit
+    people:
+      # MACPAC Exhibit 22 (Ohio new adult, FY 2024), grown by CMS NHE
+      # Table 1 for 2025 and Table 17 for 2026, in all three cases.
+      # $8,748.18 x 16,486 / 15,474 x 13,082 / 12,442 = $9,799.7357 ($9,799.74).
+      student: {medicaid_household_size: 4, medicaid_household_income: 41_000.0000, medicaid: 9_799.7357}
+
+- name: Ohio student counts the separate spouse's wages even when the parent marries a dependent.
+  # $33,000 + $19,000 exceeds ($3,658 + $138) x 12 = $45,552.
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      <<: *five_people
+      parent: {<<: *claimant, employment_income: 33_000}
+      spouse: {<<: *earner, employment_income: 19_000}
+  output:
+    people:
+      student: {medicaid_household_size: 4, medicaid_household_income: 52_000.0000, medicaid: 0.0000}
+
+- name: Ohio student qualifies one cent below the four-person limit.
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      <<: *five_people
+      parent: {<<: *claimant, employment_income: 45_551.99}
+  output:
+    people:
+      student: {medicaid_household_size: 4, medicaid_household_income: 45_551.9900, is_medicaid_eligible: true}
+
+- name: Ohio student qualifies at the four-person limit.
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      <<: *five_people
+      parent: {<<: *claimant, employment_income: 45_552}
+  output:
+    people:
+      student: {medicaid_household_size: 4, medicaid_household_income: 45_552.0000, is_medicaid_eligible: true}
+
+- name: Ohio student exceeds the four-person limit by one cent.
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      <<: *five_people
+      parent: {<<: *claimant, employment_income: 45_552.01}
+  output:
+    people:
+      student: {medicaid_household_size: 4, medicaid_household_income: 45_552.0100, is_medicaid_eligible: false}
+
+- name: Ohio student with an unpartnered parent exceeds the three-person limit of $37,704.
+  period: 2026
+  input:
+    people:
+      parent: *claimant
+      student: *student
+      spouse: *earner
+    tax_units:
+      first: {members: [parent, student]}
+      second: *second_return
+    marital_units:
+      parent: {members: [parent]}
+      students: *students
+    families: &three_family
+      home: &three_members {members: [parent, student, spouse]}
+    spm_units: *three_family
+    households:
+      home: {<<: *three_members, state_code: OH}
+  output:
+    people:
+      student: {medicaid_household_size: 3, medicaid_household_income: 41_000.0000, medicaid: 0.0000}
+
+- name: Ohio student keeps the spouse before an unrelated couple living apart.
+  period: 2026
+  input: &generation_mix
+    people:
+      <<: *five_people
+      pa: *pa
+      a: &apart_teen {age: 19, employment_income: 17_000, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      pb: *pb
+      b: &other_teen {<<: *apart_teen, employment_income: 0}
+    tax_units:
+      <<: *three_returns
+      ta: *other_ta
+      tb: *other_tb
+    marital_units:
+      <<: [*marriages, *two_couples]
+    families: &mixed_families
+      <<: *five_family
+      other: *four
+    spm_units: *mixed_families
+    households:
+      <<: *five_home
+      other: {<<: *four, state_code: OH}
+  output: *student_benefit
+
+- name: Ohio student keeps the spouse after an unrelated couple living apart.
+  period: 2026
+  input:
+    <<: *generation_mix
+    people:
+      <<: [*five_people, {pa: *pa, a: *apart_teen, pb: *pb, b: *other_teen}]
+    tax_units:
+      <<: [*three_returns, {ta: *other_ta, tb: *other_tb}]
+    marital_units:
+      <<: [*two_couples, *marriages]
+    families: &reverse_families
+      other: *four
+      home: *five_members
+    spm_units: *reverse_families
+    households:
+      other: {<<: *four, state_code: OH}
+      home: {<<: *five_members, state_code: OH}
+  output: *student_benefit

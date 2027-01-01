@@ -35,6 +35,14 @@ def election_earnings(
         inferred = (
             ~tax_unit("tax_unit_roles_supplied", period) & (head >= 0) & (spouse >= 0)
         )
+        # Two adults alone on an entered joint return are the couple.
+        # Every joint return gets the joint limit (26 U.S.C. 32(b)(2)(B)).
+        joint = np.zeros(tax_unit.count, dtype=bool)
+        if has_input_for_period(tax_unit.simulation, "filing_status", period):
+            status = tax_unit("filing_status", period)
+            joint = status == status.possible_values.JOINT
+            adults = tax_unit.sum(~person("is_child", period))
+            inferred &= ~(joint & (adults == 2))
         head = head[inferred]
         spouse = spouse[inferred]
         parents = tax_unit_parent_indices(person, period)
@@ -89,6 +97,7 @@ def election_earnings(
                     for other_id in parent_ids:
                         linked |= (other_id != 0) & (other_id == projected)
             single_start &= ~tax_unit.any(~linked & ~person("is_child", period))
+            single_start &= ~joint
     if (dependent == tax_unit.members("is_tax_unit_dependent", election_year)).all():
         earnings = tax_unit("eitc_earned_income", election_year)
     else:
@@ -133,7 +142,21 @@ class eitc(Variable):
                 children = tax_unit("eitc_child_count", period)
                 single = parameters(period).gov.irs.credits.eitc.phase_out.start
                 # IRC 32(a)(2)(B) counts the taxpayer's income, not the relative's.
-                agi = tax_unit("adjusted_gross_income", period) - relative_income
+                agi = tax_unit("adjusted_gross_income", period).astype(np.float64)
+                if has_input_for_period(
+                    tax_unit.simulation, "adjusted_gross_income", period
+                ):
+                    gross = tax_unit.members("irs_gross_income", period).astype(
+                        np.float64
+                    )
+                    modeled_agi = tax_unit.sum(gross) - tax_unit(
+                        "above_the_line_deductions", period
+                    )
+                    # An entered total differing from modeled AGI by a dollar
+                    # or more already excludes the relative's income.
+                    contained = np.abs(agi - modeled_agi) < 1
+                    relative_income = where(contained, relative_income, 0)
+                agi -= relative_income
                 rate = tax_unit("eitc_phase_out_rate", period)
                 income = max_(prior[single_start], agi[single_start])
                 excess = np.round(income.astype(np.float64), 2) - single.calc(

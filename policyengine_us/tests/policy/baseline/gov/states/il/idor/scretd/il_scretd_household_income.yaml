@@ -213,3 +213,26 @@
     il_scretd_household_income: 74_500
     # 74,500 is below the 2025 limit of 75,000.
     il_scretd_income_eligible: true
+
+- name: A carryover entered as own and estate or trust amounts counts the same.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 77_000
+        # No sales this year; the two carryovers are the whole net loss.
+        long_term_capital_gains: -3_000
+        own_long_term_capital_loss_carryover: 1_000
+        estate_or_trust_long_term_capital_loss_carryover: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+  output:
+    # AGI = 77,000 - 3,000 = 74,000. The 1,000 + 2,000 of carryover deducted
+    # is added back (3.07(G)): 77,000.
+    il_scretd_household_income: 77_000

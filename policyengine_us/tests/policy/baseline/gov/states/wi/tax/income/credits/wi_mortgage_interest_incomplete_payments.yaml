@@ -1,0 +1,354 @@
+- name: Wisconsin halves equity interest even when the federal amount rounds down
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &equity
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_non_acquisition_debt: 200_000
+    home_mortgage_interest: 5_000.01
+  output:
+    # Interest x $100,000 / $200,000 x 5%, to the nearest cent.
+    wi_itemized_deduction_credit_potential: 125
+
+- name: Wisconsin halves equity interest when the federal amount rounds up
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *equity
+    home_mortgage_interest: 5_000.02
+  output:
+    wi_itemized_deduction_credit_potential: 125
+
+- name: Wisconsin applies the equity cap near the next dollar
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *equity
+    home_mortgage_interest: 5_000.99
+  output:
+    wi_itemized_deduction_credit_potential: 125.02
+
+- name: Joint filers share one Wisconsin equity limit
+  period: 2026
+  input:
+    people:
+      head:
+        home_mortgage_interest: 5_000
+      spouse:
+        home_mortgage_interest: 2_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000
+        first_home_non_acquisition_debt: 200_000
+    households:
+      home:
+        members: [head, spouse]
+        state_code: WI
+  output:
+    # ($5,000 + $2,000) x 1/2 x 5%.
+    wi_itemized_deduction_credit_potential: 175
+
+- name: Missing points cannot reduce purchase interest below the federal deduction
+  period: 2026
+  input: &purchase
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_mortgage_balance: 1_250_000
+    deductible_mortgage_interest: 30_000
+    home_mortgage_interest: 30_000
+  output:
+    # $30,000 x 5%.
+    wi_itemized_deduction_credit_potential: 1_500
+
+- name: Wisconsin includes reported points before limiting purchase interest
+  period: 2026
+  input:
+    <<: *purchase
+    home_mortgage_points: 20_000
+  output:
+    # $50,000 x 1,100 / 1,250 x 5%.
+    wi_itemized_deduction_credit_potential: 2_200
+
+- name: Wisconsin excludes only known outside interest in 2021
+  period: 2021
+  input: &outside
+    state_code: WI
+    adjusted_gross_income: 200_000
+    first_home_mortgage_balance: 200_000
+    second_home_mortgage_balance: 20_000
+    second_home_is_out_of_state: true
+    deductible_mortgage_interest: 11_000
+    second_residence_mortgage_interest: 1_000
+  output:
+    # ($11,000 - $1,000) x 5%.
+    wi_itemized_deduction_credit_potential: 500
+
+- name: Wisconsin excludes only known outside interest in 2025
+  period: 2025
+  input: *outside
+  output:
+    wi_itemized_deduction_credit_potential: 500
+
+- name: First-home debt determines the outside share independently for each family
+  period: 2026
+  input:
+    people:
+      alice: &payments
+        deductible_mortgage_interest: 11_000
+        second_residence_mortgage_interest: 1_000
+      ben: *payments
+    tax_units:
+      both:
+        members: [alice]
+        adjusted_gross_income: 200_000
+        first_home_mortgage_balance: 200_000
+        second_home_mortgage_balance: 20_000
+        second_home_is_out_of_state: true
+      second_only:
+        members: [ben]
+        adjusted_gross_income: 200_000
+        second_home_mortgage_balance: 20_000
+        second_home_is_out_of_state: true
+    households:
+      first:
+        members: [alice]
+        state_code: WI
+      second:
+        members: [ben]
+        state_code: WI
+  output:
+    wi_itemized_deduction_credit_potential: [500, 0]
+
+- name: Fully reported payments identify the outside interest
+  period: 2026
+  input:
+    <<: *outside
+    home_mortgage_interest: 10_000
+  output:
+    wi_itemized_deduction_credit_potential: 500
+
+- name: Without balances the only payment identifies an outside purchase
+  period: 2026
+  input:
+    <<: *outside
+    first_home_mortgage_balance: 0
+    second_home_mortgage_balance: 0
+  output:
+    wi_itemized_deduction_credit_potential: 0
+
+- name: Interest on a Wisconsin second home remains eligible
+  period: 2026
+  input:
+    <<: *outside
+    second_home_is_out_of_state: false
+  output:
+    wi_itemized_deduction_credit_potential: 550
+
+- name: A supplied deduction does not override the equity cap on complete payments
+  period: 2026
+  input: &supplied
+    <<: *equity
+    deductible_mortgage_interest: 5_000
+    home_mortgage_interest: 5_000
+  output:
+    wi_itemized_deduction_credit_potential: 125
+
+- name: A five-cent shortfall is within the payment tolerance
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *supplied
+    home_mortgage_interest: 4_999.95
+  output:
+    wi_itemized_deduction_credit_potential: 125
+
+- name: A ten-cent shortfall leaves the supplied deduction intact
+  period: 2026
+  input:
+    <<: *supplied
+    home_mortgage_interest: 4_999.90
+  output:
+    wi_itemized_deduction_credit_potential: 250
+
+- name: Fully reported payments identify outside interest in 2021
+  period: 2021
+  input: &complete
+    <<: *outside
+    home_mortgage_interest: 10_000
+  output:
+    wi_itemized_deduction_credit_potential: 500
+
+- name: Fully reported payments identify outside interest in 2025
+  period: 2025
+  input: *complete
+  output:
+    wi_itemized_deduction_credit_potential: 500
+
+- name: Only the outside balance is reported in 2021
+  period: 2021
+  input: &second_only
+    <<: *outside
+    first_home_mortgage_balance: 0
+  output:
+    wi_itemized_deduction_credit_potential: 0
+
+- name: Only the outside balance is reported in 2025
+  period: 2025
+  input: *second_only
+  output:
+    wi_itemized_deduction_credit_potential: 0
+
+- name: Neither balance is reported in 2021
+  period: 2021
+  input: &no_balances
+    <<: *second_only
+    second_home_mortgage_balance: 0
+  output:
+    wi_itemized_deduction_credit_potential: 0
+
+- name: Neither balance is reported in 2025
+  period: 2025
+  input: *no_balances
+  output:
+    wi_itemized_deduction_credit_potential: 0
+
+- name: Wisconsin second-home interest remains eligible in 2021
+  period: 2021
+  input: &inside
+    <<: *outside
+    second_home_is_out_of_state: false
+  output:
+    wi_itemized_deduction_credit_potential: 550
+
+- name: Wisconsin second-home interest remains eligible in 2025
+  period: 2025
+  input: *inside
+  output:
+    wi_itemized_deduction_credit_potential: 550
+
+- name: Wisconsin allocates missing points by reported payments in 2025
+  period: 2025
+  input: &missing_points
+    state_code: WI
+    adjusted_gross_income: 200_000
+    second_home_is_out_of_state: true
+    first_home_mortgage_balance: 200_000
+    second_home_mortgage_balance: 200_000
+    home_mortgage_interest: 1_100
+    second_residence_mortgage_interest: 14_700
+    deductible_mortgage_interest: 16_800
+  output:
+    # (a) These entries fit both (b) and (c). Keep main's amount until
+    # the points are entered: $16,800 x 1,100 / 15,800 x 5%.
+    wi_itemized_deduction_credit_potential: 58.4810
+
+- name: Wisconsin allocates missing points by reported payments in 2026
+  period: 2026
+  input: *missing_points
+  output:
+    wi_itemized_deduction_credit_potential: 58.4810
+
+- name: Wisconsin includes first-home points in 2025
+  period: 2025
+  input: &first_points
+    <<: *missing_points
+    home_mortgage_points: 1_000
+  output:
+    # (b) ($1,100 + $1,000) x 5%.
+    wi_itemized_deduction_credit_potential: 105.0000
+
+- name: Wisconsin includes first-home points in 2026
+  period: 2026
+  input: *first_points
+  output:
+    wi_itemized_deduction_credit_potential: 105.0000
+
+- name: Wisconsin excludes outside second-home points in 2025
+  period: 2025
+  input: &second_points
+    <<: *missing_points
+    second_residence_mortgage_points: 1_000
+  output:
+    # (c) $1,100 x 5%.
+    wi_itemized_deduction_credit_potential: 55.0000
+
+- name: Wisconsin excludes outside second-home points in 2026
+  period: 2026
+  input: *second_points
+  output:
+    wi_itemized_deduction_credit_potential: 55.0000
+
+- name: Wisconsin attributes unreported payments to a first-home purchase in 2025
+  period: 2025
+  input: &missing_first
+    state_code: WI
+    adjusted_gross_income: 200_000
+    second_home_is_out_of_state: true
+    first_home_mortgage_balance: 200_000
+    second_home_mortgage_balance: 200_000
+    second_residence_mortgage_interest: 4_000
+    deductible_mortgage_interest: 19_000
+  output:
+    # (d) ($19,000 - $4,000) x 5%.
+    wi_itemized_deduction_credit_potential: 750.0000
+
+- name: Wisconsin attributes unreported payments to a first-home purchase in 2026
+  period: 2026
+  input: *missing_first
+  output:
+    wi_itemized_deduction_credit_potential: 750.0000
+
+- name: Wisconsin limits reported payments with missing points and an outside purchase
+  period: 2026
+  input: &above_limit
+    <<: *missing_points
+    first_home_mortgage_balance: 250_000
+    second_home_mortgage_balance: 1_000_000
+    home_mortgage_interest: 10_000
+    second_residence_mortgage_interest: 20_000
+    deductible_mortgage_interest: 30_000
+  output:
+    # (e) These entries fit both (f) and (g). Keep main's amount until
+    # the points are entered: $30,000 x 1,100 / 1,250 x 1/3 x 5%.
+    wi_itemized_deduction_credit_potential: 440.0000
+
+- name: Wisconsin includes first-home points above the loan limit
+  period: 2026
+  input:
+    <<: *above_limit
+    home_mortgage_points: 20_000
+  output:
+    # (f) $50,000 x 0.88 x 30/50 x 5%.
+    wi_itemized_deduction_credit_potential: 1_320.0000
+
+- name: Wisconsin excludes outside second-home points above the loan limit
+  period: 2026
+  input:
+    <<: *above_limit
+    second_residence_mortgage_points: 20_000
+  output:
+    # (g) $50,000 x 0.88 x 10/50 x 5%.
+    wi_itemized_deduction_credit_potential: 440.0000
+
+- name: Wisconsin preserves the federal minimum for two in-state purchases
+  period: 2026
+  input:
+    <<: *above_limit
+    second_home_is_out_of_state: false
+  output:
+    # (h) $30,000 x 5%.
+    wi_itemized_deduction_credit_potential: 1_500.0000
+
+- name: First-home equity debt alone receives no federal purchase interest in 2025
+  period: 2025
+  input:
+    <<: *missing_first
+    first_home_mortgage_balance: 0
+    first_home_non_acquisition_debt: 200_000
+    second_residence_mortgage_interest: 10_000
+    deductible_mortgage_interest: 11_000
+  output:
+    # (i) All $11,000 belongs to the outside purchase.
+    wi_itemized_deduction_credit_potential: 0.0000

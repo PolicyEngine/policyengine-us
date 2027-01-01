@@ -1,0 +1,837 @@
+# C-120-FITAP, pages 1-3. The 12-year gap is a model assumption.
+- name: Grown son on his own return
+  period: 2026
+  input: &home
+    people:
+      mother: &mother {person_id: 1, age: 40}
+      child: &child {person_id: 2, age: 10}
+      adult: &son {person_id: 3, age: 20}
+    tax_units:
+      family: {members: [mother, child]}
+      other: {members: [adult]}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      a: {members: [adult]}
+    spm_units:
+      family: {members: [mother, child, adult], is_tanf_enrolled: true}
+    households:
+      home: {members: [mother, child, adult], state_code: LA}
+  output: &two
+    la_fitap: 4512 # 12 x 376 for mother and child.
+    la_fitap_flat_grant: {"2026-01": 376}
+    la_fitap_outside_filing_unit: {"2026-01": [false, false, true]}
+
+- name: Grown son claimed as a dependent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: {<<: *son, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, adult]}
+  output: *two # Tax dependency leaves 12 x 376 unchanged.
+
+- name: Grown son's wages do not close the income test
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: &worker {<<: *son, employment_income_before_lsr: 24_000}
+  output:
+    la_fitap: 4512 # 12 x 376 excluding the son's 2,000 - 1,020.
+
+- name: Mother earns 1200 monthly
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &earner {<<: *mother, employment_income_before_lsr: 14_400}
+      child: *child
+      adult: *son
+  output:
+    la_fitap: 2352 # 12 x (376 - 180).
+
+- name: Both mother and grown son earn wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *earner
+      child: *child
+      adult: {<<: *son, employment_income_before_lsr: 18_000}
+  output:
+    la_fitap: 2352 # 12 x (376 - 180), excluding the son's 480.
+
+- name: Fractional monthly wages before rounding the deficit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, employment_income_before_lsr: 13_000}
+      child: *child
+      adult: {<<: *son, employment_income_before_lsr: 17_000}
+  output:
+    la_fitap: 3744 # 12 x floor(376 - (13,000 / 12 - 1,020)) = 12 x 312.
+
+- name: Eleven years older than the child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: &young {<<: *son, age: 21}
+  output:
+    la_fitap: 4512 # 12 x 376 for two.
+
+- name: Twelve years older can be a parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: &older {<<: *son, age: 22}
+  output:
+    la_fitap: 5808 # 12 x 484 for three.
+
+- name: Brother aged 18 with unknown schooling
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: {<<: *son, age: 18}
+  output:
+    la_fitap: 5808 # Possible pupil, 12 x 484.
+
+- name: Brother aged 19
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: {<<: *son, age: 19}
+  output:
+    la_fitap: 4512 # 12 x 376 for two.
+
+- name: Deficit at minimum payment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, employment_income_before_lsr: 16_632}
+      child: *child
+      adult: *son
+  output:
+    la_fitap: 120 # 12 x (376 - 366).
+
+- name: Deficit one dollar below minimum
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, employment_income_before_lsr: 16_644}
+      child: *child
+      adult: *son
+  output:
+    la_fitap: 0 # 376 - 367 = 9, below 10.
+
+- name: Shared parent identifies a grown sibling
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &older_mother {<<: *mother, age: 45}
+      child: &five {<<: *child, age: 5, parent_1_id: 1}
+      adult: &sibling {<<: *older, parent_1_id: 1}
+  output: *two # 12 x 376 even with a 17-year age gap.
+
+- name: Missing sibling link leaves parenthood possible
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *older_mother
+      child: *five
+      adult: *older
+  output:
+    la_fitap: 5808 # 12 x 484 for three.
+    la_fitap_flat_grant: {"2026-01": 484}
+    la_fitap_outside_filing_unit: {"2026-01": [false, false, false]}
+
+- name: Grandmother's retirement income
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &daughter {person_id: 1, age: 35, parent_1_id: 3}
+      child: &eight {person_id: 2, age: 8, parent_1_id: 1}
+      adult: &retired {person_id: 3, age: 60, social_security_retirement: 9_600}
+  output:
+    la_fitap: 4512 # 12 x 376 excluding 800 monthly.
+
+- name: Grandmother without income
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *daughter
+      child: *eight
+      adult: &grandmother {person_id: 3, age: 60}
+  output:
+    la_fitap: 4512 # 12 x 376 for two.
+
+- name: Missing grandparent link with retirement income
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &unlinked {person_id: 1, age: 35}
+      child: *eight
+      adult: *retired
+  output:
+    la_fitap: 0 # 800 exceeds 484.
+
+- name: Missing grandparent link without retirement income
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *unlinked
+      child: *eight
+      adult: *grandmother
+  output:
+    la_fitap: 5808 # 12 x 484 for three possible members.
+
+- name: Unmarried partner and second parent elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: &both {<<: *child, parent_1_id: 1, parent_2_id: 99}
+      adult: &partner {<<: *worker, age: 38}
+  output:
+    la_fitap: 4512 # 12 x 376 excluding 980.
+
+- name: Unmarried partner could be the other parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: &linked {<<: *child, parent_1_id: 1}
+      adult: *partner
+  output:
+    la_fitap: 0 # 980 exceeds 484.
+
+- name: Unmarried partner is the other parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: {<<: *linked, parent_2_id: 3}
+      adult: *partner
+  output:
+    la_fitap: 0 # 980 exceeds 484.
+
+- name: Stepparent when both parents are named
+  period: 2026
+  input: &married
+    <<: *home
+    people:
+      mother: *mother
+      child: *both
+      adult: {<<: *son, age: 36}
+    tax_units:
+      family: {members: [mother, adult, child]}
+    marital_units:
+      couple: {members: [mother, adult]}
+      c: {members: [child]}
+  output:
+    la_fitap: 5808 # 12 x 484 including the husband.
+
+- name: Stepparent only eleven years older
+  period: 2026
+  input:
+    <<: *married
+    people:
+      mother: *mother
+      child: *child
+      adult: *young
+  output:
+    la_fitap: 5808 # 12 x 484 including the young husband.
+
+- name: Grandmother cares for child with younger aunt present
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {person_id: 1, age: 60}
+      child: {person_id: 2, age: 14}
+      adult: {person_id: 3, age: 25}
+  output:
+    la_fitap: 4512 # 12 x 376 for caretaker and child.
+
+- name: Older sister is the only caretaker
+  period: 2026
+  input:
+    people:
+      sister: {person_id: 1, age: 25}
+      brother: {person_id: 2, age: 15}
+    tax_units: {family: {members: [sister, brother]}}
+    marital_units: {s: {members: [sister]}, b: {members: [brother]}}
+    spm_units: {family: {members: [sister, brother], is_tanf_enrolled: true}}
+    households: {home: {members: [sister, brother], state_code: LA}}
+  output:
+    la_fitap: 4512 # 12 x 376 retaining the only caretaker.
+
+- name: Minor mother with her baby and mother
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: {<<: *linked, age: 17}
+      adult: {person_id: 3, age: 1, parent_1_id: 2}
+    tax_units: {family: {members: [mother, child, adult]}}
+  output:
+    la_fitap: 5808 # 12 x 484 including the minor parent's baby.
+
+- name: Grown daughter is herself a parent
+  period: 2026
+  input:
+    people:
+      mother: *older_mother
+      child: *linked
+      daughter: *sibling
+      baby: {person_id: 4, age: 1, parent_1_id: 3}
+    tax_units: {t: {members: [mother, child]}, u: {members: [daughter, baby]}}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      d: {members: [daughter]}
+      b: {members: [baby]}
+    spm_units:
+      family: {members: [mother, child, daughter, baby], is_tanf_enrolled: true}
+    households:
+      home: {members: [mother, child, daughter, baby], state_code: LA}
+  output:
+    la_fitap: 6816 # One SPM unit retains both parents, 12 x 568.
+
+- name: Son reports an unlinked child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: {<<: *son, own_children_in_household: 1}
+  output:
+    la_fitap: 5808 # 12 x 484 retaining a possible parent.
+
+- name: Explicit defaults are unknown links
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother:
+        <<: *mother
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_in_secondary_school: false
+      child: {<<: *child, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, is_in_secondary_school: false}
+      adult: {<<: *son, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, is_in_secondary_school: false}
+  output:
+    la_fitap: 4512 # 12 x 376 as with omitted defaults.
+
+- name: Mother on SSI is still a resident parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, ssi: 7_200}
+      child: *child
+      adult: *son
+  output:
+    la_fitap: 2928 # 12 x 244 for the child alone.
+
+- name: Son on SSI excluded only once
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: {<<: *son, ssi: 7_200}
+  output:
+    la_fitap: 4512 # 12 x 376 for two.
+
+- name: Support reported by the grown son still counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      adult: {<<: *son, child_support_received: 1_200}
+  output:
+    la_fitap: 3312 # B-620-8, 12 x (376 - 100).
+
+- name: Last month before the change
+  period: 2017
+  input: *home
+  output:
+    la_fitap: {"2017-12": 240} # Three-person monthly rate.
+
+- name: First month of the change
+  period: 2018
+  input: *home
+  output:
+    la_fitap: {"2018-01": 188} # Two-person monthly rate.
+
+- name: Grown son beside unrelated partner with parent links
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *child
+      adult: *worker
+      parent: &parent {person_id: 4, age: 40}
+      kid: &kid {person_id: 5, age: 10, parent_1_id: 4, parent_2_id: 99}
+      partner: &other_worker {<<: *partner, person_id: 6}
+    tax_units:
+      a: &ta {members: [mother, child]}
+      b: &tb {members: [adult]}
+      c: &tc {members: [parent, kid]}
+      d: &td {members: [partner]}
+    marital_units:
+      m: &mm {members: [mother]}
+      c: &mc {members: [child]}
+      a: *tb
+      p: &mp {members: [parent]}
+      k: &mk {members: [kid]}
+      u: *td
+    spm_units:
+      first: &sa {members: [mother, child, adult], is_tanf_enrolled: true}
+      second: &sb {members: [parent, kid, partner], is_tanf_enrolled: true}
+    households:
+      first: &ha {members: [mother, child, adult], state_code: LA}
+      second: &hb {members: [parent, kid, partner], state_code: LA}
+  output:
+    la_fitap: [4512, 4512] # Both exclude 980 and receive 12 x 376.
+
+- name: Unrelated partner with parent links first
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      kid: *kid
+      partner: *other_worker
+      mother: *mother
+      child: *child
+      adult: *worker
+    tax_units: {c: *tc, d: *td, a: *ta, b: *tb}
+    marital_units: {p: *mp, k: *mk, u: *td, m: *mm, c: *mc, a: *tb}
+    spm_units: {first: *sb, second: *sa}
+    households: {first: *hb, second: *ha}
+  output:
+    la_fitap: [4512, 4512] # 12 x 376 each in reverse order.
+
+- name: Grown son beside a smaller family with earnings
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *child
+      adult: *worker
+      parent: &single {person_id: 4, age: 30, employment_income_before_lsr: 14_400}
+      kid: &small {person_id: 5, age: 5}
+    tax_units: {a: *ta, b: *tb, c: *tc}
+    marital_units: {m: *mm, c: *mc, a: *tb, p: *mp, k: *mk}
+    spm_units:
+      first: *sa
+      second: &sc {members: [parent, kid], is_tanf_enrolled: true}
+    households:
+      first: *ha
+      second: &hc {members: [parent, kid], state_code: LA}
+  output:
+    la_fitap: [4512, 2352] # 12 x 376 and 12 x (376 - 180).
+
+- name: Smaller family with earnings first
+  period: 2026
+  input:
+    people:
+      parent: *single
+      kid: *small
+      mother: *mother
+      child: *child
+      adult: *worker
+    tax_units: {c: *tc, a: *ta, b: *tb}
+    marital_units: {p: *mp, k: *mk, m: *mm, c: *mc, a: *tb}
+    spm_units: {first: *sc, second: *sa}
+    households: {first: *hc, second: *ha}
+  output:
+    la_fitap: [2352, 4512] # 12 x (376 - 180) and 12 x 376.
+
+# B-620-49 leaves out all income of a mother on SSI. The son's pay is no
+# income of the unit either, so nothing reduces the child's 244 a month.
+- name: Mother on SSI with Social Security beside a working son
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &recipient {<<: *mother, ssi: 7_200, social_security_retirement: 1_584}
+      child: *child
+      adult: &part_time {<<: *son, employment_income_before_lsr: 7_200}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap: 2928 # 12 x 244 for the child alone.
+
+- name: Mother on SSI with more Social Security beside a working son
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, ssi: 7_200, social_security_retirement: 3_600}
+      child: *child
+      adult: *part_time
+  output:
+    la_fitap: 2928 # 12 x 244 for the child alone.
+
+- name: Working son aged 19 beside a mother on SSI
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &hundred {<<: *mother, ssi: 7_200, social_security_retirement: 1_200}
+      child: *child
+      adult: {<<: *part_time, age: 19}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap: 2928 # 12 x 244 for the child alone.
+
+- name: Working son aged 18 beside a mother on SSI
+  # He may be a pupil and stays in the unit. His 600 a month exceeds the 120
+  # deduction, so the yearly rule keeps counting his mother's 100.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *hundred
+      child: *child
+      adult: {<<: *part_time, age: 18}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap: 3312 # 12 x (376 - 100) for two.
+
+- name: Mother on SSI and working son beside a smaller family with earnings
+  period: 2026
+  input:
+    people:
+      mother: *recipient
+      child: *child
+      adult: *part_time
+      parent: *single
+      kid: *small
+    tax_units: {a: *ta, b: *tb, c: *tc}
+    marital_units: {m: *mm, c: *mc, a: *tb, p: *mp, k: *mk}
+    spm_units: {first: *sa, second: *sc}
+    households: {first: *ha, second: *hc}
+  output:
+    la_fitap_ssi_income_rule_applies: [true, false]
+    la_fitap: [2928, 2352] # 12 x 244 and 12 x (376 - 180).
+
+- name: Smaller family with earnings before the mother on SSI
+  period: 2026
+  input:
+    people:
+      parent: *single
+      kid: *small
+      mother: *recipient
+      child: *child
+      adult: *part_time
+    tax_units: {c: *tc, a: *ta, b: *tb}
+    marital_units: {p: *mp, k: *mk, m: *mm, c: *mc, a: *tb}
+    spm_units: {first: *sc, second: *sa}
+    households: {first: *hc, second: *ha}
+  output:
+    la_fitap_ssi_income_rule_applies: [false, true]
+    la_fitap: [2352, 2928] # 12 x (376 - 180) and 12 x 244.
+
+- name: Second parent of 21 marked as a parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &thirty_two {<<: *mother, age: 32}
+      child: *linked
+      adult: &marked {<<: *young, is_parent: true, employment_income_before_lsr: 21_000}
+  output:
+    la_fitap: 0 # 21,000 / 12 - 1,020 = 730 exceeds 484.
+
+- name: The same adult without the mark
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *thirty_two
+      child: *linked
+      adult: &unmarked {<<: *young, employment_income_before_lsr: 21_000}
+  output:
+    la_fitap: 4512 # 12 x 376 excluding 730.
+
+- name: Marked parent beside a family without the mark
+  period: 2026
+  input: &marks
+    people:
+      mother: *thirty_two
+      child: *linked
+      adult: *marked
+      mother2: {person_id: 11, age: 32}
+      child2: {person_id: 12, age: 10, parent_1_id: 11}
+      adult2: {person_id: 13, age: 21, employment_income_before_lsr: 21_000}
+      mother3: {person_id: 21, age: 40}
+      child3: {person_id: 22, age: 10}
+      adult3: {person_id: 23, age: 20, own_children_in_household: 1}
+    tax_units:
+      a: *ta
+      b: *tb
+      e: &te {members: [mother2, child2]}
+      f: &tf {members: [adult2]}
+      g: &tg {members: [mother3, child3]}
+      h: &th {members: [adult3]}
+    marital_units:
+      m: *mm
+      c: *mc
+      a: *tb
+      m2: {members: [mother2]}
+      c2: {members: [child2]}
+      a2: *tf
+      m3: {members: [mother3]}
+      c3: {members: [child3]}
+      a3: *th
+    spm_units:
+      first: *sa
+      second: &sm2 {members: [mother2, child2, adult2], is_tanf_enrolled: true}
+      third: &sm3 {members: [mother3, child3, adult3], is_tanf_enrolled: true}
+    households:
+      first: *ha
+      second: &hm2 {members: [mother2, child2, adult2], state_code: LA}
+      third: &hm3 {members: [mother3, child3, adult3], state_code: LA}
+  output:
+    la_fitap: [0, 4512, 5808] # 730 exceeds 484, then 12 x 376 and 12 x 484.
+
+- name: Marked parent after the families without the mark
+  period: 2026
+  input:
+    <<: *marks
+    spm_units: {third: *sm3, second: *sm2, first: *sa}
+    households: {third: *hm3, second: *hm2, first: *ha}
+  output:
+    la_fitap: [5808, 4512, 0] # The same three amounts in reverse order.
+
+- name: A count of own children cannot concern a child whose parents are both named
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *both
+      adult: {<<: *partner, own_children_in_household: 1}
+  output:
+    la_fitap: 4512 # 12 x 376 excluding 980.
+
+- name: Grandparent caring for a child beside an unrelated parent
+  # Both parents of the child live elsewhere. Neither adult is ruled in, so
+  # all four stay and 600 a month exceeds 568. It also exceeds the 376 for
+  # the grandparent and the child alone.
+  period: 2026
+  input:
+    people:
+      grandparent: {person_id: 1, age: 55, social_security_retirement: 7_200}
+      grandchild: {person_id: 2, age: 9, parent_1_id: 98, parent_2_id: 99}
+      housemate: {person_id: 3, age: 51, own_children_in_household: 1}
+      grown: {person_id: 4, age: 20}
+    tax_units:
+      a: {members: [grandparent, grandchild]}
+      b: &hm {members: [housemate]}
+      c: &gr {members: [grown]}
+    marital_units:
+      a: {members: [grandparent]}
+      b: {members: [grandchild]}
+      c: *hm
+      d: *gr
+    spm_units:
+      all: {members: [grandparent, grandchild, housemate, grown], is_tanf_enrolled: true}
+    households:
+      all: {members: [grandparent, grandchild, housemate, grown], state_code: LA}
+  output:
+    la_fitap: 0
+    la_fitap_outside_filing_unit: {"2026-01": [false, false, false, false]}
+
+- name: Entered grant and income before the earnings deductions start in July 2000
+  period: 2000-01
+  input:
+    age: {2000: 30}
+    state_code: LA
+    la_fitap_eligible: true
+    la_fitap_flat_grant: 188
+    la_fitap_countable_income: 0
+  output:
+    la_fitap: 188 # 188 - 0, without looking for a deduction.
+
+# C-120-FITAP and LAC 67:III.1229(D). The daughter shares her brother's
+# mother. Her own son (20) has no parent ids. Neither adult belongs to
+# the unit, leaving the mother and boy with 376 monthly, 12 x 376 = 4,512.
+- name: Grown sister marked as a parent earning 1212 a month
+  period: 2026
+  input: &generations
+    people:
+      mother: &matriarch {person_id: 1, age: 56}
+      daughter: &working_sister {person_id: 2, age: 38, parent_1_id: 1, is_parent: true, employment_income_before_lsr: 14_544}
+      boy: &brother {person_id: 3, age: 15, parent_1_id: 1}
+      grandson: &grandson {person_id: 4, age: 20}
+    tax_units:
+      family: &mother_boy {members: [mother, boy]}
+      daughter: &daughter_alone {members: [daughter]}
+      grandson: &grandson_alone {members: [grandson]}
+    marital_units: &separate
+      mother: *mm
+      daughter: *daughter_alone
+      boy: {members: [boy]}
+      grandson: *grandson_alone
+    spm_units:
+      family: {members: [mother, daughter, boy, grandson], is_tanf_enrolled: true}
+    households:
+      home: {members: [mother, daughter, boy, grandson], state_code: LA}
+  output: &mother_and_boy
+    la_fitap: 4512
+    la_fitap_flat_grant: {"2026-01": 376}
+    la_fitap_outside_filing_unit: {"2026-01": [false, true, false, true]}
+
+- name: Grown sister marked as a parent earning 1200 a month
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      mother: *matriarch
+      daughter: {<<: *working_sister, employment_income_before_lsr: 14_400}
+      boy: *brother
+      grandson: *grandson
+  output: *mother_and_boy # Her wages leave 12 x 376 unchanged.
+
+- name: Grown sister reporting one child and earning 1212 a month
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      mother: *matriarch
+      daughter:
+        <<: &sister_count {person_id: 2, age: 38, parent_1_id: 1, own_children_in_household: 1}
+        employment_income_before_lsr: 14_544
+      boy: *brother
+      grandson: *grandson
+  output: *mother_and_boy # Her child count leaves 12 x 376 unchanged.
+
+- name: Grown sister reporting one child and earning 1200 a month
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      mother: *matriarch
+      daughter: {<<: *sister_count, employment_income_before_lsr: 14_400}
+      boy: *brother
+      grandson: *grandson
+  output: *mother_and_boy # Her wages leave 12 x 376 unchanged.
+
+# The grandson's 121 x 12 = 1,452 is outside the unit. Social Security
+# belongs to the SSI recipient and is excluded in April under section
+# 1229(A)(27) and in May under B-620-49.
+- name: Grown sister and mother on SSI
+  period: 2023
+  input:
+    <<: *generations
+    people:
+      mother: {<<: *matriarch, ssi: 7_200, social_security_retirement: 2_880}
+      daughter: *sister_count
+      boy: *brother
+      grandson: &working_grandson {<<: *grandson, employment_income_before_lsr: 1_452}
+  output:
+    la_fitap: {"2023-04": 244, "2023-05": 244} # Boy alone, 244 - 0.
+
+- name: Grown sister and pupil on SSI
+  period: 2023
+  input:
+    people:
+      mother: *matriarch
+      daughter: *sister_count
+      boy: *brother
+      grandson: *working_grandson
+      pupil: {person_id: 5, age: 16, parent_1_id: 1, is_in_secondary_school: true, ssi: 7_200, social_security_retirement: 2_304}
+    tax_units:
+      family: {members: [mother, boy, pupil]}
+      daughter: *daughter_alone
+      grandson: *grandson_alone
+    marital_units:
+      <<: *separate
+      pupil: {members: [pupil]}
+    spm_units:
+      family: {members: [mother, daughter, boy, grandson, pupil], is_tanf_enrolled: true}
+    households:
+      home: {members: [mother, daughter, boy, grandson, pupil], state_code: LA}
+  output:
+    la_fitap: {"2023-04": 376, "2023-05": 376} # Mother and boy, 376 - 0.
+
+- name: Grown sister beside an unrelated possible parent
+  period: 2026
+  input: &two_homes
+    people:
+      mother: *matriarch
+      daughter: *working_sister
+      boy: *brother
+      grandson: *grandson
+      mother3: &other_mother {person_id: 21, age: 40}
+      child3: &other_child {person_id: 22, age: 10}
+      adult3: &other_adult {person_id: 23, age: 23, own_children_in_household: 1}
+    tax_units: {a: *mother_boy, b: *daughter_alone, c: *grandson_alone, g: *tg, h: *th}
+    marital_units:
+      <<: *separate
+      m3: {members: [mother3]}
+      c3: {members: [child3]}
+      a3: *th
+    spm_units:
+      first: &four_people {members: [mother, daughter, boy, grandson], is_tanf_enrolled: true}
+      second: *sm3
+    households:
+      first: &four_home {members: [mother, daughter, boy, grandson], state_code: LA}
+      second: *hm3
+  output:
+    la_fitap: [4512, 5808] # 12 x 376 and 12 x 484 at a 13-year gap.
+
+- name: Grown sister after an unrelated possible parent
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      mother3: *other_mother
+      child3: *other_child
+      adult3: *other_adult
+      mother: *matriarch
+      daughter: *working_sister
+      boy: *brother
+      grandson: *grandson
+    spm_units: {second: *sm3, first: *four_people}
+    households: {second: *hm3, first: *four_home}
+  output:
+    la_fitap: [5808, 4512] # 12 x 484 and 12 x 376 in reverse order.

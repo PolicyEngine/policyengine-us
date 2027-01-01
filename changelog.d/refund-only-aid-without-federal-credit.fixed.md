@@ -1,0 +1,1 @@
+Restore Covered Connecticut, Massachusetts ConnectorCare and Washington Cascade Care Savings for otherwise eligible couples who file jointly only for a refund when a reform abolishes the federal premium tax credit.

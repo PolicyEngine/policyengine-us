@@ -1,0 +1,126 @@
+# 7 CFR 273.24(k): no countable month before the State has screened the person.
+# California and D.C. began on June 1, 2026, and in D.C. the first full month
+# after the screening is the first that counts (no_countable_month_states). The
+# maximum for one person is $298 a month through September 2026. Fresno County
+# has no area waiver and no modeled county cash aid.
+- name: Case 1, a Californian without an entry for the used months stays as before.
+  period: 2026
+  input:
+    age: 30
+    state_code: CA
+    county_str: FRESNO_COUNTY_CA
+  output:
+    snap:
+      2026-01: 298
+
+- name: Case 2, a Californian with no month used has three from June.
+  period: 2026
+  input:
+    age: 30
+    state_code: CA
+    county_str: FRESNO_COUNTY_CA
+    snap_abawd_countable_months_used: 0
+  output:
+    # January through August: 8 x $298 = $2,384.
+    is_snap_abawd_countable_month:
+      2026-05: false
+      2026-06: true
+      2026-08: true
+      2026-09: false
+    snap:
+      2026-05: 298
+      2026-06: 298
+      2026-08: 298
+      2026-09: 0
+      2026-12: 0
+      2026: 2384
+
+- name: Case 3, D.C. from the end of its waiver to June 2026.
+  period: 2026
+  input:
+    age: 30
+    state_code: DC
+    snap_abawd_countable_months_used: 0
+  output:
+    # Six months that don't count and July through September: 9 x $298.
+    is_snap_abawd_countable_month:
+      2026-01: false
+      2026-06: false
+      2026-07: true
+    snap:
+      2026-01: 298
+      2026-06: 298
+      2026-09: 298
+      2026-10: 0
+      2026: 2682
+
+- name: Case 4, a Californian beside a Texan.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 0
+    spm_units: &two_homes
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: CA, county_str: FRESNO_COUNTY_CA}
+      second_unit: {members: [second], state_code: TX, county_str: TRAVIS_COUNTY_TX}
+  output:
+    snap:
+      2026-03: [298, 298]
+      2026-04: [298, 0]
+      2026-08: [298, 0]
+      2026: [2384, 894]
+
+- name: Case 5, a Texan beside a Californian.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 0
+    spm_units: *two_homes
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: TX, county_str: TRAVIS_COUNTY_TX}
+      second_unit: {members: [second], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    snap:
+      2026-03: [298, 298]
+      2026-04: [0, 298]
+      2026-08: [0, 298]
+      2026: [894, 2384]
+
+- name: Case 6, a Californian couple in which only one works.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 14_400
+        weekly_hours_worked_before_lsr: 40
+      second:
+        age: 40
+        snap_abawd_countable_months_used: 0
+    spm_units: &one_home
+      home: {members: [first, second]}
+    tax_units: *one_home
+    families: *one_home
+    households:
+      home: {members: [first, second], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    meets_snap_work_requirements_person:
+      2026-05: [true, true]
+      2026-08: [true, true]
+      2026-09: [true, false]
