@@ -156,7 +156,8 @@
   period: 2026
   input:
     <<: *adult_care
-    people: {<<: *three, grandmother: &member {<<: *senior, receives_ssi: false}}
+    # A 70-year-old can qualify for calculated SSI even without a report.
+    people: {<<: *three, grandmother: &member {<<: *senior, receives_ssi: false, ssi: 0}}
   output:
     # $587 - earnings + min($200, $175) gives 9 × 369 + 3 × 375.
     va_tanf: 4446
