@@ -1,0 +1,511 @@
+# Wisconsin Shares Handbook §§ 4.1, 4.8, 5.2 and 16.3.
+# Adams County, age 2: $12,000 / 12 = $1,000, below both $8.75 x 153
+# = $1,338.75 and $1,330.53. At $36,000 / $27,320 = 131.8% FPL,
+# the June copayment is $1.39 x 152 = $211.28.
+- name: Case 1a, idle co-parent claimed as a dependent.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &family
+    people: &parents
+      worker: &worker
+        age: {2026: 35}
+        person_id: {2026: 1}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+      other: &idle
+        age: {2026: 34}
+        person_id: {2026: 2}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        tax_unit_role_input: {2026: DEPENDENT}
+      child: &linked
+        age: {2026: 2}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+        tax_unit_role_input: {2026: DEPENDENT}
+    tax_units:
+      joint: &group {members: [worker, other, child]}
+    spm_units:
+      family: *group
+    households:
+      home: &home
+        members: [worker, other, child]
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  # No overlap in approved activities, so no subsidy.
+  output: &denied {wi_shares_activity_eligible: false, wi_shares: 0.0000}
+
+- name: Case 1b, reverse the two parent IDs.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      child: {<<: *linked, parent_1_id: {2026: 2}, parent_2_id: {2026: 1}}
+  # Reversing the links still leaves zero overlap.
+  output: *denied
+
+- name: Case 2a, one weekly hour qualifies.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: &working {<<: *idle, weekly_hours_worked_before_lsr: {2026: 1}}
+  # No minimum hours. $1,000 - $211.28 = $788.72.
+  output: &paid {wi_shares_activity_eligible: true, wi_shares: 788.7200}
+
+- name: Case 2b, earnings establish work without hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, employment_income: {2026: 1_200}}
+  # $37,200 / $27,320 = 136.2% FPL. $1,000 - $1.47 x 152 = $776.56.
+  output: {wi_shares_activity_eligible: true, wi_shares: 776.5600}
+
+- name: Case 3a, full-time student.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, is_full_time_student: {2026: true}}
+  # Full-time study qualifies. $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 3b, full-time college study.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: &college {<<: *idle, is_full_time_college_student: {2026: true}}
+  # College enrollment preserves $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 3c, part-time college study.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, is_part_time_college_student: {2026: true}}
+  # Possible approved study preserves $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 3d, secondary school.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, is_in_secondary_school: {2026: true}}
+  # School enrollment preserves $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 3e, disability and a working co-parent.
+  period: 2026-06
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, is_disabled: {2026: true}}
+  # Possible § 5.2 exemption plus one working parent passes.
+  output: {wi_shares_activity_eligible: true}
+
+- name: Case 3f, permanent and total disability.
+  period: 2026-06
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, is_permanently_and_totally_disabled: {2026: true}}
+  # The working parent meets the other-parent condition in § 5.2.
+  output: {wi_shares_activity_eligible: true}
+
+- name: Case 4a, childless sibling filing alone at 17.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &siblings
+    <<: *family
+    people: &siblings_people
+      worker: *worker
+      other: &teen
+        age: {2026: 17}
+        person_id: {2026: 3}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_full_time_student: {2026: false}
+        tax_unit_role_input: {2026: HEAD}
+      child: &unlinked
+        age: {2026: 2}
+        person_id: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+        tax_unit_role_input: {2026: DEPENDENT}
+    tax_units:
+      parent: &parent_return {members: [worker, child]}
+      sibling: &alone {members: [other]}
+  # Only the working parent is asked. $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 4b, sibling filing alone at 18.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      other: {<<: *teen, age: {2026: 18}}
+  # The adult filer still fails, so the subsidy stays zero.
+  output: *denied
+
+- name: Case 5a, teenager named by the child.
+  period: 2026-06
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      child: {<<: *unlinked, parent_1_id: {2026: 3}}
+  # The ID identifies an idle parent, so the family fails.
+  output: &fails {wi_shares_activity_eligible: false}
+
+- name: Case 5b, teenager reports one own child.
+  period: 2026-06
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      other: {<<: *teen, own_children_in_household: {2026: 1}}
+  # One own child keeps the idle filer in the test.
+  output: *fails
+
+- name: Case 5c, teenager claims a baby.
+  period: 2026-06
+  input:
+    people:
+      <<: *siblings_people
+      baby: {age: {2026: 1}, person_id: {2026: 4}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      parent: *parent_return
+      sibling: {members: [other, baby]}
+    spm_units:
+      family: {members: [worker, other, child, baby]}
+    households:
+      home: {<<: *home, members: [worker, other, child, baby]}
+  # Two people on the teen's return keep the idle filer in the test.
+  output: *fails
+
+- name: Case 6, only minors filing alone.
+  period: 2026-06
+  input:
+    people:
+      other: *teen
+      child: {<<: *unlinked, tax_unit_role_input: {2026: HEAD}, is_full_time_student: {2026: false}}
+    tax_units:
+      teenager: *alone
+      toddler: {members: [child]}
+    spm_units:
+      family: {members: [other, child]}
+    households:
+      home: {<<: *home, members: [other, child]}
+  # No other filer remains, so the idle minors cannot both be excluded.
+  output: *fails
+
+- name: Case 7a, only the working parent is named.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      child: {<<: *unlinked, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+  # One ID cannot establish a pair. $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 7b, only the dependent is named.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      child: {<<: *unlinked, person_id: {2026: 3}, parent_2_id: {2026: 2}}
+  # No link to the filer. $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 7c, counts without links.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      worker: {<<: *worker, own_children_in_household: {2026: 1}}
+      other: {<<: *idle, own_children_in_household: {2026: 1}}
+      child: {<<: *unlinked, person_id: {2026: 3}}
+  # Counts do not link both adults to this child. $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 8, named dependent parent aged 17.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, age: {2026: 17}, is_full_time_student: {2026: false}}
+  # No new test for a minor parent. $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 9, working grandmother claims daughter and grandchild.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      worker: {<<: *worker, age: {2026: 50}}
+      other: {<<: *idle, age: {2026: 25}}
+      child: {<<: *unlinked, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+  # No second ID or guardianship entry. $1,000 - $211.28 = $788.72.
+  output: *paid
+
+- name: Case 10a, October precedes the overlap rule.
+  period: 2024-10
+  input: &family_2024
+    <<: *family
+    people:
+      worker:
+        age: {2024: 35}
+        person_id: {2024: 1}
+        employment_income: {2024: 36_000}
+        weekly_hours_worked_before_lsr: {2024: 40}
+        tax_unit_role_input: {2024: HEAD}
+      other:
+        age: {2024: 34}
+        person_id: {2024: 2}
+        weekly_hours_worked_before_lsr: {2024: 0}
+        tax_unit_role_input: {2024: DEPENDENT}
+      child:
+        age: {2024: 2}
+        person_id: {2024: 3}
+        parent_1_id: {2024: 1}
+        parent_2_id: {2024: 2}
+        childcare_hours_per_week: {2024: 36}
+        pre_subsidy_childcare_expenses: {2024: 12_000}
+        tax_unit_role_input: {2024: DEPENDENT}
+    households:
+      home:
+        members: [worker, other, child]
+        state_code: {2024: WI}
+        county_str: {2024: ADAMS_COUNTY_WI}
+  # The sole filer works, so the prior test passes.
+  output: {wi_shares_activity_eligible: true}
+
+- name: Case 10b, November starts the overlap rule.
+  period: 2024-11
+  input: *family_2024
+  # The idle co-parent has no overlap under § 16.3.
+  output: *fails
+
+- name: Case 11a, unrelated study and parent entries in five homes.
+  period: 2026-06
+  input:
+    people:
+      a1: *worker
+      a2: *idle
+      a3: *linked
+      b1: *worker
+      b2: *working
+      b3: *linked
+      c1: *worker
+      c2: *college
+      c3: *linked
+      d1: *worker
+      d2: *teen
+      d3: *unlinked
+      e1: &single {<<: *worker, age: {2026: 30}, is_full_time_student: {2026: true}, is_parent: {2026: true}}
+      e2: &preschooler {age: {2026: 3}, person_id: {2026: 2}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units:
+      a: &a {members: [a1, a2, a3]}
+      b: &b {members: [b1, b2, b3]}
+      c: &c {members: [c1, c2, c3]}
+      d: &d_return {members: [d1, d3]}
+      teen: &teen_return {members: [d2]}
+      e: &e {members: [e1, e2]}
+    spm_units:
+      a: *a
+      b: *b
+      c: *c
+      d: &d {members: [d1, d2, d3]}
+      e: *e
+    households:
+      a: &ha {<<: *home, members: [a1, a2, a3]}
+      b: &hb {<<: *home, members: [b1, b2, b3]}
+      c: &hc {<<: *home, members: [c1, c2, c3]}
+      d: &hd {<<: *home, members: [d1, d2, d3]}
+      e: &he {<<: *home, members: [e1, e2]}
+  # Only the idle adult fails. Work, college, sibling and single-parent homes pass.
+  output:
+    wi_shares_activity_eligible: [false, true, true, true, true]
+
+- name: Case 11b, reverse the five homes.
+  period: 2026-06
+  input:
+    people:
+      e1: *single
+      e2: *preschooler
+      d1: *worker
+      d2: *teen
+      d3: *unlinked
+      c1: *worker
+      c2: *college
+      c3: *linked
+      b1: *worker
+      b2: *working
+      b3: *linked
+      a1: *worker
+      a2: *idle
+      a3: *linked
+    tax_units:
+      e: *e
+      d: *d_return
+      teen: *teen_return
+      c: *c
+      b: *b
+      a: *a
+    spm_units: {e: *e, d: *d, c: *c, b: *b, a: *a}
+    households: {e: *he, d: *hd, c: *hc, b: *hb, a: *ha}
+  # The same idle adult now fails last.
+  output:
+    wi_shares_activity_eligible: [true, true, true, true, false]
+
+- name: Case 12a, dependent parent with farm profit.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: &farmer {<<: *idle, farm_operations_income: {2026: 1_200}}
+  # ($36,000 + $1,200) / $27,320 = 136.2% FPL. $1,000 - $1.47 x 152 = $776.56.
+  output: {wi_shares_activity_eligible: true, wi_shares: 776.5600}
+
+- name: Case 12b, dependent parent with a farm loss.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, farm_operations_income: {2026: -1_200}}
+  # The loss shows work. ($36,000 - $1,200) / $27,320 = 127.4% FPL.
+  # $1,000 - $1.22 x 152 = $814.56.
+  output: {wi_shares_activity_eligible: true, wi_shares: 814.5600}
+
+- name: Case 12c, dependent parent with zero farm income.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      other: {<<: *idle, farm_operations_income: {2026: 0}}
+  # No hours or farm profit or loss, so no overlapping activity and $0 aid.
+  output: *denied
+
+- name: Case 12d, dependent farmer without recorded hours and January TANF.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &farm_year
+    <<: *family
+    people: &farm_people
+      worker: {<<: *worker, employment_income: {2026: 18_000}}
+      other: &annual_farmer
+        age: {2026: 34}
+        person_id: {2026: 2}
+        tax_unit_role_input: {2026: DEPENDENT}
+        farm_operations_income: {2026: 1_200}
+      child: *linked
+    spm_units:
+      family:
+        <<: *group
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  # $18,000 + $1,200 < $27,320, so no copay. $1,000 is below both
+  # $1,338.75 and $1,330.53. Farm work covers all 12 months x $1,000.
+  output: {wi_shares: 12_000.0000}
+
+- name: Case 12e, farmer filing alone without recorded hours and January TANF.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *farm_year
+    people:
+      <<: *farm_people
+      other: {<<: *annual_farmer, tax_unit_role_input: {2026: HEAD}}
+    tax_units:
+      parent: *parent_return
+      farmer: *alone
+  # Filing separately leaves $19,200 below $27,320. With no copay,
+  # 12 months of farm work give 12 x $1,000 = $12,000.
+  output: {wi_shares: 12_000.0000}
+
+- name: Case 13a, farm profit in the first of two homes.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *worker
+      a2: *farmer
+      a3: *linked
+      b1: *worker
+      b2: *idle
+      b3: *linked
+    tax_units: {a: *a, b: *b}
+    spm_units: {a: *a, b: *b}
+    households: {a: *ha, b: *hb}
+  # The farm home gets $1,000 - $1.47 x 152 = $776.56. No overlap gives $0.
+  output:
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [776.5600, 0.0000]
+
+- name: Case 13b, farm profit in the second of two homes.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b1: *worker
+      b2: *idle
+      b3: *linked
+      a1: *worker
+      a2: *farmer
+      a3: *linked
+    tax_units: {b: *b, a: *a}
+    spm_units: {b: *b, a: *a}
+    households: {b: *hb, a: *ha}
+  # The idle home gets $0 first. The farm home gets $1,000 - $1.47 x 152.
+  output:
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 776.5600]
