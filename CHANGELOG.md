@@ -1,3 +1,16 @@
+## [2.306.29] - 2027-01-01
+
+### Fixed
+
+- In 2023 and 2024, Ohio energy aid keeps the state's printed income limit for households of eight or more that receive SNAP, Ohio Works First or SSI in every month from January to May, or a needs-based veterans' pension. The month of the application isn't an entry, so aid in only some of these months leaves the lower federal limit. By the model, an eight-person household on SNAP with a member aged 60 and propane heat in Franklin County gets $931 instead of $0 at $77,541 in 2023. At $82,887 in 2024 it gets $632 instead of $0, an estimate from the cover of Ohio's draft 2024 payment table.
+
+  SSI for a child who lives with a parent doesn't count, and neither does SSI reduced for a medical stay or by one third in another person's home. A child's SSI counts only if both parent IDs are entered and neither parent lives in the home. Without a monthly age, the year's age holds in every month.
+
+  A household's own answers and amounts decide. A yearly entry counts for every month. Without an entry, the model works out the aid. It doesn't if another household in the same calculation enters a variable that the model would otherwise work out and this household leaves it blank.
+- From 2023, Rhode Island child care assistance leaves a grandparent out of family income, family size and the work test when parent IDs link every child in the home to a parent there and an adult parent to the grandparent. The grandparent's other children with returns of their own leave too if they name the grandparent, unless a child names them as a parent or they are married to a child's parent. If every child names two parents and lives with at least one of them, any other filer leaves as well, such as the mother's unmarried partner, unless that person is married to a child's parent. The grandparent still counts if a child names the grandparent as a parent, if the grandparent is married to a child's parent, or if an adult dependent may be a parent. A parent through 18 whom the grandparent claims still counts as a child. In 2025, a mother earning $38,000 who lives with her child and a grandmother earning $45,000 now receives $8,140 instead of $0 toward a $10,800 care bill.
+- From October 2015 on, Texas TANF grants apply the 90% earned income deduction in the paid months that a worker's monthly count of deductions used identifies. In those months, the pay above $120 of another worker who declined or used up the deduction counts in full, unless the family is entered as already enrolled. A couple with one child and one earner with $5,135 in annual wages, who reports four uses from January through April 2026, receives $1,552 for those months instead of $846.78. A child of 19 or older on a separate return, or one of 18 entered as not a full-time student, no longer counts as a second parent if they have neither income nor children, nobody else can claim them, and their parent IDs name the same parent in the home as those of every younger child. Families who report neither counts nor parent IDs keep their previous amounts.
+
+
 ## [2.306.28] - 2027-01-01
 
 ### Fixed
