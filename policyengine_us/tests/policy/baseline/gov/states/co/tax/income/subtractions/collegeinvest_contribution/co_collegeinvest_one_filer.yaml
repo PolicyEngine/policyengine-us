@@ -493,3 +493,57 @@
       second: {members: [earner, other, child], state_code: CO}
   output:
     co_collegeinvest_subtraction: [2_500, 25_000]
+
+- name: Disabled pensioner aged 49 with a paying sibling aged 36 beside a two-beneficiary return
+  period: 2026
+  input:
+    people:
+      payer: {age: 36, investment_in_529_plan_indv: 21_600}
+      sibling: {age: 49, taxable_private_pension_income: 12_000, is_permanently_and_totally_disabled: true}
+      reporter: {age: 36, count_529_contribution_beneficiaries: 2}
+      relative: {age: 49, taxable_private_pension_income: 12_000, is_permanently_and_totally_disabled: true}
+      other: {age: 36, investment_in_529_plan_indv: 21_600}
+      filer: {age: 49, taxable_private_pension_income: 12_000}
+    marital_units:
+      a: {members: [payer]}
+      b: {members: [sibling]}
+      c: {members: [reporter]}
+      d: {members: [relative]}
+      e: {members: [other]}
+      f: {members: [filer]}
+    tax_units:
+      individual: {members: [payer, sibling], filing_status: SINGLE}
+      total: {members: [reporter, relative], filing_status: SINGLE, investment_in_529_plan: 47_000}
+      control: {members: [other, filer], filing_status: SINGLE}
+    households:
+      one: {members: [payer, sibling], state_code: CO}
+      two: {members: [reporter, relative], state_code: CO}
+      three: {members: [other, filer], state_code: CO}
+  output:
+    # IRC 152(c)(3)(B) permits the disabled sibling to qualify at any age.
+    # C.R.S. 39-22-104(4)(i)(II): min(21,600, 26,200) and min(47,000, 2 × 26,200).
+    # Without disability the sole earner files and paid zero.
+    co_collegeinvest_subtraction: [21_600.0000, 47_000.0000, 0.0000]
+
+- name: Disabled pensioner aged 49 on the two-beneficiary return first and individual payment second
+  period: 2026
+  input:
+    people:
+      reporter: {age: 36, count_529_contribution_beneficiaries: 2}
+      relative: {age: 49, taxable_private_pension_income: 12_000, is_permanently_and_totally_disabled: true}
+      payer: {age: 36, investment_in_529_plan_indv: 21_600}
+      sibling: {age: 49, taxable_private_pension_income: 12_000, is_permanently_and_totally_disabled: true}
+    marital_units:
+      a: {members: [reporter]}
+      b: {members: [relative]}
+      c: {members: [payer]}
+      d: {members: [sibling]}
+    tax_units:
+      total: {members: [reporter, relative], filing_status: SINGLE, investment_in_529_plan: 47_000}
+      individual: {members: [payer, sibling], filing_status: SINGLE}
+    households:
+      one: {members: [reporter, relative], state_code: CO}
+      two: {members: [payer, sibling], state_code: CO}
+  output:
+    # min(47,000, 2 × 26,200) and min(21,600, 26,200) in reverse order.
+    co_collegeinvest_subtraction: [47_000.0000, 21_600.0000]

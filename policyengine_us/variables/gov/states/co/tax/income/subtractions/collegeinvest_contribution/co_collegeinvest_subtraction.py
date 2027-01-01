@@ -58,7 +58,8 @@ class co_collegeinvest_subtraction(Variable):
         "exclude dependent payments. On nonjoint returns, supplied roles or "
         "an explicit head identify the filer. Otherwise, the head or spouse "
         "files if their gross income is the only positive gross income on "
-        "the return and reaches the federal exemption amount. In all other "
+        "the return and reaches the federal exemption amount, unless they "
+        "are permanently and totally disabled and another adult could file. In other "
         "cases, count the head's payments or, if the head paid nothing, "
         "the other adult's payments."
     )
@@ -84,14 +85,20 @@ class co_collegeinvest_subtraction(Variable):
         if has_input_for_period(tax_unit.simulation, "is_tax_unit_head", period):
             supplied = supplied | tax_unit.any(head)
 
-        # Only a head or spouse whose gross income is the only one on the return,
-        # and reaches the exemption amount, can't be the other adult's dependent
-        # (26 U.S.C. 152(d)(1)(B)). Otherwise the entries don't say who files.
+        # Gross income at the exemption amount rules out a qualifying relative
+        # (26 U.S.C. 152(d)(1)(B)). A permanently and totally disabled adult
+        # can still be a qualifying child at any age (152(c)(3)(B)).
         income = members("irs_gross_income", period).astype(float).round(2)
         income = where(members("is_tax_unit_head_or_spouse", period), income, 0)
         limit = parameters(period).gov.irs.income.exemption.amount
         only = tax_unit.sum(income > 0) == 1
-        earner = tax_unit.project(only) & (income >= limit)
+        disabled = members("is_permanently_and_totally_disabled", period)
+        another_adult = tax_unit.sum(filers) > 1
+        earner = (
+            tax_unit.project(only)
+            & (income >= limit)
+            & ~(disabled & tax_unit.project(another_adult))
+        )
         filer = where(tax_unit.project(supplied), head & filers, earner)
         # Core can store false head flags here for another family's entry.
         identified = ~joint & tax_unit.any(filer)
