@@ -145,3 +145,53 @@
   output:
     ri_ui_monetarily_eligible: [true, true]
     ri_ui: [1_540, 1_540]
+
+# Wages of 3,000, 1,000, 1,000 and 1,000 meet 200 x 15 = 3,000 and 400 x 15 = 6,000, for a claim
+# from December 28, 2025. .0385 x (3,000 + 1,000) / 2 = 77, the least for claims from 2025. For
+# those from 2026 it is 82. With $78 of earnings a week there is no week of unemployment, so no
+# waiting week (§ 28-44-14(a)). Without earnings, 4 x 77 = 308.
+- name: A claim that runs past January 1 keeps the weekly minimum of its own start
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      working:
+        age: {2025: 40, 2026: 40}
+        ri_ui_base_period_wages: {2025: 6_000}
+        ri_ui_high_quarter_wages: {2025: 3_000}
+        ri_ui_second_high_quarter_wages: {2025: 1_000}
+        ri_ui_gross_weekly_earnings: {2026: 78}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+      idle:
+        age: {2025: 40, 2026: 40}
+        ri_ui_base_period_wages: {2025: 6_000}
+        ri_ui_high_quarter_wages: {2025: 3_000}
+        ri_ui_second_high_quarter_wages: {2025: 1_000}
+        ri_ui_gross_weekly_earnings: {2026: 0}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+    families:
+      families:
+        members: [working, idle]
+    spm_units:
+      spm_units:
+        members: [working, idle]
+    marital_units:
+      marital_unit_working:
+        members: [working]
+      marital_unit_idle:
+        members: [idle]
+    tax_units:
+      tax_unit_working:
+        members: [working]
+      tax_unit_idle:
+        members: [idle]
+    households:
+      household:
+        members: [working, idle]
+        state_code: {2025: RI, 2026: RI}
+  output:
+    ri_ui_monetarily_eligible: [true, true]
+    ri_ui_weekly_benefit_amount: [77, 77]
+    ri_ui: [0, 308]

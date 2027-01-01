@@ -1,8 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
-from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
-    read_at_benefit_year_start,
-)
+from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
@@ -27,7 +25,9 @@ class ri_ui_weekly_benefit_amount(Variable):
                 person, period, tree.gov.states.ri.dlt.unemployment_insurance.wba
             )
 
-        return read_at_benefit_year_start(person, period, parameters, amount)
+        # § 28-44-6(a)(6): the rates hold "throughout benefit years beginning on
+        # or after July 1 of that year", so a claim from last year keeps its own.
+        return read_at_claim_start(person, period, parameters, "2015-01-01", amount)
 
 
 def weekly_amount(person, period, p):

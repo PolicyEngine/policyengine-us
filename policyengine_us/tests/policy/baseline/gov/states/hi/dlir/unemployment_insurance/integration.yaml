@@ -204,8 +204,7 @@
 
 # 18,000 / 21 = 857.1, or 858, but at most $835 for a claim from 2025 and $868 for one from 2026.
 # The claim from December 28, 2025 needs 26 x 835 = 21,710 of wages, and has 22,000. One from
-# 2026 needs 26 x 858 = 22,308. Without the amount already paid the model still pays 2026's
-# rate: 4 x 858 = 3,432. By law it is 4 x 835 = 3,340, as with zero entered as paid.
+# 2026 needs 26 x 858 = 22,308. 5 - 1 = 4 weeks x 835 = 3,340, with zero entered as paid or not.
 - name: A claim that runs past January 1 is tested with its own year's maximum
   period: 2026
   absolute_error_margin: 0
@@ -248,4 +247,4 @@
         state_code: {2025: HI, 2026: HI}
   output:
     hi_ui_monetarily_eligible: [true, true]
-    hi_ui: [3_432, 3_340]
+    hi_ui: [3_340, 3_340]

@@ -32,8 +32,12 @@ def claim_wages(person):
         began_last_year = (
             person("unemployment_insurance_benefit_year_start_day", period) < 0
         )
-        if not np.any(began_last_year) or has_input_for_period(
-            simulation, name, period
+        variable = simulation.tax_benefit_system.get_variable(name)
+        if (
+            not np.any(began_last_year)
+            or has_input_for_period(simulation, name, period)
+            # A reform can work the wages out. Then nothing grew them.
+            or variable.get_formula(period) is not None
         ):
             return wages
         return np.where(began_last_year, person(name, period.last_year), wages)

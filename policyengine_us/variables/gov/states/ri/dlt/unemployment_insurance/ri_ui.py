@@ -161,10 +161,9 @@ class ri_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    The weekly maximum uses starts within the period. For it and for
-    requalification, zero or a blank keeps January 1. A continuing claim
-    still uses January's rate, which can be
-    too high. Enter only the remaining weeks in weeks_unemployed, including
+    The weekly minimum and maximum are those in effect on the day the benefit
+    year began, even if it began in the previous calendar year. For them and for
+    requalification, zero or a blank keeps January 1. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
     If weekly earnings are at or above the claim's own weekly amount, the claim
     keeps the January 1 result. A waiting week needs earnings below that amount
@@ -172,19 +171,19 @@ class ri_ui(Variable):
 
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
-    whatever the claim has already used, and it applies the new year's weekly
-    minimum and maximum. The § 28-44-11(b)(1) tests use the minimum wage of the
-    year the claim began, if its start day is entered as a negative number.
+    whatever the claim has already used. With the start day entered as a negative
+    number, the claim keeps its own weekly minimum and maximum, and the
+    § 28-44-11(b)(1) tests use the minimum wage of the year it began.
     - A 2025 start entered in 2026 requires 80 x $15 = $1,200 for
       requalification. A 2026 start entered in 2027 requires $1,280. Claims
       with the high earnings described above keep $1,280 and $1,360.
       The earliest wage available is the 2025 wage.
     - The weekly minimum ($77 in 2025, $82 in 2026 and $87 from 2027) raises no
       payment. A claim with enough wages to pass a year's wage tests already
-      has a weekly benefit amount at or above that year's minimum.
+      has a weekly benefit amount at or above the minimum of that year's claims.
     - The weekly maximum is set for benefit years that begin from July 1 to
       June 30 (§ 28-44-6(a)(6)). A benefit year that began in January to June
-      2026 has a $745 maximum, but its 2027 weeks are modeled at $777.
+      2026 keeps its $745 maximum for its weeks in 2027.
       The date that matters is
       the Sunday the benefit year began, not the day the claim was filed: for a
       claim filed July 1 to 4, 2026, that is June 28, so the maximum is $745.

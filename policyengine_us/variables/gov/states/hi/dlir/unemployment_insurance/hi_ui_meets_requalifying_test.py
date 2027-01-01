@@ -1,12 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple,
     whole_cents,
-)
-from policyengine_us.variables.gov.states.hi.dlir.unemployment_insurance.hi_ui_weekly_benefit_amount import (
-    amount_for_tests,
-    weekly_amount,
 )
 
 
@@ -53,18 +48,10 @@ class hi_ui_meets_requalifying_test(Variable):
             )
         )
 
-        annual = whole_cents(person("hi_ui_weekly_benefit_amount", period))
-
-        def meets_requirement(tree, undated):
-            ui = tree.gov.states.hi.dlir.unemployment_insurance
-            p = ui.eligibility
-            cents = annual
-            if not undated:
-                claim = whole_cents(weekly_amount(person, period, ui.wba))
-                cents = amount_for_tests(person, period, parameters, claim)
-            meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
-            return (cents > 0) & meets_multiple
-
-        return ~has_prior_benefit_year | meets_at_start(
-            person, period, parameters, "2020-01-01", meets_requirement
+        # The weekly amount has the maximum of the year the claim's benefit year began.
+        p = parameters(period).gov.states.hi.dlir.unemployment_insurance.eligibility
+        weekly_cents = whole_cents(person("hi_ui_weekly_benefit_amount", period))
+        meets_multiple = reaches_multiple(
+            wages, p.requalifying_wba_multiple, weekly_cents
         )
+        return ~has_prior_benefit_year | ((weekly_cents > 0) & meets_multiple)

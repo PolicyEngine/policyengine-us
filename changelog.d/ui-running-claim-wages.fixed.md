@@ -1,2 +1,3 @@
 Unemployment claims that run past January 1 keep their base-period wages in Alaska, Connecticut, Delaware, D.C., Hawaii, Idaho, Kansas, Louisiana, Maine, Mississippi, Montana, Nevada, New Jersey, North Dakota, Rhode Island, South Carolina, Utah and Wyoming, if the new year has no entry for them and the claim's start day is entered as a negative number.
-Hawaii and Wyoming test the wages of such a claim with the limits of its own start, and Maine no longer stops for a claim from 2014 in a 2015 run.
+In Hawaii, Rhode Island and Wyoming such a claim also keeps the weekly minimum and maximum of its own start, whether or not the benefits already paid are entered. A Rhode Island claim from June 28, 2026 with 24 paid weeks at the maximum in 2027 gets $17,880 instead of $18,648.
+Maine no longer stops for a claim from 2014 in a 2015 run.

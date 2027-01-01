@@ -1,0 +1,196 @@
+# R.I. Gen. Laws § 28-44-6(a)(6) fixes the maximum at the benefit year start.
+# Equal $30,000 quarters give 3.85% x $30,000 = $1,155 before the cap.
+# Each claim includes one unpaid waiting week.
+- name: A June 28 2026 start keeps the earlier maximum
+  period: 2027
+  input: &june
+    state_code: RI
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    ri_ui_base_period_wages: 90_000
+    unemployment_insurance_benefit_year_start_day: -187
+    weeks_unemployed: 25
+  output:
+    # 24 x 745 = 17,880.
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 17_880
+
+- name: A July 5 2026 start keeps the higher maximum
+  period: 2027
+  input:
+    <<: *june
+    unemployment_insurance_benefit_year_start_day: -180
+  output:
+    # 24 x 777 = 18,648.
+    ri_ui_weekly_benefit_amount: 777
+    ri_ui: 18_648
+
+- name: A June 15 2025 start keeps the July 2024 maximum
+  period: 2026
+  input:
+    <<: *june
+    unemployment_insurance_benefit_year_start_day: -200
+    weeks_unemployed: 11
+  output:
+    # 10 x 723 = 7,230.
+    ri_ui_weekly_benefit_amount: 723
+    ri_ui: 7_230
+
+- name: A July 5 2026 start in the calculation year uses the new maximum
+  period: 2026
+  input:
+    <<: *june
+    unemployment_insurance_benefit_year_start_day: 186
+    weeks_unemployed: 3
+  output:
+    # 2 x 777 = 1,554.
+    ri_ui_weekly_benefit_amount: 777
+    ri_ui: 1_554
+
+- name: Zero start day uses January 1
+  period: 2027
+  input:
+    <<: *june
+    unemployment_insurance_benefit_year_start_day: 0
+  output:
+    # 24 x 777 = 18,648.
+    ri_ui_weekly_benefit_amount: 777
+    ri_ui: 18_648
+
+- name: June 30 is the last day of the lower maximum
+  period: 2027
+  input:
+    <<: *june
+    unemployment_insurance_benefit_year_start_day: -185
+  output:
+    # 24 x 745 = 17,880.
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 17_880
+
+- name: July 1 is the first day of the higher maximum
+  period: 2027
+  input:
+    <<: *june
+    unemployment_insurance_benefit_year_start_day: -184
+  output:
+    # 24 x 777 = 18,648.
+    ri_ui_weekly_benefit_amount: 777
+    ri_ui: 18_648
+
+- name: December 31 uses the July maximum
+  period: 2027
+  input:
+    <<: *june
+    unemployment_insurance_benefit_year_start_day: -1
+  output:
+    # 24 x 777 = 18,648.
+    ri_ui_weekly_benefit_amount: 777
+    ri_ui: 18_648
+
+- name: Lower wages keep the same weekly amount
+  period: 2027
+  input:
+    <<: *june
+    ri_ui_high_quarter_wages: 10_000
+    ri_ui_second_high_quarter_wages: 10_000
+    ri_ui_base_period_wages: 30_000
+  output:
+    # 3.85% x 10,000 = 385. 24 x 385 = 9,240.
+    ri_ui_weekly_benefit_amount: 385
+    ri_ui: 9_240
+
+- name: Rounded weekly amount one dollar below the June maximum
+  period: 2027
+  input:
+    <<: *june
+    ri_ui_high_quarter_wages: 19_350
+    ri_ui_second_high_quarter_wages: 19_350
+    ri_ui_base_period_wages: 58_050
+  output:
+    # floor(3.85% x 19,350) = floor(744.975) = 744. 24 x 744 = 17,856.
+    ri_ui_weekly_benefit_amount: 744
+    ri_ui: 17_856
+
+- name: Wages between the two maximums are capped at the June maximum
+  period: 2027
+  input:
+    <<: *june
+    ri_ui_high_quarter_wages: 19_740
+    ri_ui_second_high_quarter_wages: 19_740
+    ri_ui_base_period_wages: 59_220
+  output:
+    # floor(3.85% x 19,740) = floor(759.99) = 759. 24 x 745 = 17,880.
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 17_880
+
+- name: One dependent child receives the allowance on the June rate
+  period: 2027
+  input:
+    people:
+      claimant: &claimant
+        age: 40
+        ri_ui_high_quarter_wages: 30_000
+        ri_ui_second_high_quarter_wages: 30_000
+        ri_ui_base_period_wages: 90_000
+        weeks_unemployed: 25
+        unemployment_insurance_benefit_year_start_day: -187
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [claimant, child]}
+    households:
+      home: {members: [claimant, child], state_code: RI}
+  output:
+    # floor(max(15, 5% x 745)) = 37. 24 x (745 + 37) = 18,768.
+    # The child has no wages, so the weekly minimum of 87 pays nothing.
+    ri_ui_weekly_benefit_amount: [745, 87]
+    ri_ui: [18_768, 0]
+
+- name: Separate households keep their own start dates including a blank
+  period: 2027
+  input:
+    people:
+      a: *claimant
+      b: &july
+        <<: *claimant
+        unemployment_insurance_benefit_year_start_day: -180
+      e: &undated
+        age: 40
+        ri_ui_high_quarter_wages: 30_000
+        ri_ui_second_high_quarter_wages: 30_000
+        ri_ui_base_period_wages: 90_000
+        weeks_unemployed: 25
+      idle: {age: 40}
+      ct: *claimant
+    tax_units: &returns
+      ta: {members: [a]}
+      tb: {members: [b]}
+      te: {members: [e]}
+      ti: {members: [idle]}
+      tc: {members: [ct]}
+    households: &homes
+      ha: {members: [a], state_code: RI}
+      hb: {members: [b], state_code: RI}
+      he: {members: [e], state_code: RI}
+      hi: {members: [idle], state_code: RI}
+      hc: {members: [ct], state_code: CT}
+  output:
+    # 24 x 745 = 17,880. 24 x 777 = 18,648. No claim pays zero
+    # despite the $87 minimum. Connecticut has no Rhode Island rate.
+    ri_ui_weekly_benefit_amount: [745, 777, 777, 87, 0]
+    ri_ui: [17_880, 18_648, 18_648, 0, 0]
+
+- name: Reversing the people preserves each household's maximum
+  period: 2027
+  input:
+    people:
+      ct: *claimant
+      idle: {age: 40}
+      e: *undated
+      b: *july
+      a: *claimant
+    tax_units: *returns
+    households: *homes
+  output:
+    # CT and idle receive zero. 24 x 777 = 18,648. 24 x 745 = 17,880.
+    ri_ui_weekly_benefit_amount: [0, 87, 777, 777, 745]
+    ri_ui: [0, 0, 18_648, 18_648, 17_880]
