@@ -51,7 +51,7 @@
     mn_child_and_working_families_credits: 387.6000
 
 - <<: *mn
-  name: Minnesota removes only the credit on the return without a child
+  name: Minnesota gives neither spouse in one home the credits on two returns
   input:
     people:
       a: {<<: *a, employment_income: 30000}
@@ -66,9 +66,10 @@
     households:
       home: {members: [a, b, child], state_code: MN}
   output:
-    # Existing head-of-household result below $32,680: $1,800 + 4% x $9,690.
-    # The other spouse has no qualifying child and gets $0 under IRC 32(d).
-    mn_child_and_working_families_credits: [2187.6000, 0.0000]
+    # Minn. Stat. 290.0671 adopts IRC 32(d). The parent shares the home with the
+    # spouse, so files separately (IRC 2(b)(1)) and isn't a separated spouse.
+    # The other spouse has no qualifying child.
+    mn_child_and_working_families_credits: [0.0000, 0.0000]
 
 - <<: *mn
   name: Minnesota required joint filing before the 2021 exception

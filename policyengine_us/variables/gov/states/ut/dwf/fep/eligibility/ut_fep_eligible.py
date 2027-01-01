@@ -42,6 +42,10 @@ def payment_income_cents(spm_unit, period, parameters):
     person = spm_unit.members
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     unearned = source_cents(person, period, sources.unearned, "unearned")
+    # R986-200-205(2)(a): an SSI recipient's unearned income doesn't count.
+    unearned = where(
+        person("ut_fep_gross_unearned_income_person", period) == 0, 0, unearned
+    )
     if has_input_for_period(sim, "ut_fep_countable_earned_income", period):
         earned = cents(spm_unit("ut_fep_countable_earned_income", period))
     else:

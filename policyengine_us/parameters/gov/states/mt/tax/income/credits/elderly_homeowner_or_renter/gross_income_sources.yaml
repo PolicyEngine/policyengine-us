@@ -56,12 +56,8 @@ values:
     # AGI already includes taxable IRA, 401(k), 403(b) and SEP distributions
     # via taxable_retirement_distributions; the tax-exempt portion (Roth
     # distributions) is added here per § 15-30-2337(9)(a)(i) and Schedule
-    # 2EC lines 4 and 5. (9)(b) reduces income by the taxpayer's basis, but
-    # no input holds basis: the inputs are whole distributions, basis
-    # included. So tax_exempt_401k_distributions,
-    # tax_exempt_403b_distributions and tax_exempt_sep_distributions count
-    # in full, as Roth IRA distributions do (issue #11198; issue #10802
-    # raises the same point for tax_exempt_pension_income).
+    # 2EC lines 4 and 5. The formula removes recovered basis under (9)(b)
+    # and employer-plan rollovers from the tax-exempt amounts only.
     - tax_exempt_retirement_distributions
     # AGI already includes taxable pension income; only the tax-exempt
     # portion is added back here per § 15-30-2337(9)(a)(i).
@@ -125,6 +121,7 @@ values:
     - adjusted_gross_income_person
     - tax_exempt_interest_income
     - us_bonds_for_higher_ed
+    # The formula removes basis and employer-plan rollovers per person.
     - tax_exempt_retirement_distributions
     - tax_exempt_pension_income
     - veterans_benefits
@@ -150,6 +147,8 @@ values:
     - adjusted_gross_income_person
     - tax_exempt_interest_income
     - us_bonds_for_higher_ed
+    # The formula removes employer-plan basis and rollovers. IRA and SEP
+    # basis comes out only through 2023 pending the line 4 decision.
     - tax_exempt_retirement_distributions
     - tax_exempt_pension_income
     - veterans_benefits

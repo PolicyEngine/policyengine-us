@@ -1,0 +1,64 @@
+- name: SSI treats homeless spouses as individuals and keeps their marriages
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70}
+      worker: {age: 60, employment_income: 24000}
+      first: {age: 70}
+      second: {age: 70}
+      housed: {age: 70}
+      spouse: {age: 60, employment_income: 24000}
+    marital_units:
+      a: {members: [claimant, worker]}
+      b: {members: [first, second]}
+      c: {members: [housed, spouse]}
+    tax_units:
+      a: {members: [claimant, worker]}
+      b: {members: [first, second]}
+      c: {members: [housed, spouse]}
+    households:
+      a: {members: [claimant, worker], is_homeless: true}
+      b: {members: [first, second], is_homeless: true}
+      c: {members: [housed, spouse]}
+  output:
+    # 12 x 994 each without a residence. Housed, 12 x (1491 - (2000 - 85)/2).
+    is_ssi_married: [true, true, true, true, true, true]
+    # Each pair shares a household and marital unit. SI 00835.060 B.7
+    # changes the SSI payment, leaving each spouse linked to the other.
+    ssi_co_resident_spouse_index: [1, 0, 3, 2, 5, 4]
+    ssi: [11928, 0, 11928, 11928, 6402, 0]
+
+- name: A child without a residence has no parental income or resource deeming
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, person_id: 1, employment_income: 42000}
+      c1: {age: 10, parent_1_id: 1, is_blind: true}
+      p2: {age: 40, person_id: 2, employment_income: 42000}
+      c2: {age: 10, parent_1_id: 2, is_blind: true}
+      p3: {age: 40, person_id: 3, bank_account_assets: 4500}
+      c3: {age: 10, parent_1_id: 3, is_blind: true}
+      p4: {age: 40, person_id: 4, bank_account_assets: 3999}
+      c4: {age: 10, parent_1_id: 4, is_blind: true}
+      p5: {age: 40, person_id: 5, bank_account_assets: 4001}
+      c5: {age: 10, parent_1_id: 5, is_blind: true}
+      adult: {age: 40, employment_income: 42000}
+      unrelated: {age: 10, is_blind: true}
+    tax_units:
+      a: {members: [p1, c1]}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3]}
+      d: {members: [p4, c4]}
+      e: {members: [p5, c5]}
+      f: {members: [adult, unrelated]}
+    households:
+      a: {members: [p1, c1], is_homeless: true}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3], is_homeless: true}
+      d: {members: [p4, c4]}
+      e: {members: [p5, c5]}
+      f: {members: [adult, unrelated]}
+  output:
+    # 12 x 994 without deeming. Housed, (3500 - 85)/2 - 994 - 20
+    # counts, leaving 12 x 300.50. Savings above 2000 + 2000 bar SSI.
+    ssi: [0, 11928, 0, 3606, 0, 11928, 0, 11928, 0, 0, 0, 11928]

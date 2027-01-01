@@ -1,0 +1,169 @@
+# IRC 6428 and 6428A allow $1,200 and $600 per eligible filer.
+- name: Joint filers in 2020 with a listed spouse or an absent spouse
+  period: 2020
+  input:
+    people:
+      head: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      spouse: {age: 38}
+      parent: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      partner: {age: 38}
+      young: {age: 5, is_tax_unit_dependent: true}
+      older: {age: 8, is_tax_unit_dependent: true}
+      widow: {age: 56, employment_income: 150000, is_tax_unit_head: true}
+      unknown: {age: 56, employment_income: 150000, is_tax_unit_head: true}
+      future: {age: 56, employment_income: 150000, is_tax_unit_head: true}
+    tax_units:
+      listed: {members: [head, spouse], filing_status: JOINT}
+      children: {members: [parent, partner, young, older], filing_status: JOINT}
+      absent: {members: [widow], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      blank: {members: [unknown], filing_status: JOINT}
+      later: {members: [future], filing_status: JOINT, rrc_absent_joint_filer_eligible: {'2021': 'YES'}}
+    households:
+      listed: {members: [head, spouse], state_code: NV}
+      children: {members: [parent, partner, young, older], state_code: NV}
+      absent: {members: [widow], state_code: NV}
+      blank: {members: [unknown], state_code: NV}
+      later: {members: [future], state_code: NV}
+  output:
+    taxable_income: [125200, 125200, 125200, 125200, 125200]
+    income_tax_before_credits: [19124, 19124, 19124, 19124, 19124]
+    rrc_adult_count_with_valid_ssn: [2, 2, 2, 1, 1]
+    rrc_cares: [2400, 3400, 2400, 1200, 1200]
+    rrc_caa: [1200, 2400, 1200, 600, 600]
+    # Two children also receive $4,000 in child tax credits.
+    income_tax: [15524, 9324, 15524, 17324, 17324]
+
+- name: Only a current NO distinguishes an adult child from a possible spouse in 2021
+  period: 2021
+  input:
+    people:
+      survivor: {age: 56, employment_income: 124000, is_tax_unit_head: true}
+      child: {age: 22, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      parent: {age: 56, employment_income: 124000, is_tax_unit_head: true}
+      relative: {age: 22, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      widow: {age: 56, employment_income: 124000, is_tax_unit_head: true}
+    tax_units:
+      absent: {members: [survivor, child], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+      blank: {members: [parent, relative], filing_status: JOINT}
+      prior: {members: [widow], filing_status: JOINT, rrc_absent_joint_filer_eligible: {'2020': 'YES'}}
+    households:
+      absent: {members: [survivor, child], state_code: NV}
+      blank: {members: [parent, relative], state_code: NV}
+      prior: {members: [widow], state_code: NV}
+  output:
+    taxable_income: [98900, 98900, 98900]
+    income_tax_before_credits: [13255, 13255, 13255]
+    rrc_adult_count_with_valid_ssn: [1, 2, 1]
+    # IRC 6428B allows $1,400 per filer. Without NO the relationship is ambiguous.
+    rrc_arpa: [1400, 2800, 1400]
+    income_tax: [11855, 10455, 11855]
+
+- name: Joint filer identification and eligibility in 2020
+  period: 2020
+  input:
+    people:
+      a: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      b: {age: 38, ssn_card_type: NONE}
+      c: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      d: {age: 38, claimable_as_dependent_on_another_return: true}
+      e: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      f: {age: 38}
+      g: {age: 36}
+      h: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      i: {age: 38, is_tax_unit_spouse: true}
+      j: {age: 56, employment_income: 150000, is_tax_unit_head: true}
+      k: {age: 22, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      l: {age: 56, employment_income: 150000, is_tax_unit_head: true}
+      m: {age: 22, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+    tax_units:
+      invalid: {members: [a, b], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      claimable: {members: [c, d], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      ambiguous: {members: [e, f, g], filing_status: JOINT}
+      full: {members: [h, i], filing_status: JOINT}
+      absent: {members: [j, k], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+      blank: {members: [l, m], filing_status: JOINT}
+    households:
+      invalid: {members: [a, b], state_code: NV}
+      claimable: {members: [c, d], state_code: NV}
+      ambiguous: {members: [e, f, g], state_code: NV}
+      full: {members: [h, i], state_code: NV}
+      absent: {members: [j, k], state_code: NV}
+      blank: {members: [l, m], state_code: NV}
+  output:
+    # In the last two returns, the 22-year-old child supports themself and the
+    # absent spouse is ineligible. By law, tax is $19,124 - $1,200 - $600 = $17,324.
+    # NO gives that result. A blank answer counts the child as a spouse and
+    # reduces tax to $15,524, the correct amount for a couple with two eligible filers.
+    rrc_adult_count_with_valid_ssn: [1, 1, 1, 2, 1, 2]
+    rrc_cares: [1200, 1200, 1200, 2400, 1200, 2400]
+    rrc_caa: [600, 600, 600, 1200, 600, 1200]
+    income_tax: [17324, 17324, 17324, 15524, 17324, 15524]
+
+- name: Joint filer identification and eligibility in 2021
+  period: 2021
+  input:
+    people:
+      a: {age: 40, employment_income: 124000, is_tax_unit_head: true}
+      b: {age: 38, ssn_card_type: NONE}
+      c: {age: 40, employment_income: 124000, is_tax_unit_head: true}
+      d: {age: 38, claimable_as_dependent_on_another_return: true}
+      e: {age: 40, employment_income: 124000, is_tax_unit_head: true}
+      f: {age: 38}
+      g: {age: 36}
+      h: {age: 40, employment_income: 124000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      i: {age: 38, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+    tax_units:
+      invalid: {members: [a, b], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      claimable: {members: [c, d], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      ambiguous: {members: [e, f, g], filing_status: JOINT}
+      full: {members: [h, i], filing_status: JOINT}
+    households:
+      invalid: {members: [a, b], state_code: NV}
+      claimable: {members: [c, d], state_code: NV}
+      ambiguous: {members: [e, f, g], state_code: NV}
+      full: {members: [h, i], state_code: NV}
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 1, 1, 2]
+    rrc_arpa: [1400, 1400, 1400, 2800]
+    income_tax: [11855, 11855, 11855, 10455]
+
+- name: A 2020 spouse without a role before a fully identified couple
+  period: 2020
+  input:
+    people:
+      head: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      partner: {age: 38}
+      other: {age: 42, employment_income: 124000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse: {age: 41, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [head, partner], filing_status: JOINT}
+      second: {members: [other, spouse], filing_status: JOINT}
+    households:
+      first: {members: [head, partner], state_code: NV}
+      second: {members: [other, spouse], state_code: NV}
+  output:
+    rrc_adult_count_with_valid_ssn: [2, 2]
+    rrc_cares: [2400, 2400]
+    rrc_caa: [1200, 1200]
+    # The other couple owes $19,124 - 22% of $26,000 - $3,600.
+    income_tax: [15524, 9804]
+
+- name: A 2020 spouse without a role after a fully identified couple
+  period: 2020
+  input:
+    people:
+      other: {age: 42, employment_income: 124000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse: {age: 41, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      head: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      partner: {age: 38}
+    tax_units:
+      second: {members: [other, spouse], filing_status: JOINT}
+      first: {members: [head, partner], filing_status: JOINT}
+    households:
+      second: {members: [other, spouse], state_code: NV}
+      first: {members: [head, partner], state_code: NV}
+  output:
+    rrc_adult_count_with_valid_ssn: [2, 2]
+    rrc_cares: [2400, 2400]
+    rrc_caa: [1200, 1200]
+    income_tax: [9804, 15524]

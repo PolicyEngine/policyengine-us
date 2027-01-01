@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
     gross_capital_gains,
 )
 
@@ -203,6 +204,8 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         if np.any(nonfiling_spouse):
             nonfiler_income = (
                 person("dependent_gross_income", period)
+                # Pennsylvania counts compensation excluded under IRC 85(c).
+                + dependent_uc_exclusion(person, period, parameters)
                 - person("dependent_taxable_social_security", period)
                 # Lines 9 and 10 take net rental and business income.
                 - person("dependent_gross_income_expense_add_back", period)

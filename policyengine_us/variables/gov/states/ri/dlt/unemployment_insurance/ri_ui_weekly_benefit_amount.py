@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    read_at_benefit_year_start,
+)
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
@@ -18,8 +21,12 @@ class ri_ui_weekly_benefit_amount(Variable):
     defined_for = StateCode.RI
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ri.dlt.unemployment_insurance.wba
-        return weekly_amount(person, period, p)
+        def amount(tree):
+            return weekly_amount(
+                person, period, tree.gov.states.ri.dlt.unemployment_insurance.wba
+            )
+
+        return read_at_benefit_year_start(person, period, parameters, amount)
 
 
 def weekly_amount(person, period, p):

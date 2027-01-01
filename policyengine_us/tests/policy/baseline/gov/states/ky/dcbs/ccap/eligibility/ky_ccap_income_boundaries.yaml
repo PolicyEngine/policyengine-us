@@ -2,7 +2,7 @@
 # Each group of three months puts one family a cent below the limit, at it,
 # then a cent above it. Section 8(1) includes the limit.
 
-- name: Case 1, the year before the change keeps the nine-person fallback.
+- name: Case 1, a nine-person family above twice the guideline of 2021 is over the limit.
   period: 2021
   input:
     people:
@@ -31,11 +31,11 @@
           2021-11: 8_745
           2021-12: 8_745.01
   output:
-    # The unverified fallback adds one increment above eight.
-    # $8,559 + $186 = $8,745. Only $8,745.01 is over.
+    # Section 8(1)(b) gives 2 x ($12,880 + 8 x $4,540) / 12 = $8,200.
+    # All three monthly incomes exceed the renewal limit.
     ky_ccap_income_eligible:
-      2021-10: true
-      2021-11: true
+      2021-10: false
+      2021-11: false
       2021-12: false
 
 - name: Case 2, initial limits for 2 people before and after July 2022.
