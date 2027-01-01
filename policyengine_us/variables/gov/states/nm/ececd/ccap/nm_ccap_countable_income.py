@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
@@ -21,19 +22,26 @@ def people_who_count(person, period, *, for_family_size=False):
     filer = person("is_tax_unit_head_or_spouse", year)
     child = person("nm_ccap_eligible_child", period) & ~filer
     ids = person("parent_1_id", year), person("parent_2_id", year)
-    first, second = (
-        _same_unit(person, index) for index in co_resident_parent_indices(person, year)
-    )
+    household_parents = co_resident_parent_indices(person, year)
+    first, second = (_same_unit(person, index) for index in household_parents)
     parent = np.zeros(person.count, dtype=bool)
     for index in (first, second):
         parent[index[child & (index >= 0)]] = True
 
     both_ids = (ids[0] != 0) & (ids[1] != 0) & (ids[0] != ids[1])
     own = np.arange(person.count)
-    # A shared parent ID can represent a stepparent. Keep a possible
-    # second parent when their reported children aren't all linked.
-    unlinked = person("own_children_in_household", year) > linked_child_count(
-        person, year
+    # A shared parent ID can represent a stepparent. Another child at
+    # home may explain the reported count without a second parent in care.
+    age = person("age", year)
+    has_parent_home = (household_parents[0] >= 0) | (household_parents[1] >= 0)
+    available = ((ids[0] == 0) | (ids[1] == 0)) & ~(child & has_parent_home)
+    possible_children = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.household):
+        possible_children += (
+            (member >= 0) & available[member] & (age - age[member] >= PARENT_AGE_GAP)
+        )
+    unlinked = person("own_children_in_household", year) > (
+        linked_child_count(person, year) + possible_children
     )
     may_be_parent = np.zeros(person.count, dtype=bool)
     if for_family_size:
