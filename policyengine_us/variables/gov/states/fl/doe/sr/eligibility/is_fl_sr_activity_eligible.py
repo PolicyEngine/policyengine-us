@@ -22,7 +22,7 @@ class is_fl_sr_activity_eligible(Variable):
         # 1002.81(14) "working family" (confirmed by the FFY2025-27 CCDF State
         # Plan s. 2.2.2):
         #   (a) single-parent family: the parent works >= 20 hr/wk;
-        #   (b) two-parent family, neither exempt: combined >= 40 hr/wk;
+        #   (b) both parents participate, combined >= 40 hr/wk;
         #   (c) two-parent family with one parent exempt from work due to age or
         #       disability: the OTHER parent works >= 20 hr/wk.
         # The age/disability exemption is two-parent-only (c). A single parent
@@ -44,6 +44,7 @@ class is_fl_sr_activity_eligible(Variable):
         hours = person("weekly_hours_worked_before_lsr", year)
         parents = co_resident_parent_indices(person, year)
         linked_single_ok = False
+        linked_pair = False
         if np.any((parents[0] >= 0) | (parents[1] >= 0)):
             child = person("is_fl_sr_child_eligible", period)
             unit = spm_unit.members_entity_id
@@ -81,6 +82,17 @@ class is_fl_sr_activity_eligible(Variable):
                     & spm_unit.any(linked_parents & (hours >= p.activity_hours_single))
                 )
             is_parent = where(spm_unit.project(student), is_parent, linked_parents)
+            first, second = parents
+            linked_pair = spm_unit.any(
+                child
+                & (first >= 0)
+                & (second >= 0)
+                & (first != second)
+                & (unit[first] == unit)
+                & (unit[second] == unit)
+                & is_parent[first]
+                & is_parent[second]
+            )
         # Parent IDs are clearer than counts. Only infer a shared child when
         # the two adults' remaining counts cannot fit on distinct minors.
         adult = person("is_adult", year)
@@ -127,10 +139,16 @@ class is_fl_sr_activity_eligible(Variable):
 
         # (a) single parent works >= 20 (no single-parent exemption).
         single_ok = (n_parents == 1) & (spm_unit.sum(meets_individual) >= 1)
-        # (b) two-parent, neither exempt: combined >= 40.
+        # (b) Require participation from both parents. Separate filers alone
+        # cannot distinguish a co-parent from another relative.
+        pair = (n_parents == 2) & (
+            linked_pair | shared | spm_unit.any(person("is_tax_unit_spouse", year))
+        )
+        participating = (hours > 0) | person("is_full_time_student", year)
         two_parent_ok = (
             (n_parents >= 2)
             & (n_exempt == 0)
+            & (~pair | ~spm_unit.any(is_parent & ~participating))
             & (combined_parent_hours >= p.activity_hours_two_parent)
         )
         # (c) two-parent, one parent exempt (age/disability) + the other works

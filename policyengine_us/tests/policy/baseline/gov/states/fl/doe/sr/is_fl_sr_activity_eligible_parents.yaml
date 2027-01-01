@@ -277,3 +277,33 @@
     # 19 < 20 and 19 + 0 < 40 with no other activity entered.
     is_fl_sr_activity_eligible: false
     fl_sr: 0.0000
+
+- name: October work test for Baker co-parents working 40 and zero hours
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input: &baker
+    people: &co_parents
+      parent: &worker {age: 34, employment_income: 31200, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      adult: &partner {age: 32, employment_income: 0, weekly_hours_worked_before_lsr: 0, weeks_unemployed: 52, is_disabled: false, is_full_time_student: false, person_id: 2}
+      child: &school_age {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 12, fl_sr_provider_type: LICENSED_EXEMPT}
+    tax_units: *returns
+    spm_units: *eligible_income
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: BAKER_COUNTY_FL}
+  output:
+    # (14)(b): 40 + 0 = 40 but only one participates, 52 weeks > 90 days.
+    is_fl_sr_activity_eligible: false
+    fl_sr: 0.0000
+
+- name: October work test for Baker co-parents working 40 and one hour
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *baker
+    people:
+      <<: *co_parents
+      adult: {<<: *partner, weekly_hours_worked_before_lsr: 1, weeks_unemployed: 0}
+  output:
+    # Both work and 40 + 1 >= 40. 12 days x $20.46 = $245.52.
+    is_fl_sr_activity_eligible: true
+    fl_sr: 245.5200

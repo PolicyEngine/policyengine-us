@@ -50,7 +50,8 @@
       <<: *infant_home
       parent: {<<: *worker, weekly_hours_worked_before_lsr: 40}
   output:
-    fl_sr: 11508.0000  # 40 + 0 = 40.
+    # Fla. Stat. 1002.81(14)(b): 40 + 0 reaches 40, but only one parent participates.
+    fl_sr: 0.0000
 
 - name: Partner entry resolves a twenty-year gap
   period: 2026
