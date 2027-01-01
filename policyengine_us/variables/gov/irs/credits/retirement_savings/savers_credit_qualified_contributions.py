@@ -56,6 +56,6 @@ class savers_credit_qualified_contributions(Variable):
                 # This year's pension already includes the spouse's share.
                 if offset and pensions:
                     distributions = distributions + pension_for_filer(
-                        person, year, paired
+                        person, year, period, paired, parameters
                     )
         return max_(contributions - distributions, 0)
