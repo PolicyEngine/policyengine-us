@@ -150,6 +150,15 @@ DFA_CARDS = {
     # The 2025 card's last line: "For $100,001 and over, $3,809 + 3.9% of the
     # excess over $100,000", i.e. 3.9% x income - $91.00.
     + [(100_001, 0.039, 91.00)],
+    # The model derives 2026 from the indexed statutory tables, not this card.
+    2026: [
+        (0, 0, 0),
+        (5_800, 0.02, 115.98),
+        (11_500, 0.03, 230.97),
+        (16_500, 0.034, 296.97),
+        (27_200, 0.037, 378.56),
+    ]
+    + [(t, 0.037, a) for t, a in ladder(97_501, 100_401, 371.60)],
 }
 
 
@@ -271,6 +280,29 @@ def test_ar_schedule_matches_source_at_every_integer_income(year):
 def test_ar_indexed_reference_with_no_increase_is_act_1_of_2026():
     diff = act_1_of_2026_tax_at(1, TAXABLE_INCOME) - act_1_of_2026_tax(TAXABLE_INCOME)
     assert np.abs(diff).max() < 1e-6
+
+
+def test_ar_reduction_records_the_2026_card():
+    instant = "2026-01-01"
+    recorded = [
+        (bracket.threshold(instant), bracket.amount(instant))
+        for bracket in P.reduction.brackets
+        if bracket.threshold(instant) < np.inf
+    ]
+    published = [(start, adjustment) for start, _, adjustment in DFA_CARDS[2026]]
+    assert len(recorded) == len(published)
+    assert np.allclose(recorded, published)
+
+
+def test_ar_2026_schedule_differs_from_the_card_only_as_the_steps_do():
+    # The card's rows above $97,500 stay $100 apart. Each bound adjusted and
+    # rounded on its own (26-51-201(d)(1)) puts the fifth row at $98,000, not
+    # $97,900, and every later row $100 higher too.
+    ti = TAXABLE_INCOME
+    diff = model_tax(2026, ti) - card_tax(2026, ti)
+    steps = (ti > 97_900) & (ti <= 100_500)
+    assert np.allclose(diff[steps], -10)
+    assert np.abs(diff[~steps]).max() < 0.05
 
 
 def test_ar_published_reduction_applies_through_2025_only():
@@ -449,6 +481,7 @@ TAX_TABLE_SOURCES = {
         year: f"https://www.dfa.arkansas.gov/wp-content/uploads/{year}_AR1000F_and_AR1000NR_Instructions.pdf"
         for year in range(2019, 2026)
     },
+    2026: "https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf",
 }
 # (As Much As, But Less Than, tax, file page). 2021 rounds its 50-cent
 # midpoints up ($40,250: $1,577.50 -> $1,578); 2022 and 2023 round them down
@@ -530,7 +563,16 @@ TAX_TABLE_ROWS = {
         (75_001, 75_101, 2_507, 33),
         (99_901, 100_001, 3_809, 34),
     ],
+    2026: [
+        (5_800, 5_900, 1, 4),
+        (35_000, 35_100, 918, 5),
+        (74_900, 75_001, 2_395, 7),
+        (97_801, 97_901, 3_279, 8),
+    ],
 }
+# The 2026 table's last row. The model gives $10 less there (see
+# test_ar_2026_schedule_differs_from_the_card_only_as_the_steps_do).
+LAST_2026_TABLE_ROW = (100_401, 100_501, 3_635, 8)
 
 
 @pytest.mark.parametrize(
@@ -546,11 +588,12 @@ def test_ar_regular_income_tax_matches_published_table_rows(year, low, high, tax
     )
 
 
-@pytest.mark.parametrize("year", range(2014, 2026))
+@pytest.mark.parametrize("year", range(2014, 2027))
 def test_ar_regular_income_tax_table_threshold_is_the_last_published_row(year):
     # The last row's "But Less Than" bound is where the formula takes over.
     p = P(f"{year}-01-01")
-    assert p.tax_table.threshold == TAX_TABLE_ROWS[year][-1][1]
+    last_row = LAST_2026_TABLE_ROW if year == 2026 else TAX_TABLE_ROWS[year][-1]
+    assert p.tax_table.threshold == last_row[1]
     at_and_above = np.array([0, 0.5, 10_000]) + p.tax_table.threshold
     assert np.allclose(
         ar_regular_income_tax(at_and_above, p), ar_main_income_tax(at_and_above, p)

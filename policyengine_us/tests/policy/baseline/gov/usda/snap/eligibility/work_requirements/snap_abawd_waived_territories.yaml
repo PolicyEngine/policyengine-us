@@ -1,0 +1,241 @@
+# With no income, each eligible month pays the full SNAP maximum allotment.
+- name: Case 1, Virgin Islands waiver covers all of 2025.
+  period: 2025
+  input:
+    age: 30
+    state_code: VI
+  output:
+    # 9 x $376 + 3 x $383 = $4,533.
+    snap:
+      2025-01: 376
+      2025-09: 376
+      2025-10: 383
+      2025-12: 383
+      2025: 4_533
+
+- name: Case 2, Virgin Islands waiver expired in December.
+  period: 2026
+  input:
+    age: 30
+    state_code: VI
+  output:
+    # January through March use the three months under 7 USC 2015(o)(2).
+    # 3 x $383 = $1,149.
+    snap:
+      2026-01: 383
+      2026-02: 383
+      2026-03: 383
+      2026-04: 0
+      2026: 1_149
+
+- name: Case 3, Guam waiver covers all of 2025.
+  period: 2025
+  input:
+    age: 30
+    state_code: GU
+  output:
+    # 9 x $431 + 3 x $439 = $5,196.
+    snap:
+      2025-01: 431
+      2025-09: 431
+      2025-10: 439
+      2025-12: 439
+      2025: 5_196
+
+- name: Case 4, Guam waiver expires at the end of January.
+  period: 2026
+  input:
+    age: 30
+    state_code: GU
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-01: true
+      2026-02: false
+    # January plus three countable months gives 4 x $439 = $1,756.
+    snap:
+      2026-01: 439
+      2026-02: 439
+      2026-03: 439
+      2026-04: 439
+      2026-05: 0
+      2026: 1_756
+
+- name: Case 5, Virgin Islands waiver applies even with three months used.
+  period: 2025
+  input:
+    age: 30
+    state_code: VI
+    snap_abawd_countable_months_used: 3
+  output:
+    # January is waived and pays 1 x $376.
+    snap:
+      2025-01: 376
+
+- name: Case 6, Virgin Islands prior count applies after expiration.
+  period: 2026
+  input:
+    age: 30
+    state_code: VI
+    snap_abawd_countable_months_used: 3
+  output:
+    # (3 - 3) x $383 = $0.
+    snap:
+      2026-01: 0
+
+- name: Case 7, Pre-HR1 geography keeps the Virgin Islands waived.
+  period: 2026
+  input:
+    age: 30
+    state_code: VI
+    gov.usda.snap.work_requirements.abawd.hr1_waiver_criteria.in_effect: false
+  output:
+    # Waived on July 3, 2025, so June pays 1 x $383.
+    is_in_snap_abawd_waived_area:
+      2026-06: true
+    snap:
+      2026-06: 383
+
+- name: Case 8, Pre-HR1 geography keeps Guam waived.
+  period: 2026
+  input:
+    age: 30
+    state_code: GU
+    gov.usda.snap.work_requirements.abawd.hr1_waiver_criteria.in_effect: false
+  output:
+    # Waived on July 3, 2025, so June pays 1 x $439.
+    is_in_snap_abawd_waived_area:
+      2026-06: true
+    snap:
+      2026-06: 439
+
+- name: Case 9, Texas has no waiver in 2025.
+  period: 2025
+  input:
+    age: 30
+    state_code: TX
+  output:
+    # No months left, so 12 x $0.
+    snap: 0
+
+- name: Case 10, Texas has no waiver in 2026.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+  output:
+    # No months left, so 12 x $0.
+    snap: 0
+
+- name: Case 11, Virgin Islands parent with a young child is already exempt.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    families:
+      family:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: VI
+  output:
+    # Two-person maximum, 9 x $689 + 3 x $703 = $8,310.
+    snap: 8_310
+
+- name: Case 12, Guam has no waiver in 2027.
+  period: 2027
+  input:
+    age: 30
+    state_code: GU
+  output:
+    # No months left, so 12 x $0.
+    snap: 0
+
+- name: Case 13, Illinois still transitions from waiver to countable months.
+  period: 2026
+  input:
+    age: 30
+    state_code: IL
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-01: true
+      2026-02: false
+    # Waived January and first countable February each pay 1 x $298.
+    snap:
+      2026-01: 298
+      2026-02: 298
+
+- name: Case 14, Guam household followed by Texas.
+  period: 2025
+  input:
+    people:
+      guam: {age: 30}
+      texas: {age: 30}
+    spm_units:
+      first: {members: [guam]}
+      second: {members: [texas]}
+    families:
+      first: {members: [guam]}
+      second: {members: [texas]}
+    tax_units:
+      first: {members: [guam]}
+      second: {members: [texas]}
+    households:
+      first: {members: [guam], state_code: GU}
+      second: {members: [texas], state_code: TX}
+  output:
+    # Guam gets 9 x $431 + 3 x $439. Texas gets 12 x $0.
+    snap: [5_196, 0]
+
+- name: Case 15, Texas household followed by Guam.
+  period: 2025
+  input:
+    people:
+      texas: {age: 30}
+      guam: {age: 30}
+    spm_units:
+      first: {members: [texas]}
+      second: {members: [guam]}
+    families:
+      first: {members: [texas]}
+      second: {members: [guam]}
+    tax_units:
+      first: {members: [texas]}
+      second: {members: [guam]}
+    households:
+      first: {members: [texas], state_code: TX}
+      second: {members: [guam], state_code: GU}
+  output:
+    # Texas gets 12 x $0. Guam gets 9 x $431 + 3 x $439.
+    snap: [0, 5_196]
+
+- name: Case 16, Only the second Virgin Islands adult has used three months.
+  period: 2026
+  input:
+    people:
+      blank: {age: 30}
+      used: {age: 30, snap_abawd_countable_months_used: 3}
+    spm_units:
+      first: {members: [blank]}
+      second: {members: [used]}
+    families:
+      first: {members: [blank]}
+      second: {members: [used]}
+    tax_units:
+      first: {members: [blank]}
+      second: {members: [used]}
+    households:
+      first: {members: [blank], state_code: VI}
+      second: {members: [used], state_code: VI}
+  output:
+    # After expiration, 3 x $383 for the blank count and 0 x $383 for three used.
+    snap: [1_149, 0]

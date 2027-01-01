@@ -1,4 +1,4 @@
-description: Iowa has a tax reduction worksheet for single tax units that uses this modified income threshold for the nonelderly.
+description: Iowa reduces income tax so that a nonelderly single filer, or from 2023 a married separate filer when neither spouse is elderly, keeps at least this modified income.
 values:
   2021-01-01: 9_000
 
@@ -15,3 +15,7 @@ metadata:
     href: https://revenue.iowa.gov/sites/default/files/2023-01/2022IA1040%2841001%29.pdf#page=2
   - title: 2022 IA1040 Income Tax Return instructions
     href: https://revenue.iowa.gov/media/2721/download?inline#page=60
+  - title: Iowa Code 2023, 422.5(2)(a), single and separate filers
+    href: https://www.legis.iowa.gov/docs/code/2023/422.5.pdf#page=2
+  - title: Iowa Admin. Code r. 701-301.5(11)b, separate filers named from February 14, 2024
+    href: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7

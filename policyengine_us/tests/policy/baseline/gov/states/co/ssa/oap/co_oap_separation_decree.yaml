@@ -1,0 +1,117 @@
+# 9 CCR 2503-5 3.520.63(D) counts a client as married unless legally separated or
+# divorced. A decree entered for 2025 holds until the person's next entry,
+# whatever another couple enters. The grant is 12 x 1,032 = 12,384 a year.
+- name: A decree entered for 2025 beside a couple that enters 2026
+  period: 2026
+  input:
+    people:
+      a_client: &decree_2025
+        age: 62
+        bank_account_assets: 1_500
+        is_separated_under_decree: {2025: true}
+      a_spouse: &spouse {age: 55, bank_account_assets: 2_000}
+      b_client: &decree_2026
+        age: 62
+        bank_account_assets: 1_500
+        is_separated_under_decree: {2026: true}
+      b_spouse: *spouse
+      c_client: &no_decree {age: 62, bank_account_assets: 1_500}
+      c_spouse: *spouse
+    marital_units:
+      a: {members: [a_client, a_spouse]}
+      b: {members: [b_client, b_spouse]}
+      c: {members: [c_client, c_spouse]}
+    tax_units:
+      a_client: {members: [a_client], filing_status: SEPARATE}
+      a_spouse: {members: [a_spouse], filing_status: SEPARATE}
+      b_client: {members: [b_client], filing_status: SEPARATE}
+      b_spouse: {members: [b_spouse], filing_status: SEPARATE}
+      c_client: {members: [c_client], filing_status: SEPARATE}
+      c_spouse: {members: [c_spouse], filing_status: SEPARATE}
+    households:
+      a_client: {members: [a_client], state_code: CO}
+      a_spouse: {members: [a_spouse], state_code: CO}
+      b_client: {members: [b_client], state_code: CO}
+      b_spouse: {members: [b_spouse], state_code: CO}
+      c_client: {members: [c_client], state_code: CO}
+      c_spouse: {members: [c_spouse], state_code: CO}
+  output:
+    # With a decree 1,500 is below 2,000. Without one 1,500 + 2,000 = 3,500 isn't
+    # below 3,000.
+    co_oap: [12_384, 0, 12_384, 0, 0, 0]
+
+- name: The same couples in reverse order
+  period: 2026
+  input:
+    people:
+      c_client: *no_decree
+      c_spouse: *spouse
+      b_client: *decree_2026
+      b_spouse: *spouse
+      a_client: *decree_2025
+      a_spouse: *spouse
+    marital_units:
+      c: {members: [c_client, c_spouse]}
+      b: {members: [b_client, b_spouse]}
+      a: {members: [a_client, a_spouse]}
+    tax_units:
+      c_client: {members: [c_client], filing_status: SEPARATE}
+      c_spouse: {members: [c_spouse], filing_status: SEPARATE}
+      b_client: {members: [b_client], filing_status: SEPARATE}
+      b_spouse: {members: [b_spouse], filing_status: SEPARATE}
+      a_client: {members: [a_client], filing_status: SEPARATE}
+      a_spouse: {members: [a_spouse], filing_status: SEPARATE}
+    households:
+      c_client: {members: [c_client], state_code: CO}
+      c_spouse: {members: [c_spouse], state_code: CO}
+      b_client: {members: [b_client], state_code: CO}
+      b_spouse: {members: [b_spouse], state_code: CO}
+      a_client: {members: [a_client], state_code: CO}
+      a_spouse: {members: [a_spouse], state_code: CO}
+  output:
+    co_oap: [0, 0, 12_384, 0, 12_384, 0]
+
+- name: A person's own false for 2026 ends the decree of 2025
+  period: 2026
+  input: &couple
+    people:
+      client:
+        age: 62
+        bank_account_assets: 1_500
+        is_separated_under_decree: {2025: true, 2026: false}
+      spouse: *spouse
+    marital_units:
+      couple: {members: [client, spouse]}
+    tax_units:
+      client: {members: [client], filing_status: SEPARATE}
+      spouse: {members: [spouse], filing_status: SEPARATE}
+    households:
+      client: {members: [client], state_code: CO}
+      spouse: {members: [spouse], state_code: CO}
+  output:
+    co_oap: [0, 0]  # Married again, 1,500 + 2,000 = 3,500 against 3,000.
+
+- name: A client with a decree has the whole $20 disregard
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      client: {age: 62, bank_account_assets: 1_500, pension_income: 6_000, is_separated_under_decree: true}
+      spouse: *spouse
+  output:
+    # 6,000 / 12 - 20 = 480 a month. 12 x (1,032 - 480) = 6,624.
+    co_oap_own_countable_income: [5_760, 0]
+    co_oap: [6_624, 0]
+
+- name: A married client has half of the $20 disregard
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      client: {age: 62, bank_account_assets: 1_500, pension_income: 6_000}
+      spouse: {age: 55, bank_account_assets: 200}
+  output:
+    # 3.533(A)(2)(c)(1) splits the $20: 500 - 10 = 490 a month. 1,500 + 200 is
+    # below 3,000. 12 x (1,032 - 490) = 6,504.
+    co_oap_own_countable_income: [5_880, 0]
+    co_oap: [6_504, 0]

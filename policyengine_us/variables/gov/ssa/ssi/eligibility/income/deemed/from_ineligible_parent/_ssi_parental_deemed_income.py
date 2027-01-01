@@ -8,12 +8,16 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
     _apply_ssi_exclusions,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
-    ssi_earned_in_month,
     ssi_student_earnings,
     ssi_student_exclusion,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    ssi_budget_earned_in_month,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._deeming_parents import (
+    _deeming_parents,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
-    _spouse_filing_elsewhere,
     _with_spouse_unit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
@@ -30,6 +34,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
+    SSIFederalLivingArrangement,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_parent import (
     _ssi_ineligible_parent,
@@ -101,6 +108,7 @@ def ssi_parental_deemed_income(
     `pooled_support` replaces the individual deduction with monthly payments
     per person taken once from the deeming parents' combined earnings.
     """
+    federal_recipients = recipients is None and deeming_children is None
     if recipients is None:
         recipients = ssi_parental_deeming_recipients(person, period)
     tax_unit = person.tax_unit
@@ -109,10 +117,39 @@ def ssi_parental_deemed_income(
     federal_children = deeming_children is None
     if federal_children:
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
-        deeming_children = _ssi_parental_deeming_child(person, year) & ~person(
-            "ssi_resource_deeming_waiver", period
+        # 20 CFR 416.1165(g)(6): "we do not deem your ineligible parent's
+        # income to you" once the $30 facility rate applies. 416.1160(d),
+        # 416.1165 and 416.1167: a protected absence (416.212(b)) keeps the
+        # community arrangement and the child's share.
+        # A child who can't get SSI, such as a CAPI child, isn't on the rate.
+        arrangement = person("ssi_federal_living_arrangement", period)
+        on_facility_rate = (
+            arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        ) & _ssi_eligible_apart_from_means(person, period)
+        deeming_children = (
+            _ssi_parental_deeming_child(person, year)
+            & ~person("ssi_resource_deeming_waiver", period)
+            & ~on_facility_rate
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
+        if federal_recipients:
+            # A barred parent contributes neither income nor a second
+            # parent's allowance, even on a shared return (416.1165(d)(3)).
+            barred = person("ssi_public_institution_exclusion_applies", period)
+            ineligible_parent = ineligible_parent & ~barred
+            if (
+                np.any(barred)
+                and annual_input(person, period, "ssi_ineligible_parent_allocation")
+                is None
+            ):
+                allowance = _ssi_ineligible_parent_allocation(
+                    person, period, parameters, ineligible_parent
+                )
+                parental_allowance = where(
+                    person.household.any(barred),
+                    tax_unit.sum(allowance) / MONTHS_IN_YEAR,
+                    parental_allowance,
+                )
     else:
         if annual_input(person, period, "is_ssi_ineligible_parent") is None:
             ineligible_parent = _ssi_ineligible_parent(
@@ -131,21 +168,39 @@ def ssi_parental_deemed_income(
     # 416.1160(d): a parent's spouse who lives with the child is an ineligible
     # parent too, so a deeming spouse who files in another tax unit joins the
     # pool.
-    spouse, spouse_files_elsewhere = _spouse_filing_elsewhere(
-        person, period, ineligible_parent
+    ineligible_parent, spouse, spouse_files_elsewhere, parental_allowance, left = (
+        _deeming_parents(
+            person,
+            period,
+            parameters,
+            ineligible_parent,
+            eligible_child,
+            parental_allowance,
+        )
     )
 
     def _earned_for(month):
         if earned_income is None:
-            return ssi_earned_in_month(person, month)
+            # SI 00820.210 B.2.c takes a parent's excess business loss off
+            # the earnings of the spouse in the home.
+            return ssi_budget_earned_in_month(
+                person, month, parent_wages=person("ssi_parent_monthly_wages", month)
+            )
         if callable(earned_income):
             return earned_income(month)
         return earned_income
 
     def _student_earned_for(month):
+        earned = _earned_for(month)
         if earned_income is None:
-            return person("ssi_student_earned_income", month)
-        return ssi_student_earnings(person, month, parameters, _earned_for(month))
+            usual = min_(person("ssi_student_earned_income", month), max_(0, earned))
+            entered = person("ssi_parent_monthly_wages", month) >= 0
+            if not np.any(entered):
+                return usual
+        counted = ssi_student_earnings(person, month, parameters, earned)
+        if earned_income is None:
+            return where(entered, counted, usual)
+        return counted
 
     earned = _earned_for(period)
     if unearned is None:
@@ -202,7 +257,7 @@ def ssi_parental_deemed_income(
     # The allocation total already reaches the children of a parent's spouse
     # who files in another tax unit, so it takes no spouse-unit addition.
     child_allocations = eligible_child * ssi_parental_child_allocation_total(
-        person, period, eligible_child, allocations
+        person, period, eligible_child, allocations, left
     )
     parental_allocations = eligible_child * parental_allowance
 

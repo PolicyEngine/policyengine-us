@@ -1,0 +1,174 @@
+# Georgia's schedules before the fuel matrix of FY2024. Period 2022 is FY2022.
+# FY2022: https://dfcs.georgia.gov/document/document/fy-22-liheap-cooling-eligibility-guidelinesdocx/download
+# FY2023: https://liheapch.acf.gov/docs/2023/benefits-matricies/GA_BenefitMatrix_2023.pdf
+# Both pay $450 in Level I, $350 in Level II and $500 to a household with a member of 60
+# or older, for all fuel types and for heating and cooling alike.
+
+# Level I ends at 39% of state median income, rounded down. For one person in FY2022
+# that is $84,851 x 0.52 x 0.39 = $17,207.78. The 13 limits below are the printed ones.
+# For 3, 7 and 11 people the schedule prints one dollar less than the share gives.
+- name: Case 1, the printed FY2022 Level I limits are inclusive.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA,
+      GA, GA, GA, GA, GA, GA, GA]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    age: [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35,
+      35, 35, 35, 35, 35, 35]
+    ga_liheap_household_size: [1, 1, 2, 2, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 12, 12, 13,
+      13, 14, 14, 15, 15, 16, 16]
+    ga_liheap_income: [17_207, 17_207.01, 22_502, 22_502.01, 33_091, 33_091.01, 38_386,
+      38_386.01, 43_681, 43_681.01, 45_666, 45_666.01, 46_659, 46_659.01, 47_652, 47_652.01,
+      49_637, 49_637.01, 50_630, 50_630.01, 51_623, 51_623.01, 52_616, 52_616.01, 53_608,
+      53_608.01]
+  output:
+    ga_liheap_lower_income: [true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false, true, false,
+      true, false, true, false]
+    ga_liheap_matrix_amount: [450, 350, 450, 350, 450, 350, 450, 350, 450, 350, 450, 350,
+      450, 350, 450, 350, 450, 350, 450, 350, 450, 350, 450, 350, 450, 350]
+
+# FY2023: $89,932 x 0.52 x 0.39 = $18,238.21 for one person.
+- name: Case 2, every fuel pays the same amount on both sides of the FY2023 Level I limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA, GA, GA, GA, GA]
+    age: [35, 35, 35, 35, 35, 35, 35, 35, 35, 35]
+    heating_type: [ELECTRICITY, NATURAL_GAS, FUEL_OIL, PROPANE, WOOD, ELECTRICITY, NATURAL_GAS,
+      FUEL_OIL, PROPANE, WOOD]
+    ga_liheap_household_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    ga_liheap_income: [18_238, 18_238, 18_238, 18_238, 18_238, 18_238.01, 18_238.01, 18_238.01,
+      18_238.01, 18_238.01]
+  output:
+    ga_liheap_matrix_amount: [450, 450, 450, 450, 450, 350, 350, 350, 350, 350]
+
+# The FY2023 income limit for one person is $28,058.
+- name: Case 3, a member of 60 brings the highest amount at any income up to the limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    age: [59, 60, 59, 60, 60, 60]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NONE]
+    gas_expense: [900, 900, 900, 900, 900, 0]
+    has_cooling_expense: [true, true, true, true, true, true]
+    ga_liheap_income: [18_238, 18_238, 28_058, 28_058, 28_059, 18_238]
+  output:
+    ga_liheap: [450, 500, 350, 500, 0, 0]
+    ga_liheap_cooling: [450, 500, 350, 500, 0, 500]
+
+# $12,015 is below $18,238, so the worker gets $450 + $450 = $900 with either fuel. The
+# retiree gets $500 + $500 = $1,000.
+- name: Case 4, a retiree and two workers in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &three
+    people:
+      retiree: {age: 70, immigration_status: CITIZEN, ssi: 0, social_security_retirement: 12_015, medicare_part_b_premium: 0}
+      worker: {age: 35, immigration_status: CITIZEN, ssi: 0, employment_income_before_lsr: 12_015}
+      gas_worker: {age: 35, immigration_status: CITIZEN, ssi: 0, employment_income_before_lsr: 12_015}
+    spm_units:
+      a: {members: [retiree], ga_tanf: 0, heating_type: ELECTRICITY, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      b: {members: [worker], ga_tanf: 0, heating_type: ELECTRICITY, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+      c: {members: [gas_worker], ga_tanf: 0, heating_type: NATURAL_GAS, gas_expense: 900, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+    households:
+      a: {members: [retiree], state_code: GA}
+      b: {members: [worker], state_code: GA}
+      c: {members: [gas_worker], state_code: GA}
+  output:
+    ga_liheap_income: [12_015, 12_015, 12_015]
+    ga_liheap: [500, 450, 450]
+    ga_liheap_cooling: [500, 450, 450]
+
+- name: Case 5, the same three households in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *three
+  output:
+    ga_liheap: [500, 450, 450]
+    ga_liheap_cooling: [500, 450, 450]
+
+# FY2021 state plan, page 9: $350 to $400, and $400 with a member of 60 or older. No Level
+# I limit was found for FY2021, so FY2022's share stands in: $80,209 x 0.52 x 0.39 =
+# $16,266.39.
+- name: Case 6, the lower amounts of 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA, GA]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    age: [35, 35, 70, 70]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900, 900, 900]
+    has_cooling_expense: [true, true, true, true]
+    ga_liheap_income: [16_266, 16_266.01, 16_266, 16_266.01]
+  output:
+    ga_liheap: [400, 350, 400, 400]
+    ga_liheap_cooling: [400, 350, 400, 400]
+
+# The FY2024 matrix has no senior category. One person: $95,238 x 0.52 x 0.236 = $11,687.61.
+# https://liheapch.acf.gov/docs/2024/benefits-matricies/GA_BenefitMatrix_2024.pdf
+- name: Case 7, age makes no difference from 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA, GA]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    age: [35, 35, 70, 70]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900, 900, 900]
+    has_cooling_expense: [true, true, true, true]
+    ga_liheap_income: [11_687, 11_687.01, 11_687, 11_687.01]
+  output:
+    ga_liheap: [660, 560, 660, 560]
+    ga_liheap_cooling: [500, 400, 500, 400]
+
+# FY2026 Level I ends at $13,589 for one person: $500 + $500. The first household's entry
+# leaves the second one's level alone.
+- name: Case 8, an entered level stays with the household that entered it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two
+    people:
+      first: {age: 40, immigration_status: CITIZEN, ssi: 0, employment_income_before_lsr: 12_000}
+      second: {age: 40, immigration_status: CITIZEN, ssi: 0, employment_income_before_lsr: 13_589}
+    spm_units:
+      a: &enters {members: [first], ga_tanf: 0, heating_type: ELECTRICITY, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800, ga_liheap_lower_income: true}
+      b: &blank {members: [second], ga_tanf: 0, heating_type: ELECTRICITY, has_cooling_expense: true, pre_subsidy_electricity_expense: 1_800}
+    households:
+      a: &home_a {members: [first], state_code: GA}
+      b: &home_b {members: [second], state_code: GA}
+  output:
+    ga_liheap: [500, 500]
+    ga_liheap_cooling: [500, 500]
+
+- name: Case 9, the same two households in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two
+    spm_units: {b: *blank, a: *enters}
+    households: {b: *home_b, a: *home_a}
+  output:
+    ga_liheap: [500, 500]
+    ga_liheap_cooling: [500, 500]
+
+# One cent above the limit the second household is in Level II: $400 + $400.
+- name: Case 10, an entered level doesn't raise the household beside it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two
+    people:
+      first: {age: 40, immigration_status: CITIZEN, ssi: 0, employment_income_before_lsr: 12_000}
+      second: {age: 40, immigration_status: CITIZEN, ssi: 0, employment_income_before_lsr: 13_589.01}
+  output:
+    ga_liheap: [500, 400]
+    ga_liheap_cooling: [500, 400]
