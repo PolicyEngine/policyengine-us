@@ -35,8 +35,10 @@ PERSON_FACTS = (
 TAX_UNIT_FACTS = (
     "adjusted_gross_income",
     "taxable_income",
+    "taxable_income_plus_section_911_exclusion",
     "income_tax_main_rates",
     "regular_tax_before_credits",
+    "income_tax_before_surtax",
     "income_tax_before_credits",
     "ctc_tax_liability_after_preceding_credits",
     "ctc_limiting_tax_liability",

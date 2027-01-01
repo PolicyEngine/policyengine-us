@@ -501,3 +501,49 @@
     households: *parent_last
   output:
     ne_exemptions: [171, 342]
+
+# 2025 § 77-2716.01. Two filers and a parent qualifying for the $500
+# nonrefundable credit give 3 × $171 = $513. The neighbor gets 1 × $171.
+- name: Nebraska isolation with tax before surtax after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &surtax {members: [neighbor], income_tax_before_surtax: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Nebraska isolation with tax before surtax before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *surtax
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Nebraska isolation with section 911 income after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &section911 {members: [neighbor], taxable_income_plus_section_911_exclusion: 4_250}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Nebraska isolation with section 911 income before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *section911
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
