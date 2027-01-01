@@ -101,7 +101,17 @@ def relative_unemployment_compensation(person, period, parameters, received):
     fully_excluded = (excluded > 0) & (
         excluded == person("total_unemployment_compensation", period)
     )
-    return where(fully_excluded, np.round(np.float64(excluded), 2), received)
+    if not fully_excluded.any():
+        return received
+    # Only the federal near-limit calculation subtracts the rounded
+    # exclusion. When federal income is safely below the limit, New York
+    # can still be at the limit and needs the full payment (Tax Law 607).
+    limit = parameters(period).gov.irs.income.exemption.amount
+    federal = person("dependent_gross_income", period)
+    near_federal_limit = np.abs(federal - limit) < 0.05
+    return where(
+        fully_excluded & near_federal_limit, np.round(np.float64(excluded), 2), received
+    )
 
 
 def dependent_gross_income_amount(person, period, parameters, taxable_social_security):
