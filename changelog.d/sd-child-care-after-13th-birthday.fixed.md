@@ -1,0 +1,1 @@
+South Dakota Child Care Assistance now lets families report continued care for a child who turns 13 during certification. Care continues until renewal or the child's 14th birthday, whichever comes first.
