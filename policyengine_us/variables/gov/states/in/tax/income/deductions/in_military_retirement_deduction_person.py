@@ -81,10 +81,20 @@ class in_military_retirement_deduction_person(Variable):
             # An entered birth year gives the age on December 31. Core stores
             # zero for people without one if anyone else enters theirs.
             birth_year = person("birth_year", period)
-            entered = (birth_year != 0) & has_input_for_period(
-                person.simulation, "birth_year", period
-            )
+            entered = (birth_year != 0) & reported(person, "birth_year", period)
             age = where(entered, period.start.year - birth_year, person("age", period))
+            # Fill only missing ages, newest reported birth year first.
+            missing = ~(entered | reported(person, "age", period))
+            years = person.get_holder("birth_year").get_known_periods()
+            for prior in sorted(years, reverse=True):
+                if prior.start.year >= period.start.year:
+                    continue
+                use = missing & reported(person, "birth_year", prior)
+                if np.any(use):
+                    birth = person("birth_year", prior)
+                    use &= birth != 0
+                    age = where(use, period.start.year - birth, age)
+                    missing &= ~use
             old_enough = age >= p.minimum_age
             person_deduction = min_(person_deduction, remaining) * old_enough
         return person_deduction * head_or_spouse
