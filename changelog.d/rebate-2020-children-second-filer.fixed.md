@@ -1,1 +1,0 @@
-Both 2020 recovery rebates now include qualifying children on a joint return when only the second filer has a valid Social Security number, even if no tax role was entered for that filer. A couple with one qualifying child below the phase-out threshold receives $2,900 instead of $1,800.
