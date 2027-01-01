@@ -1,6 +1,13 @@
 description: Uprating index for IRS tax parameters (December 1999 = 100%).
 values:
-  2010-01-01: 1
+  2010-01-01: null
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.statutory_indexes:irs_uprating
+    inputs:
+      - gov.bls.cpi.c_cpi_u
+      - gov.bls.cpi.tax_year_projection.c_cpi_u
+    arguments:
+      end_year: 2100
   unit: /1
   label: Uprating index for IRS tax parameters

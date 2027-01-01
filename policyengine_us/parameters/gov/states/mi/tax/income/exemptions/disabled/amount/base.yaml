@@ -17,10 +17,12 @@ metadata:
   uprating:
     # Generic inflation proxy for future years; the statutory calculation
     # uses prior state fiscal-year CPI-U relative to FY 1998-1999.
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 100
+      halves: even
   label: Michigan disabled exemption base amount
   reference:
   # Legal code specified $1,800.

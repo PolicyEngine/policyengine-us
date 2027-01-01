@@ -1,6 +1,6 @@
 """Long-range growth for CMS health spending upraters.
 
-After a series' last projected year, ``extend_parameter_values`` with
+After a series' last projected year, ``extend_at_last_rate`` with
 ``long_range_growth`` knots moves each year's growth linearly from the
 measured short-range rate, placed at the last projected year, to the 2026
 Medicare Trustees' 2050 and 2100 rates. The Trustees interpolate years 11
@@ -36,30 +36,29 @@ Invariants:
    growth per beneficiary in 2051-2100, where the per capita health
    spending knots would overshoot it.
 10. long_range_growth_rate rejects any rate that would make a growth
-    factor zero, negative or not finite. Before changing any value,
-    extend_parameter_values rejects nonconsecutive growth years, a growth
+    factor zero, negative or not finite. Before returning any value,
+    extend_at_last_rate rejects nonconsecutive growth years, a growth
     pair ending after the last projected year, and a zero starting value.
     The module's knots reject assignment.
 """
 
-import ast
-import inspect
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from policyengine_core.parameters import ParameterNode
+from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.periods import instant
 
-from policyengine_us.parameters import uprating_extensions
-from policyengine_us.parameters.uprating_extensions import (
+from policyengine_us.parameter_calculations.long_range import (
     HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    LONG_RANGE_GROWTH,
     MEDICARE_LONG_RANGE_DEMOGRAPHIC_MIX,
     MEDICARE_PART_B_PER_ENROLLEE_LONG_RANGE_GROWTH,
     MEDICARE_PART_D_PER_ENROLLEE_LONG_RANGE_GROWTH,
     MEDICARE_PER_ENROLLEE_LONG_RANGE_GROWTH,
-    extend_parameter_values,
+    extend_at_last_rate,
     long_range_growth_rate,
     with_medicare_demographic_mix,
 )
@@ -102,13 +101,21 @@ def _series(values):
     return node.series
 
 
+def _extend_series(series, last_projected_year, end_year, **options):
+    """Give ``series`` the values ``extend_at_last_rate`` returns for it, as
+    core gives a calculated parameter the values its function returns."""
+    values = extend_at_last_rate(
+        series, series.name, last_projected_year, end_year, **options
+    )
+    for date, value in values.items():
+        series.update(start=instant(date), value=value)
+
+
 def _extend(last, short, knots, level=100.0, end_year=END_YEAR):
     """Extend a two-point series whose last projected year grows at
     ``short``."""
     series = _series({last - 1: level, last: level * (1 + short)})
-    extend_parameter_values(
-        series, last, end_year, long_range_growth=knots if knots else None
-    )
+    _extend_series(series, last, end_year, long_range_growth=knots if knots else None)
     return series
 
 
@@ -214,7 +221,7 @@ def test_growth_years_name_consecutive_projected_years(growth_years):
         {year: 100.0 * 1.05 ** (year - 2030) for year in range(2030, 2035)}
     )
     with pytest.raises(ValueError):
-        extend_parameter_values(series, 2034, END_YEAR, growth_years=growth_years)
+        _extend_series(series, 2034, END_YEAR, growth_years=growth_years)
     # Nothing extended: later years still read the 2034 value.
     assert _value(series, 2040) == _value(series, 2034)
 
@@ -223,7 +230,7 @@ def test_zero_growth_measurement_anchor_is_rejected_before_extension():
     # The short-range factor would be 100 / 0, even with a valid 2050 knot.
     series = _series({2033: 0, 2034: 100})
     with pytest.raises(ValueError, match=r"node\.series.*2033-01-01.*zero"):
-        extend_parameter_values(series, 2034, 2050, long_range_growth={2050: 0.03})
+        _extend_series(series, 2034, 2050, long_range_growth={2050: 0.03})
     assert _value(series, 2033) == 0
     assert _value(series, 2034) == _value(series, 2050) == 100
 
@@ -316,7 +323,7 @@ def test_growth_years_set_the_rate_the_glide_starts_from():
     """2031-2032 grows 5 percent and 2033-2034 faster; the glide starts from 5
     percent at 2034 and reaches the 3 percent knot in 2050."""
     series = _series({2031: 100.0, 2032: 105.0, 2033: 112.0, 2034: 120.0})
-    extend_parameter_values(
+    _extend_series(
         series,
         2034,
         END_YEAR,
@@ -352,7 +359,7 @@ def growth_year_cases(draw):
 def test_growth_years_extension_matches_an_independent_implementation(case):
     last, later, values, knots = case
     series = _series(values)
-    extend_parameter_values(
+    _extend_series(
         series,
         last,
         END_YEAR,
@@ -559,18 +566,29 @@ def test_wired_series_glide_to_their_long_range_rates(
 
 
 def test_every_glided_series_is_checked_here():
-    """Each series that set_all_uprating_parameters extends with
-    long_range_growth appears in WIRED_SERIES, so the differential check above
-    covers it."""
-    tree = ast.parse(inspect.getsource(uprating_extensions))
-    glided = {
-        ast.unparse(call.args[0]).removeprefix("parameters.")
-        for call in ast.walk(tree)
-        if isinstance(call, ast.Call)
-        and getattr(call.func, "id", None) == "extend_parameter_values"
-        and any(keyword.arg == "long_range_growth" for keyword in call.keywords)
+    """Each series whose ``calculated`` block glides with
+    ``long_range_growth`` appears in WIRED_SERIES with the same last projected
+    year, growth years and knots, so the differential check above covers
+    it."""
+    glided = {}
+    for parameter in PARAMETERS.get_descendants():
+        calculated = getattr(parameter, "metadata", {}).get("calculated") or {}
+        arguments = calculated.get("arguments") or {}
+        if (
+            isinstance(parameter, Parameter)
+            and calculated.get("function", "").endswith(":grow_at_last_rate")
+            and "long_range_growth" in arguments
+        ):
+            growth_years = arguments.get("growth_years")
+            glided[parameter.name] = (
+                arguments["last_projected_year"],
+                tuple(growth_years) if growth_years else None,
+                LONG_RANGE_GROWTH[arguments["long_range_growth"]],
+            )
+    assert glided == {
+        series.name: (last, growth_years, knots)
+        for series, last, growth_years, knots in WIRED_SERIES
     }
-    assert glided == {series.name for series, *_ in WIRED_SERIES}
 
 
 def test_chip_prices_follow_spending_per_enrollee():

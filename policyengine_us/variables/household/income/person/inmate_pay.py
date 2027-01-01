@@ -13,7 +13,7 @@ class inmate_pay(Variable):
     unit = USD
     definition_period = YEAR
     default_value = 0
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = (
         "https://uscode.house.gov/us/usc/t26/s32/#c-2-B-iv",
         "https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=20",

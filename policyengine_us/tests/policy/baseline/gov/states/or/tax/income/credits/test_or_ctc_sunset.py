@@ -17,7 +17,9 @@ from policyengine_core.periods import instant
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
-from policyengine_us.parameters.uprating_extensions import get_or_ctc_cola
+from policyengine_us.parameter_calculations.price_indexes import (
+    get_or_ctc_cola,
+)
 from policyengine_us.system import system
 
 

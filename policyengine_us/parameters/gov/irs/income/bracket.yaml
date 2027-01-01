@@ -102,7 +102,8 @@ thresholds:
         2027-01-01: 12_800
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -123,7 +124,8 @@ thresholds:
         2027-01-01: 25_600
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -144,7 +146,8 @@ thresholds:
         2027-01-01: 12_800
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -165,7 +168,8 @@ thresholds:
         2027-01-01: 18_250
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -186,7 +190,8 @@ thresholds:
         2027-01-01: 25_600
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -208,7 +213,8 @@ thresholds:
         2027-01-01: 52_025
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -229,7 +235,8 @@ thresholds:
         2027-01-01: 104_050
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -250,7 +257,8 @@ thresholds:
         2027-01-01: 52_025
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -271,7 +279,8 @@ thresholds:
         2027-01-01: 69_650
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -292,7 +301,8 @@ thresholds:
         2027-01-01: 104_050
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -314,7 +324,8 @@ thresholds:
         2027-01-01: 109_125
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -335,7 +346,8 @@ thresholds:
         2027-01-01: 218_250
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -356,7 +368,8 @@ thresholds:
         2027-01-01: 109_125
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -377,7 +390,8 @@ thresholds:
         2027-01-01: 109_100
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -398,7 +412,8 @@ thresholds:
         2027-01-01: 218_250
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -420,7 +435,8 @@ thresholds:
         2027-01-01: 208_325
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -441,7 +457,8 @@ thresholds:
         2027-01-01: 416_650
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -462,7 +479,8 @@ thresholds:
         2027-01-01: 208_325
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -483,7 +501,8 @@ thresholds:
         2027-01-01: 208_300
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -504,7 +523,8 @@ thresholds:
         2027-01-01: 416_650
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -526,7 +546,8 @@ thresholds:
         2027-01-01: 264_550
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -547,7 +568,8 @@ thresholds:
         2027-01-01: 529_100
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -568,7 +590,8 @@ thresholds:
         2027-01-01: 264_550
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -589,7 +612,8 @@ thresholds:
         2027-01-01: 264_550
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -610,7 +634,8 @@ thresholds:
         2027-01-01: 529_100
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -632,7 +657,8 @@ thresholds:
         2027-01-01: 661_375
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -653,7 +679,8 @@ thresholds:
         2027-01-01: 793_650
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -674,7 +701,8 @@ thresholds:
         2027-01-01: 396_825
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 25
@@ -695,7 +723,8 @@ thresholds:
         2027-01-01: 661_350
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50
@@ -716,7 +745,8 @@ thresholds:
         2027-01-01: 793_650
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50

@@ -4,7 +4,8 @@ metadata:
   label: DC KCCATC maximum amount per eligible child
   period: year
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 5

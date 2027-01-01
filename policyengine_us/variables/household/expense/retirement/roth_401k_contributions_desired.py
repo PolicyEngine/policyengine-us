@@ -12,4 +12,4 @@ class roth_401k_contributions_desired(Variable):
         "for other plan terms. A positive actual payment replaces this request."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"

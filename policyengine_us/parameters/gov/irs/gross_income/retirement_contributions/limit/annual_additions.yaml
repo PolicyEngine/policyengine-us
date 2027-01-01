@@ -16,7 +16,8 @@ metadata:
   period: year
   label: defined contribution annual additions limit
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 1000

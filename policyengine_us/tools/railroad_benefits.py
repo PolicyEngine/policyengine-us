@@ -3,7 +3,6 @@ from policyengine_core.parameters import get_parameter
 
 from policyengine_us.tools.default_uprating import DEFAULT_DOLLAR_INPUT_UPRATING
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.tools.period_branch import get_override_branch
 
 RAILROAD_LUMP_SUMS = (
@@ -90,7 +89,7 @@ def railroad_benefits_after_one_time_exclusions(
 
         index = get_parameter(
             simulation.tax_benefit_system.parameters,
-            per_capita_path(DEFAULT_DOLLAR_INPUT_UPRATING),
+            DEFAULT_DOLLAR_INPUT_UPRATING,
         )
         start = _uprating_index_value(index, source.start)
         end = _uprating_index_value(index, period.start)

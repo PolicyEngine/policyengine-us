@@ -34,7 +34,8 @@ SINGLE:
     2026-01-01: 341_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -48,7 +49,8 @@ SEPARATE:
     2026-01-01: 204_575
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 25
@@ -62,7 +64,8 @@ HEAD_OF_HOUSEHOLD:
     2026-01-01: 375_050
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -76,7 +79,8 @@ JOINT:
     2026-01-01: 409_150
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50
@@ -90,7 +94,8 @@ SURVIVING_SPOUSE:
     2026-01-01: 409_150
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 50

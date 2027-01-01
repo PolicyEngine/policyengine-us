@@ -5,10 +5,12 @@ metadata:
   period: year
   unit: currency-USD
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 1_000
+      halves: even
   label: Colorado child and dependent care credit maximum AGI
   reference:
     - title: C.R.S. 39-22-119(1.7)(b) and (1.7)(c) (as amended by HB24-1134, SECTION 1)

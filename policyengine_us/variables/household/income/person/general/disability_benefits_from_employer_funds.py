@@ -13,4 +13,4 @@ class disability_benefits_from_employer_funds(Variable):
         "Investment Program currently uses this breakdown."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"

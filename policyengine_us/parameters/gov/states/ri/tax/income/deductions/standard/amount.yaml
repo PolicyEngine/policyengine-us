@@ -2,7 +2,8 @@ description: Rhode Island provides filers a standard deduction of this amount, d
 metadata:
   propagate_metadata_to_children: true
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 50

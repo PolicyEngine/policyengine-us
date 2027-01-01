@@ -32,8 +32,13 @@ values:
   2034-01-01: 385.681 # 2033Q3: 328.746 * 390.644 / 332.976
   2035-01-01: 394.385 # 2034Q3: 328.746 * 399.460 / 332.976
   2036-01-01: 403.287 # 2035Q3: 328.746 * 408.476 / 332.976
-  # Values for 2037-2100 are set programmatically in uprating_extensions.py
+  # grow_at_last_rate (metadata.calculated) gives the values for 2037-2100.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2036
+      end_year: 2100
   economy: false
   unit: currency-USD
   label: SSA uprating

@@ -8,7 +8,7 @@ class second_business_w2_wages(Variable):
     unit = USD
     definition_period = YEAR
     default_value = 0
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     documentation = (
         "Enter the second business's share of w2_wages_from_qualified_business. "
         "Keep the total in that entry. Use only for businesses outside the "

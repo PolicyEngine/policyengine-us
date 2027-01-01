@@ -22,4 +22,4 @@ class va_national_guard_pay(Variable):
         "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf#page=27",
     )
     defined_for = StateCode.VA
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"

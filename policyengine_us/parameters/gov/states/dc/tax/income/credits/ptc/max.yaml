@@ -4,7 +4,8 @@ metadata:
   label: DC property tax credit maximum amount
   period: year
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 25

@@ -21,14 +21,18 @@ SINGLE:
       # rounded down to a multiple of $50. The index's 1988 value covers
       # calendar year 1987. This gives each amount the IRS published from 2018
       # to 2027.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 1988
-        value: 750
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 1988
+          value: 750
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 JOINT:
   values:
     2015-01-01: 1_250
@@ -48,14 +52,18 @@ JOINT:
       # The same formula from the $600 in 26 U.S.C. 63(f). It gives each amount
       # the IRS published from 2019 to 2027. For 2018 it gives $1,250 on the
       # model's index (an increase of $699.76), and the IRS published $1,300.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 1988
-        value: 600
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 1988
+          value: 600
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SEPARATE:
   values:
     2015-01-01: 1_250
@@ -73,14 +81,18 @@ SEPARATE:
   metadata:
     uprating:
       # See JOINT.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 1988
-        value: 600
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 1988
+          value: 600
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 HEAD_OF_HOUSEHOLD:
   values:
     2015-01-01: 1_550
@@ -98,14 +110,18 @@ HEAD_OF_HOUSEHOLD:
   metadata:
     uprating:
       # See SINGLE.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 1988
-        value: 750
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 1988
+          value: 750
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SURVIVING_SPOUSE:
   values:
     2015-01-01: 1_250
@@ -123,14 +139,18 @@ SURVIVING_SPOUSE:
   metadata:
     uprating:
       # See JOINT.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 1988
-        value: 600
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 1988
+          value: 600
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 metadata:
   unit: currency-USD
   breakdown:

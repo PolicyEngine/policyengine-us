@@ -21,7 +21,8 @@ brackets:
         2029-01-01: 50_000
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: downwards
             interval: 50

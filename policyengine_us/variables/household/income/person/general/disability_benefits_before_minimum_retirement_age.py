@@ -14,7 +14,7 @@ class disability_benefits_before_minimum_retirement_age(Variable):
         "Defaults to zero."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = (
         "https://www.irs.gov/pub/irs-prior/p596--2024.pdf#page=8",
         "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=18",

@@ -7,7 +7,7 @@ changed grows again.
 """
 
 import pytest
-from policyengine_core.parameters import Parameter
+from policyengine_core.parameters import Parameter, read_uprating
 from policyengine_core.parameters.value_sources import ValueSource
 from policyengine_core.reforms import Reform
 
@@ -159,7 +159,7 @@ def test_no_parameter_grows_from_a_policy_amount():
         growth = parameter.metadata.get("uprating")
         if not isinstance(parameter, Parameter) or growth is None:
             continue
-        source = growth["parameter"] if isinstance(growth, dict) else growth
+        source = read_uprating(growth, parameter=parameter).rule.index.parameter
         if source not in INDEXES_AND_FORECASTS:
             grows_from_another_amount[parameter.name] = source
     assert not grows_from_another_amount, (

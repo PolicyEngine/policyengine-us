@@ -15,7 +15,7 @@ class passive_partnership_s_corp_income(Variable):
     default_value = 0
     # The same index as partnership_income and s_corp_income, so that the
     # passive share stays the same when amounts are projected to a later year.
-    uprating = "calibration.gov.irs.soi.partnership_s_corp_income"
+    uprating = "calibration.gov.irs.soi.partnership_s_corp_income_per_capita"
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/1411#c_1_A_ii",
         "https://www.irs.gov/instructions/i8960",

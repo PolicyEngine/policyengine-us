@@ -22,7 +22,7 @@ class estate_or_trust_short_term_capital_loss_carryover(Variable):
         "of the loss is then the person's own carryover."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.short_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.short_term_capital_gains_per_capita"
     reference = [
         dict(
             title="26 U.S. Code § 642(h)(1)",

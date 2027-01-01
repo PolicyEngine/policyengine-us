@@ -1220,7 +1220,8 @@ class TestGetParameterLastYear:
 
     def test_with_real_cpi_u_parameter(self):
         """Verify get_parameter_last_year works on the actual CPI-U
-        parameter YAML, returning 2036 (not 2100 from uprating_extensions)."""
+        parameter YAML, returning 2036 (not 2100, to which core calculates
+        the series)."""
         from policyengine_us.system import system
 
         cpi_u = _resolve_parameter(system.parameters, "gov.bls.cpi.cpi_u")

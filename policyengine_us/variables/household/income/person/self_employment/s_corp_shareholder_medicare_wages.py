@@ -40,4 +40,4 @@ class s_corp_shareholder_medicare_wages(Variable):
         # or Medicare wages when section 3121(a)(2)(B) applies
         "https://www.irs.gov/pub/irs-drop/n-08-01.pdf#page=2",
     )
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"

@@ -8,10 +8,12 @@ values:
 metadata:
   unit: currency-USD
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 25
+      halves: even
   period: year
   label: Illinois dependent exemption amount
   reference:

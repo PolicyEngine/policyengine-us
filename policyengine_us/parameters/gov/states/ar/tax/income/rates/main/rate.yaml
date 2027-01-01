@@ -63,10 +63,12 @@ brackets:
         2014-01-01: 0
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2014-01-01: 0.009 
       2019-01-01: 0
@@ -85,10 +87,12 @@ brackets:
         2026-01-01: 5_600
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2014-01-01: 0.025
       2015-01-01: 0.024
@@ -109,10 +113,12 @@ brackets:
         2026-01-01: 11_200
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2014-01-01: 0.035
       2015-01-01: 0.034
@@ -133,10 +139,12 @@ brackets:
         2026-01-01: 16_000
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2014-01-01: 0.045
       2015-01-01: 0.044
@@ -158,10 +166,12 @@ brackets:
         2026-01-01: 26_400
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2014-01-01: 0.06
       2016-01-01: 0.05

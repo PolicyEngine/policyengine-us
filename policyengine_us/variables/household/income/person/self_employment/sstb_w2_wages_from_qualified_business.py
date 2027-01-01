@@ -13,7 +13,7 @@ class sstb_w2_wages_from_qualified_business(Variable):
         "mixed-business cases."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = (
         "https://uscode.house.gov/us/usc/t26/s199A/#b-2",
         "https://uscode.house.gov/us/usc/t26/s199A/#d-3",

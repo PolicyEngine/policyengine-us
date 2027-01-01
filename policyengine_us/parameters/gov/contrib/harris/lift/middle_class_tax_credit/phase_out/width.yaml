@@ -2,10 +2,12 @@ description: The Middle Class Tax Credit is phased-out for filers with adjusted 
 metadata:
   propagate_metadata_to_children: true
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 50
+      halves: even
   unit: currency-USD
   period: year
   breakdown:

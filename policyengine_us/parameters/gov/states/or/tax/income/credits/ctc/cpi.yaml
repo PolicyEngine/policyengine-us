@@ -1,11 +1,19 @@
 description: Oregon increases its Child Tax Credit amount and phase-out start by the change in this Consumer Price Index for All Urban Consumers from its second-quarter 2022 average, under ORS 315.273(5).
 values:
-  # Computed in parameters/uprating_extensions.py (set_or_ctc_cpi): for
+  # Calculated by parameter_calculations/statutory_indexes.py
+  # (or_ctc_index): for
   # 2023, the base, the monthly averaged CPI-U for the second quarter of
   # 2022 (ORS 315.273(5)(b)-(c)); for each later tax year, the monthly
   # averaged CPI-U for the 12 months ending August 31 of the year before.
-  2023-01-01: 1
+  2023-01-01: null
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.statutory_indexes:or_ctc_index
+    inputs:
+      - gov.bls.cpi.cpi_u
+      - gov.bls.cpi.tax_year_projection.cpi_u
+    arguments:
+      end_year: 2100
   unit: /1
   label: Oregon Child Tax Credit cost-of-living index
   reference:

@@ -6,10 +6,12 @@ metadata:
   period: year
   label: Family Security Act 2.0 Child Tax Credit phase-in earnings limit
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 100
+      halves: even
   reference:
     - title: Family Security Act 2.0
       href: https://web.archive.org/web/20250101020512/https://www.romney.senate.gov/wp-content/uploads/2022/06/family-security-act-2.0_one-pager_appendix.pdf

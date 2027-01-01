@@ -33,9 +33,11 @@ from policyengine_core.reforms import Reform
 from policyengine_us import Simulation
 from policyengine_us.data.economic_assumptions import MICRODATA_UPRATING_OVERRIDES
 from policyengine_us.parameters.uprating_extensions import (
-    HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     MEDICAID_UNWINDING_BRIDGE_YEARS,
     extend_medicaid_totals,
+)
+from policyengine_us.parameter_calculations.long_range import (
+    HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
 )
 from policyengine_us.system import system
 

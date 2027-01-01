@@ -366,6 +366,10 @@ values:
   2026-10-01: 337.511
   2026-11-01: 336.040
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:nsa_cpi_u_months
+    inputs:
+      - gov.bls.cpi.cpi_u
   unit: currency-USD
   label: CPI-U, not seasonally adjusted
   economy: false

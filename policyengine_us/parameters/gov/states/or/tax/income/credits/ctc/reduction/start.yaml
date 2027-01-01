@@ -14,14 +14,18 @@ metadata:
     # ending August 31 of the prior year over its 2022 second-quarter
     # average, rounded down to the next lower multiple of $50. The index's
     # 2023 value holds that second-quarter average.
-    parameter: gov.states.or.tax.income.credits.ctc.cpi
-    base:
-      period: 2023
-      value: 25_000
-      floor: true
+    index:
+      parameter: gov.states.or.tax.income.credits.ctc.cpi
+    grow_from:
+      base:
+        period: 2023
+        value: 25_000
     rounding:
       type: downwards
       interval: 50
+      applies_to: increase
+    limits:
+      minimum: base
   reference:
     - title: Oregon Revised Statutes Section 315.273 - 5(a)
       href: https://www.oregonlegislature.gov/bills_laws/ors/ors315.html

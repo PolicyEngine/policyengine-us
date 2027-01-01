@@ -4,7 +4,8 @@ metadata:
   period: year
   unit: currency-USD
   uprating:
-    parameter: gov.bls.cpi.cpi_u
+    index:
+      parameter: gov.bls.cpi.cpi_u
     rounding:
       type: downwards
       interval: 10

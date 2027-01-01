@@ -11,10 +11,12 @@ metadata:
   # Social Security cost-of-living adjustment; the published rate replaces the
   # projection.
   uprating:
-    parameter: gov.ssa.uprating
+    index:
+      parameter: gov.ssa.uprating
     rounding:
       type: nearest
       interval: 0.01
+      halves: even
   reference:
     - title: LTSS fee schedule effective July 2025, State Optional Supplemental Assisted Living (08054), note 2
       href: https://www.dhs.sd.gov/content/dam/digital/united-states/south-dakota/sdo/pdf/long-term-services-and-supports/provider-portal/fee-schedules/LTSS-Fee-Schedule-and-In-Home-Services-Fee-Schedule-Effective-7-1-25.pdf#page=1

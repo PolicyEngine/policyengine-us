@@ -24,16 +24,16 @@ from policyengine_us.tools.default_uprating import (
 )
 from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.parameters.uprating_extensions import (
-    LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
     adjust_part_d_lis_resource_limit_for_inflation,
+    get_september_cpi_u_values,
+    round_social_security_amount,
+    round_social_security_payroll_cap,
+)
+from policyengine_us.parameter_calculations.price_indexes import (
     get_average_for_12_months_ending_august,
     get_irs_cola,
     get_irs_cola_denominator,
     get_irs_cpi,
-    get_september_cpi_u_values,
-    round_social_security_amount,
-    round_social_security_payroll_cap,
-    set_irs_c_cpi_u_index,
 )
 from policyengine_us.tests.core.parameter_trees import built_tree
 
@@ -107,6 +107,21 @@ def test_all_uprating_factors_extend_to_2100():
         assert abs(growth_rate_1 - growth_rate_2) < 0.001, (
             f"{name} growth rate should be consistent: {growth_rate_1:.5f} vs {growth_rate_2:.5f}"
         )
+
+
+# The CBO income sources that continue past CBO's last year at their last rate.
+LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS = (
+    "adjusted_gross_income",
+    "employment_income",
+    "taxable_interest_and_ordinary_dividends",
+    "qualified_dividend_income",
+    "net_capital_gain",
+    "self_employment_income",
+    "taxable_pension_income",
+    "taxable_social_security",
+    "irs_other_income",
+    "above_the_line_deductions",
+)
 
 
 def test_cbo_income_by_source_anchors_extend_to_2100():
@@ -772,9 +787,10 @@ CBO_2026_02_PROJECTION_CASES = _cbo_2026_02_projection_cases()
 def test_upraters_encode_cbo_february_2026_projections(path, date, expected, decimals):
     """Each projected value applies CBO's February 2026 growth to its anchor.
 
-    extend_parameter_values grows every year after a series' last CBO point at
-    the ratio of its last two points, so these values, the last two included,
-    also set the 2037-2100 path.
+    ``grow_at_last_rate`` (``parameter_calculations/long_range.py``) grows
+    every year after a series' last CBO point at the ratio of its last two
+    points, so these values, the last two included, also set the 2037-2100
+    path.
 
     A monthly BLS refresh writes observed values over projection instants (see
     get_average_for_12_months_ending_august). When it does, start the CPI-W
@@ -1263,12 +1279,12 @@ def test_published_tax_parameters_survive_cpi_refresh():
     # Rebuild both indices from the revised series, as the model's build
     # does: the standard deduction projects from its 2025 base on
     # gov.irs.uprating, and the dependent limits and the educator cap from
-    # their statutory bases on the 1(f)(3) index.
+    # their statutory bases on the 1(f)(3) index, which the tree's build
+    # below calculates from its file's ``calculated`` block.
     for year in range(2010, 2029):
         irs.uprating.update(
             period=f"year:{year}-01-01:1", value=get_irs_cpi(parameters, year - 1)
         )
-    set_irs_c_cpi_u_index(parameters, 2028)
 
     # Re-run metadata uprating from the source amounts, rather than from a
     # tree that already contains forecasts.
@@ -1395,8 +1411,13 @@ def _synthetic_irs_c_cpi_u_tree(
     """A tree with synthetic CPI series, the 1(f)(3) index and ``irs``.
 
     ``tax_year_projection`` maps "cpi_u" and "c_cpi_u" to CBO-style
-    projections of the 12 months ending the August before each tax year.
+    projections of the 12 months ending the August before each tax year. The
+    index has the shipped file's ``calculated`` block, through 2033.
     """
+    index = {
+        **PARAMETERS.gov.irs.indexing.c_cpi_u.metadata["calculated"],
+        "arguments": {"end_year": 2033},
+    }
     return ParameterNode(
         "",
         data={
@@ -1413,12 +1434,17 @@ def _synthetic_irs_c_cpi_u_tree(
                 },
                 "irs": {
                     "indexing": {
-                        "c_cpi_u": {"values": {f"{first_index_year}-01-01": 1}}
+                        "c_cpi_u": {
+                            "values": {f"{first_index_year}-01-01": None},
+                            "metadata": {"calculated": index},
+                        }
                     },
                     **irs,
                 },
             }
         },
+        # A file in this package, so the tree may name this package's function.
+        file_path=__file__,
     )
 
 
@@ -1459,7 +1485,6 @@ def test_dependent_standard_deduction_base_mode_starts_after_last_encoded_year()
             }
         },
     )
-    set_irs_c_cpi_u_index(parameters, 2033)
     built_tree(parameters)
     dependent = parameters.gov.irs.deductions.standard.dependent
 
@@ -1656,7 +1681,6 @@ def test_educator_expense_cap_base_mode_rounds_the_base_increase_to_nearest_50()
             }
         },
     )
-    set_irs_c_cpi_u_index(parameters, 2033)
     built_tree(parameters)
 
     cap = parameters.gov.irs.ald.educator_expense.cap

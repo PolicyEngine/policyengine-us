@@ -8,8 +8,7 @@ values:
 metadata:
   period: year
   unit: currency-USD
-  uprating:
-    parameter: gov.irs.uprating
+  uprating: gov.irs.uprating
   label: Michigan alternate home heating credit heating costs cap
   reference:
     # The exact cap amount is not specified in the law, only the yearly inflation adjustment

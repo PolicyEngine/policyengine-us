@@ -3,8 +3,7 @@ metadata:
   label: Michigan interest, dividends, and capital gains deduction amount  
   period: year
   unit: currency-USD
-  uprating:
-    parameter: gov.irs.uprating
+  uprating: gov.irs.uprating
   propagate_metadata_to_children: true
   breakdown:
     - filing_status

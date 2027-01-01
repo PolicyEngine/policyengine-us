@@ -2174,7 +2174,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_us/system.py"
 function = "CountryTaxBenefitSystem.__init__"
 finding = "TaxBenefitSystem.__init__"
-reason = "It loads the variables and parameters, calculates growth and per-person series, and applies the reform in the order that they need."
+reason = "It applies the reforms that parameters switch on, adds the per-state variables and checks what each amount grows with, after core builds the system and applies the reform, and records the variables so that a reform system can be derived without loading the files again."
 until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
 
 [[include.exception]]
@@ -2182,7 +2182,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_us/system.py"
 function = "CountryTaxBenefitSystem.apply_reform_set"
 finding = "TaxBenefitSystem.apply_reform_set"
-reason = "It rebuilds the per-person growth series after a reform, and refuses a reform that sets one of them."
+reason = "It refuses a reform that puts in place a parameter tree that another system may read."
 until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
 
 [[include.exception]]
@@ -2206,7 +2206,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_us/system.py"
 function = "CountryTaxBenefitSystem.modify_parameters"
 finding = "TaxBenefitSystem.modify_parameters"
-reason = "It rebuilds the per-person growth series after the parameters change, and refuses parameters that belong to another system."
+reason = "It refuses parameters that belong to another system."
 until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
 
 [[include.exception]]
@@ -2250,14 +2250,14 @@ finding = "Simulation.set_input"
 reason = "It records which long-term care values were supplied, and drops the results calculated from them."
 until = "This package declares how inputs move and which values are accepted, and core records which values were supplied (https://github.com/PolicyEngine/policyengine-us/issues/13394)."
 
-# Per-person growth series.
+# Parameter trees that other systems read.
 [[include.exception]]
 rule = "core.usage.replaced-methods"
 path = "policyengine_us/system.py"
-function = "PerCapitaReformMixin.apply_reform"
+function = "OwnParameterTreeReformMixin.apply_reform"
 finding = "Simulation.apply_reform"
-reason = "It rebuilds the per-person growth series after a reform, and refuses a reform that sets one of them."
-until = "The per-person growth series are calculated parameters (https://github.com/PolicyEngine/policyengine-us/issues/13395)."
+reason = "It refuses a reform that puts in place a parameter tree that another system may read, and on a simulation that runs on a core Reform instance it points the reform's inputs that grow with a national total at the total's series per person."
+until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
 
 [[include.exception]]
 rule = "core.usage.private-names"

@@ -10,4 +10,4 @@ class traditional_ira_contributions_desired(Variable):
         "Traditional IRA contributions before statutory contribution limits."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"

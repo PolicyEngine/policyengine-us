@@ -14,8 +14,13 @@ values:
   2034-01-01: 209.346
   2035-01-01: 213.471
   2036-01-01: 217.68
-  # Values for 2037-2100 are set programmatically in uprating_extensions.py.
+  # grow_at_last_rate (metadata.calculated) gives the values for 2037-2100.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2036
+      end_year: 2100
   unit: /1
   period: year
   label: CBO tax-year Chained CPI-U projection

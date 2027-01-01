@@ -24,10 +24,12 @@ brackets:
         2026-01-01: 94_700
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 290
   - threshold:
@@ -35,10 +37,12 @@ brackets:
         2026-01-01: 94_800
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 280
   - threshold:
@@ -46,10 +50,12 @@ brackets:
         2026-01-01: 94_900
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 270
   - threshold:
@@ -57,10 +63,12 @@ brackets:
         2026-01-01: 95_000
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 260
   - threshold:
@@ -68,10 +76,12 @@ brackets:
         2026-01-01: 95_100
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 250
   - threshold:
@@ -79,10 +89,12 @@ brackets:
         2026-01-01: 95_200
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 240
   - threshold:
@@ -90,10 +102,12 @@ brackets:
         2026-01-01: 95_300
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 230
   - threshold:
@@ -101,10 +115,12 @@ brackets:
         2026-01-01: 95_400
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 220
   - threshold:
@@ -112,10 +128,12 @@ brackets:
         2026-01-01: 95_500
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 210
   - threshold:
@@ -123,10 +141,12 @@ brackets:
         2026-01-01: 95_600
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 200
   - threshold:
@@ -134,10 +154,12 @@ brackets:
         2026-01-01: 95_700
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 190
   - threshold:
@@ -145,10 +167,12 @@ brackets:
         2026-01-01: 95_800
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 180
   - threshold:
@@ -156,10 +180,12 @@ brackets:
         2026-01-01: 95_900
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 170
   - threshold:
@@ -167,10 +193,12 @@ brackets:
         2026-01-01: 96_000
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 160
   - threshold:
@@ -178,10 +206,12 @@ brackets:
         2026-01-01: 96_100
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 150
   - threshold:
@@ -189,10 +219,12 @@ brackets:
         2026-01-01: 96_200
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 140
   - threshold:
@@ -200,10 +232,12 @@ brackets:
         2026-01-01: 96_300
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 130
   - threshold:
@@ -211,10 +245,12 @@ brackets:
         2026-01-01: 96_400
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 120
   - threshold:
@@ -222,10 +258,12 @@ brackets:
         2026-01-01: 96_500
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 110
   - threshold:
@@ -233,10 +271,12 @@ brackets:
         2026-01-01: 96_600
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 100
   - threshold:
@@ -244,10 +284,12 @@ brackets:
         2026-01-01: 96_700
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 90
   - threshold:
@@ -255,10 +297,12 @@ brackets:
         2026-01-01: 96_800
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 80
   - threshold:
@@ -266,10 +310,12 @@ brackets:
         2026-01-01: 96_900
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 70
   - threshold:
@@ -277,10 +323,12 @@ brackets:
         2026-01-01: 97_000
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 60
   - threshold:
@@ -288,10 +336,12 @@ brackets:
         2026-01-01: 97_100
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 50
   - threshold:
@@ -299,10 +349,12 @@ brackets:
         2026-01-01: 97_200
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 40
   - threshold:
@@ -310,10 +362,12 @@ brackets:
         2026-01-01: 97_300
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 30
   - threshold:
@@ -321,10 +375,12 @@ brackets:
         2026-01-01: 97_400
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 20
   - threshold:
@@ -332,10 +388,12 @@ brackets:
         2026-01-01: 97_500
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 10
   - threshold:
@@ -343,9 +401,11 @@ brackets:
         2026-01-01: 97_600
       metadata:
         uprating:
-          parameter: gov.states.ar.tax.income.uprating
+          index:
+            parameter: gov.states.ar.tax.income.uprating
           rounding:
             type: nearest
             interval: 100
+            halves: even
     amount:
       2026-01-01: 0

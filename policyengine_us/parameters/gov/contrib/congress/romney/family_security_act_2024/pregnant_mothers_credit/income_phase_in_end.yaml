@@ -6,10 +6,12 @@ metadata:
   period: year
   label: Family Security Act 3.0 Child Tax Credit phase-in earnings limit
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 100
+      halves: even
   reference:
     - title: Family Security Act 3.0
       href: https://www.govinfo.gov/content/pkg/BILLS-118s5256is/pdf/BILLS-118s5256is.pdf#page=16

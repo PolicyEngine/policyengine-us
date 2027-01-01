@@ -15,5 +15,5 @@ class disability_benefits_from_military_plan(Variable):
         "already entered in military_retirement_pay. Defaults to zero."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=19"

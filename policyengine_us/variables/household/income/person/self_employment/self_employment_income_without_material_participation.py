@@ -18,7 +18,7 @@ class self_employment_income_without_material_participation(Variable):
     )
     definition_period = YEAR
     default_value = 0
-    uprating = "calibration.gov.irs.soi.self_employment_income"
+    uprating = "calibration.gov.irs.soi.self_employment_income_per_capita"
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/199A#i_2_B",
         "https://www.law.cornell.edu/uscode/text/26/469#h",

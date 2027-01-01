@@ -24,8 +24,13 @@ values:
   2034-01-01: 394.265 # 328.4 * 398.355 / 331.807
   2035-01-01: 403.163 # 328.4 * 407.346 / 331.807
   2036-01-01: 412.265 # 328.4 * 416.542 / 331.807
-  # Values for 2037-2100 are set programmatically in uprating_extensions.py
+  # grow_at_last_rate (metadata.calculated) gives the values for 2037-2100.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2036
+      end_year: 2100
   economy: false
   unit: currency-USD
   label: HHS uprating

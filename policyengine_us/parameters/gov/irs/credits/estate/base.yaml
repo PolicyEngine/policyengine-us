@@ -25,10 +25,12 @@ metadata:
     - title: Instructions for Form 706 (Rev. September 2021) (1977-2021)
       href: https://www.irs.gov/pub/irs-prior/i706--2021.pdf#page=9
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 10_000
+      halves: even
 values:
   1977-01-01: 30_000 
   1977-07-01: 120_667 

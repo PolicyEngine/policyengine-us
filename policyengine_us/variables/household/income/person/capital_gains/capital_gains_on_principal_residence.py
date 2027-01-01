@@ -13,7 +13,7 @@ class capital_gains_on_principal_residence(Variable):
         "in long_term_capital_gains and does not add to income."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.long_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.long_term_capital_gains_per_capita"
     reference = dict(
         title="26 U.S. Code § 121",
         href="https://uscode.house.gov/us/usc/t26/s121/",

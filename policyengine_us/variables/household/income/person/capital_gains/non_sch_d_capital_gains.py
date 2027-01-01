@@ -21,4 +21,4 @@ class non_sch_d_capital_gains(Variable):
         href="https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=2",
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.long_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.long_term_capital_gains_per_capita"

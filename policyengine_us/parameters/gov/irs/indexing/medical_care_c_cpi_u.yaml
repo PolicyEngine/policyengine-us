@@ -1,7 +1,7 @@
 description: The IRS increases the long-term care premium limits by the change in this medical care component of the C-CPI-U, which holds for each tax year the August index of the calendar year before it under 26 U.S.C. 213(d)(10)(B)(ii).
 values:
-  # Computed in parameters/uprating_extensions.py
-  # (set_medical_care_c_cpi_u_index): from August 2017, the medical care
+  # Calculated by parameter_calculations/statutory_indexes.py
+  # (medical_care_index): from August 2017, the medical care
   # component of the C-CPI-U for August; through August 2016, that
   # component of the CPI-U times the two components' ratio for August 2016.
   # With that ratio, each 1997 amount plus its increase rounded to the
@@ -16,8 +16,16 @@ values:
   # The 2027 match supports consistency with the IRS table; the available
   # sources do not identify this splice as the prescribed agency method.
   # CBO's annual unchained growth proxies future chained August growth.
-  1997-01-01: 1
+  1997-01-01: null
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.statutory_indexes:medical_care_index
+    inputs:
+      - gov.bls.cpi.cpi_u_medical_care_nsa_august
+      - gov.bls.cpi.c_cpi_u_medical_care_august
+      - gov.bls.cpi.cpi_u_medical_care
+    arguments:
+      end_year: 2100
   unit: /1
   label: Medical care C-CPI-U for long-term care premium limit indexing
   reference:

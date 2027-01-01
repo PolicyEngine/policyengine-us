@@ -29,8 +29,7 @@ brackets:
         2024-01-01: 581
         2025-01-01: 604
       metadata:
-        uprating:
-          parameter: gov.irs.uprating
+        uprating: gov.irs.uprating
   - threshold:
       2021-01-01: 2
     amount:
@@ -41,8 +40,7 @@ brackets:
         2024-01-01: 788
         2025-01-01: 815
       metadata:
-        uprating:
-          parameter: gov.irs.uprating
+        uprating: gov.irs.uprating
   - threshold:
       2021-01-01: 3
     amount:
@@ -53,8 +51,7 @@ brackets:
         2024-01-01: 995
         2025-01-01: 1_027
       metadata:
-        uprating:
-          parameter: gov.irs.uprating
+        uprating: gov.irs.uprating
   - threshold:
       2021-01-01: 4 
     amount:
@@ -65,8 +62,7 @@ brackets:
         2024-01-01: 1_202
         2025-01-01: 1_239
       metadata:
-        uprating:
-          parameter: gov.irs.uprating
+        uprating: gov.irs.uprating
   - threshold:
       2021-01-01: 5
     amount:
@@ -77,8 +73,7 @@ brackets:
         2024-01-01: 1_409
         2025-01-01: 1_451
       metadata:
-        uprating:
-          parameter: gov.irs.uprating
+        uprating: gov.irs.uprating
   - threshold:
       2021-01-01: 6
     amount:
@@ -89,5 +84,4 @@ brackets:
         2024-01-01: 1_616
         2025-01-01: 1_662
       metadata:
-        uprating:
-          parameter: gov.irs.uprating
+        uprating: gov.irs.uprating

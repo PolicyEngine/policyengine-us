@@ -9,7 +9,8 @@ metadata:
   unit: currency-USD
   # The base is a multiple of $50, so rounding the total rounds the increase.
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: downwards
       interval: 50

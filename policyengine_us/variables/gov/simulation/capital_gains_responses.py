@@ -113,7 +113,7 @@ class long_term_capital_gains_before_response(Variable):
     definition_period = YEAR
     value_type = float
     unit = USD
-    uprating = "calibration.gov.irs.soi.long_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.long_term_capital_gains_per_capita"
 
 
 class adult_index_cg(Variable):

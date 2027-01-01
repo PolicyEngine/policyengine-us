@@ -1,5 +1,11 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this Medicaid spending per enrollee, which is total Medicaid expenditures (federal and state, including benefits and program administration) divided by average Medicaid enrollment.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2034
+      end_year: 2100
+      long_range_growth: health_spending_per_capita
   unit: currency-USD
   period: year
   label: CMS Medicaid spending per enrollee
@@ -47,4 +53,4 @@ values:
   # From 2035, growth glides from the 2033-2034 rate (18_554 / 17_730, 4.6%
   # a year) to the 2026 Medicare Trustees' long-range per capita health
   # spending rates (4.3% in 2050, 4.1% in 2100), and later years hold the
-  # 2100 value; see set_all_uprating_parameters in uprating_extensions.py.
+  # 2100 value; see grow_at_last_rate in parameter_calculations/long_range.py.

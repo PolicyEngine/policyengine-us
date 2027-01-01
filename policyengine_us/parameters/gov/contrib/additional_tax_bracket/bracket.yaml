@@ -94,10 +94,12 @@ thresholds:
         2035-01-01: 14_500
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     JOINT:
       values:
         2018-01-01: 19_050
@@ -121,10 +123,12 @@ thresholds:
         2035-01-01: 29_000
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SEPARATE:
       values:
         2018-01-01: 9_525
@@ -148,10 +152,12 @@ thresholds:
         2035-01-01: 14_500
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     HEAD_OF_HOUSEHOLD:
       values:
         2018-01-01: 13_600
@@ -175,10 +181,12 @@ thresholds:
         2035-01-01: 20_700
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SURVIVING_SPOUSE:
       values:
         2018-01-01: 19_050
@@ -202,10 +210,12 @@ thresholds:
         2035-01-01: 29_000
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
   2:
     SINGLE:
       values:
@@ -230,10 +240,12 @@ thresholds:
         2035-01-01: 58_950
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     JOINT:
       values:
         2018-01-01: 77_400
@@ -257,10 +269,12 @@ thresholds:
         2035-01-01: 117_900     
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SEPARATE:
       values:
         2018-01-01: 38_700
@@ -284,10 +298,12 @@ thresholds:
         2035-01-01: 58_950
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     HEAD_OF_HOUSEHOLD:
       values:
         2018-01-01: 51_800
@@ -311,10 +327,12 @@ thresholds:
         2035-01-01: 78_950
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SURVIVING_SPOUSE:
       values:
         2018-01-01: 77_400
@@ -338,10 +356,12 @@ thresholds:
         2035-01-01: 117_900  
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
   3:
     SINGLE:
       values:
@@ -366,10 +386,12 @@ thresholds:
         2035-01-01: 142_750
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     JOINT:
       values:
         2018-01-01: 165_000
@@ -393,10 +415,12 @@ thresholds:
         2035-01-01: 237_850  
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SEPARATE:
       values:
         2018-01-01: 82_500
@@ -420,10 +444,12 @@ thresholds:
         2035-01-01: 118_925
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     HEAD_OF_HOUSEHOLD:
       values:
         2018-01-01: 82_500
@@ -447,10 +473,12 @@ thresholds:
         2035-01-01: 203_850 
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SURVIVING_SPOUSE:
       values:
         2018-01-01: 165_000
@@ -474,10 +502,12 @@ thresholds:
         2035-01-01: 237_850
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
   4:
     SINGLE:
       values:
@@ -502,10 +532,12 @@ thresholds:
         2035-01-01: 297_750
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     JOINT:
       values:
         2018-01-01: 315_000
@@ -529,10 +561,12 @@ thresholds:
         2035-01-01: 362_450       
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SEPARATE:
       values:
         2018-01-01: 157_500
@@ -556,10 +590,12 @@ thresholds:
         2035-01-01: 181_225        
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     HEAD_OF_HOUSEHOLD:
       values:
         2018-01-01: 157_500
@@ -583,10 +619,12 @@ thresholds:
         2035-01-01: 330_100   
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SURVIVING_SPOUSE:
       values:
         2018-01-01: 315_000
@@ -610,10 +648,12 @@ thresholds:
         2035-01-01: 362_450
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
   5:
     SINGLE:
       values:
@@ -638,10 +678,12 @@ thresholds:
         2035-01-01: 647_250
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     JOINT:
       values:
         2018-01-01: 400_000
@@ -665,10 +707,12 @@ thresholds:
         2035-01-01: 647_250
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SEPARATE:
       values:
         2018-01-01: 200_000
@@ -692,10 +736,12 @@ thresholds:
         2035-01-01: 323_625
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     HEAD_OF_HOUSEHOLD:
       values:
         2018-01-01: 200_000
@@ -719,10 +765,12 @@ thresholds:
         2035-01-01: 647_250
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SURVIVING_SPOUSE:
       values:
         2018-01-01: 400_000
@@ -746,10 +794,12 @@ thresholds:
         2035-01-01: 647_250
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
   6:
     SINGLE:
       values:
@@ -774,10 +824,12 @@ thresholds:
         2035-01-01: 649_900
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     JOINT:
       values:
         2018-01-01: 600_000
@@ -801,10 +853,12 @@ thresholds:
         2035-01-01: 731_150
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SEPARATE:
       values:
         2018-01-01: 300_000
@@ -828,10 +882,12 @@ thresholds:
         2035-01-01: 365_575
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 25
+            halves: even
     HEAD_OF_HOUSEHOLD:
       values:
         2018-01-01: 500_000
@@ -855,10 +911,12 @@ thresholds:
         2035-01-01: 690_500
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
     SURVIVING_SPOUSE:
       values:
         2018-01-01: 600_000
@@ -882,10 +940,12 @@ thresholds:
         2035-01-01: 731_150
       metadata:
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 50
+            halves: even
   7:
     SINGLE:
       values:

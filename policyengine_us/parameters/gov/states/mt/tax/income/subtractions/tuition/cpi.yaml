@@ -1,10 +1,16 @@
 description: Montana increases its tuition subtraction caps by the change in this Consumer Price Index for All Urban Consumers from its June 2024 value, under MCA 15-30-2120(11).
 values:
-  # Computed in parameters/uprating_extensions.py
-  # (set_mt_tuition_subtraction_cpi): for each tax year, the CPI-U for June
+  # Calculated by parameter_calculations/statutory_indexes.py
+  # (mt_tuition_index): for each tax year, the CPI-U for June
   # of the year before. Its 2025 value, the base, is the June 2024 index.
-  2025-01-01: 1
+  2025-01-01: null
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.statutory_indexes:mt_tuition_index
+    inputs:
+      - gov.bls.cpi.cpi_u
+    arguments:
+      end_year: 2100
   unit: /1
   label: Montana tuition subtraction cost-of-living index
   reference:

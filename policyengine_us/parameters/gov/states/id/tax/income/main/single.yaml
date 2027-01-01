@@ -38,8 +38,7 @@ brackets:
         2024-01-01: 4_673
         2025-01-01: 4_811
       metadata:
-        uprating:
-          parameter: gov.irs.uprating
+        uprating: gov.irs.uprating
     rate:
       2021-01-01: 0.031
       2022-01-01: 0.03

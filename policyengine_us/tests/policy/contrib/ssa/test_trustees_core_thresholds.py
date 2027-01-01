@@ -1,7 +1,7 @@
 import math
 from functools import lru_cache
 
-from policyengine_core.parameters import Parameter
+from policyengine_core.parameters import Parameter, read_uprating
 
 from policyengine_us import CountryTaxBenefitSystem
 from policyengine_us.reforms.ssa import trustees_core_threshold_parameters
@@ -26,6 +26,13 @@ STANDARD_DEDUCTIONS = tuple(
 # existed they uprated by gov.bls.cpi.cpi_u_medical_care, outside the
 # reform's selection, and they stay off the wage path.
 EXCLUDED_IRS_INDICES = {"gov.irs.indexing.medical_care_c_cpi_u"}
+
+
+def _index_name(parameter):
+    """The index ``parameter`` grows with, whichever form its uprating block
+    takes in its file."""
+    uprating = parameter.metadata["uprating"]
+    return read_uprating(uprating, parameter=parameter).rule.index.parameter
 
 
 @lru_cache
@@ -98,11 +105,8 @@ def test_reform_only_changes_federal_irs_uprating_parameters():
         if parameter("2100-01-01") == reformed_parameter("2100-01-01"):
             continue
 
-        uprating = parameter.metadata.get("uprating")
         assert parameter.name.startswith("gov.irs.")
-        uprating_by_name[parameter.name] = (
-            uprating.get("parameter") if isinstance(uprating, dict) else uprating
-        )
+        uprating_by_name[parameter.name] = _index_name(parameter)
 
     indices = TRUSTEES_CORE_THRESHOLD_ASSUMPTION["uprating_parameters"]
     assert set(uprating_by_name.values()) == set(indices)
@@ -258,11 +262,7 @@ def test_reform_does_not_change_state_parameters_using_irs_uprating():
     baseline_state_ctc = baseline.gov.states.dc.tax.income.credits.ctc.amount
     reformed_state_ctc = reformed.gov.states.dc.tax.income.credits.ctc.amount
 
-    uprating = baseline_state_ctc.metadata["uprating"]
-    uprating_parameter = (
-        uprating["parameter"] if isinstance(uprating, dict) else uprating
-    )
-    assert uprating_parameter == "gov.irs.uprating"
+    assert _index_name(baseline_state_ctc) == "gov.irs.uprating"
 
     for year in [2034, 2035, 2040, 2100]:
         instant = f"{year}-01-01"

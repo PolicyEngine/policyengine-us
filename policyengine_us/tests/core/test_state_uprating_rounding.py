@@ -12,8 +12,10 @@ from policyengine_core.parameters import Parameter, ParameterNode, load_paramete
 from policyengine_us.parameters.uprating_extensions import (
     extend_vt_cpi_u_indexed_amounts,
     extend_wi_cpi_u_indexed_amounts,
-    get_irs_cpi,
     round_wi_amount,
+)
+from policyengine_us.parameter_calculations.price_indexes import (
+    get_irs_cpi,
 )
 from policyengine_us.system import system as SYSTEM
 

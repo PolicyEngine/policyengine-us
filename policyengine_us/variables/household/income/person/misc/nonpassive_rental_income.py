@@ -13,7 +13,7 @@ class nonpassive_rental_income(Variable):
     unit = USD
     definition_period = YEAR
     default_value = 0
-    uprating = "calibration.gov.irs.soi.rental_income"
+    uprating = "calibration.gov.irs.soi.rental_income_per_capita"
     reference = (
         "https://uscode.house.gov/us/usc/t26/s32/#i-2-E",
         "https://uscode.house.gov/us/usc/t26/s469/#c-7",

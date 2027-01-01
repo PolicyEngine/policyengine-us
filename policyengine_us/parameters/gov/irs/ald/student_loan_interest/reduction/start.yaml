@@ -81,7 +81,8 @@ JOINT:
     2027-01-01: 180_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 5_000
@@ -99,7 +100,8 @@ SINGLE:
     2027-01-01: 90_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 5_000
@@ -120,7 +122,8 @@ HEAD_OF_HOUSEHOLD:
     2027-01-01: 90_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 5_000
@@ -138,7 +141,8 @@ SURVIVING_SPOUSE:
     2027-01-01: 90_000
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       rounding:
         type: downwards
         interval: 5_000

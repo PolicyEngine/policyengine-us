@@ -8,7 +8,7 @@ class ny_pension_exclusion_nonqualifying_income(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.NY
-    uprating = "calibration.gov.irs.soi.taxable_pension_income"
+    uprating = "calibration.gov.irs.soi.taxable_pension_income_per_capita"
     documentation = (
         "Include annuities purchased with your own funds and unrelated to work, "
         "payments received as a nonemployee spouse under a court-issued qualified "

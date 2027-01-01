@@ -1,5 +1,11 @@
 description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this out-of-pocket health spending per capita.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2034
+      end_year: 2100
+      long_range_growth: health_spending_per_capita
   unit: currency-USD
   label: CMS out-of-pocket health spending per capita
   reference:
@@ -49,4 +55,4 @@ values:
   # From 2035, growth glides from the 2033-2034 rate (2_512 / 2_412, 4.1% a
   # year) to the Medicare Trustees' long-range per capita health spending
   # rates (4.3% in 2050, 4.1% in 2100), and later years hold the 2100 value;
-  # see set_all_uprating_parameters in uprating_extensions.py.
+  # see grow_at_last_rate in parameter_calculations/long_range.py.

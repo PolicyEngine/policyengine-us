@@ -67,10 +67,12 @@ brackets:
       metadata:
         unit: currency-USD
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
         period: year
         label: EITC phase-out start joint filer bonus (no children)
     threshold:
@@ -102,10 +104,12 @@ brackets:
       metadata:
         unit: currency-USD
         uprating:
-          parameter: gov.irs.uprating
+          index:
+            parameter: gov.irs.uprating
           rounding:
             type: nearest
             interval: 10
+            halves: even
         period: year
         label: EITC phase-out start joint filer bonus (with children)
     threshold:

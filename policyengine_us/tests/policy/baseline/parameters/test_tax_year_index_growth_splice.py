@@ -30,10 +30,12 @@ from policyengine_core.parameters import Parameter
 from policyengine_core.periods import instant
 
 from policyengine_us.parameters.uprating_extensions import (
+    get_vt_cpi,
+)
+from policyengine_us.parameter_calculations.price_indexes import (
     get_average_for_12_months_ending_august,
     get_cpi_u_average_for_12_months_ending_august,
     get_irs_cpi,
-    get_vt_cpi,
 )
 from policyengine_us.system import system
 

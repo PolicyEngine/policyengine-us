@@ -6,8 +6,7 @@ metadata:
   breakdown:
     - filing_status
   propagate_metadata_to_children: true
-  uprating:
-    parameter: gov.bls.cpi.cpi_u
+  uprating: gov.bls.cpi.cpi_u
   reference:
     - title: Working Americans' Tax Cut Act Section 1A(c)
       href: https://www.vanhollen.senate.gov/imo/media/doc/working_americans_tax_cut_act_bill_text.pdf#page=3

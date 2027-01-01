@@ -2,7 +2,8 @@ description: Maine reduces the sales tax fairness credit for filers with income 
 metadata:
   propagate_metadata_to_children: true
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     # Section 5403(5)(C) indexes the statutory thresholds by Maine's chained
     # CPI for the 12 months ending June 30. The model has no Maine index, so
     # later years project from the 2025 values with gov.irs.uprating, which
@@ -10,11 +11,13 @@ metadata:
     # would raise some later single thresholds and lower some later head of
     # household, joint and surviving spouse thresholds. Explicit values still
     # take precedence.
-    base:
-      period: 2025
+    grow_from:
+      base:
+        period: 2025
     rounding:
       type: downwards
       interval: 50
+      applies_to: increase
   unit: currency-USD
   period: year
   label: Maine sales tax fairness credit phase-out start

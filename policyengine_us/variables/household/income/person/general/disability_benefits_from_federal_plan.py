@@ -20,5 +20,5 @@ class disability_benefits_from_federal_plan(Variable):
         "zero."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = "https://www.irs.gov/pub/irs-prior/p721--2024.pdf#page=19"

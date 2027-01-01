@@ -8,7 +8,7 @@ class sstb_employer_tip_income(Variable):
     unit = USD
     definition_period = YEAR
     default_value = -1
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     documentation = (
         "The part of tip_income paid by employers in a specified service "
         "trade or business. Include all tips in tip_income. Enter zero if "

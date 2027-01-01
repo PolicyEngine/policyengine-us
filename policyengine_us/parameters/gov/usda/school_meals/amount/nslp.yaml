@@ -285,12 +285,16 @@ metadata:
   # Future CPI-U entries are annual forecast proxies, not observed May values.
   # Projections compound rounded rates; USDA's unrounded bases are not modeled.
   uprating:
-    parameter: gov.bls.cpi.cpi_u
-    at_defined_interval:
-      start: "0001-05-01"
-      end: "0002-05-01"
-      enactment: "0002-07-01"
+    index:
+      parameter: gov.bls.cpi.cpi_u
+      read:
+        month: 5
+        day: 1
+      values_start:
+        month: 7
+        day: 1
+    grow_from: previous_rounded_value
     rounding:
-      interval: 0.01
       type: downwards
+      interval: 0.01
   propagate_metadata_to_children: true

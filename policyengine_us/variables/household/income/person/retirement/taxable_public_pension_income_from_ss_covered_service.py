@@ -9,7 +9,7 @@ class taxable_public_pension_income_from_ss_covered_service(Variable):
     definition_period = YEAR
     default_value = 0
     reference = "https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.34"
-    uprating = "calibration.gov.irs.soi.taxable_pension_income"
+    uprating = "calibration.gov.irs.soi.taxable_pension_income_per_capita"
     # Candidate: us-mn:public-pension-coverage-2023-2024
     # Candidate: us-mn:public-pension-other-state-coverage
     documentation = (

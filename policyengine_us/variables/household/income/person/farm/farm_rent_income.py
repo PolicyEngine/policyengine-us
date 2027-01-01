@@ -17,4 +17,4 @@ class farm_rent_income(Variable):
         "https://uscode.house.gov/us/usc/t26/s1402/",
         "https://www.irs.gov/pub/irs-prior/f4835--2025.pdf#page=2",
     )
-    uprating = "calibration.gov.irs.soi.farm_rent_income"
+    uprating = "calibration.gov.irs.soi.farm_rent_income_per_capita"

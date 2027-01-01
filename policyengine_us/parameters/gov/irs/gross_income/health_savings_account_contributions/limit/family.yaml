@@ -39,14 +39,18 @@ metadata:
     # the 12 months ending March 31 as the averaging window, rounded to the
     # nearest multiple of $50 under 223(g)(2). The index's 1998 value covers
     # calendar year 1997.
-    parameter: gov.irs.indexing.hsa_c_cpi_u
-    base:
-      period: 1998
-      value: 4_500
-      floor: true
+    index:
+      parameter: gov.irs.indexing.hsa_c_cpi_u
+    grow_from:
+      base:
+        period: 1998
+        value: 4_500
     rounding:
       type: nearest
       interval: 50
+      applies_to: increase
+    limits:
+      minimum: base
   reference:
     - title: "26 U.S.C. § 223(b)(2)(B) and (g), family contribution limit and cost-of-living adjustment #page 1,6"
       href: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec223.pdf#page=1

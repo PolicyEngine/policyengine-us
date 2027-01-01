@@ -6,10 +6,12 @@ metadata:
   period: year
   label: Arkansas high-income tax table threshold
   uprating:
-    parameter: gov.states.ar.tax.income.uprating
+    index:
+      parameter: gov.states.ar.tax.income.uprating
     rounding:
       type: nearest
       interval: 100
+      halves: even
   reference:
   - title: A.C.A. § 26-51-201(d)(2), Act 1459 of 2013, § 2 (annual CPI-U indexing capped at three percent)
     href: https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2013%2FPublic%2F&file=1459.pdf&ddBienniumSession=2013%2F2013R#page=3

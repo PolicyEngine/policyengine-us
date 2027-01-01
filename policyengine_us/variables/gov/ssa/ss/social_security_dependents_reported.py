@@ -13,4 +13,4 @@ class social_security_dependents_reported(Variable):
         "government pension, report the amount before the offset; the model "
         "applies it to the benefit."
     )
-    uprating = "calibration.gov.irs.soi.social_security"
+    uprating = "calibration.gov.irs.soi.social_security_per_capita"

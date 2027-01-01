@@ -1,12 +1,20 @@
 description: Utah increases the taxpayer credit personal exemption and phase-out amounts by the change in this Consumer Price Index from its calendar year 2020 value, under Utah Code 59-10-1018(5) and (6).
 values:
-  # Computed in parameters/uprating_extensions.py (set_ut_taxpayer_credit_cpi):
+  # Calculated by parameter_calculations/statutory_indexes.py
+  # (ut_credit_index):
   # for each tax year, the CPI for the calendar year before it, which Utah
   # Code 59-10-1018(5)(d) and (6)(c) take from 26 U.S.C. 1(f)(4) and (5): the
   # unchained CPI-U averaged over the 12 months ending August 31. Its 2021
   # value, the base, is the calendar year 2020 index.
-  2021-01-01: 1
+  2021-01-01: null
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.statutory_indexes:ut_credit_index
+    inputs:
+      - gov.bls.cpi.cpi_u
+      - gov.bls.cpi.tax_year_projection.cpi_u
+    arguments:
+      end_year: 2100
   unit: /1
   label: Utah taxpayer credit cost-of-living index
   reference:

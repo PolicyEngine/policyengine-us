@@ -10,5 +10,5 @@ class s770_passive_se_income(Variable):
     definition_period = YEAR
     # The same index as passive_partnership_s_corp_income, so that the part grows
     # with the whole when amounts are projected to a later year.
-    uprating = "calibration.gov.irs.soi.partnership_s_corp_income"
+    uprating = "calibration.gov.irs.soi.partnership_s_corp_income_per_capita"
     reference = "https://www.congress.gov/bill/119th-congress/senate-bill/770/text"

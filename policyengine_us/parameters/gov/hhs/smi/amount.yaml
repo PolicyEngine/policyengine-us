@@ -788,8 +788,11 @@ metadata:
   period: year
   uprating:
     # Per capita, like the incomes this threshold is compared against.
-    parameter: calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita
-    start_instant: 2027-01-01
+    index:
+      parameter: calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita
+    grow_from:
+      base:
+        period: 2027-01-01
   reference:
   - title: Estimated State Median Income for Four-Person Families, by State, FFY 2014 (78 FR 28597)
     href: https://www.govinfo.gov/content/pkg/FR-2013-05-15/pdf/2013-11575.pdf#page=2

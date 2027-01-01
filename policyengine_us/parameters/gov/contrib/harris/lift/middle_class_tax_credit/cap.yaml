@@ -3,10 +3,12 @@ metadata:
   unit: currency-USD
   period: year
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 50
+      halves: even
   label: Middle Class Tax Credit cap
   reference: 
     - title: S.4 - LIFT (Livable Incomes for Families Today) the Middle Class Act SEC. 36A. (a)(1)

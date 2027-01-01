@@ -27,7 +27,7 @@ class id_nonqualifying_public_pension_income(Variable):
     definition_period = YEAR
     # The rate that moves taxable_public_pension_income, which holds this
     # amount, so an entry carried into a later year stays the same share of it.
-    uprating = "calibration.gov.irs.soi.taxable_pension_income"
+    uprating = "calibration.gov.irs.soi.taxable_pension_income_per_capita"
     reference = (
         "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/",
         # Rule 130.01.

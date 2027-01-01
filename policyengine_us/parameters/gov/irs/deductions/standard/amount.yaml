@@ -28,18 +28,22 @@ SINGLE:
     2027-01-01: 16_600
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       # 26 U.S.C. 63(c)(7)(B)(ii): the $15,750 that (7)(A)(ii) puts in
       # 63(c)(2)(C), plus its 1(f)(3) cost-of-living increase with calendar
       # year 2024 as the base year, rounded down to a multiple of $50. The
       # index's 2025 value covers calendar year 2024.
-      base:
-        period: 2025
-        value: 15_750
-        floor: true
+      grow_from:
+        base:
+          period: 2025
+          value: 15_750
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 JOINT:
   values:
     2015-01-01: 12_600
@@ -63,14 +67,18 @@ JOINT:
       # the single amount in every projected year. Growing from the index
       # rather than from the single amount keeps this amount in place when a
       # policy changes the single one.
-      parameter: gov.irs.uprating
-      base:
-        period: 2025
-        value: 31_500
-        floor: true
+      index:
+        parameter: gov.irs.uprating
+      grow_from:
+        base:
+          period: 2025
+          value: 31_500
       rounding:
         type: downwards
         interval: 100
+        applies_to: increase
+      limits:
+        minimum: base
 SEPARATE:
   values:
     2015-01-01: 6_300
@@ -88,18 +96,22 @@ SEPARATE:
     2027-01-01: 16_600
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       # 26 U.S.C. 63(c)(7)(B)(ii): the $15,750 that (7)(A)(ii) puts in
       # 63(c)(2)(C), plus its 1(f)(3) cost-of-living increase with calendar
       # year 2024 as the base year, rounded down to a multiple of $50. The
       # index's 2025 value covers calendar year 2024.
-      base:
-        period: 2025
-        value: 15_750
-        floor: true
+      grow_from:
+        base:
+          period: 2025
+          value: 15_750
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 HEAD_OF_HOUSEHOLD:
   values:
     2015-01-01: 9_250
@@ -117,18 +129,22 @@ HEAD_OF_HOUSEHOLD:
     2027-01-01: 24_925
   metadata:
     uprating:
-      parameter: gov.irs.uprating
+      index:
+        parameter: gov.irs.uprating
       # 26 U.S.C. 63(c)(7)(B)(ii): the $23,625 that (7)(A)(i) puts in
       # 63(c)(2)(B), plus its 1(f)(3) cost-of-living increase with calendar
       # year 2024 as the base year, rounded down to a multiple of $50. The
       # index's 2025 value covers calendar year 2024.
-      base:
-        period: 2025
-        value: 23_625
-        floor: true
+      grow_from:
+        base:
+          period: 2025
+          value: 23_625
       rounding:
         type: downwards
         interval: 50
+        applies_to: increase
+      limits:
+        minimum: base
 SURVIVING_SPOUSE:
   values:
     2015-01-01: 12_600
@@ -152,14 +168,18 @@ SURVIVING_SPOUSE:
       # the single amount in every projected year. Growing from the index
       # rather than from the single amount keeps this amount in place when a
       # policy changes the single one.
-      parameter: gov.irs.uprating
-      base:
-        period: 2025
-        value: 31_500
-        floor: true
+      index:
+        parameter: gov.irs.uprating
+      grow_from:
+        base:
+          period: 2025
+          value: 31_500
       rounding:
         type: downwards
         interval: 100
+        applies_to: increase
+      limits:
+        minimum: base
 metadata:
   unit: currency-USD
   label: Standard deduction

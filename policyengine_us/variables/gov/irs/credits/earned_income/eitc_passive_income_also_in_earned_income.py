@@ -31,7 +31,7 @@ class eitc_passive_income_also_in_earned_income(Variable):
     default_value = 0
     # The same index as passive_partnership_s_corp_income, so that the part grows
     # with the whole when amounts are projected to a later year.
-    uprating = "calibration.gov.irs.soi.partnership_s_corp_income"
+    uprating = "calibration.gov.irs.soi.partnership_s_corp_income_per_capita"
     reference = (
         "https://uscode.house.gov/us/usc/t26/s32/#i-2-E",
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=7",

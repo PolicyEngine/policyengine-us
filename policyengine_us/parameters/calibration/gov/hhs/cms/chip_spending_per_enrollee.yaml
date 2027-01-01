@@ -1,5 +1,11 @@
 description: The Centers for Medicare and Medicaid Services reports and projects this amount of CHIP spending per enrollee.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2034
+      end_year: 2100
+      long_range_growth: health_spending_per_capita
   unit: currency-USD
   period: year
   label: CMS CHIP spending per enrollee

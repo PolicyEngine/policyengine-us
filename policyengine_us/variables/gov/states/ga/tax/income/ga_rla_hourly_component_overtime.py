@@ -17,7 +17,7 @@ class ga_rla_hourly_component_overtime(Variable):
     )
     definition_period = YEAR
     defined_for = StateCode.GA
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = (
         "https://www.legis.ga.gov/api/legislation/document/20252026/249080#page=6",
         "https://dor.georgia.gov/document/document/2026-employers-tax-guide-updated-june-2026/download#page=4",

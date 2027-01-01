@@ -16,10 +16,12 @@ metadata:
   period: year
   unit: currency-USD
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 50
+      halves: even
   reference:
   # Legal code specified $3,700.
   - title: Michigan Legal Code Section 206.30 - (2)

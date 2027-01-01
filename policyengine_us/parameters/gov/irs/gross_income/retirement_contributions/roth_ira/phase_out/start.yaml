@@ -8,14 +8,18 @@ SINGLE:
       # 26 U.S.C. 408A(c)(3)(D): the statutory $95,000 plus its 1(f)(3) cost-of-living
       # increase with calendar year 2005 as the base year, rounded to the
       # nearest $1,000. The index's 2006 value covers calendar year 2005.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 2006
-        value: 95_000
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 2006
+          value: 95_000
       rounding:
         type: nearest
         interval: 1_000
+        applies_to: increase
+      limits:
+        minimum: base
 JOINT:
   values:
     2026-01-01: 242_000
@@ -27,14 +31,18 @@ JOINT:
       # nearest $1,000. The index's 2006 value covers calendar year 2005.
       # For 2027 this gives $249,000 on the model's index. The IRS published
       # $250,000, kept above.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 2006
-        value: 150_000
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 2006
+          value: 150_000
       rounding:
         type: nearest
         interval: 1_000
+        applies_to: increase
+      limits:
+        minimum: base
 SEPARATE:
   # 408A(c)(3)(D) doesn't index this amount.
   2026-01-01: 0
@@ -45,14 +53,18 @@ HEAD_OF_HOUSEHOLD:
   metadata:
     uprating:
       # See SINGLE.
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 2006
-        value: 95_000
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 2006
+          value: 95_000
       rounding:
         type: nearest
         interval: 1_000
+        applies_to: increase
+      limits:
+        minimum: base
 SURVIVING_SPOUSE:
   values:
     2026-01-01: 242_000
@@ -61,14 +73,18 @@ SURVIVING_SPOUSE:
     uprating:
       # See JOINT. The IRS publishes one range for both.
       # Candidate: us:ira-phase-out-surviving-spouse
-      parameter: gov.irs.indexing.c_cpi_u
-      base:
-        period: 2006
-        value: 150_000
-        floor: true
+      index:
+        parameter: gov.irs.indexing.c_cpi_u
+      grow_from:
+        base:
+          period: 2006
+          value: 150_000
       rounding:
         type: nearest
         interval: 1_000
+        applies_to: increase
+      limits:
+        minimum: base
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD

@@ -18,5 +18,5 @@ class disability_benefits_from_state_or_local_plan(Variable):
         "input, such as taxable_public_pension_income. Defaults to zero."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.employment_income"
+    uprating = "calibration.gov.irs.soi.employment_income_per_capita"
     reference = "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=18"

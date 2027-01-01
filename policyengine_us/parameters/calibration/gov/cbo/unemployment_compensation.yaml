@@ -19,6 +19,11 @@ values:
   2035-01-01: 55_920_000_000
   2036-01-01: 57_450_000_000
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2036
+      end_year: 2100
   unit: currency-USD
   label: Unemployment compensation outlays
   reference:

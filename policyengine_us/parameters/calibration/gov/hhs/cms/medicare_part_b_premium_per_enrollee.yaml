@@ -1,5 +1,11 @@
 description: The Centers for Medicare and Medicaid Services (CMS) sets, and the Medicare Trustees project, this standard monthly Medicare Part B premium per enrollee.
 metadata:
+  calculated:
+    function: policyengine_us.parameter_calculations.long_range:grow_at_last_rate
+    arguments:
+      last_projected_year: 2035
+      end_year: 2100
+      long_range_growth: medicare_part_b_per_enrollee
   unit: currency-USD
   period: month
   label: Medicare Part B standard monthly premium per enrollee
@@ -47,4 +53,4 @@ values:
   # and Human Services sets the standard premium to cover about 25% of
   # average expenditures for beneficiaries aged 65 and over (42 U.S.C.
   # 1395r(a); file page 97). Later years hold the 2100 value; see
-  # set_all_uprating_parameters in uprating_extensions.py.
+  # grow_at_last_rate in parameter_calculations/long_range.py.

@@ -2,8 +2,7 @@ description: Michigan provides this tier one retirement and pension benefits amo
 metadata:
   label: Michigan tier one retirement and pension benefits amount  
   period: year
-  uprating:
-    parameter: gov.irs.uprating
+  uprating: gov.irs.uprating
   propagate_metadata_to_children: true
   unit: currency-USD
   breakdown:

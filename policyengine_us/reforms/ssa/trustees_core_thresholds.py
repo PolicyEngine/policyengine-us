@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from policyengine_core.parameters import UpratingRule, read_uprating
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import Reform
@@ -49,12 +50,25 @@ def _round_amount(amount: float, rounding: dict | None) -> float:
     raise ValueError(f"Unsupported rounding type: {rounding_type}")
 
 
+def _uprating_rule(parameter) -> dict | None:
+    """``parameter``'s uprating block in core's four-part structure, as
+    ``UpratingRule.to_dict`` gives it (``index``, ``grow_from``, ``rounding``,
+    ``limits``), whichever form the file writes.
+
+    None when the parameter has no block or core calculates it.
+    """
+    uprating = getattr(parameter, "metadata", {}).get("uprating")
+    if uprating is None:
+        return None
+    rule = read_uprating(uprating, parameter=parameter).rule
+    if not isinstance(rule, UpratingRule):
+        return None
+    return rule.to_dict()
+
+
 def _uprating_parameter_name(parameter) -> str | None:
-    metadata = getattr(parameter, "metadata", {})
-    uprating = metadata.get("uprating")
-    if isinstance(uprating, dict):
-        return uprating.get("parameter")
-    return uprating
+    rule = _uprating_rule(parameter)
+    return None if rule is None else rule["index"]["parameter"]
 
 
 def _get_parameter_by_name(parameters, name: str):
@@ -94,15 +108,28 @@ def _iter_updatable_parameters(
 
 
 def _statutory_base(parameter) -> float | None:
-    """The base amount of a parameter on core's base-mode uprating, else None.
+    """The base amount of a parameter that core grows from a base amount, else
+    None.
 
-    That is ``uprating.base.value``, or the parameter's value at
-    ``uprating.base.period`` when the block states no value.
+    That is ``grow_from.base.value``, or the parameter's value at
+    ``grow_from.base.period`` when the block states no value.
+
+    Raises:
+        ValueError: The block rounds the grown amount rather than its increase
+            over the base, which the wage path here doesn't reproduce.
     """
-    uprating = getattr(parameter, "metadata", {}).get("uprating")
-    if not isinstance(uprating, dict) or "base" not in uprating:
+    rule = _uprating_rule(parameter)
+    grow_from = None if rule is None else rule.get("grow_from")
+    if not isinstance(grow_from, dict):
         return None
-    base = uprating["base"]
+    rounding = rule.get("rounding")
+    if rounding is not None and rounding.get("applies_to") != "increase":
+        raise ValueError(
+            f"{parameter.name} rounds the amount it grows from a base amount, "
+            "not the increase over the base, which the Trustees core-thresholds "
+            "assumption doesn't re-project."
+        )
+    base = grow_from["base"]
     value = base.get("value")
     if value is None:
         value = parameter(instant(base["period"]))
@@ -117,9 +144,8 @@ def _apply_wage_growth_to_parameter(
     end_year: int,
     projection_base_year: int,
 ) -> None:
-    metadata = getattr(parameter, "metadata", {})
-    uprating = metadata.get("uprating")
-    rounding = uprating.get("rounding") if isinstance(uprating, dict) else None
+    rule = _uprating_rule(parameter)
+    rounding = rule.get("rounding") if rule is not None else None
     uprating_name = _uprating_parameter_name(parameter)
     if uprating_name is None:
         return

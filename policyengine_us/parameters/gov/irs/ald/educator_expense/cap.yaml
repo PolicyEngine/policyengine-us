@@ -26,14 +26,18 @@ metadata:
     # nearest multiple of $50. The index's 2015 value covers calendar year
     # 2014. Projecting from the $250 base rather than chaining from a rounded
     # published value puts each $50 step in the year the statute does.
-    parameter: gov.irs.indexing.c_cpi_u
-    base:
-      period: 2015
-      value: 250
-      floor: true
+    index:
+      parameter: gov.irs.indexing.c_cpi_u
+    grow_from:
+      base:
+        period: 2015
+        value: 250
     rounding:
       type: nearest
       interval: 50
+      applies_to: increase
+    limits:
+      minimum: base
   reference:
     - title: 26 U.S. Code § 62(a)(2)(D) - Educator expenses
       href: https://uscode.house.gov/us/usc/t26/s62/#a-2-D

@@ -13,4 +13,4 @@ class unemployment_compensation(Variable):
     definition_period = YEAR
     # 2024 Pub. 525, Repayment of unemployment compensation.
     reference = "https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=30"
-    uprating = "calibration.gov.irs.soi.unemployment_compensation"
+    uprating = "calibration.gov.irs.soi.unemployment_compensation_per_capita"

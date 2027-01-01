@@ -12,7 +12,13 @@ metadata:
   period: year
   unit: currency-USD
   label: California dependent exemption amount
-  ca_indexing_interval: 1
+  calculated:
+    function: policyengine_us.parameter_calculations.california_income_tax:grow_with_california_indexing
+    inputs:
+      - gov.states.ca.tax.income.indexing
+      - gov.states.ca.cpi
+    arguments:
+      interval: 1
   reference:
   - title: 2021 Form 540 California Resident Income Tax Return
     href: https://www.ftb.ca.gov/forms/2021/2021-540.pdf#page=2

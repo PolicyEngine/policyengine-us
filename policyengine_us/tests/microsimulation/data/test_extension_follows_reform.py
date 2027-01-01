@@ -10,10 +10,12 @@ The dataset is three synthetic people, not survey data.
 """
 
 import gc
+import re
 
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.parameters import Parameter
 from policyengine_core.periods import instant, period
 from policyengine_core.reforms import Reform
 from policyengine_core.variables import Variable
@@ -24,10 +26,8 @@ from policyengine_us.data.economic_assumptions import extend_single_year_dataset
 from policyengine_us.system import system
 from policyengine_us.tools.calculate_chunked import calculate_chunked
 from policyengine_us.tools.per_capita_uprating import (
-    check_per_capita_series_is_current,
-    derived_per_capita_series,
+    PER_CAPITA_FUNCTION,
     per_capita_path,
-    stale_per_capita_series,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -51,8 +51,21 @@ PER_CAPITA_COLUMNS = (
     "employment_income",
     "ssi_reported",
 )
+
+
+def _series_per_person(parameters):
+    """Each series of a national total per person, by path."""
+    return {
+        node.name: node
+        for node in parameters.get_descendants()
+        if isinstance(node, Parameter)
+        and (node.metadata.get("calculated") or {}).get("function")
+        == PER_CAPITA_FUNCTION
+    }
+
+
 # Recorded before any test builds a reformed simulation.
-DEFAULT_SERIES = dict(derived_per_capita_series(system.parameters))
+DEFAULT_SERIES = _series_per_person(system.parameters)
 
 
 def _dataset():
@@ -163,7 +176,7 @@ def test_a_policy_reform_leaves_the_stored_years_unchanged(baseline):
     sim = Microsimulation(dataset=_dataset(), reform=policy)
     _assert_same(sim.dataset, baseline)
     # Its per-capita series hold the default values.
-    series = derived_per_capita_series(sim.tax_benefit_system.parameters)
+    series = _series_per_person(sim.tax_benefit_system.parameters)
     assert series.keys() == DEFAULT_SERIES.keys()
     for path, node in series.items():
         assert _values(node) == _values(DEFAULT_SERIES[path]), path
@@ -294,15 +307,11 @@ def test_an_open_ended_zero_total_keeps_its_columns_at_zero(baseline):
         assert not _column(sim.dataset, year, column).any(), year
 
 
-def test_an_input_on_a_missing_derived_series_fails_closed():
+def test_an_input_on_a_missing_series_per_person_fails_closed():
     """An input already pointed at a total's per-capita series cannot age if
     the tree holds the total but not the series, so the extension raises
     rather than carry the column flat."""
     from policyengine_us.model_api import YEAR, Person
-    from policyengine_us.tools.per_capita_uprating import (
-        per_capita_path,
-        remove_per_capita_series,
-    )
 
     class probe_soi_employment_input(Variable):
         value_type = float
@@ -318,7 +327,10 @@ def test_an_input_on_a_missing_derived_series_fails_closed():
     derived = system.derive_reform_system(DeclaresProbeInput)
     path = per_capita_path(probe_soi_employment_input.uprating)
     assert derived.variables["probe_soi_employment_input"].uprating == path
-    remove_per_capita_series(derived.parameters, path)
+    parent_path, _, name = path.rpartition(".")
+    parent = derived.parameters.get_child(parent_path)
+    del parent.children[name]
+    delattr(parent, name)
     derived._parameters_at_instant_cache = {}
     dataset = _dataset()
     # Its override names the total, which raises on its own.
@@ -331,21 +343,19 @@ def test_an_input_on_a_missing_derived_series_fails_closed():
     assert system.parameters.get_child(path)("2026-01-01") > 0
 
 
-def test_a_stale_instance_with_an_open_ended_total_still_fails_closed():
-    """Core builds a ``Reform`` instance without rebuilding its series, so an
-    open-ended reform to a total leaves the series stale from that date; the
-    extension refuses it rather than age on the old values."""
+def test_an_instance_with_an_open_ended_total_reads_its_series_at_once():
+    """Core calculates a ``Reform`` instance's series again, so an open-ended
+    reform to a total moves the total's series per person from that date.
+    The reform ends the total there, so the series holds the value it has
+    there, past the total's last value too."""
     value = 1.1 * float(system.parameters.get_child(SOI_SS)("2026-01-01"))
     instance = Reform.from_dict({SOI_SS: {"2026-01-01": value}}, country_id="us")(
         system
     )
-    assert stale_per_capita_series(instance.parameters) == [f"{SOI_SS}_per_capita"]
-    with pytest.raises(ValueError, match="social_security_per_capita is out of date"):
-        extend_single_year_dataset(_dataset(), system=instance)
-    # Past the total's last value too, where the check compares the series
-    # with the value the total ends on.
-    with pytest.raises(ValueError, match="out of date at 2030-01-01"):
-        check_per_capita_series_is_current(instance.parameters, SOI_SS, "2030-01-01")
+    series = instance.parameters.get_child(per_capita_path(SOI_SS))
+    held = value / instance.parameters.get_child(POPULATION)("2026-01-01")
+    for date in ("2026-01-01", "2030-01-01"):
+        assert series(date) == pytest.approx(held, rel=1e-12), date
 
 
 class _SocialSecurityTotal(Reform):
@@ -402,8 +412,11 @@ def test_a_structural_reform_class_reaches_the_data(baseline):
         )
 
 
-def test_a_reformed_cbo_oasi_outlay_series_reaches_the_extended_data():
-    """Only a test input reads the by-type dollar total, not a model formula."""
+def test_a_reform_input_on_a_total_with_no_series_is_refused():
+    """CBO's retired-worker outlays have no series per person, and the build
+    no longer makes one when an input needs it. A reform's input that grows
+    with them is refused as the reform applies, rather than grow with the
+    total and count population growth twice."""
     from policyengine_us.model_api import YEAR, Person
 
     outlays = "calibration.gov.cbo.oasdi.oasi.outlays.retired_workers"
@@ -421,33 +434,15 @@ def test_a_reformed_cbo_oasi_outlay_series_reaches_the_extended_data():
 
     dataset = _dataset()
     dataset.person["retired_worker_outlays_probe"] = [100.0, 40.0, 0.0]
-    # Synthetic totals, not CBO estimates: $300bn / 300m = $1,000 in
-    # 2024; $540bn / 360m = $1,500 in 2025. Thus the input grows by
-    # 1.5 (not the total's 1.8): [100, 40, 0] -> [150, 60, 0].
-    reform = {
-        outlays: {
-            "2024-01-01.2024-12-31": 300e9,
-            "2025-01-01.2025-12-31": 540e9,
-        },
-        POPULATION: {
-            "2024-01-01.2024-12-31": 300e6,
-            "2025-01-01.2025-12-31": 360e6,
-        },
-    }
-    sim = Microsimulation(
-        dataset=dataset,
-        dataset_end_year=2025,
-        reform=(DeclaresProbeInput, reform),
-    )
-    column = "retired_worker_outlays_probe"
-    policy = sim.tax_benefit_system
-    path = per_capita_path(outlays)
-    assert policy.variables[column].uprating == path
-    series = policy.parameters.get_child(path)
-    assert series("2024-01-01") == pytest.approx(1_000.0)
-    assert series("2025-01-01") == pytest.approx(1_500.0)
-    np.testing.assert_allclose(_column(sim.dataset, 2024, column), [100, 40, 0])
-    np.testing.assert_allclose(_column(sim.dataset, 2025, column), [150, 60, 0])
+    with pytest.raises(
+        ValueError,
+        match=re.escape(
+            f"which has no series per person at {per_capita_path(outlays)}"
+        ),
+    ):
+        Microsimulation(
+            dataset=dataset, dataset_end_year=2025, reform=DeclaresProbeInput
+        )
 
 
 def test_a_supplied_system_and_a_reform_age_on_the_reformed_clone(baseline):
@@ -466,22 +461,25 @@ def test_a_supplied_reformed_system_ages_on_its_own_series(baseline):
     _assert_steps(sim.dataset, baseline, "social_security_retirement", 2026, 1.1)
 
 
-def test_a_supplied_reform_instance_gets_current_series_on_a_private_copy(baseline):
-    # Core builds the instance without running policyengine-us code, so its
-    # per-capita series still hold the values derived before the reform.
+def test_a_supplied_reform_instance_ages_on_its_own_series(baseline):
+    # Core calculates the instance's series per person again as it builds it.
     instance = Reform.from_dict(_scaled(SOI_SS, 2026, 1.1), country_id="us")(system)
-    stale = stale_per_capita_series(instance.parameters)
-    assert stale == [f"{SOI_SS}_per_capita"]
+    series = instance.parameters.get_child(per_capita_path(SOI_SS))
+    values_before = _values(series)
+    assert series("2026-01-01") == pytest.approx(
+        1.1 * DEFAULT_SERIES[per_capita_path(SOI_SS)]("2026-01-01"), rel=1e-12
+    )
     sim = Microsimulation(tax_benefit_system=instance, dataset=_dataset())
     _assert_steps(sim.dataset, baseline, "social_security_retirement", 2026, 1.1)
-    assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
     # The caller's instance is left as it was.
-    assert stale_per_capita_series(instance.parameters) == stale
+    assert _values(instance.parameters.get_child(per_capita_path(SOI_SS))) == (
+        values_before
+    )
 
 
 def test_a_supplied_reform_instance_and_a_reform_both_reach_the_data(baseline):
-    # A clone of the instance keeps its core class, whose ``apply_reform_set``
-    # rebuilds no series; the extension and the simulation rebuild them.
+    # The extension and the simulation apply the reform to a clone of the
+    # instance, and core calculates the series again after it.
     instance = Reform.from_dict(_scaled(SOI_SS, 2026, 1.1), country_id="us")(system)
     sim = Microsimulation(
         tax_benefit_system=instance,
@@ -492,19 +490,17 @@ def test_a_supplied_reform_instance_and_a_reform_both_reach_the_data(baseline):
     for year, ratio in ratios.items():
         expected = 1.0 if year < 2026 else 1.1 if year < 2030 else 1.2
         np.testing.assert_allclose(ratio, expected, rtol=1e-12, err_msg=f"{year}")
-    assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
 
 
 def test_a_reform_applied_after_construction_reaches_only_unstored_years():
-    """``apply_reform`` rebuilds the series, so years after the stored ones
-    uprate on the reform; the stored years keep the aging they were built
-    with, even where the reform changes their series."""
+    """Core calculates the series again after ``apply_reform``, so years after
+    the stored ones uprate on the reform; the stored years keep the aging
+    they were built with, even where the reform changes their series."""
     reform = _scaled(SOI_SS, 2030, 1.1)
     reform[SOI_SS].update(_scaled(SOI_SS, 2038, 1.2)[SOI_SS])
     unreformed = Microsimulation(dataset=_dataset())
     sim = Microsimulation(dataset=_dataset())
     sim.apply_reform(reform)
-    assert stale_per_capita_series(sim.tax_benefit_system.parameters) == []
     column = "social_security_retirement"
     for year in (2030, LAST_YEAR):
         np.testing.assert_array_equal(
@@ -551,10 +547,16 @@ def test_reformed_simulations_leave_the_shared_system_untouched():
     reform = _scaled(SOI_SS, 2026, 1.1)
     Microsimulation(dataset=_dataset(), reform=reform)
     Microsimulation(tax_benefit_system=system, dataset=_dataset(), reform=reform)
-    series = derived_per_capita_series(system.parameters)
+    series = _series_per_person(system.parameters)
     assert series.keys() == DEFAULT_SERIES.keys()
     assert all(series[path] is node for path, node in DEFAULT_SERIES.items())
-    assert stale_per_capita_series(system.parameters) == []
+    assert system.parameters.get_child(per_capita_path(SOI_SS))("2026-01-01") == (
+        pytest.approx(
+            system.parameters.get_child(SOI_SS)("2026-01-01")
+            / system.parameters.get_child(POPULATION)("2026-01-01"),
+            rel=1e-12,
+        )
+    )
     assert system.can_derive_reform_systems()
 
 

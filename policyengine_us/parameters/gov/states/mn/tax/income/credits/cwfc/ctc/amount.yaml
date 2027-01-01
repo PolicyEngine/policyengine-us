@@ -10,10 +10,12 @@ metadata:
   unit: currency-USD
   label: Minnesota child tax credit amount
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 60
+      halves: even
   reference:
   - title: 290.0661 MINNESOTA CHILD TAX CREDIT. Subd. 3
     href: https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.3
