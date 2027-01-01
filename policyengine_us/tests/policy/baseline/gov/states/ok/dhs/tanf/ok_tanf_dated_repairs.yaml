@@ -1,0 +1,47 @@
+# OAC 340:10-3-40(17) excludes the dependent pupil's $6,000 / 12 = $500
+# through June under 340:10-3-56(a). Schedule IX-A pays 6 x $225 = $1,350.
+# Without a birth month the annual age of 19 gives no eligible months.
+- name: Full-time earner turns nineteen in June
+  period: 2026
+  input: &june
+    people:
+      a: &adult {age: 41}
+      b: &pupil {age: 19, is_in_secondary_school: true, is_full_time_student: true, ok_tanf_birth_month: 6, employment_income_before_lsr: 6000}
+    spm_units: {one: &ab {members: [a, b]}}
+    tax_units: {one: *ab}
+    households: {one: &home_ab {members: [a, b], state_code: OK}}
+  output:
+    ok_tanf: 1350.0000
+    ok_tanf_gross_earned_income_person:
+      2026-06: [0.0000, 0.0000]
+      2026-07: [0.0000, 500.0000]
+
+- name: Full-time earner aged nineteen without a birthday
+  period: 2026
+  input:
+    people: {c: *adult, d: &unknown {<<: *pupil, ok_tanf_birth_month: 0}}
+    spm_units: {two: &cd {members: [c, d]}}
+    tax_units: {two: *cd}
+    households: {two: &home_cd {members: [c, d], state_code: OK}}
+  output:
+    ok_tanf: 0.0000
+
+- name: June birthday beside an unknown birthday at nineteen
+  period: 2026
+  input:
+    people: {a: *adult, b: *pupil, c: *adult, d: *unknown}
+    spm_units: &pairs {one: *ab, two: *cd}
+    tax_units: *pairs
+    households: &homes {one: *home_ab, two: *home_cd}
+  output:
+    ok_tanf: [1350.0000, 0.0000]
+
+- name: Unknown birthday beside a June birthday at nineteen
+  period: 2026
+  input:
+    people: {c: *adult, d: *unknown, a: *adult, b: *pupil}
+    spm_units: &reversed {two: *cd, one: *ab}
+    tax_units: *reversed
+    households: &reverse_homes {two: *home_cd, one: *home_ab}
+  output:
+    ok_tanf: [0.0000, 1350.0000]

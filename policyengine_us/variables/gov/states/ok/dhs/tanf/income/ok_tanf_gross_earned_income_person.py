@@ -37,8 +37,13 @@ class ok_tanf_gross_earned_income_person(Variable):
         full_time = person("is_full_time_student", year)
         full_time_secondary = full_time & person("is_in_secondary_school", year)
         age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        child = person("age", year) < where(
+        age = person("age", year)
+        child = age < where(
             full_time_secondary, age_limit.student, age_limit.non_student
+        )
+        # The birthday month is the last month of the student exclusion.
+        child = child | (
+            (age == age_limit.student) & person("ok_tanf_is_dependent_child", period)
         )
         # A tax dependent can still be the adult in a separate TANF case.
         dependent = person("is_tax_unit_dependent", year)
