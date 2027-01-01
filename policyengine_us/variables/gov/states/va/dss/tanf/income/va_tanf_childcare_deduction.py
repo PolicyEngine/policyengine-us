@@ -214,10 +214,17 @@ class va_tanf_childcare_deduction(Variable):
         unresolved = spm_unit.any(separate) & (
             ~costs_known | spm_unit.any(has_cost & ~hours_known)
         )
+        # § 305.3 B.5. When a child is excluded, use the limits of the
+        # remaining children even if they file separately. Keep the old
+        # allocation for unresolved bills where no child is excluded.
+        excluded_child = spm_unit.any(child & ~unit_member)
+        recipients = where(
+            spm_unit.project(excluded_child),
+            (child | incapacitated_adult) & unit_member,
+            dependent | incapacitated_adult,
+        )
         return where(
             unresolved,
-            pooled_deduction(
-                spm_unit, period, full_time_cap, dependent | incapacitated_adult
-            ),
+            pooled_deduction(spm_unit, period, full_time_cap, recipients),
             individual,
         )

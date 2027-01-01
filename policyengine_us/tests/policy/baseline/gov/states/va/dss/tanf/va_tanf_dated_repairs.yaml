@@ -82,3 +82,56 @@
     spm_units: {second: *second, first: *first}
   output:
     va_tanf: [11736, 9954]
+
+# § 305.3 B.5. At 30 hours, ($700 - $209) × .8 = $392.80 through
+# September, then ($700 - $217) × .8 = $386.40. Drop cents monthly.
+- name: SSI infant and a four-year-old on a separate return
+  period: 2026
+  input: &pool
+    people: &siblings
+      mother: &worker {age: 33, self_employment_income_before_lsr: 8400, weekly_hours_worked_before_lsr: 30}
+      infant: &excluded {age: 1, receives_ssi: true, is_tax_unit_dependent: true}
+      child: &filer {age: 4, tax_unit_role_input: HEAD}
+    tax_units: &returns
+      one: {members: [mother, infant]}
+      two: {members: [child]}
+    spm_units:
+      family: &bill {members: [mother, infant, child], childcare_expenses: 2400}
+    households:
+      family: &siblings_home {members: [mother, infant, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Only the four-year-old counts. $489 - earnings + min($200, $175).
+    va_tanf: 3270 # 9 × 271 + 3 × 277
+
+- name: Included infant and a four-year-old on a separate return
+  period: 2026
+  input:
+    <<: *pool
+    people: {<<: *siblings, infant: &included {<<: *excluded, receives_ssi: false}}
+  output:
+    va_tanf: 4746 # $587 - earnings + $200 gives 9 × 394 + 3 × 400.
+
+- name: Separate returns with the excluded infant first
+  period: 2026
+  input: &pools
+    people: {<<: *siblings, parent: *worker, baby: *included, older: *filer}
+    tax_units:
+      <<: *returns
+      three: {members: [parent, baby]}
+      four: {members: [older]}
+    spm_units:
+      family: *bill
+      other: &other_bill {<<: *bill, members: [parent, baby, older]}
+    households:
+      family: *siblings_home
+      other: {<<: *siblings_home, members: [parent, baby, older]}
+  output:
+    va_tanf: [3270, 4746]
+
+- name: Separate returns with the included infant first
+  period: 2026
+  input:
+    <<: *pools
+    spm_units: {other: *other_bill, family: *bill}
+  output:
+    va_tanf: [4746, 3270]
