@@ -1633,3 +1633,138 @@
     ct_ssp_eligible_person: [false, true, false, true, false, false]
     # $75 - $0.005 = $74.995.
     ct_ssp_person: [0, 74.995, 0, 74.995, 0, 0]
+
+- name: SSI spouses each paying $590 monthly rent reach the married cap in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 71, immigration_status: CITIZEN, rent: 7080}
+      second: {age: 69, immigration_status: CITIZEN, rent: 7080}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      couple: {members: [first, second]}
+    spm_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: CT}
+  output:
+    # 24 * (171.10 + 200 - 550 + 337)
+    ct_ssp: 3794.40
+
+- name: Single SSI renter paying $590 a month in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 71
+    immigration_status: CITIZEN
+    rent: 7080
+  output:
+    # 12 * (170.06 + 400 - 733 + 337)
+    ct_ssp: 2088.72
+
+- name: Single SSI renter paying $660 a month across the October 2025 needs increase
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 71
+    immigration_status: CITIZEN
+    rent: 7920
+  output:
+    # 9 * (180.55 + 400 - 967 + 535) + 3 * (197.35 + 400 - 967 + 535)
+    ct_ssp: 1833
+
+- name: Only the spouse without retirement income receives SSP in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 81
+        immigration_status: CITIZEN
+        social_security_retirement: 11268
+        rent: 4704
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 72
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 32
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: &july_only {2016-07: true, 2016-08: false}
+        ssi_medicaid_pays_majority_of_care: *july_only
+    marital_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      home: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: CT}
+  output:
+    # SSI each = (1100 - 939 + 20) / 2 = 90.50. The first counts
+    # 939 + 90.50 - 337 = 692.50. The second counts zero and shares
+    # rent only in July, receiving 12 * 171.10 + 392 / 2.
+    ct_ssp: 2249.20
+
+- name: A zero monthly mortgage report leaves another household's annual estimate intact
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reported: {age: 70, ct_ssp_monthly_mortgage_obligation: 0}
+      estimated: {age: 70}
+    marital_units:
+      a: {members: [reported]}
+      b: {members: [estimated]}
+    tax_units:
+      a: {members: [reported]}
+      b: {members: [estimated]}
+    spm_units:
+      a: {members: [reported], mortgage_payments: 2400}
+      b: {members: [estimated], mortgage_payments: 2400}
+    households:
+      a: {members: [reported], state_code: CT}
+      b: {members: [estimated], state_code: CT}
+  output:
+    ct_ssp_shelter_allowance: {2015-01: [0, 200]}
+
+- name: Community personal needs across July 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input: &community_needs
+    people:
+      first: {ssi_claim_is_joint: true, ct_ssp_living_arrangement: COMMUNITY_ALONE}
+      second: {ssi_claim_is_joint: true, ct_ssp_living_arrangement: COMMUNITY_SHARED}
+      alone: {ssi_claim_is_joint: false, ct_ssp_living_arrangement: COMMUNITY_ALONE}
+      shared: {ssi_claim_is_joint: false, ct_ssp_living_arrangement: COMMUNITY_SHARED}
+    households:
+      home: {members: [first, second, alone, shared], state_code: CT}
+  output:
+    ct_ssp_personal_needs_allowance:
+      2014-07: [171.10, 171.10, 170.06, 170.06]
+
+- name: Community personal needs across July 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *community_needs
+  output:
+    ct_ssp_personal_needs_allowance:
+      2021-06: [171.10, 171.10, 170.06, 170.06]
+      # Existing assumptions through June 2022.
+      2021-07: [181.65, 181.65, 164, 164]
+
+- name: Community personal needs across July 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *community_needs
+  output:
+    ct_ssp_personal_needs_allowance:
+      2022-06: [181.65, 181.65, 164, 164]
+      2022-07: [181.65, 181.65, 180.55, 180.55]

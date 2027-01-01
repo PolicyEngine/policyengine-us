@@ -594,3 +594,203 @@
         is_tanf_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
   # Before exclusions, the head's zero hours fail all twelve months.
   output: {ks_ccap: 0.0000}
+
+# KEESM 4410. The mother is entered as the head's partner, and nobody as the head.
+- name: Unnamed head A, partner without work
+  period: 2026
+  input: &headless
+    <<: *head_home
+    people: &headless_pair
+      mother: *applicant
+      other: &unnamed {age: 58}
+      baby: *infant
+  # The partner works 0 hours, below 20 in every month.
+  output: {ks_ccap: 0.0000}
+
+- name: Unnamed head B, both partners work
+  period: 2026
+  input:
+    <<: *headless
+    people: {<<: *headless_pair, other: {age: 58, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 40}}
+  # $48,000 / 12 = $4,000 for three. 4 x ($600 - $120) + 8 x ($600 - $116).
+  output: {ks_ccap: 5_792.0000}
+
+- name: Unnamed head C, partner unable to work
+  period: 2026
+  input:
+    <<: *headless
+    people: {<<: *headless_pair, other: {age: 58, ks_ccap_work_capacity: *unable}}
+  # $24,600 / 12 = $2,050 for three, no share. 12 x $600.
+  output: {ks_ccap: 7_200.0000}
+
+- name: Unnamed head D, partner exactly 16 years older
+  period: 2026
+  input:
+    <<: *headless
+    people: {<<: *headless_pair, other: {age: 51}}
+  # 51 - 35 = 16. The partner still needs 20 hours and works zero.
+  output: {ks_ccap: 0.0000}
+
+- name: Unnamed head E, partner 15 years older
+  period: 2026
+  input:
+    <<: *headless
+    people: {<<: *headless_pair, other: {age: 50}}
+  # 50 - 35 = 15. The partner still needs 20 hours and works zero.
+  output: {ks_ccap: 0.0000}
+
+- name: Unnamed head F, young partner on the mother's return who can't work
+  period: 2026
+  input:
+    <<: *four
+    people:
+      mother: {<<: *older, age: 43, is_unmarried_partner_of_household_head: true}
+      other: {age: 20, is_tax_unit_dependent: true, ks_ccap_work_capacity: *unable}
+      baby: *named_baby
+      child: {age: 6, parent_1_id: 1, is_tax_unit_dependent: true}
+  # $30,000 / 12 = $2,500 for four, no share, 12 x $750.
+  output: {ks_ccap: 9_000.0000}
+
+- name: Unnamed head G, father named by the baby and a retired grandmother
+  period: 2026
+  input:
+    <<: *extended_home
+    people:
+      mother: *applicant
+      other: {age: 32, person_id: 2, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 40}
+      baby: {<<: *infant, parent_2_id: 2}
+      companion: {age: 62}
+  # The father is the partner, so the grandmother stays outside.
+  # $48,000 / 12 for three, 4 x $480 + 8 x $484.
+  output: {ks_ccap: 5_792.0000}
+
+- name: Unnamed head A before a home with a retired grandmother
+  period: 2026
+  input:
+    <<: *two_heads
+    people:
+      <<: *headless_pair
+      parent: *second_parent
+      man: {age: 62}
+      infant: *second_infant
+  # Zero hours fail in the first. The second gets 4 x $542 + 8 x $540.
+  output: {ks_ccap: [0.0000, 6_488.0000]}
+
+- name: Unnamed head A after a home with a retired grandmother
+  period: 2026
+  input:
+    <<: *two_heads
+    people: {parent: *second_parent, man: {age: 62}, infant: *second_infant, mother: *applicant, other: *unnamed, baby: *infant}
+    spm_units: {first: *second_care, second: *care}
+    households: {first: *second_home, second: *home}
+  # The first gets 4 x $542 + 8 x $540. Zero hours fail in the second.
+  output: {ks_ccap: [6_488.0000, 0.0000]}
+
+# KEESM 4410. Two sisters are two nuclear families, each with its own case.
+- name: Sisters, the second one and her baby outside the case
+  period: 2026
+  input: &sisters
+    people: &sisters_people
+      first: &first_sister {age: 30, employment_income_before_lsr: 18_000, weekly_hours_worked_before_lsr: 30}
+      baby: &first_baby {<<: *baby, pre_subsidy_childcare_expenses: 7_200}
+      second: &second_sister
+        age: 28
+        employment_income_before_lsr: 18_000
+        weekly_hours_worked_before_lsr: 15
+        ks_ccap_caretaker_status: &outside_case {2026-01: OUTSIDE_CASE, 2026-02: OUTSIDE_CASE, 2026-03: OUTSIDE_CASE, 2026-04: OUTSIDE_CASE, 2026-05: OUTSIDE_CASE, 2026-06: OUTSIDE_CASE, 2026-07: OUTSIDE_CASE, 2026-08: OUTSIDE_CASE, 2026-09: OUTSIDE_CASE, 2026-10: OUTSIDE_CASE, 2026-11: OUTSIDE_CASE, 2026-12: OUTSIDE_CASE}
+      cousin: {<<: *first_baby, ks_ccap_caretaker_status: *outside_case}
+    tax_units:
+      first: {members: [first, baby]}
+      second: {members: [second, cousin]}
+    spm_units:
+      unit: {<<: *unit, members: &sisters_members [first, baby, second, cousin], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {<<: *home, members: *sisters_members}
+  # $18,000 / 12 = $1,500 for two, no share. One child, 12 x $600.
+  output: {ks_ccap: 7_200.0000}
+
+- name: Sisters, the second baby alone outside the case in May
+  period: 2026
+  input:
+    <<: *sisters
+    people:
+      <<: *sisters_people
+      second: {<<: *first_sister, age: 28}
+      cousin: {<<: *first_baby, ks_ccap_caretaker_status: {2026-05: OUTSIDE_CASE}}
+  # $36,000 / 12 = $3,000. May pays one child for three people, $600 - $89.
+  # June pays both for four people, $1,200 - $83.
+  output:
+    ks_ccap_family_size: {2026-05: 3, 2026-06: 4}
+    ks_ccap: {2026-05: 511.0000, 2026-06: 1_117.0000}
+
+- name: Outside family, sisters linked by an absent parent in May
+  period: 2026
+  input:
+    people: &linked_people
+      first: {<<: *first_sister, person_id: 11, parent_1_id: 98}
+      baby: {<<: *first_baby, parent_1_id: 11, childcare_hours_per_week: 30}
+      second: {<<: *first_sister, age: 28, person_id: 12, parent_1_id: 98, employment_income_before_lsr: 42_000}
+      cousin:
+        <<: *first_baby
+        parent_1_id: 12
+        childcare_hours_per_week: 8
+        pre_subsidy_childcare_expenses: 1_800
+        ks_ccap_caretaker_status: {2026-05: OUTSIDE_CASE}
+    tax_units: &linked_returns
+      first: {members: [first, baby]}
+      second: {members: [second, cousin]}
+    spm_units:
+      sisters: &linked_unit {<<: *unit, members: *sisters_members, spm_unit_pre_subsidy_childcare_expenses: 9_000}
+    households:
+      sisters: &linked_home {<<: *home, members: *sisters_members}
+  # KEESM 4410 leaves the second sister and her baby in their own family.
+  # F-1 gives no share at $18,000 / 12 for two. Only $7,200 / 12 is payable.
+  output:
+    ks_ccap_family_size: {2026-05: 2}
+    ks_ccap: {2026-05: 600.0000}
+
+- name: Outside family, unnamed head A with a sister and her baby outside
+  period: 2026
+  input:
+    people: &partner_people
+      mother: *applicant
+      other: *unnamed
+      infant: *infant
+      sister: *second_sister
+      niece: {<<: *first_baby, ks_ccap_caretaker_status: *outside_case}
+    tax_units: &partner_returns
+      applicant: {members: [mother, infant]}
+      partner: {members: [other]}
+      sister: {members: [sister, niece]}
+    spm_units:
+      partners: &partner_unit {<<: *unit, members: &partner_members [mother, other, infant, sister, niece], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      partners: &partner_home {<<: *home, members: *partner_members}
+  # KEESM 4410 includes the unnamed partner. Under 2820 his zero hours
+  # fall short of 20 every month, so none of the $600 monthly bill is paid.
+  output: {ks_ccap: 0.0000}
+
+- name: Outside family, linked sisters before unnamed head A with a reported child count
+  period: 2026
+  input: &both_families
+    people:
+      <<: [*linked_people, *partner_people]
+      sister: &reporting_sister {<<: *second_sister, own_children_in_household: 1}
+    tax_units: {<<: [*linked_returns, *partner_returns]}
+    spm_units: {sisters: *linked_unit, partners: *partner_unit}
+    households: {sisters: *linked_home, partners: *partner_home}
+  # The excluded sister's child count cannot excuse the partner's zero hours.
+  # The unrelated family still gets $600 less a zero share in May.
+  output: {ks_ccap: {2026-05: [600.0000, 0.0000]}}
+
+- name: Outside family, unnamed head A with a reported child count before linked sisters
+  period: 2026
+  input:
+    <<: *both_families
+    people:
+      <<: [*partner_people, *linked_people]
+      sister: *reporting_sister
+    spm_units: {partners: *partner_unit, sisters: *linked_unit}
+    households: {partners: *partner_home, sisters: *linked_home}
+  # Zero hours still fail in the first home. The second gets $7,200 / 12.
+  output: {ks_ccap: {2026-05: [0.0000, 600.0000]}}

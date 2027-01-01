@@ -1,0 +1,11 @@
+description: Indiana moves a child of six who has not started school to the school-age reimbursement rate in this month under the Child Care and Development Fund program.
+values:
+  2026-10-04: 8
+
+metadata:
+  unit: month
+  period: year
+  label: Indiana CCDF school start month
+  reference:
+    - title: Indiana CCDF Policy Manual (effective October 4, 2026), CCDF Reimbursement Rate Age Categories
+      href: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=41
