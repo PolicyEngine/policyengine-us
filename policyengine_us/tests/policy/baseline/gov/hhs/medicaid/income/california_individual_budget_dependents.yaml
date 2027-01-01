@@ -1,0 +1,178 @@
+- name: California individual budgets count dependent premiums only below age 21.
+  period: 2026
+  input:
+    people:
+      a: &applicant {age: 67, tax_unit_role_input: HEAD, pension_income: 24_000, takes_up_medicare_if_eligible: false}
+      am: &mother {age: 88, tax_unit_role_input: DEPENDENT}
+      b: &enrolled {age: 67, tax_unit_role_input: HEAD, pension_income: 26_000}
+      bm: *mother
+      c: *applicant
+      cs: &son {age: 30, tax_unit_role_input: DEPENDENT, health_insurance_premiums: 3_600}
+      d: *applicant
+      dc: &twenty {<<: *son, age: 20}
+      e: *applicant
+      ec: &limit {<<: *son, age: 21}
+      f: *applicant
+      fc: &child {<<: *son, age: 10}
+      fm: *mother
+      g: *applicant
+      gs: &joint {age: 50, tax_unit_role_input: SPOUSE}
+      gm: *mother
+      h: *applicant
+      hs: &separate {age: 50, tax_unit_role_input: HEAD}
+      hc: *child
+      hm: &older {age: 75, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      a: &a {members: [a, am]}
+      b: &b {members: [b, bm]}
+      c: &c {members: [c, cs]}
+      d: &d {members: [d, dc]}
+      e: &e {members: [e, ec]}
+      f: &f {members: [f, fc, fm]}
+      g: &g {members: [g, gs, gm]}
+      h: &h {members: [h]}
+      hs: &hs {members: [hs, hc, hm]}
+    spm_units:
+      a: *a
+      b: *b
+      c: *c
+      d: *d
+      e: *e
+      f: *f
+      g: *g
+      h: &both {members: [h, hs, hc, hm]}
+    marital_units:
+      a: &ma {members: [a]}
+      am: &mam {members: [am]}
+      b: &mb {members: [b]}
+      bm: &mbm {members: [bm]}
+      c: &mc {members: [c]}
+      cs: &mcs {members: [cs]}
+      d: &md {members: [d]}
+      dc: &mdc {members: [dc]}
+      e: &me {members: [e]}
+      ec: &mec {members: [ec]}
+      f: &mf {members: [f]}
+      fc: &mfc {members: [fc]}
+      fm: &mfm {members: [fm]}
+      g: &mg {members: [g, gs]}
+      gm: &mgm {members: [gm]}
+      h: &mh {members: [h, hs]}
+      hc: &mhc {members: [hc]}
+      hm: &mhm {members: [hm]}
+    households:
+      a: &ha {<<: *a, state_code: CA}
+      b: &hb {<<: *b, state_code: CA}
+      c: &hc {<<: *c, state_code: CA}
+      d: &hd {<<: *d, state_code: CA}
+      e: &he {<<: *e, state_code: CA}
+      f: &hf {<<: *f, state_code: CA}
+      g: &hg {<<: *g, state_code: CA}
+      h: &hh {<<: *both, state_code: CA}
+  output:
+    # 22 CCR 50555.2, 50041 and 50030. Subtract 12 * 20 from 24,000.
+    # Only d, f and h also deduct 3,600. In b deduct only the applicant's
+    # Part B premium from 26,000 - 240, leaving 26,000 - 240 - 12 * 202.90.
+    # Check one month to avoid annual float32 accumulation in b.
+    # 23,760 / 12 = 1,980, 23,325.20 / 12 = 1,943.7667, 20,160 / 12 = 1,680.
+    medicaid_optional_senior_or_disabled_countable_income_monthly:
+      2026-01: [
+        1_980.0000, 0, 1_943.7667, 0, 1_980.0000, 0, 1_680.0000, 0,
+        1_980.0000, 0, 1_680.0000, 0, 0, 1_980.0000, 0, 0, 1_680.0000, 0, 0, 0]
+
+- name: Reversing California households keeps child premiums with the right family.
+  period: 2026
+  input:
+    people:
+      h: *applicant
+      hs: *separate
+      hc: *child
+      hm: *older
+      g: *applicant
+      gs: *joint
+      gm: *mother
+      f: *applicant
+      fc: *child
+      fm: *mother
+      e: *applicant
+      ec: *limit
+      d: *applicant
+      dc: *twenty
+      c: *applicant
+      cs: *son
+      b: *enrolled
+      bm: *mother
+      a: *applicant
+      am: *mother
+    tax_units:
+      h: *h
+      hs: *hs
+      g: *g
+      f: *f
+      e: *e
+      d: *d
+      c: *c
+      b: *b
+      a: *a
+    spm_units:
+      h: *both
+      g: *g
+      f: *f
+      e: *e
+      d: *d
+      c: *c
+      b: *b
+      a: *a
+    marital_units:
+      h: *mh
+      hc: *mhc
+      hm: *mhm
+      g: *mg
+      gm: *mgm
+      f: *mf
+      fc: *mfc
+      fm: *mfm
+      e: *me
+      ec: *mec
+      d: *md
+      dc: *mdc
+      c: *mc
+      cs: *mcs
+      b: *mb
+      bm: *mbm
+      a: *ma
+      am: *mam
+    households:
+      h: *hh
+      g: *hg
+      f: *hf
+      e: *he
+      d: *hd
+      c: *hc
+      b: *hb
+      a: *ha
+  output:
+    # 20,160 / 12 = 1,680, 23,760 / 12 = 1,980, 23,325.20 / 12 = 1,943.7667.
+    medicaid_optional_senior_or_disabled_countable_income_monthly:
+      2026-01: [
+        1_680.0000, 0, 0, 0, 1_980.0000, 0, 0, 1_680.0000, 0, 0,
+        1_980.0000, 0, 1_680.0000, 0, 1_980.0000, 0, 1_943.7667, 0, 1_980.0000, 0]
+
+- name: A claimed parent's Part B premium cannot bring the applicant under the California limit.
+  period: 2026
+  input:
+    people:
+      a: *applicant
+      am: *mother
+    tax_units:
+      a: *a
+    spm_units:
+      a: *a
+    marital_units:
+      a: *ma
+      am: *mam
+    households:
+      a: *ha
+  output:
+    # 24,000 - 240 = 23,760 exceeds 22,032.
+    is_optional_senior_or_disabled_income_eligible: [false, true]

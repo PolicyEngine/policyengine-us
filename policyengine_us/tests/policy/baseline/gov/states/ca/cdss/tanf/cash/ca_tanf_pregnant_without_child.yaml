@@ -181,7 +181,7 @@
     # 9 x ($1,030 - $200 - $100) + 3 x ($1,047 - $200 - $100).
     ca_tanf: 8_811
 
-- name: Case 16, immigration proration still applies.
+- name: Case 16, an undocumented husband doesn't lower her one-person grant.
   period: 2026
   input:
     <<: *couple
@@ -189,8 +189,9 @@
       woman: *woman
       husband: {<<: *husband, immigration_status: UNDOCUMENTED}
   output:
-    # 9 x ($930 / 2 + $100) + 3 x ($947 / 2 + $100).
-    ca_tanf: 6_805.5000
+    # MPP 82-836.1, 82-832.1(b) and (c), and 44-315.38. She alone is aided.
+    # 9 x ($734 + $100) + 3 x ($747 + $100), as in case 1.
+    ca_tanf: 10_047
 
 - name: Case 17, the couple already has a child.
   period: 2026

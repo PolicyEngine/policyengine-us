@@ -14,6 +14,8 @@ class ga_liheap_income(Variable):
         "https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=62",
         # PDF pages 5-7
         "https://liheapch.acf.gov/docs/2026/state-plans/GA_Plan_2026.pdf#page=5",
+        # PDF pages 91-92, 109
+        "https://liheapch.acf.gov/docs/2025/manuals/GA_Manual_2025.pdf#page=109",
         # Section 1.9: Social Security "Excluding MediCare deduction".
         "https://liheapch.acf.gov/docs/2025/state-plans/GA_Plan_2025.pdf#page=6",
     )
@@ -54,4 +56,7 @@ class ga_liheap_income(Variable):
         # Roomer/boarder expense allowances, mortgage-sale contracts and stipends
         # lack scoped handling. Cash contributions use financial_assistance;
         # gifts and lottery winnings follow the detailed manual (see sources).
-        return adult_income + interest + household_income
+        annual = adult_income + interest + household_income
+        # The application's annual income has no decimals (manual page 109, item 22).
+        recent = spm_unit("liheap_recent_monthly_income", period)
+        return where(recent >= 0, np.floor(recent * MONTHS_IN_YEAR + 0.5), annual)
