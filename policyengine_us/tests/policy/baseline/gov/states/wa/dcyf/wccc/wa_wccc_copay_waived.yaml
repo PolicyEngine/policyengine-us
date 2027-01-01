@@ -73,7 +73,7 @@
   output:
     wa_wccc_copay_waived: true
 
-- name: Case 3b, parent age 22 in K-12, no waiver (above age limit).
+- name: Case 3b, high-school parent age 22, statutory waiver.
   period: 2025-01
   input:
     people:
@@ -96,7 +96,9 @@
         state_code: WA
         is_homeless: false
   output:
-    wa_wccc_copay_waived: false
+    # RCW 43.216.814(1), (3)(c) limits only equivalency training to age 21.
+    # A high-school parent aged 22 still pays $0.
+    wa_wccc_copay_waived: true
 
 - name: Case 4, parent not in K-12, no waiver.
   period: 2025-01
@@ -228,3 +230,210 @@
   output:
     # Laws of 2020, chapter 339, section 1 takes effect on September 1, 2020.
     wa_wccc_copay_waived: true
+
+- name: A recognized high-school parent over 21 before September 2020
+  period: 2020-08
+  input: &older_parent
+    <<: *equivalency_2020
+    people:
+      person1:
+        age: {"2020": 22}
+        is_tax_unit_head_or_spouse: {"2020": true}
+        is_in_k12_school: {"2020": true}
+        own_children_in_household: {"2020": 1}
+      person2:
+        age: {"2020": 2}
+        is_tax_unit_dependent: {"2020": true}
+  output:
+    wa_wccc_copay_waived: false
+
+- name: A recognized high-school parent over 21 from September 2020
+  period: 2020-09
+  input: *older_parent
+  output:
+    # RCW 43.216.814(3)(c) prohibits the copayment.
+    wa_wccc_copay_waived: true
+
+- name: A sister's denial does not change a separate student parent's waiver
+  period: 2021
+  input:
+    people:
+      worker: &worker27 {age: 27, employment_income: 33000, person_id: 1, parent_1_id: 7, parent_2_id: 8}
+      sister: &sister22 {age: 22, is_in_k12_school: true, person_id: 2, parent_1_id: 8, parent_2_id: 7, is_parent: false}
+      child: &age2 {age: 2, wa_wccc_provider_type: CENTER}
+      student: {age: 22, employment_income: 42627, is_in_k12_school: true}
+      toddler: *age2
+    spm_units:
+      first: &first {members: [worker, sister, child], spm_unit_pre_subsidy_childcare_expenses: 7200, spm_unit_assets: 0}
+      second: {<<: *first, members: [student, toddler]}
+    tax_units:
+      worker: &worker_return {members: [worker, child]}
+      sister: &sister_return {members: [sister]}
+      student: {members: [student, toddler]}
+    households:
+      first: &king {members: [worker, sister, child], state_code: WA, county_str: KING_COUNTY_WA}
+      second: {<<: *king, members: [student, toddler]}
+  output:
+    # Only the first family pays 12 × $90.
+    wa_wccc: [6120, 7200]
+
+- name: Inferred couple on one return keeps the copayment
+  period: 2026
+  input: &one_return
+    people:
+      worker: &worker26 {age: 26, employment_income: 81900, own_children_in_household: 1, person_id: 1}
+      sister: &pupil {age: 22, is_in_k12_school: true, is_full_time_student: false, person_id: 2}
+      child: &age1 {age: 1, wa_wccc_provider_type: CENTER, person_id: 3}
+    spm_units:
+      first: {<<: *first, spm_unit_pre_subsidy_childcare_expenses: 9000}
+    tax_units:
+      worker: {members: [worker, sister, child]}
+    households:
+      first: *king
+  output:
+    # $9,000 - 9 × $215 - 3 × $297.
+    wa_wccc: 6174
+
+- name: A separate claim alone does not identify the second parent
+  period: 2026
+  input: &claim
+    <<: *one_return
+    tax_units:
+      worker: &worker_only {members: [worker]}
+      sister: {members: [sister, child]}
+    marital_units:
+      worker: *worker_only
+      sister: *sister_return
+      child: {members: [child]}
+  output:
+    wa_wccc: 6174
+
+- name: A separate claimant reports enough children to cover the open slot
+  period: 2026
+  input:
+    <<: *claim
+    people:
+      worker: *worker26
+      sister: {<<: *pupil, own_children_in_household: 1}
+      child: *age1
+  output:
+    wa_wccc: 9000
+
+- name: Both parents named on the child claimed by the student
+  period: 2026
+  input:
+    <<: *claim
+    people:
+      worker: *worker26
+      sister: *pupil
+      child: {<<: *age1, parent_1_id: 1, parent_2_id: 2}
+  output:
+    wa_wccc: 9000
+
+- name: A student linked to only one child in care keeps the unit copayment
+  period: 2026
+  input:
+    people:
+      worker: *worker26
+      sister: *pupil
+      child: {<<: *age1, parent_1_id: 1, parent_2_id: 5}
+      toddler: {<<: *age2, person_id: 4, parent_1_id: 2}
+    spm_units:
+      home: {<<: *first, members: [worker, sister, child, toddler], spm_unit_pre_subsidy_childcare_expenses: 9000}
+    tax_units:
+      worker: *worker_return
+      sister: {members: [sister, toddler]}
+    households:
+      home: {<<: *king, members: [worker, sister, child, toddler]}
+  output:
+    # Four people, $9,000 - 9 × $165 - 3 × $297.
+    wa_wccc: 6624
+
+- name: Parents aged 14 and 15 below secondary school on the adults' return
+  period: 2026
+  input:
+    people:
+      head: {age: 41, is_disabled: true}
+      spouse: {age: 40, is_disabled: true}
+      first: &teen {age: 14, employment_income: 26000, own_children_in_household: 1, is_in_k12_school: true, is_in_secondary_school: false}
+      second: {<<: *teen, age: 15}
+      child: *age1
+    spm_units:
+      home: {<<: *first, members: &five [head, spouse, first, second, child]}
+    tax_units:
+      adults: {members: *five}
+    households:
+      home: {<<: *king, members: *five}
+  output:
+    # $7,200 - 9 × $65 - 3 × $104.
+    wa_wccc: 6303
+
+- name: K-12 alone supports the additional waiver starting at 16
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 42}
+      pupil: {is_in_k12_school: true, is_in_secondary_school: false, own_children_in_household: 1, person_id: 2}
+      toddler: {age: 2, parent_1_id: 2, is_tax_unit_dependent: true}
+    spm_units:
+      home: {members: &three [adult, pupil, toddler]}
+    tax_units:
+      adult: {members: *three}
+    households:
+      home: {members: *three, state_code: WA}
+    axes:
+      - - {name: age, period: "2026", index: 1, count: 3, min: 15, max: 17}
+  output:
+    wa_wccc_copay_waived: [false, true, true]
+
+- name: A count of one cannot cover a second child at home under 19
+  period: 2026-01
+  input:
+    people:
+      worker: *worker26
+      sister: {<<: *pupil, own_children_in_household: 1}
+      child: {<<: *age1, is_tax_unit_dependent: true}
+      older: {is_tax_unit_dependent: true}
+    spm_units:
+      home: {members: &four [worker, sister, child, older]}
+    tax_units:
+      worker: {members: [worker, child, older]}
+      sister: *sister_return
+    households:
+      home: {members: *four, state_code: WA}
+    axes:
+      - - {name: age, period: "2026", index: 3, count: 3, min: 18, max: 20}
+  output:
+    wa_wccc_copay_waived: [false, true, true]
+
+- name: The student is the named parent only of a child outside care
+  period: 2025
+  input: &older_child
+    people:
+      worker: {age: 38, employment_income: 33000, person_id: 1}
+      sister: {age: 40, is_in_k12_school: true, person_id: 2}
+      child: {<<: *age2, person_id: 3, parent_1_id: 1, parent_2_id: 5}
+      older: {age: 16, person_id: 4, parent_1_id: 2, parent_2_id: 6}
+    spm_units:
+      home: {<<: *first, members: *four}
+    households:
+      home: {<<: *king, members: *four}
+    tax_units:
+      worker: *worker_return
+      sister: {members: [sister, older]}
+  output:
+    # $7,200 - 12 × $65.
+    wa_wccc: 6420
+
+- name: Neither sister's count alone covers both children at home
+  period: 2026
+  input:
+    <<: *older_child
+    people:
+      worker: {age: 38, employment_income: 33000, own_children_in_household: 1}
+      sister: {age: 40, is_in_k12_school: true, own_children_in_household: 1}
+      child: *age2
+      older: {age: 16}
+  output:
+    # The unchanged four-person schedule deducts $65 for nine months.
+    wa_wccc: 6615
