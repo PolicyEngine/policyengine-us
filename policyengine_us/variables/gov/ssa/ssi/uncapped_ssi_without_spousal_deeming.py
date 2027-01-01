@@ -31,7 +31,6 @@ class uncapped_ssi_without_spousal_deeming(Variable):
         # own countable income from an individual's Federal benefit rate'.
         # The rate takes the same living-arrangement adjustments as the rate
         # under deeming.
-        # NOTE: We do not model 416.1163(f)(5) (issue 10455).
         p = parameters(period).gov.ssa.ssi
         amount = ssi_living_arrangement_amount(
             person, period, parameters, p.amount.individual

@@ -5,24 +5,33 @@ description: Idaho provides this base coal or wood heating benefit by heating ar
 1:
   1:
     2025-10-01: 467
+    2026-10-01: 429
   2:
     2025-10-01: 486
+    2026-10-01: 447
   3:
     2025-10-01: 505
+    2026-10-01: 465
 2:
   1:
     2025-10-01: 544
+    2026-10-01: 501
   2:
     2025-10-01: 567
+    2026-10-01: 522
   3:
     2025-10-01: 590
+    2026-10-01: 542
 3:
   1:
     2025-10-01: 622
+    2026-10-01: 572
   2:
     2025-10-01: 648
+    2026-10-01: 596
   3:
     2025-10-01: 674
+    2026-10-01: 620
 
 metadata:
   propagate_metadata_to_children: true
@@ -38,3 +47,5 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1

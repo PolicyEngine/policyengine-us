@@ -1,0 +1,27 @@
+description: Indiana classifies these counties as urban for Child Care and Development Fund reimbursement rates.
+values:
+  2025-10-05:
+    - ALLEN_COUNTY_IN
+    - CLARK_COUNTY_IN
+    - DELAWARE_COUNTY_IN
+    - ELKHART_COUNTY_IN
+    - HAMILTON_COUNTY_IN
+    - HENDRICKS_COUNTY_IN
+    - JOHNSON_COUNTY_IN
+    - LAKE_COUNTY_IN
+    - LAPORTE_COUNTY_IN
+    - MADISON_COUNTY_IN
+    - MARION_COUNTY_IN
+    - MONROE_COUNTY_IN
+    - PORTER_COUNTY_IN
+    - ST_JOSEPH_COUNTY_IN
+    - TIPPECANOE_COUNTY_IN
+    - VANDERBURGH_COUNTY_IN
+    - VIGO_COUNTY_IN
+
+metadata:
+  unit: list
+  label: Indiana CCDF urban counties
+  reference:
+    - title: Indiana OECOSL, Indiana three-region classification
+      href: https://www.in.gov/fssa/carefinder/files/6399-Indiana-3-Region-Classification_v3.pdf#page=2

@@ -366,8 +366,8 @@ def _amounts(person, period, parameters, outside, deemed):
     """
     income = parameters(period).gov.states.mt.dhs.tanf.income
     no_earnings = outside | income_excluded(person, period)
-    if period.start >= instant("2023-01-01"):
-        # The year in which mt_tanf_gross_earned_income_person starts this rule.
+    if period.start >= instant("2009-07-01"):
+        # The month in which mt_tanf_gross_earned_income_person starts this rule.
         no_earnings = no_earnings | attends_school(person, period)
     earned = where(no_earnings, 0, add(person, period, income.sources.earned))
     unearned = where(
@@ -892,7 +892,10 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
             foster = person("is_in_foster_care", period)
             only_foster = has_child & ~spm_unit.any(helped_child & ~foster)
             doubt = doubt | (only_foster & ~spm_unit.any(due & paid))
-        relatives = relatives & spm_unit.any(child & (~paid | (gross > 0)))
+        # A child's farm rent or survivors' benefits only lower the grant. They
+        # don't bring the hours test back, because the family can be the parents.
+        added = person("mt_tanf_farm_rent_and_survivor_benefits", period)
+        relatives = relatives & spm_unit.any(child & (~paid | (gross > added)))
         doubt = doubt | relatives | spm_unit.any(claimed_adult)
         # A family without an eligible child has no case of its own.
         several = _several(person, period, _families(person, period))

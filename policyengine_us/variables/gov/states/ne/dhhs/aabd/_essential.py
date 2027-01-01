@@ -108,6 +108,17 @@ def independent_need(person, period, p, *, exclude_essential=False):
         together = (spouse >= 0) & (unit == unit[np.maximum(spouse, 0)])
         shared = person.spm_unit.nb_persons() > 1 + together.astype(int)
         member_rent |= shared & ~receipt
+        # 469 NAC 3-006.02B4a(2)(b), then 3-004.02(B)(v)(1)(b).
+        # Confirmation establishes sharing without relative responsibility.
+        # The verified budget expense below takes precedence over this share.
+        prorate = (
+            shared
+            & (spouse < 0)
+            & (count == 0)
+            & person("ne_aabd_shared_shelter_confirmed", period)
+        )
+        actual = where(prorate, actual / person.spm_unit.nb_persons(), actual)
+        member_rent &= ~prorate
     if np.any(member_rent):
         # A group-level mortgage does not establish client ownership. Use
         # verified totals for owner expenses or rent paid by budget members.
