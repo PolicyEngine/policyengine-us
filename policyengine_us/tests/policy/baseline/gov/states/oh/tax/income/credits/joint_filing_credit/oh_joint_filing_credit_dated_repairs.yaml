@@ -120,3 +120,41 @@
     households: {other: *other, home: *home}
   output:
     oh_joint_filing_credit: [650.0000, 0.0000]
+
+- name: Estate royalties with federally exempt interest do not qualify a spouse
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      h: *earner
+      s: &exempt
+        age: 48
+        estate_income: 900
+        estate_royalty_income: 900
+        tax_exempt_interest_income: 950
+  output:
+    # The 950 never enters AGI. Removing 900 of royalties leaves 900 - 900 = 0.
+    oh_joint_filing_credit: 0.0000
+
+- name: Estate payments with and without identified royalties beside exempt interest
+  period: 2025
+  input:
+    people: &payments
+      h: *earner
+      s: *exempt
+      i: *high
+      t: {age: 48, estate_income: 900, tax_exempt_interest_income: 950}
+    tax_units: {a: *a, b: *b}
+    households: {home: *home, other: *other}
+  output:
+    # Without identified royalties 900 - 0 >= 500, and 5% of tax exceeds 650.
+    oh_joint_filing_credit: [0.0000, 650.0000]
+
+- name: Unclassified estate payment first and identified royalties second
+  period: 2025
+  input:
+    people: *payments
+    tax_units: {b: *b, a: *a}
+    households: {other: *other, home: *home}
+  output:
+    oh_joint_filing_credit: [650.0000, 0.0000]
