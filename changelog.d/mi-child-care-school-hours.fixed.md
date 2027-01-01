@@ -1,0 +1,1 @@
+Michigan parents can now enter weekly school or training hours for child care aid. In 2026, a parent with no income who reports 12 approved hours a week can receive $14,976 a year instead of $0 for an infant at a five-star center. Nothing changes without this entry.
