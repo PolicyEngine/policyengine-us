@@ -1,6 +1,9 @@
 from collections import namedtuple
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 
 FilerScheduleDLines = namedtuple(
     "FilerScheduleDLines", ["line_7", "line_15", "line_16"]
@@ -9,12 +12,22 @@ FilerScheduleDLines = namedtuple(
 
 def person_schedule_d_gains(person, period):
     """Net gains from sales, before adding capital gain distributions."""
-    entered = person("uses_entered_capital_gains", period)
     # Keep unrounded parts when summing filers.
-    parts = person("short_term_capital_gains", period).astype(float) + person(
-        "long_term_capital_gains", period
-    )
-    return where(entered, person("capital_gains", period), parts)
+    short = person("short_term_capital_gains", period).astype(float)
+    long = person("long_term_capital_gains", period)
+    parts = short + long
+    if not has_input_for_period(person.simulation, "capital_gains", period):
+        return parts
+
+    # An explicit zero yields to this person's entries for the year, but
+    # overrides gains projected from an earlier year. Another person's
+    # total leaves this person's normal calculation alone.
+    total = person("capital_gains", period)
+    own_total = entered_by_person(person, "capital_gains", period)
+    current_parts = where(
+        entered_by_person(person, "short_term_capital_gains", period), short, 0
+    ) + where(entered_by_person(person, "long_term_capital_gains", period), long, 0)
+    return where(total != 0, total, where(own_total, current_parts, parts))
 
 
 def filer_schedule_d_lines(tax_unit, period):
