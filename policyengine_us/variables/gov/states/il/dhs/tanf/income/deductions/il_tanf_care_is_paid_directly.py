@@ -13,7 +13,9 @@ class il_tanf_care_is_paid_directly(Variable):
         "https://www.dhs.state.il.us/page.aspx?item=15234",
     )
     documentation = """
-    Mark a child aged 13 or older whose provider the state pays directly
-    because of a physical or psychological condition or court-ordered
-    supervision. The cost counts at application but not for the grant.
+    Mark a child whose provider the state pays directly. For a child
+    under 13, this can identify whose care an applicant's bill covers.
+    For a child aged 13 or older, direct payment applies for a physical
+    or psychological condition or court-ordered supervision. The cost
+    counts at application but not for the grant.
     """
