@@ -1,0 +1,49 @@
+- name: Cash assistance remains income but only privately funded expenses count
+  period: 2025
+  input:
+    people:
+      owner: {age: 68, employment_income: 39_400, general_assistance: 600, real_estate_taxes: 2_600, ssi: 0, ri_ssp: 0}
+      renter: {age: 68, employment_income: 39_400, general_assistance: 600, rent: 13_000, ssi: 0, ri_ssp: 0}
+      other: {age: 68, employment_income: 39_400, general_assistance: 600, real_estate_taxes: 2_600, ssi: 0, ri_ssp: 0}
+      limit: {age: 68, employment_income: 39_305, general_assistance: 695, real_estate_taxes: 3_095, ssi: 0, ri_ssp: 0}
+    tax_units:
+      a: {members: [owner], ri_property_tax_assistance: 600}
+      b: {members: [renter], ri_property_tax_rent_assistance: 600}
+      c: {members: [other], ri_property_tax_assistance: 0}
+      d: {members: [limit], ri_property_tax_assistance: 695}
+    households:
+      first: {members: [owner], state_code: RI}
+      second: {members: [renter], state_code: RI}
+      third: {members: [other], state_code: RI}
+      fourth: {members: [limit], state_code: RI}
+  output:
+    # 6% of wages plus aid = 2,400 each. Eligible expenses under §44-33-16
+    # are 2,000, 20% of 12,400 = 2,480, 2,600 and 3,095 - 695 = 2,400.
+    ri_property_tax_credit: [0.0000, 80.0000, 200.0000, 0.0000]
+
+- name: Fully assisted tax and excessive rent exclusion leave no expenses
+  period: 2025
+  input:
+    state_code: RI
+    age: 68
+    ri_property_tax_household_income: 10_000
+    real_estate_taxes: 1_000
+    ri_property_tax_assistance: 1_000
+    rent: 5_000
+    ri_property_tax_rent_assistance: 6_000
+  output:
+    # 1,000 - 1,000 + 20% of max(5,000 - 6,000, 0) = 0.
+    ri_property_tax_credit: 0.0000
+
+- name: Excess tax exclusion cannot consume eligible rent
+  period: 2025
+  input:
+    state_code: RI
+    age: 68
+    ri_property_tax_household_income: 40_000
+    real_estate_taxes: 100
+    ri_property_tax_assistance: 600
+    rent: 13_000
+  output:
+    # max(100 - 600, 0) + 20% of 13,000 - 2,400 = 200.
+    ri_property_tax_credit: 200.0000

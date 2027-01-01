@@ -24,6 +24,12 @@ class ri_property_tax_credit(Variable):
         threshold = household_income_percent * household_income
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         rent = add(tax_unit, period, ["rent"])
+        # R.I. Gen. Laws 44-33-16 excludes only the portion paid from
+        # cash public assistance. The assistance remains household income.
+        tax_paid = tax_unit("ri_property_tax_assistance", period)
+        rent_paid = tax_unit("ri_property_tax_rent_assistance", period)
+        property_tax = max_(property_tax - max_(tax_paid, 0), 0)
+        rent = max_(rent - max_(rent_paid, 0), 0)
         applicable_rent = rent * p.rate.rent
         rent_plus_property_tax = property_tax + applicable_rent
         uncapped_credit = max_(rent_plus_property_tax - threshold, 0)
