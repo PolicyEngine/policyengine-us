@@ -1,0 +1,215 @@
+# C.R.S. 10-16-1203(12)(c) lists Medicaid, Medicare and CHP+.
+# An employer offer alone does not disqualify the applicant.
+- name: Refugee with a place and an employer offer
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &offer
+    state_code: CO
+    immigration_status: REFUGEE
+    co_omnisalud_place: HAS_PLACE
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+    offered_aca_disqualifying_esi: true
+  output:
+    # 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: 7_838.8800
+
+- name: Refugee offered a free minimum-value employer plan
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: CO
+    immigration_status: REFUGEE
+    co_omnisalud_place: HAS_PLACE
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+    offered_esi: true
+    esi_provides_minimum_value: true
+    esi_self_only_required_contribution: 0
+  output:
+    # The free offer meets the ACA test. OmniSalud pays 12 × ($668.24 − $15).
+    offered_aca_disqualifying_esi: true
+    co_omnisalud: 7_838.8800
+
+- name: Refugee enrolled in the offered employer plan
+  period: 2027
+  input:
+    <<: *offer
+    has_esi: true
+  output:
+    # Existing coverage leaves no subsidy.
+    co_omnisalud: 0
+
+- name: Refugee with a place and no offer
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *offer
+    offered_aca_disqualifying_esi: false
+  output:
+    # 12 × ($668.24 − $15).
+    co_omnisalud: 7_838.8800
+
+- name: Refugee eligible for Medicaid with an employer offer
+  period: 2027
+  input:
+    <<: *offer
+    is_medicaid_eligible: true
+  output:
+    # Medicaid eligibility excludes the applicant.
+    co_omnisalud: 0
+
+- name: Refugee with an offer and no place
+  period: 2027
+  input:
+    <<: *offer
+    co_omnisalud_place: NO_PLACE
+  output:
+    # No place means no subsidy.
+    co_omnisalud: 0
+
+- name: Refugee with an offer and no place entered
+  period: 2027
+  input: &unstated
+    state_code: CO
+    immigration_status: REFUGEE
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+    offered_aca_disqualifying_esi: true
+  output:
+    # Refugees must report a place in 2027.
+    co_omnisalud: 0
+
+- name: Visa holder with an offer and no place entered
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *unstated
+    immigration_status: NONIMMIGRANT
+  output:
+    # A place is presumed, so 12 × ($668.24 − $15).
+    co_omnisalud: 7_838.8800
+
+- name: DACA recipient with a place and an offer after federal exclusion
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *offer
+    immigration_status: DACA
+  output:
+    # Before the contribution starts, 12 × $400 × 1.6706.
+    co_omnisalud: 8_018.8800
+
+- name: DACA recipient entitled to Medicare for kidney failure in 2024
+  period: 2024
+  input: &medicare
+    state_code: CO
+    immigration_status: DACA
+    age: 35
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+    meets_medicare_esrd_entitlement: true
+  output:
+    # Medicare eligibility excludes the full 12 × $638.96.
+    co_omnisalud: 0
+
+- name: DACA recipient entitled to Medicare for kidney failure in 2023
+  period: 2023
+  input: *medicare
+  output:
+    # Medicare also excludes the full premium in 2023.
+    co_omnisalud: 0
+
+- name: DACA recipient without Medicare in 2024
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &daca
+    state_code: CO
+    immigration_status: DACA
+    age: 35
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # Full premium, 12 × $400 × 1.5974.
+    co_omnisalud: 7_667.5200
+
+- name: DACA recipient without Medicare in 2023
+  period: 2023
+  absolute_error_margin: 0.001
+  input: *daca
+  output:
+    # Full premium, 12 × $638.96.
+    co_omnisalud: 7_667.5200
+
+- name: DACA recipient with only an employer offer in 2024
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *daca
+    offered_aca_disqualifying_esi: true
+  output:
+    # The offer leaves the full 12 × $638.96.
+    co_omnisalud: 7_667.5200
+
+- name: Undocumented adult with an employer offer
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *unstated
+    immigration_status: UNDOCUMENTED
+  output:
+    # The existing rule pays 12 × ($668.24 − $15).
+    co_omnisalud: 7_838.8800
+
+- name: Separate refugee households with offer only, enrollment and no offer
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &refugees
+    state_code: [CO, CO, CO]
+    immigration_status: [REFUGEE, REFUGEE, REFUGEE]
+    co_omnisalud_place: [HAS_PLACE, HAS_PLACE, HAS_PLACE]
+    age: [40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800, 4_800]
+    offered_aca_disqualifying_esi: [true, true, false]
+    has_esi: [false, true, false]
+  output:
+    # Only the enrolled person loses 12 × ($668.24 − $15).
+    co_omnisalud: [7_838.8800, 0, 7_838.8800]
+
+- name: Separate refugee households in reverse order
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *refugees
+    offered_aca_disqualifying_esi: [false, true, true]
+  output:
+    # The middle household alone loses 12 × ($668.24 − $15).
+    co_omnisalud: [7_838.8800, 0, 7_838.8800]
+
+- name: Separate DACA households with and without Medicare
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &pair
+    state_code: [CO, CO]
+    immigration_status: [DACA, DACA]
+    age: [35, 35]
+    employment_income: [20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800]
+    meets_medicare_esrd_entitlement: [true, false]
+  output:
+    # Only the second household receives 12 × $638.96.
+    co_omnisalud: [0, 7_667.5200]
+
+- name: Separate DACA households without and with Medicare
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    meets_medicare_esrd_entitlement: [false, true]
+  output:
+    # Only the first household receives 12 × $638.96.
+    co_omnisalud: [7_667.5200, 0]
