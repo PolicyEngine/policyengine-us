@@ -20,10 +20,11 @@ class la_fitap_filing_unit_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        # Earlier countable income already reflects the applicable SSI rules.
+        return spm_unit("la_fitap_countable_income", period)
+
+    def formula_2018_01_01(spm_unit, period, parameters):
         countable = spm_unit("la_fitap_countable_income", period)
-        # Nobody is left out of the unit before 2018.
-        if period.start.year < 2018:
-            return countable
         person = spm_unit.members
         earned = person("la_fitap_earned_income_after_disregard", period)
         unearned = person("tanf_gross_unearned_income", period)

@@ -1,0 +1,327 @@
+# LAC 67:III.1229 and DCFS B-620-39, B-620-44. Annual grants below
+# use the model's existing $120 + $900 deductions in every month.
+- name: Farm profit receives the earned income deductions
+  period: 2026
+  input:
+    <<: &home
+      tax_units: {t: {members: &members [parent, older, younger]}}
+      spm_units: {s: {members: *members}}
+      households: {h: {members: *members, state_code: LA}}
+    people:
+      <<: &children
+        older: {age: 8}
+        younger: {age: 5}
+      parent: &farmer {age: 35, farm_operations_income: 15_000}
+  output: {la_fitap: 3_048} # 12 * (484 - (1250 - 1020))
+
+- name: Schedule C profit receives the same deductions
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, self_employment_income: 15_000}}
+  output: {la_fitap: 3_048} # 12 * (484 - 230)
+
+- name: First dollar above the deductions
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_operations_income: 12_252}}
+  output: {la_fitap: 5_796} # 12 * (484 - 1)
+
+- name: Farm profit leaves the minimum grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_operations_income: 17_928}}
+  output: {la_fitap: 120} # 12 * (484 - 474)
+
+- name: Farm profit leaves less than the minimum
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_operations_income: 17_940}}
+  output: {la_fitap: 0} # 484 - 475 = 9 < 10
+
+- name: Farm profit exceeds the grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: &high {age: 35, farm_operations_income: 48_000}}
+  output: {la_fitap: 0} # 4000 - 1020 = 2980 > 484
+
+- name: Working partner
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, partnership_income: 15_000}}
+  output: {la_fitap: 3_048} # 12 * (484 - 230)
+
+- name: One deduction per earner across both businesses
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *children
+      parent: {age: 35, partnership_income: 7_500, farm_operations_income: 7_500}
+  output: {la_fitap: 3_048} # 625 + 625 - 1020 = 230 monthly
+
+- name: Exclude the passive share from earnings
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *children
+      parent: {age: 35, partnership_income: 21_000, passive_partnership_s_corp_income: 6_000}
+  output: {la_fitap: 3_048} # (21000 - 6000) / 12 - 1020 = 230
+
+- name: Schedule K-1 box 14 alone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *children
+      parent: {age: 35, partnership_self_employment_net_earnings: 15_000}
+  output: {la_fitap: 3_048} # 12 * (484 - 230)
+
+- name: Farm rent receives no earned income deductions
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_rent_income: 3_600}}
+  output: {la_fitap: 2_208} # 12 * (484 - 300)
+
+- name: Ordinary rent counts the same way
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, rental_income: 3_600}}
+  output: {la_fitap: 2_208} # 12 * (484 - 300)
+
+- name: Farm rent leaves the minimum grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_rent_income: 5_688}}
+  output: {la_fitap: 120} # 12 * (484 - 474)
+
+- name: Farm rent leaves less than the minimum
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_rent_income: 5_700}}
+  output: {la_fitap: 0} # 484 - 475 = 9 < 10
+
+- name: Farm rent exceeds the grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_rent_income: 12_000}}
+  output: {la_fitap: 0} # 1000 > 484
+
+- name: Farm rent and farm profit both count
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {<<: *farmer, farm_rent_income: 1_200}}
+  output: {la_fitap: 1_848} # 12 * (484 - 230 - 100)
+
+- name: Farm rent loss cannot offset profit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {<<: *farmer, farm_rent_income: -6_000}}
+  output: {la_fitap: 3_048} # 12 * (484 - 230)
+
+- name: Spouses each receive deductions
+  period: 2026
+  input:
+    people:
+      <<: *children
+      parent: {age: 35, employment_income: 15_000}
+      spouse: *farmer
+    tax_units: {t: {members: &four [parent, spouse, older, younger]}}
+    spm_units: {s: {members: *four}}
+    households: {h: {members: *four, state_code: LA}}
+  output: {la_fitap: 1_296} # 12 * (568 - 230 - 230)
+
+- name: Child receiving SSI leaves two included people
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: *farmer, older: {age: 8, ssi: 7_200}, younger: {age: 5}}
+  output: {la_fitap: 1_752} # 12 * (376 - 230)
+
+- name: Before the 2022 grant increase
+  period: 2021
+  input:
+    <<: *home
+    people: {<<: *children, parent: *farmer}
+  output: {la_fitap: 120} # 12 * (240 - 230)
+
+- name: No income entered
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35}}
+  output: {la_fitap: 5_808} # 12 * 484
+
+- name: Website supplies explicit zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *children
+      parent:
+        age: 35
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        farm_rent_income: 0
+  output: {la_fitap: 5_808} # 12 * 484
+
+- name: Below deductions
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_operations_income: 12_000}}
+  output: {la_fitap: 5_808} # 1000 < 1020
+
+- name: Exactly covered by deductions
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, farm_operations_income: 12_240}}
+  output: {la_fitap: 5_808} # 1020 - 1020 = 0
+
+- name: Farm loss cannot offset wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *children
+      parent: {age: 35, farm_operations_income: -10_000, employment_income: 15_000}
+  output: {la_fitap: 3_048} # 12 * (484 - 230)
+
+- name: Partnership loss cannot offset wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *children
+      parent: {age: 35, partnership_income: -10_000, employment_income: 15_000}
+  output: {la_fitap: 3_048} # 12 * (484 - 230)
+
+- name: Farm rent loss cannot offset other rent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *children
+      parent: {age: 35, farm_rent_income: -6_000, rental_income: 3_600}
+  output: {la_fitap: 2_208} # 12 * (484 - 300)
+
+- name: S corporation income alone
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, s_corp_income: 24_000}}
+  output: {la_fitap: 5_808} # No partnership share, 12 * 484
+
+- name: Unallocated total alone
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: {age: 35, partnership_s_corp_income: 24_000}}
+  output: {la_fitap: 5_808} # No partnership share, 12 * 484
+
+- name: Grandfather files separately
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &grandfather {age: 55, farm_operations_income: 24_000, farm_rent_income: 6_000}
+      older: {age: 25}
+      younger: {age: 3}
+    tax_units: {t: {members: [older, younger]}, other: {members: [parent]}}
+  output: {la_fitap: 5_808} # Two returns preserve 12 * 484
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *grandfather
+      older: {age: 25, is_tax_unit_dependent: true}
+      younger: {age: 3, is_tax_unit_dependent: true}
+  output: {la_fitap: 5_808} # Possible parent outside head and spouse, 12 * 484
+
+- name: Grandmother raising grandchild
+  period: 2026
+  input:
+    <<: &pair
+      tax_units: {t: {members: &two [adult, child]}}
+      spm_units: {s: {members: *two}}
+      households: {h: {members: *two, state_code: LA}}
+    people:
+      adult: {age: 60, farm_operations_income: 24_000, is_grandparent_raising_grandchild: true}
+      child: {age: 8}
+  output: {la_fitap: 4_512} # Preserve 12 * 376
+
+- name: Grown dependent is not a spouse
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 45}
+      older: {age: 19, farm_operations_income: 24_000, is_tax_unit_dependent: true}
+      younger: {age: 10}
+  # LAC 67:III.1203: at 19 the older child is outside the filing unit, with
+  # the earnings. The parent and the younger child get the grant for two.
+  output: {la_fitap: 4_512} # 12 * 376
+
+- name: School pupil earns farm income
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 35}
+      older: {age: 17, farm_operations_income: 15_000, is_tax_unit_dependent: true, is_in_secondary_school: true}
+      younger: {age: 5}
+  output: {la_fitap: 5_808} # Section 1229(A)(2), 12 * 484
+
+- name: Parent receiving SSI
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {<<: *farmer, ssi: 7_200}, child: {age: 8}}
+  output: {la_fitap: 2_928} # Child alone, 12 * 244
+
+- name: Farm family first
+  period: 2026
+  input: &both
+    people:
+      <<: *children
+      parent: *high
+      p: {age: 35}
+      a: {age: 8}
+      b: {age: 5}
+    tax_units: {t: {members: *members}, u: {members: &other [p, a, b]}}
+    spm_units: {farm: {members: *members}, other: {members: *other}}
+    households: {h: {members: *members, state_code: LA}, i: {members: *other, state_code: LA}}
+  output: {la_fitap: [0, 5_808]} # 2980 > 484, other family gets 12 * 484
+
+- name: Farm family second
+  period: 2026
+  input:
+    <<: *both
+    spm_units: {other: {members: *other}, farm: {members: *members}}
+  output: {la_fitap: [5_808, 0]} # 12 * 484, then 2980 > 484
+
+- name: Tennessee Families First remains unchanged
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *children, parent: *high}
+    households: {h: {members: *members, state_code: TN}}
+  output: {tn_ff: 4_644} # 12 * 387

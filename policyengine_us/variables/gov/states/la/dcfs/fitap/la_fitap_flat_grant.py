@@ -12,6 +12,7 @@ class la_fitap_flat_grant(Variable):
         # Printed pages 15 and 19–20.
         "https://www.doa.la.gov/media/oq1j3hys/67.docx",
         "https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-67-SS-III-1223",
+        "https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-67-SS-III-1229",
         "https://public.powerdms.com/LADCFS/documents/398424",
     )
     defined_for = StateCode.LA
@@ -22,6 +23,7 @@ class la_fitap_flat_grant(Variable):
         left_out = person("la_fitap_ssi_recipient_excluded", period) | person(
             "la_fitap_outside_filing_unit", period
         )
+        # Section 1229(G) counts a disqualified parent's income but not needs.
         # Manual C-120-FITAP, in force since October 1, 2017. The model follows
         # this page from January 2018, as la_fitap_outside_filing_unit does.
         if period.start.year >= 2018:

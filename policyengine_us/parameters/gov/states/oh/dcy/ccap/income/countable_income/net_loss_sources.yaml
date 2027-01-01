@@ -2,6 +2,7 @@ description: Ohio disallows net losses from these income sources under the Publi
 values:
   2022-02-27:
     - self_employment_income
+    - sstb_self_employment_income
     - farm_operations_income
     - rental_income
 

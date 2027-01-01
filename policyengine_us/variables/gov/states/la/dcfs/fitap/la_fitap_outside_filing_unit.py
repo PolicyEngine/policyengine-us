@@ -3,7 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
-    linked_child_count,
+    possible_parent,
 )
 
 
@@ -16,9 +16,12 @@ class la_fitap_outside_filing_unit(Variable):
     documentation = (
         "True for a person of 19 or more whom the entries rule out as the parent "
         "of every child in the family, unless that person is married to somebody "
-        "who may be the parent. Parent ids settle it, and so does an age less than "
-        "12 years above every child's. Otherwise the person counts in the filing "
-        "unit. SSI recipients are left out by la_fitap_ssi_recipient_excluded."
+        "who may be the parent. Two distinct parent IDs override an unmatched "
+        "own-child count. Without complete links the model takes "
+        "nobody less than 12 years older than a child for its parent, unless that "
+        "person is marked as a parent or counts own children whom no id names. "
+        "Otherwise the person counts in the filing unit. SSI recipients are left "
+        "out by la_fitap_ssi_recipient_excluded."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-67-SS-III-1203",
@@ -40,12 +43,13 @@ class la_fitap_outside_filing_unit(Variable):
         parent_2 = person("parent_2_id", year)
         both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
         own_row = np.arange(person.count)
+        marked = possible_parent(person, year)
 
         def names(rows, parents):
             return (first[rows] == parents) | (second[rows] == parents)
 
         parent = np.zeros(person.count, dtype=bool)
-        possible_parent = np.zeros(person.count, dtype=bool)
+        may_be_parent = np.zeros(person.count, dtype=bool)
         for row in group_member_indices(person.spm_unit):
             is_child = (row >= 0) & child[row]
             sibling = ((first >= 0) & names(row, first)) | (
@@ -54,19 +58,15 @@ class la_fitap_outside_filing_unit(Variable):
             grandparent = ((first[row] >= 0) & names(first[row], own_row)) | (
                 (second[row] >= 0) & names(second[row], own_row)
             )
-            # The model assumes a 12-year parent age gap. Louisiana sets no such limit.
-            too_young = age < age[row] + PARENT_AGE_GAP
+            # A parent mark overrides only the assumed 12-year age gap.
+            # Louisiana sets no such limit.
+            too_young = ~marked & (age < age[row] + PARENT_AGE_GAP)
             parent |= is_child & names(row, own_row)
-            possible_parent |= is_child & ~(
+            may_be_parent |= is_child & ~(
                 both_named[row] | sibling | grandparent | too_young
             )
 
-        # A count of own children beyond those whom ids name leaves it open
-        # whose parent this person is.
-        more_children = person("own_children_in_household", year) > linked_child_count(
-            person, year
-        )
-        outside = grown & ~parent & ~possible_parent & ~more_children
+        outside = grown & ~parent & ~may_be_parent
         # The legal stepparent and a caretaker's spouse belong to the unit.
         spouse = person("ssi_co_resident_spouse_index", year)
         outside &= ~((spouse >= 0) & ~outside[spouse])
