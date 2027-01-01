@@ -90,6 +90,8 @@ metadata:
   label: California renter tax credit AGI cap
   # single/separate: $25,000 starting in 1998 indexed by California CPI
   # surviving_spouse/joint/head: $50,000 starting in 1998 indexed by California CPI
+  # Limits after 2026 are projections. Under RTC 17053.5(j)(3)-(4), round
+  # the single/separate limit each year before doubling it for other statuses.
   reference:
   - title: Cal. Rev. & Tax. Code § 17053.5
     href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17053.5
