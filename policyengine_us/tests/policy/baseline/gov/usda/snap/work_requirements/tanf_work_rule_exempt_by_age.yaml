@@ -1,0 +1,350 @@
+# 7 U.S.C. 2015(d)(2)(A), (o)(3)(D): a parent exempt from TANF work
+# by age isn't subject to that rule. Assume three months used unless an
+# entry or a waiver establishes how many remain.
+# Each family gets 1,200 / 12 = 100 a month, below the standard deduction.
+# With zero net income, the 2026 maximum changes in October:
+# one person = 298 x 9 + 306 x 3 = 3,600
+# two people = 546 x 9 + 562 x 3 = 6,600
+# three people = 785 x 9 + 808 x 3 = 9,489.
+- name: Only the teenager qualifies in New Hampshire with a parent aged 62
+  period: 2026
+  input: &nh
+    people:
+      parent: {age: 62}
+      child: {age: 15}
+    tax_units:
+      family: {members: &members [parent, child]}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {members: *members, tanf: 1_200}
+    households:
+      home: {members: *members, state_code: NH}
+  output: {snap: 3_600}
+
+- name: New Hampshire exempts a parent from TANF work at 60
+  period: 2026
+  input:
+    <<: *nh
+    people: {parent: {age: 60}, child: {age: 15}}
+  output: {snap: 3_600}
+
+- name: SNAP still applies the time limit at 64
+  period: 2026
+  input:
+    <<: *nh
+    people: {parent: {age: 64}, child: {age: 15}}
+  output: {snap: 3_600}
+
+- name: New Hampshire still requires TANF work at 59
+  period: 2026
+  input:
+    <<: *nh
+    people: {parent: {age: 59}, child: {age: 15}}
+  output: {snap: 6_600}
+
+- name: A child of 13 exempts the parent from the time limit
+  period: 2026
+  input:
+    <<: *nh
+    people: {parent: {age: 62}, child: {age: 13}}
+  output: {snap: 6_600}
+
+- name: A child of 14 no longer exempts the parent
+  period: 2026
+  input:
+    <<: *nh
+    people: {parent: {age: 62}, child: {age: 14}}
+  output: {snap: 3_600}
+
+- name: The younger New Hampshire spouse and teenager still qualify
+  period: 2026
+  input:
+    people: {parent: {age: 62}, spouse: {age: 45}, child: {age: 15}}
+    tax_units:
+      family: {members: &three [parent, spouse, child]}
+    marital_units:
+      adults: {members: [parent, spouse]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {members: *three, tanf: 1_200}
+    households:
+      home: {members: *three, state_code: NH}
+  output: {snap: 6_600}
+
+- name: Virginia exempts a parent of 62 from VIEW
+  period: 2026
+  input: &va
+    <<: *nh
+    households: {home: {members: *members, state_code: VA}}
+  output: {snap: 3_600}
+
+- name: Virginia still requires VIEW at 59
+  period: 2026
+  input:
+    <<: *va
+    people: {parent: {age: 59}, child: {age: 15}}
+  output: {snap: 6_600}
+
+- name: Illinois waives January only
+  period: 2026
+  input:
+    <<: *nh
+    households: {home: {members: *members, state_code: IL}}
+  # January waived, then the first three months: 546 x 4 + 298 x 5 + 306 x 3.
+  output: {snap: 4_592}
+
+- name: New York's default county is waived through February
+  period: 2026
+  input:
+    <<: *nh
+    households: {home: {members: *members, state_code: NY}}
+  # January and February waived, then three months: 546 x 5 + 298 x 4 + 306 x 3.
+  output: {snap: 4_840}
+
+- name: New Jersey defers TANF work at 62
+  period: 2026
+  input: &nj
+    <<: *nh
+    households: {home: {members: *members, state_code: NJ}}
+  output:
+    # March is within the first three months after the January waiver ended.
+    meets_snap_work_requirements_person:
+      2026-03: [true, true]
+      2026-05: [false, true]
+
+- name: New Jersey still requires TANF work at 61
+  period: 2026
+  input:
+    <<: *nj
+    people: {parent: {age: 61}, child: {age: 15}}
+  output:
+    # The first three months are over, so only the TANF work rule exempts the parent.
+    meets_snap_work_requirements_person: {2026-05: [true, true]}
+
+- name: DC exempts recipients older than 60 starting at 61
+  period: 2026
+  input: &dc
+    <<: *nh
+    people: {parent: {age: 61}, child: {age: 15}}
+    households: {home: {members: *members, state_code: DC}}
+  output:
+    # D.C. counts no month before July 2026 (7 CFR 273.24(k)), so July to
+    # September are the first three.
+    meets_snap_work_requirements_person:
+      2026-09: [true, true]
+      2026-10: [false, true]
+
+- name: DC still requires TANF work at 60
+  period: 2026
+  input:
+    <<: *dc
+    people: {parent: {age: 60}, child: {age: 15}}
+  output:
+    meets_snap_work_requirements_person: {2026-10: [true, true]}
+
+- name: Arkansas retains the TANF presumption
+  period: 2026
+  input:
+    <<: *nh
+    households: {home: {members: *members, state_code: AR}}
+  output: {snap: 6_600}
+
+- name: Iowa retains the TANF presumption
+  period: 2026
+  input:
+    <<: *nh
+    households: {home: {members: *members, state_code: IA}}
+  output: {snap: 6_600}
+
+- name: An enrolled parent reports actual participation
+  period: 2026
+  # RSA 167:82, II(h) ends the age exemption with the 40th month of cash aid.
+  # This parent is past it and follows the work rule.
+  input:
+    <<: *nh
+    people:
+      parent: {age: 62, is_complying_with_tanf_work_requirements: true}
+      child: {age: 15}
+    spm_units:
+      unit: {members: *members, tanf: 1_200, is_tanf_enrolled: true}
+  output: {snap: 6_600}
+
+- name: Twenty hours a week meet the work requirement
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {age: 62, weekly_hours_worked_before_lsr: 20}
+      child: {age: 15}
+  output: {snap: 6_600}
+
+- name: A parent who reports meeting the time limit qualifies
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {age: 62, meets_snap_abawd_work_requirements: true}
+      # Both people have an explicit result here.
+      child: {age: 15, meets_snap_abawd_work_requirements: true}
+  output: {snap: 6_600}
+
+- name: The parent has three countable months left in January
+  period: 2026
+  input:
+    <<: *nh
+    people:
+      parent: {age: 62, snap_abawd_countable_months_used: 0}
+      child: {age: 15}
+  # 546 x 3 + 298 x 6 + 306 x 3
+  output: {snap: 4_344}
+
+- name: A parent's entered result does not override another family's result
+  period: 2026
+  input:
+    people:
+      first: {age: 62, meets_snap_abawd_work_requirements: true}
+      teen: {age: 15}
+      second: {age: 59}
+      other: {age: 15}
+    tax_units:
+      a: {members: [first, teen]}
+      b: {members: [second, other]}
+    marital_units:
+      p: {members: [first]}
+      c: {members: [teen]}
+      q: {members: [second]}
+      d: {members: [other]}
+    spm_units:
+      a: {members: [first, teen], tanf: 1_200}
+      b: {members: [second, other], tanf: 1_200}
+    households:
+      a: {members: [first, teen], state_code: NH}
+      b: {members: [second, other], state_code: NH}
+  output:
+    people:
+      first: {meets_snap_work_requirements_person: {2026-03: true}}
+      second: {meets_snap_work_requirements_person: {2026-03: true}}
+
+- name: Each of four unrelated families gets its own amount
+  period: 2026
+  input:
+    people:
+      older: {age: 62}
+      a: {age: 15}
+      younger: {age: 59}
+      b: {age: 15}
+      arkansas: {age: 62}
+      c: {age: 15}
+      married: {age: 62}
+      spouse: {age: 45}
+      d: {age: 15}
+    tax_units:
+      one: {members: &one [older, a]}
+      two: {members: &two [younger, b]}
+      three: {members: &ar [arkansas, c]}
+      four: {members: &four [married, spouse, d]}
+    marital_units: &marriages
+      p1: {members: [older]}
+      c1: {members: [a]}
+      p2: {members: [younger]}
+      c2: {members: [b]}
+      p3: {members: [arkansas]}
+      c3: {members: [c]}
+      p4: {members: [married, spouse]}
+      c4: {members: [d]}
+    spm_units:
+      one: &s1 {members: *one, tanf: 1_200}
+      two: &s2 {members: *two, tanf: 1_200}
+      three: &s3 {members: *ar, tanf: 1_200}
+      four: &s4 {members: *four, tanf: 1_200}
+    households:
+      one: &h1 {members: *one, state_code: NH}
+      two: &h2 {members: *two, state_code: NH}
+      three: &h3 {members: *ar, state_code: AR}
+      four: &h4 {members: *four, state_code: NH}
+  output: {snap: [3_600, 6_600, 6_600, 6_600]}
+
+- name: Reversing the families preserves each amount
+  period: 2026
+  input:
+    people:
+      married: {age: 62}
+      spouse: {age: 45}
+      d: {age: 15}
+      arkansas: {age: 62}
+      c: {age: 15}
+      younger: {age: 59}
+      b: {age: 15}
+      older: {age: 62}
+      a: {age: 15}
+    tax_units:
+      four: {members: *four}
+      three: {members: *ar}
+      two: {members: *two}
+      one: {members: *one}
+    marital_units: *marriages
+    spm_units: {four: *s4, three: *s3, two: *s2, one: *s1}
+    households: {four: *h4, three: *h3, two: *h2, one: *h1}
+  output: {snap: [6_600, 6_600, 6_600, 3_600]}
+
+# Before July 2025 the parent is already exempt from the time limit by age.
+- name: June 2024 predates the TANF age parameters
+  period: 2024
+  input: *nh
+  output:
+    meets_snap_work_requirements_person: {2024-06: [true, true]}
+
+- name: June 2025 is the last month before the TANF age parameters
+  period: 2025
+  input: *nh
+  output:
+    meets_snap_work_requirements_person: {2025-06: [true, true]}
+
+- name: A blank answer beside an entered one is calculated
+  period: 2026
+  input:
+    people:
+      first: &entered_parent {age: 62, meets_snap_abawd_work_requirements: true}
+      teen: &entered_teen {age: 15, meets_snap_abawd_work_requirements: true}
+      second: {age: 62}
+      other: {age: 15}
+    tax_units:
+      a: {members: &entered [first, teen]}
+      b: {members: &blank [second, other]}
+    marital_units:
+      p: {members: [first]}
+      c: {members: [teen]}
+      q: {members: [second]}
+      d: {members: [other]}
+    spm_units:
+      a: &entered_unit {members: *entered, tanf: 1_200}
+      b: &blank_unit {members: *blank, tanf: 1_200}
+    households:
+      a: &entered_home {members: *entered, state_code: NH}
+      b: &blank_home {members: *blank, state_code: NH}
+  # Both entered people qualify (9 x 546 + 3 x 562). Only the teenager
+  # qualifies in the other family (9 x 298 + 3 x 306).
+  output: {snap: [6_600, 3_600]}
+
+- name: A blank answer beside an entered one is calculated in reverse order
+  period: 2026
+  input:
+    people:
+      second: {age: 62}
+      other: {age: 15}
+      first: *entered_parent
+      teen: *entered_teen
+    tax_units:
+      b: {members: *blank}
+      a: {members: *entered}
+    marital_units:
+      q: {members: [second]}
+      d: {members: [other]}
+      p: {members: [first]}
+      c: {members: [teen]}
+    spm_units: {b: *blank_unit, a: *entered_unit}
+    households: {b: *blank_home, a: *entered_home}
+  # Teenager alone (9 x 298 + 3 x 306), then both (9 x 546 + 3 x 562).
+  output: {snap: [3_600, 6_600]}

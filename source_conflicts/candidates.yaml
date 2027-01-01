@@ -29345,6 +29345,168 @@ candidates:
     entry takes precedence. Without a mark each child's payment offsets only that child's itemized bill, including
     for poverty expenses. On a single unit bill a payment for reported free care stays separate unless the child's
     marked program includes a preschooler and everyone with a positive share of that bill.
+- id: us-vt:ccfap-income-schedule-large-families-and-rounding
+  program: child-care-assistance
+  years:
+    from: 2022
+    type: calendar
+  question: Do the CCFAP income limit and the income level without a co-payment follow the family's own poverty guideline
+    where the department's printed schedule is lower, as for a family of 7 or more?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 575 percent of the current poverty guidelines, adjusted
+      for family size, shall be eligible, and those at or below 175 percent shall not have a co-payment.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels. The schedule stops at a column
+      for 6 or more and prints whole dollars, some of them below the exact percentage.
+  example: In June 2026 a family of eight with $300,000 a year ($25,000 a month) is under 575 percent of its guideline
+    ($320,390) and above the last row for 6 or more ($21,256 a month). It is eligible under the statute and ineligible
+    under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/eligibility/vt_ccfap_income_eligible.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_family_share.py
+    prs: []
+  state: unreviewed
+  note: The model admits income up to the higher of the two levels and charges no share up to the higher of the two at 175
+    percent. The statute leaves the other shares to the Commissioner, so they follow the printed column. No document
+    says how the department treats a family of 7 or more between the two levels. For a family of 5 at 300 percent the
+    printable copy of the March 22, 2026 schedule shows $9,607, and the web page shows $9,670, the exact amount.
+- id: us-vt:ccfap-income-schedule-effective-date
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Do CCFAP's income limit and family share move to a year's poverty guidelines when HHS issues them in January or
+    when the department's schedule for that year takes effect?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  - kind: guidance
+    citation: HHS, Annual Update of the HHS Poverty Guidelines, January 15, 2026
+    url: https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm
+  readings:
+    statute: Eligibility runs up to 575 percent of current federal poverty guidelines, and the 2026 guidelines took effect
+      on January 13, 2026.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels, and the schedule with the 2026
+      guidelines took effect on March 22, 2026. The federal notice gives January 13 "unless an office administering a program
+      using the guidelines specifies a different effective date for that particular program".
+  example: In February 2026 a couple with an infant and $155,000 a year is under 575 percent of the 2026 guideline
+    ($157,090) and above the last row in effect ($12,770 a month, or $153,240 a year). It is eligible under the first reading
+    and ineligible under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: The model moves to a year's guidelines on the day that year's schedule takes effect, and that month counts each schedule
+    by its days.
+- id: us-vt:ccfap-act-76-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2024
+    to: 2024
+    type: calendar
+  question: Did families between the old and the new CCFAP income limit qualify from the day Act 76 raised it, April 1 and October
+    1, 2024, or from the first day of the department's schedule, April 7 and October 6, 2024?
+  sources:
+  - kind: statute
+    citation: Act 76 of 2023, sections 5a and 5c, with the effective dates in section 47(b)(3) and (5), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=73
+  - kind: guidance
+    citation: Vermont DCF, Child Care Financial Assistance (archived April 12, 2024)
+    url: https://web.archive.org/web/20240412162340/https://dcf.vermont.gov/benefits/ccfap
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective April 7, 2024
+    url: https://web.archive.org/web/20240326042727/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines-Effective-April-2024.pdf#page=1
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective October 6, 2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 400 percent of the current poverty guidelines are eligible
+      from April 1, 2024, and up to and including 575 percent from October 1, 2024.
+    other: The department's page gives the income guidelines "effective 2/26/2023 through 4/6/2024" and "effective 4/7/2024".
+      The first schedule with rows above 400 percent is effective October 6, 2024.
+  example: A family of three with $98,701 a year is above the last row of the February 26, 2023 schedule ($7,251 a month)
+    and within 400 percent of the 2024 guideline ($103,280). It is eligible on April 1, 2024 under the first reading and on
+    April 7 under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/fpl_limit.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: No document gives these families a share for April 1 to 6 or October 1 to 5, so the model pays them nothing for those
+    days. The end of the co-payment through 175 percent needs no share, and the model applies it from April 1, 2024.
+- id: us-vt:ccfap-act-76-rate-increase-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Did CCFAP's 35 percent higher state rates and the end of its limit at the provider's rate start on December 17,
+    2023 or on January 1, 2024?
+  sources:
+  - kind: guidance
+    citation: Vermont DCF, Act 76 FAQs, revised June 10, 2024, section 2 A, question 1, pages 3 and 4
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/ACT-76-FAQs.pdf#page=3
+  - kind: guidance
+    citation: Vermont DCF, Report on Adjustment of Child Care Financial Assistance Program Rates, January 15, 2024, PDF page
+      6 and table 1
+    url: https://legislature.vermont.gov/assets/Legislative-Reports/Act-76-CCFAP-Rates-Jan-2024.pdf#page=6
+  - kind: guidance
+    citation: Vermont DCF, CCFAP Rates Per Act 76, the rate sheet with columns for July 2, 2023, January 1, 2024 and July 1,
+      2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/CCFAP-Rate-Increase-Per-Act-76.pdf
+  - kind: statute
+    citation: Act 76 of 2023, section 6(b)(1), page 17, with the effective date in section 47(b)(2), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=17
+  readings:
+    statute: The department adjusts the rates on January 1, 2024. The older rate sheet has the 35 percent increase on that
+      date and pays up to the provider's regular rate until December 31, 2023.
+    other: The FAQs have both changes "Effective with the CCFAP service period beginning December 17". The state report has
+      the rates and payment "regardless of the providers' published private pay tuition rate" from December 17, 2023.
+  example: A couple with $50,000 a year has a $75 weekly share and a 4-year-old in full-time center care for $10,000 a year.
+    The state pays $1,025.59 for December 2023 if both changes start on December 17, and $508.33 if they start on January
+    1.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/licensed_center.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/pays_above_provider_charge.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/registered_home.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_child_rate.py
+    prs: []
+  state: unreviewed
+  note: The model follows the two later documents, which describe the change after it was made. The rate sheet's file dates
+    from July 28, 2023, before it. December 2023 counts 16 days of the older rates and 15 of the new ones.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
@@ -29730,6 +29892,73 @@ candidates:
     no input of its own. Line 13 also adds back a net operating loss deduction (Schedule 1 line 8a), which (18)(A) does
     not list; this model has no federal net operating loss deduction. Cases 6, 7 and 11 to 16 in
     vt_renter_credit_income.yaml pin the statute reading. PolicyEngine has recorded no ruling.'
+- id: us-vt:renter-credit-phase-out-before-maximum
+  program: renter-credit
+  years:
+    from: 2026
+    type: tax
+  question: Does the income phase-out start from the full share of fair market rent, with the maximum applied to the
+    result, or from a base already held to the maximum?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii), as amended by 2026 Act 169, sections 8 and 10
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2026 Renter Credit Website Calculator, Calculator sheet cells G13, G15 and G17, and Base Credit Amounts
+      sheet
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 12.5 percent of fair market rent
+      (10 percent again from 2027). The credit as a whole may not exceed $3,250 ($2,500 again from 2027).
+    other: The calculator's base amounts are already held to $3,250, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2026 income of $60,000: $4,250 x 21,060 / 43,660 gives $2,050 under the statute.
+    The calculator starts from $3,250 and gives $1,568.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: ruled
+  note: 'The statute governs. From 2026 fair_market_rent.yaml holds HUD''s own rents, and vt_renter_credit.py applies the
+    maximum after the phase-out. In 2026 only Chittenden County''s three- and four-bedroom rents exceed the maximum. With
+    the 2027 rents, homes in every county except Essex and Orleans can. The cases "Chittenden uses full HUD rent before
+    phase-out" and "Washington three people use full HUD rent before phase-out in 2027" in
+    vt_renter_credit_2026_and_2027.yaml pin the reading. The years through 2025 are in
+    us-vt:renter-credit-phase-out-before-maximum-through-2025.'
+- id: us-vt:renter-credit-phase-out-before-maximum-through-2025
+  program: renter-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Did the income phase-out start from the full share of fair market rent, with the $2,500 maximum applied to the
+    result, or from a base already held to $2,500?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii)
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2025 Renter Credit Website Calculator, Calculator sheet and Base Credit Amounts sheet
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 10 percent of fair market rent.
+      The credit as a whole may not exceed $2,500.
+    other: The calculator's base amounts are already held to $2,500, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2025 income of $60,000: $3,080 x 24,370 / 45,420 gives $1,653 under the statute.
+    The calculator starts from $2,500 and gives $1,341.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: open
+  note: 'Through 2025 fair_market_rent.yaml holds Chittenden County''s largest rents at $2,083 a month. Ten percent of a
+    year of it is $2,499.60, which rounds to $2,500, so PE-US reproduces the department''s amounts. That covers four bedrooms in 2021 and 2023 to
+    2025, and three bedrooms in 2024 and 2025. A 2025 claim that enters vt_renter_credit_months_rented starts from HUD''s
+    own rent instead (reported_rental_period/chittenden_fair_market_rent.yaml). Whether the other claims through 2025 move
+    to the statute is open. From 2026 see us-vt:renter-credit-phase-out-before-maximum.'
 - id: us-vt:renter-credit-statewide-average-fmr
   program: renter-credit
   years:
@@ -34179,6 +34408,12 @@ candidates:
   - kind: guidance
     citation: State BBCE charts (e.g. CA, CO, DC, AZ)
     url: null
+  - kind: guidance
+    citation: Ohio Food Assistance Change Transmittal 101, October 1, 2024, gross income standards (200% of poverty)
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+  - kind: guidance
+    citation: Ohio Food Assistance Change Transmittal 105, October 1, 2025, gross income standards (200% of poverty)
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2025/FACT_105_-_October_1_2025_Mass_Change.pdf#page=3
   - kind: manual
     citation: Minnesota DHS Combined Manual 0019.06, Gross Income Limits, issued 10/2025 (archived)
     url: https://web.archive.org/web/20251204200921/https://www.dhs.state.mn.us/main/idcplg/?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_001906
@@ -34207,13 +34442,18 @@ candidates:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/hi/round_gross_fpg.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_limit_rounded_up_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9243
     - https://github.com/PolicyEngine/policyengine-us/pull/11245
     - https://github.com/PolicyEngine/policyengine-us/pull/11339
+    - https://github.com/PolicyEngine/policyengine-us/pull/15313
   state: open
   note: For Hawaii from October 2026, PE-US fills the rounding gap using the administering agency's chart for both
     household types. Each row, including the per-person increment above eight, doubles the published 100% standard.
+    For Ohio from October 2024, PE-US follows the state's tables too. Ohio Adm. Code 5101:4-4-11(A) has the state
+    issue its income standards in them, and they round 200% up to the next dollar.
+    The October 2024 table is in source_conflicts/sources/us-oh/fact-101-2024-p3.txt.
     The choice for other state charts remains open. PR 11245 applies the exact 130% to
     Mississippi's elderly or disabled BBCE screen from October 2015 to June 2019 (gross_hheod.yaml), so for one
     person in FY2018 gross income from $1,306.51 to $1,307 fails the screen here though the state table admits it.
@@ -45735,9 +45975,8 @@ candidates:
   program: renter-credit
   years:
     from: 2025
-    to: 2025
     type: tax
-  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
+  question: Does the maximum ($2,500, and $3,250 in 2026) limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
   sources:
   - kind: statute
     citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
@@ -45745,10 +45984,13 @@ candidates:
   - kind: calculator
     citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
     url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  - kind: calculator
+    citation: 2026 Vermont Renter Credit Website Calculator, Calculator sheet G7, G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
   readings:
     statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
-    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
-  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
+    other: The Department's workbook starts from its table of annual amounts, already capped at the maximum, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250. In 2026 the first household gets $4,250 x 6/12 = $2,125 instead of $3,250 x 6/12 = $1,625.
   pe_us:
     follows: statute
     code:
@@ -45757,7 +45999,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
-  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+  note: Applies to unsubsidized claims from 2025 on that report the rental months. Through 2026, only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims through 2025 that don't report the months still follow the Department's capped table. From 2026 they follow the statute as well (us-vt:renter-credit-phase-out-before-maximum). For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
 - id: us-wa:wccc-ffn-hourly-rate
   program: wccc
   years:
@@ -46286,6 +46528,38 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12179
   state: unreviewed
+- id: us-ca:calworks-unborn-childs-father-needs
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Do the needs of an undocumented father of an unborn child count in the CalWORKs family maximum if he has no income and the pregnant person has no child at home?
+  sources:
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 82-832.1(c)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 44-133.51, .514 and .521 (PDF pages 52-53)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=52
+  - kind: agency-practice
+    citation: Los Angeles County DPSS CalWORKs ePolicy 44-205.6, Father of Unborn, released September 8, 2020, on my.dpss.lacounty.gov under CalWORKs, composition
+    url: null
+  - kind: guidance
+    citation: CDSS All-County Letter 97-57, October 6, 1997
+    url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl97/97-57.PDF
+  readings:
+    statute: No. An excluded parent's needs count only if he has income, and 44-133.514 names fathers of unborn children among these parents. The exception in 44-133.521 is for people who would be eligible but for their alien status. Section 82-832.1(c) excludes an unborn child's father whatever his status.
+    other: Yes. The county counts the needs of a parent of the unborn without income if that parent is undocumented. The state letter says that the needs of an undocumented live-in spouse must be considered.
+  example: In Los Angeles in 2025 a pregnant citizen earns $18,000 and lives with her undocumented husband, who has no income. The yearly grant is $4,608 if his needs don't count and $6,960 if they do. Without any income it is $10,008 either way.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/eligibility/ca_tanf_pregnant_person_only.py
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/ca_tanf_grant_before_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15125
+  state: unreviewed
+  note: Pull request 15125 counted his needs. The code now follows the manual. The sources still need capturing.
 - id: us-me:tanf-secondary-student-age-limit
   program: tanf
   years:
@@ -46461,3 +46735,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13311
   state: unreviewed
   note: The bulletin restates the definitions to change 30 hours to 25 and doesn't say that it ends this use.
+- id: us-oh:snap-bbce-gross-income-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: From October 1, 2024, is Ohio's gross income limit for SNAP broad-based categorical eligibility 200 percent of the poverty guideline, or still 130 percent, for a household without an elderly or disabled member?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective November 1, 2026
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20261101.pdf#page=1
+  - kind: guidance
+    citation: Ohio Food Assistance Transmittal Letter 451, August 9, 2024
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Transmittal%20Letters/2024/FATL_451_-_BBCE.pdf#page=1
+  - kind: guidance
+    citation: USDA FNS, Broad-Based Categorical Eligibility chart, November 2026, Ohio row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=3
+  readings:
+    regulation: The limit is 200 percent, at or below, with or without an elderly or disabled member. The household must be given a notice and a text message about the Ohio careline. Letter 451 announces the same limit and date.
+    chart: USDA's chart lists Ohio at 130 percent.
+  example: One person of 40 without a disability and with $2,000 a month in October 2024 and with both careline messages is within the rule's limit ($2,510) and over the chart's 130 percent, which Ohio prints as $1,632.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15313
+  state: ruled
+  note: Follows the state's regulation over USDA's chart, which is guidance. The chart still names the Ohio Benefit Bank, which the rule no longer uses. The model assumes that the household gets the careline notice and text message. Paragraph (D) of the rule still bars some households, such as after an intentional program violation. Copies of the texts are in source_conflicts/sources/us-oh/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt.

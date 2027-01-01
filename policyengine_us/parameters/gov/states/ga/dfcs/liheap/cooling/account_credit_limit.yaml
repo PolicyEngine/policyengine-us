@@ -1,0 +1,14 @@
+description: Georgia excludes households with at least this much credit on the cooling account under the Low Income Home Energy Assistance Program.
+values:
+  # No credit test modeled before the FY2025 plan.
+  2023-10-01: .inf
+  2024-10-01: 1_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Georgia LIHEAP cooling account credit limit
+  reference:
+    - title: Georgia FY2025 LIHEAP State Plan, section 3.5
+      href: https://liheapch.acf.gov/docs/2025/state-plans/GA_Plan_2025.pdf#page=11
+    - title: Georgia FY2026 LIHEAP State Plan, section 3.5
+      href: https://liheapch.acf.gov/docs/2026/state-plans/GA_Plan_2026.pdf#page=11
