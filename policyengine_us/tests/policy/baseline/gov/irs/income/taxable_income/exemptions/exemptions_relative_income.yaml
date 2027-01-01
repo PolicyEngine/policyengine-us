@@ -1,0 +1,263 @@
+- name: Parent above the gross income limit loses the federal deduction only
+  period: 2017
+  input: &home
+    people: &people
+      filer: &filer {age: 45, employment_income: 72_000, is_tax_unit_head: true}
+      relative: &parent {age: 70, employment_income: 5_000, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true}
+    tax_units:
+      single: &single {members: &pair [filer, relative]}
+    households:
+      one: &one {members: *pair, state_name: TX}
+  output:
+    # IRC 152(d)(1)(B). Two recorded, but $5,000 >= $4,050 leaves one.
+    exemptions_count: 2
+    exemptions: 4_050.0000
+    # 72,000 - 6,350 - 4,050. Tax = 5,226.25 + 25% x (61,600 - 37,950).
+    taxable_income: 61_600.0000
+    income_tax: 11_138.7500
+
+- name: Parent one cent below the 2017 limit
+  period: 2017
+  input: &below
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *parent, employment_income: 4_049.99}
+  # 4,049.99 < 4,050 gives 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Parent exactly at the 2017 limit
+  period: 2017
+  input: &equal
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *parent, employment_income: 4_050}
+  # Equality fails the strict test, leaving 1 x 4,050.
+  output: {exemptions: 4_050.0000}
+
+- name: Parent one cent above the 2017 limit
+  period: 2017
+  input: &above
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *parent, employment_income: 4_050.01}
+  # 4,050.01 > 4,050 leaves 1 x 4,050.
+  output: {exemptions: 4_050.0000}
+
+- name: Parent one cent below the 2016 limit
+  period: 2016
+  input: *below
+  # 4,049.99 < 4,050 gives 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Parent exactly at the 2016 limit
+  period: 2016
+  input: *equal
+  # 4,050 fails the strict test, leaving 1 x 4,050.
+  output: {exemptions: 4_050.0000}
+
+- name: Parent one cent above the 2016 limit
+  period: 2016
+  input: *above
+  # 4,050.01 > 4,050 leaves 1 x 4,050.
+  output: {exemptions: 4_050.0000}
+
+- name: Parent one cent below the 2015 limit
+  period: 2015
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *parent, employment_income: 3_999.99}
+  # 3,999.99 < 4,000 gives 2 x 4,000.
+  output: {exemptions: 8_000.0000}
+
+- name: Parent exactly at the 2015 limit
+  period: 2015
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *parent, employment_income: 4_000}
+  # 4,000 fails the strict test, leaving 1 x 4,000.
+  output: {exemptions: 4_000.0000}
+
+- name: Joint filers with a 26-year-old earning above the limit
+  period: 2017
+  input:
+    people:
+      head: &head {age: 45, employment_income: 60_000, is_tax_unit_head: true}
+      spouse: &spouse {age: 47, employment_income: 20_000, is_tax_unit_spouse: true}
+      child: &adult {age: 26, employment_income: 16_000, is_tax_unit_dependent: true}
+    marital_units:
+      couple: &couple {members: [head, spouse]}
+      child_unit: &child_unit {members: [child]}
+    tax_units:
+      joint: &joint {members: &three [head, spouse, child]}
+    households:
+      two: &two {members: *three, state_name: TX}
+  output:
+    # 16,000 >= 4,050 leaves 2 x 4,050. Income = 80,000 - 12,700 - 8,100.
+    exemptions: 8_100.0000
+    taxable_income: 59_200.0000
+    # 1,865 + 15% x (59,200 - 18,650).
+    income_tax: 7_947.5000
+
+- name: Phase out the remaining exemption
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: {<<: *filer, employment_income: 264_000}
+      relative: *parent
+  # One $2,500 step above $261,500 leaves 98% x 4,050.
+  output: {exemptions: 3_969.0000}
+
+- name: Parent with only nontaxable Social Security
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *parent, employment_income: 0, social_security_retirement: 20_000}
+  # Half of 20,000 is below 25,000, so gross income is zero. 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Child under 19 has no gross income limit
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *adult, age: 17}
+  # IRC 152(c)(3) allows both exemptions, 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Full-time student under 24
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *adult, age: 20, is_full_time_student: true}
+  # Student exception gives 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Permanently and totally disabled adult child
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *adult, is_permanently_and_totally_disabled: true}
+  # Disability exception gives 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Unanswered student question at age 20
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: &unknown {<<: *adult, age: 20}
+  # Keep both when the student exception is unresolved, 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Adult child with disability of unspecified extent
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *adult, is_disabled: true}
+  # Keep both when the disability exception is unresolved, 2 x 4,050.
+  output: {exemptions: 8_100.0000}
+
+- name: Explicit nonstudent at age 20
+  period: 2017
+  input:
+    <<: *home
+    people:
+      filer: *filer
+      relative: {<<: *unknown, is_full_time_student: false}
+  # 16,000 >= 4,050 leaves 1 x 4,050.
+  output: {exemptions: 4_050.0000}
+
+- name: Suspension starts in 2018
+  period: 2018
+  input: *home
+  # Two recorded exemptions x zero under IRC 151(d)(5).
+  output: {exemptions_count: 2, exemptions: 0.0000}
+
+- name: Suspension continues in 2026
+  period: 2026
+  input: *home
+  # Two recorded exemptions x zero under IRC 151(d)(5).
+  output: {exemptions_count: 2, exemptions: 0.0000}
+
+- name: Rhode Island still uses the recorded count
+  period: 2017
+  input:
+    <<: *home
+    households: {one: {<<: *one, state_name: RI}}
+  # Preserve the model's earliest Rhode Island amount, 2 x 4,250.
+  output: {ri_exemptions: 8_500.0000}
+
+- name: Wisconsin still uses the recorded count
+  period: 2017
+  input:
+    <<: *home
+    households: {one: {<<: *one, state_name: WI}}
+  # Wisconsin base = 2 x 700.
+  output: {wi_base_exemption: 1_400.0000}
+
+- name: Parent before student of unknown status
+  period: 2017
+  input: &both
+    people: &forward {filer: *filer, relative: *parent, head: *head, spouse: *spouse, child: *unknown}
+    marital_units:
+      filer_unit: &filer_unit {members: [filer]}
+      parent_unit: &parent_unit {members: [relative]}
+      couple: *couple
+      child_unit: *child_unit
+    tax_units: {single: *single, joint: *joint}
+    households: {one: *one, two: *two}
+  # Exclude the parent and retain the possible student, 1 and 3 x 4,050.
+  output: {exemptions: [4_050.0000, 12_150.0000]}
+
+- name: Student of unknown status before parent
+  period: 2017
+  input: &reverse
+    people: &backward {head: *head, spouse: *spouse, child: *unknown, filer: *filer, relative: *parent}
+    marital_units: {couple: *couple, child_unit: *child_unit, filer_unit: *filer_unit, parent_unit: *parent_unit}
+    tax_units: {joint: *joint, single: *single}
+    households: {two: *two, one: *one}
+  # Reverse the returns, 3 and 1 x 4,050.
+  output: {exemptions: [12_150.0000, 4_050.0000]}
+
+- name: Parent's negative student answer leaves the other family unchanged
+  period: 2017
+  input:
+    <<: *both
+    people: {<<: *forward, relative: &answered {<<: *parent, is_full_time_student: false}}
+  # The child's own answer is missing, so keep 1 and 3 x 4,050.
+  output: {exemptions: [4_050.0000, 12_150.0000]}
+
+- name: Parent's negative student answer after the other family
+  period: 2017
+  input:
+    <<: *reverse
+    people: {<<: *backward, relative: *answered}
+  # The child's own answer is still missing, so keep 3 and 1 x 4,050.
+  output: {exemptions: [12_150.0000, 4_050.0000]}
+
+- name: Filer alone with an entered count
+  period: 2017
+  input:
+    people: {filer: *filer}
+    tax_units: {single: {members: [filer], exemptions_count: 1}}
+    households: {one: {members: [filer], state_name: TX}}
+  # One entered exemption and no dependents, 1 x 4,050.
+  output: {exemptions: 4_050.0000}

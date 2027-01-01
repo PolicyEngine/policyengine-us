@@ -477,12 +477,6 @@ GA_TANF = (
     "1318). These lists reached main after this pull request's last review "
     "round, so a follow-up adds railroad benefits to them."
 )
-IA_FIP = (
-    "Employees' Manual 4-E, page 29, counts railroad retirement as unearned "
-    "income: what the person receives, plus the Medicare premium. This list "
-    "reached main after this pull request's reviews, so a follow-up adds railroad "
-    "benefits to it. PolicyEngine/policyengine-us#13199 tracks it."
-)
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
 _STATE_CODE = "variables/gov/states/"
@@ -513,7 +507,6 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/incapacity/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
-    _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
     _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
         "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
         "only the Social Security-equivalent share of tier 1, which has no input "
@@ -527,16 +520,22 @@ NO_RAILROAD_INCOME = {
     + "mn/dcyf/ccap/income/countable_income/rsdi_sources.yaml": SOCIAL_SECURITY_ONLY,
     _STATES + "ms/dom/wd/eligibility/income/sources/unearned.yaml": UNRESOLVED,
     _STATES + "mt/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
+    # EP-300 300.09 B.4.a.v, page 13.
+    _STATES + "nc/ncdhhs/lieap/medical_deduction_programs.yaml": (
+        "The manual gives the medical deduction to a railroad pensioner who is "
+        "also eligible for Medicare. The list tests each entry alone, so "
+        "railroad benefits would reach pensioners without Medicare."
+    ),
     _STATES + "nc/ncdhhs/scca/income/sources.yaml": UNRESOLVED,
     _STATES + "nd/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
     _STATES + "nh/dhhs/ccap/income/countable_income/sources.yaml": NH_CCAP,
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
-    # Read both with the per-applicant income rules that
+    _STATES + "tx/tdhca/ceap/vulnerable/disability_indicators.yaml": SIGNAL,
+    # Read it with the per-applicant income rules that
     # PolicyEngine/policyengine-us#12304 tracks.
     _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
-    _STATE_CODE + "wa/dcyf/eceap/wa_eceap_income_eligible.py": ECEAP,
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
@@ -547,6 +546,9 @@ NO_RAILROAD_INCOME = {
     # keeps them from working are work-exempt.
     "variables/gov/local/ca/marin/general_relief/eligibility/"
     "ca_marin_general_relief_work_exempt.py": SIGNAL,
+    # Alameda GA 9-2-4.41 uses disability as an exemption from the time limit.
+    "variables/gov/local/ca/ala/ga/eligibility/"
+    "ca_ala_general_assistance_exempt_from_time_limit.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
     # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
@@ -617,6 +619,12 @@ NO_RAILROAD_INCOME = {
     "wa_pte_tax_exempt_social_security.py": (
         "RCW 84.36.383(7)(g) also counts untaxed railroad benefits. "
         "The model has no separate amount for them yet."
+    ),
+    _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_combined_disposable_income.py": (
+        "RCW 84.36.383(7)(g) also counts railroad benefits. This total adds "
+        "one spouse's untaxed Social Security beside the same gap in AGI. "
+        "PolicyEngine/policyengine-us#10696 splits railroad benefits."
     ),
     # Reads the disability benefit only to infer retirement due to disability.
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
@@ -924,11 +932,16 @@ FEDERAL_GAPS = {
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
+    "is_chip_eligible_child": "CHIP test for a child: premiums in 11 states",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
     # aca_magi reads the federal gross income sources itself for a tax family
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_ptc_before_filing_gate": "Credit before the return: WA premium help",
+    "aca_ptc_before_filing_gate_by_month": (
+        "Monthly credit before the return: California's premium subsidy"
+    ),
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
@@ -1002,6 +1015,11 @@ NOT_A_GAP = {
     # takes taxable Social Security out of earned gross income, and Puerto Rico's
     # gross income list holds no railroad benefits to take out.
     "pr_earned_income_credit": "Puerto Rico credit: earned gross income only",
+    # WA's exemption adds a person's losses back, and reads the list only to see
+    # whether a reform repealed the deduction.
+    "loss_ald_person": "A person's loss deduction: WA exemption income",
+    "above_the_line_deductions_person": "A person's deductions: WA exemption income",
+    "gov.irs.ald.deductions": "Deduction list: WA exemption income",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.

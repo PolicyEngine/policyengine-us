@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.co_ccap_eligible import (
+    application_open,
+)
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
@@ -16,6 +19,8 @@ class co_ccap_child_eligible(Variable):
         "https://spl.cde.state.co.us/artemis/huserials/hu62510internet/hu62510202527internet.pdf#page=23",
         # Pub. L. 118-42, div. G, section 209(f)(3)
         "https://www.govinfo.gov/content/pkg/PLAW-118publ42/html/PLAW-118publ42.htm",
+        # 8 CCR 1403-1 3.111(B)(1), PDF page 31
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=31",
     )
     definition_period = MONTH
     defined_for = StateCode.CO
@@ -23,12 +28,13 @@ class co_ccap_child_eligible(Variable):
     def formula(person, period, parameters):
         instant_str = co_ccap_parameter_instant(period)
         p = parameters(instant_str).gov.states.co.ccap
-        # Section 3.111(F) extends the age limit for verified care needs or
-        # court supervision. The model uses disability as a proxy for care needs.
+        # Section 3.111(F) covers children unable to care for themselves or
+        # under court supervision. Disability remains a proxy for care needs.
         disabled = person("is_disabled", period.this_year)
+        incapable = person("is_incapable_of_self_care", period.this_year)
         court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(
-            disabled | court_supervision, p.disabled_age_limit, p.age_limit
+            disabled | incapable | court_supervision, p.disabled_age_limit, p.age_limit
         )
         age = person("age_in_month", period)
         age_eligible = age < age_limit
@@ -57,11 +63,16 @@ class co_ccap_child_eligible(Variable):
         spm_unit = person.spm_unit.reference_entity
         authorized = person("co_ccap_child_has_authorized_care", period)
         has_authorization = spm_unit.any(authorized)
-        entry = spm_unit("co_ccap_is_in_entry_process", period)
+        entry = application_open(spm_unit, period, has_authorization)
         redetermination = spm_unit("co_ccap_is_in_re_determination_process", period)
         ongoing = spm_unit.project(~(entry | redetermination) & has_authorization)
         # Age-outs wait until redetermination, and the county checks citizenship or
         # legal residence at a review. An authorization can override
         # inferred dependency, but custody still applies on the days of care.
         continuing = authorized & (custody != custody.possible_values.NOT_IN_CUSTODY)
-        return where(ongoing, continuing, age_eligible & in_custody & status_eligible)
+        # The county tests the caretakers' activity at application and
+        # redetermination, for each child it authorizes (3.111(B)(1), 3.132(A)).
+        activity = person("co_ccap_child_activity_eligible", period)
+        review = spm_unit.project(entry | redetermination)
+        eligible = age_eligible & in_custody & status_eligible & (~review | activity)
+        return where(ongoing, continuing, eligible)

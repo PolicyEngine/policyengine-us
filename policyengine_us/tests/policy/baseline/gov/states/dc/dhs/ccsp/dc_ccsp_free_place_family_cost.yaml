@@ -277,10 +277,12 @@
   input: *three_children
   output:
     # Through September the preschooler takes the first fee: 2 x $1.85 + 10 x
-    # $1.92 = $22.90 a month. 9 x ($8,000 / 12 - $22.90) + 3 x $8,365.20 / 12.
-    dc_child_care_subsidies: [7885.2000]
-    # 9 x $22.90 + 3 x $37.70 = $319.20.
-    childcare_expenses: [319.2000]
+    # $1.92 = $22.90 a month. From October $50,000 is above $49,920, the top of
+    # the scale's 151-160% row for four: 10 x ($1.97 + $2.04) = $40.10 a month.
+    # 9 x ($8,000 / 12 - $22.90) + 3 x ($8,817.60 / 12 - $40.10).
+    dc_child_care_subsidies: [7878.0000]
+    # 9 x $22.90 + 3 x $40.10 = $326.40.
+    childcare_expenses: [326.4000]
 
 - name: Repealing the subsidy leaves the family its whole bill
   period: 2026

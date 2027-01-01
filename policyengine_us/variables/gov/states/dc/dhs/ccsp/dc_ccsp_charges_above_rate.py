@@ -13,6 +13,14 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
+def dc_subsidy_agrees(spm_unit, year, yearly):
+    """Allow less than a dollar of rounding in the annual subsidy."""
+    payments = add(spm_unit, year, ["dc_ccsp"])
+    entered_cents = np.rint(yearly.astype(np.float64) * 100)
+    paid_cents = np.rint(payments.astype(np.float64) * 100)
+    return np.abs(entered_cents - paid_cents) < 100
+
+
 class dc_ccsp_charges_above_rate(Variable):
     value_type = float
     entity = SPMUnit
@@ -86,6 +94,6 @@ class dc_ccsp_charges_above_rate(Variable):
         # An entered yearly subsidy that differs from these payments doesn't say which
         # months it covers, and zero means no aid. Less than a dollar is rounding.
         yearly = spm_unit("child_care_subsidies", year)
-        agrees = np.abs(yearly - add(spm_unit, year, ["dc_ccsp"])) < 1
+        agrees = dc_subsidy_agrees(spm_unit, year, yearly)
         # Less than half a cent is a residue of the stored monthly amounts.
         return where(agrees & (payment > 0) & (above > 0.005), above, 0)
