@@ -175,3 +175,67 @@
     households: {second: *second, first: *home}
   # $21,600 qualifies for 12 x $653, while $32,000 exceeds both limits.
   output: {wi_works: [7836.0000, 0.0000]}
+
+- name: Parent lives with grandmother, spouse and the child's other parent
+  period: 2026
+  input: &spouses
+    people: &spouse_people
+      a: *daughter
+      c: *linked
+      b: {<<: *idle, employment_income: 33000}
+      g: {age: 64, person_id: 4}
+      s: &spouse {age: 37, person_id: 5}
+    marital_units:
+      couple: {members: [a, s]}
+      b: *b
+      c: *c
+      g: *g
+    tax_units:
+      <<: *returns
+      s: &s {members: [s]}
+    spm_units:
+      acg: *acg
+      b: *b
+      s: *s
+    families:
+      f: &five {members: [a, b, c, g, s]}
+    households:
+      h: {<<: *five, state_code: WI}
+  # 49.141(1)(s) excludes grandmother. $33,000 < 1.15 x $32,150 for four.
+  # One placement receives 12 x $653.
+  output: {wi_works: [7836.0000, 0.0000, 0.0000]}
+
+- name: Both partners' wages together exceed the four-person limit
+  period: 2026
+  input:
+    <<: *spouses
+    people:
+      <<: *spouse_people
+      s: {<<: *spouse, employment_income: 6000}
+  # $33,000 + $6,000 = $39,000 > $37,950.
+  output: {wi_works: [0.0000, 0.0000, 0.0000]}
+
+- name: Two children with different coparents in separate units
+  period: 2026
+  input:
+    people:
+      a: *parent
+      c: *linked
+      e: {age: 7, person_id: 6, parent_1_id: 1, parent_2_id: 5}
+      b: {<<: *idle, employment_income: 39000}
+      s: {<<: *spouse, employment_income: 600}
+    marital_units:
+      <<: *separate
+      e: {members: [e]}
+      s: *s
+    tax_units: &three_units
+      ace: {members: [a, c, e]}
+      b: *b
+      s: *s
+    spm_units: *three_units
+    families:
+      f: &two_children {members: [a, b, c, e, s]}
+    households:
+      h: {<<: *two_children, state_code: WI}
+  # $39,000 + $600 < 1.15 x $37,650 for five, so 12 x $653.
+  output: {wi_works: [7836.0000, 0.0000, 0.0000]}
