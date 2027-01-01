@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_benefit_amount import (
     weekly_benefit_amount,
 )
@@ -24,5 +25,5 @@ class ks_ui_weekly_benefit_amount_with_all_wages(Variable):
     reference = "https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html"
 
     def formula(person, period, parameters):
-        high_quarter_wages = person("ks_ui_high_quarter_wages", period)
+        high_quarter_wages = claim_wages(person)("ks_ui_high_quarter_wages", period)
         return weekly_benefit_amount(high_quarter_wages, person, period, parameters)

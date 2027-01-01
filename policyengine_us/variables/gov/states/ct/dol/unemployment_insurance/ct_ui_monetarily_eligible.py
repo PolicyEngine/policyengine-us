@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class ct_ui_monetarily_eligible(Variable):
@@ -47,9 +48,11 @@ class ct_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ct.dol.unemployment_insurance.eligibility
-        base_period_wages = person("ct_ui_base_period_wages", period)
-        high_quarter_wages = person("ct_ui_high_quarter_wages", period)
-        second_high_quarter_wages = person("ct_ui_second_high_quarter_wages", period)
+        base_period_wages = claim_wages(person)("ct_ui_base_period_wages", period)
+        high_quarter_wages = claim_wages(person)("ct_ui_high_quarter_wages", period)
+        second_high_quarter_wages = claim_wages(person)(
+            "ct_ui_second_high_quarter_wages", period
+        )
         weekly_benefit_amount = person("ct_ui_weekly_benefit_amount", period)
         required_wages = p.base_period_wages_multiple * weekly_benefit_amount
 

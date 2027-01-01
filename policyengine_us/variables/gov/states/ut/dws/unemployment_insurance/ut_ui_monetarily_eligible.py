@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 from policyengine_us.variables.gov.states._ui_wage_records import ui_wage_record_fits
 from policyengine_us.variables.gov.states.ut.dws.unemployment_insurance._first_claims import (
@@ -46,8 +47,8 @@ class ut_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ut.dws.unemployment_insurance.eligibility
-        bpw = person("ut_ui_base_period_wages", period)
-        hqw = person("ut_ui_high_quarter_wages", period)
+        bpw = claim_wages(person)("ut_ui_base_period_wages", period)
+        hqw = claim_wages(person)("ut_ui_high_quarter_wages", period)
         bpw_cents = np.round(bpw.astype(np.float64) * 100).astype(int)
         hqw_cents = np.round(hqw.astype(np.float64) * 100).astype(int)
         quarters = person("ut_ui_quarters_with_wages", period)

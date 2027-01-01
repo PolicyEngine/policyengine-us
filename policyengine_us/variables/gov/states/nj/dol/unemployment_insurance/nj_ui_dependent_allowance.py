@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.nj.dol.unemployment_insurance._claim import (
     claim_amount,
 )
@@ -32,7 +33,7 @@ class nj_ui_dependent_allowance(Variable):
             person, period, parameters, lambda ui: ui.wba.max_amount, first_year=2013
         )
         # The § 43:21-3(c)(1) rate, computed as in nj_ui_weekly_benefit_amount.
-        wages = max_(person("nj_ui_base_period_wages", period), 0)
+        wages = max_(claim_wages(person)("nj_ui_base_period_wages", period), 0)
         wages_cents = np.round(np.asarray(wages, dtype=np.float64) * 100)
         divisor = min_(max_(base_weeks, 1), p.wba.max_base_weeks)
         basic = min_(

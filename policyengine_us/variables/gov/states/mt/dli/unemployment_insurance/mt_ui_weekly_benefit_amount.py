@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
     read_at_claim_start,
 )
@@ -42,9 +43,11 @@ class mt_ui_weekly_benefit_amount(Variable):
         # and its 2022 presentation to the Legislative Audit Committee take
         # the greater of the two, so this does too.
         p = parameters(period).gov.states.mt.dli.unemployment_insurance.wba
-        base_period_wages = person("mt_ui_base_period_wages", period)
-        high_quarter_wages = person("mt_ui_high_quarter_wages", period)
-        second_high_quarter_wages = person("mt_ui_second_high_quarter_wages", period)
+        base_period_wages = claim_wages(person)("mt_ui_base_period_wages", period)
+        high_quarter_wages = claim_wages(person)("mt_ui_high_quarter_wages", period)
+        second_high_quarter_wages = claim_wages(person)(
+            "mt_ui_second_high_quarter_wages", period
+        )
         # Read one tuple of nearest whole cents and apply the consistency gate.
         # The amount needs both top quarters, so the gate reads all three
         # inputs even when the second quarter is zero.

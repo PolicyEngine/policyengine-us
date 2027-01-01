@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     nearest_cents,
     wage_record_fits,
@@ -22,8 +23,8 @@ class mt_ui_max_weeks(Variable):
         # The statute keys weeks to this ratio only, not to the state
         # unemployment rate.
         p = parameters(period).gov.states.mt.dli.unemployment_insurance.mba
-        base_period_wages = person("mt_ui_base_period_wages", period)
-        high_quarter_wages = person("mt_ui_high_quarter_wages", period)
+        base_period_wages = claim_wages(person)("mt_ui_base_period_wages", period)
+        high_quarter_wages = claim_wages(person)("mt_ui_high_quarter_wages", period)
         # Read one tuple of nearest whole cents and apply the consistency gate
         # (on B and H alone for a person with no second-quarter wages).
         base_cents = nearest_cents(base_period_wages)
@@ -31,7 +32,7 @@ class mt_ui_max_weeks(Variable):
         feasible = wage_record_fits(
             base_period_wages,
             high_quarter_wages,
-            person("mt_ui_second_high_quarter_wages", period),
+            claim_wages(person)("mt_ui_second_high_quarter_wages", period),
         )
         base_cents = base_cents.astype(np.float64)
         high_cents = high_cents.astype(np.float64)

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     nearest_cents,
 )
@@ -11,7 +12,7 @@ def has_requalifying_pay(wage_cents, person, period, parameters):
     cent, and six times the weekly benefit amount. Both are the new claim's.
     """
     p = parameters(period).gov.states.mt.dli.unemployment_insurance.eligibility
-    high_quarter_wages = person("mt_ui_high_quarter_wages", period)
+    high_quarter_wages = claim_wages(person)("mt_ui_high_quarter_wages", period)
     new_wba = person("mt_ui_weekly_benefit_amount", period)
     high_quarter_cents = nearest_cents(high_quarter_wages).astype(np.float64)
     # Round 3/13 up to a cent, so that no shortfall passes. Rounding to six

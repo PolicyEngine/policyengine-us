@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
     ui_wage_record_fits,
@@ -74,11 +75,11 @@ class de_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.de.dol.unemployment_insurance.eligibility
         meets_test = person("de_ui_meets_requalifying_test", period)
-        high = person("de_ui_high_quarter_wages", period)
-        second = person("de_ui_second_high_quarter_wages", period)
-        total = person("de_ui_base_period_wages", period)
+        high = claim_wages(person)("de_ui_high_quarter_wages", period)
+        second = claim_wages(person)("de_ui_second_high_quarter_wages", period)
+        total = claim_wages(person)("de_ui_base_period_wages", period)
         total_left, high_left, second_left = read_wages_left(
-            person,
+            claim_wages(person),
             period,
             "de_ui_base_period_wages",
             "de_ui_high_quarter_wages",

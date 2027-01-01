@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_benefit_amount import (
     wages_left,
     weekly_benefit_amount,
@@ -35,7 +36,7 @@ class ks_ui_weekly_benefit_amount(Variable):
         _, high_quarter_left, _ = wages_left(person, period, parameters)
         high_quarter_wages = where(
             person("ks_ui_meets_requalifying_test", period),
-            person("ks_ui_high_quarter_wages", period),
+            claim_wages(person)("ks_ui_high_quarter_wages", period),
             high_quarter_left,
         )
         return weekly_benefit_amount(high_quarter_wages, person, period, parameters)

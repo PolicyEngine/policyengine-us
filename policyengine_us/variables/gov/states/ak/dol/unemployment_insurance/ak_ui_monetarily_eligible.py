@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
     prior_schedule_date,
     uses_prior_schedule,
@@ -50,7 +51,7 @@ class ak_ui_monetarily_eligible(Variable):
             minimum = where(
                 uses_prior_schedule(person, period), old.min_base_period_wages, minimum
             )
-        wages = person("ak_ui_base_period_wages", period)
+        wages = claim_wages(person)("ak_ui_base_period_wages", period)
         adjusted = person("ak_ui_adjusted_base_period_wages", period)
         quarters = person("ak_ui_quarters_with_wages", period)
         # AS 23.20.376(a) extends the base period a quarter for each quarter of
@@ -60,7 +61,7 @@ class ak_ui_monetarily_eligible(Variable):
         # quarters or the combined ones.
         wage_record_fits = ui_wage_record_fits(
             wages,
-            person("ak_ui_high_quarter_wages", period),
+            claim_wages(person)("ak_ui_high_quarter_wages", period),
             quarters_with_wages=quarters,
             max_base_period_quarters=8,
         )
