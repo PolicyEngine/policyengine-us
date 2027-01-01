@@ -162,7 +162,7 @@
   output:
     mt_casualty_loss_deduction_joint: 0
 
-- name: No loss is deductible while the federal casualty deduction is suspended
+- name: No loss is deductible in 2022 if no part of it is entered as a disaster loss
   period: 2022
   input:
     people:
