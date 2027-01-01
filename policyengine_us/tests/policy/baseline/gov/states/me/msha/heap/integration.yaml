@@ -8,8 +8,10 @@
 # - Income limits: the 2025-26 HEAP page (captured 2025-11-01) and the 2026-27 chart:
 #   https://web.archive.org/web/20251101091454id_/https://www.mainehousing.org/programs-services/energy/energydetails/liheap
 #   https://www.mainehousing.org/charts/
-# - $22 a point is an estimate from the FFY2026 plan's $1,012 maximum:
+# - $22 a point (2026) and $28 (2027) are inferred from the plans' $1,012 and $1,512
+#   maximums:
 #   https://liheapch.acf.gov/docs/2026/state-plans/ME_Plan_2026.pdf#page=10
+#   https://liheapch.acf.gov/docs/2027/state-plans/ME_Plan_2027.pdf#page=10
 # Guidelines lag one year: 15,650 + 5,500 per additional person (2026) and 15,960 +
 # 5,680 (2027). Incomes: Maine's minimum wage, $14.65 (2025) and $15.10 (2026), an
 # hour (Maine Department of Labor); the 2025 average retired-worker Social Security
@@ -116,8 +118,8 @@
     # Base 8 + apartment 1 + Cumberland 1 + natural gas 3 + child under 7 5 = 18;
     # no subsidized-housing adjustment. 18 x 0.9 = 16.2, rounded up to 17.
     me_heap_points: 17
-    # 17 x 22 = 374.
-    me_heap: 374
+    # 17 x 28 = 476.
+    me_heap: 476
 
 - name: Case 3, a subsidized family paying its own propane bill in Aroostook County.
   period: 2026

@@ -3,10 +3,13 @@
 # benefits under SNAP" (rule 4(B), page 17 of the 2026 edition; 4(C) of the 2025
 # edition):
 # https://www.mainehousing.org/docs/default-source/msha-rules/ch24-home-energy-assistance-program-rule.pdf#page=17
-# - $22 a point is an estimate: the FFY2025 and FFY2026 plans give a $1,012 maximum
-#   (section 2.6), which equals the 2025 edition's highest points, 35 x 1.30 = 45.5,
-#   rounded up to 46, times $22. The model reuses $22 for 2027:
+# - The dollar value per point is inferred from the plans' maximum benefits (section
+#   2.6). $22 for 2026: the 2025 edition's highest points, 35 x 1.30 = 45.5, rounded
+#   up to 46, pay $1,012. $28 for 2027: the 2026 edition's highest points,
+#   30 x 1.8 = 54, pay $1,512, and the FY2027 matrix pays $28 in its example:
 #   https://liheapch.acf.gov/docs/2026/state-plans/ME_Plan_2026.pdf#page=10
+#   https://liheapch.acf.gov/docs/2027/state-plans/ME_Plan_2027.pdf#page=10
+#   https://liheapch.acf.gov/docs/2027/benefits-matrices/ME_BenefitMatrix_2027.xlsx
 # - $21 for subsidized heat in rent: FFY2026 plan section 1.7 and MaineHousing notice
 #   2024-HEAP-003.
 # Incomes use Maine's 2025 minimum wage, $14.65 an hour (Maine Department of Labor),
@@ -90,8 +93,8 @@
     # Base 8 + apartment 1 + Kennebec 1 + natural gas 3 + age 60 or over 5 = 18.
     # 18 x 0.8 = 14.4, rounded up to 15.
     me_heap_points: 15
-    # 15 x 22 = 330.
-    me_heap: 330
+    # 15 x 28 = 420.
+    me_heap: 420
 
 - name: Case 3, a subsidized tenant with heat in the rent receives the nominal benefit.
   period: 2026
@@ -320,5 +323,88 @@
     # Base 8 + stick-built 3 + Kennebec 1 + wood pellet 4 = 16, not 15 with the
     # 3-point wood or biobrick row.
     me_heap_points: 16
-    # 16 x 22 = 352.
-    me_heap: 352
+    # 16 x 28 = 448.
+    me_heap: 448
+
+- name: Case 9, the 2027 plan maximum of 1,512 dollars.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 64
+        # An early retiree living on withdrawals from savings in a traditional IRA
+        # before claiming Social Security.
+        taxable_ira_distributions: 9_000
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [head]
+        snap: 0
+        tanf: 0
+        me_heap_dwelling_type: STICK_BUILT_OR_MODULAR
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_685
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+    households:
+      household:
+        members: [head]
+        state_code: ME
+        county: AROOSTOOK_COUNTY_ME
+        is_in_public_housing: false
+  output:
+    # Assets drawn down from financial institutions are not income: 0.
+    me_heap_income: 0
+    me_heap_eligible: true
+    # 0% of the guideline: 0-10.99% band, 1.8.
+    me_heap_income_multiplier: 1.8
+    # Base 8 + stick-built 3 + Aroostook 6 + electric 8 + age 60 or over 5 = 30.
+    # 30 x 1.8 = 54.
+    me_heap_points: 54
+    # 54 x 28 = 1,512.
+    me_heap: 1_512
+
+- name: Case 10, a family receiving TANF is scored on the TANF row in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 27
+        ssi: 0
+      child1:
+        age: 5
+        ssi: 0
+      child2:
+        age: 2
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [head, child1, child2]
+        # Maine TANF maximum for three, 895 a month (10-144 CMR ch. 331, Appendix
+        # Table 2): 895 x 12 = 10,740. SNAP is set to 0 to isolate the TANF path.
+        tanf: 10_740
+        snap: 0
+        me_heap_dwelling_type: MOBILE_OR_MANUFACTURED
+        heating_type: KEROSENE
+        # EIA's 2026-27 forecast U.S. average winter heating-oil expenditure.
+        fuel_oil_expense: 2_115
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+    households:
+      household:
+        members: [head, child1, child2]
+        state_code: ME
+        county: PENOBSCOT_COUNTY_ME
+        is_in_public_housing: false
+  output:
+    me_heap_income: 10_740
+    me_heap_eligible: true
+    # 10,740 / (15,960 + 2 x 5,680 = 27,320) = 39.31% would be 1.4.
+    me_heap_income_multiplier: 1.8
+    # Base 8 + mobile 2 + Penobscot 3 + kerosene 5 + child under 7 5 = 23.
+    # 23 x 1.8 = 41.4, rounded up to 42. At 1.4 the points would be 33.
+    me_heap_points: 42
+    # 42 x 28 = 1,176.
+    me_heap: 1_176

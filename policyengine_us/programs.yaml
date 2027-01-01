@@ -1617,7 +1617,7 @@ programs:
         variable: me_heap
         parameter_prefix: gov.states.me.msha.heap
         verified_years: "2026-2027"
-        notes: FY2026-FY2027 Fuel Assistance under both points matrices, with an estimated $22 per point because MaineHousing has not announced one. Maine offers no cooling assistance; crisis, the TANF fuel supplement, weatherization and CHIP are out of scope.
+        notes: FY2026-FY2027 Fuel Assistance under both points matrices, with the dollar value per point ($22, then $28 for FY2027) inferred from the state plans because MaineHousing has not announced one. Maine offers no cooling assistance; crisis, the TANF fuel supplement, weatherization and CHIP are out of scope.
       - state: MI
         status: partial
         name: Michigan Home Heating Credit

@@ -14,6 +14,9 @@ class me_heap(Variable):
         "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/346c024.docx",
         # PDF pages 1-2
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/ME_BenefitMatrix_2026.pdf#page=1",
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/ME_BenefitMatrix_2027.xlsx",
+        # PDF pages 5, 10
+        "https://liheapch.acf.gov/docs/2027/state-plans/ME_Plan_2027.pdf#page=5",
         # PDF pages 5, 10
         "https://liheapch.acf.gov/docs/2026/state-plans/ME_Plan_2026.pdf#page=5",
         "https://liheapch.acf.gov/docs/2025/state-plans/ME_Plan_2025.pdf#page=8",
@@ -23,8 +26,9 @@ class me_heap(Variable):
         "priority and subsidized housing (plus base points from June 29, 2026), "
         "adjusted by the income multiplier, prorated for ineligible members, "
         "rounded up and multiplied by the dollar value per point; subsidized "
-        "tenants with heat in rent receive the nominal benefit. The $22 value "
-        "per point is an estimate because MaineHousing has not announced one. "
+        "tenants with heat in rent receive the nominal benefit. The dollar "
+        "value per point is inferred from the state plans and the FY2027 matrix "
+        "because MaineHousing has not announced one. "
         "The TANF Fuel Supplemental Benefit, ECIP crisis assistance, "
         "weatherization and CHIP are excluded. Wood pellets have no "
         "heating_type value: a WOOD or OTHER household that sets "

@@ -1,0 +1,23 @@
+description: Maine gives households that qualify through this program at least this income multiplier under the Low Income Home Energy Assistance Program.
+# The FY2027 matrix labels its 0-10.99% row "TANF Categorical" and its
+# 101-125.99% row "SNAP Categorical". Earlier matrices label no rows, so zero
+# leaves the multiplier for actual income in place.
+tanf:
+  2024-10-01: 0
+  2026-10-01: 1.8
+snap:
+  2024-10-01: 0
+  2026-10-01: 1
+
+metadata:
+  unit: /1
+  period: year
+  label: Maine HEAP categorical income multiplier
+  propagate_metadata_to_children: true
+  reference:
+    - title: Maine FY2027 Benefit Matrix, "Benefit Matrix Calculator 2027" sheet
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ME_BenefitMatrix_2027.xlsx
+    - title: Maine FY2027 LIHEAP State Plan, Sections 1.4a and 1.6
+      href: https://liheapch.acf.gov/docs/2027/state-plans/ME_Plan_2027.pdf#page=5
+    - title: 99-346 CMR ch. 24, section 3(C)(2) (effective June 29, 2026)
+      href: https://www.mainehousing.org/docs/default-source/msha-rules/ch24-home-energy-assistance-program-rule.pdf#page=15
