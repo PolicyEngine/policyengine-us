@@ -643,3 +643,40 @@
       one: {members: *all, state_code: TX}
   output:
     tx_regular_tanf: [1580, 3231]
+
+- name: Parent evidence from two children when only one grown child is possible
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 2880, own_children_in_household: 2}
+      adult: {age: 56, person_id: 2, employment_income: 10800, own_children_in_household: 2}
+      small: {age: 3, parent_1_id: 1}
+      child: {age: 7, parent_1_id: 1}
+    marital_units:
+      <<: *single
+      fourth: {members: [small]}
+    tax_units:
+      first: {members: [parent, child, small]}
+      second: {members: [adult]}
+    spm_units:
+      unit: {members: &four_people [parent, adult, small, child]}
+    households:
+      home: {members: *four_people, state_code: TX}
+  output:
+    # A-221 and H1101 Part A count both parents. (240 + 900 - 2×120)×2/3
+    # = 600, above the C-111 four-person limit of round(925×25%) = 231.
+    tx_regular_tanf: 0.0000
+    tx_tanf_outside_adult: {2026-01: [false, false, false, false]}
+
+- name: Parent evidence when both parent slots of the grown child name others
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 25, parent_1_id: 8, parent_2_id: 9, own_children_in_household: 1}
+      child: *child
+      adult: {age: 45, person_id: 3, employment_income: 12000, own_children_in_household: 1}
+  output:
+    # A-221, H1101 Part A and C-111. (250 + 1000 - 240)×2/3 > 206.
+    tx_regular_tanf: 0.0000
+    tx_tanf_outside_adult: {2026-01: [false, false, false]}

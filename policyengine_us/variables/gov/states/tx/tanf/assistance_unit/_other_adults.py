@@ -93,6 +93,25 @@ def other_adults(person, period, parameters):
     parent_files_apart = named_there & ~named_here
     names_parent = (parents[0] >= 0) | (parents[1] >= 0)
 
+    # A grandparent can count a grown child, but not one whose two parent
+    # slots already name other people. Counts cover the whole household.
+    possible_grown_children = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.household):
+        first, second = first_id[member], second_id[member]
+        available = (
+            (first == 0)
+            | (second == 0)
+            | (first == second)
+            | (first == person_id)
+            | (second == person_id)
+        )
+        possible_grown_children += (
+            (member >= 0)
+            & grown[member]
+            & (age - age[member] >= PARENT_AGE_GAP)
+            & available
+        )
+
     partner = person.spm_unit.any(
         person("is_unmarried_partner_of_household_head", year)
     )
@@ -135,11 +154,11 @@ def other_adults(person, period, parameters):
         too_young = (years_older < PARENT_AGE_GAP) | (
             young & (youngest[member] - age >= CO_PARENT_AGE_GAP) & (own_children <= 0)
         )
-        # own_children_in_household also counts grown children. So a count shows that
-        # a young adult is a parent, but not that an older one is: a grandparent
-        # counts the child's parent there.
         grandparent = (
-            (age - oldest[member] >= GRANDPARENT_AGE_GAP) & older_filer & ~partner
+            (age - oldest[member] >= GRANDPARENT_AGE_GAP)
+            & older_filer
+            & ~partner
+            & (own_children <= possible_grown_children)
         )
         shown = two_others | relative | too_young | grandparent | no_children
         age_gap = (age - oldest[member] >= CO_PARENT_AGE_GAP) | (
