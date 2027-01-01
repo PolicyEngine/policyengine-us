@@ -124,7 +124,14 @@ def nv_tanf_on_ssi(person, period):
     # A-323 and A-332, item 5, edition of November 2024.
     if period.start < (2024, 11, 1):
         return np.zeros(person.count, dtype=bool)
-    return (person("ssi", period) > 0) | person("receives_ssi", period)
+    on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    if period.start.month == 1:
+        # No entry shows whether SSI was already paid in the year before.
+        return on_ssi
+    # A-332, item 5: "ineligibility begins the first month following the recipient's
+    # actual receipt of the SSI payment", so the month of the first payment counts.
+    month = period.last_month
+    return on_ssi & ((person("ssi", month) > 0) | person("receives_ssi", month))
 
 
 class nv_tanf_gross_earned_income(Variable):

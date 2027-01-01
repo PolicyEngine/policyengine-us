@@ -55,7 +55,7 @@ class nv_tanf_standard_unit_size(Variable):
         "From November 2024, exclude people receiving SSI. "
         "From that month, before a birth, count only the pregnant woman "
         "if the family has no child, in the case or outside it, and nobody else "
-        "has countable income."
+        "has income, before any deduction."
     )
     definition_period = MONTH
     reference = (
@@ -93,24 +93,32 @@ class nv_tanf_standard_unit_size(Variable):
         if period.start >= (2024, 11, 1):
             # A-322: before the birth only the needs of the pregnant woman count.
             pregnant = person("is_pregnant", year)
-            # A-330, item 7: parents stay in the case if their only child is outside
-            # it because of SSI.
-            child = minor | person("nv_tanf_is_dependent_child", period)
             income = person("nv_tanf_gross_earned_income", period) + person(
                 "tanf_gross_unearned_income", period
             )
             # How a husband's or partner's income counts isn't settled here, so a
-            # home in which somebody else has countable income keeps its size.
+            # home in which somebody else has income, before any deduction, keeps
+            # its size.
             others_income = ~pregnant & ~outside & ~on_ssi & (income != 0)
-            only_unborn = (
-                spm_unit.any(pregnant)
-                & ~spm_unit.any(child)
-                & ~spm_unit.any(others_income)
-            )
+            only_unborn = nv_tanf_rests_on_pregnancy(spm_unit, period, parameters)
+            only_unborn = only_unborn & ~spm_unit.any(others_income)
             excluded |= spm_unit.project(only_unborn) & ~pregnant
         size = spm_unit("spm_unit_size", year) - spm_unit.sum(excluded)
         # The standards tables start at size one.
         return max_(size, 1)
+
+
+def nv_tanf_rests_on_pregnancy(spm_unit, period, parameters):
+    """Whether somebody is pregnant and no child lives in the home."""
+    person = spm_unit.members
+    year = period.this_year
+    # A-323: a child is under 18, or 18 and in high school. A-330, item 7: parents
+    # stay in the case if their only child is outside it because of SSI.
+    pupil = person("is_in_secondary_school", year) | person("is_in_k12_school", year)
+    limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    age_limit = where(pupil, limit.student, limit.non_student)
+    child = person("age_in_month", period) < age_limit
+    return spm_unit.any(person("is_pregnant", year)) & ~spm_unit.any(child)
 
 
 def nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters):

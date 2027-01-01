@@ -400,8 +400,196 @@
   period: 2026-09
   input:
     <<: *outside_child
-    people: {m: *mother, h: *husband, c: {age: {"2026": 4}, receives_ssi: true}}
+    people: {m: *mother, h: *husband, c: {age: {"2026": 4}, receives_ssi: {2026-08: true, 2026-09: true}}}
   output:
     # Both ways to enter the child's SSI give the same $320.
     nv_tanf_standard_unit_size: 2
     nv_tanf: 320
+
+- name: A pregnant woman on SSI leaves nobody to aid before the birth
+  period: 2026-09
+  input: &mother_on_ssi
+    <<: *couple
+    people:
+      m: &paid_mother
+        <<: *mother
+        social_security_disability: {"2026": 4800}
+        receives_ssi: &all_2026
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      h: *husband
+  output:
+    # A-322 counts only her needs, and A-332, item 5, leaves her out with her $400.
+    # Her husband alone can't get the $254.
+    nv_tanf_eligible: false
+    nv_tanf: {2026-09: 0, "2026": 0}
+
+- name: A pregnant woman entered as outside the case leaves nobody to aid either
+  period: 2026-09
+  input:
+    <<: *couple
+    people:
+      m: {<<: *mother, nv_tanf_is_assistance_unit_member: false}
+      h: *husband
+  output:
+    # Only the mother is entitled before the birth, so 0 x $254.
+    nv_tanf: 0
+
+- name: Before November 2024 a couple keeps its grant when the pregnant woman is on SSI
+  period: 2024-10
+  input:
+    <<: *couple
+    people:
+      m:
+        age: {"2024": 28}
+        is_pregnant: {"2024": true}
+        current_pregnancy_month: {2024-10: 7, 2024-11: 8}
+        receives_ssi: {2024-10: true, 2024-11: true}
+      h: {age: {"2024": 30}}
+    households:
+      home: {members: [m, h], state_code: {"2024": NV}}
+  output:
+    # Two in October ($320). From November nobody is left to aid.
+    nv_tanf: {2024-10: 320, 2024-11: 0}
+
+- name: A pregnant woman on SSI beside a pregnant woman without SSI
+  period: 2026-09
+  input:
+    people:
+      m1: *paid_mother
+      h1: *husband
+      m2: *mother
+      h2: *husband
+    marital_units:
+      c1: {members: [m1, h1]}
+      c2: {members: [m2, h2]}
+    spm_units:
+      s1: &ssi_couple {members: [m1, h1]}
+      s2: &plain_couple {members: [m2, h2]}
+    households:
+      h1: &ssi_home {members: [m1, h1], state_code: {"2026": NV}}
+      h2: &plain_home {members: [m2, h2], state_code: {"2026": NV}}
+  output:
+    # Nobody to aid in the first home, the mother alone in the second.
+    nv_tanf: [0, 254]
+
+- name: The same two homes in the other order
+  period: 2026-09
+  input:
+    people:
+      m2: *mother
+      h2: *husband
+      m1: *paid_mother
+      h1: *husband
+    marital_units:
+      c2: {members: [m2, h2]}
+      c1: {members: [m1, h1]}
+    spm_units: {s2: *plain_couple, s1: *ssi_couple}
+    households: {h2: *plain_home, h1: *ssi_home}
+  output:
+    nv_tanf: [254, 0]
+
+- name: A child whose first SSI payment comes in December counts in December
+  period: 2026-12
+  input:
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b:
+        age: {"2026": 8}
+        receives_ssi: &from_december
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: true}
+  output:
+    # A-332, item 5: ineligible from the month after the first payment, 12 x $386.
+    nv_tanf: {2026-12: 386, "2026": 4632}
+
+- name: A child whose first SSI payment comes in July leaves in August
+  period: 2026-07
+  input:
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b:
+        age: {"2026": 8}
+        receives_ssi:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    # Seven months at $386 and five at $320 make $2,702 + $1,600.
+    nv_tanf: {2026-07: 386, 2026-08: 320, "2026": 4302}
+
+- name: The income of a parent counts in the month of the first SSI payment
+  period: 2026-12
+  input:
+    <<: *three
+    people:
+      p: {<<: *parent, social_security_disability: {"2026": 4920}, receives_ssi: *from_december}
+      a: *older
+      b: *younger
+  output:
+    # $4,920 / 12 = $410 is more than the $386 for three.
+    nv_tanf: {2026-12: 0, "2026": 0}
+
+- name: A child on SSI since January is out of the case all year
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b: {age: {"2026": 8}, receives_ssi: *all_2026}
+  output:
+    # 12 x $320.
+    nv_tanf: {2026-01: 320, 2026-02: 320, "2026": 3840}
+
+- name: Parents before a birth whose only child is a pupil of 18 on SSI
+  period: 2026-09
+  input:
+    <<: *outside_child
+    people:
+      m: *mother
+      h: *husband
+      c:
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        receives_ssi: *all_2026
+        nv_tanf_is_assistance_unit_member: false
+  output:
+    # A-323 counts a high school pupil of 18 as a child, and A-330, item 7, keeps
+    # both parents, 3 - 1 = 2.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
+
+- name: A pupil of 18 beside a home that enters full-time study
+  period: 2026-09
+  input:
+    people:
+      m1: &expecting {age: {"2026": 40}, is_pregnant: {"2026": true}, current_pregnancy_month: 6}
+      c1: &k12_pupil {age: {"2026": 18}, is_in_k12_school: {"2026": true}}
+      m2: *expecting
+      c2: &full_time_pupil
+        age: {"2026": 18}
+        is_in_secondary_school: {"2026": true}
+        is_full_time_student: {"2026": true}
+    spm_units:
+      s1: &k12_case {members: [m1, c1]}
+      s2: &full_time_case {members: [m2, c2]}
+    households:
+      h1: &k12_home {members: [m1, c1], state_code: {"2026": NV}}
+      h2: &full_time_home {members: [m2, c2], state_code: {"2026": NV}}
+  output:
+    # A parent and a child at home in each, $320.
+    nv_tanf: [320, 320]
+
+- name: The same two pupils in the other order
+  period: 2026-09
+  input:
+    people:
+      m2: *expecting
+      c2: *full_time_pupil
+      m1: *expecting
+      c1: *k12_pupil
+    spm_units: {s2: *full_time_case, s1: *k12_case}
+    households: {h2: *full_time_home, h1: *k12_home}
+  output:
+    nv_tanf: [320, 320]

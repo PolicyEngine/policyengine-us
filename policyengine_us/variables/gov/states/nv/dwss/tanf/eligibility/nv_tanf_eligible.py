@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
     nv_tanf_on_ssi,
 )
+from policyengine_us.variables.gov.states.nv.dwss.tanf.nv_tanf_standard_unit_size import (
+    nv_tanf_rests_on_pregnancy,
+)
 
 
 class nv_tanf_eligible(Variable):
@@ -11,6 +14,7 @@ class nv_tanf_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://dss.nv.gov/TANF/TANF_FAQ/",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=5",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=6",
     )
     defined_for = StateCode.NV
@@ -33,6 +37,11 @@ class nv_tanf_eligible(Variable):
             qualifies = qualifies & spm_unit.project(
                 spm_unit.any(child & meets_requirement) | ~spm_unit.any(child)
             )
+            if period.start >= (2024, 11, 1):
+                # A-322: without a child only the pregnant woman is entitled to aid.
+                unborn = nv_tanf_rests_on_pregnancy(spm_unit, period, parameters)
+                pregnant = person("is_pregnant", period.this_year)
+                qualifies = qualifies & (pregnant | ~spm_unit.project(unborn))
         immigration_eligible = spm_unit.any(qualifies)
 
         # Must meet income eligibility
