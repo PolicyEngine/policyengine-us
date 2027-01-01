@@ -28,7 +28,8 @@ def parents_farm_profit(person, period):
     )
     member = parent | (~outside & person.marital_unit.any(parent))
     # SSI recipients are outside the assistance unit (142G.17, subd. 3), and a
-    # parent under 20 in school has no countable earnings (256P.06, subd. 2).
+    # parent or stepparent under 20 enrolled at least half time in school has no
+    # countable earnings (256P.06, subd. 2; 142G.02, subds. 12 and 48).
     # Another family's entry of ssi or is_full_time_student stores zeros here
     # (policyengine-core#810), so also read what decides the two.
     on_ssi = (
@@ -40,7 +41,10 @@ def parents_farm_profit(person, period):
         )
     )
     student = (person("age_in_month", period) < 20) & (
-        person("is_full_time_college_student", year)
+        person("is_full_time_student", year)
+        | person("is_part_time_college_student", year)
+        | person("is_full_time_college_student", year)
+        | person("is_in_k12_school", year)
         | person("is_in_secondary_school", year)
     )
     profit = np.round(person("farm_operations_income", year).astype(np.float64), 2)

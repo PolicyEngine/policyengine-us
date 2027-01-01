@@ -552,3 +552,151 @@
     spm_units: *two_units_turned
     households: *two_homes_turned
   output: {mn_mfip: [778.0000, 778.0000]}
+
+- name: Case 33, a mother of 19 in college half time.
+  period: 2026-06
+  input:
+    people:
+      mother: &half_time {age: {2026: 19}, is_part_time_college_student: {2026: true}, farm_operations_income: {2026: 9_600}}
+      child: *two
+    tax_units:
+      t: {members: [mother, child]}
+    spm_units:
+      s: {members: [mother, child]}
+    households:
+      h: {members: [mother, child], state_code: *mn}
+  # 256P.06, subd. 2 leaves out the earnings of a caregiver under 20 enrolled at
+  # least half time. Nothing counts: 1,114 - 453 = 661.
+  output: {mn_mfip: 661.0000}
+
+- name: Case 34, mothers of 19 and 20 in college half time and one of 19 not in school.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student: *half_time
+      c: *two
+      older: {age: {2026: 20}, is_part_time_college_student: {2026: true}, farm_operations_income: {2026: 9_600}}
+      d: *two
+      other: {age: {2026: 19}, is_part_time_college_student: {2026: false}, farm_operations_income: {2026: 9_600}}
+      e: *two
+    tax_units:
+      t: {members: [student, c]}
+      u: {members: [older, d]}
+      v: {members: [other, e]}
+    spm_units:
+      s: {members: [student, c]}
+      r: {members: [older, d]}
+      q: {members: [other, e]}
+    households:
+      h: {members: [student, c], state_code: *mn}
+      i: {members: [older, d], state_code: *mn}
+      j: {members: [other, e], state_code: *mn}
+  # The exemption ends at 20 and needs a school.
+  # 1,114 * 1.1 - (9,600 / 12 - 65) / 2 - 453 = 404.90.
+  output: {mn_mfip: [661.0000, 404.9000, 404.9000]}
+
+- name: Case 35, farm profit counts from the month a half-time student turns 20.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: 19, monthly_age: {2026-01: 19, 2026-02: 20}, is_part_time_college_student: true, farm_operations_income: 9_600}
+      child: {age: 2}
+    tax_units:
+      t: {members: [mother, child]}
+    spm_units:
+      s: {members: [mother, child]}
+    households:
+      h: {members: [mother, child], state_code: MN}
+  # The same amounts as in case 34.
+  output:
+    mn_mfip: {2026-01: 661.0000, 2026-02: 404.9000}
+
+- name: Case 36, a husband of 19 in college half time, on his own return.
+  period: 2026-06
+  input:
+    people:
+      mother: {age: {2026: 21}}
+      husband: *half_time
+      child: *two
+    marital_units:
+      m: {members: [mother, husband]}
+      c: {members: [child]}
+    tax_units:
+      t: {members: [mother, child]}
+      u: {members: [husband]}
+    spm_units:
+      s: {members: [mother, husband, child]}
+    households:
+      h: {members: [mother, husband, child], state_code: *mn}
+  # A stepparent at home is a caregiver too (142G.02, subd. 12).
+  # Nothing counts: 1,430 - 652 = 778.
+  output: {mn_mfip: 778.0000}
+
+- name: Case 37, a mother of 19 entered only as a full-time student.
+  period: 2026-06
+  input:
+    people:
+      mother: {age: {2026: 19}, is_full_time_student: {2026: true}, farm_operations_income: {2026: 9_600}}
+      child: *two
+    tax_units:
+      t: {members: [mother, child]}
+    spm_units:
+      s: {members: [mother, child]}
+    households:
+      h: {members: [mother, child], state_code: *mn}
+  # Nothing counts: 1,114 - 453 = 661.
+  output: {mn_mfip: 661.0000}
+
+- name: Case 38, two mothers of 19 in school beside an entered full-time student.
+  period: 2026-06
+  input:
+    people:
+      first: *reported
+      a: *eight
+      b: *six
+      college: *half_time
+      c: *two
+      school: &school {age: {2026: 19}, is_in_k12_school: {2026: true}, farm_operations_income: {2026: 9_600}}
+      d: *two
+    tax_units:
+      t: {members: [first, a, b]}
+      u: {members: [college, c]}
+      v: {members: [school, d]}
+    spm_units:
+      s: {members: [first, a, b]}
+      r: {members: [college, c]}
+      q: {members: [school, d]}
+    households:
+      h: {members: [first, a, b], state_code: *mn}
+      i: {members: [college, c], state_code: *mn}
+      j: {members: [school, d], state_code: *mn}
+  # The entry stores false for both mothers' full-time status.
+  # No farm profit counts: 1,430 - 652, then 1,114 - 453 twice.
+  output: {mn_mfip: [778.0000, 661.0000, 661.0000]}
+
+- name: Case 39, the same families in the other order.
+  period: 2026-06
+  input:
+    people:
+      school: *school
+      d: *two
+      college: *half_time
+      c: *two
+      first: *reported
+      a: *eight
+      b: *six
+    tax_units:
+      v: {members: [school, d]}
+      u: {members: [college, c]}
+      t: {members: [first, a, b]}
+    spm_units:
+      q: {members: [school, d]}
+      r: {members: [college, c]}
+      s: {members: [first, a, b]}
+    households:
+      j: {members: [school, d], state_code: *mn}
+      i: {members: [college, c], state_code: *mn}
+      h: {members: [first, a, b], state_code: *mn}
+  output: {mn_mfip: [661.0000, 661.0000, 778.0000]}
