@@ -35,6 +35,10 @@ def dependent_status(person, period, parameters):
     """
     name = "ca_foster_care_minor_dependent"
     status = person(name, period)
+    # A later array supplies every row for the month or the whole year.
+    later = getattr(person.simulation.get_holder(name), "_ltss_set_inputs", None) or ()
+    if any(set_period.contains(period) for _, set_period in later):
+        return status
     entered = reported(person, name, period)
     # Nothing entered, or an array that does not record who entered it.
     if entered.all() or not entered.any():
