@@ -1,6 +1,7 @@
 """The month from which a household's entries qualify it for broadband aid."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant.pell_grant import pell_grant
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -124,7 +125,7 @@ def medicaid_left_blank(spm_unit, period):
     return spm_unit.any(blank & person("is_medicaid_eligible", period))
 
 
-def first_month(spm_unit, period, programs):
+def first_month(spm_unit, period, programs, parameters):
     """The first month with one of the programs, 1 for a yearly program."""
     by_month = [name for name in programs if name in BY_MONTH]
     by_year = [name for name in programs if name not in BY_MONTH]
@@ -136,7 +137,12 @@ def first_month(spm_unit, period, programs):
         first = where(medicaid_left_blank(spm_unit, period) | left_open, 1, first)
     for name in by_year:
         if name in PERSON_AMOUNTS + UNIT_AMOUNTS:
-            first = where(hidden_by_entry(spm_unit, name, period), 1, first)
+            hidden = hidden_by_entry(spm_unit, name, period)
+            if name == "pell_grant" and hidden.any():
+                # A blank qualifies from January only if the student gets a grant.
+                grant = pell_grant.formula(spm_unit.members, period, parameters)
+                hidden = hidden & spm_unit.any(grant > 0)
+            first = where(hidden, 1, first)
     if by_month:
         for number, month in enumerate(period.get_subperiods(MONTH), 1):
             received = add(spm_unit, month, by_month) > 0
@@ -153,8 +159,8 @@ def first_month(spm_unit, period, programs):
 
 def first_month_of_lifeline_programs(spm_unit, period, parameters):
     p = parameters(period).gov.fcc.lifeline
-    first = first_month(spm_unit, period, p.categorical_eligibility)
-    tribal = first_month(spm_unit, period, p.tribal_categorical_eligibility)
+    first = first_month(spm_unit, period, p.categorical_eligibility, parameters)
+    tribal = first_month(spm_unit, period, p.tribal_categorical_eligibility, parameters)
     on_tribal_land = spm_unit.household("is_on_tribal_land", period)
     return where(on_tribal_land, min_(first, tribal), first)
 
@@ -207,7 +213,7 @@ def first_month_of_meals(spm_unit, period, parameters):
     covered = spm_unit("school_meal_categorical_eligibility_months", period)
     starts = where(covered > 0, NO_MONTH - covered, 1)
     receipt = ["snap", "receives_snap", "receives_tanf"]
-    starts = min_(starts, first_month(spm_unit, period, receipt))
+    starts = min_(starts, first_month(spm_unit, period, receipt, parameters))
     first = where(approved, where(all_year, 1, starts), NO_MONTH)
     hidden = hidden_by_entry(spm_unit, MEALS, period) & spm_unit.any(in_school)
     return where(hidden, 1, first)

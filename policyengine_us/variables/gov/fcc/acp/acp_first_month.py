@@ -54,7 +54,7 @@ class acp_first_month(Variable):
         programs = fcc.acp.categorical_eligibility
         listed = [name for name in programs if name not in ("lifeline", MEALS)]
         first = min_(
-            first_month(spm_unit, period, listed),
+            first_month(spm_unit, period, listed, parameters),
             first_month_of_lifeline_programs(spm_unit, period, parameters),
         )
         if MEALS in programs:

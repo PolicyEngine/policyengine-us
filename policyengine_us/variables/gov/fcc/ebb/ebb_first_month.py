@@ -53,7 +53,7 @@ class ebb_first_month(Variable):
         listed = [
             name for name in programs if name not in ("is_lifeline_eligible", MEALS)
         ]
-        first = first_month(spm_unit, period, listed)
+        first = first_month(spm_unit, period, listed, parameters)
         if "is_lifeline_eligible" in programs:
             lifeline = first_month_of_lifeline_programs(spm_unit, period, parameters)
             first = min_(first, lifeline)

@@ -107,3 +107,29 @@
       b: {<<: *december, members: [b]}
   # May through December, 8 x $50, versus December only.
   output: {ebb: [400.0000, 50.0000]}
+
+- name: Ohio worker with November SNAP beside a Pell recipient
+  period: 2022
+  input:
+    people:
+      a: *worker
+      b: &recipient {<<: *worker, pell_grant: 1}
+    tax_units: *returns
+    households: *homes
+    spm_units: &november
+      a: &snap {<<: *late, receives_snap: {2022-11: true}}
+      b: {<<: *snap, members: [b]}
+  # No college cost means no Pell. SNAP gives 2 x $30, Pell gives 12 x $30.
+  output: {acp: [60.0000, 360.0000]}
+
+- name: Ohio Pell recipient beside a worker with November SNAP
+  period: 2022
+  input:
+    people:
+      a: *recipient
+      b: *worker
+    tax_units: *returns
+    households: *homes
+    spm_units: *november
+  # Pell gives 12 x $30, November SNAP gives 2 x $30.
+  output: {acp: [360.0000, 60.0000]}
