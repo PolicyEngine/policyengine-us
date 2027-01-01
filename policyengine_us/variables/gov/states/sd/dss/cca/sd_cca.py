@@ -27,15 +27,18 @@ def covered_expenses(spm_unit, period, eligible):
         | (person("own_children_in_household", year) > 0)
         | ~person("is_child", year)
     )
-    # Require a complete yearly allocation before testing monthly eligibility.
-    unresolved = (
-        (in_care & ~entered) | ((charges > 0) & (payer | ~in_care)) | (charges < 0)
-    )
+    # A zero can be a website default. Require the other children's
+    # charges to account for the whole bill before accepting free care.
+    unresolved = (in_care & ~entered) | ((charges > 0) & payer) | (charges < 0)
     total = stored_cents(spm_unit(unit_bill, year))
     complete = ~spm_unit.any(unresolved) & (spm_unit.sum(charges) == total)
     covered = spm_unit.sum(charges * eligible)
-    mixed = (covered > 0) & (covered < total)
-    return where(complete & mixed, covered / (100 * MONTHS_IN_YEAR), pooled)
+    # An ineligible child needs no authorized hours to account for the
+    # entire bill. Keep the hours check for a partial covered amount.
+    free = (covered == 0) & spm_unit.any(eligible & in_care & entered)
+    mixed = (covered > 0) & ~spm_unit.any((charges > 0) & ~in_care)
+    allocated = complete & (covered < total) & (free | mixed)
+    return where(allocated, covered / (100 * MONTHS_IN_YEAR), pooled)
 
 
 class sd_cca(Variable):
@@ -88,9 +91,11 @@ class sd_cca(Variable):
         year = period.this_year
         school_age = person("age", year) >= p.hourly.age_group.preschool_age_limit
         after_school = max_(person("after_school_expenses", year), 0)
-        actual_expenses = actual_expenses + spm_unit.sum(
-            after_school * school_age * is_eligible_child
-        ) / MONTHS_IN_YEAR
+        actual_expenses = (
+            actual_expenses
+            + spm_unit.sum(after_school * school_age * is_eligible_child)
+            / MONTHS_IN_YEAR
+        )
         capped_expenses = min_(actual_expenses, max_reimbursement)
         copay = spm_unit("sd_cca_copay", period)
         return max_(capped_expenses - copay, 0)

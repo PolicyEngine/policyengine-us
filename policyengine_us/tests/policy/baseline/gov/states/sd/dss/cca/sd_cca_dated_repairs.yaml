@@ -107,3 +107,85 @@
       second: {<<: *renewing, members: [parent2, infant2, child2]}
   output:
     sd_cca: [3_600.0000, 3_408.0000]
+
+# Only the two-year-old qualifies. The fifteen-year-old's $6,000
+# accounts for the whole family bill, leaving $6,000 - $6,000 = $0.
+- name: A Minnehaha toddler has free family day care beside a paying teen in 2023.
+  period: 2023
+  input: &free
+    people: &allocation
+      parent: &low {<<: *worker, employment_income: 24_000}
+      infant: &free_child
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 30
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        pre_subsidy_childcare_expenses: 0
+      child: &teen {age: 15, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 6_000}
+    tax_units:
+      first: *three
+    spm_units:
+      first: &regular {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      first: *sd
+  output:
+    sd_cca: 0.0000
+
+- name: A Minnehaha toddler still has free care after the July 2024 rate change.
+  period: 2024
+  input: *free
+  output:
+    sd_cca: 0.0000
+
+# A $5,999 entry leaves $1 unexplained, so keep the pooled bill.
+# 30 * 4.3 = 129 hours. Both $3.20 and $3.80 rates give less than
+# $500/month. In 2023 pay 12 * 129 * $3.20, in 2024 pay
+# 6 * 129 * ($3.20 + $3.80). No fee at $24,000 of wages.
+- name: The first teen accounts for the entire bill in 2023 and the second falls short.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &allocation_pair
+    people:
+      <<: *allocation
+      parent2: *low
+      infant2: *free_child
+      child2: &partial {<<: *teen, pre_subsidy_childcare_expenses: 5_999}
+    tax_units:
+      first: *three
+      second: *three2
+    spm_units:
+      first: *regular
+      second: {<<: *three2, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      first: *sd
+      second: *sd2
+  output:
+    sd_cca: [0.0000, 4_953.6000]
+
+- name: Only the second teen accounts for the entire bill in 2023.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &reversed
+    <<: *allocation_pair
+    people:
+      <<: *allocation
+      child: *partial
+      parent2: *low
+      infant2: *free_child
+      child2: *teen
+  output:
+    sd_cca: [4_953.6000, 0.0000]
+
+- name: Only the first teen accounts for the entire bill in 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *allocation_pair
+  output:
+    sd_cca: [0.0000, 5_418.0000]
+
+- name: Only the second teen accounts for the entire bill in 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *reversed
+  output:
+    sd_cca: [5_418.0000, 0.0000]
