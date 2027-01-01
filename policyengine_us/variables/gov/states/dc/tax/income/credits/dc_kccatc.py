@@ -7,7 +7,11 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     entered_values,
     reported,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
     covered_children_charges,
 )
 
@@ -78,11 +82,8 @@ class dc_kccatc(Variable):
         )
         is_dependent = person("is_tax_unit_dependent", period) & ~filer_is_dependent
         age = person("age", period)
-        kccatc_age_eligible = (
-            is_dependent
-            & (age <= p.kccatc.max_age)
-            & ~children_with_dc_subsidy(person, period, parameters)
-        )
+        subsidized = children_with_dc_subsidy(person, period, parameters)
+        kccatc_age_eligible = is_dependent & (age <= p.kccatc.max_age) & ~subsidized
         kccatc_eligible_count = tax_unit.sum(kccatc_age_eligible)
         # determine count of federal CDCC age eligible children
         cdcc = parameters(period).gov.irs.credits.cdcc.eligibility
@@ -110,6 +111,34 @@ class dc_kccatc(Variable):
             # A positive entry stored as zero is for another twelve months.
             payment_entered &= (total_care_expenses > 0) | np.array(
                 [entry == 0 for entry in entries]
+            )
+        # Schedule ELC line 1a counts each private place separately. A
+        # provider write-off on a subsidized place does not reduce its
+        # sibling's bill. A partial payment alone cannot identify who paid
+        # for which place, so retain the allocation above in that case.
+        if subsidized.any():
+            spm_unit = tax_unit.spm_unit
+            bill = annual_charge_cents(
+                spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+            )
+            charge = annual_charge_cents(
+                person("pre_subsidy_childcare_expenses", period)
+            )
+            itemized = reports_childcare_charge(person, period)
+            children = cdcc_age_eligible | subsidized
+            complete = (
+                tax_unit.any(subsidized)
+                & ~tax_unit.any(children & ~itemized)
+                & (tax_unit.sum(charge * children) == bill)
+            )
+            subsidy = annual_charge_cents(spm_unit("child_care_subsidies", period))
+            paid = annual_charge_cents(total_care_expenses)
+            full_payment = ~payment_entered | (paid >= bill - subsidy)
+            private = min_(charge, p.kccatc.max_amount * 100) * kccatc_age_eligible
+            kccatc_care_expenses = where(
+                complete & full_payment,
+                tax_unit.sum(private) / 100,
+                kccatc_care_expenses,
             )
         kccatc_care_expenses = where(
             payment_entered,

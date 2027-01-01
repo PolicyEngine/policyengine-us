@@ -286,3 +286,46 @@
       u2: {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 13_038, child_care_subsidies: 11_838}
   # As above.
   output: {dc_kccatc: [800.0000, 400.0000]}
+
+- name: Itemized private care costs $900 beside a subsidized infant
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *each_kind
+    people:
+      parent: *worker
+      child: *billed
+      sibling: &private_900 {<<: *private, pre_subsidy_childcare_expenses: 900}
+    spm_units:
+      unit: {<<: *each_unit, spm_unit_pre_subsidy_childcare_expenses: 13_338}
+  # Schedule ELC line 1a excludes the infant's entire $12,438 bill.
+  # The private place earns min($13,338 - $12,438, $1,225) = $900.
+  output: {child_care_subsidies: 11838.0000, dc_kccatc: 900.0000}
+
+- name: Itemized private care beside a family with no subsidy
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &itemized_pair
+    <<: *each_pair
+    people: {p1: *worker, c1: *billed, s1: *private_900, p2: *worker, c2: *billed, s2: *private_900}
+    tax_units:
+      t1: {members: [p1, c1, s1]}
+      t2: {members: [p2, c2, s2]}
+    spm_units:
+      u1: &mixed_bill {members: [p1, c1, s1], spm_unit_pre_subsidy_childcare_expenses: 13_338, child_care_subsidies: 11_838}
+      u2: &private_bill {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 13_338, child_care_subsidies: 0}
+  # Only $900 qualifies on the first return. On the second both places
+  # qualify, up to min($13,338, 2 x $1,225) = $2,450.
+  output: {dc_kccatc: [900.0000, 2450.0000]}
+
+- name: Itemized private care with the unsubsidized family first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *itemized_pair
+    spm_units:
+      u1: {<<: *mixed_bill, child_care_subsidies: 0}
+      u2: {<<: *private_bill, child_care_subsidies: 11_838}
+  # The two eligible places reach 2 x $1,225. Only the $900 place
+  # qualifies on the return with the subsidized infant.
+  output: {dc_kccatc: [2450.0000, 900.0000]}
