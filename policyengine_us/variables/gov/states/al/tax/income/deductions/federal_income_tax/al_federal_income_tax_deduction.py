@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.before_credits.pfic_deferred_tax import (
+    without_pfic_entries,
+)
 from policyengine_us.tools.period_branch import drop_recomputed_values
 from policyengine_us.tools.pinned_tbs import (
     CREDIT_DEPENDENT_VARIABLES,
@@ -68,6 +71,7 @@ class al_federal_income_tax_deduction(Variable):
     defined_for = StateCode.AL
 
     def formula(tax_unit, period, parameters):
+        tax_unit = without_pfic_entries(tax_unit, period)
         p = parameters(period).gov.states.al.tax.income.deductions.federal_tax
         # Worksheet line 3 adds Form 8960 net investment income tax to
         # Form 1040 line 22. Schedule 2 Part II carries payroll tax on unreported

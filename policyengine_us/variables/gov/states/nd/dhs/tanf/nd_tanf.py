@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_income
 from policyengine_us.variables.gov.states.nd.dhs.tanf.income.nd_tanf_unsettled_child_support import (
     family_unsettled_support,
 )
+from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_court_ordered_support_paid import (
+    deductible_support,
+)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
     stepparent_pays_child_care,
@@ -71,25 +74,23 @@ def _support_paid(spm_unit, period, parameters, separate=False):
         # isn't entered as a secondary school student.
         | (~is_caretaker & ~qualifies)
     )
-    # Each payment needs a court order, and the model has no entry for one. A family
-    # that pays both kinds keeps its grant as it was.
+    # For mixed payments, deduct only amounts explicitly reported as ordered.
     child_support = person("child_support_expense", period.this_year)
     alimony = person("alimony_expense", period.this_year)
     pays_both = spm_unit.any(~excluded_family & (child_support > 0)) & spm_unit.any(
         ~excluded_family & (alimony > 0)
     )
+    mixed = spm_unit.project(pays_both)
     if separate:
-        paid = entered_amount(child_support) + entered_amount(alimony)
+        # Each family's own budget runs in yearly amounts.
+        yearly = entered_amount(child_support) + entered_amount(alimony)
+        paid = deductible_support(person, period, mixed, yearly)
         unsettled = family_unsettled_support(spm_unit, period)
     else:
-        paid = add(person, period, ["child_support_expense", "alimony_expense"])
+        paid = deductible_support(person, period, mixed)
         unsettled = spm_unit("nd_tanf_unsettled_child_support", period)
-    deductible = (
-        _household_is_known(spm_unit, period, parameters)
-        & (unsettled <= 0)
-        & ~pays_both
-    )
-    return spm_unit.sum(where(left_out, 0, max_(paid, 0))) * deductible
+    deductible = _household_is_known(spm_unit, period, parameters) & (unsettled <= 0)
+    return spm_unit.sum(where(left_out, 0, paid)) * deductible
 
 
 def _payment(spm_unit, period, parameters, child_care=0):

@@ -1,0 +1,12 @@
+description: New Mexico allows a property tax rebate claimant to spend at most this many months as an inmate of a public institution during the taxable year.
+values:
+  2021-01-01: 6
+metadata:
+  unit: month
+  period: year
+  label: New Mexico property tax rebate maximum months as an inmate
+  reference:
+    - title: NMSA 1978, Section 7-2-18(D), House Bill 282 (2003)
+      href: https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/HB0282.pdf#page=18
+    - title: 2025 New Mexico PIT-RC instructions, Section 3, Property Tax Rebate
+      href: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf#page=83

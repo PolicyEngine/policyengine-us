@@ -29,8 +29,8 @@ class is_snap_resource_excluded_person(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         # TANF cash is modeled at the SPM-unit level (annual aid status or monthly
         # `receives_tanf`), so every member of a unit receiving TANF is treated
-        # as a PA recipient (known unit-level TANF modeling limitation). Arkansas
-        # is the exception: its calculated grant counts only in the months that have
+        # as a PA recipient unless the case shows otherwise. Arkansas's
+        # calculated grant counts only in the months that have
         # one, and somebody outside the TEA unit receives nothing. Entered TANF
         # counts for everybody in a month without a qualifying child, because
         # nothing shows whom it covers. So does TEA in a home with two families, and
@@ -50,6 +50,18 @@ class is_snap_resource_excluded_person(Variable):
                 person, period, parameters, grant=True
             )
             individually_excluded = receives_ssi | (withheld_adc & covered)
+        # 7 CFR 273.8(e)(17) excludes only recipients' resources. Oklahoma
+        # identifies nonrecipients from October 2015. SSI suffices on its own.
+        if period.start >= (2015, 10, 1):
+            oklahoma = person.household("state_code_str", period) == "OK"
+            if oklahoma.any():
+                outside_ok = (
+                    oklahoma
+                    & person("ok_tanf_adult_outside_case", period)
+                    & ~person("ok_tanf_is_assistance_unit_member", period)
+                    & ~person("is_snap_excluded_member", period)
+                )
+                unit_receives_tanf = unit_receives_tanf & ~outside_ok
         unit_is_known = tea_unit_is_known(spm_unit, period)
         resident = person("is_snap_institution_resident", period)
         if not unit_is_known.any():
