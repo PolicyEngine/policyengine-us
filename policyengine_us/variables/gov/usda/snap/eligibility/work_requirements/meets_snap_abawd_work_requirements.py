@@ -123,7 +123,8 @@ class meets_snap_abawd_work_requirements(Variable):
         "monthly; hours worked are averaged over the year, so the result "
         "applies to every month (see snap_work_requirement_weekly_hours), "
         "except that when SNAP counts wages by month, weeks worked are "
-        "spread over paid months, up to usual weekly hours."
+        "divided among the paid months in proportion to wages, up to usual "
+        "weekly hours."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.24",

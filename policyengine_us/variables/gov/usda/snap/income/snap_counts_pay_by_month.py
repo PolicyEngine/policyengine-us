@@ -6,6 +6,10 @@ from policyengine_us.variables.gov.usda.snap.income.wa_rca_for_possible_snap_mem
 )
 
 
+# A month with at least this share of the average paid month's wages can be full.
+FULL_MONTH_SHARE = 0.75
+
+
 def entered_pay(person, year, variable):
     """Check monthly coverage, nonnegative amounts and the annual total."""
     months = year.get_subperiods(MONTH)
@@ -36,19 +40,35 @@ def counted_pay(person, period, variable, average):
 
 
 def hours_in_paid_months(person, year, pay, weekly_hours):
-    """Spread weeks worked over paid months, capped at usual weekly hours."""
+    """Divide weeks worked among paid months by wages, up to usual hours."""
     if not np.any(pay > 0):
         return weekly_hours
     usual = person("weekly_hours_worked_before_lsr", year)
     weeks = person("weeks_worked", year)
     months = year.get_subperiods(MONTH)
-    positive = [person("monthly_employment_income", m) > 0 for m in months]
-    paid = np.count_nonzero(positive, axis=0)
+    wages = np.array(
+        [person("monthly_employment_income", m) for m in months], dtype=np.float64
+    )
+    total = np.rint(max_(wages, 0) * 100).sum(axis=0)
+    month = np.rint(np.asarray(pay, dtype=np.float64) * 100)
+    # A month in which a job starts or ends has less pay and fewer hours.
     # As in snap_work_requirement_weekly_hours, zero weeks means unreported.
-    share = weeks * MONTHS_IN_YEAR / (max_(paid, 1) * WEEKS_IN_YEAR)
+    share = (
+        weeks.astype(np.float64)
+        * MONTHS_IN_YEAR
+        * month
+        / (max_(total, 1) * WEEKS_IN_YEAR)
+    )
+    # If the weeks fill all paid months, somewhat lower pay in one of them is a
+    # lower wage and not fewer hours. Far lower pay still means a part month.
+    paid = np.count_nonzero(wages > 0, axis=0)
+    filled = weeks >= np.rint(paid * WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+    share = where(filled & (month * paid >= FULL_MONTH_SHARE * total), 1, share)
     hours = usual * where(weeks > 0, min_(share, 1), 1)
     # Keep usual hours when the annual averaging option is off.
-    return where(pay > 0, max_(weekly_hours, hours), weekly_hours)
+    hours = where(pay > 0, max_(weekly_hours, hours), weekly_hours)
+    # In 64 bits a stored average of 80 hours a month would fall just short.
+    return hours.astype(weekly_hours.dtype)
 
 
 def has_countable_tanf(spm_unit, year):

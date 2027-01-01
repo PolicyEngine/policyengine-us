@@ -25,7 +25,7 @@ class is_fulfilling_snap_abawd_work_requirement(Variable):
         weekly_hours_worked = person(
             "snap_work_requirement_weekly_hours", period.this_year
         )
-        # Spread weeks worked over the months with wages that SNAP counts by month.
+        # Divide weeks worked among the months by the wages that SNAP counts.
         pay = counted_pay(person, period, "monthly_employment_income", 0)
         weekly_hours_worked = hours_in_paid_months(
             person, period.this_year, pay, weekly_hours_worked
