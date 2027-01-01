@@ -12,6 +12,7 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_separate_budgets,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -45,13 +46,13 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             couple_computation, _ssi_couple_total(person, year, values), values
         )
 
-    separate = _ssi_separate_budgets(person, period)
+    separate = _ssi_separate_budgets(person, period) | pooled
 
     def annual_cents(source):
         amount = person(source, year)
         if source == "ssi_earned_income":
-            # A spouse's excess business loss comes off, except in a month
-            # with separate budgets, as in ssi_marital_earned_income.
+            # A spouse's excess business loss comes off only in a shared
+            # budget. APA also separates two residents whom SSI pools.
             after_loss = person("ssi_earned_income_after_spousal_loss", year)
             amount = where(separate, max_(amount, 0), after_loss)
         return cents(amount)
@@ -74,8 +75,18 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         supplied = set(inputs).intersection(months)
         use_month = np.abs(amount - average) >= 0.01
         if not supplied:
-            use_month &= person(name, year, options=[ADD]) != 0
+            use_month &= ~pooled & (person(name, year, options=[ADD]) != 0)
             return where(use_month, amount, average)
+
+        # APA 460-2 A separates residents. A joint monthly entry, even
+        # on the other spouse's row, identifies the recipient only when
+        # exactly one spouse has annual income of this kind.
+        spouse = np.maximum(_ssi_spouse_index(person, year), 0)
+        sole_recipient = pooled & (total > 0) & (total[spouse] == 0)
+
+        def monthly_cents(month):
+            value = cents(person(name, month))
+            return where(sole_recipient & (value == 0), value[spouse], value)
 
         # Input periods are shared across households. Only a nonzero
         # entry identifies a reported month for this person and source.
@@ -97,7 +108,7 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             net_entry = np.zeros(person.count, dtype=bool)
         missing = np.full(person.count, MONTHS_IN_YEAR)
         for month in supplied:
-            value = cents(person(name, month))
+            value = monthly_cents(month)
             remaining -= value
             missing -= value != 0
             if not unearned:
@@ -118,8 +129,9 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             remaining = where(use_net, net_remaining, remaining)
 
         residual = max_(0, remaining) / 100 / max_(1, missing)
-        entered = (period in supplied) & (cents(amount) != 0)
-        monthly = where(entered, cents(amount) / 100, residual)
+        entry = monthly_cents(period)
+        entered = (period in supplied) & (entry != 0)
+        monthly = where(entered, entry / 100, residual)
         monthly = where(missing == MONTHS_IN_YEAR, average, monthly)
         monthly = where(total <= 0, amount, monthly)
         if not unearned:
@@ -143,6 +155,9 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
                 use_gross, max_(0, monthly - deduction / 100 / MONTHS_IN_YEAR), monthly
             )
             monthly = where((total <= 0) | (budget(other) > 0), monthly, average)
+        # With two possible recipients the joint schedule cannot divide
+        # their income. Keep each resident's own average (zero if none).
+        monthly = where(pooled & ~sole_recipient, average, monthly)
         # Compare in cents without treating a one-cent difference as
         # sub-cent because of binary floating point subtraction.
         difference = np.round((monthly - average) * 100, 8)
@@ -153,10 +168,6 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     unearned = monthly_income(
         "ssi_marital_unearned_income", "ssi_unearned_income", unearned=True
     )
-    # A federal marital amount cannot identify either resident's share.
-    # Use each person's own sources before applying the exclusions.
-    earned = where(pooled, yearly_average("ssi_earned_income"), earned)
-    unearned = where(pooled, yearly_average("ssi_unearned_income", True), unearned)
     # Keep the original budget amounts for SSI's own exclusions.
     budget_earned, budget_unearned = earned, unearned
     student = budget(

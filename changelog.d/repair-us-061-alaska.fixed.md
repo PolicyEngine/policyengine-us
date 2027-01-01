@@ -1,1 +1,3 @@
 Alaska Adult Public Assistance now calculates the personal needs payment separately for each spouse when both live in a Medicaid facility.
+When only one spouse has wages or a pension, Alaska counts that income in the months received. A January-only $2,640 pension or $5,820 in wages leaves 23 monthly payments, totaling $1,035 in 2011–2016 and $3,910 in 2017–2027.
+When both spouses have the same kind of income, combined monthly entries cannot distinguish steady income from alternating payments. In 2026, alternating $500 wages or $240 pensions for six months each still give $2,820 or $2,400 a year instead of $2,040.
