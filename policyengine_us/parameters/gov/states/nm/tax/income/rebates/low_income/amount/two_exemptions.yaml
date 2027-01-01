@@ -226,6 +226,10 @@ brackets:
     amount: 
       2020-01-01: 0
       2021-01-01: 0
+    # The table's amount is $0, so this bracket doesn't grow: a bracket's
+    # own uprating, here none, takes the place of the table's.
+    metadata:
+      uprating: null
 metadata:
   threshold_unit: currency-USD
   amount_unit: currency-USD
