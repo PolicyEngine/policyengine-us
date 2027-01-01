@@ -9,7 +9,8 @@ class wa_cash_approval_month(Variable):
         "Enter true only in the month TANF, SFA or RCA was approved, "
         "when eligibility began on the first day. Enter verified costs "
         "for each dependent and the hours worked in that month. Care in "
-        "later months of the year then counts as after approval."
+        "later months of the year then counts as after approval, unless "
+        "verified care can't come off (see wa_cash_verified_care)."
     )
     definition_period = MONTH
     # An entry counts in its own month only.

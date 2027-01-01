@@ -10,7 +10,11 @@ class wa_cash_verified_care(Variable):
         "incapacitated adults receiving cash aid with the worker. Include "
         "only verified payments before approval to someone other than the "
         "dependent's parent or stepparent. These amounts replace any "
-        "general childcare expenses for this deduction."
+        "general childcare expenses for this deduction. If two unmarried "
+        "parents live with the child, also enter person_id for both and the "
+        "child's parent_1_id and parent_2_id. Without these ids, or without "
+        "the hours worked, the care doesn't come off, and the grants are those "
+        "without an approval month."
     )
     unit = USD
     definition_period = MONTH

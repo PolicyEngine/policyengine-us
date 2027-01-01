@@ -18,6 +18,9 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_ea
     _is_unit_caretaker,
     get_wa_pupil_wages_left_out,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 def _input_month_match_counts(simulation, variable, period, values):
@@ -83,7 +86,7 @@ def _monthly_exact_f64(entity, variable_name, period):
     return _recover_monthly_f64(values, counts)
 
 
-def _support_and_care_costs(spm_unit, period):
+def _support_and_care_costs(spm_unit, period, parameters):
     """Child support that the family pays, and its care costs before it gets aid.
 
     WAC 388-450-0105(4)-(5) and 388-450-0170(4) take both off the income that
@@ -104,13 +107,33 @@ def _support_and_care_costs(spm_unit, period):
         approved_earlier = np.zeros_like(care, dtype=bool)
         for month in period.this_year.get_subperiods(MONTH):
             if month.start < period.start:
-                approved_earlier |= spm_unit("wa_cash_approval_month", month)
+                approved_earlier |= _approval_settles_care(spm_unit, month, parameters)
         after_approval = (
             after_approval
             | spm_unit("wa_cash_care_after_approval", period)
             | (approved_earlier & ~spm_unit("wa_cash_approval_month", period))
         )
     return support, where(after_approval, 0, care)
+
+
+def _approval_settles_care(spm_unit, month, parameters):
+    """Whether an approval in this month settles the care of the later months.
+
+    It doesn't if care is entered as paid before the approval and none comes off:
+    the hours are missing, it is open who is in the unit, or the month is before
+    August 2024. Then the later grants stay as they were. Otherwise they would lose
+    their cents, and all below $10, while the month of approval is still open.
+    """
+    approved = spm_unit("wa_cash_approval_month", month)
+    if not np.any(approved):
+        return approved
+    paid = spm_unit.sum(max_(spm_unit.members("wa_cash_verified_care", month), 0))
+    paid_before = (paid > 0) & ~spm_unit("wa_cash_care_after_approval", month)
+    if not np.any(approved & paid_before):
+        return approved
+    came_off = verified_approval_care(spm_unit, month, parameters) > 0
+    came_off = came_off & _support_comes_off(spm_unit, month, parameters)
+    return approved & (~paid_before | came_off)
 
 
 def _unit_is_clear(spm_unit, period, parameters):
@@ -133,6 +156,27 @@ def _unit_is_clear(spm_unit, period, parameters):
     return (adults == 1) | couple
 
 
+def _adults_share_a_child(spm_unit, period, parameters):
+    """Whether the unit is the two parents of one child, with their children.
+
+    Both parents are in the child's unit, married or not, and so are its full and
+    half siblings (WAC 388-408-0015(1)). Only parent ids show this: a child names
+    both adults, and every other child names at least one of them.
+    """
+    person = spm_unit.members
+    units = person.spm_unit.reference_entity.members_entity_id
+    is_child = _is_child_in_unit(person, period, parameters)
+    names_first, names_second = (
+        (row >= 0) & ~is_child[row] & (units[row] == units)
+        for row in co_resident_parent_indices(person, period)
+    )
+    return (
+        (spm_unit.sum(~is_child) == 2)
+        & spm_unit.any(is_child & names_first & names_second)
+        & ~spm_unit.any(is_child & ~names_first & ~names_second)
+    )
+
+
 def _support_comes_off(spm_unit, period, parameters):
     """Whether the model takes support paid off this family's income.
 
@@ -142,9 +186,17 @@ def _support_comes_off(spm_unit, period, parameters):
     unit is one adult or a married couple with their children, nobody gets SSI,
     everybody has a status for TANF or SFA, and nobody has a loss on other
     income, such as rent.
+
+    In a month of approval with verified care, two unmarried parents of one child
+    are a clear unit too, if the child's parent ids name both.
     """
     person = spm_unit.members
     unit_is_clear = _unit_is_clear(spm_unit, period, parameters)
+    paid_before = verified_approval_care(spm_unit, period, parameters) > 0
+    if np.any(paid_before):
+        unit_is_clear = unit_is_clear | (
+            paid_before & _adults_share_a_child(spm_unit, period, parameters)
+        )
     if not np.any(unit_is_clear):
         return unit_is_clear
     # SSI that the model only works out also leaves open who is in the unit.
@@ -245,7 +297,7 @@ def _keeps_losses(spm_unit, period, parameters):
     whole grant waits for an entry, where a student's wages go on counting, and next
     to anybody on SSI or somebody else whose income counts.
     """
-    support, care = _support_and_care_costs(spm_unit, period)
+    support, care = _support_and_care_costs(spm_unit, period, parameters)
     pays = (support > 0) | (care > 0)
     if np.any(pays):
         pays = pays & ~_support_comes_off(spm_unit, period, parameters)
@@ -285,7 +337,7 @@ def get_wa_missing_deduction(spm_unit, period, parameters):
     doesn't come off, the most that could still come off, and by how much the
     support that did come off lowered the income beyond a business loss.
     """
-    support, care = _support_and_care_costs(spm_unit, period)
+    support, care = _support_and_care_costs(spm_unit, period, parameters)
     pays = (support > 0) | (care > 0)
     if not np.any(pays):
         return pays, 0, 0
@@ -328,6 +380,18 @@ def _support_off_gross_earnings(spm_unit, period, parameters):
     return where(comes_off, min_(support, p.child_support_paid.maximum), 0)
 
 
+def _age_for_care_limit(person, period):
+    """Each person's age in the month, or the yearly one where that is missing.
+
+    One home's monthly entry leaves 0 for everybody else. A child who is really 0
+    in a month is under two by the yearly age as well.
+    """
+    monthly_age = person("monthly_age", period)
+    age = where(monthly_age > 0, monthly_age, person("age", period.this_year))
+    age_in_month = person("age_in_month", period)
+    return where(age_in_month > 0, age_in_month, age)
+
+
 def verified_approval_care(spm_unit, period, parameters):
     """Cap each recipient's verified expenses under WAC 388-450-0170(4)."""
     approved = spm_unit("wa_cash_approval_month", period)
@@ -337,7 +401,7 @@ def verified_approval_care(spm_unit, period, parameters):
     hours = person.spm_unit("wa_cash_care_work_hours", period)
     p = parameters(period).gov.states.wa.dshs.tanf.income.deductions
     cap = where(
-        person("age_in_month", period) < p.infant_age,
+        _age_for_care_limit(person, period) < p.infant_age,
         p.infant_care.calc(hours),
         p.other_care.calc(hours),
     )
@@ -356,7 +420,7 @@ def _support_and_care_off(spm_unit, period, parameters):
     Verified care replaces the loss-limited estimate in a full approval month.
     Other months retain the estimate while the timing is unknown.
     """
-    support, care = _support_and_care_costs(spm_unit, period)
+    support, care = _support_and_care_costs(spm_unit, period, parameters)
     verified = verified_approval_care(spm_unit, period, parameters)
     pays = (support > 0) | (care > 0) | (verified > 0)
     comes_off = pays
