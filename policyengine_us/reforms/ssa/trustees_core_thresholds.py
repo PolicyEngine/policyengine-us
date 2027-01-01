@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from policyengine_core.parameters import UpratingRule, read_uprating
+from policyengine_core.parameters.growth import Base, Rounding
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import Reform
@@ -36,27 +38,43 @@ TRUSTEES_CORE_THRESHOLD_ASSUMPTION: dict[str, Any] = {
 }
 
 
-def _round_amount(amount: float, rounding: dict | None) -> float:
-    if not rounding:
+def _uprating_rule(parameter) -> UpratingRule | None:
+    """How the parameter grows, as core reads its ``uprating`` metadata, in
+    the older form or the four-part block; None without one, or for a
+    parameter that a function calculates."""
+    metadata = getattr(parameter, "metadata", {}).get("uprating")
+    if metadata is None:
+        return None
+    rule = read_uprating(metadata, None, parameter).rule
+    return rule if isinstance(rule, UpratingRule) else None
+
+
+def _rounding(parameter) -> Rounding | None:
+    """The rounding the parameter's growth rule states, if any."""
+    rule = _uprating_rule(parameter)
+    return None if rule is None else rule.rounding
+
+
+def _round_amount(amount: float, rounding: Rounding | None) -> float:
+    """``amount`` rounded to the rule's interval. A half rounds up, as this
+    reform has always rounded it, whatever ``rounding.halves`` says."""
+    if rounding is None:
         return amount
 
-    interval = float(rounding["interval"])
-    rounding_type = rounding["type"]
+    interval = float(rounding.interval)
 
-    if rounding_type == "downwards":
+    if rounding.type == "downwards":
         return math.floor(amount / interval) * interval
-    if rounding_type == "nearest":
+    if rounding.type == "nearest":
         return math.floor(amount / interval + 0.5) * interval
 
-    raise ValueError(f"Unsupported rounding type: {rounding_type}")
+    raise ValueError(f"Unsupported rounding type: {rounding.type}")
 
 
 def _uprating_parameter_name(parameter) -> str | None:
-    metadata = getattr(parameter, "metadata", {})
-    uprating = metadata.get("uprating")
-    if isinstance(uprating, dict):
-        return uprating.get("parameter")
-    return uprating
+    """The index the parameter's growth rule names, if it has one."""
+    rule = _uprating_rule(parameter)
+    return None if rule is None else rule.index.parameter
 
 
 def _get_parameter_by_name(parameters, name: str):
@@ -96,18 +114,23 @@ def _iter_updatable_parameters(
 
 
 def _statutory_base(parameter) -> float | None:
-    """The base amount of a parameter on core's base-mode uprating, else None.
+    """The base amount a parameter grows from and rounds its increase over,
+    else None.
 
-    That is ``uprating.base.value``, or the parameter's value at
-    ``uprating.base.period`` when the block states no value.
+    That is the rule's ``grow_from.base`` (``base`` in the older form, which
+    always rounds the increase): its ``value``, or the parameter's value at
+    its ``period`` when the block states no value. A four-part block that
+    grows from a base but rounds the amount itself
+    (``rounding.applies_to: amount``) has no base amount to keep.
     """
-    uprating = getattr(parameter, "metadata", {}).get("uprating")
-    if not isinstance(uprating, dict) or "base" not in uprating:
+    rule = _uprating_rule(parameter)
+    if rule is None or not isinstance(rule.grow_from, Base):
         return None
-    base = uprating["base"]
-    value = base.get("value")
+    if rule.rounding is not None and rule.rounding.applies_to != "increase":
+        return None
+    value = rule.grow_from.value
     if value is None:
-        value = parameter(instant(base["period"]))
+        value = parameter(instant(rule.grow_from.period))
     return float(value)
 
 
@@ -119,9 +142,7 @@ def _apply_wage_growth_to_parameter(
     end_year: int,
     projection_base_year: int,
 ) -> None:
-    metadata = getattr(parameter, "metadata", {})
-    uprating = metadata.get("uprating")
-    rounding = uprating.get("rounding") if isinstance(uprating, dict) else None
+    rounding = _rounding(parameter)
     uprating_name = _uprating_parameter_name(parameter)
     if uprating_name is None:
         return
@@ -175,8 +196,7 @@ def _apply_leader_growth_to_follower(
     the follower takes its ``start_year - 1`` value times the leader's
     growth since then.
     """
-    uprating = parameter.metadata.get("uprating")
-    rounding = uprating.get("rounding") if isinstance(uprating, dict) else None
+    rounding = _rounding(parameter)
     base_value = float(parameter(f"{start_year - 1}-01-01"))
     base_leader = float(leader(f"{start_year - 1}-01-01"))
     for year in range(start_year, end_year + 1):
