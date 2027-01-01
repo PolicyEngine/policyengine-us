@@ -1,0 +1,51 @@
+# 10 TAC 6.4(d)(16). The annual entry leaves 25,000 - 202.90 = 24,797.10,
+# above 1.5 x 15,960 = 23,940. A blank leaves 25,000 - 12 x 202.90 =
+# 22,565.20 in the 1,200 tier. An explicit zero leaves all 25,000.
+- name: A retiree reports one Part B payment for the year
+  period: 2026
+  input:
+    people:
+      payer: &payer {age: 65, social_security_retirement: 25_000, medicare_part_b_premiums_reported: 202.90}
+    tax_units:
+      p: &pt {members: [payer]}
+    spm_units:
+      p: &pu {members: [payer], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      p: &ph {members: [payer], state_code: TX}
+  output:
+    tx_ceap_countable_income: 24_797.1000
+    tx_ceap: 0.0000
+
+- name: Retirees with one payment, a blank and a zero premium
+  period: 2026
+  input:
+    people:
+      payer: *payer
+      blank: &blank {age: 65, social_security_retirement: 25_000}
+      zero: &zero {age: 65, social_security_retirement: 25_000, medicare_part_b_premiums_reported: 0}
+    tax_units:
+      p: *pt
+      b: &bt {members: [blank]}
+      z: &zt {members: [zero]}
+    spm_units:
+      p: *pu
+      b: &bu {members: [blank], electricity_expense: 3_000, is_snap_eligible: false}
+      z: &zu {members: [zero], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      p: *ph
+      b: &bh {members: [blank], state_code: TX}
+      z: &zh {members: [zero], state_code: TX}
+  output:
+    tx_ceap_countable_income: [24_797.1000, 22_565.2000, 25_000.0000]
+    tx_ceap: [0.0000, 1_200.0000, 0.0000]
+
+- name: Retirees with a zero premium, a blank and one payment
+  period: 2026
+  input:
+    people: {zero: *zero, blank: *blank, payer: *payer}
+    tax_units: {z: *zt, b: *bt, p: *pt}
+    spm_units: {z: *zu, b: *bu, p: *pu}
+    households: {z: *zh, b: *bh, p: *ph}
+  output:
+    tx_ceap_countable_income: [25_000.0000, 22_565.2000, 24_797.1000]
+    tx_ceap: [0.0000, 1_200.0000, 0.0000]
