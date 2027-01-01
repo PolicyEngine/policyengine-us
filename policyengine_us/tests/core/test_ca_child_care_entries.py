@@ -109,6 +109,28 @@ HOMES = {
         ],
         {},
     ),
+    "days_a_month_after_hours_a_week": (
+        [
+            {
+                "age": 3,
+                CATEGORY: "DAILY",
+                "childcare_hours_per_week": {2021: 12},
+                "childcare_days_per_week": {2021: 3},
+                "childcare_attending_days_per_month": {2026: 8},
+            }
+        ],
+        {},
+    ),
+    "other_days_after_hours_a_week": (
+        [
+            {
+                "age": 3,
+                "childcare_hours_per_week": {2021: 20},
+                "childcare_days_per_week": {2021: 4, 2026: 5},
+            }
+        ],
+        {},
+    ),
     "one_long_day": (
         [
             {
@@ -215,11 +237,26 @@ def test_every_home_gets_a_payment(alone):
 
 
 def test_entries_of_an_earlier_year_still_hold(alone):
-    # The part-time monthly ceiling, four days of 73.99 and a full-time week.
+    # The part-time monthly ceiling, and a full-time week.
     assert alone["hours_and_days_of_2021"][1] == pytest.approx(501.85, abs=0.01)
     assert alone["hours_a_week_of_2021"][1] == pytest.approx(501.85, abs=0.01)
-    assert alone["days_a_month_of_2021"][1] == pytest.approx(295.96, abs=0.01)
     assert alone["care_after_a_year_without"][1] == pytest.approx(1_343.03, abs=0.01)
+
+
+def test_entries_of_two_years_arent_put_together(alone):
+    # Four days at 67.37 in 2021. The days aren't entered for 2026.
+    assert alone["days_a_month_of_2021"] == pytest.approx([269.48, 0], abs=0.01)
+    # Eight days at 73.99, and a part-time week.
+    assert alone["days_a_month_after_hours_a_week"][1] == pytest.approx(
+        591.92, abs=0.01
+    )
+    assert alone["other_days_after_hours_a_week"][1] == pytest.approx(986.18, abs=0.01)
+
+
+def test_the_same_single_entry_each_year_counts_as_in_one_year(alone):
+    # Five days a week without hours are full-time in Stage One: 52 / 12 times
+    # 301.55 in 2021 and 309.93 in 2026.
+    assert alone["no_hours"] == pytest.approx([1_306.72, 1_343.03], abs=0.01)
 
 
 @pytest.mark.parametrize(

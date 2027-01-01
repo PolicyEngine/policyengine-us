@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
     billed_time_category,
+    care_schedule,
     certified_hours,
     reports_no_care,
 )
@@ -47,7 +48,8 @@ def calculated_full_time(person, period, parameters):
             & stage_one
             & person("ca_calworks_child_care_child_age_eligible", period.this_year)
             & ~person("ca_calworks_child_care_requests_part_time", period)
-            & ~reports_no_care(person, period, parameters)
+            & ~reports_no_care(person, period)
+            & ~care_schedule(person, period, parameters).mixed_years
         )
     # Daily care is always full-time, and hourly care never is.
     return where(category == "HOURLY", False, full_time | (category == "DAILY"))

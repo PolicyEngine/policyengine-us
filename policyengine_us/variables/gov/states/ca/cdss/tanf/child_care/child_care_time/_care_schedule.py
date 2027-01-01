@@ -19,6 +19,9 @@ class CareSchedule(NamedTuple):
     hours_per_month: np.ndarray
     # The month's hours divided by its weeks, which monthly care goes by.
     average_weekly_hours: np.ndarray
+    # Whether the newest year's entries leave the schedule open and lack a part
+    # that an older year has. All then count as they are, in the unit entered.
+    mixed_years: np.ndarray
 
 
 class Entry(NamedTuple):
@@ -85,56 +88,37 @@ def entries_by_year(person, year):
     yield entries
 
 
-def schedule_after(schedule, later, average_weeks):
-    """The known parts of the child's schedule after a later year's entries.
+def newest_entries(person, year):
+    """What counts for each child: the entries of the newest year that has any.
 
-    What the later ones leave open stays as it was. New days leave the hours a
-    day, and new hours a day leave the days. New hours a week leave both, unless
-    the two were entered and give other hours. A zero ends its own part only.
+    Entries of different years aren't put together into one schedule, because
+    they don't tell whether the rest has stayed the same.
+    Also returns whether only an older year has one of the four entries, and the
+    newest value of each, which Core uses for a child alone in a simulation.
     """
-    week, day, days, month_days = (schedule[name] for name in ENTRIES)
-    entered_days = first_known(days, whole_days_a_week(month_days, average_weeks))
+    nothing = Entry(np.zeros(person.count), np.zeros(person.count, dtype=bool))
+    newest = latest = dict.fromkeys(ENTRIES, nothing)
 
-    new = {name: later[name].value > 0 for name in ENTRIES}
-    zero = {name: later[name].entered & ~new[name] for name in ENTRIES}
-    new_week, new_day = new["hours_per_week"], new["hours_per_day"]
-    new_days = new["days_per_week"] | new["days_per_month"]
-    # A zero beside hours a week counts as blank.
-    no_day = zero["hours_per_day"] & ~new_week
-    no_days = (zero["days_per_week"] | zero["days_per_month"]) & ~new_days & ~new_week
-    old_week = day * entered_days
-    same_week = (old_week == 0) | (
-        np.abs(old_week - later["hours_per_week"].value) <= 0.01
+    def replace(old, new, rows):
+        return Entry(
+            where(rows, new.value, old.value), where(rows, new.entered, old.entered)
+        )
+
+    for entries in entries_by_year(person, year):
+        this_year = np.any([x.entered for x in entries.values()], axis=0)
+        newest = {k: replace(newest[k], x, this_year) for k, x in entries.items()}
+        latest = {k: replace(latest[k], x, x.entered) for k, x in entries.items()}
+    only_older = np.any(
+        [latest[k].entered & ~newest[k].entered for k in ENTRIES], axis=0
     )
-    # Two of hours a week, hours a day and days settle the schedule.
-    day_stays = ~new_day & ~no_day & (~new_week | (same_week & ~new_days))
-    days_stay = ~new_days & ~no_days & (~new_week | (same_week & ~new_day))
-    # Before the earlier hours a week go, they give the part that wasn't entered.
-    # They stay if nothing but them was known.
-    old_days = first_known(days, divide(week, day), entered_days)
-    old_day = first_known(day, divide(week, old_days))
-    week_stays = (
-        ~new_week
-        & ~zero["hours_per_week"]
-        & ~(new_day & new_days)
-        & (~(new_day | no_day) | (old_days == 0))
-        & (~(new_days | no_days) | (old_day == 0))
+    values = {k: x.value for k, x in latest.items()}
+    # Core never carries the hours a week.
+    values["hours_per_week"] = where(
+        entries["hours_per_week"].entered,
+        values["hours_per_week"],
+        values["hours_per_day"] * values["days_per_week"],
     )
-    week_goes = ~week_stays & ~new_week
-    # Earlier days a month still hold if the new days a week stand for them.
-    a_week = month_days * MONTHS_IN_YEAR / WEEKS_IN_YEAR
-    same_days = np.abs(a_week - later["days_per_week"].value) < 0.5
-    month_days_stay = days_stay | (
-        new["days_per_week"] & ~new["days_per_month"] & ~new_day & ~new_week & same_days
-    )
-    stays = {
-        "hours_per_week": week_stays * week,
-        "hours_per_day": day_stays * where(week_goes, old_day, day),
-        "days_per_week": days_stay
-        * where(week_goes & (month_days == 0), old_days, days),
-        "days_per_month": month_days_stay * month_days,
-    }
-    return {name: where(new[name], later[name].value, stays[name]) for name in ENTRIES}
+    return newest, only_older, values
 
 
 def zero_care(entries):
@@ -152,43 +136,13 @@ def zero_care(entries):
     return no_hours, no_days
 
 
-def schedule_entries(person, period, parameters):
-    """The four entries that hold for each child, year after year.
-
-    If the newest ones say that there is no care, they stand alone.
-    """
-    p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
-    nothing = np.zeros(person.count)
-    schedule = dict.fromkeys(ENTRIES, nothing)
-    newest = dict.fromkeys(ENTRIES, Entry(nothing, nothing > 0))
-    for later in entries_by_year(person, period.this_year):
-        schedule = schedule_after(schedule, later, p.monthly_care.average_weeks)
-        any_entered = np.any([x.entered for x in later.values()], axis=0)
-        newest = {
-            name: Entry(
-                where(any_entered, x.value, newest[name].value),
-                where(any_entered, x.entered, newest[name].entered),
-            )
-            for name, x in later.items()
-        }
-    no_hours, no_days = zero_care(newest)
-    stands_alone = no_hours | no_days
-    return {
-        name: Entry(
-            where(stands_alone, x.value, schedule[name]),
-            where(stands_alone, x.entered, schedule[name] > 0),
-        )
-        for name, x in newest.items()
-    }
-
-
-def reports_no_care(person, period, parameters):
+def reports_no_care(person, period):
     """Whether zero hours or zero days of care are entered for the child.
 
     If a branch replaces everyone's hours, a zero there for a child who had no
     entry before, beside one who had, can't be told from a missing entry.
     """
-    entries = schedule_entries(person, period, parameters)
+    entries, _, _ = newest_entries(person, period.this_year)
     no_hours, no_days = zero_care(entries)
     # A child with no certified hours can still have an extra shift or day of
     # care, which is paid by the hour or the day (5 CCR 18075(a)(2) and (b)(2)).
@@ -200,6 +154,18 @@ def reports_no_care(person, period, parameters):
     return no_days | (no_hours & ~extra_care)
 
 
+def leaves_schedule_open(entries):
+    """Whether the entries lack two of hours a week, hours a day and days."""
+    care = {name: x.value > 0 for name, x in entries.items()}
+    known_parts = (
+        care["hours_per_week"].astype(int)
+        + care["hours_per_day"]
+        + (care["days_per_week"] | care["days_per_month"])
+    )
+    no_hours, no_days = zero_care(entries)
+    return (known_parts < 2) & ~no_hours & ~no_days
+
+
 def care_schedule(person, period, parameters):
     """Complete the child's schedule of care from the entries.
 
@@ -207,8 +173,9 @@ def care_schedule(person, period, parameters):
     give the third. Days a month stand for days a week and, if any hours are
     known, the other way round.
     """
-    in_care = ~reports_no_care(person, period, parameters)
-    entries = schedule_entries(person, period, parameters)
+    in_care = ~reports_no_care(person, period)
+    entries, only_older, latest = newest_entries(person, period.this_year)
+    mixed_years = only_older & leaves_schedule_open(entries)
     weekly_hours, daily_hours, weekly_days, monthly_days = (
         in_care * entries[name].value for name in ENTRIES
     )
@@ -220,12 +187,15 @@ def care_schedule(person, period, parameters):
         divide(weekly_hours, daily_hours),
         whole_days_a_week(monthly_days, average_weeks),
     )
-    hours_per_week = first_known(weekly_hours, daily_hours * days_per_week)
+    # Seven times 30 / 7 hours are 30, and not 29.999999.
+    hours_per_week = np.round(
+        first_known(weekly_hours, daily_hours * days_per_week), decimals=4
+    )
     hours_per_day = first_known(daily_hours, divide(hours_per_week, days_per_week))
     # Monthly care known only by the month averages its hours over 4.33 weeks
     # (5 CCR 18075(e)(2) and (f)(2)).
     only_by_month = (weekly_hours == 0) & (weekly_days == 0)
-    return CareSchedule(
+    schedule = CareSchedule(
         hours_per_day=hours_per_day,
         days_per_week=days_per_week,
         hours_per_week=hours_per_week,
@@ -238,11 +208,22 @@ def care_schedule(person, period, parameters):
         average_weekly_hours=where(
             only_by_month, daily_hours * monthly_days / average_weeks, hours_per_week
         ),
+        mixed_years=mixed_years,
+    )
+    as_entered = CareSchedule(
+        **latest,
+        hours_per_month=latest["hours_per_day"] * latest["days_per_month"],
+        average_weekly_hours=latest["hours_per_week"],
+        mixed_years=mixed_years,
+    )
+    return CareSchedule(
+        *(where(mixed_years, x, y) for x, y in zip(as_entered, schedule))
     )
 
 
 def only_weekly_hours(schedule):
-    return (schedule.hours_per_week > 0) & (schedule.hours_per_day == 0)
+    hours_per_day_unknown = (schedule.hours_per_day == 0) & ~schedule.mixed_years
+    return (schedule.hours_per_week > 0) & hours_per_day_unknown
 
 
 def entered_time_category(person, period):
@@ -261,6 +242,15 @@ def certified_hours(person, period, parameters, category):
         category == "WEEKLY",
         p.weekly_care.weekly_child_care_hours_threshold,
         p.monthly_care.weekly_child_care_hours_threshold,
+    )
+    # Hours and days of different years aren't a certified schedule. So they
+    # make the care full-time only under both limits, the one before March 2024 too.
+    earlier = parameters("2024-02-01").gov.states.ca.cdss.tanf.child_care
+    earlier_threshold = (
+        earlier.child_care_time.weekly_care.weekly_child_care_hours_threshold
+    )
+    threshold = where(
+        schedule.mixed_years, max_(threshold, earlier_threshold), threshold
     )
     return hours, hours >= threshold
 
@@ -319,7 +309,9 @@ def billed_time_category(person, period, parameters):
     if part_time.any():
         ceiling = rate_ceiling(person, period, parameters, "PART_TIME_WEEKLY")
         category = np.where(part_time & (ceiling == 0), "HOURLY", category)
-    return category
+    return np.where(
+        schedule.mixed_years, entered_time_category(person, period), category
+    )
 
 
 def extra_hours(person, period, parameters):

@@ -58,19 +58,22 @@ def regional_market_rate_payment(person, period, parameters):
         billed == "WEEKLY"
     )
     daily = (billed == "DAILY") | too_many_days
+    # Days that don't belong to a known schedule are paid as entered.
+    daily &= ~care_schedule(person, period, parameters).mixed_years
     if daily.any():
         monthly = rate_ceiling(person, period, parameters, "FULL_TIME_MONTHLY")
         ceiling = where(daily, min_(ceiling, monthly * payment_factor), ceiling)
     ceiling = min_(ceiling, lowest_ceiling(person, period, parameters))
-    return min_(ceiling, child_bill(person, period, parameters))
+    return min_(ceiling, child_bill(person, period))
 
 
 def lowest_ceiling(person, period, parameters):
     """The least a month that hourly or daily care can get for its hours a week.
 
-    With only the hours a week entered, the length of a day is unknown. They can
-    be short days at the hourly rate, or the fewest long days at the daily rate,
-    each with its own adjustment. Other children have no such limit.
+    With only the hours a week entered, the length of a day is unknown, and the
+    rules don't say what to pay. They can be short days at the hourly rate, or the
+    fewest long days at the daily rate, each with its own adjustment. The model
+    assumes the lower of the two. Other children have no such limit.
     """
     p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
     schedule = care_schedule(person, period, parameters)
@@ -96,7 +99,7 @@ def lowest_ceiling(person, period, parameters):
     return where(applies, weekly * WEEKS_IN_YEAR / MONTHS_IN_YEAR, np.inf)
 
 
-def child_bill(person, period, parameters):
+def child_bill(person, period):
     """The child's own charge, or a share of what is left of the family's bill.
 
     Once anyone in the simulation enters a charge, Core stops splitting every
@@ -110,6 +113,6 @@ def child_bill(person, period, parameters):
     # A parent's entry is the family's bill, not one child's charge.
     children_charges = person.spm_unit.sum(charge * (entered & shares_bill))
     open_bill = max_(family_bill - children_charges, 0)
-    in_care = shares_bill & ~entered & ~reports_no_care(person, period, parameters)
+    in_care = shares_bill & ~entered & ~reports_no_care(person, period)
     share = open_bill * in_care / max_(person.spm_unit.sum(in_care), 1)
     return where(entered, charge, share) / MONTHS_IN_YEAR

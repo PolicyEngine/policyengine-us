@@ -19,10 +19,11 @@ class ca_calworks_child_care_time_coefficient(Variable):
         schedule = care_schedule(person, period, parameters)
         # Weekly billing covers each week of the month. Days or weekly hours
         # entered for the child imply care every week.
-        in_care = (schedule.days_per_week > 0) | (schedule.hours_per_week > 0)
-        weeks_per_month = in_care * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        days = (schedule.days_per_week > 0) | (schedule.days_per_month > 0)
+        hours_alone = where(days | schedule.mixed_years, 0, schedule.hours_per_week)
+        weeks_per_month = (days | (hours_alone > 0)) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
         # With only the hours a week, count the fewest days that they fit in.
-        fewest_days = np.ceil(schedule.hours_per_week / 24) * weeks_per_month
+        fewest_days = np.ceil(hours_alone / 24) * weeks_per_month
         days_per_month = where(
             schedule.days_per_month > 0, schedule.days_per_month, fewest_days
         )
@@ -36,4 +37,4 @@ class ca_calworks_child_care_time_coefficient(Variable):
             [schedule.hours_per_month, days_per_month, weeks_per_month],
             default=1,  # Monthly.
         )
-        return where(reports_no_care(person, period, parameters), 0, coefficient)
+        return where(reports_no_care(person, period), 0, coefficient)

@@ -182,9 +182,10 @@ def test_the_days_of_the_month_count_as_entered():
 
 
 def test_only_the_hours_a_week_give_the_lowest_amount():
-    # 4 * 52 / 12 * 14.11. Ten and 24 hours can be one long day: 52 / 12 * 73.99.
-    # 24.5 hours need two. From 25 hours the full-time week is paid. The rules
-    # allow it for any days, although two long days would cost less by the day.
+    # The rules don't say what hours without days get, so the model takes the
+    # least that they can give: 4 * 52 / 12 * 14.11 by the hour. Ten and 24 hours
+    # can be one long day, 52 / 12 * 73.99, and 24.5 hours two. From 25 hours the
+    # full-time week is paid, although two long days would cost less by the day.
     hours_and_amounts = {
         4: 244.57,
         10: 320.62,
@@ -245,44 +246,98 @@ def test_an_entry_that_leaves_the_schedule_open():
     )
 
 
-def test_newer_entries_outrank_those_of_an_earlier_year():
-    by_day, by_week = "childcare_hours_per_day", "childcare_hours_per_week"
-    days, month_days = "childcare_days_per_week", "childcare_attending_days_per_month"
-    cases = [
-        # Three days of three hours replace full days: 9 * 52 / 12 * 14.11.
-        (
-            "HOURLY",
-            {by_day: {2025: 8}, days: {2025: 5, 2026: 3}, by_week: {2026: 9}},
-            550.29,
-        ),
-        # New hours that don't fit the old days: 4 * 52 / 12 * 14.11.
-        ("HOURLY", {by_day: {2025: 8}, days: {2025: 5}, by_week: {2026: 4}}, 244.57),
-        # No care in 2025 doesn't end care that starts in 2026, and the other way round.
-        ("WEEKLY", {by_day: {2025: 0}, days: {2026: 5}}, WEEK_FULL),
-        ("DAILY", {by_day: {2025: 8}, month_days: {2025: 20}, days: {2026: 0}}, 0),
-        # The same days, entered by the week in 2026 and by the month before.
-        ("DAILY", {month_days: {2025: 13}, days: {2026: 3}}, 961.87),
-        # Nothing new: 12 hours a week in two days, and 15 hours a week.
-        ("HOURLY", {by_week: {2025: 12}, days: {2025: 2}}, 641.25),
-        ("MONTHLY", {by_week: {2025: 15}}, 793.85),
-        # Care that started after a year without any, and care that ended.
-        ("WEEKLY", {by_week: {2023: 0}, by_day: {2024: 8}, days: {2024: 5}}, WEEK_FULL),
-        ("WEEKLY", {by_day: {2023: 8}, days: {2023: 5}, by_week: {2024: 0}}, 0),
-        # A year without care leaves the five days of the year before.
-        ("WEEKLY", {days: {2024: 5}, by_day: {2024: 8, 2025: 0, 2026: 8}}, WEEK_FULL),
-        # The same two days again, for 12 hours a week.
-        ("WEEKLY", {by_week: {2025: 12}, days: {2025: 2, 2026: 2}}, WEEK_PART),
-        # A third day of six hours: 13 * 73.99.
-        ("HOURLY", {by_week: {2025: 12}, days: {2025: 2, 2026: 3}}, 961.87),
-        # Three hours instead of eight, on five days: 65 * 14.11.
-        ("HOURLY", {by_week: {2025: 40}, by_day: {2025: 8, 2026: 3}}, 917.15),
-        # Nine hours instead of 12, on the same three days: 39 * 14.11.
-        ("HOURLY", {by_week: {2025: 12, 2026: 9}, days: {2025: 3}}, 550.29),
-        # Days for 15 hours a week.
-        ("WEEKLY", {by_week: {2025: 15}, days: {2026: 5}}, WEEK_PART),
-    ]
+BY_DAY, BY_WEEK = "childcare_hours_per_day", "childcare_hours_per_week"
+WEEK_DAYS = "childcare_days_per_week"
+MONTH_DAYS = "childcare_attending_days_per_month"
+
+
+def check(month, cases):
     children = [(unit, entries) for unit, entries, _ in cases]
     expected = [amount for *_, amount in cases]
-    assert payments("2026-02", "CHILD_CARE_CENTER", children) == pytest.approx(
+    assert payments(month, "CHILD_CARE_CENTER", children) == pytest.approx(
         expected, abs=0.01
     )
+
+
+def test_a_year_without_entries_takes_over_the_newest_ones():
+    cases = [
+        # 12 hours a week in two days, and 15 hours a week.
+        ("HOURLY", {BY_WEEK: {2025: 12}, WEEK_DAYS: {2025: 2}}, 641.25),
+        ("MONTHLY", {BY_WEEK: {2025: 15}}, 793.85),
+        # Care that started after a year without any, and care that ended.
+        (
+            "WEEKLY",
+            {BY_WEEK: {2023: 0}, BY_DAY: {2024: 8}, WEEK_DAYS: {2024: 5}},
+            WEEK_FULL,
+        ),
+        (
+            "WEEKLY",
+            {BY_DAY: {2023: 8}, WEEK_DAYS: {2023: 5}, BY_WEEK: {2024: 0}},
+            0,
+        ),
+    ]
+    check("2026-02", cases)
+
+
+def test_entries_that_settle_a_year_replace_older_ones():
+    cases = [
+        # Three days of three hours after full days: 9 * 52 / 12 * 14.11.
+        (
+            "HOURLY",
+            {BY_DAY: {2025: 8}, WEEK_DAYS: {2025: 5, 2026: 3}, BY_WEEK: {2026: 9}},
+            550.29,
+        ),
+        # Zero days end the care.
+        (
+            "DAILY",
+            {BY_DAY: {2025: 8}, MONTH_DAYS: {2025: 20}, WEEK_DAYS: {2026: 0}},
+            0,
+        ),
+    ]
+    check("2026-02", cases)
+
+
+def test_entries_that_leave_a_year_open_arent_completed_from_older_ones():
+    """They are paid as entered: hourly care for the hours a day times the days a
+    month, daily care for the days a month, and weekly care for every week. Weekly
+    and monthly care is part-time unless hours a day and days a week make 30 hours.
+    """
+    cases_of_2023 = [
+        # 12 and eight days at 73.99, whatever the hours of 2022 were.
+        ("DAILY", {BY_WEEK: {2022: 6}, MONTH_DAYS: {2023: 12}}, 887.88),
+        (
+            "DAILY",
+            {BY_WEEK: {2022: 12}, WEEK_DAYS: {2022: 3}, MONTH_DAYS: {2023: 8}},
+            591.92,
+        ),
+    ]
+    check("2023-02", cases_of_2023)
+    five_days_after_four = {BY_WEEK: {2025: 20}, WEEK_DAYS: {2025: 4, 2026: 5}}
+    cases_of_2026 = [
+        ("WEEKLY", five_days_after_four, WEEK_PART),
+        ("MONTHLY", five_days_after_four, 793.85),
+        ("HOURLY", five_days_after_four, 0),
+        # Eight hours on five days are 40 hours, and five on five are only 25.
+        ("WEEKLY", {BY_DAY: {2025: 8}, WEEK_DAYS: {2025: 3, 2026: 5}}, WEEK_FULL),
+        ("WEEKLY", {BY_DAY: {2025: 5}, WEEK_DAYS: {2025: 2, 2026: 5}}, WEEK_PART),
+        # 20 days at 73.99, also above the full-time monthly ceiling.
+        ("DAILY", {BY_DAY: {2025: 8}, MONTH_DAYS: {2025: 20, 2026: 20}}, 1_479.80),
+        # 20 days of two hours at 14.11, and hours a day without days a month.
+        ("HOURLY", {MONTH_DAYS: {2025: 20}, BY_DAY: {2026: 2}}, 564.40),
+        ("HOURLY", {BY_WEEK: {2025: 40}, BY_DAY: {2026: 2}}, 0),
+    ]
+    check("2026-02", cases_of_2026)
+
+
+def test_the_same_single_entry_each_year_counts_as_in_one_year():
+    cases = [
+        ("WEEKLY", {WEEK_DAYS: {2025: 5, 2026: 5}}, WEEK_FULL),
+        ("WEEKLY", {BY_WEEK: {2025: 29, 2026: 29}}, WEEK_FULL),
+        ("HOURLY", {BY_WEEK: {2025: 10, 2026: 10}}, 320.62),
+        ("DAILY", {MONTH_DAYS: {2025: 20, 2026: 20}}, 1_253.26),
+    ]
+    check("2026-02", cases)
+
+
+def test_seven_days_of_a_seventh_of_30_hours_are_full_time():
+    check("2023-02", [("WEEKLY", {BY_DAY: 30 / 7, WEEK_DAYS: 7}, WEEK_FULL)])
