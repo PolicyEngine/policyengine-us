@@ -148,7 +148,7 @@
 
 # Wages of 3,000, 1,000, 1,000 and 1,000 meet 200 x 15 = 3,000 and 400 x 15 = 6,000, for a claim
 # from December 28, 2025. .0385 x (3,000 + 1,000) / 2 = 77, the least for claims from 2025. For
-# those from 2026 it is 82. With $78 of earnings a week there is no week of unemployment, so no
+# those from 2026 it is 82. With $78 of earnings a week, above the $77, no week can be the
 # waiting week (§ 28-44-14(a)). Without earnings, 4 x 77 = 308.
 - name: A claim that runs past January 1 keeps the weekly minimum of its own start
   period: 2026
