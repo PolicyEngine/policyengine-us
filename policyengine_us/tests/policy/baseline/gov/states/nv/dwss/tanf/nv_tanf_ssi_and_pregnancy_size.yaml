@@ -1290,3 +1290,48 @@
   output:
     # C-140: 12 x ($254, $254, $418).
     nv_tanf: [3048, 3048, 5016]
+
+- name: A sibling on SSI and the one-child caregiver ceiling
+  keywords: [payee_rules, caregiver_ceiling]
+  period: 2026
+  input:
+    people: &ceiling_people
+      a: {<<: *relative, employment_income_before_lsr: 48000}
+      a1: *age7
+      a2: &ssi9 {age: 9, receives_ssi: true}
+      b: {<<: *relative, employment_income_before_lsr: 43043.88}
+      b1: *age7
+      b2: *ssi9
+      c: {<<: *relative, employment_income_before_lsr: 43044}
+      c1: *age7
+      c2: *ssi9
+      d: {<<: *relative, employment_income_before_lsr: 43044.12}
+      d1: *age7
+      d2: *ssi9
+      e: {<<: *relative, employment_income_before_lsr: 43895.88}
+      e1: *age7
+      e2: *ssi9
+      f: {<<: *relative, employment_income_before_lsr: 43896}
+      f1: *age7
+      f2: *ssi9
+      g: {<<: *relative, employment_income_before_lsr: 43896.12}
+      g1: *age7
+      g2: *ssi9
+    spm_units: {a: *ua, b: *ub, c: *uc, d: *ud, e: *ue, f: *uf, g: *ug}
+    households: {a: *hua, b: *hub, c: *huc, d: *hud, e: *hue, f: *huf, g: *hug}
+  output:
+    # A-630.1 and A-332(5): divide wages by 12. One child allows $3,587
+    # through March and $3,658 from April, inclusive. C-140 pays $418
+    # for 12 months ($5,016), nine ($3,762) or none at $4,000 or $3,658.01.
+    nv_tanf: [0, 5016, 5016, 3762, 3762, 3762, 0]
+
+- name: A sibling on SSI and the one-child caregiver ceiling in reverse
+  keywords: [payee_rules, caregiver_ceiling]
+  period: 2026
+  input:
+    people: *ceiling_people
+    spm_units: {g: *ug, f: *uf, e: *ue, d: *ud, c: *uc, b: *ub, a: *ua}
+    households: {g: *hug, f: *huf, e: *hue, d: *hud, c: *huc, b: *hub, a: *hua}
+  output:
+    # A-630.1 and C-140: $418 x (0, 9, 9, 9, 12, 12, 0) eligible months.
+    nv_tanf: [0, 3762, 3762, 3762, 5016, 5016, 0]

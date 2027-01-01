@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_earned_inc
 )
 from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
     nv_tanf_earnings_without_business_losses,
+    nv_tanf_on_ssi,
 )
 from policyengine_us.variables.gov.states.nv.dwss.tanf.nv_tanf_standard_unit_size import (
     nv_tanf_has_other_adult_or_parent,
@@ -54,11 +55,13 @@ class nv_tanf_income_eligible(Variable):
         caregiver = spm_unit.any(outside) & ~nv_tanf_has_other_adult_or_parent(
             spm_unit, period, parameters
         )
-        # A-630.1 leaves out the needs of ineligible siblings and other payees.
+        # A-630.1 and A-332(5) leave out siblings receiving SSI even when
+        # nobody has entered their assistance unit membership.
         size = spm_unit.sum(
             person("nv_tanf_is_assistance_unit_member", period)
             & person("nv_tanf_meets_immigration_requirement", period)
             & ~outside
+            & ~nv_tanf_on_ssi(person, period)
         )
         p = parameters(period).gov.states.nv.dwss.tanf.income
         limit = nv_tanf_gross_income_limit(
