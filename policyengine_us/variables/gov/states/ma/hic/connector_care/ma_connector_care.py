@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_joint_return_refund_only import (
+    turns_down_federal_credit,
+)
 
 
 class ma_connector_care(Variable):
@@ -50,7 +53,8 @@ class ma_connector_care(Variable):
         "future re-expansion is a parameter change. Plan Type 3C (300-400% "
         "FPL) exists only under the ConnectorCare Expansion Pilot, which ends "
         "after PY2027, so from PY2028 the income limit is 300% FPL. "
-        "The model pays nothing on a reported refund-only joint return. This "
+        "The model pays nothing on a reported refund-only joint return "
+        "while the federal credit exists. This "
         "is an assumption: 956 CMR 12.04(3)(c) ties the lowest premium to "
         "electing the full advance credit, which requires reconciliation on "
         "the return, and does not say what is paid without it."
@@ -80,7 +84,5 @@ class ma_connector_care(Variable):
         aca_ptc = tax_unit("aca_ptc", period)
         subsidy = max_(0, slcsp_annual - aca_ptc - enrollee_contribution)
         eligible = tax_unit("ma_connector_care_eligible", period)
-        status = tax_unit("filing_status", period)
-        joint = status == status.possible_values.JOINT
-        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
+        refund_only = turns_down_federal_credit(tax_unit, period, parameters)
         return where(eligible & ~refund_only, subsidy, 0)

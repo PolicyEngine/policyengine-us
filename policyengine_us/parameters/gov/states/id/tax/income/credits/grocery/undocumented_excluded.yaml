@@ -1,0 +1,20 @@
+description: Idaho excludes undocumented individuals from the grocery credit if this is true.
+metadata:
+  unit: bool
+  period: year
+  label: Idaho grocery credit exclusion for undocumented individuals
+  reference:
+    - title: Idaho Code 63-3024A(7) - Food tax credits and refunds
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3024A/
+    - title: Idaho House Bill 588 (2008), section 2 - Session Law Chapter 316, 63-3024A(8)
+      href: https://legislature.idaho.gov/sessioninfo/2008/legislation/H0588/
+    - title: 2021 Idaho Individual Income Tax Instructions, Form 40, line 43
+      href: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_11-15-2021.pdf#page=12
+    - title: 2022 Idaho Form 40 instructions, line 43
+      href: https://tax.idaho.gov/wp-content/uploads/forms/EFO00089/EFO00089_12-30-2022.pdf#page=7
+    - title: 2025 Idaho Form 40 instructions, line 43
+      href: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=13
+
+# Session Law 2008, chapter 316 added this exclusion from January 1, 2008.
+values:
+  2008-01-01: true
