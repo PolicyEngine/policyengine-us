@@ -35,7 +35,7 @@
     people: {claimant: {sd_ui: 0}}
 
 # The weekly amount is 10,400 / 26 = 400 and the maximum 20,000 / 3 = 6,666. The claims
-# began on November 2, 2025, 60 days before 2026, and last year's weeks are left out.
+# began on August 3, 2025, 151 days before 2026, and last year's weeks are left out.
 - name: A claim from last year, with what it was paid before entered.
   period: 2026
   absolute_error_margin: 0
@@ -45,35 +45,35 @@
         sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
         sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
         sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
-        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
         weeks_unemployed: {2025: 0, 2026: 11}
         unemployment_insurance_benefits_already_paid: {2025: -1, 2026: 400}
       paid_6000:
         sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
         sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
         sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
-        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
         weeks_unemployed: {2025: 0, 2026: 11}
         unemployment_insurance_benefits_already_paid: {2025: -1, 2026: 6_000}
       used_up:
         sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
         sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
         sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
-        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
         weeks_unemployed: {2025: 0, 2026: 11}
         unemployment_insurance_benefits_already_paid: {2025: -1, 2026: 6_666}
       paid_nothing:
         sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
         sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
         sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
-        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
         weeks_unemployed: {2025: 0, 2026: 11}
         unemployment_insurance_benefits_already_paid: {2025: -1, 2026: 0}
       not_entered:
         sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
         sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
         sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
-        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
         weeks_unemployed: {2025: 0, 2026: 11}
     households:
       household:
@@ -132,7 +132,8 @@
 # - The first earned 500 in it, more than the 400 a week pays.
 # - The second has an earlier benefit year and no pay since, and no wages left, so it
 #   fails the four-times test. It meets it in 2026 with 1,600 = 4 x 400.
-# - The third enters the earlier benefit year for 2026 only.
+# - The third enters the earlier benefit year for 2026 only, so 2025 doesn't show whether
+#   it met the test by then.
 - name: Last year's week shows a served waiting week only if the claim could be paid.
   period: 2026
   absolute_error_margin: 0
@@ -168,3 +169,58 @@
   output:
     sd_ui_waiting_weeks: {2026: [1, 1, 1]}
     sd_ui: {2026: [4_000, 4_000, 4_000]}
+
+# A claim from August 3, 2025 with an earlier benefit year. Pay since is 1,400 < 4 x 400, so
+# only the wages left count: 780 / 26 = 30 a week and 1,400 / 3 = 466 at most.
+# - The first enters the earlier year for both years: 2 x 30 = 60 in 2025.
+# - The second leaves it out for 2025. That year then gives 2 x 400 = 800, more than the
+#   claim can pay in all, so it isn't used: a waiting week and the whole 466.
+# - The third was paid in the earlier year and has enough pay since, 1,600. It sets one
+#   of the two history inputs for both years and the other for 2026 only. Either shows
+#   the earlier year.
+- name: An earlier benefit year entered for both years, for one, or by one input.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      both_years:
+        sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
+        sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
+        sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
+        sd_ui_high_quarter_wages_after_removal: {2025: 780, 2026: 780}
+        sd_ui_base_period_wages_after_removal: {2025: 1_400, 2026: 1_400}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
+        weeks_unemployed: {2025: 3, 2026: 11}
+        unemployment_insurance_has_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: false, 2026: false}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 1_400, 2026: 1_400}
+      left_out_for_2025:
+        sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
+        sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
+        sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
+        sd_ui_high_quarter_wages_after_removal: {2025: 780, 2026: 780}
+        sd_ui_base_period_wages_after_removal: {2025: 1_400, 2026: 1_400}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
+        weeks_unemployed: {2025: 3, 2026: 11}
+        unemployment_insurance_has_prior_benefit_year: {2025: false, 2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: false, 2026: false}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 0, 2026: 1_400}
+      one_input:
+        sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
+        sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
+        sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
+        sd_ui_high_quarter_wages_after_removal: {2025: 780, 2026: 780}
+        sd_ui_base_period_wages_after_removal: {2025: 1_400, 2026: 1_400}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
+        weeks_unemployed: {2025: 1, 2026: 11}
+        unemployment_insurance_has_prior_benefit_year: {2025: false, 2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 1_600, 2026: 1_600}
+    households:
+      household:
+        members: [both_years, left_out_for_2025, one_input]
+        state_code: {2025: SD, 2026: SD}
+  output:
+    sd_ui: {2025: [60, 800, 0], 2026: [330, 300, 4_400]}
+    sd_ui_benefits_already_paid: {2026: [60, 0, 0]}
+    sd_ui_waiting_weeks: {2026: [0, 1, 0]}

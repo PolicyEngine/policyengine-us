@@ -17,7 +17,9 @@ class sd_ui_waiting_weeks(Variable):
     - sd_ui_benefits_already_paid is above zero; or
     - last year's inputs describe the same claim, with a week out of work for which it
       could be paid.
-    Otherwise it is 1, so if the week was served last year, enter that year too.
+    Otherwise it is 1. An amount of zero in unemployment_insurance_benefits_already_paid
+    doesn't show whether the week was served, so if it was, enter last year's weeks too,
+    and the claim's history for both years.
     """
 
     value_type = int

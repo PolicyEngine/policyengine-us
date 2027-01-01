@@ -275,9 +275,12 @@ class sd_ui(Variable):
     - If no amount is entered, the model uses its own benefit for last year, if
       that year has the claim's start day and weeks_unemployed. A week out of work
       for which the claim could be paid then also shows that the waiting week was
-      served.
+      served. Enter an earlier benefit year, and the pay since, for both years: if
+      last year leaves it out, the model doesn't use last year's benefit.
     - If neither is entered, the model charges a waiting week and gives the whole
-      maximum benefit, which can be too little or too much.
+      maximum benefit, which can be too little or too much. Zero as the amount
+      paid doesn't show whether the waiting week was served. Then the model
+      charges one, unless last year's weeks show it.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the

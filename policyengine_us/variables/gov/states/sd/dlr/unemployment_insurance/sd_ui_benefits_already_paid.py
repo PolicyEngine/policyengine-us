@@ -17,8 +17,9 @@ class sd_ui_benefits_already_paid(Variable):
     For a claim that began earlier, with a negative start day, it is the amount
     entered in unemployment_insurance_benefits_already_paid. If none is entered, it
     is the model's own benefit for the year before, when that year's inputs describe
-    the same claim: start days less than 52 weeks apart, and weeks_unemployed above
-    zero. Otherwise it is zero, and the claim gets a whole maximum.
+    the same claim: start days less than 52 weeks apart, weeks_unemployed above zero,
+    and an earlier benefit year, if this year's inputs have one. Otherwise it is zero,
+    and the claim gets a whole maximum.
     """
 
     value_type = float
