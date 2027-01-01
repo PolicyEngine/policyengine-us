@@ -189,13 +189,13 @@ class meets_snap_categorical_eligibility(Variable):
         spm_level_programs = [program for program in programs if program != "ssi"]
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # 7 CFR 273.2(j)(2)(ix): ineligible noncitizens and students, residents of an
-        # institution and people who fail the work requirements of § 273.7 aren't
-        # members here. Somebody else has to be left.
-        not_member = (
-            person("is_snap_nonhousehold_member", period)
-            | ~person("is_snap_immigration_status_eligible", period)
-            | ~person("meets_snap_general_work_requirements", period)
+        # 7 CFR 273.2(j)(2)(ix): ineligible noncitizens and students and residents of an
+        # institution aren't members here. Somebody else has to be left. The paragraph
+        # names people who fail the work requirements of § 273.7 too. They still count
+        # here, because leaving them out must not raise the others' benefit
+        # (§ 273.11(c)(1)(ii)(D)).
+        not_member = person("is_snap_nonhousehold_member", period) | ~person(
+            "is_snap_immigration_status_eligible", period
         )
         all_members_receive_ssi = spm_unit.any(~not_member) & spm_unit.all(
             receives_ssi | not_member
