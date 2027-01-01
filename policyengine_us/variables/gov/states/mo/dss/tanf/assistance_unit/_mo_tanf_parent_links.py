@@ -1,5 +1,8 @@
 import numpy as np
 
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -35,6 +38,24 @@ def parents_of(person, period, children, group=None):
             relevant = relevant & (group[parent] == group)
         parents[parent[relevant]] = True
     return parents
+
+
+def non_parent_caretaker(person, period, dependent_child):
+    """Respect a personal denial when no presumed parent remains on the return."""
+    year = period.this_year
+    marked = person("mo_tanf_is_non_parent_caretaker", year)
+    flag = "mo_tanf_is_parent_of_dependent_child"
+    # Core fills unanswered rows with false when anyone answers.
+    answered_no = reported(person, flag, year) & ~person(flag, year)
+    adult = person("is_tax_unit_head_or_spouse", year) & ~person(
+        "is_tax_unit_dependent", year
+    )
+    # With a possible parent, the other spouse could be a stepparent
+    # whose income cannot be deemed without the child's parent ids.
+    presumed_parent = person.tax_unit.any(adult & ~marked & ~answered_no)
+    case_child = dependent_child & person("mo_tanf_immigration_status_eligible", period)
+    unknown = person.tax_unit.any(case_child & ~has_parent_ids(person, year))
+    return marked | (adult & answered_no & unknown & ~presumed_parent)
 
 
 def tax_unit_parent(person, period, dependent_child, case_child):
