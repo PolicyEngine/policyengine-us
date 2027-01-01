@@ -195,3 +195,73 @@
     # ($342.0026 + 2.75% x $750 - 3 x $20) x 85% = $257.23346.
     oh_exemption_credit: 60.0000
     oh_income_tax: 257.2335
+
+# IRC 152(d)(1)(B) requires income below $5,200 in 2025. The child
+# earning $9,600 fails. R.C. 5747.022 gives $20 per allowed exemption.
+- name: Ohio exemption count already omits the ineligible adult
+  period: 2025
+  input:
+    people: &siblings
+      h: *worker
+      s: *spouse
+      c: *child
+      d: &claimed_adult {<<: *adult, is_tax_unit_dependent: true}
+    tax_units: {a: {members: [h, s, c, d], exemptions_count: 3}}
+    households: &four {home: {members: [h, s, c, d], state_code: OH}}
+  output:
+    # Two parents and the 25-year-old keep 3 x $20.
+    oh_exemption_credit: 60.0000
+
+- name: Ohio exemption count computed for both adult children
+  period: 2025
+  input:
+    people: *siblings
+    tax_units: {a: {members: [h, s, c, d]}}
+    households: *four
+  output:
+    # (4 - 1) x $20.
+    oh_exemption_credit: 60.0000
+
+- name: Ohio exemption count for an eligible adult before another home's answer
+  period: 2025
+  input:
+    people: &answered
+      h: *worker
+      s: *spouse
+      c: *child
+      i: *worker
+      t: *spouse
+      d: {age: 25, meets_irc_152_dependent_tests: true}
+    tax_units: {a: *parents, b: *parents2}
+    households: {home: *family, other: *family2}
+  output:
+    # Each couple has one qualifying child or relative, 3 x $20.
+    oh_exemption_credit: [60.0000, 60.0000]
+
+- name: Ohio exemption count for an eligible adult after another home's answer
+  period: 2025
+  input:
+    people: *answered
+    tax_units: {b: *parents2, a: *parents}
+    households: {other: *family2, home: *family}
+  output:
+    oh_exemption_credit: [60.0000, 60.0000]
+
+- name: Ohio exemption count for an ineligible adult alone with parents
+  period: 2025
+  input:
+    people: {h: *worker, s: *spouse, c: *claimed_adult}
+    tax_units: {a: *parents}
+    households: {home: *family}
+  output:
+    # Only the two parents qualify, 2 x $20.
+    oh_exemption_credit: 40.0000
+
+- name: Ohio exemption count for an ineligible adult beside another home's answer
+  period: 2025
+  input:
+    people: {<<: *answered, c: *claimed_adult}
+    tax_units: {a: *parents, b: *parents2}
+    households: {home: *family, other: *family2}
+  output:
+    oh_exemption_credit: [40.0000, 60.0000]
