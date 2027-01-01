@@ -28,10 +28,19 @@ class ga_retirement_income_exclusion_retirement_income(Variable):
         military_pay = person("military_retirement_pay", period)
         military_exclusion = person("ga_military_retirement_exclusion_person", period)
         remaining_military_pay = max_(0, military_pay - military_exclusion)
+        # Schedule 1 subtracts interest on U.S. obligations separately, and
+        # the booklet keeps income that Georgia doesn't tax out of this
+        # calculation. Each item belongs to its owner. A return's total names
+        # no owner, so only the person's own entry counts.
+        us_obligations = min_(
+            max_(0, person("taxable_interest_income", period)),
+            max_(0, person("us_govt_interest_person", period)),
+        )
         other_retirement_income = (
             add(person, period, p.sources)
             + remaining_military_pay
             + person("ga_retirement_exclusion_line_13_s_corp_income", period)
+            - us_obligations
         )
         countable_other_retirement_income = max_(0, other_retirement_income)
         return countable_earned_income + countable_other_retirement_income

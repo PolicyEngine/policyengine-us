@@ -683,3 +683,26 @@
     is_qualifying_relative_dependent: [false, true, false, false, false, false, false, false]
     # Under IRC 2(b), only the first filer supports a qualifying parent.
     filing_status: [HEAD_OF_HOUSEHOLD, SINGLE, SINGLE, SINGLE]
+
+- name: Entered gross income already reflects the 2020 unemployment exclusion
+  period: 2020
+  input:
+    people:
+      first: &head_2020 {age: 50, is_tax_unit_head: true}
+      parent: &supported
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        unemployment_compensation: 5_000
+        dependent_gross_income: 4_300
+      second: *head_2020
+      other: {<<: *supported, dependent_gross_income: 4_299.99}
+    tax_units:
+      first_unit: {members: [first, parent]}
+      second_unit: {members: [second, other]}
+    households:
+      first_home: {members: [first, parent]}
+      second_home: {members: [second, other]}
+  output:
+    # Compare the supplied totals directly. Only 4,299.99 is below 4,300.
+    is_qualifying_relative_dependent: [false, false, false, true]

@@ -15,7 +15,10 @@ class in_ccdf(Variable):
     documentation = (
         "Enter each child's own pre_subsidy_childcare_expenses to compare it with "
         "that child's ceiling, and 0 for free care. The rest of the family's bill "
-        "is compared with the combined ceilings of the children without an entry."
+        "is split among the children without an entry by what their vouchers can "
+        "pay. Enter every child's own charge if one of them has a part-time "
+        "voucher; without it the model estimates the split, and the benefit can "
+        "be too high."
     )
     definition_period = MONTH
     defined_for = "in_ccdf_eligible"
