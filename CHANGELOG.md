@@ -1,3 +1,13 @@
+## [2.306.36] - 2027-01-01
+
+### Fixed
+
+- From September 2021, Hawaii's child care co-payment uses the same income as the eligibility test for a month that a household leaves blank while another household enters it. In 2026 a mother who earns $38,400 and enters her income for December only gets $4,512 a year instead of $6,976.
+- Louisiana's child care assistance no longer treats another adult in the home as a possible spouse because of an unexplained `own_children_in_household` count when the applicants are married to each other and every child in care names both as parents. In 2026, a couple earning $36,000 with an infant in full-time care receives $17,952 instead of $0 when a former partner without work lives with them and files a separate return. If the couple claims that adult, the adult no longer adds to the household size, so a couple earning $84,000 receives $0 instead of $17,050.
+- A long-term care test no longer sets consumer prices to zero, which policyengine-core 3.65.0 refuses.
+- Maryland TCA now uses `md_tca_monthly_business_receipts` to distinguish wages from business receipts when they vary by month. Enter zero for months without receipts. Blank months share what the reported months leave of the annual receipts. Without annual receipts, they keep the net profit estimate.
+
+
 ## [2.306.35] - 2027-01-01
 
 ### Fixed
