@@ -122,9 +122,10 @@
       pupil: *part_time
       sibling: {<<: *full_time, person_id: 3}
   output:
-    # One qualifies. Size still includes both, min(2,149 × 821 / 1,908, 821 + 102) = $923.
+    # Only the full-time pupil counts (AS 47.27.900(9)(A)(ii)): parent and one child,
+    # 1,908 × 821 / 1,908 = $821.
     ak_atap_eligible: true
-    ak_atap: 923.0000
+    ak_atap: 821.0000
 
 - name: A child of 10 qualifies beside a part-time pupil of 18
   period: 2026-01
@@ -135,9 +136,10 @@
       pupil: *part_time
       sibling: {age: 10, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
   output:
-    # Size still includes both, min(2,149 × 821 / 1,908, 821 + 102) = $923 instead of $821.
+    # Parent and the child of 10 only (AS 47.27.900(9)(A)(ii)),
+    # 1,908 × 821 / 1,908 = $821.
     ak_atap_eligible: true
-    ak_atap: 923.0000
+    ak_atap: 821.0000
 
 - name: A part-time pupil of 18 cares for their own baby
   period: 2026-01

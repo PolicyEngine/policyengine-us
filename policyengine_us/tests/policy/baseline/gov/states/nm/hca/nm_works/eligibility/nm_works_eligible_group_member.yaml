@@ -297,6 +297,6 @@
     households:
       wages: {members: [a, b], state_code: NM}
   output:
-    # 8.102.520.13 NMAC as amended November 15, 2007.
-    # ($410 - $125) / 2 = $142.50. $266 - $142.50.
-    nm_works: [123.5]
+    # 8.102.520.13 NMAC as amended November 15, 2007, and 8.102.620.9(B)(4) NMAC
+    # as amended July 1, 2013. ($410 - $125) / 2 = $142.50. $266 - $142.
+    nm_works: [124]

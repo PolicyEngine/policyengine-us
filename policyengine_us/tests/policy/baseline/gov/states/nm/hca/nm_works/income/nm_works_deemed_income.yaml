@@ -183,9 +183,9 @@
     spm_units: *unit
     households: *home
   output:
-    # 8.102.520.13 NMAC as amended November 15, 2007. Before July 2024 the model
-    # keeps the cents. 6 x ($439 - $383.33) + 6 x ($439 - $383).
-    nm_works: 670
+    # 8.102.520.13 NMAC as amended November 15, 2007. 8.102.620.9(B)(4) NMAC has
+    # dropped the cents since July 1, 2013. 12 x ($439 - $383).
+    nm_works: 672
 
 - name: Deemed income stays within each family
   period: 2026
@@ -319,7 +319,7 @@
     # 12 x ($327 - $200).
     nm_works: 1_524
 
-- name: A sole undocumented child leaves no group
+- name: A sole undocumented child opens no case
   period: 2026
   input:
     people:
@@ -331,8 +331,8 @@
     households:
       home: {members: [parent, child], state_code: NM}
   output:
-    # 8.102.400.9(C) NMAC. A group includes a dependent child, and this one
-    # does not meet 8.102.410.10(A).
+    # 8.102.400.9(C) NMAC and the state plan, sections 9.3 and 9.4. A group includes a
+    # dependent child. This one does not meet 8.102.410.10(A), so there is no group.
     nm_works: 0
 
 - name: One of two undocumented parents has savings

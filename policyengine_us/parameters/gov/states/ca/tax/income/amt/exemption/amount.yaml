@@ -18,6 +18,8 @@ metadata:
     href: https://www.ftb.ca.gov/forms/2024/2024-540-p.pdf#page=2
   - title: 2025 Schedule P (540) Alternative Minimum Tax and Credit Limitations - Residents
     href: https://www.ftb.ca.gov/forms/2025/2025-540-p.pdf#page=2
+  - title: 2026 Instructions for Schedule P (540), line 22, Exemption Worksheet line 1
+    href: https://www.ftb.ca.gov/forms/2026/2026-540-p-instructions.html
   # The legal code provides the amounts as of 1998, before inflation adjustments.
   - title: Cal. Rev. & Tax. Code § 17062(b)(5)
     href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17062
@@ -29,6 +31,7 @@ JOINT:
     2023-01-01: 116_229
     2024-01-01: 120_065
     2025-01-01: 123_667
+    2026-01-01: 127_872
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 78_070
@@ -36,6 +39,7 @@ HEAD_OF_HOUSEHOLD:
     2023-01-01: 87_171
     2024-01-01: 90_048
     2025-01-01: 92_749
+    2026-01-01: 95_902
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 104_094
@@ -43,6 +47,7 @@ SURVIVING_SPOUSE:
     2023-01-01: 116_229
     2024-01-01: 120_065
     2025-01-01: 123_667
+    2026-01-01: 127_872
 SINGLE:
   values:
     2021-01-01: 78_070
@@ -50,6 +55,7 @@ SINGLE:
     2023-01-01: 87_171
     2024-01-01: 90_048
     2025-01-01: 92_749
+    2026-01-01: 95_902
 SEPARATE:
   values:
     2021-01-01: 52_044
@@ -57,3 +63,4 @@ SEPARATE:
     2023-01-01: 58_111
     2024-01-01: 60_029
     2025-01-01: 61_830
+    2026-01-01: 63_932

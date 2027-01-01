@@ -72,6 +72,10 @@ class nv_tanf_standard_unit_size(Variable):
         # Keep the sole caregiver until the C-140 relative rate is modeled.
         other_adult = nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters)
         excluded = ~meets_requirement | (outside & spm_unit.project(other_adult))
+        # A-630.1.1 leaves out a child who isn't in the case, for example on SSI.
+        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        minor = person("age_in_month", period) < limit
+        excluded |= minor & ~person("nv_tanf_is_assistance_unit_member", period)
         size = spm_unit("spm_unit_size", year) - spm_unit.sum(excluded)
         # The standards tables start at size one.
         return max_(size, 1)

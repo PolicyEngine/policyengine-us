@@ -128,7 +128,7 @@
     nm_works_net_income_eligible: true
     nm_works: 439
 
-- name: June 2024 uses fractional countable income in the grant.
+- name: June 2024 rounds countable income down for the grant.
   period: 2024-06
   input:
     state_code: {2024: NM}
@@ -136,8 +136,8 @@
     nm_works_eligible: true
     nm_works_countable_income: 437.5
   output:
-    # $439 - $437.50 = $1.50.
-    nm_works: 1.5
+    # 8.102.620.9(B)(4) NMAC, since July 1, 2013. $439 - $437 = $2.
+    nm_works: 2
 
 - name: July 2024 rounds countable income down for the grant.
   period: 2024-07
@@ -149,3 +149,68 @@
   output:
     # $439 - $437 = $2.
     nm_works: 2
+
+- name: The first payment standards already go with whole dollars of net income.
+  period: 2015-08
+  input:
+    state_code: {2015: NM}
+    spm_unit_size: {2015: 2}
+    nm_works_eligible: true
+    nm_works_countable_income: 325.5
+  output:
+    # 8.102.620.9(B)(4) NMAC as amended July 1, 2013. $327 - $325 = $2.
+    nm_works_maximum_benefit: 327
+    nm_works: 2
+
+- name: Before July 2024 the grant steps at whole dollars of net income.
+  period: 2022-01
+  input:
+    people:
+      a: {age: {2022: 30}}
+      b: {age: {2022: 30}}
+      c: {age: {2022: 30}}
+      d: {age: {2022: 30}}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    spm_units:
+      a: {members: [a], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 355.99}
+      b: {members: [b], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 356}
+      c: {members: [c], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 356.99}
+      d: {members: [d], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 357}
+    households:
+      a: {members: [a], state_code: {2022: NM}}
+      b: {members: [b], state_code: {2022: NM}}
+      c: {members: [c], state_code: {2022: NM}}
+      d: {members: [d], state_code: {2022: NM}}
+  output:
+    # $357 - $355, $357 - $356, $357 - $356 and $357 - $357.
+    nm_works: [2, 1, 1, 0]
+
+- name: A working parent's net income drops its cents in 2019.
+  period: 2019-01
+  input:
+    people:
+      parent:
+        age: {2019: 30}
+        is_parent: {2019: true}
+        employment_income_before_lsr: {2019: 7_200}
+      child:
+        age: {2019: 5}
+        is_tax_unit_dependent: {2019: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2019: NM}
+  output:
+    # ($7,200 / 12 - $125) / 2 = $237.50. The grant is $357 - $237 = $120.
+    nm_works_countable_income: 237.5
+    nm_works: 120
