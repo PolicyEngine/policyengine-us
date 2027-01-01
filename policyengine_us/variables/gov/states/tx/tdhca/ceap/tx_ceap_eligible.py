@@ -26,6 +26,9 @@ class tx_ceap_eligible(Variable):
         # FY 2024 State Plan, PDF pages 7 and 9.
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=7",
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/docs/25-LIHEAP-Plan-DRAFT_0.pdf",
+        # FY 2026 State Plan §1.4 and 10 TAC 6.309(c)(1)-(2).
+        "https://liheapch.acf.gov/docs/2026/state-plans/TX_Plan_2026.pdf#page=5",
+        "https://texreg.sos.state.tx.us/public/readtac$ext.TacPage?sl=R&app=9&p_dir=&p_rloc=&p_tloc=&p_ploc=&pg=1&p_tac=&ti=10&pt=1&ch=6&rl=309",
         "https://liheapch.acf.gov/docs/2026/state-plans/TX_Plan_2026.pdf#page=9",
         "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=9",
     )
@@ -106,5 +109,10 @@ class tx_ceap_eligible(Variable):
         receives_ssi = (add(person, period, ["ssi"]) > 0) | reported_any_month
         ssi = spm_unit.any(receives_ssi)
         categorically_eligible = tanf | snap | ssi
+        if period.start.year >= 2026:
+            qualified = person("is_citizen_or_legal_immigrant", period)
+            categorically_eligible = categorically_eligible | spm_unit.any(
+                qualified & person("receives_veterans_pension", period)
+            )
 
         return income_eligible | categorically_eligible
