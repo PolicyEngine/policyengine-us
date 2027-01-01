@@ -1,8 +1,63 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium_by_month import (
+    premium_input,
+)
+from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import benchmark_premium
+
+
+def state_premium(tax_unit, period, parameters):
+    federal = add(tax_unit, period, ["slcsp"]).astype(np.float64)
+    p = parameters(period).gov.states.wa.wahbe.cascade_care_savings
+    # Core stores omitted payer flags as false across the whole input array.
+    if not p.in_effect or has_input_for_period(
+        tax_unit.simulation, "pays_aca_premium", period
+    ):
+        return federal
+
+    person = tax_unit.members
+    members = person("wa_cascade_care_savings_member_eligible", period)
+    reprice = (federal == 0) & tax_unit.any(
+        members & ~person("is_aca_ptc_immigration_status_eligible", period)
+    )
+    if not reprice.any():
+        return federal
+    coverage = add(person, period, parameters(period).gov.aca.ineligible_coverage)
+    reprice &= ~tax_unit.any(members & (coverage > 0))
+    category = tax_unit("selected_marketplace_plan_category", period)
+    bronze = category == category.possible_values.BRONZE
+    if not reprice.any():
+        return federal
+
+    # Price members together so only the three oldest children count.
+    annual = np.zeros_like(federal)
+    for month in period.get_subperiods(MONTH):
+        annual += benchmark_premium(tax_unit, month, parameters, members, members)
+    # A silver plan can be entered as a share of the benchmark price.
+    ratio = tax_unit("selected_marketplace_plan_benchmark_ratio", period)
+    annual *= where(bronze, 1, min_(ratio, 1))
+    return where(reprice, annual, federal)
+
+
+def entered_plan_premium(tax_unit, period):
+    # Calculating a plan price would read enrollment, which depends on this aid.
+    annual = premium_input(tax_unit, "selected_marketplace_plan_premium_proxy", period)
+    if (annual >= 0).all():
+        return annual
+    monthly = np.stack(
+        [
+            premium_input(
+                tax_unit, "monthly_selected_marketplace_plan_premium_proxy", month
+            )
+            for month in period.get_subperiods(MONTH)
+        ]
+    )
+    complete = (monthly >= 0).all(axis=0)
+    return where((annual < 0) & complete, monthly.sum(axis=0, dtype=np.float64), annual)
 
 
 class wa_cascade_care_savings(Variable):
     value_type = float
+    dtype = np.float64
     entity = TaxUnit
     label = "Washington Cascade Care Savings"
     unit = USD
@@ -46,16 +101,22 @@ class wa_cascade_care_savings(Variable):
         "the concepts 'included in the final draft ... but not included in "
         "the final policy', and Section 5 as adopted subtracts nothing from "
         "the residual. "
-        "Approximations: SLCSP (the ACA benchmark, second-lowest-cost silver) "
-        "proxies both the enrolled plan and the county lowest-cost Cascade Care "
-        "Silver plan the Section 5(1)(d) cap actually references, so the two "
-        "caps collapse to a single expression (this slightly "
-        "overstates the cap since SLCSP exceeds the lowest-cost silver); the "
-        "Cascade "
+        "The annual federal benchmark (SLCSP) approximates the county's "
+        "lowest-cost Cascade Care Silver premium and can overstate it. Only "
+        "when the return's annual benchmark is zero and immigration status "
+        "bars an eligible member from the federal credit does Washington "
+        "price all eligible members together for all twelve months. It keeps "
+        "the federal benchmark if any eligible member has other coverage or "
+        "anyone in the simulation supplies pays_aca_premium for the year. An entered annual "
+        "plan price or, in its absence, twelve entered monthly prices further "
+        "limit aid. The cap subtracts the federal credit from the lower price "
+        "and floors the result at zero. If all buyers report the same number "
+        "of family Medicaid months, prices, credit and aid leave them out. "
+        "The Cascade "
         "standard-plan enrollment requirement is treated as met by any "
         "otherwise-eligible Marketplace enrollee (a takeup-style "
-        "approximation); and full-year enrollment is assumed via the "
-        "MONTHS_IN_YEAR annualization. Cascade Care Savings is excluded from "
+        "approximation), and enrollment is assumed for every other month. "
+        "Cascade Care Savings is excluded from "
         "federal gross income under the general welfare exception, so it is "
         "not routed through taxable income, and it is paid monthly to issuers "
         "rather than as a tax credit, so no reconciliation or tax-return "
@@ -66,13 +127,14 @@ class wa_cascade_care_savings(Variable):
         # Household base amount: sum of each eligible member's annualized
         # per-member PMPM amount (already keyed by federal-subsidy group).
         base_annual = add(tax_unit, period, ["wa_cascade_care_savings_member_amount"])
-        # Cap (Policy Section 5(1)(d)): the premium left after the federal
-        # credit. SLCSP (a MONTH variable summed to the year) proxies both the
-        # enrolled plan and the county lowest-cost Cascade Silver plan, so the
-        # lesser-of collapses to one expression.
-        slcsp_annual = add(tax_unit, period, ["slcsp"])
-        aca_ptc = tax_unit("aca_ptc", period)
-        cap = max_(0, slcsp_annual - aca_ptc)
+        # Section 5(1)(d) limits both net premiums by the same available credit.
+        # An entered price already leaves out months of family Medicaid.
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+        premium = state_premium(tax_unit, period, parameters) * share
+        plan = entered_plan_premium(tax_unit, period)
+        premium = where(plan >= 0, min_(premium, plan), premium)
+        aca_ptc = tax_unit("aca_ptc_for_marketplace_months", period)
+        cap = max_(0, premium - aca_ptc)
         annual = min_(base_annual, cap)
         eligible = tax_unit("wa_cascade_care_savings_eligible", period)
         return where(eligible, annual, 0)

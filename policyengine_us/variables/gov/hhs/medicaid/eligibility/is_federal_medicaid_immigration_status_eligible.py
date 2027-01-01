@@ -145,3 +145,15 @@ def federal_medicaid_immigration_status_eligible(person, period, parameters):
             eligible_immigration_status | compact | lawfully_residing_option_eligible
         )
     return where(own, answer, eligible)
+
+
+def yearly_federal_medicaid_immigration_status_eligible(person, year, parameters):
+    """Keep each yearly answer as entered, including after September 2026."""
+    name = "is_federal_medicaid_immigration_status_eligible"
+    own = _has_own_answer(person, name, year)
+    if own.all():
+        return person(name, year)
+    eligible = federal_medicaid_immigration_status_eligible(person, year, parameters)
+    if not own.any():
+        return eligible
+    return where(own, person(name, year), eligible)

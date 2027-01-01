@@ -1,3 +1,196 @@
+## [2.306.11] - 2027-01-01
+
+### Fixed
+
+- CalWORKs now excludes people who receive California’s Cash Assistance Program for Immigrants (CAPI) all year and leaves their income out of the family’s grant calculation.
+  In Los Angeles County in 2026, a child whose parent receives CAPI and a $7,680 pension gets $8,847 a year instead of $3,531, and a child whose parent receives CAPI without a pension gets $8,847 instead of $11,211.
+  Alameda County no longer pays General Assistance to people receiving CAPI all year.
+- From 2022, household and SPM benefits count Los Angeles County General Relief, worth $2,652 a year for one person or $4,500 for a couple without income. From that year, pensions, interest, unemployment pay and other countable cash received by the claimant reduce the grant in full, so a person with a $30,000 pension gets $0 instead of $2,652. CAPI recipients and parents with a child under 18 no longer qualify.
+  The same exclusion applies to parents of full-time secondary students aged 18, including parents who file separately. Other adult dependents have separate budgets, so an adult child without income can receive $2,652 a year even when the parent's pension exceeds $221 a month.
+- Medicaid now allocates untaxed Social Security between joint filers according to each spouse's benefits. This corrects household income for children who live with only one spouse and are outside the joint return.
+- Wyoming and Hawaii unemployment claims with reported prior payments now use the original weekly limits and remaining balance, and Hawaii credits a waiting week already served.
+  Iowa and Rhode Island now apply the unemployment limits of the day the benefit year began, if it began within the year, and Maine and Oregon use reported filing dates.
+  Dependents' own non-mortgage interest no longer counts in the filers' federal interest deduction, and dependents' Ohio and Delaware income additions no longer count in the filers' state tax, when filing roles are clear.
+
+
+## [2.306.10] - 2027-01-01
+
+### Fixed
+
+- West Virginia child care aid now covers an eligible foster child's care regardless of the foster parents' earnings, even when their own child also attends. In 2026, a foster parent earning $60,000 with both children in care at $710 each per month receives $8,520 instead of $0. The parents' own family qualifies separately and pays the applicable fee for its own child.
+
+  When an own child also attends, foster siblings with a shared parent ID qualify together. In 2026, two siblings receiving $1,700 each per month exceed the $3,151 limit together. Without a shared parent ID, the same children at $693 per place can receive $16,632 a year instead of $0.
+
+
+## [2.306.9] - 2027-01-01
+
+### Fixed
+
+- Fix Medicaid eligibility and Medicare Savings Program payments when another person enters a federal Medicaid immigration status answer. In 2026, this prevents an incorrect $2,434.80 annual Part B payment for a Pennsylvania resident who qualifies for other Medicaid.
+
+
+## [2.306.8] - 2027-01-01
+
+### Fixed
+
+- Missouri TANF now considers a relative who explicitly denies parenthood for optional caretaker inclusion when a child's parent IDs are unknown and no presumed parent remains on the return. A reported parent on another return in the home blocks this inference unless also marked as a non-parent caretaker. In 2026, an aunt with $24,000 in farm profit and one eligible child can receive $1,632 a year instead of $0.
+
+
+## [2.306.7] - 2027-01-01
+
+### Fixed
+
+- From 2023, a Colorado household that enters Denver County by name or code counts as living in Denver for property tax relief without a separate `in_denver` entry. In 2026, a 70-year-old renter with a $20,000 pension and $12,000 in rent gets $584.79 instead of $0.
+- In Georgia, a family's child care bill for children under 18 now counts toward SNAP's dependent care deduction and every other rule that uses `childcare_expenses` when another family in the calculation lists charges by child or the family reports a free place for one child and pays for another. For a parent earning $24,000 with a 14-year-old in 2026, yearly expenses rise from $0 to $6,000 and annual SNAP rises from $1,593 to $3,393. In Georgia, Texas, Vermont and, from 2026, Wyoming, the care credits stay at $0 if every child under 13 has a free place, unless another child turned 13 that year or somebody else on the return has a disability.
+- Iowa's Family Investment Program now counts workers' compensation and disability benefits from an insurer as unearned income. Keep the full disability payment in `disability_benefits` and enter the yearly share paid from the employer's own funds in `disability_benefits_from_employer_funds` so Iowa counts that share as earned income. For a parent and child with only $300 a month from the employer's own funds, leaving the new entry blank gives $732 a year in aid instead of $3,120.
+- Illinois preschool and Prevention Initiative now count a teenage first birth when a parent claimed as a dependent reports only a count of own children and the oldest of them at home is under 18. Without linked children less than 12 years younger, the count must cover everyone at home at least 12 years younger, apart from brothers, sisters and other people's children shown by parent IDs. A child under 12 gets the points only if the child can be that parent's own or the answer for the whole family is entered. A 3-year-old beside a 22-year-old sister and her 4-year-old no longer shares the sister's points when parent IDs show who is who, so a place worth $8,500 a year becomes $0. Another household's entry of `is_child` or `il_isbe_was_teen_parent_at_first_birth` in the same calculation no longer takes these points from a household without that entry. In 2026, a family earning $24,404 with an 18-year-old dependent parent and a 3-year-old child now qualifies for a preschool place worth $8,500 a year for a full day or $3,900 for a half day, up from $0. A qualifying center-based Prevention Initiative place is worth $13,379 in 2026.
+- Kentucky cash aid now leaves out the earnings of a child of 5 to 17 unless the family reports that the child isn't in school.
+  A minor who is a parent, the oldest at home, or entered as a head or spouse still has to report school.
+  A parent of two whose 16-year-old earns $4,800 gets $4,092 for 2026 instead of $3,050.85.
+  If a 16- or 17-year-old has left school, the model assumes attendance until the family reports the departure, giving the family $1,041.15 too much a year at those wages.
+
+
+## [2.306.6] - 2027-01-01
+
+### Fixed
+
+- From April 2025, Louisiana's child care aid (CCAP) also tests the work hours of a grown parent whom somebody else claims as a dependent, if every child in care names that parent and the parent's own entries answer the question: some hours of work but fewer than 20 a week (15 beside a child with special needs), or a no to training, full-time study or a disability. For 2026, a grandparent with $24,000 in wages who claims a parent working 10 hours a week and that parent's child of 4 gets $0 instead of $8,316. Zero hours without such an answer still change nothing.
+- The opt-in Medicaid long-term care financial screen now covers unmarried adult nursing home residents in Utah who are aged, blind or disabled. They pass the income test if their monthly income less $45, the first $125 of pay and eligible medical bills is no higher than the home's private-pay rate.
+
+
+## [2.306.5] - 2027-01-01
+
+### Fixed
+
+- Fixed child care rate calculations that stopped when a household lacked a usable county in Minnesota CCAP, Wisconsin Shares, or Maryland's informal Child Care Scholarship program. Each household now uses its own valid county entry or the state's first county alphabetically.
+- Fixed Hawaii's 20% TANF reduction from September 2009 for families with minor parents. In 2026, a student and an excused school leaver raising a child with no head entered receive $11,820 instead of $9,456 at zero income after two full months.
+- Restored Oklahoma's earned income credit for heads of household who lived apart from their spouse for the last six months and support an adult child at home. At $8,000 of wages in 2026, that can mean $26.90 a year instead of $0. Identify the parent with the child's parent_1_id or parent_2_id. If you enter is_separated, enter HEAD_OF_HOUSEHOLD as filing_status for an eligible parent or the credit can stay at $0 even with parent IDs.
+
+  The filer's own_children_in_household count can identify a child unless other linked children use up the count or the dependent names two other parents. Without links, a dependent brother, sister, niece or nephew can still look like a child if the count is positive or you enter HEAD_OF_HOUSEHOLD. That can overstate the credit by $26.90 a year. Link the actual child to the filer or enter SEPARATE when appropriate. If the child lived at home for half the year or less, enter false for eitc_child_lived_with_taxpayer_more_than_half_year to avoid the same overpayment.
+- Federal income tax now allows only the taxable share of the standard deduction for filers with income exempt under section 933 (Puerto Rico) or 931 (American Samoa), measured by gross income before the business and rental expenses that a filer enters and before a loss of the other holding period. A couple with $40,000 of exempt Puerto Rico income and $50,000 of federal pay owes $3,357.33 before credits in 2026 instead of $1,780.00. Filers without reported exempt territory income see no change.
+- Wyoming POWER now compares income with the payment standard in cents and rounds monthly payments down to whole dollars from July 2026. For a parent and child who pay for their shelter, receive $1,206 in annual child support and have no other income, the 2026 benefit falls from $9,168 to $9,165.
+- Corrected Georgia child care fees, Wisconsin Shares income and Wyoming child care activity eligibility for minors who file alone, live with an adult and have no reported children.
+  Preserved minor parents' status when another household reports a parent. Wyoming still pays nothing when a claimed second parent, named by the child's parent IDs, and a separately filing minor are both idle and no exemption applies.
+
+
+## [2.306.4] - 2027-01-01
+
+### Fixed
+
+- A married parent who lists a spouse in the same home and marital unit and claims a dependent on a separate return now files as married filing separately instead of head of household, unless an entry says that the two are separated or lived apart. With one child and $30,000 of wages in 2026, this parent's federal refund falls from $5,065.62 to $780. A qualifying parent whose spouse was a nonresident alien should enter `filing_status` as `HEAD_OF_HOUSEHOLD` because otherwise the tax can be $1,072 a year too high at $50,000 of wages ($1,620 instead of $548). If the spouses lived apart all year, set `marital_unit_lived_apart` to true, and if one moved out before July and stayed away, set `eitc_spouses_lived_apart_last_six_months` to true on either return: either entry preserves the $5,065.62 refund at $30,000.
+- Montana's itemized casualty loss deduction now counts reported losses from federally declared disasters for 2018 through 2023. With $40,000 of Montana adjusted gross income and a $22,000 loss entirely from a declared disaster, the deduction is $17,900 instead of $0.
+- From July 2023 on, Montana TANF excludes savings that are entered for the unborn child's father when a pregnant woman is the only person in the case. For her husband it excludes what he has beyond her own amount in bank accounts, in stocks or in bonds, because each of the two amounts can hold half of a joint account. So with $4,000 entered for him, nothing for her and no other income or resources she receives $1,700 instead of $0 for the four months before birth in 2026. Her own savings also count beside another home in the calculation that enters a total for its SPM unit.
+- Add an entry for full months in a medical facility in which Medicaid and private insurance together pay more than half of a child’s care, which sets the $30 monthly federal SSI limit. This limit and the one from the existing entry for private insurance now leave out married minors, heads of household and children with an approved temporary stay. In 2026, a Texas child with this entry and no countable income in care all year receives $360 in federal SSI instead of $11,928 and can receive $540 in state supplements. In a private facility, the supplements that the Social Security Administration pays are worked out as if private insurance had set no limit, except in Hawaii, which pays these children no supplement. State rates for Medicaid facilities in the District of Columbia, Hawaii, New Jersey and Vermont leave out children whose limit depends on private insurance, and a Massachusetts child in a facility where Medicaid pays most of the care gets that state’s rate for such facilities. Colorado ends the grant of a child on the facility rate after the first full month in the facility. Under the new entry too, leave parental income out for the child and allocate it among eligible siblings at home.
+
+
+## [2.306.3] - 2027-01-01
+
+### Fixed
+
+- SSI now counts wages and unemployment pay in the months they are paid for qualifying adults whose SSI depends only on their own income and who enter every month. For a 70-year-old in New Jersey who received $10,248 in unemployment pay from May through July 2024, annual SSI rises from $1,308 to $8,487. SNAP follows the same timing for those of these adults who are alone in their SPM unit. Federal work-study students with wages keep the yearly average.
+
+
+## [2.306.2] - 2027-01-01
+
+### Fixed
+
+- Federal broadband discounts for 2021 through 2023 now start in the first funded month in which the entries show that the household qualifies. An Ohio adult who first qualifies through SNAP in November gets $60 instead of $360 in 2022 and $100 instead of $400 in 2021. The whole year still counts when the start is uncertain, for example when an unmarried adult with little income lives with a child and leaves Medicaid enrollment blank. Another household's school meal amount leaves a family's own start month intact. In 2023, a family with independent school meal approval keeps $360, while one first qualifying through November SNAP gets $60. A household enrolled since January 2022 through an unreported provider program or prior benefit would also get $60 despite qualifying for $360. To record earlier enrollment, enter `acp_first_month: 1` or `ebb_first_month: 1`, or report `is_acp_eligible: true` or `enrolled_in_ebb: true` as applicable. A first month alone doesn't make a household eligible. If one household in a run enters a first month or eligibility, enter it for every household.
+- California's infant supplement and expectant parent payment no longer depend on whether another person's foster care dependent status is entered. Beside a household that enters the status for all of 2025, a 19-year-old in a foster family home with one child gets $10,800 for 2025 instead of $0. A foster care or Kin-GAP placement before 2011 no longer stops the calculation of who is eligible for the infant supplement.
+- Include Schedule H household employment taxes in federal tax when employers report qualifying wages. In 2025, $4,000 subject to both payroll and unemployment taxes adds $636. The model applies the Social Security wage cap once per employer, so it can understate the tax of an employer with several highly paid workers.
+- Corrected how Medicaid, CHIP and Nevada child care use reported child counts. A filer's count of own children no longer makes a claimed adult without parent IDs the filer's child if the adult is entered as unrelated or as a parent of the filer or spouse. From age 19, the entered unmarried partner of a filer who is entered as household head isn't the filer's child. In Ohio in 2026, omitting the partner or head entry can still cost $8,012.94 in modeled coverage.
+
+  A count fills several siblings' blank slots only when younger adults at home cannot explain the remaining count. Two Ohio siblings whose IDs name only one of two unmarried parents now count both parents and $72,000 and lose $5,340.08 each in 2026. Once the matched children fill a count, it adds no other young relative without IDs to their household. A child without IDs whom the named parent's return lists, or claims through `medicaid_claiming_tax_unit_id`, stays in it if that parent's own count is blank. With another younger adult relative at home, the children can still receive $10,680.17 too much until their IDs name both parents. An absent parent's ID blocks that slot and can resolve another child's match. Nevada's working mother passes the activity test when she accounts for the grandmother's one reported child.
+- Washington Cascade Care Savings now prices coverage for a return whose federal benchmark is zero all year if immigration status bars an eligible member from the federal credit, no eligible member has other coverage and nobody in the calculation enters `pays_aca_premium`. Separate filing no longer excludes visa holders and qualifying asylum applicants, who can get the aid from 2027. An eligible undocumented resident can receive up to $3,000 in 2026. In 2027, the maximum is $2,220 per person. An entered annual plan price, or all twelve monthly prices, caps the aid, and reported months of family Medicaid no longer count toward it if all buyers have the same number of them. The premium tax credit and federal benchmark are unchanged. `enrolls_in_aca_marketplace` becomes true for a household that receives aid only through this change, and can become false if an entered plan price ends a household's only aid. See the [final 2027 policy, sections 4 and 5](https://www.wahbexchange.org/content/dam/materials/communications/policy/2026/Final_PY_2027_Cascade_Care_Savings_Policy.pdf#page=6) and [monthly amounts memo](https://www.wahbexchange.org/content/dam/materials/communications/legislative/2026/PY-2027-CCS-PMPM-MethodologyMemo.pdf#page=1).
+
+
+## [2.306.1] - 2027-01-01
+
+### Fixed
+
+- Arkansas TEA now excludes a parent and their income and resources when another parent or caretaker remains at home, no other TEA family shares the unit, and both `is_incarcerated` and `ssi_in_public_institution_full_month` are true for that parent for two or more consecutive full months. One full month alone changes nothing, because the 45-day temporary absence rule can still cover it. A family already on TEA (`is_tanf_enrolled` or `receives_tanf`) keeps the full grant for the month in which the parent goes to jail, unless the parent was also in jail for part of the month before. For January that needs `is_incarcerated` entered as false for the December before. If another household in the same calculation enters that December, a blank counts as false. When SSI stops during a full year in jail, a mother and child receive $1,944 instead of $2,448 a year, correcting a $504 annual overpayment. SNAP doesn't count that person's savings either while the family receives TEA. In 2026 a mother and a child of 7 whose jailed father has $5,000 in savings receive $1,944 of TEA instead of nothing and keep $9,489 of SNAP. SNAP still counts him as a member of the household, and without him it would be $6,600. The usual rules apply again on release. If no caretaker is identified at home, the usual rules stay in place.
+- Louisiana FITAP now counts an adult SSI recipient’s earnings after deductions and unrestricted unearned income when testing whether a caretaker of children on SSI qualified from October 2017 through April 2023.
+
+
+## [2.306.0] - 2027-01-01
+
+### Added
+
+- Added an input for the health insurance premiums an S corporation pays for a more-than-2% shareholder (`s_corp_shareholder_health_insurance_premiums`), which stay in income tax wages but leave Social Security, Medicare and federal unemployment tax wages, the state payroll taxes that use those wages, Hawaii temporary disability insurance wages and the earned income that Medicaid long-term care counts.
+
+### Changed
+
+- A merge waits for a test machine only once before its version is made.
+
+### Fixed
+
+- From September 2021, Hawaii child care aid no longer assumes that a caretaker's own parent on a separate return, or that parent's husband or wife, is the child's second parent, unless another adult is a dependent on the caretaker's return or the named parent is entered as a grandparent raising a grandchild. In 2026, a mother earning $38,400 who names her nonworking mother and pays $7,200 for her four-year-old's care can receive $4,512 a year instead of $0. A brother claiming his sister with the same entries also gets $4,512, or up to $7,200 with less pay, but naming their nonworking mother in the sister's parent_1_id restores the correct $0. A grown child who names both parents no longer uses up another adult's count of own children, except that of a stepparent who is married to one of them and at least 15 years older than the grown child.
+- Homes in Chugach, Copper River, Kusilvak, Oglala Lakota and Connecticut's planning regions that enter the current county code now get HUD rents and income limits for years when HUD listed the place under an older code.
+  In 2025, a Hartford-area tenant (09110) with $12,000 in wages and $18,000 in rent for one bedroom gets $12,072 in housing aid instead of $0.
+  In two of Western Connecticut's 18 towns, the lower one-bedroom rent means a tenant can get up to $7,932 too much that year ($22,560 − $14,628) unless they enter the town's rent as `hud_fair_market_rent`.
+- Fixed the Iowa Medicaid income trust check, and the Texas couple budget when Oklahoma households are in the same simulation, to leave out health savings account payroll contributions and employer dependent care benefits, as Medicaid long-term care gross earned income does.
+- Married people filing separately now get the additional standard deduction for a spouse aged 65 or older or a blind spouse who is in the same marital unit, when `separate_filer_spouse_exemption_eligible` indicates that the spouse had no income, files no return and cannot be claimed as a dependent by anyone else. A spouse with gross income in the model doesn't count. If the spouses live together, that includes a spouse with any Social Security benefits. In 2025, a 69-year-old filer with a blind 72-year-old qualifying spouse gets a standard deduction of $20,550 instead of $17,350.
+- Correct two expected amounts in tests of cash aid (TANF): in Virginia for a home with a grandmother and a mother who each have a child, and in D.C. for a parent and a pupil who both work. No calculation changes.
+
+
+## [2.305.19] - 2027-01-01
+
+### Fixed
+
+- Household income for Lifeline and the federal broadband discounts now includes a dependent's dependent care benefits from an employer from 2016 on, if the model knows that they're taxable (26 U.S.C. 129(a)(2)(B) and 152(b)(1)). In 2025 $2,000 of such benefits raise a household's income from $28,000 to $30,000 and reduce Lifeline from $111 to $0. If the employee forfeited part of them, enter that part in `dependent_care_employer_benefits_forfeited_or_carried_forward`, because a blank counts as none. In California that household now qualifies only under the state's own income limits, which pay for a phone and not for internet. Income is also added up to the cent, so at exactly $39,440 in 2023 two people get $360 from the Affordable Connectivity Program.
+
+  For 2012 to 2015 the older definition of income applies (47 CFR 54.400(f), 77 FR 12967). All Social Security counts, as it already did in 2015, and so does SSI that is entered. An unrelated adult who files no return now counts in 2015 too. Two new entries, `fcc_occasional_job_pay` and `fcc_student_aid_in_income`, take out irregular pay from small jobs and student aid that the person's income already includes. If you enter `irs_gross_income` for these years, enter the complete total with all Social Security and without SSI. The model pays no Lifeline before 2015.
+
+  The tax definition is still used for all of 2016, although it applies only from December 2, 2016 (81 FR 33026, 81 FR 67922), because annual entries can't say when a household applied.
+- Washington Working Connections Child Care now counts approved activity hours for a second parent claimed as a dependent. For an Adams County family with $36,000 in wages, a $12,000 child care bill and 150 approved hours a month for that parent, annual aid rises from $0 to $11,103 in 2026.
+
+
+## [2.305.18] - 2027-01-01
+
+### Fixed
+
+- For care home residents who first qualify by age, Delaware and District of Columbia supplements now start with SSI in the month after they turn 65. For someone turning 65 on July 15, 2026 with no income, the annual supplement is $700 instead of $840 in a Delaware certified residential care home and $3,405 instead of $4,086 in a District adult foster care home with 30 residents.
+- From June 2019, Kentucky's child care aid no longer treats a grown sibling filing a separate tax return as the child's other parent when every eligible child with a missing parent ID names the same parent in the home as the sibling. In 2025, a Jefferson County parent earning $12,000 with a grown child earning $36,000 and a four-year-old in full-day care receives $9,840 a year instead of $7,200.
+
+
+## [2.305.17] - 2027-01-01
+
+### Fixed
+
+- Alabama's itemized deductions now include federal self-employment tax paid during the year for earlier years when entered as `al_self_employment_tax_paid_for_earlier_years`. For a parent with $40,000 in wages and a 16-year-old child, entering $4,238.87 paid in 2025 for a business that closed in 2024 reduces Alabama income tax from $1,607 to $1,395.06.
+- Florida's Temporary Cash Assistance now gives rent entered for the current year priority over pre-subsidy rent carried over from an earlier year. A parent with one child, $900 in prior-year gross rent, $14,400 in rent for 2026 and $1,200 reported for January now receives $2,892 in 2026 instead of $1,979.
+- When another return supplies dependent answers, a filer's own gifts and real estate taxes count again if the filer cannot be a dependent, as for a 54-year-old parent with a $96,000 pension and a married child aged 18 ($8,700 of state and local taxes in 2026 instead of $1,500).
+  Payments by a 39-year-old partner earning $70,000 also count again when the owner enters `is_tax_unit_spouse: false` only for themselves ($7,900 a year instead of $1,500), so enter `is_tax_unit_spouse: false` for a brother or sister on the return and `is_tax_unit_dependent: true` for a dependent who pays taxes or gives.
+- Hawaii now counts need-based VA pensions in full when using November and December income to calculate January and February care home supplements.
+- Count qualified battered noncitizens and people with T status or a prima facie T application for Medicaid and CHIP after the five-year wait through September 2026 and without the wait where states cover lawfully residing children or pregnant people. This can also increase Medicare premium assistance and Lifeline benefits, and it can reduce premium tax credits for people who now count for Medicaid or CHIP.
+- Correct two expected amounts in tests of cash aid (TANF): in Virginia for a home with a grandmother and a mother who each have a child, and in D.C. for a parent and a pupil who both work. No calculation changes.
+- For 2015 through 2020, Alabama itemized deductions now exclude dependents’ employee Social Security, Medicare and self-employment taxes and use the filers’ earlier-year self-employment tax payment when entered.
+- From 2025, Vermont's earned income tax credit pays the full federal credit to filers whose child dependents are all too old to be qualifying children, if the children are entered as persons or `eitc_child_count` is entered.
+  Vermont's medical deduction also leaves out the fees entered in `vt_excluded_continuing_care_fees` for tax years 2019 to 2024.
+- Count both parents' savings and apply the two-parent SSI resource allowance through the month their child turns 18 when monthly ages and household child counts identify both parents. This can change 2026 SSI by up to $11,928 in either direction for a child receiving the full federal rate.
+
+
+## [2.305.16] - 2027-01-01
+
+### Fixed
+
+- The federal child and dependent care credit now leaves out child care that a subsidy paid for, and no longer counts unassigned charges for a child who doesn't share the bill. If the subsidy paid for a teen's care, the credit can come out too low.
+
+
+## [2.305.15] - 2027-01-01
+
+### Fixed
+
+- Delaware couples who enter the federal casualty loss deduction and only one spouse's disaster loss now split the deduction in proportion to both losses when it exceeds the stated loss but fits within their combined losses. With losses of $20,000 each and a $31,900 deduction, each column now shows $15,950 instead of $31,900 in one and $0 in the other.
+
+
+## [2.305.14] - 2027-01-01
+
+### Fixed
+
+- Minnesota's Family Investment Program counts the farm profit of adult parents and their spouses as earned income from August 2016 onward, unless they get SSI or are under 20 and in school at least half time. A farm loss counts as zero. In June 2026, a parent of 35 with two children and $48,000 in annual farm profit gets no MFIP cash, down from $778 a month.
+- Fixed Maryland's 529 subtraction for joint returns from 2016 onward when partial gift lists and one spouse's total leave a balance for the other spouse. In a sample of 48,010 simulated couples, 28,447 estimates moved closer to the legal amount and 3,019 moved farther away. If one spouse lists $1,000 for one child and the other gives $5,000 without listing gifts, the annual estimate falls from $5,000 to $3,500. That is correct for one child, but two equal gifts allow $6,000. Enter two beneficiaries on the other spouse to avoid a $2,500 annual understatement.
+
+
 ## [2.305.13] - 2027-01-01
 
 ### Fixed
