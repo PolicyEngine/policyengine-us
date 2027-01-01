@@ -64,7 +64,7 @@
 # Hourly care needs fewer than 25 hours a week and fewer than five on any day
 # from March 2024, and fewer than 30 and six before (Child Care Bulletin 24-04,
 # page 3).
-- name: Hours that rule out hourly care are billed by the week.
+- name: Hours that rule out hourly care are billed by the day or the week.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -75,8 +75,9 @@
     childcare_attending_days_per_month: [20, 9, 20]
   output:
     # 4 hours on 20 days is 20 a week, so 80 hours a month. The other two are
-    # over a limit: 52 / 12 weeks.
-    ca_calworks_child_care_time_coefficient: [80, 4.33, 4.33]
+    # over a limit: nine days of five hours by the day (Child Care Bulletin 25-23,
+    # page 6), and 20 days by the week, 52 / 12.
+    ca_calworks_child_care_time_coefficient: [80, 9, 4.33]
 
 - name: Five hours a day still allow hourly care in February 2024.
   period: 2024-02

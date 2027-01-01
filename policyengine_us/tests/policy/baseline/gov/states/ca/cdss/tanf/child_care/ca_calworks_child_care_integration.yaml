@@ -547,15 +547,25 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30, earned_income: 12_000}
-      child: {age: 8, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 5, childcare_days_per_week: 2}
+      parent: {age: {2024: 30}}
+      child:
+        age: {2024: 8}
+        ca_calworks_child_care_time_category: DAILY
+        childcare_hours_per_day: {2024: 5}
+        childcare_days_per_week: {2024: 2}
     spm_units:
-      spm_unit: {members: [parent, child], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      spm_unit:
+        members: [parent, child]
+        ca_calworks_child_care_eligible: {2024: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 24_000}
     households:
-      household: {members: [parent, child], state_code: CA, county: KINGS_COUNTY_CA}
+      household:
+        members: [parent, child]
+        state_code: {2024: CA}
+        county: {2024: KINGS_COUNTY_CA}
   output:
     # 145.21 * 52 / 12. Daily care is six hours or more (Bulletin 24-04, page 3).
-    ca_calworks_child_care: 629.24
+    ca_calworks_child_care_payment: [0, 629.24]
 
 - name: Two days of five hours are paid by the day in January 2026.
   period: 2026-01
