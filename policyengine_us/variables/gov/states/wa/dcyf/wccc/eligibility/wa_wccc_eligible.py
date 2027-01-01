@@ -42,18 +42,18 @@ def _has_idle_second_parent(spm_unit, period, parameters):
     # can provide care. Check the links for each child separately.
     student = person("wa_wccc_high_school_parent", period)
     p = parameters(period).gov.states.wa.dcyf.wccc
+    age = person("age", year)
+    limit = p.eligibility.income.equivalency_age_limit
+    secondary = person("is_in_secondary_school", year)
     waived_student = person.filled_array(False)
     if p.copay.equivalency_waiver_applies:
         # Another person's answer can fill a blank with False. Infer school
         # attendance only where the parent left the corresponding entry blank.
-        age = person("age", year)
         k12 = where(
             reported(person, "is_in_k12_school", year),
             person("is_in_k12_school", year),
             (age >= 5) & (age <= 17),
         )
-        secondary = person("is_in_secondary_school", year)
-        limit = p.eligibility.income.equivalency_age_limit
         studying = (k12 & ((age >= 14) | secondary)) | (
             ~k12 & secondary & (age <= limit)
         )
@@ -107,7 +107,12 @@ def _has_idle_second_parent(spm_unit, period, parameters):
             ],
         )
         | _has_approved_hours(person, period)
-        | person("is_full_time_student", year)
+        # Secondary attendance also implies full-time study by default.
+        # Only an independent answer can qualify it a second way.
+        | (
+            person("is_full_time_student", year)
+            & (~secondary | reported(person, "is_full_time_student", year))
+        )
         | person("is_full_time_college_student", year)
         # WAC 110-15-0045(1)(e)(ii) asks for work or work-study beside part-time
         # courses. Approved hours count both. Part-time college alone keeps the
@@ -119,7 +124,9 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         | person("is_snap_employment_training_student", year)
         | person("is_snap_employment_training_or_work_incentive_student", year)
         | person("is_in_k12_school", year)
-        | person("is_in_secondary_school", year)
+        # RCW 43.216.814(2) limits equivalency training for a parent
+        # claimed by someone outside the family. K-12 qualifies above.
+        | (secondary & ((age <= limit) | ~person.spm_unit.any(outside)))
         | person("is_disabled", year)
         | person("is_permanently_and_totally_disabled", year)
         | person("is_severely_disabled", year)

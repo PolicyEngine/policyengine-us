@@ -208,9 +208,9 @@
       unit: {<<: *spm, members: *four}
     households: &four_house
       unit: {<<: *house, members: *four}
-  # WAC 110-15-0015(1)(b)(i): the family is both parents and their child. One
-  # parent may be unable to give care while the other works, 110-15-0020(2)(a).
-  # Neither works, and the grandmother's work isn't theirs, so $0.
+  # WAC 110-15-0015(1)(b)(i) puts the grandmother outside the family.
+  # WAC 110-15-0020(2)(a) requires an approved activity from each parent.
+  # Both are idle, so the subsidy is $0 for the month.
   output: *denied
 
 - name: Grandmother claims both working parents and grandchild
@@ -900,3 +900,58 @@
     <<: *school_pair_reversed
     people: {neighbor: *school_neighbor, worker: *school_gran, parent: *declined, child: *school_child, fourth: *father}
   output: {wa_wccc: [0.0000, 0.0000]}
+
+# RCW 43.216.814(2)-(3) covers equivalency training through age 21.
+# WAC 110-15-0015(1)(a) excludes the grandmother. At 20 and 21 the
+# bill is covered (12 × 600). At 22 no approved activity remains.
+- name: Claimed mother in equivalency training at 22
+  keywords: [wccc_family_links]
+  period: 2026
+  input: &training_only
+    people: &training_people
+      worker: {<<: *worker, age: 55, employment_income: 37_000}
+      parent: &trainee {<<: *parent, age: 22, parent_1_id: 1, is_in_secondary_school: true, is_in_k12_school: false}
+      child: {<<: *one, age: 2, parent_1_id: 2}
+    tax_units: {unit: {members: *members}}
+    spm_units: {unit: {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    households: {unit: {<<: *house, county_str: KING_COUNTY_WA}}
+  output: {wa_wccc: 0.0000}
+
+- name: Claimed mother in equivalency training at 21
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    <<: *training_only
+    people: {<<: *training_people, parent: {<<: *trainee, age: 21}}
+  output: {wa_wccc: 7_200.0000}
+
+- name: Claimed mother in equivalency training at 20
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    <<: *training_only
+    people: {<<: *training_people, parent: {<<: *trainee, age: 20}}
+  output: {wa_wccc: 7_200.0000}
+
+- name: A 17-year-old head with school omitted is assumed to attend high school
+  keywords: [wccc_family_links]
+  period: 2026
+  input: &teen_claims_parent
+    people: &teen_parents
+      worker: &minor_head {<<: *worker, age: 17, employment_income: 16_000}
+      parent: {<<: *parent, age: 20}
+      child: {<<: *child, age: 1}
+    tax_units: {unit: {members: *members}}
+    spm_units: {unit: {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    households: {unit: {<<: *house, county_str: KING_COUNTY_WA}}
+  # RCW 43.216.814(1)-(3). For a student, 12 × 600 despite the idle co-parent.
+  output: {wa_wccc: 7_200.0000}
+
+- name: A 17-year-old head reports leaving school and claims an idle co-parent
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    <<: *teen_claims_parent
+    people: {<<: *teen_parents, worker: {<<: *minor_head, is_in_k12_school: false}}
+  # WAC 110-15-0020(2)(a). No student exemption, so the idle co-parent bars aid.
+  output: {wa_wccc: 0.0000}
