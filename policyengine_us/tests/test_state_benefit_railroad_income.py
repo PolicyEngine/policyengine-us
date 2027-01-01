@@ -527,12 +527,19 @@ NO_RAILROAD_INCOME = {
     + "mn/dcyf/ccap/income/countable_income/rsdi_sources.yaml": SOCIAL_SECURITY_ONLY,
     _STATES + "ms/dom/wd/eligibility/income/sources/unearned.yaml": UNRESOLVED,
     _STATES + "mt/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
+    # EP-300 300.09 B.4.a.v, page 13.
+    _STATES + "nc/ncdhhs/lieap/medical_deduction_programs.yaml": (
+        "The manual gives the medical deduction to a railroad pensioner who is "
+        "also eligible for Medicare. The list tests each entry alone, so "
+        "railroad benefits would reach pensioners without Medicare."
+    ),
     _STATES + "nc/ncdhhs/scca/income/sources.yaml": UNRESOLVED,
     _STATES + "nd/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
     _STATES + "nh/dhhs/ccap/income/countable_income/sources.yaml": NH_CCAP,
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
+    _STATES + "tx/tdhca/ceap/vulnerable/disability_indicators.yaml": SIGNAL,
     # Read both with the per-applicant income rules that
     # PolicyEngine/policyengine-us#12304 tracks.
     _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
@@ -930,11 +937,13 @@ FEDERAL_GAPS = {
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
+    "is_chip_eligible_child": "CHIP test for a child: premiums in 11 states",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
     # aca_magi reads the federal gross income sources itself for a tax family
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_ptc_before_filing_gate": "Credit before the return: WA premium help",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of

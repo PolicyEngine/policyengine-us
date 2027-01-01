@@ -76,7 +76,7 @@ def _include_nonresident(person, period, source, amount):
     if np.all(resident):
         return amount
     if source == _GAINS:
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         other = person("long_term_capital_gains", period) + carryover
     else:
         partnership = person("partnership_income", period)
@@ -109,6 +109,8 @@ def modified_gross_income(tax_unit, period, parameters, *, rebate=False):
 
 
 def _supplied_returns(tax_unit, period, name):
+    from policyengine_core.periods import period as to_period
+
     # Core fills omitted rows with zero if anyone enters this variable.
     # A zero entered explicitly still replaces that return's sources.
     sim = tax_unit.simulation
@@ -118,15 +120,23 @@ def _supplied_returns(tax_unit, period, name):
         or {}
     )
     rows = situation.get("tax_units", {})
+    # Core stores an entry or an axis without a year in the standard year.
+    standard = getattr(sim, "_ltss_builder_default_period", None) or getattr(
+        sim, "default_input_period", None
+    )
+
+    def this_year(key):
+        if key is not None:
+            return to_period(str(key)) == period
+        return standard is None or to_period(standard).start.year == period.start.year
 
     def entered(row):
         value = row.get(name)
         if isinstance(value, dict):
             return any(
-                str(key) == str(period) and item is not None
-                for key, item in value.items()
+                this_year(key) and item is not None for key, item in value.items()
             )
-        return value is not None
+        return value is not None and this_year(None)
 
     mask = [entered(row) for row in rows.values()]
     # Unlisted returns follow the listed ones at each point on the axes.
@@ -135,7 +145,7 @@ def _supplied_returns(tax_unit, period, name):
     mask.extend([False] * (tax_unit.count // points - len(mask)))
     for group in axes:
         for axis in group:
-            if axis["name"] == name and str(axis.get("period", period)) == str(period):
+            if axis["name"] == name and this_year(axis.get("period")):
                 mask[axis.get("index", 0)] = True
     if not any(mask):
         # Flat inputs and arrays supplied directly cover all returns.
