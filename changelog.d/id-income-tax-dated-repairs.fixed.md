@@ -1,3 +1,3 @@
 Idaho now counts long-term care premiums used on Schedule A when choosing between itemized and standard deductions.
-The long-term care subtraction uses the full health premium amount on Form 39R worksheet line 8 even when fewer premiums qualify for the Idaho health subtraction.
-When a return supplies both the Schedule A medical subtotal and its long-term care component, Idaho uses that component to calculate the subtraction.
+When a return reports a medical subtotal without an exclusion or qualifying health premiums, Idaho keeps premiums deducted on Schedule 1 off Form 39R worksheet line 1, regardless of another return's entries.
+The long-term care amount counted on Schedule A cannot exceed eligible premiums left after the Schedule 1 deduction.

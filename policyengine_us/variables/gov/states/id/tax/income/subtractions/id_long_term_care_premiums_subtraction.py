@@ -97,7 +97,7 @@ def long_term_care_amounts(tax_unit, period, parameters):
 
         # Line 2 excludes premiums already deducted on line 14.
         schedule_a_care = max_(0, eligible - deducted_elsewhere)
-        # An entered Schedule A split already excludes premiums on line 14.
+        # An entered split cannot include more than remains after line 14.
         # Keep the estimate for returns with no split, even in a mixed batch.
         care_component = "itemized_medical_expenses_long_term_care_premiums"
         supplied = reported(tax_unit, "itemized_medical_expenses", period) & reported(
@@ -105,11 +105,24 @@ def long_term_care_amounts(tax_unit, period, parameters):
         )
         if supplied.any():
             schedule_a_care = where(
-                supplied, max_(0, tax_unit(care_component, period)), schedule_a_care
+                supplied,
+                min_(schedule_a_care, max_(0, tax_unit(care_component, period))),
+                schedule_a_care,
             )
-        # Line 12 is line 6 less line 8, the amount used for health insurance.
+        # Line 12 is line 6 less line 1 (Schedule A health premiums), floored at zero.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
         health = health_premiums_line_8(tax_unit, period)
+        # A subtotal without its exclusion doesn't show whether Schedule A held
+        # premiums deducted on Schedule 1; keep them off line 1.
+        qualifying = "id_qualified_health_insurance_premiums"
+        missing_exclusion = (
+            reported(tax_unit, "itemized_medical_expenses", period)
+            & ~reported(tax_unit, "itemized_medical_expenses_applied_exclusion", period)
+            & ~reported(tax_unit, qualifying, period)
+        )
+        health = where(
+            missing_exclusion, min_(health, tax_unit(qualifying, period)), health
+        )
         available = max_(0, paid - deducted_elsewhere)
         overlap = min_(schedule_a_care, max_(0, medical - health))
         return available, min_(available, overlap)
