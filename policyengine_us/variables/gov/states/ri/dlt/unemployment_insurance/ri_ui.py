@@ -199,9 +199,11 @@ class ri_ui(Variable):
     dependency/custody adjudication; the § 28-44-7 rounding of partial-week
     wages up to the next dollar for weeks after June 30, 2029 (whole-dollar
     earnings are unaffected); and the natural-disaster or state-of-emergency
-    waiting-week waiver. Parent IDs and ri_ui_court_appointed_ward identify
-    dependent minor children and wards, while adult children need a parent
-    link, permanent and total disability, and no wages.
+    waiting-week waiver. For a sole dependent minor whose IDs name both
+    natural parents elsewhere, report one own child in own_children_in_household
+    for a stepchild. Enter ri_ui_court_appointed_ward for a minor ward.
+    For adult children the model uses a parent link, permanent and total
+    disability and no wages as a proxy for inability to earn wages.
 
     Years before 2025: the minimum wage and the lowest weekly amount start in
     2025, and the rules for earnings in a claimed week start in May 2021.

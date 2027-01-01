@@ -35,6 +35,17 @@ class ri_ui_dependent_allowance(Variable):
         )
         own_adult = dependent & ~minor & names_filer & incapable
         count_in_unit = tax_unit.sum(own_minor | own_adult)
+        # Both natural parents can be named for a stepchild. Use the
+        # claimant's own-child count only when there is one possible child.
+        first = person("parent_1_id", period)
+        second = person("parent_2_id", period)
+        both_named = (first != 0) & (second != 0) & (first != second)
+        sole_stepchild = (
+            (person("own_children_in_household", period) == 1)
+            & (tax_unit.sum(dependent) == 1)
+            & tax_unit.any(dependent & minor & both_named)
+        )
+        count_in_unit = max_(count_in_unit, sole_stepchild)
         # § 28-44-6(b)(1) pays the allowance to an individual to whom benefits
         # are payable, for that individual's own children, and (b)(5) lets
         # only one claimant take each dependent. A person claims when

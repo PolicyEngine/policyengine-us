@@ -389,3 +389,42 @@
       d: {<<: *default_claim, person_id: 7}
       adult: {<<: *grown, parent_2_id: 0, ri_ui_court_appointed_ward: false}
   output: {ri_ui: [19_370, 0, 20_332, 0, 20_332, 0, 20_332, 0]}
+
+# § 28-44-6(b)(1): 26 * (745 + floor(.05 * 745)) = 20,332 for
+# the stepchild. Identical parent IDs give the non-guardian aunt 26 * 745.
+- name: A sole nine-year-old stepchild and a niece in separate families
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *claim, own_children_in_household: 1}
+      stepchild: {<<: *niece, age: 9}
+      aunt: {<<: *claim, person_id: 3, own_children_in_household: 0}
+      niece: {<<: *niece, person_id: 4, age: 9}
+    tax_units:
+      one: &step_family {members: [claimant, stepchild]}
+      two: &aunt_family {members: [aunt, niece]}
+    households:
+      one: {<<: *step_family, state_code: RI}
+      two: {<<: *aunt_family, state_code: RI}
+  output: {ri_ui: [20_332, 0, 19_370, 0]}
+
+# § 28-44-6(b)(1): a ward adds 26 * floor(.05 * 745) = 962 to 19,370.
+- name: Court-appointed guardian shares a parent with the ward
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: {<<: *claim, age: 30, parent_1_id: 101}
+      child: {<<: *unknown, age: 12, parent_1_id: 101, ri_ui_court_appointed_ward: true}
+  output: {ri_ui: [20_332, 0]}
+
+# § 28-44-6(b)(1): only the ward qualifies, 26 * (745 + 37) = 20,332.
+- name: Grandchild with one parent ID and a court-appointed grandparent
+  period: 2026
+  input:
+    <<: *three
+    people:
+      claimant: *claim
+      daughter: {<<: *own, age: 20}
+      baby: {<<: *own, person_id: 3, age: 1, parent_1_id: 2, ri_ui_court_appointed_ward: true}
+  output: {ri_ui: [20_332, 0, 0]}
