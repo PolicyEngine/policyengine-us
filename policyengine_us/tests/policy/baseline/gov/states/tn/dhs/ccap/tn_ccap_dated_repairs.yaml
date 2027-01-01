@@ -147,3 +147,59 @@
     households: {three: *three_home, two: *two_home, one: *one_home}
   output:
     tn_ccap: [7006.8000, 0.0000, 0.0000]
+
+# The 19-year-old is the spouse, leaving the 40-year-old as caretaker.
+# $21,600 / 12 = $1,800. Waived through September, then
+# floor($90 / 4.3) * 4.3 = $86 monthly. $3,840 - 3 * $86 = $3,582.
+- name: Disabled youth marked as household spouse with a spouse and parent present.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: &parent {age: 40, employment_income: 21600, is_household_head: false}
+      youth: &youth {age: 17, is_disabled: true, is_in_k12_school: false, is_household_head: false, is_household_spouse: true, shares_childcare_bill: true}
+      spouse: &spouse {age: 19, is_household_head: false}
+    marital_units:
+      couple: &couple {members: [spouse, youth]}
+      single: &single {members: [parent]}
+    tax_units:
+      family: &with_parent {members: [parent, youth, spouse]}
+    spm_units:
+      family: &youth_bill {<<: *with_parent, meets_ccdf_activity_test: true, is_tanf_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3840}
+    households:
+      family: &youth_home {<<: *with_parent, state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap: 3582.0000
+
+- name: Youth with assigned care and a parent followed by scheduled youth with only a spouse.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      youth: *youth
+      spouse: *spouse
+      teen: &teen {age: 17, is_disabled: true, is_in_k12_school: false, is_household_head: false, is_household_spouse: true, childcare_hours_per_week: 34}
+      mate: *spouse
+    marital_units: {couple: *couple, single: *single, pair: &pair {members: [mate, teen]}}
+    tax_units: {family: *with_parent, pair: *pair}
+    spm_units:
+      family: *youth_bill
+      pair: &pair_bill {<<: *youth_bill, members: [mate, teen]}
+    households:
+      family: *youth_home
+      pair: &pair_home {<<: *youth_home, members: [mate, teen]}
+  output:
+    tn_ccap: [3582.0000, 0.0000]  # A spouse alone cannot be the caretaker.
+
+- name: Scheduled youth with only a spouse followed by youth with assigned care and a parent.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: {teen: *teen, mate: *spouse, parent: *parent, youth: *youth, spouse: *spouse}
+    marital_units: {pair: *pair, couple: *couple, single: *single}
+    tax_units: {pair: *pair, family: *with_parent}
+    spm_units: {pair: *pair_bill, family: *youth_bill}
+    households: {pair: *pair_home, family: *youth_home}
+  output:
+    tn_ccap: [0.0000, 3582.0000]
