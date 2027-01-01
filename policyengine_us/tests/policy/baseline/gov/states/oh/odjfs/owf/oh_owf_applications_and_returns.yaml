@@ -471,3 +471,120 @@
   output:
     # 9 x $446 and 4 x $446.
     oh_owf: [4014.0000, 1784.0000]
+
+- name: In 2026 a family turned down in January gets nothing when private care starts in February
+  period: 2026
+  input: &refused
+    people:
+      parent: {age: 35, employment_income: 12000}
+      child: {age: 7}
+    spm_unit: &care
+      oh_owf_application_date: {2026-01: "2026-01-01"}
+      oh_owf_verified_private_child_care: {2026-01: 0, 2026-02: 375, 2026-03: 375, 2026-04: 375, 2026-05: 375, 2026-06: 375, 2026-07: 375, 2026-08: 375, 2026-09: 375, 2026-10: 375, 2026-11: 375, 2026-12: 375}
+    household: {state_code: OH}
+  output:
+    # $1,000 > $881.25 in January. No later application.
+    oh_owf: 0
+
+- name: In 2026 the same family gets eleven months after a new application on February 1
+  period: 2026
+  input:
+    <<: *refused
+    spm_unit:
+      <<: *care
+      oh_owf_application_date: {2026-01: "2026-01-01", 2026-02: "2026-02-01"}
+  output:
+    # $1,000 - $375 = $625 <= $881.25. ($1,000 - $250) / 2 - $375 = $0. 11 x $521.
+    oh_owf: 5731
+
+- name: In 2026 a family turned down in April that never applies again gets nothing
+  period: 2026
+  input:
+    people:
+      denied: *denied
+      child: {age: 8}
+      accepted: *accepted
+      second: {age: 8}
+    spm_units:
+      a: &never_again {members: [denied, child], oh_owf_application_date: {2026-04: "2026-04-01"}}
+      b: &once {members: [accepted, second], oh_owf_application_date: {2026-04: "2026-04-01"}}
+    households: {a: *first_home, b: *second_home}
+  output:
+    # April's $1,800 is over the limit. The other family gets 9 x $446.
+    oh_owf: [0, 4014]
+
+- name: In 2026 the same two families in reverse order
+  period: 2026
+  input:
+    people:
+      accepted: *accepted
+      second: {age: 8}
+      denied: *denied
+      child: {age: 8}
+    spm_units: {b: *once, a: *never_again}
+    households: {b: *second_home, a: *first_home}
+  output:
+    oh_owf: [4014, 0]
+
+- name: In 2026 a worker laid off in April who applies on April 16 is paid from May
+  period: 2026
+  input: &laid_off
+    people:
+      worker: {age: 35, tanf_gross_earned_income: {2026-01: 1800, 2026-02: 1800, 2026-03: 1800, 2026-04: 1800, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child: {age: 8}
+    spm_unit:
+      oh_owf_application_date: {2026-04: "2026-04-16"}
+    household: {state_code: OH}
+  output:
+    # April's $1,800 is over the limit. The county has until May 16. 8 x $521.
+    oh_owf: 4168
+
+- name: In 2026 a second application in September shows that the one in April was turned down
+  period: 2026
+  input:
+    <<: *laid_off
+    spm_unit:
+      oh_owf_application_date: {2026-04: "2026-04-16", 2026-09: "2026-09-01"}
+  output:
+    # 4 x $521.
+    oh_owf: 2084
+
+- name: In 2026 a grandparent's link leaves the spouse's other home unchanged
+  period: 2026-01
+  input:
+    people:
+      a: &first_spouse {age: {2026: 60}, person_id: {2026: 1}}
+      daughter: &daughter {age: {2026: 35}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child: &grandchild {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      b: &second_spouse {age: {2026: 60}, person_id: {2026: 4}}
+      on_ssi: &on_ssi {age: {2026: 33}, person_id: {2026: 5}, parent_1_id: {2026: 4}, receives_ssi: {2026: true}}
+      second: &other_grandchild {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    tax_units: &three_returns
+      couple: {members: [a, b]}
+      first: {members: [daughter, child]}
+      other: {members: [on_ssi, second]}
+    spm_units:
+      home_a: &unit_a {members: [a, daughter, child]}
+      home_b: &unit_b {members: [b, on_ssi, second]}
+    households:
+      home_a: &home_a {members: [a, daughter, child], state_code: {2026: OH}}
+      home_b: &home_b {members: [b, on_ssi, second], state_code: {2026: OH}}
+  output:
+    # Mother and child in the first home, grandparent and child in the second.
+    oh_owf: [521, 521]
+
+- name: In 2026 the spouse's home comes first
+  period: 2026-01
+  input:
+    people:
+      b: *second_spouse
+      on_ssi: *on_ssi
+      second: *other_grandchild
+      a: *first_spouse
+      daughter: *daughter
+      child: *grandchild
+    tax_units: *three_returns
+    spm_units: {home_b: *unit_b, home_a: *unit_a}
+    households: {home_b: *home_b, home_a: *home_a}
+  output:
+    oh_owf: [521, 521]

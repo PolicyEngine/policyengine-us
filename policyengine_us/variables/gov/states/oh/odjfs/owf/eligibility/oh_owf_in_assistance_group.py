@@ -48,7 +48,9 @@ class oh_owf_in_assistance_group(Variable):
             grandparent[index[linked]] = True
         grandparent &= ~parent
         filer = person("is_tax_unit_head_or_spouse", year)
-        relative = grandparent | (filer & person.tax_unit.any(grandparent & filer))
+        # A spouse in another home isn't a relative in this one.
+        spouse_unit = person.tax_unit.max(where(grandparent & filer, units, -1))
+        relative = grandparent | (filer & (spouse_unit == units))
         relative &= ~person.spm_unit.any(minor & ~lives_with_parent)
         outside = (adult_child | relative) & ~parent & ~person("is_pregnant", period)
         return member & ~outside

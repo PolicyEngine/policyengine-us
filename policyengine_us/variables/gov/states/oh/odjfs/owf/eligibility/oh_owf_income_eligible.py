@@ -10,6 +10,7 @@ def participation_history(spm_unit, period, parameters):
     excluded = spm_unit.filled_array(False)
     blank = np.datetime64("1970-01-01")
     admitted = np.full(spm_unit.count, blank)
+    turned_down = spm_unit.filled_array(False)
 
     for month in year.get_subperiods(MONTH):
         applied = spm_unit("oh_owf_application_date", month)
@@ -29,9 +30,22 @@ def participation_history(spm_unit, period, parameters):
         else:
             # The return itself is tested by oh_owf_received_tanf_recently.
             admitted[in_month & (ceased > admitted)] = blank
+            # A new application is tested in its own month.
+            turned_down &= ~in_month
             if month.start < period.start:
-                # An application that was turned down starts nothing.
-                in_month = in_month & spm_unit("oh_owf_eligible", month)
+                eligible = spm_unit("oh_owf_eligible", month)
+                refused = in_month & ~eligible & (admitted == blank)
+                # The county has 30 days to decide (OAC 5101:1-2-01(J)), so after
+                # the first of a month an application can start aid in the next.
+                first_day = np.datetime64(month.start.date, "D")
+                undecided = refused & (applied > first_day)
+                following = month.offset(1)
+                if following.start < period.start:
+                    undecided &= spm_unit("oh_owf_eligible", following)
+                    eligible = eligible | undecided
+                # After a refusal nothing is paid until the next application.
+                turned_down |= refused & ~undecided
+                in_month = in_month & eligible
                 admitted[in_month] = applied[in_month]
         seen |= in_month
 
@@ -45,7 +59,7 @@ def participation_history(spm_unit, period, parameters):
             recent |= spm_unit("oh_owf_eligible", period.offset(-offset))
         continuing &= recent
 
-    participating = ~excluded | (start < np.datetime64("2016-10-01"))
+    participating = ~(excluded | turned_down) | (start < np.datetime64("2016-10-01"))
     return participating, continuing
 
 
