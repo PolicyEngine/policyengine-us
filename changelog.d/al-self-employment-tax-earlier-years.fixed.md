@@ -1,0 +1,1 @@
+Alabama's itemized deductions now include federal self-employment tax paid during the year for earlier years when entered as `al_self_employment_tax_paid_for_earlier_years`. For a parent with $40,000 in wages and a 16-year-old child, entering $4,238.87 paid in 2025 for a business that closed in 2024 reduces Alabama income tax from $1,607 to $1,395.06.

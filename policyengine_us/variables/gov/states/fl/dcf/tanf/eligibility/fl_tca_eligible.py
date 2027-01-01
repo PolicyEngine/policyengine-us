@@ -23,10 +23,12 @@ class fl_tca_eligible(Variable):
     documentation = """
     A high school student of 18 counts as the caretaker of a younger child in the
     SPM unit who can be a relative. Without an entry the model takes the two for
-    relatives. A parent_1_id or parent_2_id that the child shares with a partner
-    under 18 (is_unmarried_partner_of_household_head) shows the partner's brother or
-    sister, who doesn't count unless the child shares one with the student too. The
-    id can name a parent who lives elsewhere.
+    relatives, so enter is_related_to_head_or_spouse as false for somebody unrelated.
+    A parent_1_id or parent_2_id that the child shares with a partner under 18
+    (is_unmarried_partner_of_household_head) shows the partner's brother or sister.
+    If the student is the only adult in the SPM unit, such a child doesn't count
+    unless the child shares one with the student too, so enter both parents of a
+    half brother or sister. The id can name a parent who lives elsewhere.
     """
     definition_period = MONTH
     reference = (
