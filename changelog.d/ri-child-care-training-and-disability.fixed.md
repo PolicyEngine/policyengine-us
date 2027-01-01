@@ -1,0 +1,1 @@
+Rhode Island child care assistance now counts monthly approved training and the family's reported activity eligibility. From August 2024, one parent who cannot care for themselves can qualify for the care exception if any other parent meets the activity requirement.

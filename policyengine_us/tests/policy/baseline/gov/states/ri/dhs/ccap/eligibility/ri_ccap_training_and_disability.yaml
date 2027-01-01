@@ -1,0 +1,148 @@
+# 218-RICR-20-00-4 §§ 4.6.1, 4.6.2 and 4.6.4. Full-time preschool
+# at a one-star center allows $236 x 52 = $12,272, above the $12,000 bill.
+- name: One parent works and the other trains all year
+  period: 2026
+  input: &couple
+    people:
+      worker: &worker {age: 32, weekly_hours_worked_before_lsr: 40, employment_income: 48_000}
+      partner: &trainee {age: 30, is_in_work_program: true}
+      child: &child {age: 4, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_week: 35, ri_ccap_provider_type: LICENSED_CENTER, ri_ccap_star_rating: STAR_1}
+    tax_units:
+      joint: {members: [worker, partner, child]}
+    marital_units:
+      parents: {members: [worker, partner]}
+      dependent: {members: [child]}
+    spm_units:
+      family: {members: [worker, partner, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [worker, partner, child], state_code: RI}
+  # $48,000 / $27,320 > 150% so the family pays 7% x $48,000 = $3,360.
+  # $12,000 - $3,360 = $8,640.
+  output: {ri_ccap: 8_640.0000}
+
+- name: A disabled parent without evidence about routine care
+  period: 2026
+  input: &single
+    people:
+      parent: &disabled {age: 32, is_disabled: true, social_security_disability: 20_000}
+      child: *child
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: RI}
+  # These entries fit both a parent able to care and one unable to care.
+  # Keep main's $0 without is_incapable_of_self_care to distinguish them.
+  output: {ri_ccap: 0.0000}
+
+- name: An only parent cannot provide routine care
+  period: 2026
+  input: &incapable
+    <<: *single
+    people:
+      parent: &unable {<<: *disabled, is_incapable_of_self_care: true}
+      child: *child
+  # Section 4.6.4 excuses the parent. $20,000 < $21,640 so $12,000 - $0.
+  output: {ri_ccap: 12_000.0000}
+
+- name: Only the month of training qualifies
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: *worker
+      partner: {age: 30, is_in_work_program: {2026-05: true}}
+      child: *child
+  # May alone pays ($12,000 - $3,360) / 12 = $720.
+  output:
+    ri_ccap: 720.0000
+    ri_ccap_activity_eligible: {2026-04: false, 2026-05: true, 2026-06: false}
+
+- name: One parent trains and the other has no activity
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: {age: 32}
+      partner: *trainee
+      child: *child
+  # Training covers only the trainee. One parent still fails.
+  output: {ri_ccap_activity_eligible: {2026-05: false}}
+
+- name: Two inactive parents cannot both claim the care exception
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: *unable
+      partner: *unable
+      child: *child
+  # Two missing activities exceed the one permitted exception.
+  output: {ri_ccap_activity_eligible: {2026-05: false}}
+
+- name: One parent trains and the other cannot care
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: *unable
+      partner: *trainee
+      child: *child
+  # Exactly one exception alongside an approved activity.
+  output: {ri_ccap_activity_eligible: {2026-05: true}}
+
+- name: First full month after the July 29 2024 revision
+  period: 2024
+  input: *incapable
+  # No activity in July. The only parent is excused from August.
+  output: {ri_ccap_activity_eligible: {2024-07: false, 2024-08: true}}
+
+- name: Training and the family statement stay with the Rhode Island applicant
+  period: 2026
+  input:
+    people:
+      a: *trainee
+      ac: *child
+      b: &idle {age: 30}
+      bc: *child
+      c: {<<: *disabled, weekly_hours_worked: 19}
+      cc: *child
+      d: *trainee
+      dc: *child
+    tax_units: &returns
+      a: &a {members: [a, ac]}
+      b: &b {members: [b, bc]}
+      c: &c {members: [c, cc]}
+      d: &d {members: [d, dc]}
+    spm_units:
+      a: *a
+      b: &declared {<<: *b, meets_ccdf_activity_test: true}
+      c: *c
+      d: *d
+    households:
+      a: &ha {<<: *a, state_code: RI}
+      b: &hb {<<: *b, state_code: RI}
+      c: &hc {<<: *c, state_code: RI}
+      d: &hd {<<: *d, state_code: MA}
+  # Training and the declaration qualify. Disability at 19 hours gives
+  # no automatic waiver under § 4.6.4(A)(1)(b). MA is outside RI CCAP.
+  output: {ri_ccap_activity_eligible: {2026-05: [true, true, false, false]}}
+
+- name: Reversing the four households preserves each decision
+  period: 2026
+  input:
+    people:
+      d: *trainee
+      dc: *child
+      c: {<<: *disabled, weekly_hours_worked: 19}
+      cc: *child
+      b: *idle
+      bc: *child
+      a: *trainee
+      ac: *child
+    tax_units: {d: *d, c: *c, b: *b, a: *a}
+    spm_units: {d: *d, c: *c, b: *declared, a: *a}
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  # MA and 19 hours fail. The statement and training each qualify.
+  output: {ri_ccap_activity_eligible: {2026-05: [false, false, true, true]}}
