@@ -18,8 +18,8 @@ brackets:
   - threshold:
       2025-01-01: 0
     amount:
-      2025-01-01: 1.0  # 100% match for workers without children
+      2025-01-01: 1.0  # 100% match for filers who claim no qualifying child
   - threshold:
       2025-01-01: 1
     amount:
-      2025-01-01: 0.38  # Standard match rate for workers with children
+      2025-01-01: 0.38  # 38% match for filers who claim a qualifying child
