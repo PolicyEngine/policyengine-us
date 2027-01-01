@@ -80,3 +80,43 @@
     households: {other: *family2, home: *family}
   output:
     oh_exemption_credit_potential: [60.0000, 40.0000]
+
+- name: Estate royalties and Treasury interest alone leave no qualifying income
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      h: &earner {age: 50, employment_income: 102_000}
+      s: &royalties
+        age: 48
+        estate_income: 1_000
+        estate_royalty_income: 1_000
+        taxable_interest_income: 1_200
+        us_govt_interest_person: 1_200
+  output:
+    # 1,000 + 1,200 - 1,200 Treasury deduction - 1,000 royalties = 0.
+    oh_joint_filing_credit: 0.0000
+
+- name: Royalties cannot absorb wages beside a smaller estate payment
+  period: 2025
+  input:
+    people: &estates
+      h: *earner
+      s: *royalties
+      i: *high
+      t: {<<: *royalties, estate_income: 300, employment_income: 500}
+    tax_units: {a: *a, b: *b}
+    households: {home: *home, other: *other}
+  output:
+    # 500 + 300 - min(300, 1,000) = 500. Tax exceeds 13,000
+    # (2,394.32 + 3.125% x 347,000), so 5% reaches the 650 cap.
+    oh_joint_filing_credit: [0.0000, 650.0000]
+
+- name: Wages at the threshold first and estate royalties alone second
+  period: 2025
+  input:
+    people: *estates
+    tax_units: {b: *b, a: *a}
+    households: {other: *other, home: *home}
+  output:
+    oh_joint_filing_credit: [650.0000, 0.0000]

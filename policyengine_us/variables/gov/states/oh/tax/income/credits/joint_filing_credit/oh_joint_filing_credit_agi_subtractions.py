@@ -64,6 +64,10 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
             if period.start.year >= 2021:
                 if source == "interest_income":
                     amount = where(known, ohio_interest, amount)
+                elif source == "estate_royalty_income":
+                    # Royalties classify part of estate income already in AGI.
+                    estate = max_(0, person("estate_income", period))
+                    amount = where(known, min_(max_(0, amount), estate), 0)
                 elif source == "non_sch_d_capital_gains":
                     amount = where(known, max_(0, amount), 0)
                 elif deduct_losses and source == "capital_gains":
