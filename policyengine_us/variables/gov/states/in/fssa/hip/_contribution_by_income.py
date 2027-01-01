@@ -1,4 +1,7 @@
 from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR, max_, where
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -24,10 +27,12 @@ def contribution_by_income(tax_unit, period, parameters):
         )
         & person("takes_up_medicaid_if_eligible", period)
     )
-    # The plan leaves out people in another Medicaid group (terms, IV.2), and
-    # pregnant women, American Indians and Alaska Natives owe nothing (terms,
-    # IV.7.c, and footnote 10 of the evaluation report).
-    status = person("immigration_status", period)
+    # Excluded populations: people "eligible for another Medicaid category"
+    # (federal terms of 2015, section IV, paragraph 2). Members "derive their
+    # eligibility through the Medicaid state plan" (paragraph 1), so their
+    # immigration status has to be one that Medicaid covers. Pregnant women,
+    # American Indians and Alaska Natives owe nothing (paragraph 7.c, and
+    # footnote 10 of the evaluation report).
     # Table 2 of the report exempts a pregnancy and up to 60 days after it. Core
     # stores 0 days for everybody without an entry as soon as another home enters
     # a count (policyengine-core issue 810), so only an entered count is read.
@@ -43,7 +48,7 @@ def contribution_by_income(tax_unit, period, parameters):
         | postpartum
         | person("is_ssi_recipient_for_medicaid", period)
         | person("is_american_indian_or_alaska_native_for_medicaid_ce", period)
-        | (status == status.possible_values.UNDOCUMENTED)
+        | ~federal_medicaid_immigration_status_eligible(person, period, parameters)
     )
     adults = tax_unit.sum(enrolled & ~exempt)
     income = max_(tax_unit("medicaid_magi", period), 0) / MONTHS_IN_YEAR

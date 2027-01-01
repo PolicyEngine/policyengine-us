@@ -8,8 +8,8 @@ class snap_expense_counted_share(Variable):
     documentation = (
         "Bills that name no payer, such as a mortgage or child care, count at "
         "the shares of the members in share_of_spm_unit_bills_paid. The part "
-        "that isn't entered for anyone is assumed to be paid evenly per capita. "
-        "Without any entry, all of a bill counts if every member who doesn't "
+        "that isn't entered is split evenly among people outside institutions. "
+        "Without any entry, all of a bill counts if everyone at home who doesn't "
         "count in full is a child who can't be the payer, and only the eligible "
         "members' shares count in Texas if a prorated member has the only income."
     )
@@ -22,8 +22,8 @@ class snap_expense_counted_share(Variable):
 
     def formula(spm_unit, period, parameters):
         # Each payer's per capita portion counts at that member's share:
-        # ineligible students are nonhousehold members whose payments
-        # are not the household's expense (273.11(d)(1));
+        # ineligible students and excluded residents can make payments
+        # outside the household's expenses (273.11(d)(1));
         # the portion paid by prorated members is divided evenly among
         # household members with all but the ineligible members' shares
         # counted (273.11(c)(2)(iii)); and expenses of members sanctioned
@@ -31,12 +31,14 @@ class snap_expense_counted_share(Variable):
         # snap_counted_housing_cost counts rent and property tax by payer.
         person = spm_unit.members
         share = person("snap_payer_counted_share", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        resident = person("is_snap_institution_resident", period)
+        size = spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(resident)
         # Subtract the uncounted portion of each member's per capita
         # payment rather than summing counted shares directly, so a
         # spm_unit_size exceeding the modeled member count leaves the
         # share at one.
-        even_split = max_(1 - spm_unit.sum(1 - share) / max_(size, 1), 0)
+        uncounted = spm_unit.sum((1 - share) * ~resident)
+        even_split = max_(1 - uncounted / max_(size, 1), 0)
         paid = person("share_of_spm_unit_bills_paid", period.this_year)
         entered = spm_unit.sum(paid)
         payer_is_known = spm_unit("snap_shared_bill_payer_is_known", period)

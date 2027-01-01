@@ -1,0 +1,119 @@
+# WAC 110-15-0190(4)(a): 110 hours of approved activity and 110 hours of care
+# with one provider bring 22 full days a month, however short each day is.
+# Adams County family homes in 2026: preschool $51.14 a full and $25.57 a half
+# day, school age $60 a full and $45 a partial day. The copay is $0.
+- name: The hours of care and not the kind of day bring 22 full days
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p1: &student {age: 35, employment_income: 15_467, weekly_hours_worked_before_lsr: 16, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110.01}
+      c1: &short {age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: HALF_DAY, childcare_attending_days_per_month: 25, childcare_hours_per_day: 4.9}
+      p2: *student
+      c2: {<<: *short, childcare_hours_per_day: 4.39}
+      p3: *student
+      c3: {<<: *short, childcare_hours_per_day: 4.4}
+      p4: *student
+      c4: {<<: *short, childcare_hours_per_day: 4.41}
+      p5: {<<: *student, wa_wccc_approved_activity_hours: 109.99}
+      c5: *short
+      p6: {age: 35, employment_income: 15_467, weekly_hours_worked_before_lsr: 40}
+      c6: *short
+      p7: *student
+      c7: {<<: *short, age: 8, wa_wccc_day_type: PARTIAL_DAY}
+      p8: *student
+      c8: {<<: *short, age: 8}
+    tax_units:
+      reader: {members: &h1 [p1, c1]}
+      below: {members: &h2 [p2, c2]}
+      at: {members: &h3 [p3, c3]}
+      above: {members: &h4 [p4, c4]}
+      activity: {members: &h5 [p5, c5]}
+      work: {members: &h6 [p6, c6]}
+      both_ends: {members: &h7 [p7, c7]}
+      afternoon: {members: &h8 [p8, c8]}
+    spm_units:
+      reader: &bill {members: *h1, spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      below: {<<: *bill, members: *h2}
+      at: {<<: *bill, members: *h3}
+      above: {<<: *bill, members: *h4}
+      activity: {<<: *bill, members: *h5}
+      work: {<<: *bill, members: *h6}
+      both_ends: {<<: *bill, members: *h7}
+      afternoon: {<<: *bill, members: *h8}
+    households:
+      reader: &adams {members: *h1, state_code: WA, county_str: ADAMS_COUNTY_WA}
+      below: {<<: *adams, members: *h2}
+      at: {<<: *adams, members: *h3}
+      above: {<<: *adams, members: *h4}
+      activity: {<<: *adams, members: *h5}
+      work: {<<: *adams, members: *h6}
+      both_ends: {<<: *adams, members: *h7}
+      afternoon: {<<: *adams, members: *h8}
+  output:
+    # 1: 25 x 4.9 = 122.5 hours, 22 x $51.14 x 12 = $13,500.96.
+    # 2: 25 x 4.39 = 109.75 hours, 25 x $25.57 x 12 = $7,671.
+    # 3 and 4: 110 and 110.25 hours, like 1.
+    # 5: 109.99 hours of activity, 25 x $25.57 x 12 = $7,671.
+    # 6: 40 hours a week are 173.33 a month by work alone, like 1.
+    # 7: care before and after school keeps the unit of 0190(6) and 0205(4)-(5),
+    #    10 x (17 x $45 + 5 x $60) + 2 x 22 x $60 = $13,290.
+    # 8: care after school alone isn't that unit, 22 x $60 x 12 = $15,840.
+    wa_child_care_subsidies: [13_500.96, 7_671.00, 13_500.96, 13_500.96, 7_671.00, 13_500.96, 13_290.00, 15_840.00]
+
+- name: A parent who can't care for the child doesn't limit the hours
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      student1: &busy {age: 35, employment_income: 18_000, weekly_hours_worked_before_lsr: 26, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 140}
+      spouse1: {age: 36, is_disabled: true}
+      child1: &long {age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: FAMILY_HOME, childcare_attending_days_per_month: 11, childcare_hours_per_day: 10}
+      student2: {<<: *busy, wa_wccc_approved_activity_hours: 40}
+      spouse2: {age: 36, employment_income: 3_600, weekly_hours_worked_before_lsr: 10}
+      child2: *long
+    tax_units:
+      unable: {members: &unable [student1, spouse1, child1]}
+      able: {members: &able [student2, spouse2, child2]}
+    spm_units:
+      unable: {<<: *bill, members: *unable}
+      able: {<<: *bill, members: *able}
+    households:
+      unable: {<<: *adams, members: *unable}
+      able: {<<: *adams, members: *able}
+  output:
+    # WAC 110-15-0190(3)(c). 1: the student's own 140 hours and 11 x 10 hours of
+    # care, 22 x $51.14 x 12 = $13,500.96.
+    # 2: 40 shared hours, 11 x $51.14 x 12 = $6,750.48.
+    wa_child_care_subsidies: [13_500.96, 6_750.48]
+
+- name: Authorized hours stay through a summer with less activity
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {<<: *busy, wa_wccc_approved_activity_hours: {2026-01: 140, 2026-02: 140, 2026-03: 140, 2026-04: 140, 2026-05: 140, 2026-06: 140, 2026-07: 140, 2026-08: 140, 2026-09: 140, 2026-10: 140, 2026-11: 140, 2026-12: 140}}
+      child1: *long
+      parent2: {<<: *busy, wa_wccc_approved_activity_hours: {2026-01: 140, 2026-02: 140, 2026-03: 140, 2026-04: 140, 2026-05: 140, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 140, 2026-10: 140, 2026-11: 140, 2026-12: 140}}
+      child2: *long
+      parent3: *busy
+      child3: {<<: *long, childcare_attending_days_per_month: 10, childcare_hours_per_day: 11, wa_wccc_authorized_full_day_units: 10}
+    tax_units:
+      kept: {members: &kept [parent1, child1]}
+      asked: {members: &asked [parent2, child2]}
+      two_homes: {members: &split [parent3, child3]}
+    spm_units:
+      kept: {<<: *bill, members: *kept}
+      asked: {<<: *bill, members: *asked}
+      two_homes: {<<: *bill, members: *split}
+    households:
+      kept: {<<: *adams, members: *kept}
+      asked: {<<: *adams, members: *asked}
+      two_homes: {<<: *adams, members: *split}
+  output:
+    # WAC 110-15-0190(1). 1: works less from June to August but doesn't ask for
+    # less care, 22 x $51.14 x 12 = $13,500.96.
+    # 2: asks for less care, 9 x 22 x $51.14 + 3 x 11 x $51.14 = $11,813.34.
+    # 3: five 11-hour days in each of two homes, entered as ten authorized full
+    # days, 10 x $51.14 x 12 = $6,136.80.
+    wa_child_care_subsidies: [13_500.96, 11_813.34, 6_136.80]
