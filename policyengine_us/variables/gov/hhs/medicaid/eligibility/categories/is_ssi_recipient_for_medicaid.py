@@ -12,7 +12,8 @@ class is_ssi_recipient_for_medicaid(Variable):
     documentation = (
         "Qualifies for Medicaid due to receiving SSI in Section 1634 and "
         "SSI-criteria states, or due to satisfying a Section 209(b) state's "
-        "more restrictive SSI-recipient Medicaid criteria."
+        "more restrictive SSI-recipient Medicaid criteria. A month in which "
+        "section 1619 status keeps Medicaid also qualifies for the year."
     )
     definition_period = YEAR
     reference = (
@@ -37,6 +38,8 @@ class is_ssi_recipient_for_medicaid(Variable):
             [person("ssi", month) > 0 for month in period.get_subperiods(MONTH)]
         )
         receives_ssi = reported | paid
-        return (receives_ssi & is_covered & covered_classification) | person(
-            "is_209b_ssi_recipient_for_medicaid", period
+        return (
+            (receives_ssi & is_covered & covered_classification)
+            | person("is_209b_ssi_recipient_for_medicaid", period)
+            | any_month(person, period, ["keeps_medicaid_under_section_1619"])
         )
