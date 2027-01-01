@@ -1,0 +1,25 @@
+- name: Annual gross bill beside a reported net bill
+  period: 2023
+  input:
+    people: &adults
+      a: {age: 40}
+      b: {age: 40}
+    households: &homes
+      a: {members: [a], state_code: OH}
+      b: {members: [b], state_code: OH}
+    spm_units:
+      a: &gross {members: [a], is_acp_eligible: true, lifeline: 0, broadband_cost: 150}
+      b: &net {members: [b], is_acp_eligible: true, lifeline: 0, broadband_cost_after_lifeline: 360}
+  # No Lifeline. 12 x $12.50 and 12 x $30.
+  output: {acp: [150.0000, 360.0000]}
+
+- name: Reported net bill beside an annual gross bill
+  period: 2023
+  input:
+    people: *adults
+    households: *homes
+    spm_units:
+      a: {<<: *net, members: [a]}
+      b: {<<: *gross, members: [b]}
+  # 12 x $30 and 12 x $12.50.
+  output: {acp: [360.0000, 150.0000]}

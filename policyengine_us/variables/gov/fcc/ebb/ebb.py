@@ -1,10 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 def monthly_broadband_cost(spm_unit, period, month):
-    estimate = (
-        max_(spm_unit("broadband_cost_after_lifeline", period), 0) / MONTHS_IN_YEAR
-    )
+    net = spm_unit("broadband_cost_after_lifeline", period)
+    if has_input_for_period(spm_unit.simulation, "broadband_cost_after_lifeline", period):
+        # Another home's net bill replaces a blank with zero.
+        net = where(
+            reported(spm_unit, "broadband_cost_after_lifeline", period),
+            net,
+            spm_unit("broadband_cost", period) - spm_unit("lifeline", period),
+        )
+    estimate = max_(net, 0) / MONTHS_IN_YEAR
     # Count only exact inputs. A carried-forward stock is not another bill.
     simulation = spm_unit.simulation
     variable = "fcc_monthly_broadband_cost"
