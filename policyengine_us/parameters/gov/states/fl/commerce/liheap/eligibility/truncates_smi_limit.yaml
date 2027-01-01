@@ -4,7 +4,8 @@ description: Florida uses state median income limits truncated to whole dollars,
 # the nearest dollar (one person: $98,038 x 60% x 52% = $30,587.856, printed
 # $30,588, where the federal FY2025 table prints $30,587). FY2026 reprints the
 # federal FY2026 table, which truncates 60% of the four-person amount and then
-# each size ($32,155 for one person).
+# each size ($32,155 for one person). FY2027 truncates the same way ($33,733 for
+# one person, where rounding gives $33,734).
 values:
   2024-10-01: false
   2025-10-01: true
@@ -17,6 +18,8 @@ metadata:
       href: https://liheapch.acf.gov/docs/2025/benefits-matricies/FL_BenefitMatrix_2025.pdf
     - title: Florida State Median Income for FFY 2025
       href: https://liheapch.acf.gov/profiles/povertytables/FY2025/flsmi.htm
+    - title: Florida FY2027 LIHEAP Payment Matrix, maximum income values
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
     - title: Florida FY2026 LIHEAP Payment Matrix, maximum income values
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/FL_BenefitMatrix_Heat-Cool_2026.pdf
     - title: Florida State Median Income for FFY 2026
