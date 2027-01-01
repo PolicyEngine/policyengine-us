@@ -1,0 +1,1 @@
+Corrected Pennsylvania Child Care Works copayments for families of up to 12 from June 2024 using the state's annual charts. A family of three earning $36,000 with sufficient eligible expenses receives $593.67 more aid in 2026.
