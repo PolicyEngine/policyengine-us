@@ -102,6 +102,21 @@ def has_countable_months_left(person, period, parameters):
     return known & (used < abawd(period).countable_month_limit)
 
 
+def calculated_abawd_work_requirements(person, period, parameters):
+    p = parameters(period).gov.usda.snap.work_requirements.abawd
+    is_working = person("is_fulfilling_snap_abawd_work_requirement", period)
+    is_exempt = person("is_snap_abawd_exempt", period)
+    # Public Law 116-127, section 2301(a): from April 2020 through June
+    # 2023, eligibility is not limited under 7 U.S.C. 2015(o)(2) unless
+    # the person does not comply with a work program or workfare
+    # program the State agency offered.
+    is_suspended = p.time_limit_suspended & ~person(
+        "is_snap_abawd_offered_program_noncompliant", period
+    )
+    months_left = has_countable_months_left(person, period, parameters)
+    return is_working | is_exempt | is_suspended | months_left
+
+
 class meets_snap_abawd_work_requirements(Variable):
     value_type = bool
     entity = Person
@@ -132,15 +147,4 @@ class meets_snap_abawd_work_requirements(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.usda.snap.work_requirements.abawd
-        is_working = person("is_fulfilling_snap_abawd_work_requirement", period)
-        is_exempt = person("is_snap_abawd_exempt", period)
-        # Public Law 116-127, section 2301(a): from April 2020 through June
-        # 2023, eligibility is not limited under 7 U.S.C. 2015(o)(2) unless
-        # the person does not comply with a work program or workfare
-        # program the State agency offered.
-        is_suspended = p.time_limit_suspended & ~person(
-            "is_snap_abawd_offered_program_noncompliant", period
-        )
-        months_left = has_countable_months_left(person, period, parameters)
-        return is_working | is_exempt | is_suspended | months_left
+        return calculated_abawd_work_requirements(person, period, parameters)

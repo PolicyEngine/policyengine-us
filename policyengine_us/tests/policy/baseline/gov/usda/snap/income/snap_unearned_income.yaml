@@ -512,11 +512,12 @@
       without_take_up: {members: [parent_without_take_up, child4, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # First: $1,175 - $1,168 = $7 is withheld. From October $1,196 - $1,168 = $28 is paid.
-    # Second: one of two members has an eligible status. $930 / 2 = $465, then $947 / 2.
+    # Second: MPP 44-315.38 pays min(930, 734), then min(947, 747).
+    # SNAP counts each month's grant under 7 CFR 273.10(c)(2)(i).
     # The last family does not take up CalWORKs.
     snap_unearned_income:
-      2026-09: [0, 465, 0]
-      2026-10: [28, 473.50, 0]
+      2026-09: [0, 734, 0]
+      2026-10: [28, 747, 0]
 
 - name: An entered yearly CalWORKs total counts a twelfth each month, also if it equals the calculated total
   period: 2024
