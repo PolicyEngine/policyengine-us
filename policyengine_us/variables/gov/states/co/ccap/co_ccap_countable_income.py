@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class co_ccap_countable_income(Variable):
@@ -14,8 +17,18 @@ class co_ccap_countable_income(Variable):
     unit = USD
 
     def formula_2015(spm_unit, period, parameters):
-        p = parameters(period).gov.states.co.ccap.income.countable_income
+        ccap = parameters(period).gov.states.co.ccap
+        p = ccap.income.countable_income
         income = add(spm_unit, period, p.sources)
+        # Section 3.111(J)(1): exclude a child's earnings unless the child
+        # is a teen parent. The first confirmed month here is January 2026.
+        if period.start.year >= 2026:
+            person = spm_unit.members
+            child = each_age_in_month(person, period) < 18
+            exclude = child & ~person("is_parent", period.this_year)
+            earnings = add(person, period, ccap.activity.earned_income_sources)
+            earnings = earnings + person("co_ccap_partnership_income", period)
+            income = income - spm_unit.sum(where(exclude, earnings, 0))
         paid = spm_unit.members("co_ccap_qualifying_child_support_paid", period)
         deduction = spm_unit.sum(max_(paid, 0))
         return income - p.deduct_qualifying_child_support * deduction

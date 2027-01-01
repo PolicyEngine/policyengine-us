@@ -138,3 +138,65 @@
     people: {<<: *workers, a: *investor, d: *partner}
   # The second worker alone receives 12 x $583.
   output: {co_ccap_subsidy: [0.0000, 6996.0000]}
+
+- name: Denver working partner with a wage earning 17 year old and a preschooler
+  period: 2026
+  input: &teen_home
+    people: &siblings
+      a: &adult {age: 35, partnership_income: 48_000, weekly_hours_worked: 40}
+      b: &teen {age: 17, employment_income: 14_400, is_tax_unit_dependent: true}
+      c: &young {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 12_000}
+    spm_units: &family {one: {members: [a, b, c]}}
+    tax_units: *family
+    marital_units: *singles
+    households: {one: *denver}
+  # 3.111(J)(1) leaves $48,000 / 12. Fee = floor($40 + 14% of income
+  # over $26,650 / 12 through September, then over $27,320 / 12).
+  # $12,000 - 9 x $289 - 3 x $281 = $8,556.
+  output:
+    co_ccap_countable_income: {2026-01: 4000.0000}
+    co_ccap_parent_fee: {2026-01: 289.0000, 2026-10: 281.0000}
+    co_ccap_subsidy: 8556.0000
+
+- name: Working teen without children beside a working teen parent
+  period: 2026
+  input: &teens
+    people: &two_teens
+      <<: *siblings
+      d: *adult
+      e: &teen_parent {<<: *teen, own_children_in_household: 1}
+      f: *young
+    spm_units: &families {<<: *family, two: {members: [d, e, f]}}
+    tax_units: *families
+    marital_units: *separate
+    households: *homes
+  # The teen parent's $14,400 / 12 brings income to $5,200, above
+  # Denver's entry limit. Only the first home gets $12,000 - $3,444.
+  output:
+    co_ccap_countable_income: {2026-01: [4000.0000, 5200.0000]}
+    co_ccap_subsidy: [8556.0000, 0.0000]
+
+- name: Working teen parent beside a working teen without children
+  period: 2026
+  input:
+    <<: *teens
+    people: {<<: *two_teens, b: *teen_parent, e: *teen}
+  # Only the second home excludes $1,200 a month.
+  output:
+    co_ccap_countable_income: {2026-01: [5200.0000, 4000.0000]}
+    co_ccap_subsidy: [0.0000, 8556.0000]
+
+- name: Seventeen in January beside an eighteen year old with only an annual age
+  period: 2026
+  input:
+    <<: *teens
+    people:
+      <<: *two_teens
+      b: {<<: *teen, age: 18, age_in_month: {2026-01: 17}}
+      e: {<<: *teen, age: 18}
+  # Only the first January excludes $14,400 / 12. Each adult's $48,000 / 12
+  # still counts even when a different person supplies January's age.
+  output:
+    co_ccap_countable_income:
+      2026-01: [4000.0000, 5200.0000]
+      2026-02: [5200.0000, 5200.0000]
