@@ -680,3 +680,127 @@
   output:
     # min(500, 3 * 175) = 500.
     ri_works_dependent_care_deduction: 500.0000
+
+# Under 218-RICR-20-00-2.15.5(B)(2), a child's own charge establishes
+# care even when the siblings decline a share of the family bill.
+- name: Rhode Island Works own charge for a one-year-old
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &ri_own
+    people: &ri_own_people
+      <<: *ri_people
+      child: &ri_infant {age: 1, pre_subsidy_childcare_expenses: 2_400}
+    tax_units: *ri_unit
+    spm_units: *ri_unit
+    households: *ri_home
+  output:
+    # min(2,400 / 12, 200) = 200.
+    ri_works_dependent_care_deduction: 200.0000
+    # 990 - ((22,800 / 12 - 525) / 2 - 200) = 502.50.
+    ri_works: 502.5000
+
+- name: Rhode Island Works own charge for a four-year-old
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_own
+    people: {<<: *ri_people, child: {age: 4, pre_subsidy_childcare_expenses: 6_000}}
+  output:
+    # min(6,000 / 12, 175) = 175. Neither sibling adds a limit.
+    ri_works_dependent_care_deduction: 175.0000
+
+- name: Rhode Island Works own charge beside a listed neighbor
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {<<: *ri_own_people, other: *other, listed: *listed}
+    tax_units: &ri_pair {<<: *ri_unit, neighbor: *neighbor}
+    spm_units: *ri_pair
+    households:
+      <<: *ri_home
+      neighbor: &ri_neighbor {members: [other, listed], state_code: RI}
+  output:
+    # min(2,400 / 12, 200) and min(6,000 / 12, 175).
+    ri_works_dependent_care_deduction: [200.0000, 175.0000]
+
+- name: Rhode Island Works own charge after a listed neighbor
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other: *other
+      listed: *listed
+      parent: {age: 35, employment_income: 22_800}
+      child: *ri_infant
+      sibling: {age: 9, shares_childcare_bill: false}
+      teen: {age: 14, shares_childcare_bill: false}
+    tax_units: &ri_reverse
+      neighbor: *neighbor
+      family: {members: [parent, child, sibling, teen]}
+    spm_units: *ri_reverse
+    households:
+      neighbor: *ri_neighbor
+      family: {members: [parent, child, sibling, teen], state_code: RI}
+  output:
+    # min(6,000 / 12, 175) and min(2,400 / 12, 200).
+    ri_works_dependent_care_deduction: [175.0000, 200.0000]
+
+- name: Rhode Island Works own charge one cent below the infant limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_own
+    people: {<<: *ri_people, child: {age: 1, pre_subsidy_childcare_expenses: 2399.88}}
+  output:
+    # min(2,399.88 / 12, 200) = 199.99.
+    ri_works_dependent_care_deduction: 199.9900
+
+- name: Rhode Island Works own charge one cent above the infant limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_own
+    people: {<<: *ri_people, child: {age: 1, pre_subsidy_childcare_expenses: 2400.12}}
+  output:
+    # min(2,400.12 / 12, 200) = 200.
+    ri_works_dependent_care_deduction: 200.0000
+
+- name: Rhode Island Works own charge one cent below the limit at age two
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_own
+    people: {<<: *ri_people, child: {age: 2, pre_subsidy_childcare_expenses: 2099.88}}
+  output:
+    # min(2,099.88 / 12, 175) = 174.99.
+    ri_works_dependent_care_deduction: 174.9900
+
+- name: Rhode Island Works own charge at the limit at age two
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_own
+    people: {<<: *ri_people, child: {age: 2, pre_subsidy_childcare_expenses: 2_100}}
+  output:
+    # min(2,100 / 12, 175) = 175.
+    ri_works_dependent_care_deduction: 175.0000
+
+- name: Rhode Island Works own charge one cent above the limit at age two
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_own
+    people: {<<: *ri_people, child: {age: 2, pre_subsidy_childcare_expenses: 2100.12}}
+  output:
+    # min(2,100.12 / 12, 175) = 175 starting on the second birthday.
+    ri_works_dependent_care_deduction: 175.0000
+
+- name: Rhode Island Works own charge above the limit at age three
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_own
+    people: {<<: *ri_people, child: {age: 3, pre_subsidy_childcare_expenses: 2_400}}
+  output:
+    # min(2,400 / 12, 175) = 175.
+    ri_works_dependent_care_deduction: 175.0000

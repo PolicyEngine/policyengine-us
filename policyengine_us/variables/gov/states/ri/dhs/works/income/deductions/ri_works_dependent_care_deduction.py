@@ -103,11 +103,12 @@ class ri_works_dependent_care_deduction(Variable):
         itemized_child_care = spm_unit.sum(
             where(child_recipient, min_(paid_care, child_cap), 0)
         )
-        # The cap is per child in care. If the family says who shares its
-        # bill, only their caps count.
+        # A child can have a separate charge without sharing the family bill.
+        # Without a sharing answer, keep the cap for every child in the case.
         sharing, year = "shares_childcare_bill", period.this_year
         answered = person.spm_unit.any(was_entered(person, sharing, year))
-        capped = child_recipient & (person(sharing, year) | ~answered)
+        charged = person("pre_subsidy_childcare_expenses", year) > 0
+        capped = child_recipient & (person(sharing, year) | charged | ~answered)
         # Annual unit totals lack recipient allocations. Use them only when
         # there is no itemized childcare for the month.
         childcare = where(
