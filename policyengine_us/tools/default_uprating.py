@@ -69,6 +69,8 @@ INPUT_VARIABLES = [
     "unreported_payroll_tax",
     "pfic_deferred_tax",
     "pfic_deferred_tax_interest",
+    "household_employee_wages",
+    "household_employee_unemployment_wages",
     "traditional_ira_contributions_desired",
     "tax_exempt_401k_distributions",
     "alimony_expense",
