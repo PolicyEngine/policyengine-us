@@ -206,3 +206,242 @@
   output:
     # min(taxable IRA withdrawal + $0 exempt interest, $65,000).
     ga_retirement_exclusion: [64_999.99, 65_000, 65_000]
+
+- name: Georgia subtracts Treasury interest only once in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 68
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+    us_govt_interest_person: 5_000
+  output:
+    # ($55,000 - $5,000 bonds - $5,000 earned - $12,000) * 5.19%.
+    ga_retirement_exclusion: 5_000
+    ga_income_tax: 1_712.70
+
+- name: Georgia subtracts Treasury interest only once in 2026
+  period: 2026
+  input:
+    state_code: GA
+    age: 68
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+    us_govt_interest_person: 5_000
+  output:
+    # ($55,000 - $5,000 bonds - $5,000 earned - $15,000) * 4.99%.
+    ga_retirement_exclusion: 5_000
+    ga_income_tax: 1_497
+
+- name: Ordinary interest, mixed bonds, education exclusion and retirement limits
+  period: 2025
+  input:
+    people:
+      ordinary: {age: 68, taxable_interest_income: 5000}
+      mixed: {age: 68, taxable_interest_income: 7000, us_govt_interest_person: 5000}
+      education: {age: 68, taxable_interest_income: 5000, us_govt_interest_person: 5000, us_bonds_for_higher_ed: 2000}
+      none: {age: 68}
+      capped: {age: 68, taxable_interest_income: 70000, us_govt_interest_person: 5000}
+      younger: {age: 40, taxable_interest_income: 5000, us_govt_interest_person: 5000}
+    tax_units:
+      first: {members: [ordinary]}
+      second: {members: [mixed]}
+      third: {members: [education]}
+      fourth: {members: [none]}
+      fifth: {members: [capped]}
+      sixth: {members: [younger]}
+    households:
+      first: {members: [ordinary], state_code: GA}
+      second: {members: [mixed], state_code: GA}
+      third: {members: [education], state_code: GA}
+      fourth: {members: [none], state_code: GA}
+      fifth: {members: [capped], state_code: GA}
+      sixth: {members: [younger], state_code: GA}
+  output:
+    # IT-511 (2025), p. 24 excludes exempt interest. Ordinary interest stays
+    # at $5k, mixed leaves $7k - $5k, and education leaves $5k - $5k.
+    # No income gives zero, $70k - $5k reaches the cap, and age 40 is ineligible.
+    ga_retirement_exclusion_person: [5000, 2000, 0, 0, 65000, 0]
+
+- name: A return's total without an owner stays as on main
+  period: 2025
+  input:
+    people:
+      older: {age: 68, taxable_interest_income: 6000}
+      younger: {age: 40, taxable_interest_income: 2000}
+      senior: {age: 68, taxable_interest_income: 6000}
+      spouse: {age: 40, taxable_interest_income: 2000, us_govt_interest_person: 2000}
+    tax_units:
+      first: {members: [older, younger], us_govt_interest: 4000}
+      second: {members: [senior, spouse], us_govt_interest: 2000}
+    households:
+      first: {members: [older, younger], state_code: GA}
+      second: {members: [senior, spouse], state_code: GA}
+  output:
+    # IT-511 (2025), p. 24 assigns income to its owner. Neither older
+    # spouse reports bonds, so each keeps $6,000 and the younger adds $0.
+    ga_retirement_exclusion: [6000, 6000]
+
+- name: Georgia household with an explicit zero for the older spouse
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 68, employment_income_before_lsr: 80000, taxable_interest_income: 6000, us_govt_interest_person: 0}
+      younger: {age: 55, taxable_interest_income: 6000}
+    tax_units:
+      joint: {members: [older, younger], us_govt_interest: 6000}
+    households:
+      home: {members: [older, younger], state_code: GA}
+  output:
+    # $4,000 + $6,000. Tax = $340 + ($60,200 - $10,000) * 5.75%.
+    ga_retirement_exclusion: 10000.0000
+    ga_income_tax: 3226.5000
+
+- name: Georgia household with partial ownership reported by the older spouse
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 68, employment_income_before_lsr: 80000, taxable_interest_income: 6000, us_govt_interest_person: 1000}
+      younger: {age: 55, taxable_interest_income: 6000}
+    tax_units:
+      joint: {members: [older, younger], us_govt_interest: 6000}
+    households:
+      home: {members: [older, younger], state_code: GA}
+  output:
+    # $4,000 + $6,000 - $1,000. Tax = $340 + ($60,200 - $9,000) * 5.75%.
+    ga_retirement_exclusion: 9000.0000
+    ga_income_tax: 3284.0000
+
+- name: Georgia household with only a joint total for Treasury interest
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 68, employment_income_before_lsr: 66000, taxable_interest_income: 9500}
+      younger: {age: 55, taxable_interest_income: 9500}
+    tax_units:
+      joint: {members: [older, younger], us_govt_interest: 9500}
+    households:
+      home: {members: [older, younger], state_code: GA}
+  output:
+    # $4,000 + $9,500. Tax = $340 + ($49,700 - $13,500) * 5.75%.
+    ga_retirement_exclusion: 13500.0000
+    ga_income_tax: 2421.5000
+
+- name: Georgia household where the older spouse owns all bonds
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 68, employment_income_before_lsr: 66000, taxable_interest_income: 9500, us_govt_interest_person: 9500}
+      younger: {age: 55, taxable_interest_income: 9500}
+    tax_units:
+      joint: {members: [older, younger], us_govt_interest: 9500}
+    households:
+      home: {members: [older, younger], state_code: GA}
+  output:
+    # $4,000 + $9,500 - $9,500. Tax = $340 + ($49,700 - $4,000) * 5.75%.
+    ga_retirement_exclusion: 4000.0000
+    ga_income_tax: 2967.7500
+
+- name: Georgia household where the younger spouse owns all bonds
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 68, employment_income_before_lsr: 66000, taxable_interest_income: 9500}
+      younger: {age: 55, taxable_interest_income: 9500, us_govt_interest_person: 9500}
+    tax_units:
+      joint: {members: [older, younger], us_govt_interest: 9500}
+    households:
+      home: {members: [older, younger], state_code: GA}
+  output:
+    # $4,000 + $9,500. Tax = $340 + ($49,700 - $13,500) * 5.75%.
+    ga_retirement_exclusion: 13500.0000
+    ga_income_tax: 2421.5000
+
+- name: Georgia household with both ordinary and Treasury interest at age 65
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 65
+    employment_income_before_lsr: 89000
+    taxable_interest_income: 59600
+    us_govt_interest_person: 57800
+  output:
+    # $4,000 + ($59,600 - $57,800). Tax = $230 + ($74,400 - $5,800) * 5.75%.
+    ga_retirement_exclusion: 5800.0000
+    ga_income_tax: 4174.5000
+
+- name: Georgia household with bond interest used for higher education
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 68
+    employment_income_before_lsr: 50000
+    taxable_interest_income: 7000
+    us_govt_interest_person: 5000
+    us_bonds_for_higher_ed: 2000
+  output:
+    # $5,000 + ($7,000 - $5,000). The separate subtraction still takes
+    # all $5,000, so tax = ($55,000 - $5,000 - $7,000 - $12,000) * 5.19%.
+    ga_retirement_exclusion: 7000.0000
+    ga_income_tax: 1608.9000
+
+- name: Georgia households with zero ownership before full ownership
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 68, employment_income_before_lsr: 80000, taxable_interest_income: 6000, us_govt_interest_person: 0}
+      partner: {age: 55, taxable_interest_income: 6000}
+      second: {age: 68, employment_income_before_lsr: 66000, taxable_interest_income: 9500, us_govt_interest_person: 9500}
+      spouse: {age: 55, taxable_interest_income: 9500}
+    tax_units:
+      a: {members: [first, partner], us_govt_interest: 6000}
+      d: {members: [second, spouse], us_govt_interest: 9500}
+    households:
+      a: {members: [first, partner], state_code: GA}
+      d: {members: [second, spouse], state_code: GA}
+  output:
+    # $4,000 plus $6,000 or $0. Tax = $340 + 5.75% of $50,200 or $45,700.
+    ga_retirement_exclusion: [10000.0000, 4000.0000]
+    ga_income_tax: [3226.5000, 2967.7500]
+
+- name: Georgia households with full ownership before zero ownership
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 68, employment_income_before_lsr: 66000, taxable_interest_income: 9500, us_govt_interest_person: 9500}
+      partner: {age: 55, taxable_interest_income: 9500}
+      second: {age: 68, employment_income_before_lsr: 80000, taxable_interest_income: 6000, us_govt_interest_person: 0}
+      spouse: {age: 55, taxable_interest_income: 6000}
+    tax_units:
+      d: {members: [first, partner], us_govt_interest: 9500}
+      a: {members: [second, spouse], us_govt_interest: 6000}
+    households:
+      d: {members: [first, partner], state_code: GA}
+      a: {members: [second, spouse], state_code: GA}
+  output:
+    # $4,000 plus $0 or $6,000. Tax = $340 + 5.75% of $45,700 or $50,200.
+    ga_retirement_exclusion: [4000.0000, 10000.0000]
+    ga_income_tax: [2967.7500, 3226.5000]
+
+- name: Ordinary interest qualifies for the Georgia retirement exclusion in 2025
+  period: 2025
+  input:
+    state_code: GA
+    age: 68
+    employment_income: 50_000
+    taxable_interest_income: 5_000
+  output:
+    # Schedule 1 includes $5,000 of earnings and $5,000 of taxable interest.
+    # ($55,000 - $10,000 - $12,000) × 5.19% = $1,712.70.
+    ga_retirement_exclusion: 10_000.0000
+    ga_income_tax: 1_712.7000
