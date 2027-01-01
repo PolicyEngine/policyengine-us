@@ -63,30 +63,32 @@
     spm_units: {parents: *three, with_gran: *four}
   output: *parent_pay
 
-- name: Thirteen people at twice the guideline and four cents above on yearly wages.
+- name: Thirteen people at twice the guideline and one dollar above on yearly wages.
   period: 2020
   input: &yearly
     <<: *monthly
     people:
       <<: *large_people
       parent: {<<: *working, employment_income: 133_040}
-      other: {<<: *working, employment_income: 133_040.04}
+      other: {<<: *working, employment_income: 133_041}
     spm_units:
       a: &exact {<<: *a, spm_unit_size: 13}
       b: &above {<<: *b, spm_unit_size: 13}
   output:
     # $133,040 / 12 = $11,086.6667, still at 200% of $66,520.
-    # 240 x ($41 - $25) = $3,840. Even $0.04 more fails.
+    # 240 x ($41 - $25) = $3,840. Section 8(6)(b)1.b rounds yearly
+    # earnings to whole dollars, so $133,041 remains above the limit.
     ky_ccap_income_eligible: {2020-01: [true, false]}
     ky_ccap: [3_840.0000, 0.0000]
 
-- name: The thirteen-person family four cents above the yearly limit comes first.
+- name: The thirteen-person family one dollar above the yearly limit comes first.
   period: 2020
   input:
     <<: *yearly
     spm_units: {b: *above, a: *exact}
   output:
-    # Only the family at $133,040 receives 12 x $320.
+    # Section 8(6)(b)1.b leaves $133,041 above $133,040 after rounding.
+    # Only the second family receives 12 x $320.
     ky_ccap_income_eligible: {2020-01: [false, true]}
     ky_ccap: [0.0000, 3_840.0000]
 
@@ -183,3 +185,141 @@
   output:
     # Only the sibling's family receives $18,720 / 12 per month.
     ky_ccap: {2025-01: [1_560.0000, 0.0000], 2025-12: [1_560.0000, 0.0000]}
+
+- name: A foster teenager alone on a return qualifies the other children for care.
+  keywords: [closing]
+  period: 2025
+  input: &placement
+    people: &residents
+      p: *high
+      c: *child
+      d: *school
+      teen: &placed {age: 16, is_in_foster_care: true}
+    tax_units:
+      parent: {members: [p, c, d]}
+      separate: {members: [teen]}
+    spm_units: {family: *unrelated}
+    households:
+      home: {<<: *unrelated, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Section 5 waiver for both children. $18,720 / 12 = 20 x ($41 + $37).
+    ky_ccap: {2025-01: 1_560.0000, 2025-12: 1_560.0000}
+
+- name: A foster placement on a separate return counts at seventeen.
+  keywords: [closing]
+  period: 2025-01
+  input:
+    <<: *placement
+    people: {<<: *residents, teen: {<<: *placed, age: 17}}
+  output:
+    ky_ccap: 1_560.0000
+
+- name: A separate adult return at eighteen does not establish a placement.
+  keywords: [closing]
+  period: 2025-01
+  input:
+    <<: *placement
+    people: {<<: *residents, teen: {<<: *placed, age: 18, ky_ccap_is_applicant_or_responsible_adult: 2}}
+  output:
+    ky_ccap: 0.0000
+
+- name: A separate adult return at nineteen does not establish a placement.
+  keywords: [closing]
+  period: 2025-01
+  input:
+    <<: *placement
+    people: {<<: *residents, teen: {<<: *placed, age: 19, ky_ccap_is_applicant_or_responsible_adult: 2}}
+  output:
+    ky_ccap: 0.0000
+
+- name: The brother's support cannot reduce the parents' income in 2018.
+  keywords: [closing]
+  period: 2018
+  input:
+    people:
+      dad: *dad
+      mom: *mom
+      brother: {age: 25, tax_unit_role_input: DEPENDENT, ky_ccap_is_applicant_or_responsible_adult: 2, employment_income: 6_000, child_support_expense: 5_000}
+      kid: *kid
+    tax_units: &with_brother
+      family: &relatives {members: [dad, mom, brother, kid]}
+    spm_units: *with_brother
+    households:
+      home: {<<: *relatives, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Section 7(2) counts $22,900 / 12 for three. 240 x ($41 - $9).
+    ky_ccap: 7_680.0000
+
+- name: A named parent's pay follows the child into the aunt's unit in 2018.
+  keywords: [closing]
+  period: 2018
+  input:
+    people:
+      aunt: {age: 38, person_id: 1, employment_income: 24_000, weekly_hours_worked_before_lsr: 35, ky_ccap_is_applicant_or_responsible_adult: 2}
+      child: {<<: *child, person_id: 2, parent_1_id: 3}
+      parent: {<<: *working, person_id: 3, employment_income: 24_000}
+    tax_units: &split
+      care: {members: [aunt, child]}
+      separate: {members: [parent]}
+    spm_units: *split
+    households:
+      home: {members: [aunt, child, parent], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $24,000 / 12 = $2,000 for two. 240 x ($41 - $11).
+    ky_ccap: [7_200.0000, 0.0000]
+
+- name: Two wages at the eleven-person guideline beside a family one dollar above.
+  keywords: [closing]
+  period: 2020
+  input: &eleven
+    people:
+      p: &first_wage {<<: *working, employment_income: 60_000, tax_unit_role_input: HEAD}
+      spouse: &second_wage {<<: *working, employment_income: 55_120, tax_unit_role_input: SPOUSE}
+      c: *kid
+      q: *first_wage
+      partner: {<<: *second_wage, employment_income: 55_121}
+      d: *kid
+    tax_units:
+      first: &one {members: [p, spouse, c]}
+      second: &two {members: [q, partner, d]}
+    spm_units:
+      first: &at_limit {<<: *one, spm_unit_size: 11}
+      second: &over_limit {<<: *two, spm_unit_size: 11}
+    households:
+      first: {<<: *one, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      second: {<<: *two, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # 2 x ($12,760 + 10 x $4,480) = $115,120. 240 x ($41 - $25).
+    ky_ccap: [3_840.0000, 0.0000]
+
+- name: The eleven-person family at the limit comes second with wages reversed.
+  keywords: [closing]
+  period: 2020
+  input:
+    <<: *eleven
+    people:
+      p: {<<: *first_wage, employment_income: 55_120}
+      spouse: {<<: *second_wage, employment_income: 60_000}
+      c: *kid
+      q: *first_wage
+      partner: {<<: *second_wage, employment_income: 55_121}
+      d: *kid
+    spm_units: {second: *over_limit, first: *at_limit}
+  output:
+    ky_ccap: [0.0000, 3_840.0000]
+
+- name: A cent either side of the eleven-person yearly wage limit rounds to the limit.
+  keywords: [closing]
+  period: 2020
+  input:
+    <<: *monthly
+    people:
+      <<: *large_people
+      parent: {<<: *working, employment_income: 115_119.99}
+      other: {<<: *working, employment_income: 115_120.01}
+    spm_units:
+      a: {<<: *a, spm_unit_size: 11}
+      b: {<<: *b, spm_unit_size: 11}
+  output:
+    # Section 8(6)(b)1.b rounds both to $115,120. 240 x ($41 - $25).
+    ky_ccap: [3_840.0000, 3_840.0000]

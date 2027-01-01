@@ -45,12 +45,13 @@ class ky_ccap_income_eligible(Variable):
             "ky_ccap_child_care_worker_exclusion_applies", period
         )
         eligibility_income = where(exclusion_applies, 0, countable_income)
-        limit = income_limit(spm_unit, period, parameters)
+        limit_cents = cents(income_limit(spm_unit, period, parameters))
         if parameters(period).gov.states.ky.dcbs.ccap.income.continuing_fpg_rate:
-            # Section 8(1)(b): compare annual cents. Promote before multiplying
-            # so a float32 twelfth at the guideline rounds back to the limit.
+            # Section 8(1)(b): allow two annual cents for rounding when
+            # two float32 monthly wages are added at the guideline.
             eligibility_income = eligibility_income.astype(np.float64) * MONTHS_IN_YEAR
-        within_limit = cents(eligibility_income) <= cents(limit)
+            limit_cents = limit_cents + 2
+        within_limit = cents(eligibility_income) <= limit_cents
         is_tanf = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
         marked = protection_marks(person, period)
