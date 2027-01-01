@@ -1397,7 +1397,11 @@ _install_ltci_multidim_hook()
 
 
 def _mark_mt_rebate_unmarried_filers(situation, default_period):
-    """Keep supplied singleton memberships distinct from Core's defaults."""
+    """Keep supplied singleton memberships distinct from Core's defaults.
+
+    A married SPM unit counts for a return only if neither another entered
+    couple nor a family entered as unmarried explains the marriage entry.
+    """
     if not situation.get("marital_units") or not situation.get("tax_units"):
         return situation
 
@@ -1434,19 +1438,46 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             for key, group in situation["marital_units"].items()
             if len(members(group)) == 1
         }
+        families = situation.get("families", {}).values()
         married = {
             name
-            for plural, flag in (
-                ("families", "is_married"),
-                ("spm_units", "spm_unit_is_married"),
-            )
-            for group in situation.get(plural, {}).values()
-            if _is_true(entered(group, flag))
+            for group in families
+            if _is_true(entered(group, "is_married"))
             for name in members(group)
         }
+        unmarried_families = [
+            set(members(group))
+            for group in families
+            if entered(group, "is_married") is not None
+            and not _is_true(entered(group, "is_married"))
+        ]
+        married_spm_units = [
+            set(members(group))
+            for group in situation.get("spm_units", {}).values()
+            if _is_true(entered(group, "spm_unit_is_married"))
+        ]
+        couples = [
+            set(members(group))
+            for group in situation["marital_units"].values()
+            if len(members(group)) == 2
+        ]
     except (_LeaveToCore, KeyError, TypeError, AttributeError):
         # Leave malformed groups to Core's situation validation.
         return situation
+
+    def married_by_spm_unit(adults, on_return):
+        # The entry says that the SPM unit has a couple, not which adults
+        # it is. It counts unless another entry shows that it's not these two.
+        for home in married_spm_units:
+            if not home & adults:
+                continue
+            another_couple = any(couple <= home - on_return for couple in couples)
+            outside_family = any(
+                adults <= family and home - family for family in unmarried_families
+            )
+            if not (another_couple or outside_family):
+                return True
+        return False
 
     for key, unit in units.items():
         try:
@@ -1475,6 +1506,8 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
                     continue
                 first, second = adults
                 if not homes[first] or homes[first] != homes[second]:
+                    continue
+                if married_by_spm_unit(set(adults), set(members(unit))):
                     continue
                 if any(
                     pairs[name] not in singles
@@ -1813,6 +1846,16 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_str: (1 if p_str in supplied else 0) for p_str in all_periods
                     }
 
+            # Core stores a month's answer to this yearly question for its year.
+            # Enter it there, so that another person's yearly answer keeps it.
+            for p_data in people.values():
+                answers = p_data.get("is_veteran") if isinstance(p_data, dict) else None
+                for k in list(answers) if isinstance(answers, dict) else []:
+                    pk = _parse_period(k)
+                    if pk is not None and pk.unit in ("month", "day"):
+                        answer, year = answers.pop(k), str(pk.start.year)
+                        if answers.get(year) is None:
+                            answers[year] = answer
             # Record answers before sparse boolean inputs default to false.
             _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
@@ -4285,6 +4328,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
     swept_names = set()
     swept_periods_by_index = {}
     state_periods = {}
+    record_only = False
     for dimension in axes if isinstance(axes, (list, tuple)) else ():
         if not isinstance(dimension, (list, tuple)):
             continue
@@ -4304,14 +4348,14 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 if ax_period is not None:
                     year = period(ax_period).start.year
                     if state_periods.setdefault(year, ax_period) != ax_period:
-                        return None
+                        record_only = True
             except (ValueError, TypeError):
                 return None
             swept_names.add(ax_name)
             swept_periods_by_index.setdefault(int(ax_index), set()).add(ax_period)
 
     if len(swept_names) > 1:
-        return None
+        record_only = True
     swept_field = next(iter(swept_names), None)
 
     def member_name(value, enum):
@@ -4343,7 +4387,6 @@ def _normalize_household_states(people, households, default_period, axes=None):
 
     rows = []
     code_periods = set()
-    mixed_dates = False
     for index, (hh_name, household) in enumerate(households.items()):
         if not isinstance(household, dict):
             return None
@@ -4357,13 +4400,13 @@ def _normalize_household_states(people, households, default_period, axes=None):
             for date in states.keys() | names.keys() | fips.keys():
                 for year in covered_years(date):
                     if state_periods.setdefault(year, date) != date:
-                        mixed_dates = True
+                        record_only = True
         except (ValueError, TypeError):
             # Leave invalid periods to Core's validation.
             return None
         swept_dates = swept_periods_by_index.get(index, set())
         if swept_dates:
-            # Bail out if a swept household supplies a conflicting higher-level
+            # Leave states to Core if a swept household supplies a higher-level
             # state input on a swept period (or any period when the axis period
             # is unspecified), so we never pop higher-level inputs from fixed
             # households while leaving them on the swept household.
@@ -4375,7 +4418,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 else set()
             )
             if higher and (None in swept_dates or (higher & swept_dates)):
-                return None
+                record_only = True
         code_periods.update(states)
         rows.append((index, hh_name, household, states, names, fips, swept_dates))
 
@@ -4390,10 +4433,15 @@ def _normalize_household_states(people, households, default_period, axes=None):
         hh_name: (states.keys() | names.keys() | fips.keys() | swept_dates) - {None}
         for _, hh_name, _, states, names, fips, swept_dates in rows
     }
-    if mixed_dates:
+    if record_only:
+        # Core stores a state that starts after January from that month on, so
+        # it fills no calendar year.
         for hh_name, home_dates in given.items():
             given[hh_name] = {
-                str(year) for date in home_dates for year in covered_years(date)
+                str(year)
+                for date in home_dates
+                if period(date).start.month == 1
+                for year in covered_years(date)
             }
     dates = set().union(*given.values())
     some_blank = any(home_dates != dates for home_dates in given.values())
@@ -4403,7 +4451,7 @@ def _normalize_household_states(people, households, default_period, axes=None):
                 date: date in home_dates for date in sorted(dates)
             }
 
-    if mixed_dates or not code_periods:
+    if record_only or not code_periods:
         if not some_blank:
             return None
         return _include_unlisted_people(people, updated_households)
@@ -7831,22 +7879,30 @@ _SHARED_PERSON_LOOKUPS = (
     "ssi_student_earned_income",
     "ssi_ineligible_spouse_student_earned_income",
 )
+# Answers that several formulas ask for. They can depend on whether something was
+# entered, which Core doesn't record.
+_STORED_ANSWERS = (
+    "ca_wdp_passed_income_tests",
+    "nd_tanf_can_leave_people_out_all_year",
+    "wa_tanf_loss_keeps_grant",
+)
 
 
-def _drop_shared_person_lookups(simulation):
-    """Make a simulation work out the shared lookups again. Supplied values stay."""
+def _drop_shared_results(simulation, names):
+    """Make a simulation work out the named results again. Supplied values stay."""
     populations = getattr(simulation, "populations", None) or {}
-    holders = getattr(populations.get("person"), "_holders", {})
-    used = [name for name in _SHARED_PERSON_LOOKUPS if name in holders]
-    for name in used:
-        holders[name]._drop_computed()
-    if used:
-        for key in [key for key in simulation._fast_cache if key[0] in used]:
-            del simulation._fast_cache[key]
+    for population in populations.values():
+        holders = getattr(population, "_holders", {})
+        used = [name for name in names if name in holders]
+        for name in used:
+            holders[name]._drop_computed()
+        if used:
+            for key in [key for key in simulation._fast_cache if key[0] in used]:
+                del simulation._fast_cache[key]
 
 
 def _install_shared_person_lookup_hooks():
-    """Refresh the shared lookups when a stored value is set or deleted.
+    """Refresh the shared results when a stored value is set or deleted.
 
     A lookup stored by one calculation, such as adjusted gross income, would
     otherwise give the next one, such as SSI, the parents from before the
@@ -7871,15 +7927,18 @@ def _install_shared_person_lookup_hooks():
             )
         result = original_set_input(self, *args, **kwargs)
         simulation = self.simulation
+        _drop_shared_results(simulation, _STORED_ANSWERS)
         # On a branch, Core has done this and more.
         if getattr(simulation, "parent_branch", None) is None:
-            _drop_shared_person_lookups(simulation)
+            _drop_shared_results(simulation, _SHARED_PERSON_LOOKUPS)
         return result
 
     @wraps(original_delete_arrays)
     def delete_arrays(self, *args, **kwargs):
         result = original_delete_arrays(self, *args, **kwargs)
-        _drop_shared_person_lookups(self.simulation)
+        _drop_shared_results(
+            self.simulation, (*_SHARED_PERSON_LOOKUPS, *_STORED_ANSWERS)
+        )
         return result
 
     set_input._refreshes_shared_person_lookups = True

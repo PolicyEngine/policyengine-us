@@ -113,3 +113,798 @@
   output:
     co_omnisalud_eligible: [false]
     co_omnisalud: 0
+
+# Assume a program place. Public Law 119-21 section 71301 changes the
+# federal status test in 2027. Only the parent needs OmniSalud.
+
+- name: Visa and work-authorized asylum parents in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      applicant:
+        age: 40
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        employment_income: 31_500
+      child_2: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [visa, child_1], slcsp: 8_000}
+      second: {members: [applicant, child_2], slcsp: 8_000}
+    households:
+      home_1: {members: [visa, child_1], state_code: CO}
+      home_2: {members: [applicant, child_2], state_code: CO}
+  output:
+    is_aca_ptc_immigration_status_eligible: [false, true, false, true]
+    co_omnisalud_eligible: [true, false, true, false]
+    aca_ptc: [0, 0]
+    used_aca_ptc: [0, 0]
+    # $8,000 - 12 x $15.
+    co_omnisalud: [7_820, 7_820]
+
+- name: Visa and work-authorized asylum parents in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      applicant:
+        age: 40
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        employment_income: 31_500
+      child_2: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [visa, child_1], slcsp: 8_000}
+      second: {members: [applicant, child_2], slcsp: 8_000}
+    households:
+      home_1: {members: [visa, child_1], state_code: CO}
+      home_2: {members: [applicant, child_2], state_code: CO}
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, true, true, true]
+    co_omnisalud_eligible: [false, false, false, false]
+    co_omnisalud: [0, 0]
+
+- name: Medicaid coverage and income at exactly 150 percent each bar assistance
+  period: 2027
+  input:
+    people:
+      covered: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500, is_medicaid_eligible: true}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      at_limit: {age: 40, immigration_status: NONIMMIGRANT, medicaid_income_level: 1.5}
+      child_2: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [covered, child_1], slcsp: 8_000}
+      second: {members: [at_limit, child_2], slcsp: 8_000}
+    households:
+      home_1: {members: [covered, child_1], state_code: CO}
+      home_2: {members: [at_limit, child_2], state_code: CO}
+  output:
+    co_omnisalud_eligible: [false, false, false, false]
+    co_omnisalud: [0, 0]
+
+- name: A full year of contributions leaves only the excess above $180
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+    tax_units:
+      first: {members: [below], slcsp: 179.99}
+      second: {members: [equal], slcsp: 180}
+      third: {members: [above], slcsp: 180.01}
+    households:
+      home_1: {members: [below], state_code: CO}
+      home_2: {members: [equal], state_code: CO}
+      home_3: {members: [above], state_code: CO}
+  output:
+    co_omnisalud: [0, 0, 0.01]
+
+# $4,800 annually supplies $400 each month. At age 40 the quote is
+# $400 x 1.6706 = $668.24, or $8,018.88 before any contribution.
+- name: A visa parent uses their own quote without a federal premium
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud_eligible: [true, false]
+    slcsp: 0
+    co_omnisalud: 7_838.88
+
+- name: Undocumented adult without an entered benchmark in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 20_000
+    immigration_status: UNDOCUMENTED
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 7_838.88
+
+- name: Undocumented adult without an entered benchmark in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 20_000
+    immigration_status: UNDOCUMENTED
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 8_018.88
+
+- name: Citizen without an entered benchmark in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 20_000
+    immigration_status: CITIZEN
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 0
+
+- name: A January benchmark applies only to its own return and month
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child: {age: 6, immigration_status: CITIZEN}
+      adult: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      other: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+      third:
+        members: [other]
+        slcsp:
+          2027-01: 500
+    households:
+      home_1: {members: [parent, child], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [adult], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [other], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Third return gets $500 + 11 x $668.24 - $180.
+    co_omnisalud: [7_838.88, 7_838.88, 7_670.64]
+
+- name: Each enrollee contributes $15 monthly on joint or separate returns
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: &older {age: 40, immigration_status: UNDOCUMENTED, employment_income: 12_000}
+      b: &younger {age: 35, immigration_status: UNDOCUMENTED, employment_income: 12_000}
+      c: *older
+      d: *younger
+      e: *older
+      f: *younger
+      g: *older
+      h: *younger
+      i: *older
+      j: *younger
+      k: *older
+      l: *younger
+    marital_units:
+      m1: {members: [a, b]}
+      m2: {members: [c, d]}
+      m3: {members: [e, f]}
+      m4: {members: [g, h]}
+      m5: {members: [i, j]}
+      m6: {members: [k]}
+      m7: {members: [l]}
+    tax_units:
+      quoted: {members: [a, b]}
+      entered: {members: [c, d], slcsp: 8_000}
+      below: {members: [e, f], slcsp: 359.99}
+      equal: {members: [g, h], slcsp: 360}
+      above: {members: [i, j], slcsp: 360.01}
+      first: {members: [k]}
+      second: {members: [l]}
+    households:
+      home_1: {members: [a, b], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [c, d], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [e, f], state_code: CO, slcsp_age_0: 4_800}
+      home_4: {members: [g, h], state_code: CO, slcsp_age_0: 4_800}
+      home_5: {members: [i, j], state_code: CO, slcsp_age_0: 4_800}
+      home_6: {members: [k, l], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # 12 x ($400 x (1.6706 + 1.5974) - $30), or $360 off the entered price.
+    co_omnisalud: [15_326.40, 7_640, 0, 0, 0.01, 7_838.88, 7_487.52]
+
+- name: In 2022 only the existing federal benchmark is used
+  period: 2022
+  input:
+    people:
+      missing: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+      entered: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+    tax_units:
+      first: {members: [missing]}
+      second: {members: [entered], slcsp: 8_000}
+    households:
+      home_1: {members: [missing], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [entered], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [0, 8_000]
+
+- name: The eligible adult's own quote starts in 2023
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 18_000
+    immigration_status: UNDOCUMENTED
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 8_018.88
+
+- name: The published 2027 limit excludes income of $23,940 or more
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_939.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_940}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_940.01}
+      band: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 24_000}
+    tax_units:
+      first: {members: [below]}
+      second: {members: [equal]}
+      third: {members: [above]}
+      fourth: {members: [band]}
+    households:
+      home_1: {members: [below], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [equal], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [above], state_code: CO, slcsp_age_0: 4_800}
+      home_4: {members: [band], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [7_838.88, 0, 0, 0]
+
+- name: A visa parent keeps the entered premium below the two-person limit
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 32_459.99}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      equal: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 32_460}
+      child_2: {age: 6, immigration_status: CITIZEN}
+      above: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 32_460.01}
+      child_3: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [below, child_1], slcsp: 8_000}
+      second: {members: [equal, child_2], slcsp: 8_000}
+      third: {members: [above, child_3], slcsp: 8_000}
+    households:
+      home_1: {members: [below, child_1], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [equal, child_2], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [above, child_3], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [7_820, 0, 0]
+
+- name: A citizen's Marketplace price does not set the spouse's subsidy
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      c1: &senior {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      visa: &visa {age: 21, immigration_status: NONIMMIGRANT, employment_income: 15_500}
+      c2: *senior
+      applicant: &applicant
+        age: 21
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        employment_income: 15_500
+      c3: &young {age: 35, immigration_status: CITIZEN, employment_income: 16_000}
+      older: &older_spouse {age: 60, immigration_status: UNDOCUMENTED, employment_income: 15_500}
+      c4: &old {age: 60, immigration_status: CITIZEN, employment_income: 16_000}
+      younger: &younger_spouse {age: 35, immigration_status: UNDOCUMENTED, employment_income: 15_500}
+      c5: *senior
+      v2: *visa
+      c6: *senior
+      a2: *applicant
+      c7: *young
+      o2: *older_spouse
+      c8: *old
+      y2: *younger_spouse
+      single: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+    marital_units:
+      m1: {members: [c1, visa]}
+      m2: {members: [c2, applicant]}
+      m3: {members: [c3, older]}
+      m4: {members: [c4, younger]}
+      m5: {members: [c5, v2]}
+      m6: {members: [c6, a2]}
+      m7: {members: [c7, o2]}
+      m8: {members: [c8, y2]}
+      m9: {members: [single]}
+    tax_units:
+      t1: {members: [c1, visa], slcsp: 18_823.68}
+      t2: {members: [c2, applicant], slcsp: 18_823.68}
+      t3: {members: [c3, older], slcsp: 7_667.52}
+      t4: {members: [c4, younger], slcsp: 17_028.96}
+      t5: {members: [c5, v2]}
+      t6: {members: [c6, a2]}
+      t7: {members: [c7, o2]}
+      t8: {members: [c8, y2]}
+      t9: {members: [single], slcsp: 8_000}
+    households:
+      h1: {members: [c1, visa], state_code: CO, slcsp_age_0: 4_800}
+      h2: {members: [c2, applicant], state_code: CO, slcsp_age_0: 4_800}
+      h3: {members: [c3, older], state_code: CO, slcsp_age_0: 4_800}
+      h4: {members: [c4, younger], state_code: CO, slcsp_age_0: 4_800}
+      h5: {members: [c5, v2], state_code: CO, slcsp_age_0: 4_800}
+      h6: {members: [c6, a2], state_code: CO, slcsp_age_0: 4_800}
+      h7: {members: [c7, o2], state_code: CO, slcsp_age_0: 4_800}
+      h8: {members: [c8, y2], state_code: CO, slcsp_age_0: 4_800}
+      h9: {members: [single], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # $4,800 times 1.3072, 3.5477 or 1.5974, less $180.
+    co_omnisalud: [6_094.56, 6_094.56, 16_848.96, 7_487.52, 6_094.56, 6_094.56, 16_848.96, 7_487.52, 7_820]
+
+- name: An unrelated return first keeps its own entered price
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      single: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+      citizen: {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      visa: {age: 21, immigration_status: NONIMMIGRANT, employment_income: 15_500}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [citizen, visa]}
+    tax_units:
+      first: {members: [single], slcsp: 8_000}
+      second: {members: [citizen, visa], slcsp: 18_823.68}
+    households:
+      home_1: {members: [single], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [citizen, visa], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [7_820, 6_094.56]
+
+# The area has no price of its own. The entered premium is the citizen's, and
+# the spouse's follows from it by age.
+- name: Mixed returns in an area without a price take the spouse's share by age
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      c1: {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      visa: {age: 21, immigration_status: NONIMMIGRANT, employment_income: 15_500}
+      c2: {age: 35, immigration_status: CITIZEN, employment_income: 16_000}
+      spouse: {age: 60, immigration_status: UNDOCUMENTED, employment_income: 15_500}
+    marital_units:
+      m1: {members: [c1, visa]}
+      m2: {members: [c2, spouse]}
+    tax_units:
+      first: {members: [c1, visa], slcsp: 18_823.68}
+      second: {members: [c2, spouse], slcsp: 7_667.52}
+    households:
+      home_1: {members: [c1, visa], state_code: CO, slcsp_age_0: 0}
+      home_2: {members: [c2, spouse], state_code: CO, slcsp_age_0: 0}
+  output:
+    # $18,823.68 x 1.3072 / 3.9216 - $180, and $7,667.52 x 3.5477 / 1.5974 - $180.
+    co_omnisalud: [6_094.56, 16_848.96]
+
+- name: Prior guideline excludes a 2026 adult between the two limits
+  period: 2026
+  input:
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 23_700
+    state_code: CO
+    slcsp_age_0: 4_800
+  output:
+    # $23,700 exceeds 150% of $15,650 = $23,475.
+    co_omnisalud: 0.0000
+
+- name: Prior guideline sets the strict 2026 cutoff
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_474.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_475}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_475.01}
+    tax_units: &single_returns
+      first: {members: [below]}
+      second: {members: [equal]}
+      third: {members: [above]}
+    households: &single_homes
+      first: {members: [below], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [equal], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [above], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Only income below 1.5 × $15,650 = $23,475 gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000, 0.0000]
+
+- name: Prior guideline sets the strict 2025 cutoff
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 22_589.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 22_590}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 22_590.01}
+    tax_units: *single_returns
+    households: *single_homes
+  output:
+    # Only income below 1.5 × $15,060 = $22,590 gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000, 0.0000]
+
+- name: Prior guideline sets the strict 2024 cutoff
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 21_869.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 21_870}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 21_870.01}
+    tax_units: *single_returns
+    households: *single_homes
+  output:
+    # Only income below 1.5 × $14,580 = $21,870 gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000, 0.0000]
+
+- name: Prior guideline counts the citizen child in the 2023 family limit
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_544.99}
+      spouse1: &spouse_35 {age: 35, immigration_status: UNDOCUMENTED}
+      child1: &child_6 {age: 6, immigration_status: CITIZEN}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_545}
+      spouse2: *spouse_35
+      child2: *child_6
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_545.01}
+      spouse3: *spouse_35
+      child3: *child_6
+      band: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_601}
+      spouse4: *spouse_35
+      child4: *child_6
+    marital_units:
+      first: {members: [below, spouse1]}
+      second: {members: [equal, spouse2]}
+      third: {members: [above, spouse3]}
+      fourth: {members: [band, spouse4]}
+    tax_units:
+      first: {members: [below, spouse1, child1]}
+      second: {members: [equal, spouse2, child2]}
+      third: {members: [above, spouse3, child3]}
+      fourth: {members: [band, spouse4, child4]}
+    households:
+      first: {members: [below, spouse1, child1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [equal, spouse2, child2], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [above, spouse3, child3], state_code: CO, slcsp_age_0: 4_800}
+      fourth: {members: [band, spouse4, child4], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Below 1.5 × ($13,590 + 2 × $4,720) = $34,545, only the adults
+    # receive assistance of $4,800 × (1.6706 + 1.5974) = $15,686.40.
+    co_omnisalud: [15_686.4000, 0.0000, 0.0000, 0.0000]
+
+- name: Prior guideline also applies to an entered 2026 benchmark
+  period: 2026
+  input:
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 23_700
+    state_code: CO
+    slcsp_age_0: 4_800
+    slcsp: 8_000
+  output:
+    # $23,700 exceeds 1.5 × $15,650 = $23,475 even with an $8,000 quote.
+    co_omnisalud: 0.0000
+
+- name: Prior guideline does not apply in 2022
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 20_000
+    state_code: CO
+    slcsp_age_0: 4_800
+    slcsp: 8_000
+  output:
+    # $20,000 is below 1.5 × $13,590 = $20,385, so the full $8,000 is paid.
+    co_omnisalud: 8_000.0000
+
+- name: Prior guideline leaves the 2026 citizen ineligible
+  period: 2026
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 23_700
+    state_code: CO
+    slcsp_age_0: 4_800
+  output:
+    # The citizen fails the status test and $23,700 exceeds 1.5 × $15,650.
+    co_omnisalud: 0.0000
+
+- name: Prior guideline excludes only the first unrelated return in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      high: &high_income {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_700}
+      low: &low_income {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+    tax_units:
+      first: {members: [high]}
+      second: {members: [low]}
+    households:
+      first: {members: [high], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [low], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Only $20,000 is below 1.5 × $15,650, so the second gets $4,800 × 1.6706.
+    co_omnisalud: [0.0000, 8_018.8800]
+
+- name: Prior guideline excludes only the second unrelated return in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      low: *low_income
+      high: *high_income
+    tax_units:
+      first: {members: [low]}
+      second: {members: [high]}
+    households:
+      first: {members: [low], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [high], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Only $20,000 is below 1.5 × $15,650, so the first gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000]
+
+# $21,176.64 is the citizen's price at 64, or $5,400 for a newborn times 3.9216.
+- name: Without a county the citizen's entered premium sets the spouse's price
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      citizen_1: &citizen_64 {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      spouse_64: &undocumented_64 {age: 64, immigration_status: UNDOCUMENTED, employment_income: 15_000}
+      spouse_55: {age: 55, immigration_status: UNDOCUMENTED, employment_income: 15_000}
+      citizen_2: *citizen_64
+    marital_units:
+      first: {members: [citizen_1, spouse_64]}
+      second: {members: [spouse_55, citizen_2]}
+    tax_units:
+      first: {members: [citizen_1, spouse_64], slcsp: 21_176.64}
+      second: {members: [spouse_55, citizen_2], slcsp: 21_176.64}
+    households:
+      first: {members: [citizen_1, spouse_64], state_code: CO}
+      second: {members: [spouse_55, citizen_2], state_code: CO}
+  output:
+    # At the same age the price is the same: $21,176.64 - $180. At 55 it is
+    # $5,400 x 2.9150 = $15,741, less $180.
+    co_omnisalud: [20_996.64, 15_561.00]
+
+- name: A couple with an entered premium before a single adult
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      citizen: *citizen_64
+      spouse: *undocumented_64
+      single: &undocumented_40 {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+    marital_units:
+      first: {members: [citizen, spouse]}
+      second: {members: [single]}
+    tax_units:
+      first: {members: [citizen, spouse], slcsp: 21_176.64}
+      second: {members: [single]}
+    households:
+      first: {members: [citizen, spouse], state_code: CO}
+      second: {members: [single], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # $21,176.64 - $180, and 12 x ($400 x 1.6706 - $15).
+    co_omnisalud: [20_996.64, 7_838.88]
+
+- name: A single adult before a couple with an entered premium
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      single: *undocumented_40
+      citizen: *citizen_64
+      spouse: *undocumented_64
+    marital_units:
+      first: {members: [single]}
+      second: {members: [citizen, spouse]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [citizen, spouse], slcsp: 21_176.64}
+    households:
+      first: {members: [single], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [citizen, spouse], state_code: CO}
+  output:
+    co_omnisalud: [7_838.88, 20_996.64]
+
+# C.R.S. 10-16-1203(7) counts the income of the return. For three people the
+# limit is 1.5 x ($15,960 + 2 x $5,680) = $40,980.
+- name: A dependent visa holder follows the income of the return
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      partner_1: {age: 42, immigration_status: CITIZEN, employment_income: 40_979.99}
+      visa_1: &visa_dependent {age: 40, immigration_status: NONIMMIGRANT, is_tax_unit_dependent: true}
+      child_1: &child_dependent {age: 6, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      partner_2: {age: 42, immigration_status: CITIZEN, employment_income: 40_980}
+      visa_2: *visa_dependent
+      child_2: *child_dependent
+      partner_3: {age: 42, immigration_status: CITIZEN, employment_income: 40_980.01}
+      visa_3: *visa_dependent
+      child_3: *child_dependent
+      partner_4: {age: 42, immigration_status: CITIZEN, employment_income: 42_000}
+      visa_4: *visa_dependent
+      child_4: *child_dependent
+    marital_units:
+      partner_1: {members: [partner_1]}
+      visa_1: {members: [visa_1]}
+      child_1: {members: [child_1]}
+      partner_2: {members: [partner_2]}
+      visa_2: {members: [visa_2]}
+      child_2: {members: [child_2]}
+      partner_3: {members: [partner_3]}
+      visa_3: {members: [visa_3]}
+      child_3: {members: [child_3]}
+      partner_4: {members: [partner_4]}
+      visa_4: {members: [visa_4]}
+      child_4: {members: [child_4]}
+    tax_units:
+      first: {members: [partner_1, visa_1, child_1]}
+      second: {members: [partner_2, visa_2, child_2]}
+      third: {members: [partner_3, visa_3, child_3]}
+      fourth: {members: [partner_4, visa_4, child_4]}
+    households:
+      first: {members: [partner_1, visa_1, child_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [partner_2, visa_2, child_2], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [partner_3, visa_3, child_3], state_code: CO, slcsp_age_0: 4_800}
+      fourth: {members: [partner_4, visa_4, child_4], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Below $40,980 the aid is 12 x ($400 x 1.6706 - $15).
+    co_omnisalud: [7_838.88, 0, 0, 0]
+
+- name: An undocumented dependent listed first follows the income of the return
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      dependent_1: &undocumented_dependent {age: 40, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      partner_1: {age: 42, immigration_status: CITIZEN, employment_income: 42_000}
+      child_1: *child_dependent
+      dependent_2: *undocumented_dependent
+      partner_2: {age: 42, immigration_status: CITIZEN, employment_income: 40_000}
+      child_2: *child_dependent
+    marital_units:
+      dependent_1: {members: [dependent_1]}
+      partner_1: {members: [partner_1]}
+      child_1: {members: [child_1]}
+      dependent_2: {members: [dependent_2]}
+      partner_2: {members: [partner_2]}
+      child_2: {members: [child_2]}
+    tax_units:
+      first: {members: [dependent_1, partner_1, child_1]}
+      second: {members: [dependent_2, partner_2, child_2]}
+    households:
+      first: {members: [dependent_1, partner_1, child_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [dependent_2, partner_2, child_2], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # $42,000 is above $40,980 and $40,000 is below it.
+    co_omnisalud: [0, 7_838.88]
+
+# Medicaid counts an expected child in the household, the return doesn't. For
+# two people the limit is 1.5 x ($14,580 + $5,140) = $29,580 in 2024.
+- name: An expected child does not raise a couple's limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      pregnant_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 12_579.99}
+      spouse_1: &undocumented_spouse {age: 55, immigration_status: UNDOCUMENTED, employment_income: 17_000}
+      pregnant_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 12_580}
+      spouse_2: *undocumented_spouse
+      pregnant_3: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 18_000}
+      spouse_3: *undocumented_spouse
+    marital_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+      third: {members: [pregnant_3, spouse_3]}
+    tax_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+      third: {members: [pregnant_3, spouse_3]}
+    households:
+      first: {members: [pregnant_1, spouse_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [pregnant_2, spouse_2], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [pregnant_3, spouse_3], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Below $29,580 the aid is $4,800 x 2.9150.
+    co_omnisalud: [13_992, 0, 0]
+
+- name: An expected child does not raise the limit of a claimed adult
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 29_579.99}
+      adult_1: &claimed_55 {age: 55, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      filer_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 29_580}
+      adult_2: *claimed_55
+      filer_3: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 35_000}
+      adult_3: *claimed_55
+    marital_units:
+      filer_1: {members: [filer_1]}
+      adult_1: {members: [adult_1]}
+      filer_2: {members: [filer_2]}
+      adult_2: {members: [adult_2]}
+      filer_3: {members: [filer_3]}
+      adult_3: {members: [adult_3]}
+    tax_units:
+      first: {members: [filer_1, adult_1]}
+      second: {members: [filer_2, adult_2]}
+      third: {members: [filer_3, adult_3]}
+    households:
+      first: {members: [filer_1, adult_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [filer_2, adult_2], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [filer_3, adult_3], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [13_992, 0, 0]
+
+- name: An undocumented applicant's own expected child does not raise the limit
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      low: {age: 35, immigration_status: UNDOCUMENTED, is_pregnant: true, employment_income: 21_869.99}
+      high: {age: 35, immigration_status: UNDOCUMENTED, is_pregnant: true, employment_income: 21_870}
+    tax_units:
+      first: {members: [low]}
+      second: {members: [high]}
+    households:
+      first: {members: [low], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [high], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # The limit is 1.5 x $14,580 = $21,870. Below it the aid is $4,800 x 1.5974.
+    co_omnisalud: [7_667.52, 0]
+
+- name: Twins do not raise the limit of a visa holder's couple in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      pregnant_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, current_pregnancies: 2, employment_income: 32_459.99}
+      spouse_1: &visa_spouse {age: 40, immigration_status: NONIMMIGRANT}
+      pregnant_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, current_pregnancies: 2, employment_income: 32_460}
+      spouse_2: *visa_spouse
+    marital_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    tax_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    households:
+      first: {members: [pregnant_1, spouse_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [pregnant_2, spouse_2], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # The limit is 1.5 x ($15,960 + $5,680) = $32,460. Below it the aid is
+    # 12 x ($400 x 1.6706 - $15).
+    co_omnisalud: [7_838.88, 0]

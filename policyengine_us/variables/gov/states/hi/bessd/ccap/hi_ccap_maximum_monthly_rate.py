@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap._exhibits_before_2020 import (
+    exhibit_i_rate,
+)
 
 
 class hi_ccap_maximum_monthly_rate(Variable):
@@ -11,6 +14,9 @@ class hi_ccap_maximum_monthly_rate(Variable):
     reference = "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=71"
 
     def formula(person, period, parameters):
+        exhibits = parameters(period).gov.states.hi.bessd.ccap.exhibits_before_2020
+        if exhibits.in_effect:
+            return exhibit_i_rate(person, period, exhibits)
         p = parameters(period).gov.states.hi.bessd.ccap.rates
         provider_category = person("hi_ccap_provider_category", period)
         age_group = person("hi_ccap_age_group", period)

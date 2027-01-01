@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    non_parent_caretaker,
+    parents_by_count,
     parents_of,
     tax_unit_parent,
 )
@@ -70,7 +72,7 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # member: excluded when a parent is in the home or when not needy,
         # and otherwise included per mo_tanf_non_parent_caretaker_included
         # (13 CSR 40-2.300(5)(D); DSS Manual 0210.005.15 and 0210.005.35).
-        non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
+        non_parent = non_parent_caretaker(person, period, dependent_child)
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
         unknown_child = case_child & ~has_parent_ids(person, period.this_year)
         # Known parent ids take precedence over the legacy head/spouse proxy.
@@ -115,6 +117,16 @@ class mo_tanf_is_assistance_unit_member(Variable):
             & ~non_parent
             & ~excluding_benefit
         )
+        # Counts can identify a parent filing separately. Keep the existing
+        # treatment under 19 because the student parent's earnings exemption
+        # identifies a parent on another return only by ID.
+        adult_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.student
+        counted_parent = (
+            parents_by_count(person, period, case_child)
+            & (person("age_in_month", period) >= adult_age)
+            & ~non_parent
+            & ~excluding_benefit
+        )
         npcr = person("mo_tanf_non_parent_caretaker", period)
         npcr_included = person.spm_unit("mo_tanf_non_parent_caretaker_included", period)
         return (
@@ -122,5 +134,6 @@ class mo_tanf_is_assistance_unit_member(Variable):
             | parent_caretaker
             | other_parent
             | linked_parent
+            | counted_parent
             | (npcr & npcr_included)
         )

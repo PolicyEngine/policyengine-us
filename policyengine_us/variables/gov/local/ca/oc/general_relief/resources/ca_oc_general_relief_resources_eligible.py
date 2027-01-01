@@ -16,4 +16,4 @@ class ca_oc_general_relief_resources_eligible(Variable):
         countable_property = spm_unit(
             "ca_oc_general_relief_countable_property", period.this_year
         )
-        return countable_property <= p.property_limit
+        return round_to_cents(countable_property) <= p.property_limit
