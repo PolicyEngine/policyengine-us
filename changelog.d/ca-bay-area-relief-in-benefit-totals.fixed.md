@@ -1,3 +1,0 @@
-From 2025, household and SPM benefits include adult cash aid in San Francisco, San Mateo and Santa Clara counties, worth $6,936, $8,784 and $4,116 respectively in 2025 for one eligible adult who lives independently and has no income.
-Retirement withdrawals, capital gains, help from relatives and other previously omitted cash reduce aid, as does an unaided spouse's income above their allowance in San Francisco, so a single adult drawing $30,000 from an IRA receives $0 in all three counties.
-Full-time college students who aren't aged, blind or disabled no longer receive aid unless they are entered as being in a work program.

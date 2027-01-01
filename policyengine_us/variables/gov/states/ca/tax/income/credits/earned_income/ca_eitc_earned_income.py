@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    tax_unit_parent_indices,
+)
 
 SELF_EMPLOYMENT_SOURCES = [
     "self_employment_income",
@@ -74,6 +77,17 @@ def filers_disability_pay(tax_unit, period, parameters):
         dependent = dependent | (
             either_files & (~head | partner | below) & (pay < limit)
         )
+        # Nobody is married to their own parent. If an ID names one of the two whom
+        # the model takes for a couple as the other's parent, they aren't one. The
+        # one below the limit is then the dependent of the other.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        linked = tax_unit.filled_array(False)
+        for parent in tax_unit_parent_indices(person, period):
+            own_child = head_or_spouse & (parent >= 0) & head_or_spouse[parent]
+            linked = linked | tax_unit.any(own_child)
+        linked = couple & tax_unit.project(linked)
+        dependent = dependent | (linked & below)
+        couple = couple & ~linked
         # Once one family enters a role flag, Core reads false for each family
         # that leaves it blank. That can take a spouse off the return or put a
         # dependent on it. So such a family's pay stays out through 2025, unless
@@ -109,7 +123,6 @@ def filers_disability_pay(tax_unit, period, parameters):
         young = ~head & (person("age", period) < age_limit)
         guessed = person.marital_unit("is_couple_inferred_from_ages", period)
         grown_child = hidden & young & (guessed | ~couple)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         dependent = dependent | grown_child | ~head_or_spouse
         # Line 13 has the wages and the pay of the filer and the spouse alone. If
         # the model counts anybody else's too, all pay stays out through 2025.

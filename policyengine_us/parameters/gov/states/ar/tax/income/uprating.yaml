@@ -4,7 +4,7 @@ values:
   # us-ar:first-indexed-year-after-act-1-2026; (a)(5) and (d) name no first year.
   # DFA indexed each new table in its 2022-2024 cards, but lists unindexed
   # bounds in its January 2026 withholding formula, before August CPI.
-  # We follow the cards' timing pending DFA's 2026 card. The index compounds
+  # DFA's 2026 card indexes Act 1's tables for 2026 too. The index compounds
   # unrounded adjustments; each bound separately rounds every annual step.
   2014-01-01: 1
 metadata:
@@ -22,3 +22,5 @@ metadata:
     href: https://www.dfa.arkansas.gov/wp-content/uploads/TaxBrackets_2023.pdf#page=1
   - title: 2024 Indexed Tax Brackets
     href: https://www.dfa.arkansas.gov/wp-content/uploads/2024_TaxBrackets.pdf#page=1
+  - title: 2026 Indexed Tax Brackets
+    href: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1

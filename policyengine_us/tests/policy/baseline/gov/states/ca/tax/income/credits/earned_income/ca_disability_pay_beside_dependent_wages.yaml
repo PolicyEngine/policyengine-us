@@ -254,5 +254,5 @@
       other_home: {members: [other_parent, mother, other_toddler], state_code: CA}
   output:
     # The status says that neither return has a spouse. The model counts the son's $5,000
-    # all the same, and the mother's $5,200 is above a dependent's limit.
+    # all the same, and the mother's $5,200 isn't below a dependent's limit.
     ca_yctc: [1_189, 1_189]

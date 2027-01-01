@@ -396,3 +396,126 @@
     # $33,000 is within $36,852, and $33,000 + $4,000 = $37,000 wouldn't be.
     ca_eitc_earned_income: 0
     ca_yctc: 1_229
+
+# parent_1_id or parent_2_id names the grandmother as the parent's mother, so the two aren't
+# a couple, although nothing else is entered. She has less than $5,200 of income and the
+# parent doesn't, so she can be the parent's dependent, 26 USC 152(d)(1)(B) and (d)(2)(C).
+- name: A grandmother named by a parent's ID comes before a couple with IDs
+  period: 2025
+  input:
+    people:
+      parent: &linked_parent {age: 30, person_id: 1, parent_1_id: 2, employment_income: 27_425}
+      mother: &linked_mother
+        age: 58
+        person_id: 2
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      child: &linked_child {age: 3, person_id: 3, parent_1_id: 1}
+      head: &linked_head
+        age: 35
+        person_id: 11
+        parent_1_id: 14
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+      spouse: &linked_spouse {age: 34, person_id: 12, parent_2_id: 90, employment_income: 6_000}
+      couples_child: &couples_child {age: 7, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+      father: &father {age: 70, person_id: 14}
+    tax_units:
+      family: &linked_family {members: [parent, mother, child]}
+      couple: &linked_couple {members: [head, spouse, couples_child]}
+      father: &father_alone {members: [father]}
+    households:
+      home: &linked_home {members: [parent, mother, child], state_code: CA}
+      other_home: &couples_home {members: [head, spouse, couples_child, father], state_code: CA}
+  output:
+    # The head's father files for himself, and the spouse's parent lives elsewhere. So the
+    # couple's pay counts: $12,000 + $6,000.
+    ca_eitc_earned_income: [27_425, 18_000, 0]
+    ca_yctc: [1_189, 0, 0]
+
+- name: A grandmother named by a parent's ID comes after a couple with IDs
+  period: 2025
+  input:
+    people:
+      father: *father
+      head: *linked_head
+      spouse: *linked_spouse
+      couples_child: *couples_child
+      parent: {<<: *linked_parent, parent_1_id: 0, parent_2_id: 2}
+      mother: *linked_mother
+      child: *linked_child
+    tax_units:
+      father: *father_alone
+      couple: *linked_couple
+      family: *linked_family
+    households:
+      other_home: *couples_home
+      home: *linked_home
+  output:
+    ca_eitc_earned_income: [0, 18_000, 27_425]
+    ca_yctc: [0, 0, 1_189]
+
+- name: The younger one's pay counts unless only the parent has the income
+  period: 2025
+  input:
+    people:
+      parent: &paid_parent
+        age: 30
+        person_id: 1
+        parent_1_id: 2
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+      mother: *linked_mother
+      second_parent: &small_pay
+        <<: *paid_parent
+        person_id: 3
+        parent_1_id: 4
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      second_mother: {age: 58, person_id: 4}
+      third_parent: {<<: *small_pay, person_id: 5, parent_1_id: 6}
+      third_mother: {age: 58, person_id: 6, taxable_private_pension_income: 5_200}
+    tax_units:
+      first: {members: [parent, mother]}
+      second: {members: [second_parent, second_mother]}
+      third: {members: [third_parent, third_mother]}
+    households:
+      first: {members: [parent, mother], state_code: CA}
+      second: {members: [second_parent, second_mother], state_code: CA}
+      third: {members: [third_parent, third_mother], state_code: CA}
+  output:
+    # The first mother is the dependent, so her $4,000 stay out. The second one has no income,
+    # and the $4,000 are the younger one's. The third one has $5,200, so she files, and the
+    # $4,000 are her dependent's.
+    ca_eitc_earned_income: [12_000, 4_000, 0]
+
+- name: The parent's pay doesn't join the earnings of somebody linked by an ID
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        parent_1_id: 2
+        disability_benefits: 27_425
+        disability_benefits_before_minimum_retirement_age: 27_425
+      mother: {age: 58, person_id: 2, employment_income: 4_000}
+      child: *linked_child
+      second_parent: {<<: *linked_parent, person_id: 4, parent_1_id: 5}
+      second_mother:
+        age: 58
+        person_id: 5
+        disability_benefits: 5_200
+        disability_benefits_before_minimum_retirement_age: 5_200
+      second_child: {age: 3, person_id: 6, parent_1_id: 4}
+    tax_units:
+      family: {members: [parent, mother, child]}
+      second: {members: [second_parent, second_mother, second_child]}
+    households:
+      home: {members: [parent, mother, child], state_code: CA}
+      second_home: {members: [second_parent, second_mother, second_child], state_code: CA}
+  output:
+    # The first mother's $4,000 of wages don't belong on the parent's line 13. With both, the
+    # credit would be $1,189 - $4,000 / 100 × $21.71 = $320.60. The second mother's $5,200
+    # isn't below a dependent's limit, so the two can't share a return.
+    ca_yctc: [1_189, 1_189]
