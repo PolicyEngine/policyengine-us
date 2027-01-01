@@ -594,7 +594,7 @@
   output:
     nv_tanf: [320, 320]
 
-- name: A grandmother on SSI who raises a grandchild alone keeps the older size
+- name: A grandmother on SSI who raises a grandchild alone gets the allowance for relatives
   period: 2026-01
   input: &kinship
     <<: *two
@@ -605,10 +605,11 @@
       mp: {members: [p]}
       mb: {members: [b]}
   output:
-    # The model works out her SSI. A-332, item 1, makes her the payee, and C-140 pays
-    # $418 for one child with a relative. Until that is modeled, $320 stays.
+    # The model works out her SSI. A-332, item 1, makes her the payee, outside the
+    # case. C-140's non-parent column pays $418 for one child, $418 - $0 = $418.
+    # The size still counts her.
     nv_tanf_standard_unit_size: 2
-    nv_tanf: 320
+    nv_tanf: 418
 
 - name: A grandmother on SSI who raises two grandchildren alone
   period: 2026-01
@@ -616,8 +617,8 @@
     <<: *separate
     people: {p: *grandmother, a: *older, b: *grandchild}
   output:
-    # C-140 pays $478 for two children. Until that is modeled, $386 stays.
-    nv_tanf: 386
+    # C-140's non-parent column pays $478 for two children, $478 - $0 = $478.
+    nv_tanf: 478
 
 - name: Somebody on SSI who is 44 years older than the child counts as the parent
   period: 2026-01
@@ -634,7 +635,8 @@
     <<: *two
     people: {p: {age: {"2026": 52}, receives_ssi: true}, b: *grandchild}
   output:
-    nv_tanf: 320
+    # 52 - 7 = 45 years. C-140's non-parent column pays $418 for one child.
+    nv_tanf: 418
 
 - name: The parent ids show that an older person on SSI is the parent
   period: 2026-01
@@ -654,7 +656,8 @@
       p: {age: {"2026": 30}, receives_ssi: true, nv_tanf_support_status: OUTSIDE_NO_DUTY}
       b: *grandchild
   output:
-    nv_tanf: 320
+    # An aunt isn't the parent. C-140's non-parent column pays $418 for one child.
+    nv_tanf: 418
 
 - name: A grown grandchild at home doesn't make a grandmother on SSI leave the size
   period: 2026-01
@@ -690,8 +693,9 @@
       h1: &grandmother_home {members: [g, c], state_code: {"2026": NV}}
       h2: &parent_home {members: [p, b], state_code: {"2026": NV}}
   output:
-    # The grandmother still counts, the parent doesn't.
-    nv_tanf: [320, 254]
+    # C-140 pays $418 for one child with a relative and $254 for one child whose
+    # parent is on SSI.
+    nv_tanf: [418, 254]
 
 - name: The grandmother and the parent in the other order
   period: 2026-01
@@ -701,7 +705,8 @@
     spm_units: {s2: *raised_by_parent, s1: *raised_by_grandmother}
     households: {h2: *parent_home, h1: *grandmother_home}
   output:
-    nv_tanf: [254, 320]
+    # $254 with the parent, $418 with the grandmother.
+    nv_tanf: [254, 418]
 
 - name: A child whose first SSI payment comes in January, with no SSI entered for December
   period: 2026-01
@@ -829,4 +834,177 @@
       h1: {<<: *relative_case, state_code: {"2026": NV}}
       h2: *monthly_age_home
   output:
-    nv_tanf: [320, 320]
+    # C-140 pays $418 for one child with a relative. The parent and child in the
+    # second home are both in the case, $320 for two.
+    nv_tanf: [418, 320]
+
+- name: C-140 relatives and parents with the same or different ages
+  period: 2026
+  input: &annual_families
+    people: &annual_people
+      g: {age: 70, receives_ssi: &annual_ssi true}
+      c: &age7 {age: 7}
+      gg: {age: 68, receives_ssi: *annual_ssi}
+      young: {age: 6}
+      older: {age: 11, receives_ssi: *annual_ssi}
+      a: &relative {age: 41, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      n: &age8 {age: 8}
+      aa: *relative
+      nn: *age8
+      sibling: {age: 12, nv_tanf_is_assistance_unit_member: false}
+      pair: *relative
+      first: *age8
+      second: &age12 {age: 12}
+      mom: {age: 30, receives_ssi: *annual_ssi}
+      child: *age7
+      unknown: &age55 {age: 55, receives_ssi: *annual_ssi}
+      u: *age12
+      known: {<<: *age55, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      k: *age12
+      gap46: {age: 53, receives_ssi: *annual_ssi}
+      last: *age7
+    spm_units:
+      one: &one {members: [g, c]}
+      mixed: &mixed {members: [gg, young, older]}
+      aunt: &aunt {members: [a, n]}
+      outside: &outside {members: [aa, nn, sibling]}
+      both: &both {members: [pair, first, second]}
+      mom: &mom {members: [mom, child]}
+      unknown: &unknown {members: [unknown, u]}
+      known: &known {members: [known, k]}
+      gap46: &gap46 {members: [gap46, last]}
+    households:
+      one: &home1 {<<: *one, state_code: NV}
+      mixed: &home2 {<<: *mixed, state_code: NV}
+      aunt: &home3 {<<: *aunt, state_code: NV}
+      outside: &home4 {<<: *outside, state_code: NV}
+      both: &home5 {<<: *both, state_code: NV}
+      mom: &home6 {<<: *mom, state_code: NV}
+      unknown: &home7 {<<: *unknown, state_code: NV}
+      known: &home8 {<<: *known, state_code: NV}
+      gap46: &home9 {<<: *gap46, state_code: NV}
+  output:
+    # C-140 pays 12 x $418 = $5,016 for one eligible child or 12 x $478 = $5,736
+    # for two. A parent on SSI leaves 12 x $254 = $3,048. At 55 - 12 = 43 years
+    # the model assumes a parent unless nv_tanf_support_status is OUTSIDE_NO_DUTY.
+    nv_tanf: [5016, 5016, 5016, 5016, 5736, 3048, 3048, 5016, 5016]
+
+- name: C-140 relatives and parents in reverse order
+  period: 2026
+  input: &reverse_families
+    people: *annual_people
+    spm_units:
+      gap46: *gap46
+      known: *known
+      unknown: *unknown
+      mom: *mom
+      both: *both
+      outside: *outside
+      aunt: *aunt
+      mixed: *mixed
+      one: *one
+    households:
+      gap46: *home9
+      known: *home8
+      unknown: *home7
+      mom: *home6
+      both: *home5
+      outside: *home4
+      aunt: *home3
+      mixed: *home2
+      one: *home1
+  output:
+    # The same 12 x $418, $254 or $478 in the other order.
+    nv_tanf: [5016, 5016, 3048, 3048, 5736, 5016, 5016, 5016, 5016]
+
+- name: C-140 relatives before the new column in 2024
+  period: 2024
+  input: *annual_families
+  output:
+    # 12 x $320 = $3,840 and 12 x $386 = $4,632. From November, SSI takes
+    # one child out (10 x $386 + 2 x $320) or a parent (10 x $320 + 2 x $254).
+    nv_tanf: [3840, 4500, 3840, 3840, 4632, 3708, 3708, 3840, 3840]
+
+- name: C-140 relatives before the new column in reverse order
+  period: 2024
+  input: *reverse_families
+  output:
+    # The same ten months before the SSI rule and two months after it.
+    nv_tanf: [3840, 3840, 3708, 3708, 4632, 3840, 3840, 4500, 3840]
+
+- name: C-140 relatives on either side of April 2025
+  period: 2025
+  input: *annual_families
+  output:
+    # The ordinary $320 and $386 become $418 and $478. Parents keep $254.
+    nv_tanf:
+      2025-03: [320, 320, 320, 320, 386, 254, 254, 320, 320]
+      2025-04: [418, 418, 418, 418, 478, 254, 254, 418, 418]
+      2025-05: [418, 418, 418, 418, 478, 254, 254, 418, 418]
+
+- name: C-140 relatives with seven through nine eligible children
+  period: 2026
+  input: &large_cases
+    people: &large_people
+      a: *relative
+      a1: *age7
+      a2: *age8
+      a3: &age9 {age: 9}
+      a4: &age10 {age: 10}
+      a5: &age11 {age: 11}
+      a6: *age12
+      a7: &age13 {age: 13}
+      b: *relative
+      b1: *age7
+      b2: *age8
+      b3: *age9
+      b4: *age10
+      b5: *age11
+      b6: *age12
+      b7: *age13
+      b8: &age14 {age: 14}
+      c: *relative
+      c1: *age7
+      c2: *age8
+      c3: *age9
+      c4: *age10
+      c5: *age11
+      c6: *age12
+      c7: *age13
+      c8: *age14
+      c9: {age: 15}
+    spm_units:
+      a: &seven {members: [a, a1, a2, a3, a4, a5, a6, a7]}
+      b: &eight {members: [b, b1, b2, b3, b4, b5, b6, b7, b8]}
+      c: &nine {members: [c, c1, c2, c3, c4, c5, c6, c7, c8, c9]}
+    households:
+      a: &seven_home {<<: *seven, state_code: NV}
+      b: &eight_home {<<: *eight, state_code: NV}
+      c: &nine_home {<<: *nine, state_code: NV}
+  output:
+    # 12 x $779, 12 x $839 and 12 x ($839 + $60) for nine.
+    nv_tanf: [9348, 10068, 10788]
+
+- name: C-140 relatives with nine through seven children in reverse order
+  period: 2026
+  input: &large_reverse
+    people: *large_people
+    spm_units: {c: *nine, b: *eight, a: *seven}
+    households: {c: *nine_home, b: *eight_home, a: *seven_home}
+  output:
+    # 12 x $899, 12 x $839 and 12 x $779.
+    nv_tanf: [10788, 10068, 9348]
+
+- name: C-140 relatives with large families in 2024
+  period: 2024
+  input: *large_cases
+  output:
+    # Including the aunt gives 12 x $716, 12 x ($716 + $66), 12 x ($716 + $132).
+    nv_tanf: [8592, 9384, 10176]
+
+- name: C-140 relatives with large families in 2024 in reverse order
+  period: 2024
+  input: *large_reverse
+  output:
+    # 12 x $848, 12 x $782 and 12 x $716.
+    nv_tanf: [10176, 9384, 8592]

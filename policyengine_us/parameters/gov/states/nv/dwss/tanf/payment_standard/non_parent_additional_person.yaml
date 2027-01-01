@@ -1,0 +1,12 @@
+description: Nevada adds this amount for each child beyond eight with a non-parent relative under the Temporary Assistance for Needy Families program.
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nevada TANF non-parent payment allowance for each additional child
+  reference:
+    - title: C-140 Non-parent NNCT Payment Allowance (Manual Transmittal Letter 06/25)
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-c_140.pdf
+
+values:
+  2025-04-01: 60

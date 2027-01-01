@@ -64,8 +64,9 @@ class nv_tanf_standard_unit_size(Variable):
         "Use the same person-level immigration decision as eligibility. "
         "The minimum of one applies only to the standards tables. "
         "From November 2024, exclude people receiving SSI, except a grandparent "
-        "or another relative who raises the children without a parent: the higher "
-        "amounts for children with a relative aren't modeled. "
+        "or another relative who raises the children without a parent. "
+        "From April 2025, the separate non-parent payment allowance uses "
+        "the number of eligible children instead of this size. "
         "From that month, before a birth, count only the pregnant woman "
         "if the family has no child, in the case or outside it, and nobody else "
         "has income, before any deduction."
@@ -93,7 +94,7 @@ class nv_tanf_standard_unit_size(Variable):
         # A-630.1.2: the income of members who don't meet the citizenship
         # requirement counts in full, but their needs are not included.
         outside = person("nv_tanf_exclude_outside_earnings", period)
-        # Keep the sole caregiver until the C-140 relative rate is modeled.
+        # Keep the sole caregiver in the size, including before April 2025.
         other_adult = nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters)
         # One mask holds every reason, so nobody is taken off the size twice.
         excluded = ~meets_requirement | (outside & spm_unit.project(other_adult))
@@ -103,8 +104,8 @@ class nv_tanf_standard_unit_size(Variable):
         excluded |= minor & ~person("nv_tanf_is_assistance_unit_member", period)
         on_ssi = nv_tanf_on_ssi(person, period)
         if period.start >= (2024, 11, 1):
-            # A-332, item 1: a relative on SSI is only the payee, and C-140 then sets
-            # higher amounts, $418 for one child. Keep the size until they are modeled.
+            # A-332, item 1: a relative on SSI is only the payee. Before April
+            # 2025 the payment still uses this size with the caregiver included.
             raises = nv_tanf_relative_raises_children(person, period, parameters)
             excluded |= on_ssi & ~raises
             # A-322: before the birth only the needs of the pregnant woman count.

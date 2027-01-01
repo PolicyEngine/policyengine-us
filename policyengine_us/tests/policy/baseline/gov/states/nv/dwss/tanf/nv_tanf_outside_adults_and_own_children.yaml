@@ -235,7 +235,7 @@
     # Unresolved workers keep $90. Only the identified father's full $300 counts.
     nv_tanf: [110, 110, 20, 110, 99]
 
-- name: The sole caregiver retains the modeled two-person standard
+- name: The sole caregiver gets the allowance for relatives
   period: 2026-01
   input:
     people:
@@ -250,9 +250,10 @@
     households:
       home: {members: [aunt, child], state_code: NV}
   output:
-    # C-140's separate $418 relative rate is not modeled.
+    # A-332 leaves out a payee's income, here $1,200 / 12 = $100. C-140's non-parent
+    # column pays $418 for one child, $418 - $0 = $418. The size still counts her.
     nv_tanf_standard_unit_size: 2
-    nv_tanf: 320
+    nv_tanf: 418
 
 - name: Outside grandmother, single parent and ambiguous worker in one calculation
   period: 2026-01
@@ -555,11 +556,12 @@
       h6: {<<: *care6, state_code: NV}
       h7: {<<: *care7, state_code: NV}
   output:
+    # C-140's non-parent column pays $418 for one child up to the ceiling.
     nv_tanf:
-      2026-01: [320, 320, 320, 0, 0, 0, 0]
-      2026-03: [320, 320, 320, 0, 0, 0, 0]
-      2026-04: [320, 320, 320, 320, 320, 320, 0]
-      2026-05: [320, 320, 320, 320, 320, 320, 0]
+      2026-01: [418, 418, 418, 0, 0, 0, 0]
+      2026-03: [418, 418, 418, 0, 0, 0, 0]
+      2026-04: [418, 418, 418, 418, 418, 418, 0]
+      2026-05: [418, 418, 418, 418, 418, 418, 0]
 
 - name: The caregiver ceiling includes all outside income even after prior enrollment
   period: 2026-01
@@ -592,7 +594,8 @@
       h4: {<<: *both_out, state_code: NV}
       h5: {<<: *care5, state_code: NV}
   output:
-    nv_tanf: {2026-04: [386, 386, 0, 0, 0]}
+    # C-140's non-parent column pays $478 for two children up to $4,960 a month.
+    nv_tanf: {2026-04: [478, 478, 0, 0, 0]}
 
 - name: A caregiver earning $5,000 a month exceeds both charts all year
   period: 2026-01
@@ -634,8 +637,10 @@
       h1: {<<: *care1, state_code: NV}
       h2: {<<: *two2, state_code: NV}
   output:
+    # A-323 counts the pupil of 18 as a child. C-140's non-parent column pays $418
+    # for one child and $478 for two. The size still counts the aunt.
     nv_tanf_standard_unit_size: [2, 3]
-    nv_tanf: [320, 386]
+    nv_tanf: [418, 478]
 
 - name: A minor mother identified by count or ID keeps the outside relative out of the case
   period: 2026-01

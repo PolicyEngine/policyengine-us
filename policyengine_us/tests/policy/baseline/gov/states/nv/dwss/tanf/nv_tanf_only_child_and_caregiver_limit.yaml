@@ -1,4 +1,5 @@
 # C-140.1 pays $254, $320 and $386 a month for one, two and three people.
+# Its non-parent column pays $418 for one child and $478 for two with a relative outside the case.
 - name: A household needs a child who meets the citizenship requirement
   period: 2026-01
   input:
@@ -155,7 +156,7 @@
       h4: {<<: *r4, state_code: NV}
       h5: {<<: *r5, state_code: NV}
   output:
-    # The model keeps caregivers in the size until C-140's $418 rate is modeled.
+    # The second adult has no support entry, so the model can't tell her from the mother and keeps $386 for three. C-140 pays $418 for one child with relatives only.
     nv_tanf:
       2026-01: [0, 386, 0, 0, 0]
       2026-04: [0, 386, 386, 386, 0]
@@ -280,5 +281,6 @@
       h6: {<<: *k6, state_code: NV}
       h7: {<<: *k7, state_code: NV}
   output:
-    # The second home counts the aunt and the citizen child, so $320.
-    nv_tanf: [0, 320, 0, 0, 0, 386, 0]
+    # C-140's non-parent column pays $418 for the one eligible child in the second
+    # home and $478 for the two in the sixth.
+    nv_tanf: [0, 418, 0, 0, 0, 478, 0]
