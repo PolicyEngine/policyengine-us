@@ -4,11 +4,16 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def dependent_nonparents(person, year):
+def dependent_nonparents(person, year, income_year):
     # PAO-44(1). Keep earnings when ordinary or ECEAP links identify
     # a parent, even if the applicant's family size remains unresolved.
     exclude = person("is_child", year) & person("is_tax_unit_dependent", year)
     exclude &= ~person("is_parent", year)
+    # PAO-45(3) payments are reported only for an applicant's parents
+    # or guardians, including a minor paying support to another household.
+    exclude &= person("wa_eceap_child_support_paid", income_year) <= 0
+    if income_year != year:
+        exclude &= person("wa_eceap_child_support_paid", year) <= 0
     if exclude.any():
         ids = person("person_id", year)
         first = person("wa_eceap_parent_or_guardian_1_id", year)
@@ -35,7 +40,9 @@ def eceap_countable_family_income(
         if variable.entity.is_person:
             values = add(person, period, [name])
             if name == "market_income" and family_rules:
-                exclude = dependent_nonparents(person, application_year or period)
+                exclude = dependent_nonparents(
+                    person, application_year or period, period
+                )
                 values = values - where(exclude, person("earned_income", period), 0)
             amount = spm_unit.sum(where(unrelated, 0, values))
         else:
