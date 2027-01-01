@@ -1,0 +1,11 @@
+description: The Social Security Administration requires at least this monthly increase in the primary insurance amount to recompute it for additional earnings.
+values:
+  # First eligibility year supported by the wage-indexed calculator.
+  1983-01-01: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: Social Security minimum monthly PIA increase for recomputation
+  reference:
+    - title: 42 U.S.C. § 415(f)(4)
+      href: https://uscode.house.gov/us/usc/t42/s415/#f-4

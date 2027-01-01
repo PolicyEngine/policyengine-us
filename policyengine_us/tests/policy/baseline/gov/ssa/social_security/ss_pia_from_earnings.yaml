@@ -1,0 +1,74 @@
+- name: A worker who claimed at 62 earns too little at 63 to raise the PIA
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      small: &small
+        age: 64
+        ss_claiming_age: 62
+        employment_income: &wages
+          2012: 44_321.67
+          2013: 44_888.16
+          2014: 46_481.52
+          2015: 48_098.63
+          2016: 48_642.15
+          2017: 50_321.89
+          2018: 52_145.80
+          2019: 54_099.99
+          2020: 55_628.60
+          2021: 60_575.07
+          2022: 59_300
+          2023: 0
+          2024: 0
+          2025: 840
+          2026: 0
+    households:
+      first: {members: [small]}
+  output:
+    # 42 USC 415(b), (f)(4), (i). (10 x 63,795.13 + 59,300) / 420
+    # gives 1,660. 1,174 x .90 + 486 x .32 = 1,212.12. Cut to dimes
+    # at each step: 1,212.10, +2.5% 1,242.40, +2.8% 1,277.10.
+    # Adding 840 / 420 = 2 gives 1,212.70, 1,243.00, 1,277.80.
+    # The increase of 0.70 falls short of the required dollar.
+    ss_pia: [1277.1000]
+
+- name: A worker who claimed at 62 earns exactly a dollar more in monthly PIA
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      enough: &enough
+        <<: *small
+        employment_income: {<<: *wages, 2025: 1260}
+    households:
+      first: {members: [enough]}
+  output:
+    # 1,260 / 420 = 3 more. 1,174 x .90 + 489 x .32 gives
+    # 1,213.00, then 1,243.30 and 1,278.10, exactly 1 above 1,277.10.
+    ss_pia: [1278.1000]
+
+- name: The worker below the dollar threshold comes before the worker at it
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      small: *small
+      enough: *enough
+    households:
+      first: {members: [small]}
+      second: {members: [enough]}
+  output:
+    ss_pia: [1277.1000, 1278.1000]
+
+- name: The worker at the dollar threshold comes before the worker below it
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      enough: *enough
+      small: *small
+    households:
+      first: {members: [enough]}
+      second: {members: [small]}
+  output:
+    ss_pia: [1278.1000, 1277.1000]

@@ -1,8 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.ssa.social_security.ss_aime import _compute_aime
 from policyengine_us.tools.social_security.always_on import (
     FIRST_SUPPORTED_YEAR,
     LAST_PROJECTED_YEAR,
     basic_amounts,
+    counted_birth_years,
     whole_dollar_aime,
     worker_eligibility_years,
 )
@@ -44,6 +47,18 @@ class ss_pia(Variable):
         tree = person.simulation.tax_benefit_system.parameters
         eligibility_year = worker_eligibility_years(person, period, tree)
         supported = eligibility_year >= FIRST_SUPPORTED_YEAR
+        claimed = reported(person, "ss_claiming_age", period)
+        if claimed.any():
+            aime = _recomputed_aime(
+                person,
+                period,
+                parameters,
+                aime,
+                reduction,
+                eligibility_year,
+                year,
+                claimed,
+            )
 
         result = np.empty(len(aime))
         if not supported.all():
@@ -60,3 +75,48 @@ class ss_pia(Variable):
                 year,
             )
         return result
+
+
+def _recomputed_aime(
+    person, period, parameters, aime, reduction, eligible, year, claimed
+):
+    # 42 USC 415(f)(2), (4). Compare both PIAs in the January when each
+    # year's earnings first count. A rejected year stays in the next average.
+    age = person("ss_claiming_age", period)
+    claim = counted_birth_years(person, period) + age
+    applies = (
+        claimed
+        & (eligible >= FIRST_SUPPORTED_YEAR)
+        & (claim >= eligible)
+        & (claim < year)
+        & (age == np.floor(age))
+        & (person("ss_aime_input", period) == 0)
+        & ~reported(person, "ss_aime", period)
+    )
+    if not applies.any():
+        return aime
+
+    tree = person.simulation.tax_benefit_system.parameters
+    years = range(int(claim[applies].min()), year)
+    history = dict.fromkeys(years, 0)
+    computed = _compute_aime(person, period, parameters, history=history)
+    # A reform may use a different earnings history.
+    applies &= computed == aime
+    history[year] = computed
+    accepted = aime.copy()
+    for start in years:
+        accepted = where(applies & (claim == start), history[start], accepted)
+        candidate = np.broadcast_to(history[start + 1], aime.shape)
+        changed = applies & (claim <= start) & (candidate > accepted)
+        if not changed.any():
+            continue
+        args = (reduction[changed], eligible[changed], start + 1)
+        old = basic_amounts(tree, accepted[changed], *args)
+        new = basic_amounts(tree, candidate[changed], *args)
+        minimum = tree.gov.ssa.social_security.pia.minimum_recomputation_increase(
+            f"{start + 1}-01-01"
+        )
+        accepted[changed] = where(
+            np.round(new - old, 1) >= minimum, candidate[changed], accepted[changed]
+        )
+    return accepted
