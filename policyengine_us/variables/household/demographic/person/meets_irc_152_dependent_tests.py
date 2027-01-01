@@ -7,6 +7,28 @@ from policyengine_us.variables.household.demographic.person.is_qualifying_relati
 )
 
 
+def passes_irc_152_tests(person, period, parameters):
+    qualifies = person(
+        "is_irs_qualifying_child", period
+    ) | meets_qualifying_relative_tests(person, period, parameters)
+    # At 19 to 23 a full-time student has no income limit. Without an
+    # answer of the person's own, nobody can tell, and they count.
+    ages = parameters(period).gov.irs.dependent.ineligible_age
+    age = person("age", period)
+    answers = entered_values(person, "is_full_time_student", period)
+    unanswered = (
+        person.filled_array(False)
+        if answers is None
+        else np.array([answer is None for answer in answers])
+    )
+    maybe_student = (age >= ages.non_student) & (age < ages.student) & unanswered
+    # is_disabled is wider than permanent and total disability.
+    maybe_disabled = person("is_disabled", period) & ~person(
+        "is_permanently_and_totally_disabled", period
+    )
+    return qualifies | maybe_student | maybe_disabled
+
+
 class meets_irc_152_dependent_tests(Variable):
     value_type = bool
     entity = Person
@@ -26,22 +48,4 @@ class meets_irc_152_dependent_tests(Variable):
         # and later. Earlier years keep every claimed dependent.
         if period.start.year < 2025:
             return person.filled_array(True)
-        qualifies = person(
-            "is_irs_qualifying_child", period
-        ) | meets_qualifying_relative_tests(person, period, parameters)
-        # At 19 to 23 a full-time student has no income limit. Without an
-        # answer of the person's own, nobody can tell, and they count.
-        ages = parameters(period).gov.irs.dependent.ineligible_age
-        age = person("age", period)
-        answers = entered_values(person, "is_full_time_student", period)
-        unanswered = (
-            person.filled_array(False)
-            if answers is None
-            else np.array([answer is None for answer in answers])
-        )
-        maybe_student = (age >= ages.non_student) & (age < ages.student) & unanswered
-        # is_disabled is wider than permanent and total disability.
-        maybe_disabled = person("is_disabled", period) & ~person(
-            "is_permanently_and_totally_disabled", period
-        )
-        return qualifies | maybe_student | maybe_disabled
+        return passes_irc_152_tests(person, period, parameters)
