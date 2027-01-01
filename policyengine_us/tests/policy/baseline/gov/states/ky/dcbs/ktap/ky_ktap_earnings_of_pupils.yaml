@@ -214,3 +214,160 @@
       c: *leaver
       d: {age: {2026: 8}}
   output: {ky_ktap: [341.0000, 285.1750]}  # The same two grants.
+
+- name: Only the 16-year-old has an answer, out of secondary school
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: &out {<<: *worker, is_in_secondary_school: false}}}
+  output: *reduced  # Count the wages. Pay 6 × 55% × (518.50 + 406).
+
+- name: The same child earns 6,000
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {<<: *out, employment_income: 6_000}}}
+  output: {ky_ktap: 2_555.8500}  # 500 - 175 = 325. Pay 6 × 55% × (468.50 + 306).
+
+- name: Everybody has the website's false on secondary school
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: {age: 35, is_in_secondary_school: false}
+      a: *out
+      b: {age: 8, is_in_secondary_school: false}
+  output: *full  # A false for the whole home is no answer. Pay 12 × 341.
+
+- name: A 16-year-old out of secondary school and a pupil of 17
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: {age: 35, is_in_secondary_school: false}
+      a: *out
+      b: {age: 17, is_in_secondary_school: true}
+  output: *reduced  # Somebody answered. Pay 6 × 55% × (518.50 + 406).
+
+- name: A 15-year-old who isn't in secondary school
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {<<: *out, age: 15}}}
+  output: *full  # Below 16 it can be a lower school. Pay 12 × 341.
+
+- name: An 11-year-old reports attending school and earns wages
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {<<: *worker, age: 11, is_in_k12_school: true}}}
+  output: *full  # Primary pupils qualify. Pay 12 × 341.
+
+- name: A parent of 18 reports attending school and earns farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: {age: 18, is_in_k12_school: true, farm_operations_income: 14_400}
+      a: {age: 2}
+      b: {age: 1}
+  output: *full  # Exclude 1,200 before testing the 1,169 limit. Pay 12 × 341.
+
+- name: Only the first family's 16-year-old is out of secondary school
+  period: 2026
+  input: {<<: *both, people: {<<: *people, a: *out, q: *parent, c: *worker, d: *young}}
+  output: {ky_ktap: [3_050.8500, 4_092.0000]}  # Count only the first child's wages.
+
+- name: Only the second family's 16-year-old is out of secondary school
+  period: 2026
+  input: {<<: *both, people: {<<: *people, q: *parent, c: *out, d: *young}}
+  output: {ky_ktap: [4_092.0000, 3_050.8500]}  # Count only the second child's wages.
+
+- name: Minors with supplied roles before a family that enters head and spouse
+  period: 2026
+  input:
+    people:
+      h: {age: 20, tax_unit_role_input: HEAD}
+      w: {age: 17, tax_unit_role_input: SPOUSE, employment_income: 4_800}
+      k: {age: 1, tax_unit_role_input: DEPENDENT}
+      g: {age: 37, tax_unit_role_input: HEAD}
+      m: {age: 17, tax_unit_role_input: HEAD, employment_income: 4_800}
+      n: {age: 1, tax_unit_role_input: DEPENDENT}
+      q: {age: 35, is_tax_unit_head: true}
+      s: {age: 33, is_tax_unit_spouse: true}
+      d: {age: 8}
+    tax_units:
+      couple: {members: [h, w, k]}
+      grandmother: {members: [g]}
+      mother: {members: [m, n]}
+      answers: {members: [q, s, d]}
+    spm_units:
+      one: {members: [h, w, k]}
+      two: {members: [g, m, n]}
+      three: {members: [q, s, d]}
+    households:
+      one: {members: [h, w, k], state_code: KY}
+      two: {members: [g, m, n], state_code: KY}
+      three: {members: [q, s, d], state_code: KY}
+  # The wages of the wife and the mother of 17 count: 6 × 55% × (518.50 + 406).
+  # The third family has no income: 12 × 341.
+  output: {ky_ktap: [3_050.8500, 3_050.8500, 4_092.0000]}
+
+- name: Minors with supplied roles after a family that enters head and spouse
+  period: 2026
+  input:
+    people:
+      q: {age: 35, is_tax_unit_head: true}
+      s: {age: 33, is_tax_unit_spouse: true}
+      d: {age: 8}
+      g: {age: 37, tax_unit_role_input: HEAD}
+      m: {age: 17, tax_unit_role_input: HEAD, employment_income: 4_800}
+      n: {age: 1, tax_unit_role_input: DEPENDENT}
+      h: {age: 20, tax_unit_role_input: HEAD}
+      w: {age: 17, tax_unit_role_input: SPOUSE, employment_income: 4_800}
+      k: {age: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      answers: {members: [q, s, d]}
+      grandmother: {members: [g]}
+      mother: {members: [m, n]}
+      couple: {members: [h, w, k]}
+    spm_units:
+      three: {members: [q, s, d]}
+      two: {members: [g, m, n]}
+      one: {members: [h, w, k]}
+    households:
+      three: {members: [q, s, d], state_code: KY}
+      two: {members: [g, m, n], state_code: KY}
+      one: {members: [h, w, k], state_code: KY}
+  output: {ky_ktap: [4_092.0000, 3_050.8500, 3_050.8500]}  # The same three grants.
+
+- name: A wife of 17 entered as no child before a family that enters a spouse
+  period: 2026
+  input:
+    people:
+      h: &grown {age: 20, is_child: false}
+      w: &no_child {age: 17, is_child: false, employment_income: 4_800}
+      k: &infant {age: 1, is_child: true}
+      q: &first_adult {age: 35, is_child: false}
+      s: &second_adult {age: 33, is_child: false, is_tax_unit_spouse: true}
+      d: &minor {age: 8, is_child: true}
+    marital_units: &marriages
+      one: {members: [h, w]}
+      two: {members: [k]}
+      three: {members: [q, s]}
+      four: {members: [d]}
+    tax_units: &two_couples
+      one: {members: [h, w, k]}
+      two: {members: [q, s, d]}
+    spm_units: *two_couples
+    households:
+      one: {members: [h, w, k], state_code: KY}
+      two: {members: [q, s, d], state_code: KY}
+  # The wife's wages count: 6 × 55% × (518.50 + 406). The others get 12 × 341.
+  output: {ky_ktap: [3_050.8500, 4_092.0000]}
+
+- name: A wife of 17 entered as no child after a family that enters a spouse
+  period: 2026
+  input:
+    people: {q: *first_adult, s: *second_adult, d: *minor, h: *grown, w: *no_child, k: *infant}
+    marital_units: *marriages
+    tax_units: &couples_turned
+      two: {members: [q, s, d]}
+      one: {members: [h, w, k]}
+    spm_units: *couples_turned
+    households:
+      two: {members: [q, s, d], state_code: KY}
+      one: {members: [h, w, k], state_code: KY}
+  output: {ky_ktap: [4_092.0000, 3_050.8500]}  # The same two grants.
