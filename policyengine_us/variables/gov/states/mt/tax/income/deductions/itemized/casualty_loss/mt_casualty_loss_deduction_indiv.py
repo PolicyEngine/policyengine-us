@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.tax.casualty_loss_from_declared_disaster import (
+    loss_from_declared_disaster,
+)
 
 
 class mt_casualty_loss_deduction_indiv(Variable):
@@ -51,13 +54,15 @@ class mt_casualty_loss_deduction_indiv(Variable):
         # belongs on the dependent's own return, as the dependent's income does:
         # adjusted_gross_income_person, and so Montana AGI, leaves it out.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        loss = head_or_spouse * person("casualty_loss", period)
         agi = person("mt_agi_indiv", period)
-        if not p_casualty.active:
-            # Line 15 from 2018 to 2023. -1 means not stated and counts for
-            # nothing.
-            stated = person("casualty_loss_from_declared_disaster", period)
-            loss = min_(max_(stated, 0), loss)
+        if p_casualty.active:
+            loss = head_or_spouse * person("casualty_loss", period)
+        else:
+            # Line 15 from 2018 to 2023. A loss without a stated part from a
+            # declared disaster keeps counting for nothing.
+            loss = head_or_spouse * loss_from_declared_disaster(
+                person, period, count_if_not_stated=False
+            )
             # A negative income gives no floor and adds nothing to the loss.
             agi = max_(agi, 0)
         # Spouses filing separately each reduce their own loss by $100

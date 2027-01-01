@@ -12,6 +12,7 @@ values:
     # PolicyEngine records farm income separately from self-employment, so
     # include it under the 8.9.3.11.C(5) self-employment category.
     - farm_operations_income
+    - sstb_self_employment_profit
     - alimony_income
     # VA payments are counted except those exempted under 8.9.3.11.C(6).
     - veterans_benefits
@@ -60,3 +61,5 @@ metadata:
       href: https://www.srca.nm.gov/parts/title08/08.015.0002.html
     - title: 8.9.3.11.C(3), (5) and (6) NMAC (from 2022-11-01)
       href: https://www.srca.nm.gov/parts/title08/08.009.0003.html
+    - title: 8.9.3.11.C(5) NMAC - income from self-employment
+      href: https://www.law.cornell.edu/regulations/new-mexico/8-9-3-11-NMAC

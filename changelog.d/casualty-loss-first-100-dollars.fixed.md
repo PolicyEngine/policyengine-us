@@ -1,3 +1,0 @@
-The federal, New York, Alabama and Hawaii casualty loss deductions now exclude dependents’ losses and subtract $100 before the 10 percent income floor ($2,500 of loss and $10,000 of income in 2017 give $1,400 instead of $1,500).
-From 2018 the federal deduction counts the part entered as `casualty_loss_from_declared_disaster`, so an Alabama filer with $37,000 of wages who enters a $34,800 disaster loss for 2025 pays $434 in federal tax instead of $2,311.50 and $39.42 to Alabama instead of $0.
-Alabama from 2018 and Hawaii from 2026 count the part entered or the whole loss if omitted, and families eligible for better major-disaster terms can enter the deduction itself to avoid losing another $100 of deduction a year.
