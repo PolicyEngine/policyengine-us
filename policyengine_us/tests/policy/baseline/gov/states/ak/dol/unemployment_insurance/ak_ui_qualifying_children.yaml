@@ -2185,3 +2185,49 @@
     households: *step_and_other_homes
   output:
     ak_ui: [0, 0, 7400, 0, 0, 0]  # Same ambiguity as alone. 20 x $370.
+
+# Nothing here shows a marriage. An unmarried father who lives with the baby's
+# mother and her own mother has these entries, and the baby is his. Entries of
+# a step-grandparent who leaves the marriage out look the same.
+- name: An unmarried father lives with the baby's mother and her own mother
+  keywords: [three_generations]
+  period: 2026
+  input: &father_at_hers
+    people: &father_at_hers_family
+      claimant: *step_claimant
+      grandmother: {age: 45, person_id: 2}
+      mother: {age: 24, person_id: 3, parent_1_id: 2}
+      baby: {age: 0, person_id: 4, parent_1_id: 3}
+    tax_units:
+      claimant: {members: [claimant]}
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother, baby]}
+    households:
+      home: {members: [claimant, grandmother, mother, baby], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # The baby counts. 20 x ($370 + $24).
+
+- name: A father of 22 lives with the baby's mother and her own mother
+  keywords: [three_generations]
+  period: 2026
+  input:
+    <<: *father_at_hers
+    people:
+      <<: *father_at_hers_family
+      claimant: {<<: *young, age: 22}
+      mother: {age: 20, person_id: 3, parent_1_id: 2}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # The baby counts. 20 x ($370 + $24).
+
+# Two returns entered as married filing separately make the two a couple.
+- name: A stepdaughter names her mother and both spouses enter separate returns
+  keywords: [three_generations]
+  period: 2026
+  input:
+    <<: *father_at_hers
+    tax_units:
+      claimant: {members: [claimant], filing_status: SEPARATE}
+      grandmother: {members: [grandmother], filing_status: SEPARATE}
+      mother: {members: [mother, baby]}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 45 - 24 = 21. The stepdaughter or the baby. 20 x $370.

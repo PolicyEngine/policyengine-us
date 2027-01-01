@@ -230,10 +230,14 @@ class ak_ui(Variable):
     A positive own_children_in_household total can also cover children on
     another return who have an unknown parent and do not name the claimant,
     when the household establishes how many qualify. Children already
-    counted are part of that total. If
-    grown or married children make it ambiguous, the estimate stays
-    unchanged. A parent missing from both the links and the count can
-    enter the qualifying total directly.
+    counted are part of that total. If a grown child could be meant, or a
+    child in the home names only a parent who lives elsewhere, the estimate
+    stays unchanged. Someone less than 12 years younger than the claimant
+    and any older spouse is not taken for a child. A spouse on another
+    return counts there only if the entries show the marriage, for example
+    a marital unit of the two. Without that, a stepchild's baby can be
+    taken for the claimant's own child. A parent missing from both the
+    links and the count can enter the qualifying total directly.
 
     For a grandchild, sibling or other relative on the return, enter only
     the qualifying children in ak_ui_qualifying_children, or 0 if none
