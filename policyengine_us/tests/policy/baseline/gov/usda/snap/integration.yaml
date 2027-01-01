@@ -544,8 +544,8 @@
   output:
     meets_snap_categorical_eligibility: true
     # $2,600 - $520 (20%) - $217 = $1,863. Rent of $1,500 is $568.50 over half of that,
-    # under the $769 cap, so net income is $1,294.50. 30% is $388.35, up to $389, and
-    # $562 - $389 = $173.
+    # under the $769 cap. That leaves $1,294.50, rounded to $1,295. 30% is $388.50, up to
+    # $389, and $562 - $389 = $173.
     snap: 173
 
 - name: Louisiana parent with $3,500 in assets, first month of the asset test
