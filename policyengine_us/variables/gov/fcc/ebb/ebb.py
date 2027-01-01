@@ -5,7 +5,9 @@ from policyengine_us.variables.gov.fcc.ebb.ebb_first_month import ebb_start
 
 def monthly_broadband_cost(spm_unit, period, month):
     net = spm_unit("broadband_cost_after_lifeline", period)
-    if has_input_for_period(spm_unit.simulation, "broadband_cost_after_lifeline", period):
+    if has_input_for_period(
+        spm_unit.simulation, "broadband_cost_after_lifeline", period
+    ):
         # Another home's net bill replaces a blank with zero.
         net = where(
             reported(spm_unit, "broadband_cost_after_lifeline", period),

@@ -18,6 +18,9 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
 )
+from policyengine_us.variables.household.demographic.person.is_in_k12_school import (
+    is_in_k12_school,
+)
 
 MEALS = "is_approved_for_free_or_reduced_price_school_meals"
 # Benefits on the FCC's lists that the model has month by month.
@@ -185,6 +188,14 @@ def first_month_of_meals(spm_unit, period, parameters):
     approved = spm_unit(MEALS, period)
     person = spm_unit.members
     in_school = person("is_in_k12_school", period)
+    masked_school = np.zeros(spm_unit.count, dtype=bool)
+    if has_input_for_period(spm_unit.simulation, "is_in_k12_school", period):
+        blank = ~reported(person, "is_in_k12_school", period)
+        # Restore the usual age 5–17 assumption only for missing answers.
+        in_school = where(
+            blank, is_in_k12_school.formula(person, period, parameters), in_school
+        )
+        masked_school = spm_unit.any(blank & in_school)
     tiers = _school_meal_tiers_without_household_category(spm_unit, period, parameters)
     own_meals = (tiers["breakfast"][1] != "PAID") | (tiers["lunch"][1] != "PAID")
     own_meals = own_meals | entered_meals(spm_unit, period)
@@ -204,8 +215,10 @@ def first_month_of_meals(spm_unit, period, parameters):
     all_year = entered(spm_unit, MEALS, period) | own
     # Another home's meal amount can turn a blank into zero and hide approval.
     # Use the child's own qualification unless the household answered directly.
-    masked = hidden_by_entry(spm_unit, "free_school_meals", period) | hidden_by_entry(
-        spm_unit, "reduced_price_school_meals", period
+    masked = (
+        masked_school
+        | hidden_by_entry(spm_unit, "free_school_meals", period)
+        | hidden_by_entry(spm_unit, "reduced_price_school_meals", period)
     )
     takes_up = spm_unit("takes_up_school_meals_if_eligible", period)
     approved = approved | (masked & own & takes_up & ~reported(spm_unit, MEALS, period))

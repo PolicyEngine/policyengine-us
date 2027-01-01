@@ -1,1 +1,1 @@
-Calculate each household's EBB and ACP discount from its own broadband costs when another household reports a cost after Lifeline.
+Calculate EBB and ACP discounts using each household's own broadband costs, qualifying month, Pell Grant and school attendance when another household supplies an entry. Spread annual costs already net of Lifeline over the remaining months when the only monthly bills entered are zeros.

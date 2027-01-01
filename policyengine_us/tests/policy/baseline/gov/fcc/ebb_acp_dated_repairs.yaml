@@ -133,3 +133,38 @@
     spm_units: *november
   # Pell gives 12 x $30, November SNAP gives 2 x $30.
   output: {acp: [360.0000, 60.0000]}
+
+- name: Migratory nine-year-old beside a child reported out of school
+  period: 2023
+  input:
+    people:
+      a: &parent {age: 40, employment_income: 71000}
+      c: &child {age: 9, is_migratory_child: true}
+      b: *parent
+      d: &absent {<<: *child, is_in_k12_school: false}
+    tax_units: &families
+      a: {members: [a, c]}
+      b: {members: [b, d]}
+    households: &florida
+      a: {members: [a, c], state_code: FL}
+      b: {members: [b, d], state_code: FL}
+    spm_units: &lines
+      a: &line {members: [a, c], broadband_cost: 1440, receives_snap: {2023-11: true}}
+      b: {<<: *line, members: [b, d]}
+  # Migratory pupil qualifies for meals all year (42 USC 1758(b)(12)(A)(vi)).
+  # 12 x $30 versus November and December SNAP only, 2 x $30.
+  output: {acp: [360.0000, 60.0000]}
+
+- name: Child reported out of school beside a migratory nine-year-old
+  period: 2023
+  input:
+    people:
+      a: *parent
+      c: *absent
+      b: *parent
+      d: *child
+    tax_units: *families
+    households: *florida
+    spm_units: *lines
+  # November SNAP gives 2 x $30, independent meal approval gives 12 x $30.
+  output: {acp: [60.0000, 360.0000]}
