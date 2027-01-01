@@ -144,3 +144,49 @@
   output:
     ca_infant_supplement_plan_children: 1  # December's count, not the sum of 12 months.
     ca_la_infant_supplement: 13_200  # 12 months * ($900 + $200).
+
+- name: Monthly plan entries from June 16 beside an August-only plan
+  period: 2025
+  input:
+    people:
+      june: &june_parent
+        age: 19
+        own_children_in_household: 1
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children:
+          2025-06: 0.5
+          2025-07: 1
+          2025-08: 1
+          2025-09: 1
+          2025-10: 1
+          2025-11: 1
+          2025-12: 1
+      august: &august_parent
+        age: 19
+        own_children_in_household: 1
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children:
+          2025-08: 1
+    households:
+      first: &june_home
+        members: [june]
+        state_code: CA
+      second: &august_home
+        members: [august]
+        state_code: CA
+  output:
+    # 12 * $900 plus $200 for 15/30 + 6 months or for August alone.
+    ca_la_infant_supplement: [12_100.0000, 11_000.0000]
+
+- name: August-only plan beside monthly plan entries from June 16
+  period: 2025
+  input:
+    people:
+      august: *august_parent
+      june: *june_parent
+    households:
+      first: *august_home
+      second: *june_home
+  output:
+    # 12 * $900 plus 1 or 6.5 months * $200.
+    ca_la_infant_supplement: [11_000.0000, 12_100.0000]
