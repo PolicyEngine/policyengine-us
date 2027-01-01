@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
     is_parent_of_any,
 )
 
@@ -40,11 +39,8 @@ class ga_caps_is_parent(Variable):
         parent_by_marriage = head_or_spouse & person.tax_unit.any(
             parent & head_or_spouse
         )
-        # An explicit is_parent input in another household can leave this
-        # family's flags false. A child who names a parent at home still
-        # needs no stand-in on the return (minor parents, 5.4.3).
+        # Where no one in the SPM unit reports a child of their own, the filer or
+        # spouse on a return that carries one of the family's children stands in.
         reports_a_child = person.spm_unit.any(person("is_parent", year))
-        first, second = co_resident_parent_indices(person, year)
-        unnamed = family_child & (first < 0) & (second < 0)
-        stand_in = head_or_spouse & person.tax_unit.any(unnamed) & ~reports_a_child
+        stand_in = head_or_spouse & person.tax_unit.any(family_child) & ~reports_a_child
         return parent | parent_by_marriage | stand_in

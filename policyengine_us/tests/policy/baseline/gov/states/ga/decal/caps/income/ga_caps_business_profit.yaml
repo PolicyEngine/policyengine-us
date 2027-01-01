@@ -423,3 +423,129 @@
     ga_caps_countable_income: [3000.0000, 0.0000]
     ga_caps_family_fee: [208.0000, 0.0000]
     ga_caps: [708.6667, 916.6667]
+
+# Under section 5.4 the grandmother's practice stays outside the family unit.
+# The mother reports one child and files separately. Her wages are 18,000 / 12.
+# Floor(18,000 * 5% / 52) = 17 a week leaves (11,000 - 17 * 52) / 12.
+- name: Child count with a grandmother claiming the child, alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &claimed_by_grandmother
+      mother: {<<: *lower_wage, age: 25, own_children_in_household: 1}
+      child: *child
+      grandmother: {<<: *grandmother, age: 55}
+    tax_units: &claimed_returns
+      own: {members: [mother]}
+      tax: {members: [grandmother, child]}
+    spm_units:
+      unit: &claimed_unit {<<: *unit, members: [mother, child, grandmother]}
+    households:
+      home: &claimed_home {<<: *home, members: [mother, child, grandmother]}
+  output: *parent_alone
+
+- name: Child count with a grandmother claiming the child before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *claimed_by_grandmother
+      c: *reporting_parent
+      d: *other_child
+    tax_units:
+      <<: *claimed_returns
+      two: *cd
+    spm_units: {unit: *claimed_unit, two: *second}
+    households: {home: *claimed_home, two: *two}
+  output:
+    # Enrolled family earns 36,000 / 12 and receives (11,000 - 48 * 52) / 12.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [843.0000, 708.6667]
+
+- name: Child count with a grandmother claiming the child after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *reporting_parent
+      d: *other_child
+      mother: {<<: *lower_wage, age: 25, own_children_in_household: 1}
+      child: *child
+      grandmother: {<<: *grandmother, age: 55}
+    tax_units:
+      two: *cd
+      own: {members: [mother]}
+      tax: {members: [grandmother, child]}
+    spm_units: {two: *second, unit: *claimed_unit}
+    households: {two: *two, home: *claimed_home}
+  output:
+    # Same weekly fees in reverse order, 48 and 17.
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 843.0000]
+
+- name: Child count for a practice owner before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &counted_owner {<<: *high, own_children_in_household: 1}
+      b: *child
+      c: *reporting_parent
+      d: *other_child
+    tax_units: {one: *ab, two: *cd}
+    spm_units: {one: *first, two: *second}
+    households: {one: *one, two: *two}
+  output:
+    # 90,000 / 12 exceeds the initial limit. The enrolled family still pays 48 a week.
+    ga_caps_countable_income: [7500.0000, 3000.0000]
+    ga_caps: [0.0000, 708.6667]
+
+- name: Child count for a practice owner after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {c: *reporting_parent, d: *other_child, a: *counted_owner, b: *child}
+    tax_units: {two: *cd, one: *ab}
+    spm_units: {two: *second, one: *first}
+    households: {two: *two, one: *one}
+  output:
+    # Same 36,000 and 90,000 annual profits in reverse order.
+    ga_caps_countable_income: [3000.0000, 7500.0000]
+    ga_caps: [708.6667, 0.0000]
+
+# Sections 6.8.1.7 and 6.8.1.8 excuse the parent with a disability when the
+# other parent works. The child names only the parent on the separate return.
+- name: Child count missing for the working parent before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &working_parent {<<: *lower_wage, person_id: 1}
+      b: &named_child {<<: *child, person_id: 2, parent_1_id: 3}
+      e: &disabled_parent {age: 35, person_id: 3, is_disabled: true, immigration_status: CITIZEN}
+      c: *reporting_parent
+      d: *other_child
+    tax_units: {one: *ab, separate: &separate {members: [e]}, two: *cd}
+    spm_units:
+      one: &parents {<<: *unit, members: [a, b, e], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      two: *second
+    households:
+      one: &parents_home {<<: *home, members: [a, b, e]}
+      two: *two
+  output:
+    # Wages of 18,000 / 12 leave (6,000 - 17 * 52) / 12 in aid.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [426.3333, 708.6667]
+
+- name: Child count missing for the working parent after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {c: *reporting_parent, d: *other_child, a: *working_parent, b: *named_child, e: *disabled_parent}
+    tax_units: {two: *cd, one: *ab, separate: *separate}
+    spm_units: {two: *second, one: *parents}
+    households: {two: *two, one: *parents_home}
+  output:
+    # Same weekly fees in reverse order, 48 and 17, with bills of 11,000 and 6,000.
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 426.3333]

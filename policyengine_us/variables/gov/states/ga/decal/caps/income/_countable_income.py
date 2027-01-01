@@ -9,9 +9,40 @@ from policyengine_us.model_api import (
     has_input_for_period,
     max_,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+    possible_parent,
+)
 
 
 CENTS_PER_DOLLAR = 100
+
+
+def counts_business_profit(person, period):
+    """Identify parents for business income under CAPS section 5.4.
+
+    An is_parent input in another household can leave this family's flags
+    false. Use child counts and parent links as well when deciding whether
+    the filer or spouse needs to stand in for a parent.
+    """
+    year = period.this_year
+    family_child = person("ga_caps_eligible_child", period) & ~person(
+        "is_in_foster_care", period
+    )
+    without_ids = family_child & ~has_parent_ids(person, year)
+    parent = (linked_child_count(person, year, family_child) > 0) | (
+        possible_parent(person, year) & person.tax_unit.any(without_ids)
+    )
+    head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    parent_by_marriage = head_or_spouse & person.tax_unit.any(parent & head_or_spouse)
+    reports_a_child = person.spm_unit.any(
+        person("is_parent", year)
+        | (person("own_children_in_household", year) > 0)
+        | (linked_child_count(person, year) > 0)
+    )
+    stand_in = head_or_spouse & person.tax_unit.any(family_child) & ~reports_a_child
+    return parent | parent_by_marriage | stand_in
 
 
 def monthly_countable_income(spm_unit, period, parameters):
@@ -20,7 +51,7 @@ def monthly_countable_income(spm_unit, period, parameters):
     is_adult = person("is_adult", period.this_year)
     income = add(person, period, p.sources)
     # Section 5.4 leaves grandparents and grown children out of the family unit.
-    is_parent = person("ga_caps_is_parent", period)
+    is_parent = counts_business_profit(person, period)
     for source in p.business_sources:
         income = income + max_(person(source, period), 0) * is_parent
     return spm_unit.sum(income * is_adult)
@@ -46,7 +77,7 @@ def annual_countable_income_cents(spm_unit, period, parameters):
 
     person = spm_unit.members
     is_adult = person("is_adult", period.this_year)
-    is_parent = person("ga_caps_is_parent", period)
+    is_parent = counts_business_profit(person, period)
     person_cents = 0
     p = gov.states.ga.decal.caps.income.countable_income
     for source in [*p.sources, *p.business_sources]:
