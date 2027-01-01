@@ -17,10 +17,12 @@
       first_home: {members: [claimant, other, parent], state_code: UT}
       second_home: {members: [second, roommate, unlinked], state_code: UT}
   output:
-    # 30,000 + 20,000 + 3,000. The second home keeps the unlinked
-    # flag's existing exclusion, so only 30,000 + 20,000 counts.
-    ut_homeowner_renter_relief_household_income: [53_000, 50_000]
-    ut_homeowner_renter_relief_candidate_income: [53_000, 50_000, 50_000, 50_000]
+    # Utah Code 59-2a-101(15)(b) excludes a shared parent. Without a
+    # child count, keep main's exclusion in both homes for both returns.
+    # Each counts 30,000 + 20,000 = 50,000. One child in the first
+    # home would add 3,000 for the unrelated claimant.
+    ut_homeowner_renter_relief_household_income: [50_000, 50_000]
+    ut_homeowner_renter_relief_candidate_income: [50_000, 50_000, 50_000, 50_000]
 
 - name: The older parent counts their own income and fails the limit before selection
   period: 2025
@@ -274,10 +276,11 @@
       ambiguous: {members: [other, child, flagged], state_code: UT}
   output:
     # TC-90CB excludes both ancestors. At 14,000, 6,000 x 9.5% = 570.
-    # Only the second home's child names the parent. Unrelated filers
-    # count 17,000 (6,000 x 8.5% = 510). Siblings would need 570,
-    # but no second parent link or child count distinguishes them.
-    ut_renters_credit: [570, 0, 0, 0, 510, 0, 0]
+    # In the second home keep main's sibling result under Utah Code
+    # 59-2a-101(15)(b). At 9,000 + 5,000, 6,000 x 9.5% = 570.
+    # One child would identify unrelated filers (17,000, 6,000 x 8.5%
+    # = 510). No other return pays rent in either home.
+    ut_renters_credit: [570, 0, 0, 0, 570, 0, 0]
 
 - name: Utah review - current selection in 2024 in both orders
   period: 2024
@@ -495,3 +498,100 @@
     ut_homeowner_renter_relief_pre_one_claimant_eligible: [true, true, false, true, true, false]
     ut_renters_credit: [262.0000, 262.0000, 0.0000, 0.0000, 0.0000, 0.0000]
     ut_homeowners_credit: [0.0000, 0.0000, 0.0000, 262.0000, 262.0000, 0.0000]
+
+- name: Utah closing review - prior totals and current wages in 2015
+  period: 2015
+  input:
+    people:
+      first: {age: 70, employment_income: 19_000, rent: 6_000, ssi: 0}
+      second: {age: 70, employment_income: 20_000, rent: 12_000, ssi: 0}
+      owner: {age: 70, real_estate_taxes: 1_300, ssi: 0}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [owner]}
+    households:
+      renter:
+        members: [first]
+        state_code: {2014: UT, 2015: UT}
+        ut_homeowner_renter_relief_household_income: {2014: 28_000}
+      wages: {members: [second], state_code: {2014: UT, 2015: UT}}
+      homeowner:
+        members: [owner]
+        state_code: {2014: UT, 2015: UT}
+        ut_homeowner_renter_relief_household_income: {2014: 28_000}
+  output:
+    # Main's 2015 amounts. The state's table for that year wasn't read.
+    # 6,000 and 12,000 times 8.5%, and min(1,300, 835).
+    ut_renters_credit: [510.0000, 1_020.0000, 0.0000]
+    ut_homeowners_credit: [0.0000, 0.0000, 835.0000]
+
+- name: Utah closing review - grandparents through a parent identified by child count
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 67, 2025: 68}
+        employment_income: {2024: 11_500, 2025: 11_500}
+        rent: 12_800
+        real_estate_taxes: 1_500
+        ssi: {2024: 0, 2025: 0}
+      sibling:
+        age: {2024: 64, 2025: 65}
+        employment_income: {2024: 31_500, 2025: 31_500}
+        parent_1_id: {2024: 3, 2025: 3}
+        ssi: {2024: 0, 2025: 0}
+      parent:
+        age: {2024: 85, 2025: 86}
+        employment_income: {2024: 2_400, 2025: 2_400}
+        person_id: {2024: 3, 2025: 3}
+        parent_1_id: {2024: 4, 2025: 4}
+        is_parent_of_filer_or_spouse: {2024: true, 2025: true}
+        own_children_in_household: {2024: 2, 2025: 2}
+        ssi: {2024: 0, 2025: 0}
+      oldest:
+        age: {2024: 104, 2025: 105}
+        employment_income: {2024: 2_700, 2025: 2_700}
+        person_id: {2024: 4, 2025: 4}
+        is_grandparent_of_filer_or_spouse: {2024: true, 2025: true}
+        ssi: {2024: 0, 2025: 0}
+    tax_units:
+      a: {members: [claimant]}
+      b: {members: [sibling]}
+      c: {members: [parent]}
+      d: {members: [oldest]}
+    households:
+      home: {members: [claimant, sibling, parent, oldest], state_code: {2024: UT, 2025: UT}}
+  output:
+    # Utah Code 59-2a-101(15)(b) excludes both ancestors in each income
+    # year, leaving 11,500 + 31,500. Both 12,800 x 2.5% = 320 and
+    # 1,500 of tax exceed the 2025 maximum of 262 at 43,000.
+    ut_homeowner_renter_relief_household_income: 43_000.0000
+    ut_renters_credit: [262.0000, 0.0000, 0.0000, 0.0000]
+    ut_homeowners_credit: [262.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Utah closing review - missing child count beside one known child
+  period: 2025
+  input:
+    people:
+      first: {age: 68, employment_income: 11_500, rent: 12_800, ssi: 0}
+      sibling: {age: 65, employment_income: 31_500, parent_1_id: 3, ssi: 0}
+      parent: {age: 86, person_id: 3, is_parent_of_filer_or_spouse: true, is_tax_unit_dependent: true, employment_income: 2_400, ssi: 0}
+      second: {age: 68, employment_income: 11_500, rent: 12_800, ssi: 0}
+      other: {age: 65, employment_income: 31_500, parent_1_id: 6, ssi: 0}
+      unrelated: {age: 86, person_id: 6, is_parent_of_filer_or_spouse: true, is_tax_unit_dependent: true, own_children_in_household: 1, employment_income: 2_400, ssi: 0}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [sibling, parent]}
+      c: {members: [second]}
+      d: {members: [other, unrelated]}
+    households:
+      unknown: {members: [first, sibling, parent], state_code: UT}
+      known: {members: [second, other, unrelated], state_code: UT}
+  output:
+    # Main's 262 is right for siblings under Utah Code 59-2a-101(15)(b).
+    # 11,500 + 31,500 = 43,000. Min(12,800 x 2.5%, 262) = 262.
+    # One child settles the unrelated case at zero. Adding 2,400
+    # gives 45,400, above the 2025 limit of 44,221.
+    ut_homeowner_renter_relief_household_income: [43_000.0000, 45_400.0000]
+    ut_renters_credit: [262.0000, 0.0000, 0.0000, 0.0000]
