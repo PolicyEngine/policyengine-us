@@ -1,0 +1,356 @@
+# 7 CFR 273.1(b)(7)(vi) and 273.11(d). Earnings and expenses are annual.
+- name: Ohio nursing facility resident keeps the SSI allowance only.
+  period: 2026-01
+  input: &ohio
+    age: 70
+    state_code: OH
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output: {ssi: 30, snap_unit_size: 0, snap: 0}
+
+- name: Ohio nursing facility resident in 2019.
+  period: 2019-01
+  input: *ohio
+  output: {snap: 0}
+
+- name: Only June and July in care are excluded.
+  period: 2026
+  input:
+    age: 70
+    state_code: GA
+    ssi_lives_in_medical_treatment_facility: &stay
+      2026-06: true
+      2026-07: true
+      2026-08: false
+    ssi_medicaid_pays_majority_of_care: *stay
+  output:
+    # Seven months at 298 - ceil(.30 * 785), three at 306 - ceil(.30 * 777).
+    snap: {2026-05: 62, 2026-06: 0, 2026-07: 0, 2026-08: 62, 2026: 650}
+
+- name: A worker with 991 net receives the minimum alone.
+  period: 2026-06
+  input: &separate
+    people:
+      a:
+        age: {2026: 28}
+        employment_income: {2026: 18_000}
+        employment_income_before_lsr: {2026: 18_000}
+      b: &facility
+        age: {2026: 69}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    tax_units: &single_units
+      first: {members: [a]}
+      second: {members: [b]}
+    marital_units: *single_units
+    spm_units: &pair
+      unit: {members: [a, b]}
+    households: &georgia
+      home: {members: [a, b], state_code: {2026: GA}}
+  output: {snap: 24}
+
+- name: SSI personal needs allowance stays with the resident.
+  period: 2026-06
+  input: &couple
+    people:
+      a: {age: {2026: 70}}
+      b: {<<: *facility, age: {2026: 70}}
+    tax_units: *pair
+    marital_units: *pair
+    spm_units: *pair
+    households: *georgia
+  output: {ssi: [994, 30], snap: 62}
+
+- name: Resident medical bills cannot reduce the spouse's net income.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      a: {age: {2026: 70}}
+      b: {<<: *facility, age: {2026: 70}, other_medical_expenses: {2026: 12_000}}
+  output: {snap: 62}
+
+- name: Texas parent in care leaves two members with 1391 net.
+  period: 2026-01
+  input: &texas
+    people:
+      parent: &earner {age: 35, employment_income: 24_000, employment_income_before_lsr: 24_000, immigration_status: CITIZEN}
+      spouse: {age: 33, ssi_lives_in_medical_treatment_facility: true}
+      child: {age: 8}
+    marital_units: &marriage
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    tax_units: &family
+      family: {members: [parent, spouse, child]}
+    spm_units: *family
+    households:
+      texas: &tx {members: [parent, spouse, child], state_code: TX}
+  output: {snap_unit_size: 2, snap: 128}
+
+- name: Daughter receives none of the pension and has 591 net.
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      a: &worker
+        age: {2026: 45}
+        employment_income: {2026: 12_000}
+        employment_income_before_lsr: {2026: 12_000}
+      b: &father {<<: *facility, age: {2026: 75}, pension_income: {2026: 24_000}}
+  output: {snap: 120}
+
+- name: Daughter reports 500 monthly support and has 1091 net.
+  period: 2026-06
+  input:
+    <<: *separate
+    people:
+      a: {<<: *worker, financial_assistance: {2026: 6_000}}
+      b: *father
+  output: {snap: 24}
+
+- name: Medicaid spouse support puts gross income over the limit.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      a: *worker
+      b: &support
+        <<: *facility
+        age: {2026: 50}
+        is_disabled: {2026: true}
+        pension_income: {2026: 24_000}
+  output: {is_snap_resident_supporting_spouse: [false, true], snap: 0}
+
+- name: Smaller pension counts for the spouse and leaves the minimum.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      a: *worker
+      b: {<<: *support, pension_income: {2026: 6_000}}
+  output: {snap: 24}
+
+- name: Private care leaves the pension with the resident.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      a: *worker
+      b: {<<: *support, ssi_medicaid_pays_majority_of_care: false}
+  output: {snap: 120}
+
+- name: The spouse at home pays the whole unassigned mortgage.
+  period: 2026-06
+  input: &mortgage
+    <<: *couple
+    people:
+      a: *worker
+      b: &private
+        age: {2026: 50}
+        is_disabled: {2026: true}
+        ssi_lives_in_medical_treatment_facility: true
+        takes_up_ssi_if_eligible: {2026: false}
+    spm_units:
+      unit: {members: [a, b], mortgage_payments: {2026: 9_600}}
+    households: &missouri
+      home: {members: [a, b], state_code: {2026: MO}}
+  # 591 - (800 - 295.50) rounds to 87, leaving 298 - 27.
+  output: {snap: 271}
+
+- name: Resident explicitly pays half of the mortgage.
+  period: 2026-06
+  input:
+    <<: *mortgage
+    people:
+      a: {<<: *worker, share_of_spm_unit_bills_paid: {2026: 0.5}}
+      b: {<<: *private, share_of_spm_unit_bills_paid: {2026: 0.5}}
+  # 591 - (400 - 295.50) rounds to 487, leaving 298 - 147.
+  output: {snap: 151}
+
+- name: Resident rent does not increase the mortgage deduction at home.
+  period: 2026-06
+  input:
+    <<: *mortgage
+    people:
+      a: *worker
+      b: {<<: *private, rent: {2026: 2_400}}
+  output: {snap: 271}
+
+- name: Only the spouse's 2000 of savings count against the 3000 limit.
+  period: 2026-06
+  input:
+    <<: *couple
+    households: *missouri
+    people:
+      a: {<<: *worker, bank_account_assets: {2026: 2_000}}
+      b: {<<: *private, bank_account_assets: {2026: 20_000}}
+  output: {snap_countable_resources: 2_000.0000, snap: 120}
+
+- name: All remaining members receive SSI under 7 CFR 273.2(j)(2).
+  period: 2026-06
+  input:
+    <<: *separate
+    households: *missouri
+    people:
+      a:
+        age: {2026: 45}
+        receives_ssi: true
+        employment_income: {2026: 24_000}
+        employment_income_before_lsr: {2026: 24_000}
+      b: &uncle
+        <<: *facility
+        age: {2026: 50}
+        is_disabled: {2026: true}
+        takes_up_ssi_if_eligible: {2026: false}
+  output: {meets_snap_categorical_eligibility: true, snap: 24}
+
+- name: Texas counts two thirds of wages with an undocumented earner and resident uncle.
+  period: 2026-01
+  input:
+    people:
+      parent: {<<: *earner, immigration_status: UNDOCUMENTED}
+      spouse: {age: 33}
+      child: {age: 8}
+      uncle: *uncle
+    tax_units:
+      <<: *family
+      separate: {members: [uncle]}
+    marital_units:
+      <<: *marriage
+      separate: {members: [uncle]}
+    spm_units:
+      unit: {members: [parent, spouse, child, uncle]}
+    households:
+      home: {members: [parent, spouse, child, uncle], state_code: TX}
+  output: {snap: 288}
+
+- name: Medicaid facility entry alone establishes residence.
+  period: 2026-06
+  input: {age: {2026: 70}, state_code: {2026: GA}, is_in_medicaid_facility: true}
+  output: {snap: 0}
+
+- name: Institutional long-term care alone establishes residence.
+  period: 2026-06
+  input: {age: {2026: 70}, state_code: {2026: GA}, medicaid_ltss_setting: INSTITUTIONAL}
+  output: {snap: 0}
+
+- name: Mother and child both live in an institution.
+  period: 2026-06
+  input: &mother_child
+    people:
+      a: &mother {age: {2026: 30}, ssi_lives_in_medical_treatment_facility: true}
+      b: &young {age: {2026: 5}, ssi_lives_in_medical_treatment_facility: true}
+    tax_units: *pair
+    marital_units: *single_units
+    spm_units:
+      unit: {members: [a, b], takes_up_tanf_if_eligible: {2026: false}}
+    households: *missouri
+  output: {snap: 0}
+
+- name: Temporary SSI exception keeps the person at home for SNAP.
+  period: 2026-06
+  input:
+    age: {2026: 70}
+    state_code: {2026: GA}
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_temporary_institutionalization_applies: true
+  output: {snap: 62}
+
+- name: Treatment center exception covers the mother and her child.
+  period: 2026-06
+  input:
+    <<: *mother_child
+    people:
+      a: {<<: *mother, is_in_substance_use_treatment_program: true}
+      b: *young
+  output: {snap: 546}
+
+- name: Residential group care for a disabled adult stays eligible.
+  period: 2026-06
+  input:
+    age: {2026: 45}
+    state_code: {2026: GA}
+    meets_ssi_disability_criteria: {2026: true}
+    is_in_residential_care_facility: true
+    in_out_of_home_care_facility: {2026: true}
+  output: {snap: 62}
+
+- name: Homelessness alone does not establish residence in an institution.
+  period: 2026-06
+  input: {age: {2026: 70}, state_code: {2026: GA}, is_homeless: {2026: true}}
+  output: {snap: 62}
+
+- name: Home and community based services keep the person in the unit.
+  period: 2026-06
+  input: {age: {2026: 70}, state_code: {2026: GA}, medicaid_ltss_setting: HCBS}
+  output: {snap: 62}
+
+- name: Explicit defaults leave the Texas family unchanged.
+  period: 2026-01
+  input:
+    <<: *texas
+    people:
+      parent:
+        <<: *earner
+        ssi_lives_in_medical_treatment_facility: false
+        ssi_medicaid_pays_majority_of_care: false
+        is_in_medicaid_facility: false
+        medicaid_ltss_setting: UNKNOWN
+        ssi_temporary_institutionalization_applies: false
+        is_in_substance_use_treatment_program: false
+        receives_ssi: false
+      spouse: &defaults
+        age: 33
+        ssi_lives_in_medical_treatment_facility: false
+        ssi_medicaid_pays_majority_of_care: false
+        is_in_medicaid_facility: false
+        medicaid_ltss_setting: UNKNOWN
+        ssi_temporary_institutionalization_applies: false
+        is_in_substance_use_treatment_program: false
+        receives_ssi: false
+      child: {<<: *defaults, age: 8}
+  output: {snap: 367}
+
+- name: Ohio residence does not affect a second Texas household with blank entries.
+  period: 2026-01
+  input: &mixed
+    people:
+      senior: &senior {<<: *facility, age: 70}
+      parent: *earner
+      spouse: {age: 33}
+      child: {age: 8}
+    tax_units:
+      senior: &alone {members: [senior]}
+      family: &three {members: [parent, spouse, child]}
+    marital_units:
+      senior: *alone
+      <<: *marriage
+    families: &both
+      senior: *alone
+      family: *three
+    spm_units: *both
+    households:
+      ohio: &oh {members: [senior], state_code: OH}
+      texas: *tx
+  output: {snap: [0, 367]}
+
+- name: Texas family with blank entries precedes the Ohio resident.
+  period: 2026-01
+  input:
+    people:
+      parent: *earner
+      spouse: {age: 33}
+      child: {age: 8}
+      senior: *senior
+    tax_units: &reverse
+      family: *three
+      senior: *alone
+    marital_units:
+      <<: *marriage
+      senior: *alone
+    families: *reverse
+    spm_units: *reverse
+    households:
+      texas: *tx
+      ohio: *oh
+  output: {snap: [367, 0]}
