@@ -17,4 +17,4 @@ class taxable_income_before_net_operating_loss_deduction(Variable):
         if not deduction.any():
             return tax_unit("taxable_income", period)
         branch = without_net_operating_loss(tax_unit, period)
-        return branch.calculate("taxable_income", period)
+        return branch.tax_unit("taxable_income", period)

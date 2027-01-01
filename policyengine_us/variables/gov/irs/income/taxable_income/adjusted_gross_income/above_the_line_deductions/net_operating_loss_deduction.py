@@ -38,10 +38,10 @@ class net_operating_loss_deduction(Variable):
         # 172(a)(2) also excludes the section 199A deduction from this limit.
         branch = without_net_operating_loss(tax_unit, period)
         remaining = (
-            branch.calculate("adjusted_gross_income", period)
-            - branch.calculate("exemptions", period)
-            - branch.calculate("taxable_income_deductions", period)
-            + branch.calculate("qualified_business_income_deduction", period)
+            branch.tax_unit("adjusted_gross_income", period)
+            - branch.tax_unit("exemptions", period)
+            - branch.tax_unit("taxable_income_deductions", period)
+            + branch.tax_unit("qualified_business_income_deduction", period)
             - old_loss
         )
         limit = p.net_operating_loss.limit_rate * max_(0, remaining)
