@@ -3,9 +3,9 @@ from importlib import import_module
 from policyengine_us.model_api import *
 
 # The state directory name "in" is a Python keyword.
-counted_profit = import_module(
+counted_earnings = import_module(
     "policyengine_us.variables.gov.states.in.fssa.tanf.income.in_tanf_gross_income"
-).counted_profit
+).counted_earnings
 
 
 class in_tanf_countable_earned_income_for_eligibility(Variable):
@@ -32,9 +32,8 @@ class in_tanf_countable_earned_income_for_eligibility(Variable):
         flat = p.eligibility.flat_disregard
         person = spm_unit.members
         participating = person("in_tanf_is_participating_member", period)
-        profit = counted_profit(person, period)
         gross_earned = where(
-            participating, person("tanf_gross_earned_income", period) + profit, 0
+            participating, counted_earnings(person, period, parameters), 0
         ).astype(np.float64)
 
         # (c)(1): $90 per earner

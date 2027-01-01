@@ -50,12 +50,21 @@ def _in_cents(person, period, variables):
     )
 
 
+def _support_adjustment(person, period):
+    # WDP assigns support itself. Restore the original payee before doing so.
+    return person("child_support_received", period).astype(np.float64) - person(
+        "ssi_child_support_income", period
+    )
+
+
 def _yearly_total(person, period, total, parts):
     """Return the sum of the parts, or the total itself where it was entered.
 
     Amounts are stored in 32-bit, so a stored total of several can miss a cent.
     """
     stored = _in_cents(person, period, [total])
+    if total == "ssi_unearned_income":
+        stored += np.round(_support_adjustment(person, period), 2)
     return where(np.abs(parts - stored) < 0.05, parts, stored)
 
 
@@ -635,7 +644,9 @@ def _spouse_income_for_wdp_only_worker(person, period, parameters):
         return np.zeros(person.count)
 
     def after_support(month):
-        unearned = person("ssi_unearned_income", month)[safe_spouse]
+        unearned = (
+            person("ssi_unearned_income", month) + _support_adjustment(person, month)
+        )[safe_spouse]
         earned = person("ssi_earned_income", month)[safe_spouse]
         support = max_(
             0, add(person, month, ["child_support_expense", "alimony_expense"])
@@ -724,6 +735,7 @@ def _earlier_income_tests(person, period, parameters):
     limit = guideline * p.states.ca.chhs.wdp.eligibility.income.limit
     unearned_income = max_(
         person("ssi_unearned_income", period)
+        + _support_adjustment(person, period)
         - person("ca_wdp_disability_income", period),
         0,
     )
@@ -885,7 +897,16 @@ def ca_wdp_income_tests(person, period, parameters):
             person,
             period,
             "ssi_unearned_income",
-            _in_cents(person, period, sources.unearned),
+            _in_cents(
+                person,
+                period,
+                [
+                    "child_support_received"
+                    if name == "ssi_child_support_income"
+                    else name
+                    for name in sources.unearned
+                ],
+            ),
         )
         - support
     )
