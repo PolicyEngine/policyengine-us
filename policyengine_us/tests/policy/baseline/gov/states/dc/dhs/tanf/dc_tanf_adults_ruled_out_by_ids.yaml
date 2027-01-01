@@ -564,3 +564,98 @@
       residence2: *residence2
       residence: *entered_home
   output: {dc_tanf: [7_548.0000, 11_796.0000]}  # Two people without the brother, then four.
+
+# The student of 18 files alone, and her second ID names the partner. She is a minor
+# (section 4-201.01(5A)) and the child's sister, so both her parents belong to the
+# family (section 4-205.15(a)(1), (2)).
+- name: Household evidence, the ID of a student with her own return keeps the partner in.
+  period: 2026
+  input: &named_partner
+    <<: *entered_parent
+    people: &named_people
+      <<: *entered_people
+      partner: &her_father {age: 40, person_id: 3, weekly_hours_worked: 35}
+      pupil: &daughter {<<: *pupil, parent_2_id: 3}
+  output: {dc_tanf: 11_796.0000}  # Two parents, the child and the student, 12 x $983.
+
+- name: Household evidence, the savings of that partner count.
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, partner: {<<: *her_father, bank_account_assets: 3_500}}
+  output: {dc_tanf: 0.0000}  # $3,500 > $3,000.
+
+- name: Household evidence, the wages of that partner count.
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, partner: {<<: *her_father, employment_income: 18_000}}
+  output: {dc_tanf: 0.0000}  # $1,500 - $160 = $1,340 > $983.
+
+- name: Household evidence, the ID of a girl of 17 with her own return keeps the partner in.
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, pupil: {<<: *daughter, age: 17}}
+  output: {dc_tanf: 11_796.0000}  # Four people, 12 x $983.
+
+- name: Household evidence, a part-time student of 18 is no minor and brings in no parent.
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, pupil: {<<: *daughter, is_full_time_student: false}}
+  output: {people: {partner: {dc_tanf_is_assistance_unit_member: {2026-01: false}}}}
+
+- name: Household evidence, a student of 19 is no minor and brings in no parent.
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, pupil: {<<: *daughter, age: 19}}
+  output: {people: {partner: {dc_tanf_is_assistance_unit_member: {2026-01: false}}}}
+
+# The other home enters is_full_time_student as false. That says nothing about this student.
+- name: Household evidence, the named partner comes before a home with a brother.
+  period: 2026
+  input:
+    people:
+      <<: *named_people
+      pupil: &unstated {age: 18, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_in_secondary_school: true}
+      mother2: *mother2
+      child2: &not_full_time {<<: *child2, is_full_time_student: false}
+      brother2: *brother2
+    tax_units:
+      <<: *entered_returns
+      family2: *family2
+      separate2: *separate2
+    spm_units:
+      unit: *entered_four
+      unit2: *unit2
+    households:
+      residence: *entered_home
+      residence2: *residence2
+  output: {dc_tanf: [11_796.0000, 7_548.0000]}  # Four people, then two without the brother.
+
+- name: Household evidence, the named partner comes after a home with a brother.
+  period: 2026
+  input:
+    people:
+      mother2: *mother2
+      child2: *not_full_time
+      brother2: *brother2
+      mother: *mother
+      child: *child
+      partner: *her_father
+      pupil: *unstated
+    tax_units:
+      family2: *family2
+      separate2: *separate2
+      family: *her_return
+      separate: *partner_return
+      own: *pupil_return
+    spm_units:
+      unit2: *unit2
+      unit: *entered_four
+    households:
+      residence2: *residence2
+      residence: *entered_home
+  output: {dc_tanf: [7_548.0000, 11_796.0000]}  # Two people without the brother, then four.

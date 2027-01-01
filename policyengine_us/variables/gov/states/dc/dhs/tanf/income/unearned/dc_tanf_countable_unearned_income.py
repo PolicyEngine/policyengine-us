@@ -61,9 +61,10 @@ class dc_tanf_countable_unearned_income(Variable):
         )
         child_support_deduction = min_(unit_support, p.deductions.child_support)
 
-        # Another adult's contribution counts (4-205.22(b)(1)). If the model keeps
-        # an adult in the unit whom no entry shows as a parent, that adult's own
-        # income counts already, and the contribution only as far as it is more.
+        # Another adult's contribution counts (4-205.22(b)(1)). The model can keep
+        # adults in the unit whom neither a count nor the id of a claimed child shows
+        # as parents. Their own income counts already, and the contribution only as
+        # far as it is more.
         given = person("dc_tanf_household_member_contribution", period) * member
         if given.any():
             children = person("dc_pap_eligible_child", period)

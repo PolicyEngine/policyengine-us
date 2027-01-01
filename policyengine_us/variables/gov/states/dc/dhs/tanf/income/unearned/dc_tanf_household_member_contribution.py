@@ -14,9 +14,10 @@ class dc_tanf_household_member_contribution(Variable):
         "child if the parent gets SSI. Leave out a stepparent and everybody in the "
         "unit: their own income counts. Enter money only: food, clothing and "
         "shelter given in kind don't count. Blank means that nobody has reported a "
-        "contribution. The model can keep adults in the unit whom no entry shows "
-        "as parents. The contribution then counts only as far as it is more than "
-        "the income of those adults which counts already, before child care costs."
+        "contribution. The model can keep adults in the unit whom neither a count "
+        "of own children nor the parent ID of a claimed child shows as parents. The "
+        "contribution then counts only as far as it is more than the income of those "
+        "adults which counts already, before child care costs."
     )
     # An entry counts in its own month only.
     calculate_output = calculate_output_add

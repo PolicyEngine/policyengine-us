@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.dc.dhs.dc_pap_eligible_child import (
+    within_child_age_limit,
+)
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
@@ -240,12 +243,14 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # people than this adult. A caretaker relative joins the unit only if neither
         # parent lives in the home (4-205.15(d)). An adult who is pregnant can qualify
         # alone, and a stepparent is in the unit by (a)(1A). Every adult beside a parent
-        # under 18 stays. That parent is a child too, so the minor's own parent, or a
-        # relative who looks after the minor, can share one unit with the minor and the
-        # baby (ESA Policy Manual, part IV, 1.4 and 1.12). If not, the income of the
-        # minor's own parent counts by 4-205.22(d)(1).
+        # who is a minor stays, at 18 a full-time high school student (4-201.01(5A)).
+        # That parent is a child too, so the minor's own parent, or a relative who looks
+        # after the minor, can share one unit with the minor and the baby (ESA Policy
+        # Manual, part IV, 1.4 and 1.12). If not, the income of the minor's own parent
+        # counts by 4-205.22(d)(1).
         linked = linked_child_count(person, year, related_child) > 0
-        minor = linked & (person("age", year) < p.age_threshold.minor_child)
+        young = within_child_age_limit(person, period, parameters)
+        minor = linked & young
         # The income and savings of a parent on SSI count by 4-205.11(b), but the model
         # can still leave them out. A home where they matter keeps its result.
         on_ssi = linked & receives_ssi
@@ -267,6 +272,11 @@ class dc_tanf_is_assistance_unit_member(Variable):
         more_children = (own_children > linked_count) | (
             person("is_parent", year) & (own_children == 0) & (linked_count == 0)
         )
+        # A minor with a tax return of their own can be a dependent child, or the
+        # brother or sister of one, too (4-201.01(5A), 4-205.15(a)(2)). Whoever that
+        # minor's id names is a parent in this family or in a second one, and stays.
+        own_return = young & ~person("is_tax_unit_dependent", period)
+        named_by_minor = linked_child_count(person, year, own_return) > 0
         together = person.tax_unit("cohabitating_spouses", year)
         spouse = person.marital_unit.any(linked) | (
             together & home.any(linked & together)
@@ -289,6 +299,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~person("is_pregnant", year)
             & ~spouse
             & ~more_children
+            & ~named_by_minor
             & ~home.any(minor)
         )
 

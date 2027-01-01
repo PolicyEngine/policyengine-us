@@ -77,3 +77,46 @@
     spm_units: {other_unit: *others, unit: *three}
     households: {other_residence: *second_home, residence: *first_home}
   output: {dc_tanf: [7_548.0000, 9_636.0000]}  # 12 x 629 and 12 x 803
+
+# Under 19 and in high school full time she is a minor too (4-201.01(5A)).
+- name: A mother of 18 in high school lives with her own mother, who has no income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &high_school
+    <<: *three_generations
+    people: &student_generations
+      <<: *generations
+      mother: &student_mother {<<: *young, age: 18, is_in_secondary_school: true}
+      grandmother: *idle
+  output: {dc_tanf: 9_636.0000}  # One unit without countable income, 12 x 803 for three
+
+- name: The mother of 18 in high school lives with her own mother, who has wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_school
+    people: {<<: *student_generations, grandmother: *grandmother}
+  # The model counts $3,000 - $160 = $2,840 > $803. By law $3,000 - $90 - $504 = $2,406 > $629.
+  output: {dc_tanf: 0.0000}
+
+- name: A mother of 18 in high school part time is no minor, and her own mother's wages do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_school
+    people:
+      <<: *student_generations
+      mother: {<<: *student_mother, is_full_time_student: false}
+      grandmother: *grandmother
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 for two
+
+- name: A mother of 18 out of school names her own mother, whose wages do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_school
+    people:
+      <<: *student_generations
+      mother: {<<: *young, age: 18, parent_1_id: 3}
+      grandmother: *grandmother
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 for two

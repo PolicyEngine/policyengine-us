@@ -182,3 +182,36 @@
     people: *high
   # Outside DC. The same earnings alone exceed Maryland's $773 standard after deductions.
   output: {dc_tanf: 0.0000, md_tca: 0.0000}
+
+# D.C. pays no grant below $10 a month (§ 4-205.51) and drops the cents (§ 4-208.04).
+- name: The contribution leaves exactly ten dollars a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 7_428}}
+  output: {dc_tanf: 120.0000}  # 12 x ($629 - $619)
+
+- name: The contribution is one cent a month higher.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 7_428.12}}
+  output: {dc_tanf: 0.0000}  # $629 - $619.01 = $9.99, $9 in whole dollars
+
+- name: The contribution leaves nine dollars a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 7_440}}
+  output: {dc_tanf: 0.0000}  # $629 - $620 = $9 < $10
+
+- name: A contribution with fifty cents leaves a grant in whole dollars.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 3_606}}
+  output: {dc_tanf: 3_936.0000}  # $629 - $300.50 = $328.50, 12 x $328
