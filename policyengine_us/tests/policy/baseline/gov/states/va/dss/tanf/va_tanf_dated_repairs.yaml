@@ -135,3 +135,50 @@
     spm_units: {other: *other_bill, family: *bill}
   output:
     va_tanf: [4746, 3270]
+
+- name: Care for an incapacitated grandmother on SSI
+  period: 2026
+  input: &adult_care
+    people: &three
+      mother: *worker
+      child: &eight {age: 8, is_tax_unit_dependent: true}
+      grandmother: &senior {age: 70, is_incapable_of_self_care: true, receives_ssi: true, care_expenses: 2400}
+    tax_units: &relatives
+      first: &kin {members: [mother, child, grandmother]}
+    spm_units: *relatives
+    households:
+      first: &kin_home {<<: [*kin, *home]}
+  output:
+    # § 305.3 B.5. $489 less $392.80 or $386.40, no adult care.
+    va_tanf: 1170 # 9 × 96 + 3 × 102
+
+- name: Care for an incapacitated grandmother in the unit
+  period: 2026
+  input:
+    <<: *adult_care
+    people: {<<: *three, grandmother: &member {<<: *senior, receives_ssi: false}}
+  output:
+    # $587 - earnings + min($200, $175) gives 9 × 369 + 3 × 375.
+    va_tanf: 4446
+
+- name: Adult care with the SSI grandmother first
+  period: 2026
+  input: &adults
+    people: {<<: *three, parent: *worker, son: *eight, relative: *member}
+    tax_units: &kin_pair
+      first: *kin
+      second: &other_kin {members: [parent, son, relative]}
+    spm_units: *kin_pair
+    households:
+      first: *kin_home
+      second: {<<: [*other_kin, *home]}
+  output:
+    va_tanf: [1170, 4446]
+
+- name: Adult care with the participating grandmother first
+  period: 2026
+  input:
+    <<: *adults
+    spm_units: {second: *other_kin, first: *kin}
+  output:
+    va_tanf: [4446, 1170]

@@ -183,10 +183,10 @@ class va_tanf_childcare_deduction(Variable):
         adult_cost = where(
             itemized, itemized_cost, max_(person("care_expenses", period), 0)
         )
-        adult_deduction = spm_unit.sum(
-            where(incapacitated_adult, min_(adult_cost, cap), 0)
-        )
         unit_member = person("va_tanf_unit_member", period)
+        adult_deduction = spm_unit.sum(
+            where(incapacitated_adult & unit_member, min_(adult_cost, cap), 0)
+        )
         itemized_child = child & itemized
         child_deduction = spm_unit.sum(
             where(itemized_child & unit_member, min_(itemized_cost, cap), 0)
