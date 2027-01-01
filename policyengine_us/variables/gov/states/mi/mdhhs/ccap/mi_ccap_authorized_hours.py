@@ -20,10 +20,9 @@ class mi_ccap_authorized_hours(Variable):
     def formula(spm_unit, period, parameters):
         # BEM 710 p.1: biweekly need hours = activity hours over the two-week
         # pay period, plus 10 hours of travel time per pay period for each
-        # parent with a need reason, rounded up to the next whole hour. We read
-        # hours before labor supply responses to avoid a circular dependency
-        # with the labor supply model, and we don't track meal periods,
-        # study/lab time, or multiple need reasons per parent at the moment.
+        # need reason, rounded up to the next whole hour. We read work hours
+        # before labor supply responses to avoid a circular dependency with
+        # the labor supply model. We don't track meal periods.
         p = parameters(period).gov.states.mi.mdhhs.ccap
         person = spm_unit.members
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
@@ -32,6 +31,16 @@ class mi_ccap_authorized_hours(Variable):
         travel = where(
             biweekly_hours > 0, p.authorized_hours.travel_hours_per_pay_period, 0
         )
+        # BEM 703 p.9-12 and 710 p.1: class, lab and study hours count too, and each
+        # need reason adds its own travel time.
+        if p.authorized_hours.school_hours_count:
+            school_hours = 2 * max_(
+                person("mi_ccap_weekly_school_hours", period.this_year), 0
+            )
+            travel = travel + where(
+                school_hours > 0, p.authorized_hours.travel_hours_per_pay_period, 0
+            )
+            biweekly_hours = biweekly_hours + school_hours
         need_per_parent = np.ceil(biweekly_hours + travel)
         # BEM 710 p.2: for two-parent households, authorize on the parent with
         # the highest need hours (effective 2024-11-03). Heads and spouses

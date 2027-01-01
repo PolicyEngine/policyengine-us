@@ -68,9 +68,9 @@ def ssi_student_exclusion(
     claimant = not (family_budget or deemor)
     # A caller can name the couple itself, because Medicaid and CAPI count
     # spouses together whom SSI pays separately.
-    has_couple = claimant and (
-        couple_test is not None or np.any(person.marital_unit.nb_persons() > 1)
-    )
+    has_couple = claimant and couple_test is not None
+    if claimant and np.any(person.marital_unit.nb_persons() > 1):
+        has_couple = True
 
     def joint_for(month):
         if not has_couple:

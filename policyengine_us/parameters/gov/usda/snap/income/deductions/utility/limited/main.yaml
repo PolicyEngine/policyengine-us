@@ -181,6 +181,7 @@ FL:
   2023-10-01: 340
   2024-10-01: 339
   2025-10-01: 348
+  2026-10-01: 360
 GA:
   2010-01-01: 0
   2015-10-01:
@@ -449,6 +450,7 @@ NH:
   2023-10-01: 350
   2024-10-01: 363
   2025-10-01: 373
+  2026-10-01: 386
 NJ:
   2010-01-01: 0
   2017-10-01: 302
@@ -845,6 +847,10 @@ metadata:
     href: https://web.archive.org/web/20240612071755/https://www.in.gov/fssa/dfr/files/3000.pdf
   - title: Indiana DFR SNAP/TANF Transmittal, 2025 (updated utility allowances effective October 1, 2025)
     href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2025.pdf
+  - title: Florida DCF ESS Program Policy Manual, Appendix A-1 (effective October 1, 2026)
+    href: https://ffic.myflfamilies.com/manual/essfiles/31176.pdf#page=1
+  - title: New Hampshire He-W 700, Appendix B (effective October 1, 2026)
+    href: https://gc.nh.gov/rules/state_agencies/he-w700.html
   breakdown:
   - snap_utility_region
   # State agencies review these amounts each year and round them to the
