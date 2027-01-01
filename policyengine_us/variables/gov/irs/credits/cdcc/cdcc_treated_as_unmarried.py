@@ -23,7 +23,8 @@ class cdcc_treated_as_unmarried(Variable):
         # IRC 21(e)(4): a married individual filing a separate return is not
         # considered married when living apart from their spouse while
         # maintaining a home for a qualifying individual. We still assume
-        # the filer pays over half the cost of maintaining the home.
+        # the filer pays over half the cost of maintaining the home, and that
+        # it was a child's home for more than half the year.
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         person = tax_unit.members

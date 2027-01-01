@@ -9,7 +9,10 @@ from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare
 
 
 def identified_care_expenses(tax_unit, period):
-    """Apply section 21(e)(10) only to bills attributable to a person without a TIN."""
+    """Leave out bills that the entries show to be for a person without a TIN.
+
+    Section 21(e)(10). cdcc_limit lowers the dollar limit separately.
+    """
     expenses = tax_unit("cdcc_qualified_care_expenses", period)
     person = tax_unit.members
     tin = has_taxpayer_number(person, period)
