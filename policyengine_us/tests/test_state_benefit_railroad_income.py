@@ -947,6 +947,7 @@ FEDERAL_GAPS = {
     "aca_ptc_before_filing_gate_by_month": (
         "Monthly credit before the return: California's premium subsidy"
     ),
+    "aca_ptc_for_marketplace_months": "Credit for Marketplace months: WA Cascade Care",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
@@ -958,7 +959,7 @@ FEDERAL_GAPS = {
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
     # The share reads which members are Marketplace enrollees.
     "marketplace_share_of_year_outside_family_medicaid": (
-        "Marketplace months after family Medicaid: Covered Connecticut"
+        "Marketplace months after family Medicaid: Covered Connecticut, WA Cascade Care"
     ),
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.
@@ -1003,6 +1004,9 @@ NOT_A_GAP = {
     ),
     "enrolls_in_aca_marketplace": (
         "Marketplace enrollment: Covered Connecticut reads only an entered answer"
+    ),
+    "selected_marketplace_plan_premium_proxy": (
+        "Plan price: WA Cascade Care reads only an entered price"
     ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
