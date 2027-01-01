@@ -615,3 +615,56 @@
     households: {high: *wv_high, seasonal: *seasonal_home}
   output:
     wv_works: [0.0000, 1452.0000]  # 4,000 > 991, then 6 * (542 - 0.6 * 500).
+
+- name: Dated repair - farmer reports zero before the harvest
+  period: 2026
+  input:
+    <<: *home
+    people: &harvest
+      <<: *family
+      parent:
+        <<: *small
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 1200
+          2026-08: 1200
+          2026-09: 1200
+          2026-10: 1200
+          2026-11: 1200
+          2026-12: 1200
+  # 6 * 542 before harvest. Each later 1,200 exceeds 991.
+  output: {wv_works: 3252.0000}
+
+- name: Dated repair - farmer with a zero and no positive report
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: &zero_only {<<: *small, tanf_gross_earned_income: {2026-01: 0}}}
+  # Keep the annual average. 12 * (542 - 0.6 * 600).
+  output: {wv_works: 2184.0000}
+
+- name: Dated repair - harvest farmer before unrelated farmer with only a zero
+  period: 2026
+  input: &harvest_pair
+    people: {<<: *harvest, second: *zero_only, x: *older, y: *younger}
+    tax_units: &returns
+      first: &first_farm {members: [parent, older, younger]}
+      second: &second_farm {members: [second, x, y]}
+    spm_units: *returns
+    households:
+      first: &first_wv {<<: *first_farm, state_code: WV}
+      second: &second_wv {<<: *second_farm, state_code: WV}
+  output: {wv_works: [3252.0000, 2184.0000]}  # 6 * 542, 12 * 182.
+
+- name: Dated repair - farmer with only a zero before unrelated harvest farmer
+  period: 2026
+  input:
+    <<: *harvest_pair
+    spm_units: {second: *second_farm, first: *first_farm}
+    households: {second: *second_wv, first: *first_wv}
+  output: {wv_works: [2184.0000, 3252.0000]}  # 12 * 182, 6 * 542.
