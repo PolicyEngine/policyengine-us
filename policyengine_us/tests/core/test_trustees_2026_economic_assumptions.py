@@ -6,11 +6,18 @@ from published values in the default tree, or from pins computed separately
 from the Trustees' workbook. No expectation calls the extension functions the
 module reuses.
 
+The module writes only the two paths and the SOI income totals. Core grows
+everything that follows from the paths, and does so only in a system it
+builds, so a case that applies the assumption with a policy builds a system
+from the law with both, in its order.
+
 Cost: the module builds one reformed system and copies the default tree once,
 both cached. It builds one more system, the assumption plus a cap-only policy,
-and keeps only the values its tests compare. The two composition tests, last,
-free them and each build one more system, keeping only the values they
-compare.
+and keeps only the values its tests compare. The cases that apply the
+assumption with a policy derive a system each, about 6 seconds, and keep
+only the cap, its copies and the wage base; cases that share a policy share
+the build. The two composition tests, last, free them and each build one more
+system, keeping only the values they compare.
 """
 
 import hashlib
@@ -167,7 +174,13 @@ DEFAULT_BEFORE = _snapshot(system.parameters)
 def _release_cached_systems():
     """Free the systems this module builds before later modules run."""
     yield
-    for cached in (_reformed_system, _applied_once, _end_to_end, _cap_policy_run):
+    for cached in (
+        _reformed_system,
+        _applied_once,
+        _end_to_end,
+        _cap_policy_run,
+        _with_cap_policy,
+    ):
         cached.cache_clear()
 
 
@@ -329,26 +342,59 @@ def test_current_law_cap_copy_pins(copy):
     assert _value(_reformed(), copy, 2060) == 654_900
 
 
+def _value_of(values, path, year):
+    """The value in force on 1 January of ``year`` in a path's kept entries,
+    which run from the latest."""
+    instant = f"{year}-01-01"
+    for start, value in values[path]:
+        if start <= instant:
+            return value
+    raise AssertionError((path, year))
+
+
+def _policy(values_by_path, start_year=2027):
+    """A policy that sets each path to its value from ``start_year``."""
+
+    def modify_parameters(parameters):
+        for path, value in values_by_path.items():
+            get_parameter(parameters, path).update(
+                start=f"{start_year}-01-01", value=value
+            )
+        return parameters
+
+    class reform(Reform):
+        def apply(self):
+            self.modify_parameters(modify_parameters)
+
+    return reform
+
+
+def _built_with(policy, policy_first=False):
+    """Build a system from the law with the assumption and ``policy``, the
+    policy second unless ``policy_first``, as core applies them, and keep
+    the entries of the cap, its copies and the wage base."""
+    reforms = (trustees_2026_economic_assumptions_reform, policy)
+    if policy_first:
+        reforms = reforms[::-1]
+    parameters = system.derive_reform_system(reforms).parameters
+    return {path: _entries(parameters, path) for path in (CAP, *COPIES, WAGE_BASE)}
+
+
+@lru_cache(maxsize=None)
+def _with_cap_policy(policy_cap, start_year=2027, policy_first=False):
+    """``_built_with`` a policy that sets the payroll cap from ``start_year``."""
+    return _built_with(_policy({CAP: policy_cap}, start_year), policy_first)
+
+
 @pytest.mark.parametrize("copy", COPIES)
 def test_current_law_cap_copy_holds_after_one_cap_policy_from_2028(copy):
     """After the assumption, a policy sets the payroll cap from 2028, and the
-    assumption's copy holds.
-
-    Reuse the cached default-tree copy and restore its cap after the check.
-    """
-    tree = _applied_once()
-    expected_copy = _entries(tree, copy)
-    cap = get_parameter(tree, CAP)
-    original_values = cap.values_list
-    try:
-        cap.update(start="2028-01-01", value=10_000_000)
-        for year in range(2028, LAST_TABLE_YEAR + 1):
-            assert _value(tree, CAP, year) == 10_000_000, year
-            assert _value(tree, copy, year) == _statutory_path(CAP)[year], year
-        assert _entries(tree, copy) == expected_copy
-    finally:
-        cap.values_list = original_values
-        cap.parent.clear_parent_cache()
+    assumption's copy holds."""
+    values = _with_cap_policy(10_000_000, 2028)
+    for year in range(2028, LAST_TABLE_YEAR + 1):
+        assert _value_of(values, CAP, year) == 10_000_000, year
+        assert _value_of(values, copy, year) == _statutory_path(CAP)[year], year
+    assert values[copy] == _entries(_reformed(), copy)
 
 
 @contextmanager
@@ -387,25 +433,15 @@ def test_current_law_cap_copy_survives_a_2027_cap_policy(policy_cap, order, copy
     """Apply the assumption and a policy that sets the payroll cap from 2027,
     in either order: the policy's 2027 cap must not become the copy's
     no-decrease floor."""
-
-    def policy(parameters):
-        get_parameter(parameters, CAP).update(start="2027-01-01", value=policy_cap)
-
-    reform_set = (apply_trustees_2026_economic_assumptions, policy)
-    if order == "policy_first":
-        reform_set = reform_set[::-1]
-    tree = _applied_once()
-    with _on_default_values(tree):
-        for apply in reform_set:
-            apply(tree)
-        assert _value(tree, copy, 2060) == 654_900
-        for year in range(2028, LAST_TABLE_YEAR + 1):
-            assert _value(tree, copy, year) == _statutory_path(CAP)[year], year
-        assert _entries(tree, copy, "2027-12-31") == _entries(
-            system.parameters, CAP, "2027-12-31"
-        )
-        for year in range(2027, LAST_TABLE_YEAR + 1):
-            assert _value(tree, CAP, year) == policy_cap, year
+    values = _with_cap_policy(policy_cap, policy_first=order == "policy_first")
+    assert _value_of(values, copy, 2060) == 654_900
+    for year in range(2028, LAST_TABLE_YEAR + 1):
+        assert _value_of(values, copy, year) == _statutory_path(CAP)[year], year
+    assert [entry for entry in values[copy] if entry[0] <= "2027-12-31"] == (
+        _entries(system.parameters, CAP, "2027-12-31")
+    )
+    for year in range(2027, LAST_TABLE_YEAR + 1):
+        assert _value_of(values, CAP, year) == policy_cap, year
 
 
 @pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
@@ -413,20 +449,10 @@ def test_current_law_cap_copy_survives_a_2027_cap_policy(policy_cap, order, copy
 def test_wage_base_survives_a_2027_cap_policy(policy_cap, order):
     """A policy that sets only the payroll cap from 2027 leaves the benefit
     wage base on the assumption's path, in either order."""
-
-    def policy(parameters):
-        get_parameter(parameters, CAP).update(start="2027-01-01", value=policy_cap)
-
-    reform_set = (apply_trustees_2026_economic_assumptions, policy)
-    if order == "policy_first":
-        reform_set = reform_set[::-1]
-    tree = _applied_once()
-    with _on_default_values(tree):
-        for apply in reform_set:
-            apply(tree)
-        for year in range(2027, LAST_TABLE_YEAR + 1):
-            assert _value(tree, CAP, year) == policy_cap, year
-            assert _value(tree, WAGE_BASE, year) == _statutory_path(CAP)[year], year
+    values = _with_cap_policy(policy_cap, policy_first=order == "policy_first")
+    for year in range(2027, LAST_TABLE_YEAR + 1):
+        assert _value_of(values, CAP, year) == policy_cap, year
+        assert _value_of(values, WAGE_BASE, year) == _statutory_path(CAP)[year], year
 
 
 COPY_POLICY_CAP = 10_000_000
@@ -437,46 +463,25 @@ def test_wage_base_survives_a_2027_owners_draw_copy_policy(order):
     """A policy that sets only the owners' draw copy from 2027 leaves the
     benefit wage base and the employer payroll tax response's copy equal to
     the assumption baseline's, entry for entry, in either order."""
-
-    def policy(parameters):
-        get_parameter(parameters, OWNERS_DRAW_CAP).update(
-            start="2027-01-01", value=COPY_POLICY_CAP
-        )
-
-    reform_set = (apply_trustees_2026_economic_assumptions, policy)
-    if order == "policy_first":
-        reform_set = reform_set[::-1]
-    baseline = {
-        path: _entries(_reformed(), path) for path in (WAGE_BASE, INCIDENCE_CAP)
-    }
-    tree = _applied_once()
-    with _on_default_values(tree):
-        for apply in reform_set:
-            apply(tree)
-        for path, entries in baseline.items():
-            assert _entries(tree, path) == entries, path
-        for year in range(2027, LAST_TABLE_YEAR + 1):
-            assert _value(tree, OWNERS_DRAW_CAP, year) == COPY_POLICY_CAP, year
+    values = _built_with(
+        _policy({OWNERS_DRAW_CAP: COPY_POLICY_CAP}), order == "policy_first"
+    )
+    for path in (WAGE_BASE, INCIDENCE_CAP):
+        assert values[path] == _entries(_reformed(), path), path
+    for year in range(2027, LAST_TABLE_YEAR + 1):
+        assert _value_of(values, OWNERS_DRAW_CAP, year) == COPY_POLICY_CAP, year
 
 
 def test_a_policy_after_the_assumption_keeps_the_wage_base_it_sets():
     """A policy that means to credit the newly taxed earnings sets the wage
     base itself. After the assumption in the tuple, it applies last, so its
     wage base stands."""
-
-    def policy(parameters):
-        for path in (CAP, WAGE_BASE):
-            get_parameter(parameters, path).update(start="2027-01-01", value=math.inf)
-
-    tree = _applied_once()
-    with _on_default_values(tree):
-        for apply in (apply_trustees_2026_economic_assumptions, policy):
-            apply(tree)
-        for year in range(2027, LAST_TABLE_YEAR + 1):
-            assert _value(tree, WAGE_BASE, year) == math.inf, year
-        assert _entries(tree, WAGE_BASE, "2026-12-31") == _entries(
-            system.parameters, WAGE_BASE, "2026-12-31"
-        )
+    values = _built_with(_policy({CAP: math.inf, WAGE_BASE: math.inf}))
+    for year in range(2027, LAST_TABLE_YEAR + 1):
+        assert _value_of(values, WAGE_BASE, year) == math.inf, year
+    assert [entry for entry in values[WAGE_BASE] if entry[0] <= "2026-12-31"] == (
+        _entries(system.parameters, WAGE_BASE, "2026-12-31")
+    )
 
 
 def _cap_policy(value, start_year=2027):
@@ -704,11 +709,20 @@ def test_function_leaves_the_default_tree_alone():
     _assert_default_tree_untouched()
 
 
-def test_a_copy_matches_a_built_system():
-    """Applying the function to a copy gives every value a system built with the
-    reform holds. Core grows what follows from the two paths again in the
-    system, and this module has already written the same values."""
-    assert _snapshot(_applied_once()) == _snapshot(_reformed())
+# What the function writes: the two paths and the SOI income totals.
+WRITTEN = (NAWI, UPRATING, *SOI_TOTALS)
+
+
+def test_the_function_writes_only_the_paths_and_the_income_totals():
+    """Applied to a copy of the tree, the function writes the two paths and the
+    SOI income totals as a system built with the reform holds them, and leaves
+    every other parameter here on its law values. Core grows those from the
+    paths only in a system it builds."""
+    applied = _snapshot(_applied_once())
+    reformed = _snapshot(_reformed())
+    for path in TOUCHED:
+        expected = reformed[path] if path in WRITTEN else DEFAULT_BEFORE[path]
+        assert applied[path] == expected, path
 
 
 END_TO_END_YEAR = 2060
@@ -895,18 +909,18 @@ def test_cap_qc_threshold_and_bend_points_never_fall(years):
 
 @PROPERTIES
 @given(st.sampled_from(TOUCHED), YEARS)
-def test_a_copy_matches_a_built_system_in_any_year(path, year):
-    assert _value(_reformed(), path, year) == _value(_applied_once(), path, year)
+def test_the_function_writes_only_the_paths_in_any_year(path, year):
+    expected_tree = _reformed() if path in WRITTEN else system.parameters
+    assert _value(_applied_once(), path, year) == _value(expected_tree, path, year)
 
 
 def _cap_policies():
     """A start year from 2027 to 2100 and a cap from the assumption's cap in
     that year up to no cap.
 
-    The assumption extends the cap from 2028 on the no-decrease rule, so
-    applied after a policy it overwrites a cap that starts in 2028 or later. A
-    policy from 2027 is the one that could reach the wage base through that
-    rule, so 2027 and no cap are drawn often.
+    The wage base and the copies grow from the NAWI and their own values, so
+    no cap-only policy should reach them. 2027, the first year whose cap the
+    assumption doesn't state, and no cap are drawn often.
     """
     years = st.one_of(st.just(2027), st.integers(2027, LAST_TABLE_YEAR))
     return years.flatmap(
@@ -924,7 +938,11 @@ def _cap_policies():
     )
 
 
-@PROPERTIES
+# Each example builds a system, about 6 seconds, so this test draws fewer.
+BUILT_PROPERTIES = settings(PROPERTIES, max_examples=10)
+
+
+@BUILT_PROPERTIES
 @given(_cap_policies(), st.booleans())
 @example(policy=(2027, math.inf), first=False)
 @example(policy=(2027, math.inf), first=True)
@@ -933,22 +951,9 @@ def test_any_cap_only_policy_leaves_the_wage_base_and_the_copy(policy, first):
     wage base and the current-law copies keep the values the assumption alone
     gives them."""
     start_year, policy_cap = policy
-
-    def apply_policy(parameters):
-        get_parameter(parameters, CAP).update(
-            start=f"{start_year}-01-01", value=policy_cap
-        )
-
-    reform_set = (apply_trustees_2026_economic_assumptions, apply_policy)
-    if first:
-        reform_set = reform_set[::-1]
-    tree = _applied_once()
-    expected = {path: _entries(tree, path) for path in (WAGE_BASE, *COPIES)}
-    with _on_default_values(tree):
-        for apply in reform_set:
-            apply(tree)
-        for path, entries in expected.items():
-            assert _entries(tree, path) == entries, path
+    values = _with_cap_policy(policy_cap, start_year, policy_first=first)
+    for path in (WAGE_BASE, *COPIES):
+        assert values[path] == _entries(_reformed(), path), path
 
 
 def test_real_wage_growth_matches_the_trustees_long_run():
