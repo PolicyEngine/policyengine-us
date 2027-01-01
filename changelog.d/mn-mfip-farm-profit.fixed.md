@@ -1,0 +1,1 @@
+Minnesota's Family Investment Program counts a parent's or their spouse's farm profit as earned income from August 2016 onward. A farm loss leaves benefits unchanged. In June 2026, a parent with two children and $48,000 in annual farm profit gets no MFIP cash, down from $778 a month.
