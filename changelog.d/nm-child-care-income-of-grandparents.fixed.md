@@ -1,0 +1,1 @@
+New Mexico child care assistance now excludes the income of a grandparent who isn't the guardian or a parent's grown child when parent IDs show the relationship, increasing 2024 aid by up to $8,400 for a parent earning $24,000 with a four-year-old. Aid is unchanged from November 2025 onward because the income limit ended then.
