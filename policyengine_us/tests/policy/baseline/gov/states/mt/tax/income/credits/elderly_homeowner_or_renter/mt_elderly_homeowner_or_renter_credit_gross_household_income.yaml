@@ -1105,6 +1105,28 @@
     dependent_gross_income: [0, 3_800, 0, 5_050]
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [0, 3_800, 0, 3_800]
 
+- name: Own and estate or trust carryovers do not reduce the year's gain
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        taxable_pension_income: 20_000
+        # A 10_000 gain this year less carryovers of 1_000 and 3_000.
+        long_term_capital_gains: 6_000
+        own_long_term_capital_loss_carryover: 1_000
+        estate_or_trust_long_term_capital_loss_carryover: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_name: MT
+  output:
+    # Line 7 counts the year's gain, 10_000, without the carried losses.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: 30_000
+
 - name: A homeowner recovers 401(k) contributions tax free
   period: 2025
   input:

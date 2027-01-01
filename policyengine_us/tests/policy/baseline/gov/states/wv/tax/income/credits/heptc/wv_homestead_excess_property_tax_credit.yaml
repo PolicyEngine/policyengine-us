@@ -463,3 +463,84 @@
     wv_sctc: 0
     wv_homestead_excess_property_tax_credit: 0
     wv_property_tax_credits_applied: 0
+
+# Section 11-21-23(h)(2): 3 x ($15,960 + $5,680) = $64,920 for two.
+# $3,000 - 4% of $55,000 = $800 unless the owner reports the (g) bar.
+# Declaring one person lowers the limit to 3 x $15,960 = $47,880.
+- name: A sibling on another return counts for family size but does not establish co-ownership
+  period: 2026
+  input:
+    people:
+      owner1: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling1: {age: 41}
+      owner2: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling2: {age: 41}
+      owner3: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling3: {age: 41}
+      owner4: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling4: {age: 41}
+    tax_units:
+      omitted:
+        members: [owner1]
+        alternative_minimum_tax: 0
+      clear:
+        members: [owner2]
+        alternative_minimum_tax: 0
+        wv_heptc_co_owner_over_income_limit: false
+      barred:
+        members: [owner3]
+        alternative_minimum_tax: 0
+        wv_heptc_co_owner_over_income_limit: true
+      single:
+        members: [owner4]
+        alternative_minimum_tax: 0
+        wv_heptc_co_owner_over_income_limit: false
+        wv_sctc_family_unit_size: 1
+      other1: {members: [sibling1]}
+      other2: {members: [sibling2]}
+      other3: {members: [sibling3]}
+      other4: {members: [sibling4]}
+    families:
+      family1: {members: [owner1, sibling1]}
+      family2: {members: [owner2, sibling2]}
+      family3: {members: [owner3, sibling3]}
+      family4: {members: [owner4, sibling4]}
+    households:
+      home1: {members: [owner1, sibling1], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home2: {members: [owner2, sibling2], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home3: {members: [owner3, sibling3], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home4: {members: [owner4, sibling4], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_homestead_excess_property_tax_credit: [800, 800, 0, 0, 0, 0, 0, 0]
+
+# With no liability, $18 clears the refund minimum but two $9 credits
+# ($9 SCTC and $18 - $9 HEPTC) each miss it. Section 11-21-23(g)
+# bars only HEPTC, so the third homeowner keeps the $100 SCTC.
+- name: Separate refund minima and the co-owner bar leave the senior credit intact
+  period: 2025
+  input:
+    people:
+      first: {age: 65, assessed_property_value: 60_000, real_estate_taxes: 18}
+      second: {age: 65, assessed_property_value: 60_000, real_estate_taxes: 18}
+      third: {age: 65, assessed_property_value: 60_000, real_estate_taxes: 200}
+    tax_units:
+      blank:
+        members: [first]
+        wv_income_tax_before_refundable_credits: 0
+      split:
+        members: [second]
+        wv_income_tax_before_refundable_credits: 0
+        wv_sctc_property_tax_paid_on_covered_value: 9
+      barred:
+        members: [third]
+        wv_income_tax_before_refundable_credits: 0
+        wv_sctc_property_tax_paid_on_covered_value: 100
+        wv_heptc_co_owner_over_income_limit: true
+    households:
+      home1: {members: [first], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home2: {members: [second], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home3: {members: [third], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_sctc: [0, 9, 100]
+    wv_homestead_excess_property_tax_credit: [18, 9, 0]
+    wv_property_tax_credits_applied: [18, 0, 100]
