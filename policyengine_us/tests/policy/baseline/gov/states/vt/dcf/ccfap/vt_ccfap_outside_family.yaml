@@ -229,3 +229,173 @@
   output:
     # Weekly 295 and 495 times 52 / 12, as alone.
     vt_ccfap: [1278.3333, 2145.0000]
+
+- name: Care links - grandmother named only by her teenage son
+  period: 2026-04
+  input: &extended
+    people: &relatives
+      mother: &young_mother
+        <<: *mother
+        age: {2026: 24}
+        vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER
+      baby: *baby
+      grandmother: &grandma
+        <<: *spouse
+        age: {2026: 50}
+        person_id: {2026: 2}
+      son: &teen {<<: *child, age: {2026: 15}, parent_2_id: {2026: 0}}
+    tax_units: &extended_returns
+      mother: {members: [mother, baby]}
+      grandmother: {members: [grandmother, son]}
+    marital_units: &singles
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      grandmother: {members: [grandmother]}
+      son: {members: [son]}
+    spm_units:
+      extended: &extended_unit {members: [mother, baby, grandmother, son], spm_unit_assets: {2026: 0}}
+    households:
+      extended: &extended_home {members: [mother, baby, grandmother, son], state_code: {2026: VT}}
+  output:
+    # CDD.1110 A.1.a. 45,000 < 1.75 x 27,320. 495 x 52 / 12.
+    vt_ccfap: 2145.0000
+
+- name: Care links - grandmother whose teenage son names both parents
+  period: 2026-04
+  input:
+    <<: *extended
+    people:
+      <<: *relatives
+      son: {<<: *teen, parent_2_id: {2026: 92}}
+  output:
+    # An absent second parent does not change the 495 weekly rate.
+    vt_ccfap: 2145.0000
+
+- name: Care links - grandmother with income above the combined limit
+  period: 2026-04
+  input:
+    <<: *extended
+    people:
+      <<: *relatives
+      grandmother: {<<: *grandma, employment_income: {2026: 150_000}}
+  output:
+    # Only the mother's 45,000 counts. 495 x 52 / 12.
+    vt_ccfap: 2145.0000
+
+- name: Care links - unmarried partner named only by his schoolchild
+  period: 2026-04
+  input: &unrelated
+    people: &unrelated_people
+      mother: *mother
+      baby: *baby
+      partner: {<<: *partner, vt_ccfap_primary_caretaker_status: NOT_PRIMARY_CARETAKER}
+      child: {<<: *child, parent_2_id: {2026: 0}}
+    tax_units:
+      mother: {members: [mother, baby]}
+      partner: {members: [partner, child]}
+    marital_units:
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [mother, baby, partner, child], spm_unit_assets: {2026: 0}}
+    households:
+      home: {members: [mother, baby, partner, child], state_code: {2026: VT}}
+  output:
+    # CDD.1110 A.1.c. No shared child. 495 x 52 / 12.
+    vt_ccfap: 2145.0000
+
+- name: Care links - separate children with both IDs and a reported caretaker
+  period: 2026-04
+  input:
+    <<: *unrelated
+    people:
+      <<: *unrelated_people
+      mother: {<<: *mother, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+      child: *child
+  output:
+    # CDD.1110 A.1.c. Only 45,000 counts. 495 x 52 / 12.
+    vt_ccfap: 2145.0000
+
+- name: Care links - grandmother named by only one of two children in care
+  period: 2026-04
+  input:
+    <<: *extended
+    people:
+      <<: *relatives
+      son:
+        <<: *teen
+        age: {2026: 10}
+        childcare_hours_per_week: {2026: 20}
+        vt_ccfap_provider_type: LICENSED_CENTER
+  output:
+    # No family share. (495 + 204) x 52 / 12.
+    vt_ccfap: 3029.0000
+
+- name: Care links - infant names both resident parents
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    <<: *married
+    people:
+      guardian: *young_mother
+      adult: {<<: *spouse, person_id: {2026: 2}}
+      infant: {<<: *baby, parent_2_id: {2026: 2}}
+    marital_units:
+      guardian: {members: [guardian]}
+      adult: {members: [adult]}
+      infant: {members: [infant]}
+  output:
+    # 85,000 / 27,320 = 3.11. (495 - 175) x 52 / 12.
+    vt_ccfap: 1386.6667
+
+- name: Care links - grandmother before married guardian and spouse
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      <<: *relatives
+      g: *worker
+      s: *spouse
+      i: *infant
+    tax_units:
+      <<: *extended_returns
+      g: {members: [g, i]}
+      s: {members: [s]}
+    marital_units:
+      <<: *singles
+      pair: {members: [g, s]}
+      i: {members: [i]}
+    spm_units:
+      extended: *extended_unit
+      paying: *paying
+    households:
+      extended: *extended_home
+      paying: *paying_home
+  output:
+    # Weekly 495 and 495 - 175, each times 52 / 12.
+    vt_ccfap: [2145.0000, 1386.6667]
+
+- name: Care links - married guardian and spouse before grandmother
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      g: *worker
+      s: *spouse
+      i: *infant
+      mother: *young_mother
+      baby: *baby
+      grandmother: *grandma
+      son: *teen
+    spm_units:
+      paying: *paying
+      extended: *extended_unit
+    households:
+      paying: *paying_home
+      extended: *extended_home
+  output:
+    # Same weekly awards in reverse order, times 52 / 12.
+    vt_ccfap: [1386.6667, 2145.0000]
