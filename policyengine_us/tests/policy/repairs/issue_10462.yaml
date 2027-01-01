@@ -1,0 +1,157 @@
+# IDAPA 16.03.05.413 counts the SSI payment as unearned income. One $20
+# disregard comes off all income (531 and 540). Section 514 pays the
+# allowance less that income, up to the maximum.
+- name: April 2018 allowances of Idaho TN 18-0002
+  period: 2018-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: {2018: 70}, social_security: {2018: 240}, id_aabd_living_arrangement: SINGLE}
+      husband: {age: {2018: 70}, social_security: {2018: 60}, id_aabd_living_arrangement: COUPLE}
+      wife: {age: {2018: 70}, social_security: {2018: 60}, id_aabd_living_arrangement: COUPLE}
+      participant: {age: {2018: 70}, social_security: {2018: 240}, id_aabd_living_arrangement: ESSENTIAL_PERSON}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [participant]}
+    households:
+      first: {members: [single], state_code: {2018: ID}}
+      second: {members: [husband, wife], state_code: {2018: ID}}
+      third: {members: [participant], state_code: {2018: ID}}
+  output:
+    ssi: [750, 562.5, 562.5, 750]
+    # Page 6 has $783 and $1,125. $783 - ($20 + $750 - $20) = $33.
+    # $1,125 - ($10 + $1,125 - $20) = $10 for the couple.
+    # $1,125 - $750 = $375 with an essential person, capped at $18.
+    id_aabd: [33, 5, 5, 18]
+
+- name: Single participants from no other income to the end of SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [ID, ID, ID, ID, ID, ID, ID, ID]
+    age: [70, 70, 70, 70, 70, 70, 70, 70]
+    id_aabd_living_arrangement: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    # $0, $10, $20, $21, $532, $600, $1,013 and $1,014 a month.
+    social_security: [0, 120, 240, 252, 6_384, 7_200, 12_156, 12_168]
+  output:
+    ssi: [994, 994, 994, 993, 482, 414, 1, 0]
+    # $994 + $33 = $1,027, less Social Security and SSI less $20.
+    # $1,027 - $974 = $53, $1,027 - $984 = $43, then $1,027 - $994 = $33.
+    # Without an SSI payment there is no cash.
+    id_aabd: [53, 43, 33, 33, 33, 33, 33, 0]
+
+- name: Wages leave the $20 disregard to the SSI payment
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 70, employment_income: 15_600, id_aabd_living_arrangement: SINGLE}
+      earner: {age: 70, employment_income: 22_800, id_aabd_living_arrangement: COUPLE}
+      spouse: {age: 71, id_aabd_living_arrangement: COUPLE}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [earner, spouse]}
+    households:
+      first: {members: [single], state_code: ID}
+      second: {members: [earner, spouse], state_code: ID}
+  output:
+    # $994 - ($1,300 - $85) / 2 and half of $1,491 - ($1,900 - $85) / 2.
+    ssi: [386.5, 291.75, 291.75]
+    # $1,027 - ($386.50 - $20) - ($1,300 - $65) / 2 = $43.
+    # $1,491 - ($583.50 - $20) - ($1,900 - $65) / 2 = $10 for the couple.
+    id_aabd: [43, 5, 5]
+
+- name: Couples get the maximum only without other income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, id_aabd_living_arrangement: COUPLE}
+      b: {age: 71, id_aabd_living_arrangement: COUPLE}
+      c: {age: 70, social_security: 60, id_aabd_living_arrangement: COUPLE}
+      d: {age: 71, social_security: 60, id_aabd_living_arrangement: COUPLE}
+      e: {age: 70, social_security: 120, id_aabd_living_arrangement: COUPLE}
+      f: {age: 71, social_security: 120, id_aabd_living_arrangement: COUPLE}
+      g: {age: 70, social_security: 4_800, id_aabd_living_arrangement: COUPLE}
+      h: {age: 71, social_security: 4_812, id_aabd_living_arrangement: COUPLE}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: ID}
+      second: {members: [c, d], state_code: ID}
+      third: {members: [e, f], state_code: ID}
+      fourth: {members: [g, h], state_code: ID}
+  output:
+    ssi: [745.5, 745.5, 745.5, 745.5, 745.5, 745.5, 355, 355]
+    # $1,491 - ($1,491 - $20) = $20, $1,491 - ($1,501 - $20) = $10,
+    # $1,491 - ($1,511 - $20) = $0, twice. Each spouse gets half.
+    id_aabd: [10, 10, 5, 5, 0, 0, 0, 0]
+
+- name: An essential person brings the couple allowance only to their household
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      participant: {age: 70, social_security: 9_840, id_aabd_living_arrangement: ESSENTIAL_PERSON}
+      neighbor: {age: 70, social_security: 9_840}
+    households:
+      first: {members: [participant], state_code: ID}
+      second: {members: [neighbor], state_code: ID}
+  output:
+    # $820 + $194 - $20 = $994. $1,491 - $994 = $497, capped at $18.
+    # Blank defaults to NONE.
+    id_aabd: [18, 0]
+
+- name: A single participant beside a couple
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 70, social_security: 7_200, id_aabd_living_arrangement: SINGLE}
+      husband: {age: 70, id_aabd_living_arrangement: COUPLE}
+      wife: {age: 71, id_aabd_living_arrangement: COUPLE}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+    households:
+      first: {members: [single], state_code: ID}
+      second: {members: [husband, wife], state_code: ID}
+  output:
+    id_aabd: [33, 10, 10]
+
+- name: The same couple beside the single participant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband: {age: 70, id_aabd_living_arrangement: COUPLE}
+      wife: {age: 71, id_aabd_living_arrangement: COUPLE}
+      single: {age: 70, social_security: 7_200, id_aabd_living_arrangement: SINGLE}
+    marital_units:
+      second: {members: [husband, wife]}
+      first: {members: [single]}
+    households:
+      second: {members: [husband, wife], state_code: ID}
+      first: {members: [single], state_code: ID}
+  output:
+    id_aabd: [10, 10, 33]
+
+- name: Idaho cash counts toward SNAP for both affected 2025 integration households.
+  period: 2025
+  input:
+    state_code: [ID, ID]
+    age: [70, 70]
+    social_security: [6_240, 7_200]
+    id_aabd_living_arrangement: [SINGLE, SINGLE]
+  output:
+    # Each has $987 of Social Security and SSI a month.
+    # $967 + $33 - ($987 - $20) = $33, or $396 for the year.
+    # Jan-Sep: $292 - ceil(0.30 * ($1,020 - $204)) = $47.
+    # Oct-Dec: $298 - ceil(0.30 * ($1,020 - $209)) = $54.
+    # Annual SNAP = 9 * $47 + 3 * $54 = $585.
+    id_aabd: [396, 396]
+    snap: [585, 585]

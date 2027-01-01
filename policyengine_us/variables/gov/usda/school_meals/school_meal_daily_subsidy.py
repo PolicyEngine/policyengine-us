@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
     meal_input_mask,
 )
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_categorical_eligibility_months import (
+    covered_months,
+)
 from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
     _school_meal_child_categorical_eligibility,
 )
@@ -204,7 +207,7 @@ def school_meal_daily_rate(
     return result
 
 
-def school_meal_household_category_share(spm_unit, period):
+def school_meal_household_category_share(spm_unit, period, parameters):
     """Return the SPM units whose household categorical eligibility covers
     part of the year, and the share of the year it covers.
 
@@ -232,11 +235,11 @@ def school_meal_household_category_share(spm_unit, period):
     category = spm_unit("meets_school_meal_categorical_eligibility", period)
     if not category.any():
         return None
-    months = spm_unit("school_meal_categorical_eligibility_months", period)
+    months, _ = covered_months(spm_unit, period, parameters)
     part_year = category & (months < MONTHS_IN_YEAR)
     if not part_year.any():
         return None
-    return part_year, np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR
+    return part_year, months / MONTHS_IN_YEAR
 
 
 def _without_prior_approval(spm_unit, period):
@@ -258,8 +261,8 @@ def _share_before_reported_receipt(spm_unit, period):
     TANF, at most January through June.
 
     A determination that rests on the receipt lasts through June, even if the
-    receipt ends earlier. The yearly categorical eligibility reads these flags
-    in December alone, so it misses receipt that ended before.
+    receipt ends earlier. Entered months, or an entered categorical eligibility
+    of false, don't change this share.
     """
     months = np.full(spm_unit.count, JANUARY_TO_JUNE)
     for index, month in enumerate(period.get_subperiods(MONTH)[:JANUARY_TO_JUNE]):
@@ -304,13 +307,12 @@ def school_meal_last_year_limits_share(spm_unit, period, parameters):
     ):
         return None
     category = spm_unit("meets_school_meal_categorical_eligibility", period)
-    covered = np.zeros(spm_unit.count)
+    before_july = np.zeros(spm_unit.count)
     if category.any():
-        months = spm_unit("school_meal_categorical_eligibility_months", period)
-        covered = where(category, np.clip(months, 0, MONTHS_IN_YEAR), 0)
-    # The category runs through December, so it covers January to June last.
-    months = min_(JANUARY_TO_JUNE, MONTHS_IN_YEAR - covered)
-    return where(changes_in_july, months, 0) / MONTHS_IN_YEAR
+        # Months counted through December reach January to June last.
+        _, through_december = covered_months(spm_unit, period, parameters)
+        before_july = where(category, max_(through_december - JANUARY_TO_JUNE, 0), 0)
+    return where(changes_in_july, JANUARY_TO_JUNE - before_july, 0) / MONTHS_IN_YEAR
 
 
 def school_meal_annual_daily_rate(
@@ -324,7 +326,7 @@ def school_meal_annual_daily_rate(
     January through June.
     """
     rate = school_meal_daily_rate(spm_unit, period, parameters, net=net, tier=tier)
-    share = school_meal_household_category_share(spm_unit, period)
+    share = school_meal_household_category_share(spm_unit, period, parameters)
     last_year_share = school_meal_last_year_limits_share(spm_unit, period, parameters)
     if share is None and last_year_share is None:
         return rate
