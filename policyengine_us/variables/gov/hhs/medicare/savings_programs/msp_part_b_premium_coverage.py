@@ -71,8 +71,8 @@ class msp_part_b_premium_coverage(Variable):
     Medicaid payment for nursing home care closes QI in Illinois too, whose
     SMIB program lists no group that fits these residents. States that pay
     Part B for all Medicaid groups also pay it for them, so there the coverage
-    stays up to the QI limit. Above that limit the model still charges the
-    premium, although such a state pays it.
+    stays up to the QI limit. medicaid_part_b_buy_in_premium_coverage holds
+    what such a state pays at any income.
 
     The coverage amount is capped at the standard Part B premium. Any IRMAA amount
     above the standard premium remains the enrollee's responsibility.

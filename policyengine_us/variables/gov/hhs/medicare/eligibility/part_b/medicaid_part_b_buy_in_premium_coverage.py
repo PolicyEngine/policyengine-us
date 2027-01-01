@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
+    state_pays_resident_premium,
 )
 
 
@@ -43,7 +44,10 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "The federal and state shares under 42 CFR 431.625(d) are outside "
         "this calculation. As with Medicare Savings Program "
         "coverage, any income-related monthly adjustment amount stays with "
-        "the enrollee."
+        "the enrollee. In all-group states a month also counts if Medicaid "
+        "pays for the person's care in a facility, whatever the income. The "
+        "model pays from the first month of such care. 42 CFR 407.47(d) "
+        "starts later, in the second month on Medicaid."
     )
 
     def formula(person, period, parameters):
@@ -69,7 +73,9 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         coverage = 0
         for month in period.get_subperiods(MONTH):
             receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
-            covered = receives_ssi & ssi_medicaid_state
+            covered = (receives_ssi & ssi_medicaid_state) | (
+                state_pays_resident_premium(person, month, parameters)
+            )
             coverage += where(covered, monthly_premium, 0)
         buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
         all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)

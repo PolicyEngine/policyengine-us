@@ -77,6 +77,27 @@ def medicaid_pays_facility_care(person, month):
     return (resident & pays) | person("is_in_medicaid_facility", month)
 
 
+def state_pays_resident_premium(person, month, parameters):
+    """Whether the state pays a resident's Part B premium as part of Medicaid.
+
+    An all-groups state pays it for everybody on Medicaid, whatever the income
+    (CMS manual for state payment of Medicare premiums, chapter 1, section
+    1.6.3). The list of states starts in 2024 and stands in for earlier years.
+    """
+    pays = medicaid_pays_facility_care(person, month)
+    if not pays.any():
+        return pays
+    year = month.this_year
+    state = person.household("state_code_str", year)
+    start = f"{max(month.start.year, 2024)}-01-01"
+    buy_in = parameters(start).gov.hhs.medicare.part_b.buy_in
+    return (
+        pays
+        & buy_in.covers_all_medicaid_groups[state].astype(bool)
+        & person("is_federal_medicaid_immigration_status_eligible", year)
+    )
+
+
 def facility_care_closes_qi(person, month):
     """Whether Medicaid that pays for facility care closes QI this month.
 
