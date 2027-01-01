@@ -8,7 +8,7 @@ class WAStateSupplementaryPaymentCategory(Enum):
     STANDARD = "Standard rate (aged, blind, disabled, or with ineligible spouse)"
     # MEDICAL_INSTITUTION rate is pegged to the WA Apple Health institutional
     # PNA (WAC 182-513-1105(5)) minus the $30 federal SSI institutional PNA;
-    # see wa_ssp.py and the amount.yaml note for the uprating mechanism.
+    # see the amount.yaml note for the uprating mechanism.
     MEDICAL_INSTITUTION = "Resident of medical (Title XIX) institution"
     NONE = "Not in a qualifying category"
 
@@ -21,18 +21,26 @@ class wa_ssp_payment_category(Variable):
     defined_for = StateCode.WA
     possible_values = WAStateSupplementaryPaymentCategory
     default_value = WAStateSupplementaryPaymentCategory.NONE
-    reference = "https://app.leg.wa.gov/wac/default.aspx?cite=388-474-0012"
+    reference = (
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-474-0012",
+        "https://www.ecfr.gov/current/title-20/section-416.212",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wa.dshs.ssp
-        base_eligible = (person("ssi", period) > 0) | person("receives_ssi", period)
+        ssi = person("ssi", period)
+        base_eligible = (ssi > 0) | person("receives_ssi", period)
 
-        # SDX code D (medical treatment facility) maps to MEDICAL_INSTITUTION;
-        # codes A/B/C (community living) map to STANDARD via the categorical paths.
+        # WAC 388-474-0012(2)(h) requires SSI reduced for the facility.
+        # Continued community SSI can still qualify under another category.
         living_arrangement = person("ssi_federal_living_arrangement", period)
         in_medical_institution = (
             living_arrangement
             == living_arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+        )
+        facility_rate = parameters(period).gov.ssa.ssi.amount.medical_facility
+        reduced_ssi = (ssi <= facility_rate) & ~person(
+            "ssi_temporary_institutionalization_applies", period
         )
 
         aged = person("is_ssi_aged", period.this_year)
@@ -56,7 +64,7 @@ class wa_ssp_payment_category(Variable):
         categories = WAStateSupplementaryPaymentCategory
         return select(
             [
-                base_eligible & in_medical_institution,
+                base_eligible & in_medical_institution & reduced_ssi,
                 base_eligible & in_standard_category,
             ],
             [

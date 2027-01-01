@@ -1,12 +1,12 @@
 description: Washington provides this amount as the supplement under the State Supplementary Payment program.
 
-# NOTE: After 2023-07-01, the MEDICAL_INSTITUTION rate is computed as the
-# Washington Apple Health institutional personal needs allowance (PNA) minus
-# the $30 federal SSI institutional PNA. Annual updates follow the Apple Health
-# PNA tables (WAC 182-513-1105(5)) and are adopted under WAC 388-478-0057.
-# Do NOT apply mechanical SSA COLA factors to the prior $70 base — that yields
-# $72.24 for 2024, which is incorrect (the correct value is $73.20, derived
-# from the 2024 institutional PNA of $103.20 minus $30).
+# From January 2021, WAC 388-478-0055(5) ties the medical institution rate to
+# the Apple Health personal needs allowance, while the table in subsection (3)
+# still listed $40 through June 2023. The rate is the allowance ($71.12 in
+# January 2021, $72.05 in January 2022, $75.36 from July 2022) less $30 of
+# federal SSI. H22-025 gives the July 2022 calculation directly. RCW 74.09.340
+# makes the annual adjustment mandatory from January 2024. Apply it to the
+# allowance before deducting federal SSI.
 
 metadata:
   unit: currency-USD
@@ -15,10 +15,12 @@ metadata:
   breakdown:
     - wa_ssp_payment_category
   reference:
-    - title: WAC 388-478-0055(2)(a) Monthly state supplemental payment standards — STANDARD rates
+    - title: WAC 388-478-0055(2)(a),(c) Monthly state supplemental payment standards
       href: https://app.leg.wa.gov/wac/default.aspx?cite=388-478-0055
-    - title: WAC 388-478-0055(2)(c) Monthly state supplemental payment standards — MEDICAL_INSTITUTION rates
-      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-478-0055
+    - title: WAC 182-513-1105(5),(8) Personal needs allowance for medical institutions
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1105
+    - title: RCW 74.09.340 Personal needs allowance
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=74.09.340
     - title: WAC 388-478-0057 — End-of-year SSP rate adjustment authority
       href: https://app.leg.wa.gov/wac/default.aspx?cite=388-478-0057
     - title: WSR 06-16-071 (eff. 2006-08-28)
@@ -29,10 +31,14 @@ metadata:
       href: https://lawfilesext.leg.wa.gov/law/wsr/2008/16/08-16-067.htm
     - title: WSR 13-22-037 (eff. 2013-12-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2013/22/13-22-037.htm
+    - title: Washington DSHS fiscal note for SHB 2651, section II.C.2, 2018 allowance and state share
+      href: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
     - title: WSR 18-24-032 (eff. 2019-01-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2018/24/18-24-032.htm
     - title: WSR 20-23-053 (eff. 2021-01-01)
       href: https://lawfilesext.leg.wa.gov/law/wsr/2020/23/20-23-053.htm
+    - title: Washington DSHS H22-025, July 2022 institutional SSP of $75.36 less $30
+      href: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-025%20july%202022%20changes%20with%20the%20long-term%20services%20and%20supports%20personal%20needs%20allowance.docx
     - title: WSR 23-14-065 (emergency, eff. 2023-07-01) — initial $70 medical institution rate per HB 1128
       href: https://lawfilesext.leg.wa.gov/law/wsr/2023/14/23-14-065.htm
     - title: WSR 23-24-009 (permanent, eff. 2023-12-28) — permanent adoption
@@ -43,12 +49,20 @@ metadata:
       href: https://lawfilesext.leg.wa.gov/law/wsr/2024/06/24-06-025.htm
     - title: WSR 26-11-010 (eff. 2026-07-01)
       href: https://lawfilesext.leg.wa.gov/law/wsrpdf/2026/11/26-11-010.pdf#page=2
+    - title: Washington Apple Health Income and Resource Standards (January 2021), All other PNA Med Inst.
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20210101.pdf
+    - title: Washington Apple Health Income and Resource Standards (January 2022), All other PNA Med Inst.
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20220101.pdf
+    - title: Washington Apple Health Income and Resource Standards (July 2022), All other PNA Med Inst.
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20220701.pdf
+    - title: Washington Apple Health Income and Resource Standards (January 2023), All other PNA Med Inst.
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20230101_0.pdf
     - title: Washington Apple Health Income and Resource Standards (eff. 2024-01-01) (see institutional PNA table)
-      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20240101.pdf
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20240101.pdf#page=3
     - title: Washington Apple Health Income and Resource Standards (eff. 2025-01-01) (see institutional PNA table)
-      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20250101.pdf
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20250101.pdf#page=3
     - title: Washington Apple Health Income and Resource Standards (eff. 2026-01-01) (see institutional PNA table)
-      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=3
 
 STANDARD:
   2006-08-28: 46
@@ -62,7 +76,12 @@ MEDICAL_INSTITUTION:
   2006-08-28: 23.68
   2007-11-26: 25.45
   2008-09-01: 27.28
+  # Use the published SSP table through 2018. The DSHS fiscal note
+  # for SHB 2651 instead reports $28.43 for the 2018 state share.
   2019-01-01: 40
+  2021-01-01: 41.12
+  2022-01-01: 42.05
+  2022-07-01: 45.36
   2023-07-01: 70
   2024-01-01: 73.20
   2025-01-01: 75.78

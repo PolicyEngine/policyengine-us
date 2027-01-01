@@ -1,0 +1,10 @@
+Source: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
+Extracted selected lines with pdftotext -raw from PDF page 3.
+
+2. State Supplemental Payment
+In ESA, SSP is part of the client’s PNA of $58.43. $30 of the PNA comes from federal SSI funds and the
+remaining $28.43 is the SSP. As a result of this bill, ESA will experience an increase in the SSP from $28.43 to
+$40, a growth of $11.57 in FY 2019. With the federal contribution set to $30, the SSP share will pick up the
+increased PNA proposed in FY 2019 and any COLA increase applied to the PNA. ESA’s costs would
+incrementally increase $58,000 GF-State in six months of FY 2019, $120,000 GF- State in FY 2020, $128,000
+GF- State in FY 2021, $135,000 GF-State in FY 2022, $143,000 in FY 2023. See attachment for calculations.

@@ -29983,6 +29983,64 @@ candidates:
     statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
     and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
     by a $25 increase to all weekly benefit amounts in the new system".
+- id: us-wa:ssp-institutional-2018
+  program: ssi-state-supplement
+  years:
+    from: 2018
+    to: 2018
+    type: calendar
+  question: Did a Washington SSI recipient in a medical institution receive the $27.28 printed in the 2018 SSP rule or $28.43 under the funded personal needs allowance?
+  sources:
+  - kind: regulation
+    citation: WSR 13-22-037, WAC 388-478-0055(3) and (4), effective December 1, 2013
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2013/22/13-22-037.htm
+  - kind: statute
+    citation: Washington Laws of 2017 chapter 270, SB 5118 section 2
+    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/5118.SL.htm
+  - kind: guidance
+    citation: Washington DSHS final fiscal note for SHB 2651, section II.C.2, PDF page 3
+    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
+  readings:
+    statute: SB 5118 adjusts the personal needs allowance when funded. The DSHS fiscal note puts the 2018 allowance at $58.43 and the SSP at $28.43 after $30 in federal SSI.
+    other: The SSP rule in effect during 2018 lists $27.28.
+  example: A medical institution resident receiving $30 in federal SSI in January 2018 gets $57.28 in combined payments under the printed SSP table or $58.43 under the DSHS fiscal note.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/wa/dshs/ssp/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14163
+  state: unreviewed
+  note: The model keeps the published $27.28 pending review. The statute adjusts the allowance but sets no separate SSP amount.
+- id: us-wa:ssp-institutional-allowance
+  program: ssi-state-supplement
+  years:
+    from: 2021
+    to: 2023
+    type: calendar
+  question: Did the Washington medical institution SSP stay at the printed $40 or rise with the funded personal needs allowance between January 2021 and June 2023?
+  sources:
+  - kind: regulation
+    citation: WSR 20-23-053, WAC 388-478-0055(3) and (5), effective January 1, 2021
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2020/23/20-23-053.htm
+  - kind: instructions
+    citation: Washington DSHS Home and Community Services management bulletin H22-025, July 2022 medical institution SSP calculation
+    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-025%20july%202022%20changes%20with%20the%20long-term%20services%20and%20supports%20personal%20needs%20allowance.docx
+  - kind: guidance
+    citation: Washington DSHS ESA Briefing Book SFY 2023, Program Descriptions, SSP items 2 and 5, PDF page 46
+    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2023Program_Descriptions.pdf#page=46
+  readings:
+    statute: WAC 388-478-0055(5) raises the federal allowance to the state institutional allowance, subject to funding. H22-025 calculates the SSP that way from July 2022.
+    other: The table in WAC 388-478-0055(3) and the ESA briefing book for state fiscal year 2023 list $40.
+  example: An SSI recipient receiving $30 in a medical institution in January 2022 gets $42.05 under the $72.05 allowance calculation or $40 under the table. In July 2022 the explicit DSHS calculation is $75.36 minus $30, or $45.36.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/wa/dshs/ssp/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14163
+  state: unreviewed
+  note: The Apple Health standards give allowances of $71.12 from January 2021 and $72.05 from January 2022, so the $41.12 and $42.05 SSP amounts are inferred. H22-025 gives $45.36 directly.
 - id: us-wa:eceap-2024-25-income-basis
   program: eceap
   years:

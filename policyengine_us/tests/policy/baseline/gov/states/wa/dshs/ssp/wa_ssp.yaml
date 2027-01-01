@@ -168,3 +168,73 @@
     # Head qualifies through the actual spouse; the third adult through age.
     wa_ssp_payment_category: [STANDARD, NONE, STANDARD]
     wa_ssp: [38.25, 0, 38.25]
+
+# WSR 18-24-032 raises only the medical institution rate in January 2019.
+- name: Washington standard and institutional rates across the January 2019 change.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        wa_ssp_payment_category: {2018-12: STANDARD, 2019-01: STANDARD}
+      person2:
+        wa_ssp_payment_category: {2018-12: MEDICAL_INSTITUTION, 2019-01: MEDICAL_INSTITUTION}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2018: WA, 2019: WA}
+  output:
+    wa_ssp:
+      2018-12: [40, 27.28]
+      2019-01: [40, 40]
+
+- name: Washington adjusts the institutional allowance separately from the standard rate.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    age: {2020: 70, 2021: 71, 2022: 72, 2023: 73}
+    state_code: {2020: WA, 2021: WA, 2022: WA, 2023: WA}
+    ssi_lives_in_medical_treatment_facility: {2020: true, 2021: true, 2022: true, 2023: true}
+    ssi_medicaid_pays_majority_of_care: {2020: true, 2021: true, 2022: true, 2023: true}
+  output:
+    # WAC 388-478-0055(5) under WSR 20-23-053. The Apple Health standards give
+    # allowances of $71.12, $72.05 and $75.36, each less $30 of federal SSI.
+    # The $75.36 allowance continues through June 2023.
+    wa_ssp:
+      2020-12: 40
+      2021-01: 41.12
+      2021-12: 41.12
+      2022-01: 42.05
+      2022-06: 42.05
+      2022-07: 45.36
+      2022-12: 45.36
+      2023-01: 45.36
+      2023-06: 45.36
+      2023-07: 70
+
+- name: Washington adds disabled SSI recipients in July 2023 and cuts the standard rate in April 2024.
+  period: 2023-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: WA, 2024: WA}
+    age: {2023: 42, 2024: 43}
+    meets_ssi_disability_criteria: {2023: true, 2024: true}
+  output:
+    # WSR 23-14-065 adds the category. WSR 24-06-025 lowers the standard.
+    wa_ssp_payment_category: {2023-06: NONE, 2023-07: STANDARD}
+    wa_ssp: {2023-06: 0, 2023-07: 38.25, 2024-03: 38.25, 2024-04: 35.50}
+
+- name: Washington keeps an aged recipient on the standard rate during temporary confinement.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+    ssi: 967
+  output:
+    # WAC 388-474-0012(2)(c),(h) requires reduced SSI for the medical rate.
+    wa_ssp_payment_category: STANDARD
+    wa_ssp: 35.50
