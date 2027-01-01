@@ -207,7 +207,9 @@ def il_tanf_intake_care(spm_unit, period, parameters):
     bill = il_tanf_monthly_charge(
         il_tanf_annual_care_bill(spm_unit, period, parameters)
     )
-    own = max_(person("care_expenses", period, options=[DIVIDE]), 0)
+    own = max_(person("care_expenses", period, options=[DIVIDE]), 0) * (
+        dependent | incapacitated_adult
+    )
     family = min_(bill + spm_unit.sum(own), total_limit)
     charge = il_tanf_recipient_charges(spm_unit, period)
     qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
