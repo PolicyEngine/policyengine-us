@@ -1,0 +1,1 @@
+Rhode Island property tax relief now counts tenants, roomers and boarders marked with `ri_property_tax_credit_rents_on_contract` as separate households. Use `ri_property_tax_outside_homestead` and `ri_rent_outside_homestead` to exclude costs of other properties and rent for tax-exempt homes.
