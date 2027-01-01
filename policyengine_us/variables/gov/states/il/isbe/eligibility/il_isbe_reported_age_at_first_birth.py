@@ -10,8 +10,9 @@ class il_isbe_reported_age_at_first_birth(Variable):
     documentation = (
         "Age reported in the parent interview. A negative value means no "
         "response. The model then estimates it from the oldest child at home "
-        "who can be the parent's own. A child less than 12 years younger "
-        "can't. For a parent claimed as a dependent, the model estimates "
+        "who can be the parent's own. It doesn't take a child less than 12 "
+        "years younger for one, so report an earlier birth. "
+        "For a parent claimed as a dependent, the model estimates "
         "the first birth from parent IDs or from own_children_in_household "
         "if that count, without linked children less than 12 years younger, "
         "covers everyone at home at least 12 years younger than the parent, "
