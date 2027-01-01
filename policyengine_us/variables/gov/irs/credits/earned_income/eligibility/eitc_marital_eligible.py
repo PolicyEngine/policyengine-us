@@ -20,8 +20,11 @@ class eitc_marital_eligible(Variable):
     test. Child identification rules do not determine whether the marital
     exception applies. A head or spouse separated under a decree
     (is_separated_under_decree) is not married under IRC 7703(a)(2) and
-    needs no exception.
+    needs no exception. A filer without a qualifying child whose spouse
+    heads another return is ineligible even if filing status is SINGLE.
     """
 
     def formula(tax_unit, period, parameters):
-        return eitc_filing_status_eligible(tax_unit, period, parameters)
+        return eitc_filing_status_eligible(tax_unit, period, parameters) & ~tax_unit(
+            "eitc_childless_filer_with_spouse_on_another_return", period
+        )

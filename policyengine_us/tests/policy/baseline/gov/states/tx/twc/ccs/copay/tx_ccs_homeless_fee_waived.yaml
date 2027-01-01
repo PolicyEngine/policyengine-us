@@ -218,7 +218,7 @@
       unit:
         <<: *unit
         spm_unit_pre_subsidy_childcare_expenses: 1_500
-        tx_ccs_homeless_fee_waived:
+        tx_ccs_homeless_fee_waived: &all_year
           <<: *through_august
           2027-09: true
           2027-10: true
@@ -227,3 +227,72 @@
   output:
     # The annual bill is spread over all months. 12 × (1,500 / 12 - 0).
     tx_ccs: 1_500.0000
+
+- name: Care from January to April with three free months owes one fee.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 2_000
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+          2027-04: false
+  output:
+    # January to March are free and May to December have no care, so all but
+    # April are entered as true. 12 × 2,000 / 12 - F.
+    tx_ccs: 1_886.7358
+
+- name: Care from January to June with three free months owes three fees.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+          2027-04: false
+          2027-05: false
+          2027-06: false
+  output:
+    # 12 × 3,000 / 12 - 3F.
+    tx_ccs: 2_660.2075
+
+- name: Care from January to July with three free months owes four fees.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 3_500
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+          2027-04: false
+          2027-05: false
+          2027-06: false
+          2027-07: false
+  output:
+    # 12 × 3,500 / 12 - 4F.
+    tx_ccs: 3_046.9434
+
+- name: SNAP E&T child care all year owes no fee.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+  output:
+    # Section 809.19(a)(3) exempts the family, so 6,000 - 0.
+    tx_ccs: 6_000.0000

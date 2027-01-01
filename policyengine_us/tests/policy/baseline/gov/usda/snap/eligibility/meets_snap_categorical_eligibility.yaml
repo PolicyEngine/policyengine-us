@@ -582,3 +582,318 @@
     ks_tanf: [168, 0]
     ks_tanf_payment_withheld: [false, true]
     meets_snap_categorical_eligibility: [true, true]
+
+- name: Oklahoma TANF for a parent and child leaves the grandparent subject to SNAP tests
+  period: 2018
+  input: &ok_partial
+    people: &ok_people
+      parent: &ok_parent
+        age: 34
+        employment_income_before_lsr: 6_000
+        weekly_hours_worked_before_lsr: 15
+        bank_account_assets: 100
+        is_disabled: false
+        ssi: &zero_monthly {
+          2018-01: 0, 2018-02: 0, 2018-03: 0,
+          2018-04: 0, 2018-05: 0, 2018-06: 0,
+          2018-07: 0, 2018-08: 0, 2018-09: 0,
+          2018-10: 0, 2018-11: 0, 2018-12: 0}
+        receives_ssi: &no_monthly {
+          2018-01: false, 2018-02: false, 2018-03: false,
+          2018-04: false, 2018-05: false, 2018-06: false,
+          2018-07: false, 2018-08: false, 2018-09: false,
+          2018-10: false, 2018-11: false, 2018-12: false}
+      child: &ok_child
+        age: 12
+        is_disabled: false
+        ssi: *zero_monthly
+        receives_ssi: *no_monthly
+      grandparent: &ok_grandparent
+        age: 58
+        employment_income_before_lsr: 21_600
+        bank_account_assets: 1_000
+        is_disabled: false
+        ssi: *zero_monthly
+        receives_ssi: *no_monthly
+        ok_tanf_adult_outside_case: &yes_monthly {
+          2018-01: true, 2018-02: true, 2018-03: true,
+          2018-04: true, 2018-05: true, 2018-06: true,
+          2018-07: true, 2018-08: true, 2018-09: true,
+          2018-10: true, 2018-11: true, 2018-12: true}
+    families:
+      family: &three {members: [parent, child, grandparent]}
+    marital_units: &ok_singles
+      adult: {members: [parent]}
+      minor: {members: [child]}
+      elder: {members: [grandparent]}
+    tax_units: &ok_returns
+      return1: {members: [parent, child]}
+      return2: {members: [grandparent]}
+    spm_units:
+      partial: &ok_grant
+        <<: *three
+        takes_up_tanf_if_eligible: true
+        takes_up_snap_if_eligible: true
+        is_tanf_non_cash_eligible: *no_monthly
+        # Supply net income to isolate eligibility from deductions.
+        snap_net_income: {
+          2018-01: 1_616, 2018-02: 1_616, 2018-03: 1_616,
+          2018-04: 1_616, 2018-05: 1_616, 2018-06: 1_616,
+          2018-07: 1_616, 2018-08: 1_616, 2018-09: 1_616,
+          2018-10: 1_613, 2018-11: 1_613, 2018-12: 1_613}
+    households:
+      home: &ok_home {<<: *three, state_code: OK}
+  output:
+    # $225 - ($500 - $120) / 2 = $35. Gross is $500 + $1,800 + $35.
+    ok_tanf: {2018-09: 35, 2018-10: 35}
+    snap_gross_test_income: {2018-09: 2_335, 2018-10: 2_335}
+    # Round 130% of ($12,060 + 2 x $4,180) / 12 up to $2,213,
+    # then 130% of ($12,140 + 2 x $4,320) / 12 up to $2,252.
+    meets_snap_gross_income_test: *no_monthly
+    # $504 - ceil(0.30 x $1,616) = $19, then $505 - $484 = $21.
+    # 7 CFR 273.2(j)(2)(i)(A), (E): the grant doesn't cover everyone,
+    # so the failed gross test prevents 9 x $19 + 3 x $21 = $234.
+    snap_allotment_before_eligibility: {2018-09: 19, 2018-10: 21}
+    meets_snap_categorical_eligibility: *no_monthly
+    snap: *zero_monthly
+    # 7 CFR 273.8(e)(17): $1,100 - $100 of recipient savings.
+    is_snap_resource_excluded_person: {2018-09: [true, true, false]}
+    snap_countable_resources: {2018-09: 1_000}
+
+- name: SSI covers the grandparent outside the Oklahoma cash case
+  period: 2018
+  input:
+    <<: *ok_partial
+    people:
+      <<: *ok_people
+      grandparent: {<<: *ok_grandparent, receives_ssi: *yes_monthly}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: true}
+    is_snap_resource_excluded_person: {2018-09: [true, true, true]}
+    # $1,100 - $1,100 because SSI independently excludes the other $1,000.
+    snap_countable_resources: {2018-09: 0}
+
+- name: Noncash eligibility still covers the Oklahoma household with a partial grant
+  period: 2018
+  input:
+    <<: *ok_partial
+    spm_units:
+      partial: {<<: *ok_grant, is_tanf_non_cash_eligible: *yes_monthly}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: true}
+    snap_countable_resources: {2018-09: 1_000}
+
+- name: Oklahoma cash covers both members when the outside flag is omitted
+  period: 2018
+  input: &ok_full
+    people:
+      adult2: *ok_parent
+      child2: *ok_child
+    families:
+      family2: &two {members: [adult2, child2]}
+    marital_units: &two_singles
+      single2: {members: [adult2]}
+      minor2: {members: [child2]}
+    tax_units:
+      return3: *two
+    spm_units:
+      full: &full_grant {<<: *two, is_tanf_non_cash_eligible: *no_monthly}
+    households:
+      home2: &full_home {<<: *two, state_code: OK}
+  output: &full_result
+    ok_tanf: {2018-09: 35}
+    meets_snap_categorical_eligibility: {2018-09: true}
+    is_snap_resource_excluded_person: {2018-09: [true, true]}
+    snap_countable_resources: {2018-09: 0}
+
+- name: Oklahoma cash covers both members with explicit false outside flags
+  period: 2018
+  input:
+    <<: *ok_full
+    people:
+      adult2: {<<: *ok_parent, ok_tanf_adult_outside_case: *no_monthly}
+      child2: {<<: *ok_child, ok_tanf_adult_outside_case: *no_monthly}
+  output: *full_result
+
+- name: A partial Oklahoma grant does not affect the following full case
+  period: 2018
+  input:
+    people: {<<: *ok_people, adult2: *ok_parent, child2: *ok_child}
+    families: {family: *three, family2: *two}
+    marital_units: {<<: [*two_singles, *ok_singles]}
+    tax_units: {<<: *ok_returns, return3: *two}
+    spm_units: {partial: *ok_grant, full: *full_grant}
+    households: {home: *ok_home, home2: *full_home}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: [false, true]}
+    is_snap_resource_excluded_person: {2018-09: [true, true, false, true, true]}
+    snap_countable_resources: {2018-09: [1_000, 0]}
+
+- name: A partial Oklahoma grant does not affect the preceding full case
+  period: 2018
+  input:
+    people:
+      adult2: {<<: *ok_parent, ok_tanf_adult_outside_case: *no_monthly}
+      child2: {<<: *ok_child, ok_tanf_adult_outside_case: *no_monthly}
+      parent: *ok_parent
+      child: *ok_child
+      grandparent: *ok_grandparent
+    families: {family2: *two, family: *three}
+    marital_units: {<<: [*ok_singles, *two_singles]}
+    tax_units: {return3: *two, return1: {members: [parent, child]}, return2: {members: [grandparent]}}
+    spm_units: {full: *full_grant, partial: *ok_grant}
+    households: {home2: *full_home, home: *ok_home}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: [true, false]}
+    is_snap_resource_excluded_person: {2018-09: [true, true, true, true, false]}
+    snap_countable_resources: {2018-09: [0, 1_000]}
+
+- name: Each Oklahoma home keeps its own calculated months of noncash eligibility
+  period: 2018
+  input:
+    people:
+      parent: *ok_parent
+      child: *ok_child
+      grandparent: &ok_saver {<<: *ok_grandparent, employment_income_before_lsr: 12_000, bank_account_assets: 5_000}
+      parent3: *ok_parent
+      child3: *ok_child
+      grandparent3: *ok_saver
+    families: {family: *three, family3: &three3 {members: [parent3, child3, grandparent3]}}
+    marital_units:
+      <<: *ok_singles
+      adult3: {members: [parent3]}
+      minor3: {members: [child3]}
+      elder3: {members: [grandparent3]}
+    tax_units:
+      <<: *ok_returns
+      return4: {members: [parent3, child3]}
+      return5: {members: [grandparent3]}
+    spm_units:
+      partial:
+        <<: *ok_grant
+        is_tanf_non_cash_eligible: {
+          2018-01: true, 2018-02: true, 2018-03: true,
+          2018-04: true, 2018-05: true, 2018-06: true}
+      partial3:
+        <<: [*three3, *ok_grant]
+        is_tanf_non_cash_eligible: {
+          2018-07: true, 2018-08: true, 2018-09: true,
+          2018-10: true, 2018-11: true, 2018-12: true}
+    households: {home: *ok_home, home3: {<<: *three3, state_code: OK}}
+  output:
+    # $5,000 of savings fails the $2,250 limit, so only the noncash route counts.
+    # Gross income of $500 + $1,000 + $35 = $1,535 passes its test in the blank
+    # months too: 130% of $20,420 / 12, rounded up, is $2,213.
+    snap_countable_resources: {2018-03: [5_000, 5_000], 2018-09: [5_000, 5_000]}
+    meets_snap_asset_test: {2018-03: [false, false], 2018-09: [false, false]}
+    meets_snap_categorical_eligibility: {2018-03: [true, true], 2018-09: [true, true]}
+    # 9 x $19 + 3 x $21 = $234 for each home, as when it stands alone.
+    snap: [234, 234]
+
+- name: An entered false still closes the noncash route beside a blank home
+  period: 2018
+  input:
+    people:
+      parent: *ok_parent
+      child: *ok_child
+      grandparent: *ok_saver
+      parent3: *ok_parent
+      child3: *ok_child
+      grandparent3: *ok_saver
+    families: {family: *three, family3: *three3}
+    marital_units:
+      <<: *ok_singles
+      adult3: {members: [parent3]}
+      minor3: {members: [child3]}
+      elder3: {members: [grandparent3]}
+    tax_units:
+      <<: *ok_returns
+      return4: {members: [parent3, child3]}
+      return5: {members: [grandparent3]}
+    spm_units:
+      partial: *ok_grant
+      partial3:
+        <<: [*three3, *ok_grant]
+        is_tanf_non_cash_eligible: {2018-09: null}
+    households: {home: *ok_home, home3: {<<: *three3, state_code: OK}}
+  output:
+    # The first home enters false for every month. The second leaves them blank.
+    meets_snap_categorical_eligibility: {2018-03: [false, true], 2018-09: [false, true]}
+    snap: [0, 234]
+
+- name: An entered false in another home gives no SNAP to a family without a partial grant
+  period: 2018
+  input:
+    people:
+      parent5: &over_limit
+        age: 35
+        employment_income_before_lsr: 43_200
+        weekly_hours_worked_before_lsr: 40
+        bank_account_assets: 5_000
+        is_disabled: false
+        ssi: *zero_monthly
+        receives_ssi: *no_monthly
+      older5: &schoolchild {age: 8, is_disabled: false, ssi: *zero_monthly, receives_ssi: *no_monthly}
+      younger5: *schoolchild
+      parent6: *over_limit
+      older6: *schoolchild
+      younger6: *schoolchild
+    families:
+      family5: &five {members: [parent5, older5, younger5]}
+      family6: &six {members: [parent6, older6, younger6]}
+    marital_units:
+      adult5: {members: [parent5]}
+      first5: {members: [older5]}
+      second5: {members: [younger5]}
+      adult6: {members: [parent6]}
+      first6: {members: [older6]}
+      second6: {members: [younger6]}
+    tax_units: {return5: *five, return6: *six}
+    spm_units:
+      entry: &gross_entered
+        <<: *five
+        takes_up_tanf_if_eligible: false
+        takes_up_snap_if_eligible: true
+        is_tanf_non_cash_eligible: *no_monthly
+        snap_gross_income: {
+          2018-01: 3_600, 2018-02: 3_600, 2018-03: 3_600,
+          2018-04: 3_600, 2018-05: 3_600, 2018-06: 3_600,
+          2018-07: 3_600, 2018-08: 3_600, 2018-09: 3_600,
+          2018-10: 3_600, 2018-11: 3_600, 2018-12: 3_600}
+      blank: &left_blank
+        <<: *six
+        takes_up_tanf_if_eligible: false
+        takes_up_snap_if_eligible: true
+    households:
+      home5: &home_five {<<: *five, state_code: OK}
+      home6: &home_six {<<: *six, state_code: OK}
+  output:
+    # Wages of $3,600 a month are above 130% of $20,420 / 12, rounded up to $2,213,
+    # and $5,000 of savings is above $2,250. Neither home gets cash aid.
+    meets_snap_categorical_eligibility: {2018-09: [false, false]}
+    snap: [0, 0]
+
+- name: The family without a partial grant gets no SNAP in the other order either
+  period: 2018
+  input:
+    people:
+      parent6: *over_limit
+      older6: *schoolchild
+      younger6: *schoolchild
+      parent5: *over_limit
+      older5: *schoolchild
+      younger5: *schoolchild
+    families: {family6: *six, family5: *five}
+    marital_units:
+      adult6: {members: [parent6]}
+      first6: {members: [older6]}
+      second6: {members: [younger6]}
+      adult5: {members: [parent5]}
+      first5: {members: [older5]}
+      second5: {members: [younger5]}
+    tax_units: {return6: *six, return5: *five}
+    spm_units: {blank: *left_blank, entry: *gross_entered}
+    households: {home6: *home_six, home5: *home_five}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: [false, false]}
+    snap: [0, 0]

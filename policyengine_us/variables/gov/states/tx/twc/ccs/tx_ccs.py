@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.tx.twc.ccs.payment.tx_ccs_payment_rate
     get_tx_ccs_daily_rate,
 )
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_care_in_month import (
+    ccs_bill_scale,
     ccs_care_months,
 )
 
@@ -28,8 +29,7 @@ class tx_ccs(Variable):
         care = ccs_care_months(spm_unit, period.this_year)
         if care is not None:
             in_care = care[period.start.month - 1]
-            n = np.sum(care, axis=0)
-            scale = where(in_care, MONTHS_IN_YEAR / max_(n, 1), 0)
+            scale = ccs_bill_scale(care, period)
             total_expense = total_expense * scale
             base_charges = base_charges * spm_unit.project(scale)
         charges = base_charges
@@ -116,11 +116,14 @@ def get_tx_ccs_gross_expenses(spm_unit, period):
     for month in period.get_subperiods(MONTH):
         prices = _blended_prices(person, month)
         if prices is not None:
-            charges, complete = _apply_blended_prices(monthly, prices)
+            share = monthly
+            if care is not None:
+                share = monthly * spm_unit.project(ccs_bill_scale(care, month))
+            charges, _ = _apply_blended_prices(share, prices)
             if care is not None:
                 in_care = spm_unit.project(care[month.start.month - 1])
-                charges = where(complete & ~in_care, 0, charges)
-            annual = annual + (charges - monthly)
+                charges = where(in_care, charges, 0)
+            annual = annual + (charges - share)
     # Add only unitemized household expenses not already accounted for by
     # person-level annual entries or daily-price overrides.
     spm_unit_total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
