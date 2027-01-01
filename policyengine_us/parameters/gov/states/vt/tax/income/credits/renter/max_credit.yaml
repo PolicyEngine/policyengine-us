@@ -1,10 +1,11 @@
 description: Vermont caps the renter credit at this amount.
-# 2026 Vt. Acts No. 169 (H.949) temporarily raises the cap to $3,250 for claim
-# year 2027 (Secs. 8-9), then reverts it to $2,500 for claim year 2028+ (Secs. 10-11).
+# Under 32 V.S.A. § 6061(9), (12), claim year 2027 is taxable year 2026.
+# Act 169, Secs. 8-11 and 16, raises the cap to $3,250 for taxable year
+# 2026 and restores $2,500 from taxable year 2027.
 values:
   2021-01-01: 2_500
-  2027-01-01: 3_250
-  2028-01-01: 2_500
+  2026-01-01: 3_250
+  2027-01-01: 2_500
 metadata:
   unit: currency-USD
   period: year

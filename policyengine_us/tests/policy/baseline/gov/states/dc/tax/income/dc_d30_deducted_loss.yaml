@@ -1,0 +1,260 @@
+# D.C. Schedule I, Calculation A, line 6 adds back the federally deducted losses of
+# businesses that have to file Form D-30.
+- name: One spouse answers zero and the other's loss is blank
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &couple
+    people: &spouses
+      first: &excluded {age: 45, employment_income: 104_000, self_employment_income: -12_000, dc_d30_deducted_loss: 0}
+      second: &blank {age: 45, employment_income: 41_000, self_employment_income: -24_000}
+    tax_units: {return: {members: [first, second]}}
+    marital_units: {couple: {members: [first, second]}}
+    households: {home: {members: [first, second], state_code: DC}}
+  output:
+    # The estimate stays until both answer: 36,000 - 12,000 = 24,000, split 12:24.
+    dc_self_employment_loss_addition: [8_000, 16_000]
+
+- name: An entered default counts as blank
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: {<<: *spouses, second: {<<: *blank, dc_d30_deducted_loss: -1}}
+  output:
+    # 36,000 - 12,000 = 24,000, split 12:24.
+    dc_self_employment_loss_addition: [8_000, 16_000]
+
+- name: One spouse reports a counted loss and the other's loss is blank
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {age: 45, employment_income: 104_000, self_employment_income: -12_000}
+      second: &counted {<<: *blank, dc_d30_deducted_loss: 24_000}
+  output:
+    # The same estimate of 24,000, split 12:24.
+    dc_self_employment_loss_addition: [8_000, 16_000]
+
+- name: Equal losses and only one answer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {age: 45, employment_income: 104_000, self_employment_income: -24_000}
+      second: *counted
+  output:
+    # 48,000 - 12,000 = 36,000, split 24:24.
+    dc_self_employment_loss_addition: [18_000, 18_000]
+
+- name: Both spouses answer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: {first: *excluded, second: *counted}
+  output:
+    # Only the second spouse's 24,000 counts.
+    dc_self_employment_loss_addition: [0, 24_000]
+
+- name: A spouse without a business has nothing to answer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {age: 45, employment_income: 104_000, self_employment_income: -20_000, dc_d30_deducted_loss: 20_000}
+      second: {age: 45, employment_income: 41_000}
+  output:
+    # The first spouse's whole 20,000.
+    dc_self_employment_loss_addition: [20_000, 0]
+
+- name: Profit from another business does not lower the counted loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 45
+    employment_income: 85_000
+    # A 30,000 loss from the business that files D-30 and 20,000 of other profit.
+    self_employment_income: -10_000
+    dc_d30_deducted_loss: 30_000
+  output:
+    dc_self_employment_loss_addition: 30_000
+    # 85,000 - 10,000 + 30,000.
+    dc_agi: 105_000
+
+- name: The counted loss is added back beside a larger profit too
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 45
+    employment_income: 85_000
+    # A 30,000 loss from the business that files D-30 and 40,000 of other profit.
+    self_employment_income: 10_000
+    dc_d30_deducted_loss: 30_000
+  output:
+    dc_self_employment_loss_addition: 30_000
+
+- name: One spouse's loss is excluded and the other's counted loss exceeds the net loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {age: 45, employment_income: 160_000, self_employment_income: -40_000, dc_d30_deducted_loss: 0}
+      # A counted 53,000 loss and 43,000 of profit from exempt personal services.
+      second: {age: 45, self_employment_income: -10_000, dc_d30_deducted_loss: 53_000}
+  output:
+    dc_self_employment_loss_addition: [0, 53_000]
+    # 160,000 - 40,000 and -10,000 + 53,000.
+    dc_agi: [120_000, 43_000]
+
+- name: A net loss at the section 461(l) threshold is deducted in full
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 45
+    # A 310,000 loss and 5,000 of other profit.
+    self_employment_income: -305_000
+    dc_d30_deducted_loss: 310_000
+  output:
+    # The limit is 305,000 + 5,000 of business income = 310,000.
+    dc_self_employment_loss_addition: 310_000
+
+- name: One dollar above the section 461(l) threshold is not deducted
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 45
+    self_employment_income: -305_001
+    dc_d30_deducted_loss: 305_001
+  output:
+    # min(305,001, 305,000).
+    dc_self_employment_loss_addition: 305_000
+
+- name: Another family enters its federal loss deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &a {age: 45, employment_income: 60_000, self_employment_income: -20_000, dc_d30_deducted_loss: 20_000}
+      b: *a
+    tax_units:
+      return_a: {members: [a]}
+      return_b: &entered {members: [b], loss_ald: 15_000}
+    households:
+      home_a: &home_a {members: [a], state_code: DC}
+      home_b: &home_b {members: [b], state_code: DC}
+  output:
+    # Core stores a zero loss_ald for the first family. Nothing is deducted there, so
+    # nothing is added back: 60,000, the same as 60,000 - 20,000 + 20,000 alone.
+    # Second family: 60,000 - 15,000 + 15,000.
+    dc_self_employment_loss_addition: [0, 15_000]
+    dc_agi: [60_000, 60_000]
+
+- name: The same two families in reverse order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {b: *a, a: *a}
+    tax_units: {return_b: *entered, return_a: {members: [a]}}
+    households: {home_b: *home_b, home_a: *home_a}
+  output:
+    dc_self_employment_loss_addition: [15_000, 0]
+    # 60,000 - 15,000 + 15,000 and 60,000 without a deduction.
+    dc_agi: [60_000, 60_000]
+
+- name: A landlord's counted loss is added back in full
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &landlord {age: 45, employment_income: 60_000, rental_income: -20_000, dc_d30_deducted_loss: 20_000}
+    tax_units: {return_a: {members: [a]}}
+    households: {home_a: *home_a}
+  output:
+    # 60,000 - 20,000 + 20,000.
+    dc_self_employment_loss_addition: 20_000
+    dc_agi: 60_000
+
+- name: A landlord beside a family that enters its federal loss deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *landlord, b: *a}
+    tax_units: {return_a: {members: [a]}, return_b: *entered}
+    households: {home_a: *home_a, home_b: *home_b}
+  output:
+    # Core stores a zero loss_ald for the landlord. Nothing is deducted, so nothing
+    # is added back.
+    dc_self_employment_loss_addition: [0, 15_000]
+    dc_agi: [60_000, 60_000]
+
+- name: The landlord and that family in reverse order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {b: *a, a: *landlord}
+    tax_units: {return_b: *entered, return_a: {members: [a]}}
+    households: {home_b: *home_b, home_a: *home_a}
+  output:
+    dc_self_employment_loss_addition: [15_000, 0]
+    dc_agi: [60_000, 60_000]
+
+- name: Counted losses of every kind beside an entered federal loss deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      practice: {age: 45, employment_income: 60_000, self_employment_income: 30_000, sstb_self_employment_income: -20_000, dc_d30_deducted_loss: 20_000}
+      farmer: {age: 45, employment_income: 60_000, farm_operations_income: -20_000, dc_d30_deducted_loss: 20_000}
+      lessor: {age: 45, employment_income: 60_000, farm_rent_income: -20_000, dc_d30_deducted_loss: 20_000}
+      heir: {age: 45, employment_income: 60_000, estate_income: -20_000, dc_d30_deducted_loss: 20_000}
+      partner: {age: 45, employment_income: 60_000, partnership_income: -20_000, dc_d30_deducted_loss: 20_000}
+      b: *a
+    tax_units:
+      r1: {members: [practice]}
+      r2: {members: [farmer]}
+      r3: {members: [lessor]}
+      r4: {members: [heir]}
+      r5: {members: [partner]}
+      return_b: *entered
+    households:
+      h1: {members: [practice], state_code: DC}
+      h2: {members: [farmer], state_code: DC}
+      h3: {members: [lessor], state_code: DC}
+      h4: {members: [heir], state_code: DC}
+      h5: {members: [partner], state_code: DC}
+      home_b: *home_b
+  output:
+    dc_self_employment_loss_addition: [0, 0, 0, 0, 0, 15_000]
+
+- name: One spouse enters zero and the other enters a counted rental loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {age: 45, employment_income: 80_000, self_employment_income: -21_000, dc_d30_deducted_loss: 0}
+      second: {age: 45, rental_income: -9_000, dc_d30_deducted_loss: 9_000}
+  output:
+    dc_self_employment_loss_addition: [0, 9_000]
+    # 80,000 - 21,000 and -9,000 + 9,000.
+    dc_agi: [59_000, 0]
+
+- name: A landlord beside a family that enters its limited business loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *landlord, b: *a}
+    tax_units: {return_a: {members: [a]}, return_b: {members: [b], limited_business_loss: 15_000}}
+    households: {home_a: *home_a, home_b: *home_b}
+  output:
+    # A zero deduction for the landlord again.
+    dc_self_employment_loss_addition: [0, 15_000]
+    dc_agi: [60_000, 60_000]

@@ -1,0 +1,15 @@
+description: Cities in New Jersey with an approved USDA FNS waiver of the SNAP ABAWD time limit.
+
+values:
+  2018-01-01: []
+  2026-02-01:
+    - CAMDEN_NJ
+  2027-02-01: []
+
+metadata:
+  unit: list
+  period: month
+  label: SNAP ABAWD waived cities in New Jersey
+  reference:
+    - title: USDA FNS New Jersey ABAWD Waiver Response, February 10, 2026
+      href: https://www.fns.usda.gov/sites/default/files/resource-files/nj-abawd-response-fy2026.pdf#page=4
