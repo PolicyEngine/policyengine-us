@@ -366,3 +366,81 @@
       child: {<<: *both, is_part_time_college_student: false}
   output:
     tx_ccs: 0
+
+- name: Dallas half-time student working 15 hours with a second parent identified by own-child count
+  period: 2026
+  input: &counted
+    <<: *unmarried
+    people: &parents
+      worker: &studying
+        <<: *worker
+        weekly_hours_worked: 15
+        is_part_time_college_student: true
+        own_children_in_household: 1
+      other: &counted_parent
+        <<: *other
+        tax_unit_role_input: DEPENDENT
+        own_children_in_household: 1
+      child: *child
+  output:
+    # §809.50(a)(2), (c)(1): 15 + 6 × 3 = 33 < 50.
+    tx_ccs_work_requirement_eligible: {2026-01: false}
+    tx_ccs: 0.0000
+
+- name: Dallas student with a coparent beside a student with no second own-child count
+  period: 2026
+  input: &two_homes
+    people:
+      <<: *parents
+      student: *studying
+      adult: {<<: *other, tax_unit_role_input: DEPENDENT}
+      kid: *child
+    marital_units:
+      a: {members: [worker]}
+      b: {members: [other]}
+      c: {members: [child]}
+      d: {members: [student]}
+      e: {members: [adult]}
+      f: {members: [kid]}
+    tax_units:
+      one: {members: *members}
+      two: {members: &second_home [student, adult, kid]}
+    spm_units:
+      one: &first_bill {members: *members, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      two: &second_bill {<<: *first_bill, members: *second_home}
+    households:
+      one: &first_home {<<: *home, members: *members}
+      two: &next_home {<<: *home, members: *second_home}
+  output:
+    # 33 < 50 but 33 >= 25. With one identified parent, subtract
+    # nine first-child fees at 84% of 108,284 and three at 84% of
+    # 112,239 from 7,200 using the Dallas calculation above.
+    tx_ccs: [0.0000, 5_563.1047]
+
+- name: Dallas student without a second own-child count precedes the family with a coparent
+  period: 2026
+  input:
+    <<: *two_homes
+    spm_units: {two: *second_bill, one: *first_bill}
+    households: {two: *next_home, one: *first_home}
+  output:
+    # 33 >= 25 for the first family and 33 < 50 for the second.
+    tx_ccs: [5_563.1047, 0.0000]
+
+- name: Dallas student with a coparent identified by own-child count reaches 50 hours in October 2022
+  period: 2022
+  input:
+    <<: *counted
+    people: {<<: *parents, worker: {<<: *studying, weekly_hours_worked: 32}}
+  output:
+    # 32 < 50 before the study credit, then 32 + 6 × 3 = 50.
+    tx_ccs_work_requirement_eligible: {2022-09: false, 2022-10: true}
+
+- name: Dallas adult whose own-child count could refer to the grown parent of the child in care
+  period: 2026
+  input:
+    <<: *counted
+    people: {<<: *parents, other: {<<: *counted_parent, age: 68}}
+  output:
+    # The count can refer to the 35-year-old. Keep 15 + 18 >= 25.
+    tx_ccs_work_requirement_eligible: {2026-01: true}

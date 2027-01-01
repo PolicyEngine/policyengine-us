@@ -11,7 +11,10 @@ from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_teen_parent_applican
     ccs_parent_indices,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     group_member_indices,
+    household_member_indices,
+    linked_child_count,
 )
 
 
@@ -66,6 +69,29 @@ def ruled_out_for_all_children(person, year, child, first, second, linked):
     return excluded
 
 
+def parent_by_count(person, year, child):
+    # The count covers the whole home, including grown children. Only
+    # infer a parent if the count requires a child in this CCS family.
+    count = person("own_children_in_household", year)
+    if not np.any(count > 0):
+        return person.filled_array(False)
+    age = person("age", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    outside = np.zeros(person.count, dtype=int)
+    available = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        younger = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+        in_family = child[member] & (unit[member] == unit)
+        outside += younger & ~in_family
+        available += younger & in_family & open_slot[member]
+    return (
+        (count > linked_child_count(person, year))
+        & (count > outside)
+        & (count <= outside + available)
+    )
+
+
 class tx_ccs_work_requirement_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -74,6 +100,8 @@ class tx_ccs_work_requirement_eligible(Variable):
         "Enter parent_1_id and parent_2_id for the child and for a parent "
         "living with a grandparent, using each parent's person_id. Without "
         "links ruling them out, grandparents who file still count. "
+        "An own-child count can identify another parent when no other "
+        "children in the home can account for the count. "
         "In Dallas in 2026, a working mother in her mother's home and a couple "
         "with is_part_time_college_student can each receive $5,563.10 a year. "
         "Two grandparents' hours no longer qualify their dependent daughter "
@@ -105,7 +133,15 @@ class tx_ccs_work_requirement_eligible(Variable):
             person, year, child, first, second, linked
         )
         filer = ccs_head_or_spouse(person, year) & ~excluded
-        is_parent = where(teen_family, teen_family_parent, filer | linked)
+        known = filer | linked
+        counted = parent_by_count(person, year, child) & ~excluded & ~known
+        # Preserve the fallback if more than one adult could fill the slot.
+        second_parent = (
+            counted
+            & (person.spm_unit.sum(known) == 1)
+            & (person.spm_unit.sum(counted) == 1)
+        )
+        is_parent = where(teen_family, teen_family_parent, known | second_parent)
         school = person("tx_ccs_school_attendance", period)
         # Monthly attendance overrides the annual student flag for a teen
         # applicant when tx_ccs_work_exempt was not explicitly supplied.
