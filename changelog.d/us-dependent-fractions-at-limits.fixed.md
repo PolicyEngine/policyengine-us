@@ -1,3 +1,4 @@
 A relative’s strike pay and unemployment compensation retain fractions of a cent in the gross income test, so a filer earning $72,000 whose parent has exactly $5,300 of income in 2026 pays $7,010 before credits instead of $5,388.
-A dependent a fraction of a cent below the end of the IRA phaseout keeps the $200 deduction.
-In 2020, a dependent a fraction of a cent below $150,000 keeps the $10,200 unemployment compensation exclusion.
+For a covered dependent in 2026, separately entered payments totaling $90,999.99995 leave a $200 IRA deduction. A reduction just below $10 leaves the full $7,500 deduction.
+In 2020, wages, strike pay and interest totaling $149,999.9979 allow the $10,200 unemployment exclusion. Fully excluded compensation no longer leaves a fraction of a cent in a relative’s federal gross income.
+Stored wages can still hide a one-cent difference for a survivor receiving benefits. In 2020 this can leave tax at $29,551.50 instead of $27,103.50. For parents with net rent and fractional strike pay, missing rental expenses in the income test can leave tax at $6,120 instead of $8,902 in 2020 or $5,388 instead of $7,010 in 2026.
