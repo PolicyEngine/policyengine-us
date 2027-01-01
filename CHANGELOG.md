@@ -1,3 +1,12 @@
+## [2.305.6] - 2027-01-01
+
+### Fixed
+
+- Colorado child care assistance now covers otherwise eligible children ages 13 through 18 who cannot care for themselves even when no disability is reported.
+- Texas Child Care Services now limits the monthly parent fee to the amount families report from their latest approval or review notice. For a Dallas family with two children, $36,000 in wages and a $6,000 child care bill in 2027, reporting a $29.72 monthly fee raises annual aid from $4,182.00 to $5,643.36.
+- HUD's child care deduction now counts the months before a child turns 13 when monthly ages are entered. A family with $2,400 in care spread over the year for a child who turns 13 in July gets $360 more housing assistance a year.
+
+
 ## [2.305.5] - 2027-01-01
 
 ### Fixed

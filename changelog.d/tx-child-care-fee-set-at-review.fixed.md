@@ -1,1 +1,0 @@
-Texas Child Care Services now limits the monthly parent fee to the amount families report from their latest approval or review notice. For a Dallas family with two children, $36,000 in wages and a $6,000 child care bill in 2027, reporting a $29.72 monthly fee raises annual aid from $4,182.00 to $5,643.36.
