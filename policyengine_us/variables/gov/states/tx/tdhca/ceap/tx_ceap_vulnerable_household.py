@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.tdhca.ceap.tx_ceap import ceap_qualified
 
 
 class tx_ceap_vulnerable_household(Variable):
@@ -34,5 +35,5 @@ class tx_ceap_vulnerable_household(Variable):
         # status if the only members with that status are Unqualified Aliens
         # (persons who are not U.S. Citizens, U.S. Nationals or Qualified
         # Aliens, 10 TAC 6.2(67)).
-        qualified = person("is_citizen_or_legal_immigrant", period)
+        qualified = ceap_qualified(spm_unit, period, parameters)
         return spm_unit.any((elderly | young_child | disabled) & qualified)
