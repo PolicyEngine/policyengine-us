@@ -168,13 +168,21 @@ def ssi_parental_deemed_income(
                 person, year, parameters, deeming_children
             )
         if federal_recipients:
-            ineligible_parent = ineligible_parent & ~person(
-                "ssi_public_institution_exclusion_applies", period
-            )
+            barred = person("ssi_public_institution_exclusion_applies", period)
+            ineligible_parent = ineligible_parent & ~barred
         if annual_input(person, period, "ssi_ineligible_parent_allocation") is None:
             allowance = _ssi_ineligible_parent_allocation(
                 person, year, parameters, ineligible_parent
             )
+            if federal_recipients and np.any(barred):
+                # Only the monthly spouse link drops a barred spouse's allowance.
+                allowance = where(
+                    person.household.any(barred),
+                    _ssi_ineligible_parent_allocation(
+                        person, period, parameters, ineligible_parent
+                    ),
+                    allowance,
+                )
             parental_allowance = tax_unit.sum(allowance) / MONTHS_IN_YEAR
         else:
             parental_allowance = add(
