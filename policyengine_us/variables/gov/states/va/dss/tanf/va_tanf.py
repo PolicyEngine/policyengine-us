@@ -91,8 +91,8 @@ class va_tanf(Variable):
         second = monthly_second_unit_size(spm_unit, period, parameters)
         if not np.any(second):
             return combined
-        # §302.8 B. Count support against one grant only. Without a
-        # recipient, use the lower total after each grant's payment rules.
+        # §302.8 B. Count support against one grant only. Use the lower
+        # total after payment rules. The recipient isn't read.
         first = spm_unit("va_tanf_unit_size", period) - second
         first_grant = grant_standard(spm_unit, period, parameters, first)
         second_grant = grant_standard(spm_unit, period, parameters, second)
