@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    _entered_status,
+)
 
 
 class ssi_public_institution_exclusion_applies(Variable):
@@ -29,8 +32,15 @@ class ssi_public_institution_exclusion_applies(Variable):
         between_months = person("is_incarcerated", period.offset(-1, "month")) & person(
             "is_incarcerated", period.offset(1, "month")
         )
+        # A person's own answer for this month stands, also a false one. A false for the
+        # whole year counts as a blank.
+        answered = _entered_status(
+            person, period, "ssi_in_public_institution_full_month", whole_year=False
+        )
         full_month = person("ssi_in_public_institution_full_month", period) | (
-            person("is_incarcerated", period) & (full_year | between_months)
+            person("is_incarcerated", period)
+            & np.logical_not(answered)
+            & (full_year | between_months)
         )
         # 416.211(a)(1) applies subject to the medical facility exception in
         # (b) and to 416.212, which continues SSI for a temporary stay.

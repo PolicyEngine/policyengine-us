@@ -1,1 +1,0 @@
-SSI now pays for the partial first and last months of a jail or prison stay that touches all twelve months of a year when the full months are entered. For a stay from January 10 to December 20, 2026, an otherwise eligible individual with no income receives $1,988 instead of $0.

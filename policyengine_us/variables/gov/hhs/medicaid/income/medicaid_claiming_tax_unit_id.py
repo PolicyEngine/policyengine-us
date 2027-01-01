@@ -10,5 +10,11 @@ class medicaid_claiming_tax_unit_id(Variable):
     default_value = 0
     documentation = (
         "Optional identifier for the tax unit expected to claim this person as "
-        "a dependent. A value of 0 means no known claiming tax unit."
+        "a dependent for Medicaid, Basic Health and, from 2015, the premium tax "
+        "credit. The credit ignores all claims of a tax unit if one of the "
+        "people it claims from other tax units shows a sign of a spouse: a "
+        "marital unit of two, a separation, a joint or separate return, or a "
+        "second filer on their return. It also ignores them if the tax unit "
+        "lists a dependent whom another tax unit claims. "
+        "A value of 0 means no known claiming tax unit."
     )

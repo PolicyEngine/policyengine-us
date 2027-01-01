@@ -37,12 +37,15 @@
       2026-12: 0.0000
       2026: 0.0000
 
-# All false counts as blank, so 0 x $994 is payable.
-- name: Explicit false for every month preserves the full-year inference.
+# The website enters one false for the year, so 0 x $994 is payable. People are
+# named as on the website: a bare vector doesn't show that the entry is yearly.
+- name: A false for the whole year counts as a blank.
   period: 2026
   input:
-    <<: *custody
-    ssi_in_public_institution_full_month: false
+    people:
+      person: {age: 72, is_incarcerated: true, ssi_in_public_institution_full_month: false}
+    households:
+      home: {members: [person], state_code: AZ}
   output:
     ssi: *none
 
@@ -217,3 +220,161 @@
       2027-11: 0.0000
       2027-12: 1_029.0000
       2027: 2_058.0000
+
+# January and December pay $1,491 / 2 = $745.50 each. The spouse at home gets
+# 10 x $994 more.
+- name: The spouse at home is single only in the ten entered full months.
+  period: 2026
+  input:
+    people:
+      jailed:
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *interior
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    ssi: [1_491, 11_431]
+
+# 20 CFR 416.211(a) bars only a month "throughout which" somebody is a resident.
+# Twelve stays of one day leave 12 x $994.
+- name: A false answer for each month stands in a year with custody in every month.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: &no_full_month
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+  output:
+    ssi: 11_928
+
+# One short stay in each month from January to November leaves 12 x $994.
+- name: False answers for eleven months stand.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      <<: *interior
+      2026-01: true
+    ssi_in_public_institution_full_month:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+  output:
+    ssi: 11_928
+
+# June is the only full month, so 11 x $994 is payable.
+- name: One full month among eleven false answers bars that month alone.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      <<: *no_full_month
+      2026-06: true
+  output:
+    ssi:
+      2026-05: 994
+      2026-06: 0
+      2026-07: 994
+      2026: 10_934
+
+# Ten months stay blank, and custody all year makes them full. 2 x $994.
+- name: False answers for January and December alone leave ten full months.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: {2026-01: false, 2026-12: false}
+  output:
+    ssi: *both_ends
+
+# No month is full, so the couple rate of $1,491 / 2 holds for 12 months each.
+- name: False answers keep a couple together in three months with custody.
+  period: 2026
+  input:
+    people:
+      jailed:
+        age: 72
+        is_incarcerated: {2026-04: true, 2026-05: true, 2026-06: true}
+        ssi_in_public_institution_full_month: {2026-04: false, 2026-05: false, 2026-06: false}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    ssi: [8_946, 8_946]
+
+# Answers reach only the person they were entered for: 12 x $994 and 0 x $994.
+- name: False answers do not reach the next household, first order.
+  period: 2026
+  input:
+    people:
+      short: &short_stays
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *no_full_month
+      whole: *whole
+    families: &pair
+      a: {members: [short]}
+      b: {members: [whole]}
+    tax_units: *pair
+    marital_units: *pair
+    spm_units: *pair
+    households:
+      a: {members: [short], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+  output:
+    ssi: [11_928, 0]
+
+- name: False answers do not reach the next household, second order.
+  period: 2026
+  input:
+    people:
+      whole: *whole
+      short: *short_stays
+    families: &reversed_pair
+      b: {members: [whole]}
+      a: {members: [short]}
+    tax_units: *reversed_pair
+    marital_units: *reversed_pair
+    spm_units: *reversed_pair
+    households:
+      b: {members: [whole], state_code: AZ}
+      a: {members: [short], state_code: AZ}
+  output:
+    ssi: [0, 11_928]
+
+# The second person has the website's yearly false, which counts as a blank.
+- name: A false for the year stays a blank beside another home's monthly answers.
+  period: 2026
+  input:
+    people:
+      short: *short_stays
+      whole: {age: 72, is_incarcerated: true, ssi_in_public_institution_full_month: false}
+    families: *pair
+    tax_units: *pair
+    marital_units: *pair
+    spm_units: *pair
+    households:
+      a: {members: [short], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+  output:
+    ssi: [11_928, 0]

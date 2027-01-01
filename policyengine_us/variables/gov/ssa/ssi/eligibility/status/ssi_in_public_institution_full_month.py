@@ -21,7 +21,8 @@ class ssi_in_public_institution_full_month(Variable):
     For a month split between a public institution and qualifying inpatient
     care, report the medical facility and its coverage for the medical rate.
     For jail or prison, also supply is_incarcerated for state programs.
-    This entry records only reported full months. The SSI exclusion also
+    This entry records only reported full months. An answer for a single
+    month stands, also a false one. The SSI exclusion also
     infers a full month from custody in that month and both adjacent months,
     or from custody throughout the calendar year if no full month is
     entered for that year.
