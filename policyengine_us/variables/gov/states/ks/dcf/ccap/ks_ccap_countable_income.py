@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class ks_ccap_countable_income(Variable):
@@ -31,9 +34,18 @@ class ks_ccap_countable_income(Variable):
         pupil = person("is_in_secondary_school", year) | person(
             "is_in_k12_school", year
         )
-        exempt_at_18 = pupil & person("is_tax_unit_dependent", year) & (age < 19)
+        dependent = person("is_tax_unit_dependent", year) | person(
+            "claimed_as_dependent_on_another_return", year
+        )
+        exempt_at_18 = pupil & dependent & (age < 19)
         is_adult = (age >= 18) & ~exempt_at_18
-        is_minor_parent = person("is_parent", year)
+        # An is_parent input in another family can suppress its formula.
+        # Keep both sources of evidence for a pupil's own children.
+        is_minor_parent = (
+            person("is_parent", year)
+            | (person("own_children_in_household", year) > 0)
+            | (linked_child_count(person, year) > 0)
+        )
         earnings_counted = is_adult | is_minor_parent
         earned_per_person = add(person, period, p.earned)
         if (period.start.year, period.start.month) >= (2021, 7):

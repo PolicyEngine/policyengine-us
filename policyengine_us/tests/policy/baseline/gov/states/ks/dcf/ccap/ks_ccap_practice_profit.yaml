@@ -284,3 +284,124 @@
       second: *june
   # The entered false stands. $24,000 / 12 = $2,000 costs $60 in May.
   output: {ks_ccap: {2026-05: [690.0000, 750.0000], 2026-06: [750.0000, 750.0000]}}
+
+# KEESM 6410 counts the earnings of a pupil responsible for her own baby.
+- name: Home 14, a pupil parent beside a family entering is_parent
+  period: 2026
+  input: &pupil_pair
+    people: &pair_people
+      parent: *worker
+      other: &mother {<<: *pupil, own_children_in_household: 1}
+      baby: *baby
+      second_parent: {<<: *low, is_parent: true}
+      second_baby: *baby
+    tax_units: {first: &three_tax {members: *members}, second: *second}
+    spm_units: {first: &three_unit {<<: *unit, members: *members}, second: *unit2}
+    households: {first: &three_house {<<: *house, members: *members}, second: *house2}
+  # ($24,000 + $9,000) / 12 = $2,750 and $24,000 / 12 = $2,000.
+  # May F-1 shares of $82 and $60 leave $668 and $690 of each $750 bill.
+  output: &pair_result
+    ks_ccap_countable_income: {2026-05: [2_750.0000, 2_000.0000]}
+    ks_ccap: {2026-05: [668.0000, 690.0000]}
+
+- name: Home 14, reverse family order
+  period: 2026
+  input:
+    <<: *pupil_pair
+    tax_units: {first: *second, second: *three_tax}
+    spm_units: {first: *unit2, second: *three_unit}
+    households: {first: *house2, second: *three_house}
+  # Same two bills less $60 and $82 in reverse order.
+  output: &reverse_result
+    ks_ccap_countable_income: {2026-05: [2_000.0000, 2_750.0000]}
+    ks_ccap: {2026-05: [690.0000, 668.0000]}
+
+- name: Home 14, the pupil parent earns wages in the paired calculation
+  period: 2026
+  input: &wage_pair
+    <<: *pupil_pair
+    people:
+      <<: *pair_people
+      other: &wage_mother {<<: *mother, sstb_self_employment_income: 0, employment_income_before_lsr: 9_000}
+  # The same $9,000 counts as wages. The two shares are unchanged.
+  output: *pair_result
+
+- name: Home 14, the pupil parent earns wages without another family
+  period: 2026
+  input:
+    <<: *with_pupil
+    people: {<<: *pupil_home, other: *wage_mother}
+  # $33,000 / 12 = $2,750. F-1 leaves $9,000 - 4 x $80 - 8 x $82.
+  output:
+    ks_ccap_countable_income: {2026-05: 2_750.0000}
+    ks_ccap: 8_024.0000
+
+- name: Home 14, a child identifies the pupil parent by ID alone
+  period: 2026
+  input: &linked_pair
+    <<: *pupil_pair
+    people:
+      <<: *pair_people
+      other: {<<: *pupil, person_id: 2}
+      baby: {<<: *baby, person_id: 3, parent_1_id: 2}
+  # The link establishes responsibility, so the same $9,000 counts.
+  output: *pair_result
+
+- name: Home 14, a pupil of 18 files alone and is claimed on another return
+  period: 2026
+  input: &claimed_pupil
+    <<: *with_pupil
+    people: &claimed_people
+      parent: {<<: *worker, person_id: 1}
+      other: &claimed {age: 18, person_id: 2, parent_1_id: 1, weekly_hours_worked_before_lsr: 20, is_in_secondary_school: true, claimed_as_dependent_on_another_return: true, sstb_self_employment_income: 9_000}
+      baby: {<<: *baby, person_id: 3, parent_1_id: 1}
+    tax_units: {first: *first, second: {members: [other]}}
+  # KEESM 6410 exempts $9,000. $24,000 / 12 = $2,000 for three,
+  # below the F-1 share threshold all year, so aid is 12 x $750.
+  output:
+    ks_ccap_countable_income: {2026-05: 2_000.0000}
+    ks_ccap: 9_000.0000
+
+- name: Home 14, the separately claimed pupil in 2025
+  period: 2025
+  input: *claimed_pupil
+  # $24,000 / 12 = $2,000 for three also leaves all 12 x $750 in 2025.
+  output:
+    ks_ccap_countable_income: {2025-05: 2_000.0000}
+    ks_ccap: 9_000.0000
+
+- name: Home 14, the separately claimed pupil at 17
+  period: 2026
+  input:
+    <<: *claimed_pupil
+    people: {<<: *claimed_people, other: {<<: *claimed, age: 17}}
+  # Under 18, only $24,000 / 12 counts.
+  output: *wages_only
+
+- name: Home 14, the separately claimed pupil at 19
+  period: 2026
+  input:
+    <<: *claimed_pupil
+    people: {<<: *claimed_people, other: {<<: *claimed, age: 19}}
+  # The exemption ends at 19, so ($24,000 + $9,000) / 12 counts.
+  output: *both_earn
+
+- name: Home 14, wage earner in reverse family order
+  period: 2026
+  input:
+    <<: *wage_pair
+    tax_units: {first: *second, second: *three_tax}
+    spm_units: {first: *unit2, second: *three_unit}
+    households: {first: *house2, second: *three_house}
+  # $750 less $60 for two and $82 for three.
+  output: *reverse_result
+
+- name: Home 14, linked parent in reverse family order
+  period: 2026
+  input:
+    <<: *linked_pair
+    tax_units: {first: *second, second: *three_tax}
+    spm_units: {first: *unit2, second: *three_unit}
+    households: {first: *house2, second: *three_house}
+  # $750 less $60 for two and $82 for three.
+  output: *reverse_result
