@@ -251,3 +251,75 @@
       second: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
   output:
     az_tanf_eligible: [false, true]
+
+- name: Attendance at 18 - only child is a part-time secondary pupil
+  period: 2026-06
+  input: &senior_home
+    <<: *mother_child
+    people:
+      mother: &adult {age: {2026: 40}}
+      child: &part_time
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+    spm_units:
+      family: {members: [mother, child], childcare_expenses: {2026: 0}}
+  # A.R.S. §§ 46-101(8), 46-292(A) leave zero dependent children and no grant.
+  output:
+    az_tanf_dependent_child: [false, false]
+    az_tanf: 0.0000
+
+- name: Attendance at 18 - only child is a full-time secondary pupil
+  period: 2026-06
+  input:
+    <<: *senior_home
+    people:
+      mother: *adult
+      child: {<<: *part_time, is_full_time_student: {2026: true}}
+  # ($6,810 + $2,380) × 0.36 / 12 × 0.63 = $173.6910 without shelter costs.
+  output:
+    az_tanf_dependent_child: [false, true]
+    az_tanf: 173.6910
+
+- name: Attendance at 18 - secondary pupil with no full-time answer
+  period: 2026-06
+  input:
+    <<: *senior_home
+    people:
+      mother: *adult
+      child: &unspecified {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+  # Assumed full-time, so $275.70 × 0.63 = $173.6910.
+  output:
+    az_tanf_dependent_child: [false, true]
+    az_tanf: 173.6910
+
+- name: Attendance at 18 - part-time pupil before an unrelated pupil with no answer
+  period: 2026-06
+  input: &senior_homes
+    <<: *two_homes
+    people:
+      mother: *adult
+      child: *part_time
+      parent: *adult
+      second: *unspecified
+    spm_units:
+      one: {members: [mother, child], childcare_expenses: {2026: 0}}
+      two: {members: [parent, second], childcare_expenses: {2026: 0}}
+  # No dependent child in the first home. The second gets $275.70 × 0.63.
+  output:
+    az_tanf_dependent_child: [false, false, false, true]
+    az_tanf: [0.0000, 173.6910]
+
+- name: Attendance at 18 - pupil with no answer before an unrelated part-time pupil
+  period: 2026-06
+  input:
+    <<: *senior_homes
+    people:
+      mother: *adult
+      child: *unspecified
+      parent: *adult
+      second: *part_time
+  # The first home gets $275.70 × 0.63. The second has no dependent child.
+  output:
+    az_tanf_dependent_child: [false, true, false, false]
+    az_tanf: [173.6910, 0.0000]
