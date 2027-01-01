@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ri.dhs.ccap.ri_ccap_countable_income import (
+    entered,
     family_roles,
 )
 
@@ -22,7 +23,10 @@ class ri_ccap_activity_eligible(Variable):
         hours_worked = person("weekly_hours_worked", period.this_year)
         meets_work_requirement = hours_worked >= p.activity_requirements.weekly_hours
         is_student = person("is_full_time_student", period.this_year)
-        in_training = person("is_in_work_program", period)
+        # A previous month's training can carry forward in the input series.
+        in_training = entered(person, "is_in_work_program", period) & person(
+            "is_in_work_program", period
+        )
         inactive = parent & ~(meets_work_requirement | is_student | in_training)
         inactive_count = spm_unit.sum(inactive)
         reported = spm_unit("meets_ccdf_activity_test", period.this_year)
