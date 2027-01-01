@@ -1,0 +1,162 @@
+# King County center for a two-year-old, $7,200 a year. The mother has no income, so
+# a mother and child who qualify owe no copay: 12 x $600 = $7,200.
+# WAC 110-15-0045(1)(e)(ii): part-time courses count only beside 20 hours of work
+# or 16 hours of work-study a week.
+- name: Working grandmother claims a mother with only part-time college
+  period: 2026
+  input: &home
+    people: &people
+      mother: &mother {person_id: 1, age: 25, parent_1_id: 3, is_tax_unit_dependent: true, is_part_time_college_student: true}
+      child: &child {person_id: 2, age: 2, parent_1_id: 1, is_tax_unit_dependent: true, wa_wccc_provider_type: CENTER}
+      grandmother: &worker {person_id: 3, age: 55, employment_income: 30_000, is_tax_unit_head: true}
+    tax_units:
+      home: &return {members: &members [mother, child, grandmother]}
+    marital_units: &singles
+      mother: {members: [mother]}
+      child: {members: [child]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      home: &family {members: *members, spm_unit_pre_subsidy_childcare_expenses: 7_200, spm_unit_assets: 0, snap: 0}
+    households:
+      home: &house {members: *members, state_code: WA, county_str: KING_COUNTY_WA}
+  output: &denied
+    wa_child_care_subsidies: 0  # No work beside the courses, 12 x $0.
+
+- name: Retired grandmother claims a mother with only part-time college
+  period: 2026
+  input: &retired_home
+    <<: *home
+    people: &retired_people
+      <<: *people
+      grandmother: &retired {person_id: 3, age: 66, social_security: 15_000, is_tax_unit_head: true}
+  output: *denied
+
+- name: Well-paid grandmother claims a mother with only part-time college
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, grandmother: {<<: *worker, employment_income: 90_000}}
+  output: *denied
+
+- name: Claimed mother with part-time college and a job
+  period: 2026
+  input:
+    <<: *retired_home
+    people: {<<: *retired_people, mother: {<<: *mother, employment_income: 15_000}}
+  output: &paid
+    # $15,000 is below 20% of $94,732.84, so no copay. 12 x $600.
+    wa_child_care_subsidies: 7_200
+
+- name: Claimed mother with part-time college and approved hours
+  period: 2026
+  input:
+    <<: *retired_home
+    people: &hours_people
+      <<: *retired_people
+      mother: &hours {<<: *mother, wa_wccc_approved_activity_hours: 120}
+  output: *paid
+
+- name: Claimed mother with part-time college and no approved hours
+  period: 2026
+  input:
+    <<: *retired_home
+    people: {<<: *retired_people, mother: {<<: *mother, wa_wccc_approved_activity_hours: 0}}
+  output: *denied
+
+- name: Blank approved hours entered for everybody show no activity
+  period: 2026
+  input:
+    <<: *retired_home
+    people:
+      mother: {<<: *mother, wa_wccc_approved_activity_hours: -1}
+      child: {<<: *child, wa_wccc_approved_activity_hours: -1, is_part_time_college_student: false}
+      grandmother: {<<: *retired, wa_wccc_approved_activity_hours: -1, is_part_time_college_student: false}
+  output: *denied
+
+- name: Claimed mother in college full time
+  period: 2026
+  input:
+    <<: *retired_home
+    people: {<<: *retired_people, mother: {<<: *mother, is_part_time_college_student: false, is_full_time_college_student: true}}
+  output: *paid
+
+- name: Working father claims a mother with only part-time college beside her retired mother
+  period: 2026
+  input: &father_home
+    people: &father_people
+      father: {person_id: 4, age: 27, employment_income: 33_000, is_tax_unit_head: true}
+      mother: *mother
+      child: {<<: *child, parent_2_id: 4}
+      grandmother: *retired
+    tax_units:
+      father: {members: [father, mother, child]}
+      grandmother: {members: [grandmother]}
+    marital_units: {<<: *singles, father: {members: [father]}}
+    spm_units:
+      home: {<<: *family, members: &four [father, mother, child, grandmother]}
+    households:
+      home: {<<: *house, members: *four}
+  output: *denied
+
+- name: The same family with approved hours for the mother
+  period: 2026
+  input:
+    <<: *father_home
+    people: {<<: *father_people, mother: *hours}
+  output:
+    # $33,000 for three. 9 x ($600 - $65) + 3 x ($600 - $104).
+    wa_child_care_subsidies: 6_303
+
+- name: Claimed second parent has only approved hours
+  period: 2026
+  input: &couple
+    people: &couple_people
+      worker: {person_id: 1, age: 35, employment_income: 33_000, tax_unit_role_input: HEAD}
+      parent: &parent {person_id: 2, age: 34, tax_unit_role_input: DEPENDENT, wa_wccc_approved_activity_hours: 150}
+      kid: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+    tax_units:
+      couple: {members: &three [worker, parent, kid]}
+    spm_units:
+      couple: {<<: *family, members: *three, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      couple: {members: *three, state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # The approved hours show the activity. 9 x ($900 - $65) + 3 x ($900 - $104).
+    wa_child_care_subsidies: 9_903
+
+- name: Claimed second parent has zero approved hours
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *couple_people, parent: {<<: *parent, wa_wccc_approved_activity_hours: 0}}
+  output: *denied
+
+- name: Mother with only part-time college beside one with approved hours
+  period: 2026
+  input:
+    people: &both
+      <<: *retired_people
+      mother_b: {<<: *hours, person_id: 11, parent_1_id: 13}
+      child_b: {<<: *child, person_id: 12, parent_1_id: 11}
+      grandmother_b: {<<: *retired, person_id: 13}
+    tax_units: {a: *return, b: &return_b {members: &members_b [mother_b, child_b, grandmother_b]}}
+    marital_units: &all_singles
+      <<: *singles
+      mother_b: {members: [mother_b]}
+      child_b: {members: [child_b]}
+      grandmother_b: {members: [grandmother_b]}
+    spm_units: {a: *family, b: &family_b {<<: *family, members: *members_b}}
+    households: {a: *house, b: &house_b {<<: *house, members: *members_b}}
+  output:
+    wa_child_care_subsidies: [0, 7_200]  # 12 x $0 and 12 x $600.
+
+- name: The same two homes in the other order
+  period: 2026
+  input:
+    people: *both
+    tax_units: {b: *return_b, a: *return}
+    marital_units: *all_singles
+    spm_units: {b: *family_b, a: *family}
+    households: {b: *house_b, a: *house}
+  output:
+    wa_child_care_subsidies: [7_200, 0]  # 12 x $600 and 12 x $0.
