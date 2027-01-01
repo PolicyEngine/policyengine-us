@@ -2438,3 +2438,259 @@
     # $1,300 - $260 - $209 = $831. $1,080 - $415.50 = $664.50. $831 - $664.50 = $166.50,
     # rounded to $167; $546 - $51 = $495.
     snap: 495
+
+- name: Kansas prorates principal-home interest paid by the adult who exhausted the ABAWD time limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+        home_mortgage_interest: 12_960
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    is_snap_abawd_exempt:
+      2026-01: [true, false, true]
+    # $1,080 x 2/3. Half of $1,950 - $390 - $209 is $675.50.
+    # In October the standard deduction rises to $217, leaving half of $1,343.
+    snap_counted_housing_cost:
+      2026-01: 720
+      2026-09: 720
+      2026-10: 720
+    snap_excess_shelter_expense_deduction:
+      2026-01: 44.5
+      2026-09: 44.5
+      2026-10: 48.5
+    snap_net_income:
+      2026-01: 1_307
+      2026-10: 1_295
+    # $546 - ceil(30% x $1,307), then $562 - ceil(30% x $1,295).
+    snap:
+      2026-01: 153
+      2026-09: 153
+      2026-10: 173
+      2026: 1_896
+
+- name: Kansas prorates the time-limited adult's interest beside insurance without a named payer.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+        home_mortgage_interest: 10_800
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        homeowners_insurance: 600
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    # The interest names its payer: $10,800 / 12 x 2/3 = $600. Nobody has said who pays
+    # the insurance, so its three equal parts count: $50 x 8/9 = $44.4444.
+    snap_counted_housing_cost:
+      2026-01: 644.4444
+      2026-10: 644.4444
+    # Under half of $1,950 - $390 - $209 = $1,351, and of $1,343 from October. That
+    # holds whoever pays the insurance: $600 + $50 is under $671.50 too.
+    snap_excess_shelter_expense_deduction:
+      2026-01: 0
+      2026-10: 0
+    # $546 - ceil(30% x $1,351) = $140 for 9 months, then
+    # $562 - ceil(30% x $1,343) = $159 for 3 months.
+    snap:
+      2026-01: 140
+      2026-10: 159
+      2026: 1_737
+
+- name: Kansas counts the eligible earner's interest in full beside insurance without a named payer.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 10_800
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        homeowners_insurance: 600
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    # $10,800 / 12 + $50 x 8/9 = $944.4444.
+    snap_counted_housing_cost: 944.4444
+    # $944.4444 - $675.50 = $268.9444.
+    snap_excess_shelter_expense_deduction: 268.9444
+    # $1,351 - $268.9444 = $1,082.0556, rounded to $1,082. $546 - ceil($324.60) = $221.
+    snap_net_income: 1_082
+    snap: 221
+
+- name: Interest and insurance that count one cent under half of income in Kansas.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+        home_mortgage_interest: 11_358.82
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        homeowners_insurance: 600
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    # $11,358.82 / 12 x 2/3 = $631.045556, and $50 x 8/9 = $44.444444. Half of $1,351
+    # is $675.50.
+    snap_counted_housing_cost: 675.49
+    snap_excess_shelter_expense_deduction: 0
+
+- name: Interest and insurance that count at half of income in Kansas.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+        home_mortgage_interest: 11_359
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        homeowners_insurance: 600
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    # $11,359 / 12 x 2/3 = $631.055556, and $50 x 8/9 = $44.444444. Half of $1,351
+    # is $675.50.
+    snap_counted_housing_cost: 675.50
+    snap_excess_shelter_expense_deduction: 0
+
+- name: Interest and insurance that count one cent over half of income in Kansas.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+        home_mortgage_interest: 11_359.18
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        homeowners_insurance: 600
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    # $11,359.18 / 12 x 2/3 = $631.065556, and $50 x 8/9 = $44.444444. Half of $1,351
+    # is $675.50.
+    snap_counted_housing_cost: 675.51
+    snap_excess_shelter_expense_deduction: 0.01
+
+- name: Kansas counts none of the interest that an ineligible student pays beside insurance without a named payer.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 46
+        employment_income: 14_400
+        employment_income_before_lsr: 14_400
+        weekly_hours_worked_before_lsr: 35
+      student:
+        age: 20
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 0
+        home_mortgage_interest: 12_000
+    spm_units:
+      home:
+        members: [worker, student]
+        homeowners_insurance: 600
+        tanf: 0
+    households:
+      household:
+        members: [worker, student]
+        state_code: KS
+  output:
+    snap_unit_size:
+      2026-01: 1
+    # The student's interest isn't the household's cost (7 CFR 273.11(d)(1)). Half of the
+    # insurance counts: $50 / 2.
+    snap_counted_housing_cost:
+      2026-01: 25
+      2026-10: 25
+    # $1,200 - $240 - $209 = $751, half of it is $375.50. $298 - ceil(30% x $751) = $72 for
+    # 9 months. From October $743, and $306 - ceil(30% x $743) = $83 for 3 months.
+    snap:
+      2026-01: 72
+      2026-10: 83
+      2026: 897

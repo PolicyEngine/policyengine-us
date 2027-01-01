@@ -1,0 +1,402 @@
+# Laws 2023, ch. 147, sec. 3(A), (D), (E), (N)(4).
+- name: Joint return qualifies through 2020
+  period: 2021
+  absolute_error_margin: 0.005
+  input: &two_years
+    people: &family
+      filer: &filer
+        age: {2020: 37, 2021: 38}
+        is_tax_unit_head: {2020: true, 2021: true}
+        employment_income: {2020: 60_000, 2021: 30_000}
+      spouse:
+        age: {2020: 35, 2021: 36}
+        is_tax_unit_spouse: {2020: true, 2021: true}
+      younger: &younger
+        age: {2020: 7, 2021: 8}
+        is_tax_unit_dependent: {2020: true, 2021: true}
+      older: &older
+        age: {2020: 11, 2021: 12}
+        is_tax_unit_dependent: {2020: true, 2021: true}
+    tax_units:
+      unit: &joint
+        members: &members [filer, spouse, younger, older]
+        filing_status: {2020: JOINT, 2021: JOINT}
+    households:
+      home: &home
+        members: *members
+        state_code: {2020: AZ, 2021: AZ}
+  # 2021 tax $126.91 is covered by $200. In 2020, $34,900 x 2.59%
+  # less $200 leaves $703.91. Two children give 2 x $250.
+  output: &two_children {az_families_tax_rebate: 500, az_income_tax: -500}
+
+- name: Only 2019 has liability and all three returns match
+  period: 2021
+  absolute_error_margin: 0.005
+  input: &three_years
+    people: &three_year_family
+      filer: &three_year_filer
+        age: {2019: 36, 2020: 37, 2021: 38}
+        is_tax_unit_head: {2019: true, 2020: true, 2021: true}
+        employment_income: {2019: 60_000, 2020: 30_000, 2021: 30_000}
+      spouse:
+        age: {2019: 34, 2020: 35, 2021: 36}
+        is_tax_unit_spouse: {2019: true, 2020: true, 2021: true}
+      younger:
+        age: {2019: 6, 2020: 7, 2021: 8}
+        is_tax_unit_dependent: {2019: true, 2020: true, 2021: true}
+      older:
+        age: {2019: 10, 2020: 11, 2021: 12}
+        is_tax_unit_dependent: {2019: true, 2020: true, 2021: true}
+    tax_units:
+      unit:
+        members: *members
+        filing_status: {2019: JOINT, 2020: JOINT, 2021: JOINT}
+    households:
+      home:
+        members: *members
+        state_code: {2019: AZ, 2020: AZ, 2021: AZ}
+  # $126.91 < $200 twice, then $703.91 in 2019 qualifies both children.
+  output: *two_children
+
+- name: Exempt father eliminates 2021 tax but adds no rebate
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer:
+        <<: *three_year_filer
+        age: {2019: 37, 2020: 38, 2021: 39}
+        employment_income: {2019: 90_000, 2020: 90_000, 2021: 42_000}
+        person_id: {2019: 1, 2020: 1, 2021: 1}
+        parent_1_id: {2019: 3, 2020: 3, 2021: 3}
+      spouse:
+        age: {2019: 35, 2020: 36, 2021: 37}
+        is_tax_unit_spouse: {2019: true, 2020: true, 2021: true}
+      younger:
+        age: {2019: 4, 2020: 5, 2021: 6}
+        is_tax_unit_dependent: {2019: true, 2020: true, 2021: true}
+      older:
+        age: {2019: 9, 2020: 10, 2021: 11}
+        is_tax_unit_dependent: {2019: true, 2020: true, 2021: true}
+      father:
+        age: {2019: 69, 2020: 70, 2021: 71}
+        person_id: {2019: 3, 2020: 3, 2021: 3}
+        is_tax_unit_dependent: {2019: true, 2020: true, 2021: true}
+        care_and_support_payments_from_tax_filer: {2021: 7_000}
+        care_and_support_costs: {2021: 10_000}
+    tax_units:
+      unit:
+        members: &extended [filer, spouse, younger, older, father]
+        filing_status: {2019: JOINT, 2020: JOINT, 2021: JOINT}
+    households:
+      home:
+        members: *extended
+        state_code: {2019: AZ, 2020: AZ, 2021: AZ}
+  # ($42,000 - $25,100 - $10,000) x 2.59% = $178.71 < $200.
+  # Earlier tax qualifies the children alone for 2 x $250.
+  output: *two_children
+
+- name: Three young children reach the cap through 2020
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: *family
+      youngest: {<<: *younger, age: {2020: 4, 2021: 5}}
+      older: {<<: *older, age: {2020: 10, 2021: 11}}
+    tax_units:
+      unit: {<<: *joint, members: &five [filer, spouse, youngest, younger, older]}
+    households:
+      home: {<<: *home, members: *five}
+  # $903.91 - $300 > $1 in 2020, so 3 x $250.
+  output: {az_families_tax_rebate: 750, az_income_tax: -750}
+
+- name: Exactly one dollar in 2020
+  period: 2021
+  absolute_error_margin: 0.005
+  input: &floor
+    people:
+      filer:
+        age: {2020: 29, 2021: 30}
+        is_tax_unit_head: {2020: true, 2021: true}
+      child: {<<: *younger, age: {2020: 4, 2021: 5}}
+    tax_units:
+      unit: &boundary
+        members: [filer, child]
+        filing_status: {2020: HEAD_OF_HOUSEHOLD, 2021: HEAD_OF_HOUSEHOLD}
+        az_property_tax_credit: {2020: 0, 2021: 0}
+        az_income_tax_before_refundable_credits: {2020: 1, 2021: 0}
+        az_increased_excise_tax_credit: {2020: 0, 2021: 0}
+    households:
+      home: {<<: *home, members: [filer, child]}
+  # $1 - $0 qualifies one child.
+  output: &one_child {az_families_tax_rebate: 250, az_income_tax: -250}
+
+- name: One cent short in 2020
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *floor
+    tax_units:
+      unit:
+        <<: *boundary
+        az_income_tax_before_refundable_credits: {2020: 0.99, 2021: 0}
+  # $0.99 - $0 < $1.
+  output: &zero {az_families_tax_rebate: 0, az_income_tax: 0}
+
+- name: Exactly one dollar after the excise credit
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *floor
+    tax_units:
+      unit: &excise
+        <<: *boundary
+        az_income_tax_before_refundable_credits: {2020: 51, 2021: 0}
+        az_increased_excise_tax_credit: {2020: 50, 2021: 0}
+  # $51 - $50 = $1, so one child receives $250.
+  output: *one_child
+
+- name: Excise credit leaves 99 cents
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *floor
+    tax_units:
+      unit:
+        <<: *excise
+        az_income_tax_before_refundable_credits: {2020: 50.99, 2021: 0}
+  # $50.99 - $50 < $1.
+  output: *zero
+
+- name: Only the 2021 joint return is supplied
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: &current
+      a: {age: 38, is_tax_unit_head: true, employment_income: 30_000}
+      b: {age: 36, is_tax_unit_spouse: true}
+      c: {age: 8, is_tax_unit_dependent: true}
+      d: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      current: &current_unit {members: [a, b, c, d], filing_status: JOINT}
+    households:
+      current: &current_home {members: [a, b, c, d], state_code: AZ}
+  # $126.91 < $200 and no earlier return.
+  output: *zero
+
+- name: Earlier return supplied only for the first family
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: [*family, *current]
+    tax_units:
+      unit: *joint
+      current: *current_unit
+    households:
+      home: *home
+      current: *current_home
+  # Only the first unit has $703.91 of earlier liability.
+  output:
+    az_families_tax_rebate: [500, 0]
+    az_income_tax: [-500, 0]
+
+- name: Earlier return supplied only for the second family
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: [*current, *family]
+    tax_units:
+      current: *current_unit
+      unit: *joint
+    households:
+      current: *current_home
+      home: *home
+  # Only the second unit qualifies for 2 x $250.
+  output:
+    az_families_tax_rebate: [0, 500]
+    az_income_tax: [0, -500]
+
+- name: No liability in any year
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *three_years
+    people:
+      <<: *three_year_family
+      filer:
+        <<: *three_year_filer
+        employment_income: {2019: 30_000, 2020: 30_000, 2021: 30_000}
+  # $126.91 < $200 each year.
+  output: *zero
+
+- name: California tax in 2020 does not count
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *two_years
+    households:
+      home: {<<: *home, state_code: {2020: CA, 2021: AZ}}
+  # No Arizona liability in either year.
+  output: *zero
+
+- name: California in 2020 breaks the chain to 2019
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer:
+        <<: *three_year_filer
+        employment_income: {2019: 60_000, 2020: 0, 2021: 0}
+      child:
+        age: {2019: 6, 2020: 7, 2021: 8}
+        is_tax_unit_dependent: {2019: true, 2020: true, 2021: true}
+    tax_units:
+      unit:
+        members: [filer, child]
+        filing_status: {2019: SINGLE, 2020: SINGLE, 2021: SINGLE}
+    households:
+      home:
+        members: [filer, child]
+        state_code: {2019: AZ, 2020: CA, 2021: AZ}
+  # No rebate without a 2020 AZ return. Excise credit is 2 x $25.
+  output: {az_families_tax_rebate: 0, az_income_tax: -50}
+
+- name: Different filing status in 2020
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *two_years
+    tax_units:
+      unit:
+        <<: *joint
+        filing_status: {2020: HEAD_OF_HOUSEHOLD, 2021: JOINT}
+  # The 2020 liability is on a different return status.
+  output: *zero
+
+- name: Matching 2019 status cannot bridge a different 2020 status
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *three_years
+    people:
+      <<: *three_year_family
+      filer:
+        <<: *three_year_filer
+        employment_income: {2019: 60_000, 2020: 60_000, 2021: 30_000}
+    tax_units:
+      unit:
+        members: *members
+        filing_status: {2019: JOINT, 2020: HEAD_OF_HOUSEHOLD, 2021: JOINT}
+  # Neither earlier liability qualifies because 2020 was not joint.
+  output: *zero
+
+- name: Missing earlier ages for both children
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *two_years
+    people:
+      <<: *family
+      younger: {<<: *younger, age: {2021: 8}}
+      older: {<<: *older, age: {2021: 12}}
+  # Default age 40 exceeds 8 and 12, so only 2021 counts.
+  output: *zero
+
+- name: Liability in 2021 already qualifies the family
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *two_years
+    people:
+      <<: *family
+      filer: {<<: *filer, employment_income: {2020: 60_000, 2021: 80_000}}
+  # $54,900 x 2.59% - $200 - 2 x $250 = $721.91.
+  output: {az_families_tax_rebate: 500, az_income_tax: 721.91}
+
+- name: No children on the joint return
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: *filer
+      spouse:
+        age: {2020: 35, 2021: 36}
+        is_tax_unit_spouse: {2020: true, 2021: true}
+    tax_units:
+      unit: {<<: *joint, members: [filer, spouse]}
+    households:
+      home: {<<: *home, members: [filer, spouse]}
+  # No dependents, so $4,900 x 2.59% remains payable.
+  output: {az_families_tax_rebate: 0, az_income_tax: 126.91}
+
+- name: The 2022 calculation cannot use 2021 liability
+  period: 2022
+  input:
+    people:
+      filer:
+        age: {2021: 37, 2022: 38}
+        is_tax_unit_head: {2021: true, 2022: true}
+        employment_income: {2021: 60_000, 2022: 30_000}
+      spouse:
+        age: {2021: 35, 2022: 36}
+        is_tax_unit_spouse: {2021: true, 2022: true}
+      younger:
+        age: {2021: 7, 2022: 8}
+        is_tax_unit_dependent: {2021: true, 2022: true}
+      older:
+        age: {2021: 11, 2022: 12}
+        is_tax_unit_dependent: {2021: true, 2022: true}
+    tax_units:
+      unit: {members: *members, filing_status: {2021: JOINT, 2022: JOINT}}
+    households:
+      home: {members: *members, state_code: {2021: AZ, 2022: AZ}}
+  # The children's credit covers 2022 tax. No lookback applies.
+  output: {az_families_tax_rebate: 0}
+
+- name: Gift to a qualifying charity uses up the 2020 tax
+  period: 2021
+  absolute_error_margin: 0.005
+  input: &gift
+    people:
+      filer:
+        age: {2020: 34, 2021: 35}
+        is_tax_unit_head: {2020: true, 2021: true}
+        employment_income: {2020: 28_000, 2021: 19_500}
+      child: {<<: *younger, age: {2020: 4, 2021: 5}}
+    tax_units:
+      unit: &donor
+        members: [filer, child]
+        filing_status: {2020: HEAD_OF_HOUSEHOLD, 2021: HEAD_OF_HOUSEHOLD}
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 300, 2021: 0}
+    households:
+      home: {<<: *home, members: [filer, child]}
+  # ($28,000 - $18,800) x 2.59% - $100 = $138.28 < $300 in 2020.
+  # In 2021 $18.13 < $100, leaving the excise credit of 2 x $25.
+  output: &no_rebate {az_families_tax_rebate: 0, az_income_tax: -50}
+
+- name: Charity gift leaves 99 cents of the 2020 tax
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *gift
+    tax_units:
+      unit:
+        <<: *donor
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 137.29, 2021: 0}
+  # $138.28 - $137.29 < $1.
+  output: *no_rebate
+
+- name: Charity gift leaves one dollar and one cent of the 2020 tax
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    <<: *gift
+    tax_units:
+      unit:
+        <<: *donor
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 137.27, 2021: 0}
+  # $138.28 - $137.27 = $1.01, so $250 for the child and $50 excise credit.
+  output: {az_families_tax_rebate: 250, az_income_tax: -300}

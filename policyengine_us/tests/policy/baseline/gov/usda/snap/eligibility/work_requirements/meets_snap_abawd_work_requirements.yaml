@@ -577,7 +577,7 @@
       2026: CA
   output:
     is_subject_to_snap_abawd: true
-    # February was the first countable month, so March is the second of three.
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
     meets_snap_abawd_work_requirements: true
 
 # =====================================================
@@ -1134,7 +1134,7 @@
 # doesn't cover a person never counts. An adult who comes under it keeps SNAP
 # for three months.
 
-- name: Case 68, CA pre-HR1 non-exempt person fails after three countable months from the end of the statewide waiver (see Case 32).
+- name: Case 68, CA pre-HR1 non-exempt person fails after three countable months from June 2026, after the statewide waiver (see Case 32).
   period: 2026
   input:
     age: 30
@@ -1142,10 +1142,12 @@
     is_disabled: false
     state_code: CA
   output:
-    # February through April count.
+    # June through August count. California screened nobody before June 2026,
+    # so February through May don't (7 CFR 273.24(k)).
     meets_snap_abawd_work_requirements:
-      2026-04: true
-      2026-05: false
+      2026-05: true
+      2026-08: true
+      2026-09: false
 
 - name: Case 69, CA parent of a child aged 15 comes under the time limit when California adopts HR1 on 2026-06-01 (see Case 31).
   period: 2026
