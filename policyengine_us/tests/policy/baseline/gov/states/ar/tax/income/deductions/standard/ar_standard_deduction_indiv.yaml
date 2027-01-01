@@ -111,3 +111,23 @@
         state_code: AR
   output:
     ar_standard_deduction_indiv: [2_470, 2_470]
+
+# https://www.dfa.arkansas.gov/wp-content/uploads/2026_AR1000F_and_AR1000NR_Instructions.pdf#page=16
+- name: Case 7, joint filers for 2026 get separate amounts.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head_or_spouse: true
+      person2:
+        is_tax_unit_head_or_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        state_filing_status_if_married_filing_separately_on_same_return: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    ar_standard_deduction_indiv: [2_540, 2_540]

@@ -1093,6 +1093,40 @@ candidates:
   state: ruled
   note: PolicyEngine follows DFA's tie-down practice where the General Assembly leaves the rounding direction
     unspecified.
+- id: us-ar:bracket-adjustment-step-spacing
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Do Arkansas's bracket adjustment steps above the high-income threshold stay $100 apart when indexed,
+    or is each step's bound adjusted and rounded on its own?
+  sources:
+  - kind: statute
+    citation: A.C.A. 26-51-201(d)(1), as amended by Act 532 of 2023, section 2
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT532.pdf#page=4
+  - kind: statute
+    citation: A.C.A. 26-51-201(a)(4)(C), as amended by Act 1 of 2026, section 1
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2026S1%2FPublic%2FACT1.pdf#page=2
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Indexed Tax Brackets
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Regular Income Tax Table, file p.8
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
+  readings:
+    statute: The General Assembly requires the secretary to adjust the bracket amounts and round to the nearest
+      $100, which moves the fifth step's $95,100 bound to $98,000 ($97,953 before rounding).
+    other: DFA indexes the first step to $97,500 and keeps the 30 steps $100 apart, so its fifth step starts above
+      $97,900 and every later step $100 below the statute's reading.
+  example: At $100,000 of taxable income the 2026 table prints $3,567 and the statute's reading gives $3,557.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ar/tax/income/rates/main/high_income/bracket_adjustment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14860
+  state: unreviewed
+  note: The difference is $10 from $97,901 through $100,500 of taxable income and nothing above that.
 - id: us-ar:casualty-loss-aggregate-agi-floor
   program: income-tax
   years:
@@ -1248,6 +1282,9 @@ candidates:
   - kind: guidance
     citation: Arkansas DFA Withholding Tax Formula, effective January 1, 2026
     url: https://www.dfa.arkansas.gov/wp-content/uploads/Withholding-Tax-Formula.pdf#page=1
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Indexed Tax Brackets
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1
   readings:
     statute: The General Assembly requires an adjustment for each calendar year under 26-51-201(a)(5) and (d)(1)
       but names no first year for the tables Act 1 of 2026 enacts.
@@ -1263,8 +1300,8 @@ candidates:
   state: ruled
   note: PolicyEngine settled this in November 2026 by indexing the tables from 2026, as DFA did for each newly
     enacted table on its 2022 through 2024 cards. DFA published the withholding formula before BLS published CPI
-    through August 2026, which the secretary needs for the 2026 adjustment. PolicyEngine follows the cards until
-    DFA publishes a 2026 indexed card. It reads the same tables for Arkansas withholding, so it estimates 2026
+    through August 2026, which the secretary needs for the 2026 adjustment. DFA's 2026 card indexes the tables for
+    2026 as well. PolicyEngine reads the same tables for Arkansas withholding, so it estimates 2026
     withholding from the indexed bounds, not the formula's.
 - id: us-ar:gambling-loss-deduction-before-2015
   program: income-tax
@@ -1328,7 +1365,7 @@ candidates:
   program: income-tax
   years:
     from: 2014
-    to: 2025
+    to: 2026
     type: tax
   question: Above the regular tax table, does Arkansas use the Indexed Tax Brackets formula or the lower booklet
     shortcut anchored to the last row?
@@ -1348,11 +1385,15 @@ candidates:
   - kind: instructions
     citation: AR1000F booklet note above the table, 2024 and 2025
     url: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=30
+  - kind: instructions
+    citation: 2026 Regular Income Tax Table note, file p.8
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
   readings:
     statute: 'Recorded as silent: no statutory formula above the table has been identified.'
     other: The bracket card applies its formula to exact income; the booklet adds the top rate to the last row's
       tax, producing less tax.
-  example: The booklet shortcut is $1.60 below the card formula in 2024 and $1.70 below it in 2025.
+  example: The booklet shortcut is $1.60 below the card formula in 2024, $1.70 below it in 2025 and $1.90 below
+    it in 2026.
   pe_us:
     follows: gap-fill
     code:
@@ -6397,6 +6438,34 @@ candidates:
   state: ruled
   note: PE-US bars the credit when it pays the household SNAP in any month of the year or the household reports
     receipt (`receives_snap`).
+- id: us-ga:low-income-credit-from-age-65
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a filer of 65 or older get double Georgia's low income credit, or one more unit?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7A-3(b)
+    url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html#t48c7As48-7A-3
+  - kind: instructions
+    citation: 2025 IT-511, Low Income Credit Worksheet, lines 2 and 3, page 35
+    url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=35
+  readings:
+    statute: Each taxpayer aged 65 or older may claim double the credit, so the units for children double too.
+    other: The worksheet adds one unit for each filer aged 65 or older and leaves the units for children unchanged.
+  example: In 2025, a 67-year-old filer with their own eight-year-old child and $15,200 in wages gets 3 units
+    of $5 ($15) on the worksheet or double 2 units of $5 ($20) under the statute, before the limit to tax owed.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14963
+  state: open
+  note: For a filer aged 65 or older filing alone, both readings give 2 units. They differ only with a dependent
+    child or on a joint return. The statute does not say how to double the credit when only one spouse is 65
+    or older. That question needs an answer before the model changes.
 - id: us-ga:child-credit-dependent-filer-child
   program: income-tax
   years:
@@ -13050,8 +13119,8 @@ candidates:
     from: 2021
     to: 2024
     type: tax
-  question: Does a claimable filer whose claimant meets the refund-only filing exception receive the additional
-    dependent exemption, or does the child's exemption first satisfy the personal exemption requirement?
+  question: When a claimable filer's claimant need not file and files only to get back withheld or estimated tax, does
+    the filer receive the additional dependent exemption, or does the child's exemption first satisfy the personal exemption requirement?
   sources:
   - kind: statute
     citation: Pre-2025 La. R.S. 47:294, introductory paragraph and Subsections A and B; Act 11 of 2024 Third Extraordinary Session, pages 7 and 161
@@ -13066,17 +13135,31 @@ candidates:
     citation: 2022 IT-540 instructions, Lines 6A through 6F, PDF page 2
     url: https://dam.ldr.la.gov/taxforms/IT540iWEB(2022)D1.pdf#page=2
   - kind: instructions
+    citation: 2022 IT-540 instructions, notes on Lines 6D, 6E and 6F, PDF page 15
+    url: https://dam.ldr.la.gov/taxforms/IT540iWEB(2022)D1.pdf#page=15
+  - kind: instructions
     citation: 2023 IT-540 instructions, Lines 6A through 6F, PDF page 3
     url: https://dam.ldr.la.gov/taxforms/IT540i%20WEB(2023)%20INSTRUCTIONS.pdf#page=3
   - kind: instructions
-    citation: 2022 Louisiana Tax Table, single and married-separate filers, PDF page 1
+    citation: 2021 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
+    url: https://dam.ldr.la.gov/taxforms/IT540TT%20(2021).pdf#page=1
+  - kind: instructions
+    citation: 2022 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
     url: https://dam.ldr.la.gov/taxforms/IT540(2022)%20Tax%20Table.pdf#page=1
   - kind: instructions
-    citation: 2023 Louisiana Tax Table, single and married-separate filers, PDF page 1
+    citation: 2023 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
     url: https://dam.ldr.la.gov/taxforms/IT540(2023)%20TT.pdf#page=1
   - kind: instructions
-    citation: 2024 IT-540 instructions, Lines 6A through 6F and single-filer tax table, PDF pages 3 and 18
+    citation: 2024 IT-540 booklet, Lines 6A through 6F, tax tables and Form IT-540, PDF pages 3, 18, 20, 24 and 32
     url: https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf#page=3
+  - kind: statute
+    citation: Pre-2025 La. R.S. 47:295(A) and (B), tax tables; Act 11 of 2024 Third Extraordinary Session, page 8, and
+      Acts 2021, No. 395, page 5
+    url: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1235793#page=5
+  - kind: statute
+    citation: Acts 2021, No. 378, section 1, pages 2 and 3, enacting R.S. 47:297.16(A)(2) and 297.17(A)(2), later
+      numbered 297.20(A)(2) and 297.21(A)(2); Act 11 of 2024 repealed both paragraphs
+    url: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1231325#page=2
   - kind: guidance
     citation: IRS Publication 501 (2024), Dependent Taxpayer Test, PDF page 11
     url: https://www.irs.gov/pub/irs-prior/p501--2024.pdf#page=11
@@ -13085,17 +13168,18 @@ candidates:
     url: https://dam.ldr.la.gov/lawspolicies/RR%2018-001%20Personal%20Exemptions.pdf
   readings:
     statute: In the introductory paragraph of pre-2025 R.S. 47:294, legislators required taxpayers to claim the same
-      exemptions as on their federal return. Congress zeroed a claimable filer's federal exemption amount under section
-      151(d)(2). One reading treats that as losing the filer's exemption, allocates the child's exemption to Subsection A
-      and leaves none for B. Another distinguishes the amount from the count, uses the filer's exemption for A and claims
-      the child's exemption under B.
+      exemptions as on their federal return, where section 151(d)(2) sets a claimable filer's own exemption amount to
+      zero. Subsection B allows $1,000 for each exemption "in excess of those required to qualify" for Subsection A,
+      but A sets its amount by filing status and names no exemption that a return must have. One reading uses the
+      child's exemption to satisfy A and leaves none for B. Another takes A as the filer's own personal exemption and
+      claims the child's exemption under B.
     other: >-
       In its 2021-2024 Lines 6A and 6B instructions, LDR requires the federal number of exemptions unless "you are
       listed as a dependent on someone else’s return" or another listed condition applies. LDR counts the filer on
       Line 6A even when someone else claims them, and federal dependents on Line 6C. LDR subtracts one from that
-      total in its 2022-2024 single-filer tables, leaving one additional exemption for the child.
-  example: A 2024 claimable single filer aged 20 with one child aged 4 and a refund-only claimant receives
-    $1,000 for the child, $4,500 for the filer, and $5,500 in total exemptions, without blind or aged exemptions.
+      total in its 2021-2024 single-filer tables, leaving one additional exemption for the child.
+  example: A 2024 claimable single filer aged 20 with one child aged 4, whose claimant need not file and files only
+    to get back withheld or estimated tax, receives $1,000 for the child, $4,500 for the filer, and $5,500 in total exemptions, without blind or aged exemptions.
   pe_us:
     follows: gap-fill
     code:
@@ -13109,18 +13193,32 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
     - https://github.com/PolicyEngine/policyengine-us/pull/10833
-  state: unreviewed
-  note: PE-US retains the agency tie-break reading pending project-lead confirmation. Legislators supplied filing-status
-    amounts in A without identifying which exemptions satisfy A when they wrote B. Both statutory readings remain
-    open. The cited instructions start in 2021, so this entry does not assess earlier years. The legislature replaced
-    the exemptions from 2025 in Act 11 under section 6. For a single filer without blind, aged or adoption adjustments, LDR counts
-    the filer and one federal dependent as two exemptions. LDR uses one for the personal allowance and adds
-    $1,000 for the child. Keep the formula and the existing filing-exception case unchanged. PE-US treats the joint
-    spouse by analogy with the head; the cited Louisiana instructions do not resolve the claimable spouse's
-    Line 6B exemption. LDR distinguished exemption counts from amounts for 151(d)(5) in Revenue Ruling 18-001,
-    without addressing 151(d)(2) or this class. No cited LDR ruling or court holding resolves this class.
-    Full-page official text captures accompany this entry under source_conflicts/sources/us-la/; Revenue Ruling
-    18-001 page 2 quotes the pre-2025 statute without Act 11's strikethrough extraction ambiguity.
+    - https://github.com/PolicyEngine/policyengine-us/pull/14343
+  state: open
+  note: PE-US follows LDR and allows $1,000 for each federal dependent, before any adoption adjustment. The words
+    "those required to qualify" leave the question open, because A combines the personal exemption
+    and standard deduction in one amount for each filing status and does not say which exemptions satisfy it. Under this
+    repository's rule that the administering agency breaks such ties, PE-US follows LDR, which counts the filer on Line
+    6A and builds $1,000 into its tables for each exemption over a set number. Before 2025, R.S. 47:295(A) set the tax
+    from the secretary's tables, and 47:295(B) required those tables to deduct the exemptions in 47:294. In Act 378 of
+    2021, legislators replaced "the dependency deduction authorized in R.S. 47:294" for certain adopted children, and
+    LDR's 2022 booklet calls it "the $1,000 dependency deduction which is built into the tax tables". The strongest
+    point for the other reading is the introductory paragraph's rule to claim the same exemptions as on the federal
+    return, which LDR restates in Revenue Ruling 18-001. If only the child counts federally, no exemption exceeds one.
+    That ruling addresses the zero amount in 151(d)(5), not 151(d)(2) or this class, and LDR's Line 6A instruction names
+    the filer whom someone else claimed. PE-US sets A's amount by filing status, whether or not another taxpayer can
+    claim the filer, and adds B's $1,000 for each dependent. Kansas's food sales tax credit counts "every exemption
+    claimed" on the federal return, with dependents limited to children under 18 (K.S.A. 79-32,271(d)). Under
+    us-ks:food-sales-credit-exemption-count, a claimable filer's child can count, but the filer adds none for
+    themself. Louisiana's B turns on which exemptions A requires, so the child's can count even when the filer has no
+    federal exemption of their own. This reading covers every filing status except joint. LDR allows $1,000 for each
+    exemption over one to single, separate and head-of-household filers, and over two to a surviving spouse, who marks a
+    second box on Line 6A. PE-US treats both spouses on a joint return alike, but the instructions do not say whether a
+    claimable spouse counts on Line 6B. From 2022 to 2024, Line 6E removes a child in the adoption deduction from the
+    count, and PE-US does not model that deduction. Searches on 2026-12-30 found no LDR rule or ruling and no court or
+    Board of Tax Appeals decision on this class. The cited instructions start in 2021, so this entry does not assess
+    earlier years. In Act 11, legislators replaced the exemptions with a larger standard deduction from 2025. Page
+    captures are in source_conflicts/sources/us-la/; Revenue Ruling 18-001 page 2 quotes the pre-2025 statute.
 - id: us-la:liheap-plan-income-checklist
   program: liheap
   years:
@@ -13482,6 +13580,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11453
   state: ruled
   note: The July advisory directs providers to use FY 2026 rates for services before July 1, 2026. The original chart publishes the rate for those services. The motion sets the new rate beginning July 1, 2026.
+- id: us-ma:tafdc-first-cousin-once-removed
+  program: tafdc
+  years:
+    from: 2005
+    type: calendar
+  question: Does a first cousin once removed qualify as a TAFDC caretaker?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 118, section 1, definition of parent
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118/Section1
+  - kind: regulation
+    citation: 106 CMR 703.310(A)(1)(a)
+    url: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-310
+  readings:
+    statute: A narrow reading of first cousins excludes first cousins once removed.
+    other: The regulation treats removal by one generation as consistent with first cousin status. The project lead adopted this permissible reading. Second and third cousins do not qualify.
+  example: A six-year-old living with a first cousin once removed meets the TAFDC relationship test and cannot qualify the cousin as an unrelated EAEDC caretaker.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/is_tafdc_related_to_head_or_spouse.py
+    prs: []
+  state: ruled
 - id: us-ma:claim-of-right-federal-deduction-eligibility
   program: income-tax
   years:
