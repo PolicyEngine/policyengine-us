@@ -1,0 +1,1 @@
+Apply Oregon’s 529 credit percentages, allocate the joint credit between spouses filing separately, correct the 2023 and 2024 and surviving-spouse maximums, limit the credit to tax years 2020 through 2029, and set Oregon’s 2026 head of household standard deduction to $4,685.

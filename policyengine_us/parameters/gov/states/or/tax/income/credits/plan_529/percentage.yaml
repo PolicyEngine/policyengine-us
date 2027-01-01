@@ -1,0 +1,39 @@
+description: Oregon limits the 529 plan contribution tax credit to this share of the amount contributed, based on federal adjusted gross income.
+metadata:
+  type: single_amount
+  threshold_unit: currency-USD
+  amount_unit: /1
+  period: year
+  label: Oregon 529 plan contribution credit percentage
+  reference:
+  - title: ORS 315.650(2)
+    href: https://www.oregonlegislature.gov/bills_laws/ors/ors315.html
+  - title: "Oregon Laws 2019, chapter 579, sections 2 and 5 #page 1-2"
+    href: https://www.oregonlegislature.gov/bills_laws/lawsstatutes/2019orlaw0579.pdf#page=1
+  - title: 2025 Publication OR-17, Table 14, Credit percentage
+    href: https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=119
+
+# ORS 315.650(2) sets each band by the income it "does not exceed", so the
+# thresholds are the band tops and the lookup uses right=True. ORS 315.650(3)
+# indexes only the maximum credit amounts, not these income bands.
+brackets:
+  - threshold:
+      2020-01-01: -.inf
+    amount:
+      2020-01-01: 1
+  - threshold:
+      2020-01-01: 30_000
+    amount:
+      2020-01-01: 0.5
+  - threshold:
+      2020-01-01: 70_000
+    amount:
+      2020-01-01: 0.25
+  - threshold:
+      2020-01-01: 100_000
+    amount:
+      2020-01-01: 0.1
+  - threshold:
+      2020-01-01: 250_000
+    amount:
+      2020-01-01: 0.05

@@ -1,3 +1,185 @@
+- name: 2026 single filer at the top of the 100 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 30_000
+    investment_in_529_plan_indv: 150
+  output:
+    # ORS 315.650(2)(a): the full contribution counts when adjusted gross
+    # income "does not exceed $30,000". min(190, 100% x 150) = 150.
+    or_529_credit: 150
+
+- name: 2026 single filer in the 50 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 45_000
+    investment_in_529_plan_indv: 300
+  output:
+    # ORS 315.650(2)(b): 50% over $30,000 up to $70,000.
+    # min(190, 50% x 300 = 150) = 150.
+    or_529_credit: 150
+
+- name: 2026 joint filers in the 25 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 85_000
+    investment_in_529_plan_indv: 1_200
+  output:
+    # ORS 315.650(2)(c): 25% over $70,000 up to $100,000.
+    # min(380, 25% x 1,200 = 300) = 300.
+    or_529_credit: 300
+
+- name: 2026 joint filers in the 10 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 150_000
+    investment_in_529_plan_indv: 2_400
+  output:
+    # ORS 315.650(2)(d): 10% over $100,000 up to $250,000.
+    # min(380, 10% x 2,400 = 240) = 240.
+    or_529_credit: 240
+
+- name: 2026 joint filers in the 5 percent band
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 300_000
+    investment_in_529_plan_indv: 6_000
+  output:
+    # ORS 315.650(2)(e): 5% over $250,000.
+    # min(380, 5% x 6,000 = 300) = 300.
+    or_529_credit: 300
+
+- name: 2026 Publication OR-17 example, single filer limited by the max credit
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 72_000
+    investment_in_529_plan_indv: 1_000
+  output:
+    # 2026 Publication OR-17, Oregon higher education savings plan account
+    # contributions: Carol is single, contributes $1,000 and has AGI of
+    # $72,000. Her percentage is 25, and her credit is the lesser of $250 or
+    # $190.
+    or_529_credit: 190
+
+- name: 2026 separate filer uses the percentage for the couple's combined income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 40_000
+    investment_in_529_plan_indv: 300
+  output:
+    # The other spouse's return is assumed to report the same $40,000, so the
+    # combined income is $80,000 and the percentage is 25, not the 50 that
+    # $40,000 alone would give. min(190, 25% x 300 = 75) = 75.
+    or_529_credit: 75
+
+- name: 2023 joint filers limited by the 2023 max credit
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 60_000
+    investment_in_529_plan_indv: 1_200
+  output:
+    # min(340, 50% x 1,200 = 600) = 340.
+    or_529_credit: 340
+
+- name: 2024 single filer limited by the 2024 max credit
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 40_000
+    investment_in_529_plan_indv: 600
+  output:
+    # min(180, 50% x 600 = 300) = 180.
+    or_529_credit: 180
+
+- name: Separate returns split each couple's joint credit in proportion to income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income: 40_000, investment_in_529_plan_indv: 4_000}
+      person2: {age: 42, employment_income: 120_000, investment_in_529_plan_indv: 4_000}
+      person3: {age: 39, employment_income: 40_000, investment_in_529_plan_indv: 600}
+      person4: {age: 38, employment_income: 40_000}
+    marital_units:
+      couple1: {members: [person1, person2]}
+      couple2: {members: [person3, person4]}
+    tax_units:
+      unit1: {members: [person1], filing_status: SEPARATE}
+      unit2: {members: [person2], filing_status: SEPARATE}
+      unit3: {members: [person3], filing_status: SEPARATE}
+      unit4: {members: [person4], filing_status: SEPARATE}
+    households:
+      home1: {members: [person1, person2], state_code: OR}
+      home2: {members: [person3, person4], state_code: OR}
+  output:
+    # Couple 1 splits the $380 cap 25/75. Couple 2 splits 25% of $600
+    # equally even though only one spouse made the contribution.
+    spouse_separate_adjusted_gross_income: [120_000, 40_000, 40_000, 40_000]
+    or_529_credit: [95, 285, 75, 75]
+
+- name: With one return, the credit cannot exceed the filer's share of the joint maximum.
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 40_000
+    spouse_separate_adjusted_gross_income: 120_000
+    investment_in_529_plan_indv: 3_000
+  output:
+    or_529_credit: 95
+
+- name: Zero and negative adjusted gross income both use the full contribution.
+  period: 2026
+  input:
+    people:
+      person1: {age: 45, investment_in_529_plan_indv: 125}
+      person2: {age: 42, investment_in_529_plan_indv: 100}
+    tax_units:
+      unit1: {members: [person1], adjusted_gross_income: 0}
+      unit2: {members: [person2], adjusted_gross_income: -1_000}
+    households:
+      home1: {members: [person1], state_code: OR}
+      home2: {members: [person2], state_code: OR}
+  output:
+    or_529_credit: [125, 100]
+
+- name: The higher-earning separate filer receives three quarters of the 2024 joint maximum.
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 120_000
+    spouse_separate_adjusted_gross_income: 40_000
+    investment_in_529_plan_indv: 4_000
+  output:
+    # The known contribution alone earns $400 before the $360 joint cap.
+    or_529_credit: 270
+
 - name: Single filer contribution below max credit
   period: 2025
   input:
@@ -42,3 +224,70 @@
     investment_in_529_plan_indv: 0
   output:
     or_529_credit: 0
+
+- name: The credit has not started in 2019.
+  absolute_error_margin: 0.01
+  period: 2019
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+    investment_in_529_plan_indv: 100
+  output:
+    or_529_credit: 0
+
+- name: The credit is available in 2029, its last year.
+  absolute_error_margin: 0.01
+  period: 2029
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+    investment_in_529_plan_indv: 100
+  output:
+    or_529_credit: 100
+
+- name: The credit has ended in 2030.
+  absolute_error_margin: 0.01
+  period: 2030
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+    investment_in_529_plan_indv: 100
+  output:
+    or_529_credit: 0
+
+- name: 2026 qualifying surviving spouse contribution above max credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 500
+  output:
+    # ORS 315.650(2): a return other than a joint return has half the joint
+    # maximum, $190 for 2026. min(190, 100% x 500) = 190.
+    or_529_credit: 190
+
+- name: A qualifying surviving spouse receives the 2023 nonjoint maximum.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 500
+  output:
+    # min(170, 100% x 500) = 170.
+    or_529_credit: 170
+
+- name: A qualifying surviving spouse receives the 2024 nonjoint maximum.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 500
+  output:
+    # min(180, 100% x 500) = 180.
+    or_529_credit: 180
