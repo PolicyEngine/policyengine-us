@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.eligibility.aca_marketplace_months_before_basic_health_program import (
+    marketplace_window,
+)
 
 
 # Core uses the default to fill omitted rows in an input array.
@@ -43,9 +46,15 @@ class monthly_selected_marketplace_plan_premium_proxy(Variable):
         selected_plan_premium = unconditional_monthly_selected_marketplace_plan_premium(
             tax_unit, period
         )
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", year)
+        window = marketplace_window(tax_unit, year)
+        if window is not None:
+            count, last = window
+            month = period.start.month
+            on_plan = (month > last - count) & (month <= last)
+            share = where(count > 0, on_plan, share)
         return where(
             enrolls & pays_marketplace_premium,
-            selected_plan_premium
-            * tax_unit("marketplace_share_of_year_outside_family_medicaid", year),
+            selected_plan_premium * share,
             0,
         )

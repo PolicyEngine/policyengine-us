@@ -1448,9 +1448,15 @@
     is_basic_health_program_eligible: [true, true, false, false]
 
 - name: New York covers the worker and student under the April 2024 expansion
-  # 53,213 + 2,000 - 672 = 54,541, between 2 and 2.5 times $25,820.
-  # The pregnant spouse remains on Medicaid.
+  # 53,213 + 2,000 - 672 = 54,541, above 25,820 x 2 = 51,640 and
+  # below 25,820 x 2.5 = 64,550. Two people qualify April-December
+  # (2 x 9 = 18 months). The pregnant spouse remains on Medicaid.
+  # NY area 1, adult and dependent under 26: 593 x 1.70 = 1,008.10.
+  # 54,541 / 24,860 gives 219 whole percent and a 2.76% contribution.
+  # Annual quote: 12,097.20 - 54,541 x 0.0276 = 10,591.87.
+  # Jan-Mar under 26 CFR 1.36B-3(d): 3 x (1,008.10 - 1,505.3316 / 12).
   period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       worker: {age: 43, is_tax_unit_head: true, employment_income: 53213, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
@@ -1470,7 +1476,10 @@
   output:
     is_basic_health_program_eligible: [true, false, true]
     is_medicaid_eligible: [false, true, false]
-    aca_ptc: [0]
+    basic_health_program_eligible_months: [9, 0, 9]
+    basic_health_program: [0]
+    aca_ptc: [10_591.87]
+    aca_ptc_for_marketplace_months: [2_647.97]
 
 - name: New York uses the standard ceiling in 2023
   # 53,213 + 2,000 - 672 = 54,541 > 2 x 24,860 = 49,720.
@@ -1493,6 +1502,7 @@
       group: {members: [worker, spouse, student], state_code: NY}
   output:
     is_basic_health_program_eligible: [false, false, false]
+    basic_health_program_eligible_months: [0, 0, 0]
 
 - name: New York excludes income one dollar above the expanded 2024 ceiling
   # 63,223 + 2,000 - 672 = 64,551 > 2.5 x 25,820 = 64,550.
@@ -1742,3 +1752,780 @@
   output:
     is_basic_health_program_eligible: [false, false, false, true, false, true]
     basic_health_program: [0, 0, 0, 0]
+
+- name: New York families one cent either side of the two 2024 Essential Plan ceilings
+  # Wages plus 1,328 give 51,640 and 64,550, each plus or minus a cent.
+  # The lower ceiling applies all year, the higher only from April.
+  period: 2024
+  input:
+    people:
+      below_worker: {age: 43, is_tax_unit_head: true, employment_income: 50311.99}
+      below_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      below_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      at_worker: {age: 43, is_tax_unit_head: true, employment_income: 50312}
+      at_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      at_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      above_worker: {age: 43, is_tax_unit_head: true, employment_income: 50312.01}
+      above_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      above_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      near_worker: {age: 43, is_tax_unit_head: true, employment_income: 63221.99}
+      near_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      near_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      limit_worker: {age: 43, is_tax_unit_head: true, employment_income: 63222}
+      limit_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      limit_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      over_worker: {age: 43, is_tax_unit_head: true, employment_income: 63222.01}
+      over_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      over_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+    tax_units:
+      below: {members: [below_worker, below_spouse, below_student], tax_unit_id: 1}
+      at: {members: [at_worker, at_spouse, at_student], tax_unit_id: 2}
+      above: {members: [above_worker, above_spouse, above_student], tax_unit_id: 3}
+      near: {members: [near_worker, near_spouse, near_student], tax_unit_id: 4}
+      limit: {members: [limit_worker, limit_spouse, limit_student], tax_unit_id: 5}
+      over: {members: [over_worker, over_spouse, over_student], tax_unit_id: 6}
+    marital_units:
+      below_couple: {members: [below_worker, below_spouse]}
+      below_single: {members: [below_student]}
+      at_couple: {members: [at_worker, at_spouse]}
+      at_single: {members: [at_student]}
+      above_couple: {members: [above_worker, above_spouse]}
+      above_single: {members: [above_student]}
+      near_couple: {members: [near_worker, near_spouse]}
+      near_single: {members: [near_student]}
+      limit_couple: {members: [limit_worker, limit_spouse]}
+      limit_single: {members: [limit_student]}
+      over_couple: {members: [over_worker, over_spouse]}
+      over_single: {members: [over_student]}
+    spm_units:
+      below: {members: [below_worker, below_spouse, below_student]}
+      at: {members: [at_worker, at_spouse, at_student]}
+      above: {members: [above_worker, above_spouse, above_student]}
+      near: {members: [near_worker, near_spouse, near_student]}
+      limit: {members: [limit_worker, limit_spouse, limit_student]}
+      over: {members: [over_worker, over_spouse, over_student]}
+    families:
+      below: {members: [below_worker, below_spouse, below_student]}
+      at: {members: [at_worker, at_spouse, at_student]}
+      above: {members: [above_worker, above_spouse, above_student]}
+      near: {members: [near_worker, near_spouse, near_student]}
+      limit: {members: [limit_worker, limit_spouse, limit_student]}
+      over: {members: [over_worker, over_spouse, over_student]}
+    households:
+      below: {members: [below_worker, below_spouse, below_student], state_code: NY}
+      at: {members: [at_worker, at_spouse, at_student], state_code: NY}
+      above: {members: [above_worker, above_spouse, above_student], state_code: NY}
+      near: {members: [near_worker, near_spouse, near_student], state_code: NY}
+      limit: {members: [limit_worker, limit_spouse, limit_student], state_code: NY}
+      over: {members: [over_worker, over_spouse, over_student], state_code: NY}
+  output:
+    is_medicaid_eligible: [false, true, false, false, true, false, false, true, false, false, true, false, false, true, false, false, true, false]
+    basic_health_program_eligible_months: [12, 0, 12, 12, 0, 12, 9, 0, 9, 9, 0, 9, 9, 0, 9, 0, 0, 0]
+
+- name: New York covers the worker and student all year in 2025
+  # 53,300 < 54,541 <= 66,625 for the entire year.
+  period: 2025
+  input:
+    people:
+      full_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      full_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      full_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+    tax_units:
+      full: {members: [full_worker, full_spouse, full_student], tax_unit_id: 1}
+    marital_units:
+      full_couple: {members: [full_worker, full_spouse]}
+      full_single: {members: [full_student]}
+    spm_units:
+      full: {members: [full_worker, full_spouse, full_student]}
+    families:
+      full: {members: [full_worker, full_spouse, full_student]}
+    households:
+      full: {members: [full_worker, full_spouse, full_student], state_code: NY}
+  output:
+    basic_health_program_eligible_months: [12, 0, 12]
+    is_medicaid_eligible: [false, true, false]
+    aca_ptc: [0]
+
+- name: New York keeps the annual result when a student stays on the Marketplace plan
+  # Under 26 CFR 1.36B-2(c)(2)(v) the student's determination holds for
+  # the coverage period. Without an end date keep the annual result for
+  # that return: 12 x 593 - 54,541 x .0276 = 5,610.6684.
+  # Other returns quote 12 x 1,008.10 - 1,505.3316 and get one quarter.
+  # Half-price silver caps use at 3 x 504.05. Declining gives zero use.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      silver_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      silver_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      silver_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      declined_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      declined_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      declined_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      mixed_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      mixed_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      mixed_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, aca_advance_ptc_paid_on_eligible_estimate: true}
+      capped_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      capped_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      capped_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+    tax_units:
+      silver: {members: [silver_worker, silver_spouse, silver_student], tax_unit_id: 1, takes_up_aca_if_eligible: true, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 1}
+      declined: {members: [declined_worker, declined_spouse, declined_student], tax_unit_id: 2, takes_up_aca_if_eligible: false, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 1}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student], tax_unit_id: 3, takes_up_aca_if_eligible: true, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 1}
+      capped: {members: [capped_worker, capped_spouse, capped_student], tax_unit_id: 4, takes_up_aca_if_eligible: true, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 0.5}
+    marital_units:
+      silver_couple: {members: [silver_worker, silver_spouse]}
+      silver_single: {members: [silver_student]}
+      declined_couple: {members: [declined_worker, declined_spouse]}
+      declined_single: {members: [declined_student]}
+      mixed_couple: {members: [mixed_worker, mixed_spouse]}
+      mixed_single: {members: [mixed_student]}
+      capped_couple: {members: [capped_worker, capped_spouse]}
+      capped_single: {members: [capped_student]}
+    spm_units:
+      silver: {members: [silver_worker, silver_spouse, silver_student]}
+      declined: {members: [declined_worker, declined_spouse, declined_student]}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student]}
+      capped: {members: [capped_worker, capped_spouse, capped_student]}
+    families:
+      silver: {members: [silver_worker, silver_spouse, silver_student]}
+      declined: {members: [declined_worker, declined_spouse, declined_student]}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student]}
+      capped: {members: [capped_worker, capped_spouse, capped_student]}
+    households:
+      silver: {members: [silver_worker, silver_spouse, silver_student], state_code: NY}
+      declined: {members: [declined_worker, declined_spouse, declined_student], state_code: NY}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student], state_code: NY}
+      capped: {members: [capped_worker, capped_spouse, capped_student], state_code: NY}
+  output:
+    aca_ptc: [10_591.87, 10_591.87, 5_610.67, 10_591.87]
+    aca_ptc_for_marketplace_months: [2_647.97, 2_647.97, 5_610.67, 2_647.97]
+    monthly_selected_marketplace_plan_premium_proxy:
+      2024-03: [1_008.10, 0, 593, 504.05]
+      2024-04: [0, 0, 593, 0]
+    selected_marketplace_plan_premium_proxy: [3_024.30, 0, 7_116, 1_512.15]
+    used_aca_ptc: [2_647.97, 0, 5_610.67, 1_512.15]
+
+# NY area 1. At 226% of poverty the worker contributes 33,000 x .0304 / 12
+# = 83.60 per month. Each uncovered month gives 593 - 83.60 = 509.40.
+- name: NY April expansion gives the worker three months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &worker_home
+    people:
+      worker: &worker {age: 35, employment_income: 33000, is_tax_unit_head: true, takes_up_medicaid_if_eligible: true}
+    tax_units:
+      single: &single {members: [worker], tax_unit_id: 1, takes_up_aca_if_eligible: true, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 1}
+    marital_units: {single: &alone {members: [worker]}}
+    families: {single: *alone}
+    spm_units: {single: *alone}
+    households: {single: &ny {members: [worker], state_code: NY, slcsp_rating_area: 1}}
+  output: &three {aca_ptc_for_marketplace_months: 1528.2000, used_aca_ptc: 1528.2000}
+
+- name: NY April expansion worker declines enrollment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, takes_up_aca_if_eligible: false}}
+  output: {aca_ptc_for_marketplace_months: 1528.2000, used_aca_ptc: 0.0000}
+
+- name: NY April expansion does not override VA
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    people: {worker: {<<: *worker, has_va_health_coverage_at_interview: true}}
+  output: &none {aca_ptc_for_marketplace_months: 0.0000, used_aca_ptc: 0.0000}
+
+- name: NY April expansion does not override CHAMPVA
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    people: {worker: {<<: *worker, has_champva_health_coverage_at_interview: true}}
+  output: *none
+
+- name: NY April expansion does not override TRICARE
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    people: {worker: {<<: *worker, has_tricare_health_coverage_at_interview: true}}
+  output: *none
+
+- name: NY April expansion does not override reported coverage
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    people: {worker: {<<: *worker, has_qualifying_non_marketplace_health_coverage_at_interview: true}}
+  output: *none
+
+- name: NY April expansion with zero monthly premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units:
+      single:
+        <<: *single
+        monthly_selected_marketplace_plan_premium_proxy: &zero_prices
+          2024-01: 0
+          2024-02: 0
+          2024-03: 0
+          2024-04: 0
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+  output: *none
+
+- name: NY April expansion with zero annual premium
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, selected_marketplace_plan_premium_proxy: 0}}
+  output: *none
+
+- name: NY April expansion with only March paid
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units:
+      single: {<<: *single, monthly_selected_marketplace_plan_premium_proxy: &march {<<: *zero_prices, 2024-03: 593}}
+  output: {aca_ptc_for_marketplace_months: 509.4000, used_aca_ptc: 509.4000}
+
+- name: NY April expansion takes three twelfths of the entered quote
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, aca_ptc: 6112.80}}
+  output: *three
+
+# At 45,000 the contribution is 45,000 x .0312 / 12 = 117.
+# Each of the last free months through March gives 593 - 117 = 476.
+- name: NY April expansion parent without family Medicaid
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &parent_home
+    people: &parent_people
+      parent: &parent {<<: *worker, employment_income: 45000}
+      child: &child {age: 8, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: true}
+    tax_units:
+      pair: &pair {<<: *single, members: [parent, child], tax_unit_id: 2}
+    marital_units: &separate {parent: {members: [parent]}, child: {members: [child]}}
+    families: {pair: &both {members: [parent, child]}}
+    spm_units: {pair: *both}
+    households: {pair: &pair_ny {<<: *ny, members: [parent, child]}}
+  output: &one_adult {aca_ptc_for_marketplace_months: 1428.0000, used_aca_ptc: 1428.0000}
+
+- name: NY April expansion parent with one Medicaid month
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: &p1 {parent: {<<: *parent, medicaid_transitional_coverage_months: 1}, child: *child}
+  output: {aca_ptc_for_marketplace_months: 952.0000, used_aca_ptc: 952.0000}
+
+- name: NY April expansion parent with two Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: &p2 {parent: {<<: *parent, medicaid_transitional_coverage_months: 2}, child: *child}
+  output:
+    aca_ptc_for_marketplace_months: 476.0000
+    used_aca_ptc: 476.0000
+    monthly_selected_marketplace_plan_premium_proxy: {2024-02: 0.0000, 2024-03: 593.0000, 2024-04: 0.0000}
+
+- name: NY April expansion parent with two Medicaid months and March premium
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: *p2
+    tax_units: {pair: {<<: *pair, monthly_selected_marketplace_plan_premium_proxy: *march}}
+  output: {aca_ptc_for_marketplace_months: 476.0000, used_aca_ptc: 476.0000}
+
+- name: NY April expansion parent with three Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: &p3 {parent: {<<: *parent, medicaid_transitional_coverage_months: 3}, child: *child}
+  output: *none
+
+- name: NY April expansion parent with six Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: &p6 {parent: {<<: *parent, medicaid_transitional_coverage_months: 6}, child: *child}
+  output: *none
+
+- name: NY April expansion parent with eleven Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: &p11 {parent: {<<: *parent, medicaid_transitional_coverage_months: 11}, child: *child}
+  output: *none
+
+- name: NY April expansion parent declines without family Medicaid
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &decline
+    <<: *parent_home
+    tax_units: {pair: &declined {<<: *pair, takes_up_aca_if_eligible: false}}
+  output: {aca_ptc_for_marketplace_months: 1428.0000, used_aca_ptc: 0.0000}
+
+- name: NY April expansion parent declines with one Medicaid month
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *decline, people: *p1}
+  output: {aca_ptc_for_marketplace_months: 952.0000, used_aca_ptc: 0.0000}
+
+- name: NY April expansion parent declines with two Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *decline, people: *p2}
+  output: {aca_ptc_for_marketplace_months: 476.0000, used_aca_ptc: 0.0000}
+
+- name: NY April expansion parent declines with three Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *decline, people: *p3}
+  output: *none
+
+- name: NY April expansion parent declines with six Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *decline, people: *p6}
+  output: *none
+
+- name: NY April expansion parent declines with eleven Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *decline, people: *p11}
+  output: *none
+
+# 55,000 x .0284 = 1,562. One spouse receives 593 - 1,562 / 12
+# for three months or twelve with an Exchange determination.
+- name: NY April expansion leaves three months for the other spouse
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &trio_home
+    people: &trio_people
+      first: &first {<<: *worker, age: 40, employment_income: 55000, medicaid_transitional_coverage_months: 3}
+      second: &second {age: 38, is_tax_unit_spouse: true, takes_up_medicaid_if_eligible: true}
+      kid: {<<: *child, age: 6}
+    tax_units: {trio: &trio {<<: *single, members: [first, second, kid], tax_unit_id: 3}}
+    marital_units: &trio_marriages {adults: {members: [first, second]}, kid: {members: [kid]}}
+    families: {trio: &all_three {members: [first, second, kid]}}
+    spm_units: {trio: *all_three}
+    households: {trio: &trio_ny {<<: *ny, members: [first, second, kid]}}
+  output: {aca_ptc_for_marketplace_months: 1388.5000, used_aca_ptc: 1388.5000}
+
+- name: NY April expansion preserves the spouse's annual credit with advances
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *trio_home
+    people: &advance_people
+      first: {<<: *first, age: 37}
+      second: {<<: *second, age: 35, aca_advance_ptc_paid_on_eligible_estimate: true}
+      kid: {<<: *child, age: 7}
+  output: {aca_ptc_for_marketplace_months: 5554.0000, used_aca_ptc: 5554.0000}
+
+# Two adults give 3 x (1,186 - 117). One gives 3 or 12 x (593 - 117).
+- name: NY April expansion couple leaving together
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &couple
+    people:
+      a: &a {<<: *parent, age: 41}
+      b: &b {<<: *second, age: 39}
+    tax_units: {couple: {<<: *single, members: [a, b]}}
+    marital_units: {couple: &adults {members: [a, b]}}
+    families: {couple: *adults}
+    spm_units: {couple: *adults}
+    households: {couple: {<<: *ny, members: [a, b]}}
+  output: {aca_ptc_for_marketplace_months: 3207.0000, used_aca_ptc: 3207.0000}
+
+- name: NY April expansion couple with VA
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: {a: &va {<<: *a, has_va_health_coverage_at_interview: true}, b: *b}
+  output: *one_adult
+
+- name: NY April expansion couple with VA and advances
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: {a: *va, b: &advance {<<: *b, aca_advance_ptc_paid_on_eligible_estimate: true}}
+  output: &annual {aca_ptc_for_marketplace_months: 5712.0000, used_aca_ptc: 5712.0000}
+
+- name: NY April expansion couple with advances of unknown duration
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: {a: *a, b: *advance}
+  output: *annual
+
+- name: NY April expansion worker beside VA coverage
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &neighbors
+    people: {worker: *worker, other: {<<: *worker, has_va_health_coverage_at_interview: true}}
+    tax_units: {single: *single, other: &other {<<: *single, members: [other], tax_unit_id: 2}}
+    marital_units: &singles {single: *alone, other: {members: [other]}}
+    families: *singles
+    spm_units: *singles
+    households: {single: *ny, other: {<<: *ny, members: [other]}}
+  output: &blocked {aca_ptc_for_marketplace_months: [1528.2000, 0.0000], used_aca_ptc: [1528.2000, 0.0000]}
+
+- name: NY April expansion worker beside CHAMPVA coverage
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {worker: *worker, other: {<<: *worker, has_champva_health_coverage_at_interview: true}}
+  output: *blocked
+
+- name: NY April expansion worker beside TRICARE coverage
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {worker: *worker, other: {<<: *worker, has_tricare_health_coverage_at_interview: true}}
+  output: *blocked
+
+- name: NY April expansion worker beside reported coverage
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {worker: *worker, other: {<<: *worker, has_qualifying_non_marketplace_health_coverage_at_interview: true}}
+  output: *blocked
+
+# The annual cap treats the worker's omitted premium as zero in these runs.
+- name: NY April expansion worker beside zero monthly prices
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &prices
+    <<: *neighbors
+    people: {worker: *worker, other: *worker}
+    tax_units: {single: *single, other: {<<: *other, monthly_selected_marketplace_plan_premium_proxy: *zero_prices}}
+  output: &zero_cap {aca_ptc_for_marketplace_months: [1528.2000, 0.0000], used_aca_ptc: [0.0000, 0.0000]}
+
+- name: NY April expansion worker beside zero annual price
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *prices
+    tax_units: {single: *single, other: {<<: *other, selected_marketplace_plan_premium_proxy: 0}}
+  output: *zero_cap
+
+- name: NY April expansion worker beside March price
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *prices
+    tax_units: {single: *single, other: {<<: *other, monthly_selected_marketplace_plan_premium_proxy: *march}}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 509.4000], used_aca_ptc: [0.0000, 509.4000]}
+
+- name: NY April expansion worker beside parent without Medicaid
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &with_parent
+    people: {<<: *parent_people, worker: *worker}
+    tax_units: {single: *single, pair: *pair}
+    marital_units: {<<: *separate, single: *alone}
+    families: &two_homes {single: *alone, pair: *both}
+    spm_units: *two_homes
+    households: {single: *ny, pair: *pair_ny}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 1428.0000], used_aca_ptc: [1528.2000, 1428.0000]}
+
+- name: NY April expansion worker beside one Medicaid month
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_parent, people: &w1 {<<: *p1, worker: *worker}}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 952.0000], used_aca_ptc: [1528.2000, 952.0000]}
+
+- name: NY April expansion worker beside two Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_parent, people: &w2 {<<: *p2, worker: *worker}}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 476.0000], used_aca_ptc: [1528.2000, 476.0000]}
+
+- name: NY April expansion worker beside two Medicaid months and March price
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *with_parent
+    people: *w2
+    tax_units: {single: *single, pair: {<<: *pair, monthly_selected_marketplace_plan_premium_proxy: *march}}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 476.0000], used_aca_ptc: [0.0000, 476.0000]}
+
+- name: NY April expansion worker beside three Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_parent, people: &w3 {<<: *p3, worker: *worker}}
+  output: *blocked
+
+- name: NY April expansion worker beside six Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_parent, people: &w6 {<<: *p6, worker: *worker}}
+  output: *blocked
+
+- name: NY April expansion worker beside eleven Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_parent, people: &w11 {<<: *p11, worker: *worker}}
+  output: *blocked
+
+- name: NY April expansion worker beside declining parent without Medicaid
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &with_decline {<<: *with_parent, tax_units: {single: *single, pair: *declined}}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 1428.0000], used_aca_ptc: [1528.2000, 0.0000]}
+
+- name: NY April expansion worker beside declining parent with one month
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_decline, people: *w1}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 952.0000], used_aca_ptc: [1528.2000, 0.0000]}
+
+- name: NY April expansion worker beside declining parent with two months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_decline, people: *w2}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 476.0000], used_aca_ptc: [1528.2000, 0.0000]}
+
+- name: NY April expansion worker beside declining parent with three months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_decline, people: *w3}
+  output: *blocked
+
+- name: NY April expansion worker beside declining parent with six months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_decline, people: *w6}
+  output: *blocked
+
+- name: NY April expansion worker beside declining parent with eleven months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_decline, people: *w11}
+  output: *blocked
+
+- name: NY April expansion worker beside spouses with three Medicaid months
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &with_trio
+    people: {<<: *trio_people, worker: *worker}
+    tax_units: {single: *single, trio: *trio}
+    marital_units: {<<: *trio_marriages, single: *alone}
+    families: &four {single: *alone, trio: *all_three}
+    spm_units: *four
+    households: {single: *ny, trio: *trio_ny}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 1388.5000], used_aca_ptc: [1528.2000, 1388.5000]}
+
+- name: NY April expansion worker beside spouse with advances
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *with_trio, people: {<<: *advance_people, worker: *worker}}
+  output: {aca_ptc_for_marketplace_months: [1528.2000, 5554.0000], used_aca_ptc: [1528.2000, 5554.0000]}
+
+- name: NY April expansion parent with three Medicaid months and zero prices
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: *p3
+    tax_units: {pair: {<<: *pair, monthly_selected_marketplace_plan_premium_proxy: *zero_prices}}
+  output: *none
+
+- name: NY April expansion respects an entered premium payer flag
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    people: {worker: {<<: *worker, pays_aca_premium: false}}
+  output: {<<: *none, aca_marketplace_months_before_basic_health_program: 0}
+
+- name: NY April expansion spouses share only March after unequal Medicaid counts
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      a: {<<: *a, medicaid_transitional_coverage_months: 1}
+      b: {<<: *b, medicaid_transitional_coverage_months: 2}
+  output:
+    aca_marketplace_months_before_basic_health_program: [2, 1]
+    aca_ptc_for_marketplace_months: 1069.0000
+    used_aca_ptc: 1069.0000
+    monthly_selected_marketplace_plan_premium_proxy: {2024-02: 0.0000, 2024-03: 1186.0000, 2024-04: 0.0000}
+
+- name: NY April expansion distinguishes missing, zero and one-cent prices
+  # January is missing (-1), February free, March capped at a cent.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units:
+      single:
+        <<: *single
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *zero_prices, 2024-01: -1, 2024-03: 0.01}
+  output: {aca_ptc_for_marketplace_months: 509.4100, used_aca_ptc: 0.0100}
+
+# Another home's entry of a calculated answer stores "no" for everybody else.
+# It never gives months to somebody who has other coverage.
+- name: NY April expansion worker with TRICARE beside an entered interview flag
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: {<<: *worker, has_tricare_health_coverage_at_interview: true}
+      other: {<<: *worker, has_qualifying_non_marketplace_health_coverage_at_interview: false}
+  output: &second_only {aca_ptc_for_marketplace_months: [0.0000, 1528.2000], used_aca_ptc: [0.0000, 1528.2000]}
+
+- name: NY April expansion worker with TRICARE after an entered interview flag
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: {<<: *worker, has_qualifying_non_marketplace_health_coverage_at_interview: false}
+      other: {<<: *worker, has_tricare_health_coverage_at_interview: true}
+  output: *blocked
+
+- name: NY April expansion worker with Medicare beside an entered Medicare answer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: &disabled {<<: *worker, age: 40, employment_income: 0, social_security_disability: 33000, months_receiving_social_security_disability: 36}
+      other: &not_medicare {<<: *worker, is_medicare_eligible: false}
+  output: *second_only
+
+- name: NY April expansion worker with Medicare after an entered Medicare answer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {worker: *not_medicare, other: *disabled}
+  output: *blocked
+
+- name: NY April expansion worker with a job offer beside an entered answer about offers
+  # $1,200 is under 8.39% of $33,000, so the offer bars the credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: &offer {<<: *worker, offered_esi: true, esi_self_only_required_contribution: 1200}
+      other: &no_offer {<<: *worker, offered_aca_disqualifying_esi: false}
+  output: *second_only
+
+- name: NY April expansion worker with a job offer after an entered answer about offers
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {worker: *no_offer, other: *offer}
+  output: *blocked
+
+- name: NY April expansion couple in which one spouse enters job coverage
+  # The home gave the answer, so the other spouse keeps three months.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: {a: {<<: *a, is_aca_eshi_eligible: true}, b: *b}
+  output: *one_adult
+
+- name: NY April expansion parent with three Medicaid months beside an entered share
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *with_parent
+    people: {<<: *p3, worker: &no_share {<<: *worker, medicaid_transitional_coverage_fraction: 0}}
+  output: *blocked
+
+- name: NY April expansion parent with three Medicaid months after an entered share
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *with_parent
+    people:
+      worker: *no_share
+      parent: {<<: *parent, medicaid_transitional_coverage_months: 3}
+      child: *child
+  output: *blocked
+
+- name: NY April expansion parent with a share of three twelfths
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: {parent: {<<: *parent, medicaid_transitional_coverage_fraction: 0.25}, child: *child}
+  output: *none
+
+- name: NY April expansion parent with a share of two twelfths
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: {parent: {<<: *parent, medicaid_transitional_coverage_fraction: 0.1667}, child: *child}
+  output: {aca_ptc_for_marketplace_months: 476.0000, used_aca_ptc: 476.0000}
+
+# 26 CFR 1.36B-3(d)(1)(i): a month's credit is at most the family's premiums.
+- name: NY April expansion with zero family premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, monthly_enrolled_coverage_family_premium: *zero_prices}}
+  output: *none
+
+- name: NY April expansion with a family premium in March alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, monthly_enrolled_coverage_family_premium: *march}}
+  output: {aca_ptc_for_marketplace_months: 509.4000, used_aca_ptc: 509.4000}
+
+- name: NY April expansion with the mark of a missing family premium for the year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, monthly_enrolled_coverage_family_premium: {2024: -1}}}
+  output: *three
+
+- name: NY April expansion worker beside zero family premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *prices
+    tax_units: {single: *single, other: {<<: *other, monthly_enrolled_coverage_family_premium: *zero_prices}}
+  output: *blocked

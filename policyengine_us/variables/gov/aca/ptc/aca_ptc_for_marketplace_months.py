@@ -2,6 +2,42 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
     uses_coverage_month_credit,
 )
+from policyengine_us.variables.gov.aca.eligibility.aca_marketplace_months_before_basic_health_program import (
+    marketplace_window,
+)
+
+
+def credit_before_expansion(tax_unit, period, annual, supplied, count, last):
+    """26 CFR 1.36B-3(d) limits each month's credit to its premium."""
+    sim = tax_unit.simulation
+    eligible = (count > 0) & (annual > 0)
+    annual_price = "selected_marketplace_plan_premium_proxy"
+    if has_input_for_period(sim, annual_price, period):
+        eligible = eligible & (tax_unit(annual_price, period) != 0)
+    if not supplied:
+        contribution = (
+            max_(0, tax_unit("aca_magi", period).astype(np.float64))
+            * tax_unit("aca_required_contribution_percentage", period)
+            / MONTHS_IN_YEAR
+        )
+    credit = np.zeros(tax_unit.count)
+    premium = "monthly_selected_marketplace_plan_premium_proxy"
+    for month in period.get_subperiods(MONTH):
+        number = month.start.month
+        covered = eligible & (number > last - count) & (number <= last)
+        if not covered.any():
+            continue
+        if supplied:
+            amount = annual.astype(np.float64) / MONTHS_IN_YEAR
+        else:
+            amount = max_(0, tax_unit("aca_ptc_slcsp", month) - contribution)
+        # Missing rows (-1) do not cap the available credit.
+        for name in (premium, "monthly_enrolled_coverage_family_premium"):
+            if has_input_for_period(sim, name, month):
+                price = tax_unit(name, month)
+                amount = where(price >= 0, min_(price, amount), amount)
+        credit += where(covered, amount, 0)
+    return credit
 
 
 class aca_ptc_for_marketplace_months(Variable):
@@ -19,7 +55,16 @@ class aca_ptc_for_marketplace_months(Variable):
         total = np.zeros(tax_unit.count)
         for credit in credits.values():
             total += credit
-        return where(matches, total, annual * share)
+        available = where(matches, total, annual * share)
+        window = marketplace_window(tax_unit, period)
+        if window is None:
+            return available
+        count, last = window
+        supplied = has_input_for_period(tax_unit.simulation, "aca_ptc", period)
+        before_expansion = credit_before_expansion(
+            tax_unit, period, annual, supplied, count, last
+        )
+        return where(count > 0, before_expansion, available)
 
 
 def matched_monthly_credits(tax_unit, period, annual, share):
@@ -32,6 +77,10 @@ def matched_monthly_credits(tax_unit, period, annual, share):
     sim = tax_unit.simulation
     if not candidate.any() or has_input_for_period(sim, "aca_ptc", period):
         return False, {}
+    # credit_before_expansion already counts these units' months one by one.
+    window = marketplace_window(tax_unit, period)
+    if window is not None:
+        candidate = candidate & (window[0] == 0)
 
     # The premium formula depends on assigned credit through enrollment.
     # Only read inputs, which can include zeros for unrelated tax units.
