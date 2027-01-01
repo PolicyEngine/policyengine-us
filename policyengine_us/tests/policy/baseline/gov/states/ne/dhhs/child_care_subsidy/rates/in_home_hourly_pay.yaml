@@ -1131,3 +1131,205 @@
       2025-01: [0, 43, 40]
       2025-12: [0, 43, 40]
     ne_child_care_subsidies: 31239
+
+- name: Annual and monthly authorizations exceed attendance in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annual: &short2024
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 1
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      monthly:
+        <<: *short2024
+        ne_child_care_subsidy_authorized_weekly_hours:
+          "2024-01": 36
+          "2024-02": 36
+          "2024-03": 36
+          "2024-04": 36
+          "2024-05": 36
+          "2024-06": 36
+          "2024-07": 36
+          "2024-08": 36
+          "2024-09": 36
+          "2024-10": 36
+          "2024-11": 36
+          "2024-12": 36
+      unknown: &authorized2024
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      weekly: {<<: *authorized2024, childcare_hours_per_week: 3}
+    spm_units:
+      a: &eligible2024
+        members: [annual]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+      b: {<<: *eligible2024, members: [monthly]}
+      c: {<<: *eligible2024, members: [unknown]}
+      d: {<<: *eligible2024, members: [weekly]}
+    households:
+      a: {members: [annual], state_code: NE}
+      b: {members: [monthly], state_code: NE}
+      c: {members: [unknown], state_code: NE}
+      d: {members: [weekly], state_code: NE}
+  output:
+    # No billable absences. Three hours x 52 x $12, or the full bill without attendance.
+    ne_child_care_subsidies: [1872, 1872, 5200, 1872]
+
+- name: Annual and monthly authorizations exceed attendance in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annual: &short2025
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 1
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      monthly:
+        <<: *short2025
+        ne_child_care_subsidy_authorized_weekly_hours:
+          "2025-01": 36
+          "2025-02": 36
+          "2025-03": 36
+          "2025-04": 36
+          "2025-05": 36
+          "2025-06": 36
+          "2025-07": 36
+          "2025-08": 36
+          "2025-09": 36
+          "2025-10": 36
+          "2025-11": 36
+          "2025-12": 36
+      unknown: &authorized2025
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      weekly: {<<: *authorized2025, childcare_hours_per_week: 3}
+    spm_units:
+      a: &eligible2025
+        members: [annual]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+      b: {<<: *eligible2025, members: [monthly]}
+      c: {<<: *eligible2025, members: [unknown]}
+      d: {<<: *eligible2025, members: [weekly]}
+    households:
+      a: {members: [annual], state_code: NE}
+      b: {members: [monthly], state_code: NE}
+      c: {members: [unknown], state_code: NE}
+      d: {members: [weekly], state_code: NE}
+  output:
+    # No billable absences. Three hours x 52 x $13.50, or the full bill without attendance.
+    ne_child_care_subsidies: [2106, 2106, 5200, 2106]
+
+- name: A direct authorization leaves the sibling's five days intact
+  period: 2025
+  input: &siblings
+    people:
+      a: &fifteen
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        ne_child_care_subsidy_authorized_weekly_hours: 15
+      b: &forty
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+    spm_units:
+      family: &both {<<: *eligible2025, members: [a, b]}
+    households:
+      home: &together {members: [a, b], state_code: NE}
+  output:
+    # max(15, 8 x 5) x $702.
+    ne_child_care_subsidies: 28080
+
+- name: An unrelated family's schedule survives another child's authorization
+  period: 2025
+  input:
+    people:
+      a: *fifteen
+      b: *forty
+      c: {<<: *forty, pre_subsidy_childcare_expenses: 40000}
+    spm_units:
+      family: *both
+      separate: {<<: *eligible2025, members: [c]}
+    households:
+      home: *together
+      separate: {members: [c], state_code: NE}
+  output:
+    ne_child_care_subsidies: [28080, 28080]
+
+- name: Weekly attendance axis limits only the second sibling
+  period: 2025
+  input:
+    <<: *siblings
+    axes:
+      - - name: childcare_hours_per_week
+          index: 1
+          period: 2025
+          min: 20
+          max: 40
+          count: 2
+  output:
+    # 20 or 40 hours x 52 weeks x $13.50.
+    ne_child_care_subsidies: [14040, 28080]
+
+- name: An explicit zero weekly attendance leaves only the authorized 15 hours
+  period: 2025
+  input:
+    <<: *siblings
+    people:
+      a: *fifteen
+      b: {<<: *forty, childcare_hours_per_week: 0}
+  output:
+    ne_child_care_subsidies: 10530
+
+- name: A monthly authorization axis includes a reported zero for the second sibling
+  period: 2025
+  input:
+    <<: *siblings
+    # Date both authorizations monthly. An annual stock input would
+    # propagate January's axis values through the rest of the year.
+    people:
+      a:
+        <<: *fifteen
+        ne_child_care_subsidy_authorized_weekly_hours: {"2025-01": 15, "2025-02": 15}
+      b: *forty
+    axes:
+      - - name: ne_child_care_subsidy_authorized_weekly_hours
+          index: 1
+          period: 2025-01
+          min: 0
+          max: 20
+          count: 2
+  output:
+    # January pays max(15, second authorization) x $58.50.
+    # The January axis leaves February's 40-hour schedule intact.
+    ne_child_care_subsidy:
+      "2025-01": [877.5, 1170]
+      "2025-02": [2340, 2340]
+
+- name: Even without overlap two three-hour schedules cannot fill 36 hours
+  period: 2025
+  input:
+    <<: *siblings
+    people:
+      a: *short2025
+      b: {<<: *forty, childcare_hours_per_day: 3, childcare_days_per_week: 1}
+  output:
+    # With no longer combined shift established, overlap both days.
+    ne_child_care_subsidies: 2106

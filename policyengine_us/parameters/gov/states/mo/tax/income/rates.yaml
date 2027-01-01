@@ -11,6 +11,7 @@ brackets:
       2023-01-01: 0
   - threshold:
       values:
+        2018-01-01: 1_028
         2019-01-01: 1_053
         2020-01-01: 1_073
         2021-01-01: 1_088
@@ -25,6 +26,7 @@ brackets:
       2019-01-01: 0.02
   - threshold:
       values:
+        2018-01-01: 2_056
         2019-01-01: 2_106
         2020-01-01: 2_146
         2021-01-01: 2_176
@@ -39,6 +41,7 @@ brackets:
       2019-01-01: 0.025
   - threshold:
       values:
+        2018-01-01: 3_084
         2019-01-01: 3_159
         2020-01-01: 3_219
         2021-01-01: 3_264
@@ -53,6 +56,7 @@ brackets:
       2019-01-01: 0.03
   - threshold:
       values:
+        2018-01-01: 4_113
         2019-01-01: 4_212
         2020-01-01: 4_292
         2021-01-01: 4_352
@@ -67,6 +71,7 @@ brackets:
       2019-01-01: 0.035
   - threshold:
       values:
+        2018-01-01: 5_141
         2019-01-01: 5_265
         2020-01-01: 5_365
         2021-01-01: 5_440
@@ -81,6 +86,7 @@ brackets:
       2019-01-01: 0.04
   - threshold:
       values:
+        2018-01-01: 6_169
         2019-01-01: 6_318
         2020-01-01: 6_438
         2021-01-01: 6_528
@@ -95,6 +101,7 @@ brackets:
       2019-01-01: 0.045
   - threshold:
       values:
+        2018-01-01: 7_197
         2019-01-01: 7_371
         2020-01-01: 7_511
         2021-01-01: 7_616
@@ -112,6 +119,7 @@ brackets:
       2025-01-01: 0.047
   - threshold:
       values:
+        2018-01-01: 8_225
         2019-01-01: 8_424
         2020-01-01: 8_584
         2021-01-01: 8_704
@@ -120,6 +128,7 @@ brackets:
       metadata:
         uprating: gov.irs.uprating
     rate:
+      2018-01-01: 0.055
       2019-01-01: 0.054
       2022-01-01: 0.053
       2023-01-01: 0.0495 # Set by 143.011.2(1)
@@ -135,9 +144,20 @@ brackets:
       # 0.1% reduction to 4.7% in 2025 (subsection 4(1)), unchanged in 2026. We do not
       # model potential further 0.1% reductions allowed in subsection 4 until revenue
       # conditions are confirmed met.
+  # Only the 2018 chart has a tenth bracket.
+  - threshold:
+      values:
+        2018-01-01: 9_253
+        2019-01-01: .inf
+      metadata:
+        uprating: gov.irs.uprating
+    rate:
+      2018-01-01: 0.059
 
 metadata:
   reference:
+    - title: 2018 Missouri Income Tax Chart Form MO-1040 Instructions
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2018.pdf#page=20
     - title: 2019 Missouri Income Tax Chart Form MO-1040 Instructions
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2019.pdf#page=22
     - title: 2020 Missouri Income Tax Chart Form MO-1040 Instructions

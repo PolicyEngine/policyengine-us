@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class il_tanf_payment_eligible_requirements(Variable):
@@ -16,7 +19,16 @@ class il_tanf_payment_eligible_requirements(Variable):
         immigration_status_eligible = person(
             "il_tanf_immigration_status_eligible_person", period
         )
-        ssi = person("ssi", period)
-        receives_ssi = (ssi > 0) | person("receives_ssi", period)
+        return ~il_tanf_receives_ssi(person, period) & immigration_status_eligible
 
-        return ~receives_ssi & immigration_status_eligible
+
+def il_tanf_receives_ssi(person, period):
+    """Whether this person gets SSI this month, by entry or calculation."""
+    paid = person("ssi", period) > 0
+    if has_input_for_period(person.simulation, "ssi", period):
+        # One entered amount stores zero for everybody who enters none.
+        calculated = person("takes_up_ssi_if_eligible", period.this_year) & (
+            person("ssi_if_takes_up", period) > 0
+        )
+        paid = where(reported(person, "ssi", period), paid, calculated)
+    return paid | person("receives_ssi", period)

@@ -1,0 +1,15 @@
+description: Alaska reduces Temporary Assistance grants for two parents able to work full time in these months.
+values:
+  2015-01-01: null
+  2026-01-01: [7, 8, 9]
+
+metadata:
+  unit: list
+  label: Alaska ATAP summer payment months
+  reference:
+    - title: AS 47.27.025 - Cash assistance
+      href: https://www.akleg.gov/basis/statutes.asp#47.27.025
+    - title: 7 AAC 45.523 - Maximum payment levels
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.523&secEnd=7.45.523
+    - title: Alaska TANF State Plan (2026–2028)
+      href: https://health.alaska.gov/media/hgja52sa/alaska-tanf-state-plan-2026-2028.pdf
