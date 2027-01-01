@@ -1,0 +1,14 @@
+description: The US sets this minimum first factor by year of first eligibility under the Social Security Windfall Elimination Provision.
+values:
+  1986-01-01: 0.8
+  1987-01-01: 0.7
+  1988-01-01: 0.6
+  1989-01-01: 0.5
+  1990-01-01: 0.4
+metadata:
+  unit: /1
+  period: year
+  label: Social Security Windfall Elimination Provision first factor by eligibility year
+  reference:
+    - title: 42 U.S.C. 415(a)(7)(B)(ii) and (D) (2023 edition)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm

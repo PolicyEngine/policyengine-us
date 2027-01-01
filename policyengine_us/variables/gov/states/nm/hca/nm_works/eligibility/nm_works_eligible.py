@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_eligible_group_member import (
+    has_eligible_status,
+)
 
 
 class nm_works_eligible(Variable):
@@ -14,7 +17,7 @@ class nm_works_eligible(Variable):
         person = spm_unit.members
         member = person("nm_works_benefit_group_member", period)
         immigration_eligible = spm_unit.any(
-            member & person("is_citizen_or_legal_immigrant", period.this_year)
+            member & has_eligible_status(person, period.this_year, parameters)
         )
         resources_eligible = spm_unit("nm_works_resources_eligible", period)
         gross_income_eligible = spm_unit("nm_works_gross_income_eligible", period)

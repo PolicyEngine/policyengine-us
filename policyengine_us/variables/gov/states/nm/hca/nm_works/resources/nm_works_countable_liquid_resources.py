@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_eligible_group_member import (
+    case_member,
+)
 
 
 class nm_works_countable_liquid_resources(Variable):
@@ -18,7 +21,8 @@ class nm_works_countable_liquid_resources(Variable):
         year = period.this_year
         cash = spm_unit("spm_unit_cash_assets", year)
         person = spm_unit.members
-        member = person("nm_works_benefit_group_member", period)
+        # 8.102.410.10(L) NMAC counts all resources of an ineligible noncitizen.
+        member = case_member(person, period)
         person_cash = add(
             person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
         )

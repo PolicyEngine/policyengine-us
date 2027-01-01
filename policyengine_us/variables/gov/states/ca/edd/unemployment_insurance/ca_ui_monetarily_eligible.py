@@ -32,9 +32,9 @@ class ca_ui_monetarily_eligible(Variable):
         base_period_cents = whole_cents(person("ca_ui_base_period_wages", period))
         # CUIC § 1281(a): either high-quarter wages alone or the alternative
         # combination of high-quarter and total base-period wages.
-        high_quarter_test = high_quarter_cents >= p.high_quarter_minimum * 100
+        high_quarter_test = high_quarter_cents >= whole_cents(p.high_quarter_minimum)
         alternative_test = (
-            high_quarter_cents >= p.alternative_high_quarter_minimum * 100
+            high_quarter_cents >= whole_cents(p.alternative_high_quarter_minimum)
         ) & reaches_multiple(
             base_period_cents, p.base_period_wages_multiplier, high_quarter_cents
         )

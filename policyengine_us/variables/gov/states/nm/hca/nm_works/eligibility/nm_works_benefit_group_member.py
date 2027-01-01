@@ -39,7 +39,11 @@ class nm_works_benefit_group_member(Variable):
         "directly to settle participation in other unresolved homes. "
         "A pregnancy-only "
         "group includes the applicant and the co-resident, attested father "
-        "of the unborn child when he is present in the SPM unit."
+        "of the unborn child when he is present in the SPM unit. "
+        "From July 2024, an undocumented parent named by a child and an "
+        "undocumented sibling of an eligible child are outside the case when "
+        "the roster is resolved and savings are known to be zero, and a share "
+        "of their income counts."
     )
 
     def formula(person, period):
@@ -75,10 +79,11 @@ class nm_works_benefit_group_member(Variable):
             (child & ~linked & ~counted_child) | (adult & ~parent & ~child & ~outside)
         )
 
-        # 8.102.400.8 NMAC excludes undocumented participants. Keep the
-        # existing case if exclusion could also discard parental support.
+        # 8.102.400.8 NMAC excludes undocumented participants.
         status = person("immigration_status", year)
-        undocumented = parent & adult & (status == status.possible_values.UNDOCUMENTED)
+        no_status = status == status.possible_values.UNDOCUMENTED
+        sibling = child & no_status & unit.any(child & ~no_status)
+        undocumented = sibling | (parent & adult & no_status)
         if np.any(outside | undocumented):
             cash = add(
                 person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
@@ -87,8 +92,17 @@ class nm_works_benefit_group_member(Variable):
             known_cash = np.rint(unit_cash * 100) == unit.sum(
                 np.rint(cash.astype(np.float64) * 100)
             )
-            no_support = no_parental_support(person, period, cash)
-            outside = ~unresolved & known_cash & (outside | (undocumented & no_support))
+            # 8.102.410.10(L) NMAC counts all savings of an ineligible noncitizen, so
+            # someone with savings stays on this roster. The payment and the share of
+            # their income follow nm_works_eligible_group_member.
+            no_savings = (cash == 0) & (
+                unit("nm_works_available_real_estate_equity", period) == 0
+            )
+            # If one of them has savings, only a parent without support leaves.
+            saver = unit.any(undocumented & ~no_savings)
+            unsupported = parent & adult & no_parental_support(person, period, cash)
+            leaves = undocumented & where(saver, unsupported, no_savings)
+            outside = ~unresolved & known_cash & (outside | leaves)
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
         return where(
             pregnancy_only,

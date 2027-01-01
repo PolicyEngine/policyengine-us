@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_eligible_group_member import (
+    support_through_noncitizen,
+)
 
 
 class nm_works_child_support_deduction(Variable):
@@ -22,9 +25,13 @@ class nm_works_child_support_deduction(Variable):
         ).gov.states.nm.hca.nm_works.income.deductions.child_support
 
         person = spm_unit.members
-        member = person("nm_works_benefit_group_member", period)
+        member = person("nm_works_eligible_group_member", period)
         child_support_received = spm_unit.sum(
-            where(member, person("child_support_received", period), 0)
+            where(
+                member,
+                person("child_support_received", period),
+                support_through_noncitizen(person, period, parameters),
+            )
         )
         num_children = spm_unit("spm_unit_count_children", period.this_year)
         num_children = where(

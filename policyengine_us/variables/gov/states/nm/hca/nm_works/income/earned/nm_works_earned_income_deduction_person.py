@@ -30,7 +30,7 @@ class nm_works_earned_income_deduction_person(Variable):
 
         spm_unit = person.spm_unit
         year = period.this_year
-        member = person("nm_works_benefit_group_member", period)
+        member = person("nm_works_eligible_group_member", period)
         child = member & person("nm_works_dependent_child_eligible", period)
         counted = child & only_child_at_home(person, period)
         parent = member & (

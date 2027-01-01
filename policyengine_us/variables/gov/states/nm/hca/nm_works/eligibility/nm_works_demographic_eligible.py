@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_eligible_group_member import (
+    has_eligible_status,
+)
 
 
 class nm_works_demographic_eligible(Variable):
@@ -12,9 +15,11 @@ class nm_works_demographic_eligible(Variable):
     def formula(spm_unit, period):
         return spm_unit("is_demographic_tanf_eligible", period)
 
-    def formula_2024_07_01(spm_unit, period):
+    def formula_2024_07_01(spm_unit, period, parameters):
         person = spm_unit.members
-        return spm_unit.any(
-            person("nm_works_dependent_child_eligible", period)
-            | person("nm_works_qualifying_pregnancy", period)
-        )
+        # 8.102.400.8 and 8.102.400.9(C) NMAC. The group includes a child who
+        # meets the individual requirements, among them the one on status.
+        child = person(
+            "nm_works_dependent_child_eligible", period
+        ) & has_eligible_status(person, period.this_year, parameters)
+        return spm_unit.any(child | person("nm_works_qualifying_pregnancy", period))

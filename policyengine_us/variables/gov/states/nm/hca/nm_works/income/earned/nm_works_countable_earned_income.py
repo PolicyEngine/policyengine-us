@@ -12,7 +12,7 @@ class nm_works_countable_earned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        member = person("nm_works_benefit_group_member", period)
+        member = person("nm_works_eligible_group_member", period)
         gross_earned = person("nm_works_earned_income_person", period)
         earned_deduction = person("nm_works_earned_income_deduction_person", period)
         net_earned = spm_unit.sum(where(member, gross_earned, 0)) - spm_unit.sum(

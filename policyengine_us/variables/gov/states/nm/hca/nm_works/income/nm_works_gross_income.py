@@ -40,7 +40,7 @@ def annual_gross_cents(spm_unit, period, parameters):
             source_cents(nm_earned) * MONTHS_IN_YEAR,
         )
     unearned = annual_sources(sources.unearned, "tanf_gross_unearned_income")
-    member = person("nm_works_benefit_group_member", period)
+    member = person("nm_works_eligible_group_member", period)
     return spm_unit.sum(where(member, earned + unearned, 0))
 
 
@@ -61,7 +61,7 @@ class nm_works_gross_income(Variable):
                 100 * MONTHS_IN_YEAR
             )
         person = spm_unit.members
-        member = person("nm_works_benefit_group_member", period)
+        member = person("nm_works_eligible_group_member", period)
         income = add(
             person,
             period,
