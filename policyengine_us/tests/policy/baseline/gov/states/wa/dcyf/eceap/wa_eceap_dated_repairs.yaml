@@ -35,8 +35,9 @@
       first: {members: [parent, child]}
       second: {members: [other, toddler]}
     spm_units:
-      first: {members: [parent, child], tanf: {2025: 0}}
-      second: {members: [other, toddler], tanf: {2025: 0}}
+      # Test the income route without independent Basic Food eligibility.
+      first: {members: [parent, child], tanf: {2025: 0}, is_snap_eligible: false, snap: 0}
+      second: {members: [other, toddler], tanf: {2025: 0}, is_snap_eligible: false, snap: 0}
     households:
       first: {members: [parent, child], state_code: WA}
       second: {members: [other, toddler], state_code: WA}
