@@ -98,3 +98,56 @@
   output:
     # The second family receives eleven fewer $630 payments.
     ok_ccs: [11_808.0000, 4_878.0000]
+
+- name: A working parent renews in February with a grown nonparent student and a four-year-old.
+  period: 2027
+  input:
+    people:
+      p: &named_parent {age: 40, person_id: 1}
+      c: &young {<<: *child, person_id: 2}
+      e: &student
+        age: 20
+        is_full_time_college_student: true
+        person_id: 3
+        parent_1_id: 1
+        is_parent: false
+    spm_units:
+      siblings: &siblings
+        <<: *late
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_enrolled: {2027-02: true}
+    households:
+      first: *three
+  output:
+    # OAC 340:40-7-6(b) gives size two. $4,200 <= $4,649 in January
+    # but exceeds $3,829 at renewal. January pays 20 * $41.30 - $223.
+    ok_ccs: 603.0000
+
+- name: A grown sibling first and a student who is a parent second renew in February.
+  period: 2027
+  input:
+    people:
+      p: *named_parent
+      c: *young
+      e: *student
+      q: &other_parent {age: 40, person_id: 4}
+      d: &other_young {<<: *child, person_id: 5, parent_1_id: 6}
+      f: &student_parent {<<: *student, person_id: 6, parent_1_id: 4, is_parent: true}
+    spm_units:
+      siblings: *siblings
+      generations: &generations {<<: *siblings, members: [q, d, f]}
+    households: {first: *three, second: *other_three}
+  output:
+    # The student parent counts. $4,200 <= $4,730 for three at renewal.
+    # 12 * ($826 - $276) = $6,600 versus January alone at $603.
+    ok_ccs: [603.0000, 6_600.0000]
+
+- name: A student parent first and a grown sibling second renew in February.
+  period: 2027
+  input:
+    people: {q: *other_parent, d: *other_young, f: *student_parent, p: *named_parent, c: *young, e: *student}
+    spm_units: {generations: *generations, siblings: *siblings}
+    households: {second: *other_three, first: *three}
+  output:
+    # Twelve months at $550 versus one at $603.
+    ok_ccs: [6_600.0000, 603.0000]

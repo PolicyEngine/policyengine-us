@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
+    family_size,
+)
 from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility.ok_ccs_certified_assets import (
     certifications,
 )
@@ -8,7 +11,7 @@ def _scheduled_copay(spm_unit, period, parameters):
     p = parameters(period).gov.states.ok.dhs.ccs.copay
     # Use the size-ten column for larger households (Appendix C-4).
     income = spm_unit("ok_ccs_countable_income", period)
-    size = spm_unit("spm_unit_size", period.this_year)
+    size = family_size(spm_unit, period, parameters)
     copay = select(
         [size == n for n in range(1, 10)],
         [getattr(p.amount, f"size_{n}").calc(income) for n in range(1, 10)],

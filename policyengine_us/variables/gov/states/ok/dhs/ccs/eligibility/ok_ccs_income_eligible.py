@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
+    family_size,
     income_test_waived,
     meets_nonincome_tests,
 )
@@ -12,7 +13,7 @@ from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination 
 
 def _chart_limit(spm_unit, period, parameters):
     limit = parameters(period).gov.states.ok.dhs.ccs.income.limit
-    return limit.calc(spm_unit("spm_unit_size", period.this_year))
+    return limit.calc(family_size(spm_unit, period, parameters))
 
 
 def _determination_limit(spm_unit, period, parameters, renews):
@@ -24,7 +25,7 @@ def _determination_limit(spm_unit, period, parameters, renews):
     # to renew. Appendix C-4 rounds to the nearest dollar and stops at its
     # largest family size.
     rate = where(renews, p.smi_rate.renewal, p.smi_rate.entry)
-    size = min_(spm_unit("spm_unit_size", period.this_year), p.limit.thresholds[-1])
+    size = min_(family_size(spm_unit, period, parameters), p.limit.thresholds[-1])
     state = spm_unit.household("state_code_str", period.this_year)
     monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
     return np.floor(monthly_smi * rate + 0.5)
