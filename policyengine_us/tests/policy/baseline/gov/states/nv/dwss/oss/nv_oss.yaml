@@ -1483,3 +1483,62 @@
           2026: NV
   output:
     nv_oss: [37.23, 37.23, 36.4]
+
+- name: January 2016 aged and disabled spouses in domiciliary care.
+  period: 2016-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, nv_oss_care_setting: DOMICILIARY_CARE}
+      person2:
+        age: 40
+        meets_ssi_disability_criteria: true
+        nv_oss_care_setting: DOMICILIARY_CARE
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: NV}
+  output:
+    # POMS SI 01415.048 I.2.b, OS C aged/disabled couple $440.50 / 2.
+    nv_oss: [220.25, 220.25]
+
+- name: January 2017 aged and disabled spouses in domiciliary care.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, nv_oss_care_setting: DOMICILIARY_CARE}
+      person2:
+        age: 40
+        meets_ssi_disability_criteria: true
+        nv_oss_care_setting: DOMICILIARY_CARE
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: NV}
+  output:
+    # POMS SI 01415.049 I.2.b, OS C aged/disabled couple $881 / 2.
+    nv_oss: [440.5, 440.5]
+
+- name: Aged and blind spouses before and after the January 2024 mixed-category schedule change.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: {2023: 70, 2024: 71}
+      person2:
+        age: {2023: 40, 2024: 41}
+        is_blind: {2023: true, 2024: true}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home:
+        members: [person1, person2]
+        state_code: {2023: NV, 2024: NV}
+  output:
+    # POMS SI 01415.055 and .056 I.2.b, OS A aged/blind couple.
+    # Each gets $374.60 / 2 in 2023 and $224.53 / 2 rounded up in 2024.
+    nv_oss:
+      2023-12: [187.3, 187.3]
+      2024-01: [112.27, 112.27]

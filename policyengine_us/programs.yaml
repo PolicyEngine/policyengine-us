@@ -2026,9 +2026,9 @@ programs:
         full_name: Nevada Optional State Supplementation
         variable: nv_oss
         parameter_prefix: gov.states.nv.dwss.oss
-        verified_years: "2026"
+        verified_years: "2017-2026"
         notes: >-
-          Models 2026 optional supplementation for independent living, another
+          Models optional supplementation for independent living, another
           person's household and state-certified domiciliary care, including
           couples and spouse deeming. Mandatory minimum-income protection for
           December 1973 conversions is not modeled.
