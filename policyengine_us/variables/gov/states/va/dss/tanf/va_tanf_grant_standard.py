@@ -26,7 +26,18 @@ def standard_unit_size(spm_unit, period):
     person = spm_unit.members
     left_out = ~person("va_tanf_unit_member", period)
     child = person("va_tanf_is_dependent_child", period)
-    return where(exclude & (entered | ~spm_unit.any(left_out & ~child)), size - 1, size)
+    # §302.7 E.2 already leaves out a relative on SSI. Without parent
+    # IDs, keep the prior result when an adult is already out.
+    year = period.this_year
+    parents = np.zeros(person.count, dtype=bool)
+    for slot in co_resident_parent_indices(person, year):
+        parents[slot[child & (slot >= 0)]] = True
+    still_counted = (
+        entered & spm_unit.any(parents) & spm_unit.any(~left_out & ~child & ~parents)
+    )
+    return where(
+        exclude & (still_counted | ~spm_unit.any(left_out & ~child)), size - 1, size
+    )
 
 
 class va_tanf_has_nonparticipating_relative(Variable):

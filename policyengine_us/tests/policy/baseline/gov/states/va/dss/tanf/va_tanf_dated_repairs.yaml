@@ -542,3 +542,103 @@
       infant: {<<: *included, interest_income: 120}
   output:
     va_tanf_unearned_income_before_deductions: 120.0000
+
+# §§302.7 E.2 and 304 Appendix 2. Exclude the grandmother only once.
+- name: Arlington relative already excluded for SSI
+  period: 2026
+  input: &already_out
+    <<: *extended
+    people: &ssi_home
+      mother: &parent11 {age: 33, person_id: 11, parent_1_id: 12}
+      grandmother: &ssi12 {age: 60, person_id: 12, receives_ssi: true}
+      child: &eight11 {age: 8, parent_1_id: 11}
+      other: &five11 {age: 5, parent_1_id: 11}
+  output:
+    va_tanf: 7044 # 12 × $587
+
+- name: Arlington relative already excluded for SSI with one child
+  period: 2026
+  input:
+    people: {mother: *parent11, grandmother: *ssi12, child: *eight11}
+    tax_units: &ssi_trio
+      first: &three_members {members: [mother, grandmother, child]}
+    families: *ssi_trio
+    spm_units:
+      first: {<<: *three_members, va_tanf_has_nonparticipating_relative: true}
+    households:
+      first: {<<: [*three_members, *home]}
+  output:
+    va_tanf: 5868 # 12 × $489
+
+- name: Arlington relative already excluded for immigration status
+  period: 2026
+  input:
+    <<: *already_out
+    people:
+      <<: *ssi_home
+      grandmother: {age: 60, person_id: 12, immigration_status: UNDOCUMENTED}
+  output:
+    va_tanf: 7044 # 12 × $587
+
+- name: Arlington relative already excluded without parent links
+  period: 2026
+  input:
+    <<: *already_out
+    people:
+      mother: {age: 33}
+      grandmother: {age: 60, receives_ssi: true}
+      child: {age: 8}
+      other: {age: 5}
+  output:
+    va_tanf: 7044 # 12 × $587
+
+- name: Arlington relative already excluded for calculated SSI
+  period: 2026
+  input:
+    <<: *already_out
+    people:
+      <<: *ssi_home
+      grandmother: {age: 70, person_id: 12}
+  output:
+    va_tanf: 7044 # 12 × $587
+
+- name: Arlington relative already excluded before a family with an SSI mother
+  period: 2026
+  input: &two_ssi
+    people: &both_people
+      <<: *ssi_home
+      mom: &ssi_mom {age: 33, person_id: 21, parent_1_id: 22, receives_ssi: true}
+      gran: &gran22 {age: 60, person_id: 22}
+      older: &eight21 {age: 8, parent_1_id: 21}
+      younger: &five21 {age: 5, parent_1_id: 21}
+    tax_units: &two_families
+      first: *extended_members
+      second: &second_members {members: [mom, gran, older, younger]}
+    families: *two_families
+    spm_units:
+      first: &first_yes {<<: *extended_members, va_tanf_has_nonparticipating_relative: true}
+      second: &second_yes {<<: *second_members, va_tanf_has_nonparticipating_relative: true}
+    households:
+      first: &first_va {<<: [*extended_members, *home]}
+      second: &second_va {<<: [*second_members, *home]}
+  output:
+    va_tanf: [7044, 5868] # 12 × [$587, $489]
+
+- name: Arlington relative already excluded after a family with an SSI mother
+  period: 2026
+  input:
+    people:
+      mom: *ssi_mom
+      gran: *gran22
+      older: *eight21
+      younger: *five21
+      mother: *parent11
+      grandmother: *ssi12
+      child: *eight11
+      other: *five11
+    tax_units: &reverse_families {second: *second_members, first: *extended_members}
+    families: *reverse_families
+    spm_units: {second: *second_yes, first: *first_yes}
+    households: {second: *second_va, first: *first_va}
+  output:
+    va_tanf: [5868, 7044] # 12 × [$489, $587]
