@@ -44,3 +44,33 @@
     # min(140, 448 - excess) for excess of 20, 328 and 448 gives 140, 120, 0.
     # Own pension gives min(140 - 36, 448 - 139) = 104. Outside care pays 0.
     de_ssp: [140, 0, 140, 0, 140, 0, 140, 0, 120, 0, 0, 0, 104, 0, 0, 0]
+
+- name: Monthly spouse wages in Delaware when work starts or pay falls
+  period: 2026
+  input:
+    people:
+      first: {age: 70}
+      starts:
+        age: 50
+        employment_income: 40500
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 4500, 2026-05: 4500, 2026-06: 4500, 2026-07: 4500, 2026-08: 4500, 2026-09: 4500, 2026-10: 4500, 2026-11: 4500, 2026-12: 4500}
+      second: {age: 70}
+      falls:
+        age: 50
+        employment_income: 42000
+        monthly_employment_income: {2026-01: 4500, 2026-02: 4500, 2026-03: 4500, 2026-04: 4500, 2026-05: 4500, 2026-06: 4500, 2026-07: 2500, 2026-08: 2500, 2026-09: 2500, 2026-10: 2500, 2026-11: 2500, 2026-12: 2500}
+      third: {age: 70}
+      steady: {age: 50, employment_income: 54000}
+    marital_units:
+      m1: {members: [first, starts]}
+      m2: {members: [second, falls]}
+      m3: {members: [third, steady]}
+    households:
+      h1: {members: [first, starts], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+      h2: {members: [second, falls], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+      h3: {members: [third, steady], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+  output:
+    # SI 01320.430 D: (4500 - 20 - 65) / 2 - 1491 = 716.50 > 448.
+    # At 2500, countable pay is 1207.50 < 1491, so min(140, 448) = 140.
+    # Zero pay also gives 140. Thus 3 x 140, 6 x 140 and 0 (54000 / 12).
+    de_ssp: [420.0000, 0.0000, 840.0000, 0.0000, 0.0000, 0.0000]

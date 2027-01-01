@@ -40,3 +40,65 @@
     # Own pension gives min(681 - 36, 1717 - 139) = 645.
     # OS_B min(791, 1937 - 1095) = 791. NONE pays 0.
     dc_ossp: [681, 0, 681, 0, 622, 0, 0, 0, 645, 0, 791, 0, 0, 0]
+
+# SI 01320.430 D and SI 01415.058: April through December excess is
+# (7000 - 20 - 65) / 2 - 1491 = 1966.50, above both 1717 and 1937.
+# Only January through March pay, at the claimant's individual rate.
+- name: Monthly spouse wages in DC in a home with up to 50 beds
+  period: 2026
+  input:
+    people:
+      small: &small {age: 70, dc_ossp_living_arrangement: OS_A}
+      s1: &worker
+        age: 50
+        employment_income: 63000
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 7000, 2026-05: 7000, 2026-06: 7000, 2026-07: 7000, 2026-08: 7000, 2026-09: 7000, 2026-10: 7000, 2026-11: 7000, 2026-12: 7000}
+    marital_units:
+      m1: {members: [small, s1]}
+    households:
+      h1: {members: [small, s1], state_code: DC}
+  output:
+    # 3 x 681 = 2043.
+    dc_ossp: [2043.0000, 0.0000]
+
+- name: Monthly spouse wages in DC in a home with more than 50 beds
+  period: 2026
+  input:
+    people:
+      large: &large {age: 70, dc_ossp_living_arrangement: OS_B}
+      s2: *worker
+    marital_units:
+      m2: {members: [large, s2]}
+    households:
+      h2: {members: [large, s2], state_code: DC}
+  output:
+    # 3 x 791 = 2373.
+    dc_ossp: [2373.0000, 0.0000]
+
+- name: Monthly spouse wages in DC with the smaller home first
+  period: 2026
+  input:
+    people: {small: *small, s1: *worker, large: *large, s2: *worker}
+    marital_units:
+      m1: {members: [small, s1]}
+      m2: {members: [large, s2]}
+    households:
+      h1: {members: [small, s1], state_code: DC}
+      h2: {members: [large, s2], state_code: DC}
+  output:
+    # 3 x 681 and 3 x 791.
+    dc_ossp: [2043.0000, 0.0000, 2373.0000, 0.0000]
+
+- name: Monthly spouse wages in DC with the larger home first
+  period: 2026
+  input:
+    people: {large: *large, s2: *worker, small: *small, s1: *worker}
+    marital_units:
+      m2: {members: [large, s2]}
+      m1: {members: [small, s1]}
+    households:
+      h2: {members: [large, s2], state_code: DC}
+      h1: {members: [small, s1], state_code: DC}
+  output:
+    # 3 x 791 and 3 x 681.
+    dc_ossp: [2373.0000, 0.0000, 2043.0000, 0.0000]

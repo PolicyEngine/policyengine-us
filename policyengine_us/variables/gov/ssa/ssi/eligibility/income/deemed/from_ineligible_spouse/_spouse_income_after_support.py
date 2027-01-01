@@ -6,6 +6,28 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
+def _monthly_earned_income(person, period, spouse):
+    average = person("ssi_earned_income_after_spousal_loss", period)
+    # Read the input for cache invalidation, but ignore carried-over pay.
+    wages = person("monthly_employment_income", period)
+    if not has_input_for_period(person.simulation, "monthly_employment_income", period):
+        return average
+
+    # Replace wages before flooring business losses. SI 00820.102 C.2
+    # limits pretax salary reductions to the wages in each budget.
+    year = period.this_year
+    earned = person("ssi_earned_income", year).astype(np.float64)
+    annual = person("employment_income", year).astype(np.float64)
+    premiums = max_(0, person("pre_tax_health_insurance_premiums", year))
+    annual_net = annual - min_(max_(0, annual), premiums)
+    monthly_net = max_(0, wages - premiums / MONTHS_IN_YEAR)
+    # SI 00820.210 B.2.c also deducts the claimant's excess business loss.
+    loss = min_(0, earned[np.maximum(spouse, 0)])
+    adjusted = monthly_net + (earned - annual_net + loss) / MONTHS_IN_YEAR
+    # A missing entry is -1. Explicit zero replaces the average.
+    return where((spouse >= 0) & (wages >= 0), max_(0, adjusted), average)
+
+
 def ineligible_spouse_income_after_support(
     person, period, *, unearned=None, earned=None, support=None
 ):
@@ -34,9 +56,7 @@ def ineligible_spouse_income_after_support(
     if unearned is None:
         unearned = person("ssi_unearned_income", period)
     if earned is None:
-        # SI 00820.210 B.2.c takes the claimant's excess business loss off the
-        # spouse's earnings.
-        earned = person("ssi_earned_income_after_spousal_loss", period)
+        earned = _monthly_earned_income(person, period, spouse)
     if support is None:
         # Annual expenses read for a month come back as a twelfth of the year.
         support = add(person, period, ["child_support_expense", "alimony_expense"])

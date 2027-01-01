@@ -1,1 +1,2 @@
 Corrected Delaware and District of Columbia SSI supplements to pay the lower of the individual and couple amounts when income is deemed from an ineligible spouse.
+SSI now uses the spouse's reported wages for each month, including months with no pay. In 2026, work starting in April at $4,500 a month leaves $420 for the year in Delaware certified care. At $7,000 a month, DC pays $2,043 in homes with up to 50 beds and $2,373 in larger homes.
