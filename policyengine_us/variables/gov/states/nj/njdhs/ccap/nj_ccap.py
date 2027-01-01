@@ -76,8 +76,8 @@ class nj_ccap(Variable):
             )
         )
         remaining_bill = max_(family_bill - uncovered_charges, 0)
-        # Only one unpriced covered place can take the balance. Keep the
-        # pooled estimate when another eligible schedule is unresolved.
+        # An active authorization identifies the place taking the balance.
+        # Without it, keep the pooled estimate for an incomplete split.
         missing = receiving_care & ~reported
         missing_count = spm_unit.sum(missing)
         balance = family_bill - spm_unit.sum(charges)
@@ -86,6 +86,7 @@ class nj_ccap(Variable):
         ) & (family_bill > spm_unit.sum(where(in_care, max_(charges, 0), 0)))
         assign_balance = (
             (missing_count == 1)
+            & spm_unit.any(missing & active)
             & spm_unit.any(receiving_care & reported)
             & (balance > 0)
             & ~spm_unit.any(in_care & ~receiving_care & ~reported)
