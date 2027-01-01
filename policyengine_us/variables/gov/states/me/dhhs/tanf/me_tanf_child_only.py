@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     annual_entry,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_minor_maintains_home import (
-    me_tanf_minor_maintains_home,
+    infer_minor_maintains_home,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
@@ -42,7 +42,7 @@ class me_tanf_child_only(Variable):
         supplied = annual_entry(person, name, year)
         if np.any(supplied) and not np.all(supplied):
             # A partial input fills the remaining rows with False in Core.
-            inferred = me_tanf_minor_maintains_home.formula(person, year, parameters)
+            inferred = infer_minor_maintains_home(person, year, parameters)
             maintains = where(person.household.any(supplied), maintains, inferred)
         minor_caretaker = person("is_tax_unit_head_or_spouse", year) | maintains
         return (
