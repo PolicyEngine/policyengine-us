@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class or_erdc_under_child_age_limit(Variable):
@@ -17,7 +20,7 @@ class or_erdc_under_child_age_limit(Variable):
 
     def formula(person, period, parameters):
         # OAR 414-175-0002(11). Secondary enrollment proxies half-time attendance.
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         limit = (
             parameters(period)
             .gov.states["or"]

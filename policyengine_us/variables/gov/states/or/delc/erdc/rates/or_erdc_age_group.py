@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ORERDCAgeGroup(Enum):
@@ -38,7 +41,7 @@ class or_erdc_age_group(Variable):
             p.licensed_infant_max_months,
             p.license_exempt_infant_max_months,
         )
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         age_months = age * MONTHS_IN_YEAR
         # OAR 414-175-0024(1)(b) grants the special needs rate on request
         # with a verified disability; we proxy that determination with
