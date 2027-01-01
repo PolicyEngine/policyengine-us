@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
+from policyengine_us.variables.gov.states.unemployment_insurance_benefits_already_paid import (
+    read_for_known_balance,
+)
 
 
 class hi_ui_weekly_benefit_amount(Variable):
@@ -15,8 +18,12 @@ class hi_ui_weekly_benefit_amount(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.hi.dlir.unemployment_insurance.wba
-        return weekly_amount(person, period, p)
+        def amount(tree):
+            return weekly_amount(
+                person, period, tree.gov.states.hi.dlir.unemployment_insurance.wba
+            )
+
+        return read_for_known_balance(person, period, parameters, "2020-01-01", amount)
 
 
 def weekly_amount(person, period, p):
