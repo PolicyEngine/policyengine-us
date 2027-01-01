@@ -9,9 +9,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 def _is_unrelated_child(person, period, parameters, eligible_child):
     """Children whom manual 201-1 leaves out as unrelated members.
 
-    An entry of false for is_related_to_head_or_spouse says so. A parent id
-    shared with a related child shows a half-sibling, who belongs to the
-    unit, and a parent at home can bring a family of their own.
+    A false relationship to the head or spouse leaves sibling ties open.
+    A parent at home can also bring a family of their own.
     """
     year = period.this_year
     related = person("is_related_to_head_or_spouse", year)
@@ -20,20 +19,46 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
         return unrelated
     first = person("parent_1_id", year)
     second = person("parent_2_id", year)
-    for member in group_member_indices(person.spm_unit):
-        own_child = (member >= 0) & eligible_child[member] & related[member]
-        for parent in (first, second):
-            shared = (parent == first[member]) | (parent == second[member])
-            unrelated = unrelated & ~(own_child & (parent != 0) & shared)
-    for parent in co_resident_parent_indices(person, year):
-        unrelated = unrelated & (parent < 0)
+    unit = person.spm_unit
+    resident_1, resident_2 = co_resident_parent_indices(person, year)
+    unrelated = unrelated & (resident_1 < 0) & (resident_2 < 0)
+
+    # An additional adult may be a second parent missing from the grant.
+    # A couple or two parents named by the same child settle their roles.
+    adult = person("is_adult", year) & ~eligible_child
+    adults = unit.sum(adult)
+    unit_id = unit.reference_entity.members_entity_id
+    pair = eligible_child & related
+    for parent in (resident_1, resident_2):
+        pair = pair & (parent >= 0) & adult[parent] & (unit_id[parent] == unit_id)
+    married = adult & (person.marital_unit.sum(adult) == 2)
+    settled = (adults == 1) | (
+        (adults == 2) & ((unit.sum(married) == 2) | unit.any(pair))
+    )
+    unrelated = unrelated & settled
+
+    # Each newly included sibling can link another through a different
+    # absent parent. Unknown IDs never establish a link.
+    included = eligible_child & related
+    while np.any(unrelated & ~included):
+        previous = included
+        for member in group_member_indices(unit):
+            sibling = (member >= 0) & included[member]
+            for parent in (first, second):
+                shared = (parent == first[member]) | (parent == second[member])
+                included = included | (
+                    eligible_child & sibling & (parent != 0) & shared
+                )
+        if np.array_equal(previous, included):
+            break
+    unrelated = unrelated & ~included
     is_parent = person("is_parent", year) | (linked_child_count(person, year) > 0)
     # The model still counts this child's own income for the family. With
     # income the child therefore keeps counting in the size as well.
     sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
-    names = list(sources.earned) + list(sources.unearned) + ["survivor_benefits"]
-    has_income = add(person, period, names) != 0
-    return unrelated & ~is_parent & ~has_income
+    for source in (*sources.earned, *sources.unearned, "survivor_benefits"):
+        unrelated = unrelated & (person(source, period) == 0)
+    return unrelated & ~is_parent
 
 
 class mt_tanf_payment_eligible_child(Variable):
@@ -42,9 +67,9 @@ class mt_tanf_payment_eligible_child(Variable):
     definition_period = MONTH
     label = "Eligible child for Montana Temporary Assistance for Needy Families (TANF) payment"
     documentation = (
-        "From July 2021, a child with is_related_to_head_or_spouse set to false "
-        "is generally excluded from the assistance unit. A child who shares "
-        "a parent ID with a related child stays in the unit."
+        "From July 2021, a false relationship to the head or spouse can exclude "
+        "a child without income when adult roles are clear. Shared parent IDs "
+        "connect eligible siblings, including through absent parents."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",

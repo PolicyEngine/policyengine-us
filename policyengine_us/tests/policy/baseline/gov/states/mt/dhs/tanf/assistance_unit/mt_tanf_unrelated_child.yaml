@@ -272,3 +272,128 @@
     # Three people receive 12 x $725, two receive 12 x $575.
     mt_tanf_assistance_unit_size: {2026-01: [3, 2]}
     mt_tanf: [8_700.0000, 6_900.0000]
+
+- name: An unidentified adult could be the child's unmarried second parent.
+  keywords: [membership]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      adult: {age: 32, is_tax_unit_dependent: true}
+      child: {age: 5, is_tax_unit_dependent: true}
+      other: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    marital_units: {first: {members: [parent]}, second: {members: [adult]}}
+    tax_units: {unit: {members: [parent, adult, child, other]}}
+    spm_units: {unit: {members: [parent, adult, child, other]}}
+    households: {home: {members: [parent, adult, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 counts both parents and their child. Without links
+    # preserve the three-person amount from TANF 001, 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 8_700.0000
+
+- name: Both parent IDs identify the unmarried parents and leave out the unrelated child.
+  keywords: [membership]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      adult: {age: 32, person_id: 2, is_tax_unit_dependent: true}
+      child: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      other: {age: 6, person_id: 4, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    marital_units: {first: {members: [parent]}, second: {members: [adult]}}
+    tax_units: {unit: {members: [parent, adult, child, other]}}
+    spm_units: {unit: {members: [parent, adult, child, other]}}
+    households: {home: {members: [parent, adult, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 includes two parents and their child. TANF 001 pays 12 x $725.
+    mt_tanf_payment_eligible_child: {2026-01: [false, false, true, false]}
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 8_700.0000
+
+- name: Shared absent parents connect three siblings only in the first family.
+  keywords: [membership]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 20, is_tax_unit_dependent: true}
+      last: {age: 6, person_id: 3, parent_1_id: 30, parent_2_id: 40, is_related_to_head_or_spouse: false, is_tax_unit_dependent: true}
+      middle: {age: 7, person_id: 4, parent_1_id: 20, parent_2_id: 30, is_related_to_head_or_spouse: false, is_tax_unit_dependent: true}
+      adult: {age: 35, person_id: 5}
+      own: {age: 5, person_id: 6, parent_1_id: 5, is_tax_unit_dependent: true}
+      other: {age: 6, person_id: 7, is_related_to_head_or_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [parent, child, last, middle]}
+      second: {members: [adult, own, other]}
+    spm_units:
+      first: {members: [parent, child, last, middle]}
+      second: {members: [adult, own, other]}
+    households:
+      first: {members: [parent, child, last, middle], state_code: MT}
+      second: {members: [adult, own, other], state_code: MT}
+  output:
+    # Manual 201-1 includes all minor siblings. TANF 001 pays
+    # 12 x $875 = $10,500 for four and 12 x $575 = $6,900 for two.
+    mt_tanf_assistance_unit_size: {2026-01: [4, 2]}
+    mt_tanf: [10_500.0000, 6_900.0000]
+
+- name: The first family's exclusion leaves the second family's sibling chain intact.
+  keywords: [membership]
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, person_id: 5}
+      own: {age: 5, person_id: 6, parent_1_id: 5, is_tax_unit_dependent: true}
+      other: {age: 6, person_id: 7, is_related_to_head_or_spouse: false, is_tax_unit_dependent: true}
+      parent: {age: 35, person_id: 1}
+      last: {age: 6, person_id: 3, parent_1_id: 30, parent_2_id: 40, is_related_to_head_or_spouse: false, is_tax_unit_dependent: true}
+      middle: {age: 7, person_id: 4, parent_1_id: 20, parent_2_id: 30, is_related_to_head_or_spouse: false, is_tax_unit_dependent: true}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 20, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [adult, own, other]}
+      second: {members: [parent, last, middle, child]}
+    spm_units:
+      first: {members: [adult, own, other]}
+      second: {members: [parent, last, middle, child]}
+    households:
+      first: {members: [adult, own, other], state_code: MT}
+      second: {members: [parent, last, middle, child], state_code: MT}
+  output:
+    # Manual 201-1 excludes only the unrelated child. TANF 001 pays
+    # 12 x $575 = $6,900 for two and 12 x $875 = $10,500 for four.
+    mt_tanf_assistance_unit_size: {2026-01: [2, 4]}
+    mt_tanf: [6_900.0000, 10_500.0000]
+
+- name: A teenager's self-employment loss does not erase child support.
+  keywords: [membership]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      teen: {age: 16, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, self_employment_income_before_lsr: -1_800, child_support_received: 1_800}
+    tax_units: {unit: {members: [parent, child, teen]}}
+    spm_units: {unit: {members: [parent, child, teen]}}
+    households: {home: {members: [parent, child, teen], state_code: MT}}
+  output:
+    # Manual 201-1 leaves out the teen and support, giving 12 x $575.
+    # While support counts, TANF 001 gives 12 x $725 - $1,800 = $6,900.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 6_900.0000
+
+- name: Only a zero source permits exclusion between a one-cent loss and a one-cent profit.
+  keywords: [membership]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, is_tax_unit_dependent: true}
+      loss: {age: 16, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, self_employment_income_before_lsr: -0.01}
+      zero: {age: 16, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, self_employment_income_before_lsr: 0}
+      gain: {age: 16, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, self_employment_income_before_lsr: 0.01}
+    tax_units: {unit: {members: [parent, child, loss, zero, gain]}}
+    spm_units: {unit: {members: [parent, child, loss, zero, gain]}}
+    households: {home: {members: [parent, child, loss, zero, gain], state_code: MT}}
+  output:
+    mt_tanf_payment_eligible_child: {2026-01: [false, true, true, false, true]}
