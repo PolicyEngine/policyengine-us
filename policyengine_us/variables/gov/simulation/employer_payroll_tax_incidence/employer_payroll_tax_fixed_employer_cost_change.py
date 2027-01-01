@@ -212,7 +212,7 @@ def wages_at_employer_cost(cost, components):
 class EmployerPickup(NamedTuple):
     """A state contribution the worker owes and the employer pays for them.
 
-    Maryland's is the only one the model counts as federal wages (Rev. Rul.
+    Colorado and Maryland pickups count as federal wages (Rev. Rul.
     2025-4, holding 5). It is ``rate * min(cap, max(0, pay - exclusions))``,
     where the exclusions are pay that the state's own wage base leaves out,
     less what that base adds to pay. ``rate`` and ``exclusions`` can vary by
@@ -332,7 +332,7 @@ def payroll_wage_rule(system, period):
     """Which definition of payroll wages a tax-benefit system uses.
 
     Payroll wages are ``max(0, employment_income - exclusions)``, plus the
-    Maryland pickup (``maryland_pickups``), under every definition in this
+    state pickup (``employer_pickups``), under every definition in this
     package: the exclusions are FICA pre-tax contributions, plus exempt tips
     and overtime premiums under the tax-exempt reform. A definition this
     function does not know raises, so that a new structural reform to payroll
@@ -505,12 +505,19 @@ class EmployerCostSchedule(NamedTuple):
     ``wage_rule`` is the system's payroll wage definition
     (``payroll_wage_rule``), which says what the wages leave out.
     ``taxable_maximum`` is its Social Security taxable maximum, which also
-    caps Maryland's wage base.
+    caps the Maryland and Colorado wage bases.
     """
 
     components: list
     wage_rule: str
     taxable_maximum: float
+    colorado_employee_rate: float
+
+
+def colorado_employee_rate(gov):
+    if abolishes(gov, ("co_famli_employer_pickup", "co_famli_taxable_wages")):
+        return 0
+    return gov.states.co.tax.payroll.famli.employee_rate
 
 
 def employer_cost_schedules(baseline_system, reform_system, period, state_code):
@@ -525,23 +532,26 @@ def employer_cost_schedules(baseline_system, reform_system, period, state_code):
     """
     for system in (baseline_system, reform_system):
         check_employer_tax_formulas(system, period)
+    baseline_gov = baseline_system.parameters(period).gov
     reform_gov = reform_system.parameters(period).gov
     current_law_cap = (
         reform_gov.simulation.employer_payroll_tax_incidence.current_law_cap
     )
     baseline = EmployerCostSchedule(
         federal_employer_payroll_tax_components(
-            baseline_system.parameters(period).gov,
+            baseline_gov,
             state_code,
             cap=current_law_cap,
         ),
         payroll_wage_rule(baseline_system, period),
         current_law_cap,
+        colorado_employee_rate(baseline_gov),
     )
     reform = EmployerCostSchedule(
         federal_employer_payroll_tax_components(reform_gov, state_code),
         payroll_wage_rule(reform_system, period),
         reform_gov.irs.payroll.social_security.cap,
+        colorado_employee_rate(reform_gov),
     )
     return baseline, reform
 
@@ -611,6 +621,29 @@ def maryland_pickups(person, period, systems, schedules, fica_totals):
     ]
 
 
+def employer_pickups(person, period, systems, schedules, fica_totals):
+    pickups = maryland_pickups(person, period, systems, schedules, fica_totals)
+    # Notice 2026-6, footnote 2. Colorado's employee premium enters
+    # payroll wages after 2025. Its base includes pre-tax deductions.
+    if period.start.year < 2026:
+        return pickups
+    colorado = person.household("state_code", period) == StateCode.CO
+    share = 1 - person("state_payroll_premium_deduction_share", period)
+    if not np.any(colorado & (share > 0)):
+        return pickups
+    result = []
+    for schedule, pickup in zip(schedules, pickups):
+        rate = schedule.colorado_employee_rate
+        result.append(
+            EmployerPickup(
+                np.where(colorado, share.astype(np.float64) * rate, pickup.rate),
+                np.where(colorado, 0, pickup.exclusions),
+                schedule.taxable_maximum,
+            )
+        )
+    return result
+
+
 class employer_payroll_tax_fixed_employer_cost_change(Variable):
     value_type = float
     entity = Person
@@ -622,7 +655,7 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "earnings threshold, the employer Medicare rate, the federal "
         "unemployment tax rate or wage base, or which pay counts as payroll "
         "wages (the tax-exempt reform's tips and overtime, FICA pre-tax "
-        "contributions, and the Maryland FAMLI contributions employers pay "
+        "contributions, and Colorado and Maryland FAMLI contributions employers pay "
         "for workers), including abolishing these taxes or the "
         "variables they are calculated from. Neutralizing a federal employer "
         "tax variable, taxable_earnings_for_social_security, "
@@ -638,10 +671,10 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "NotImplementedError. Neutralizing fica_pre_tax_contributions "
         "changes payroll wages, so it does move pay. The baseline cost "
         "is the worker's pay plus current-law federal employer taxes on it. "
-        "Pay here includes md_famli_employer_pickup, the part of a Maryland "
-        "worker's FAMLI contribution that the employer pays. Federal law "
+        "Pay here includes the employee FAMLI contribution the employer "
+        "pays in Colorado from 2026 and Maryland from 2027. Federal law "
         "counts it as the worker's wages, and it follows the new wage up to "
-        "Maryland's wage base. The change holds taxable dependent care "
+        "the state's wage base. The change holds taxable dependent care "
         "benefits at their amount before it. Where low earnings limit the "
         "dependent care exclusion (26 U.S.C. 129(b)), the exclusion moves "
         "with pay, so the change can miss by up to about 0.45% of the change "
@@ -706,6 +739,7 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         # Holding 5: an employer's payment of the worker's contribution to a
         # state paid leave program is the worker's wages.
         "https://www.irs.gov/pub/irs-drop/rr-25-04.pdf#page=28",
+        "https://www.irs.gov/pub/irs-drop/n-26-06.pdf#page=2",
     )
 
     def formula(person, period, parameters):
@@ -737,7 +771,7 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
             reform_schedule.wage_rule,
             reform_fica,
         )
-        baseline_pickup, reform_pickup = maryland_pickups(
+        baseline_pickup, reform_pickup = employer_pickups(
             person, period, systems, schedules, fica_totals
         )
         # Payroll wages are max(0, pay - exclusions) plus the pickup under
