@@ -17,3 +17,7 @@ class md_tca_monthly_business_receipts(Variable):
         "for the year or, if unavailable, nonnegative net profit."
     )
     reference = "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0902%20TCA%20Earned%20Income%20rev%2011.22.doc"
+
+    def formula(person, period, parameters):
+        # A blank month uses the annual estimate, even after a reported month.
+        return person.filled_array(-1)

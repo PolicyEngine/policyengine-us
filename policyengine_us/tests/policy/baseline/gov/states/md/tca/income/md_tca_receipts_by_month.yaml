@@ -263,3 +263,64 @@
   output:
     # 12 x (612 - 240) and 6 x (612 - 360).
     md_tca: [4464, 1512]
+
+- name: Blank months after June use the annual receipts.
+  period: 2026
+  input:
+    people:
+      parent: &blank_from_july
+        age: 35
+        employment_income_before_lsr: 3900
+        md_tca_business_receipts: 15600
+        md_tca_monthly_business_receipts: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0}
+      child: {age: 4}
+    spm_units: *units
+    households: *homes
+  output:
+    # 3900 / 52 x 4 = 300. Pay 6 x (612 - 300 x 60%).
+    # From July, 300 x 80% + 1200 x 50% = 840 fails the applicant test.
+    md_tca: 2592.0000
+
+- name: Blank months give the same grant beside a family reporting every month.
+  period: 2026
+  input:
+    people:
+      parent: *blank_from_july
+      child: {age: 4}
+      second: *wages_first
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 6 x (612 - 300 x 60%) and 6 x (612 - 600 x 60%).
+    md_tca: [2592.0000, 1512.0000]
+
+- name: Blank months give the same grant when the family is listed second.
+  period: 2026
+  input:
+    people:
+      parent: *wages_first
+      child: {age: 4}
+      second: *blank_from_july
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 6 x (612 - 600 x 60%) and 6 x (612 - 300 x 60%).
+    md_tca: [1512.0000, 2592.0000]
+
+- name: Blank months in a new year ignore last year's monthly receipts.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: {2025: 0, 2026: 7800}
+        md_tca_business_receipts: {2025: 15600, 2026: 0}
+        md_tca_monthly_business_receipts: {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0, 2025-06: 0, 2025-07: 2600, 2025-08: 2600, 2025-09: 2600, 2025-10: 2600, 2025-11: 2600, 2025-12: 2600}
+      child: {age: 4}
+    spm_units: *units
+    households: *homes
+  output:
+    # 12 x (612 - 7800 / 52 x 4 x 60%).
+    md_tca: 3024.0000
