@@ -291,7 +291,9 @@
     <<: *working
     people: {<<: *workers, mother: {<<: *daughter, age: 17}}
   output:
-    wa_child_care_subsidies: 5_040  # Keep three at $63,000. 9 × 435 + 3 × 375.
+    # Keep three at $63,000, below both limits. At 17 the mother is taken to be in
+    # high school, so no copay is due (RCW 43.216.814(1), (3)(c)). 12 × 600.
+    wa_child_care_subsidies: 7_200
 
 - name: Child names nobody
   period: 2026
@@ -465,3 +467,11 @@
     households: {second: *students_home, home: *home}
   output:
     wa_child_care_subsidies: [6_303, 7_200]  # The same homes as above.
+
+- name: Mother is still a minor and has left school
+  period: 2026
+  input:
+    <<: *working
+    people: {<<: *workers, mother: {<<: *daughter, age: 17, is_in_k12_school: false}}
+  output:
+    wa_child_care_subsidies: 5_040  # Keep three at $63,000. 9 × 435 + 3 × 375.
