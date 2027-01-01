@@ -257,3 +257,119 @@
   output:
     # Only the recipient gets min($2,400 - 6% of $20,000, $695) = $695.
     ri_property_tax_credit: [695.0000, 0.0000]
+
+- name: Another home's total leaves a disabled survivor's relief intact, survivor first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      survivor:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_survivors: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [survivor]}
+      second: {members: [retiree]}
+    households:
+      first: {members: [survivor], state_code: RI}
+      second: {members: [retiree], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $20,000 and $15,000 gives $1,200 and $1,500, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]
+
+- name: Another home's total leaves a disabled survivor's relief intact, retiree first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      survivor:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_survivors: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [retiree]}
+      second: {members: [survivor]}
+    households:
+      first: {members: [retiree], state_code: RI}
+      second: {members: [survivor], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $15,000 and $20,000 gives $1,500 and $1,200, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]
+
+- name: Another home's total leaves a disabled adult child's relief intact, child first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_dependents: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [child]}
+      second: {members: [retiree]}
+    households:
+      first: {members: [child], state_code: RI}
+      second: {members: [retiree], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $20,000 and $15,000 gives $1,200 and $1,500, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]
+
+- name: Another home's total leaves a disabled adult child's relief intact, retiree first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      child:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_dependents: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [retiree]}
+      second: {members: [child]}
+    households:
+      first: {members: [retiree], state_code: RI}
+      second: {members: [child], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $15,000 and $20,000 gives $1,500 and $1,200, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]

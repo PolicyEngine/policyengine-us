@@ -35,8 +35,12 @@ class ri_property_tax_credit_eligible(Variable):
         # A disabled widow's or a disabled grown child's benefit is entered as
         # another kind, and a total can be entered without its kind. Whether SSI
         # counts isn't settled, so a disabled person on SSI stays a claimant.
-        other_benefit = person("social_security", period) > person(
-            "social_security_retirement", period
+        # Another person's entered total can leave this person's total at
+        # zero (policyengine-core#810), so also check the benefits directly.
+        other_kinds = ["social_security_dependents", "social_security_survivors"]
+        other_benefit = (add(person, period, other_kinds) > 0) | (
+            person("social_security", period)
+            > person("social_security_retirement", period)
         )
         on_ssi = any_month(person, period, ["ssi", "receives_ssi"])
         disabled = disability_benefit | (
