@@ -40,21 +40,22 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         # Military (including Michigan National Guard) retirement benefits
         # Public and private retirement and pension benefits
         # Amount used for the federal credit for the elderly and totally and permanently disabled
-        reductions_pay = add(
-            person,
-            period,
-            [
-                "mi_military_retirement_subtraction",
-                "taxable_pension_income",
-            ],
+        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        military = tax_unit.sum(
+            person("mi_military_retirement_subtraction", period) * is_head_or_spouse
+        )
+        # Schedule 1 line 27 includes qualifying plan withdrawals and itemized
+        # pensions. Keep pensions entered only as a total without counting
+        # itemized pensions twice.
+        pensions = tax_unit.sum(
+            person("taxable_pension_income", period) * is_head_or_spouse
+        )
+        retirement = max_(
+            pensions, tax_unit("mi_retirement_benefits_deduction_tier_one", period)
         )
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-
-        reductions = (
-            tax_unit.sum(reductions_pay * is_head_or_spouse) + elderly_disabled_credit
-        )
+        reductions = military + retirement + elderly_disabled_credit
         reduced_amount = max_(0, p.amount[filing_status] - reductions)
 
         if above_the_line(parameters, period, ["loss_ald"]):
