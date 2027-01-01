@@ -1,0 +1,77 @@
+- name: Separate households elect opposite claimants or leave the election blank
+  period: 2025
+  input:
+    people:
+      a: {age: 68, real_estate_taxes: 2_600}
+      b: {age: 68, real_estate_taxes: 2_600}
+      c: {age: 68, real_estate_taxes: 2_600}
+      d: {age: 68, real_estate_taxes: 2_600}
+      e: {age: 68, real_estate_taxes: 2_600}
+      f: {age: 68, real_estate_taxes: 2_600}
+      g: {age: 68, real_estate_taxes: 2_600}
+    tax_units:
+      ua: {members: [a], ri_property_tax_income: 12_500, ri_property_tax_credit_claimant: true}
+      ub: {members: [b], ri_property_tax_income: 12_500}
+      uc: {members: [c], ri_property_tax_income: 12_500}
+      ud: {members: [d], ri_property_tax_income: 12_500, ri_property_tax_credit_claimant: true}
+      ue: {members: [e], ri_property_tax_income: 12_500}
+      uf: {members: [f], ri_property_tax_income: 12_500}
+      ug: {members: [g], ri_property_tax_income: 12_500}
+    households:
+      first: {members: [a, b], state_code: RI}
+      second: {members: [c, d], state_code: RI}
+      third: {members: [e, f, g], state_code: RI}
+  output:
+    # §44-33-3(1) permits one claim. 2,600 - 6% of 25,000 is capped
+    # at 695. At 37,500 it is 350, with the first head winning the tie.
+    ri_property_tax_credit: [695.0000, 0.0000, 0.0000, 695.0000, 350.0000, 0.0000, 0.0000]
+
+- name: Only eligible filers with positive claims compete
+  period: 2025
+  input:
+    people:
+      young: {age: 64, real_estate_taxes: 2_600, is_disabled: false}
+      senior: {age: 65, real_estate_taxes: 2_600}
+      dependent: {age: 68, claimed_as_dependent_on_another_return: true, real_estate_taxes: 2_600}
+      below: {age: 64, is_disabled: false, real_estate_taxes: 2_600}
+      zero: {age: 65, real_estate_taxes: 2_400}
+      limit: {age: 65, real_estate_taxes: 2_600}
+      over: {age: 65, real_estate_taxes: 2_600}
+    tax_units:
+      ua: {members: [young], ri_property_tax_household_income: 25_000, ri_property_tax_credit_claimant: true}
+      ub: {members: [senior], ri_property_tax_household_income: 25_000}
+      uc: {members: [dependent], ri_property_tax_household_income: 25_000}
+      ud: {members: [below], ri_property_tax_household_income: 25_000}
+      ue: {members: [zero], ri_property_tax_household_income: 40_220, ri_property_tax_credit_claimant: true}
+      uf: {members: [limit], ri_property_tax_household_income: 40_220}
+      ug: {members: [over], ri_property_tax_household_income: 40_221}
+    households:
+      first: {members: [young, senior], state_code: RI}
+      second: {members: [dependent, below], state_code: RI}
+      third: {members: [zero, limit], state_code: RI}
+      fourth: {members: [over], state_code: RI}
+  output:
+    # Age 65 qualifies, age 64 without disability and dependents do not.
+    # 2,600 - 1,500 exceeds 695. At the ceiling 2,600 - 2,413.20
+    # leaves 186.80, while 2,400 leaves zero. Above it no claim qualifies.
+    ri_property_tax_credit: [0.0000, 695.0000, 0.0000, 0.0000, 0.0000, 186.8000, 0.0000]
+
+- name: A smaller elected claim takes precedence over the default largest claim
+  period: 2025
+  input:
+    people:
+      a: {age: 68, real_estate_taxes: 1_600}
+      b: {age: 68, real_estate_taxes: 1_800}
+      c: {age: 68, real_estate_taxes: 1_600}
+      d: {age: 68, real_estate_taxes: 1_800}
+    tax_units:
+      ua: {members: [a], ri_property_tax_household_income: 25_000, ri_property_tax_credit_claimant: true}
+      ub: {members: [b], ri_property_tax_household_income: 25_000}
+      uc: {members: [c], ri_property_tax_household_income: 25_000}
+      ud: {members: [d], ri_property_tax_household_income: 25_000}
+    households:
+      first: {members: [a, b], state_code: RI}
+      second: {members: [c, d], state_code: RI}
+  output:
+    # Each pair has potential claims of 1,600 - 1,500 and 1,800 - 1,500.
+    ri_property_tax_credit: [100.0000, 0.0000, 0.0000, 300.0000]

@@ -5,6 +5,10 @@ class ri_property_tax_credit_eligible(Variable):
     value_type = bool
     entity = TaxUnit
     label = "Rhode Island property tax credit eligibility status"
+    documentation = (
+        "Whether the tax unit qualifies to claim. The credit calculation "
+        "selects one household claimant after computing eligible expenses."
+    )
     definition_period = YEAR
     reference = (
         "http://webserver.rilin.state.ri.us/Statutes/TITLE44/44-33/44-33-3.htm",  # (1) & (2) determines age and disability eligibility

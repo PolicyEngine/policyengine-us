@@ -33,4 +33,19 @@ class ri_property_tax_credit(Variable):
         applicable_rent = rent * p.rate.rent
         rent_plus_property_tax = property_tax + applicable_rent
         uncapped_credit = max_(rent_plus_property_tax - threshold, 0)
-        return min_(uncapped_credit, p.max_amount)
+        potential = min_(uncapped_credit, p.max_amount)
+
+        # Section 44-33-3(1) allows one claimant per household. Rank only
+        # tax unit heads so a joint return competes once. Prefer a valid
+        # election, then the largest claim, then household member order.
+        person = tax_unit.members
+        eligible = tax_unit("ri_property_tax_credit_eligible", period)
+        elected = tax_unit("ri_property_tax_credit_claimant", period)
+        head = person("is_tax_unit_head", period)
+        candidate = head & tax_unit.project(eligible & (potential > 0))
+        designated = candidate & tax_unit.project(elected)
+        competing = candidate & (designated | ~person.household.any(designated))
+        rank = person.get_rank(
+            person.household, -tax_unit.project(potential), condition=competing
+        )
+        return where(tax_unit.any(competing & (rank == 0)), potential, 0)
