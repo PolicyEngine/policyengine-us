@@ -376,3 +376,93 @@
       a: *nephew
       b: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
   output: {ny_tanf: [0, 4668]} # The same two homes in the other order.
+
+- name: Farm case with only a zero January total in New York
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, farm_operations_income: 6000, tanf_gross_earned_income: {2026-01: 0}}
+  # A lone zero leaves 6,000 / 12 in earnings. 389 - (500 × .36 - 150).
+  output: {ny_tanf: {2026-01: 359}}
+
+- name: Farm case one cent above monthly need in New York
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, farm_operations_income: 6468.12}}}
+  output: {ny_tanf: 0} # 539.01 - 150 > 389.
+
+# The same parent IDs must leave other states' treatment of relatives intact.
+- name: Farm case rule leaves California rent above the applicant limit
+  period: 2026
+  input: &california
+    <<: *home
+    households: {home: {members: [parent, older, younger], state_code: CA}}
+    people: &relatives
+      <<: *aunt_home
+      parent: {age: 40, person_id: 1, rental_income: 36000}
+  output: {ca_tanf: 0} # MPP 44-113.1 counts net rent. 3,000 - 450 > 1,892.
+
+- name: Farm case rule preserves the California grant at lower rent
+  period: 2026
+  input:
+    <<: *california
+    people: {<<: *relatives, parent: {age: 40, person_id: 1, rental_income: 24000}}
+  # Count (2,000 - 600) / 2. Without a county, main pays 12 × (1,175 - 700).
+  # The October increase would add 3 × 21 under the 2026 schedule.
+  output: {ca_tanf: 5700}
+
+- name: Farm case with a Missouri relative outside the grant
+  period: 2026
+  input:
+    <<: *home
+    people: *aunt_home
+    households: {home: {members: [parent, older, younger], state_code: MO}}
+  output: {mo_tanf: 2808} # Two children only, 12 × 234.
+
+- name: Farm case with a Kentucky relative in the grant
+  period: 2026
+  input:
+    <<: *home
+    people: *aunt_home
+    households: {home: {members: [parent, older, younger], state_code: KY}}
+  output: {ky_ktap: 0.0000} # 36,000 / 12 > 1,169 gross limit.
+
+- name: Farm case with an Indiana relative in the grant
+  period: 2026
+  input:
+    <<: *home
+    people: *aunt_home
+    households: {home: {members: [parent, older, younger], state_code: IN}}
+  output: {in_tanf: 0.0000} # 36,000 / 12 - 90 > 513 need standard.
+
+- name: Farm case in New York before a California relative
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *aunt_home
+      p: &landlord {age: 40, person_id: 4, rental_income: 24000}
+      a: &first_child {age: 8, person_id: 5, parent_1_id: 93, parent_2_id: 94}
+      b: &second_child {age: 5, person_id: 6, parent_1_id: 93, parent_2_id: 94}
+    households:
+      farm: {members: [parent, older, younger], state_code: NY}
+      other: {members: [p, a, b], state_code: CA}
+  # New York retains 12 × 389. California counts 700 a month.
+  output: {ny_tanf: [4668, 0], ca_tanf: [0, 5700]}
+
+- name: Farm case in New York after a California relative
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *landlord
+      older: *first_child
+      younger: *second_child
+      p: *aunt
+      a: *nephew
+      b: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+    households:
+      farm: {members: [parent, older, younger], state_code: CA}
+      other: {members: [p, a, b], state_code: NY}
+  output: {ny_tanf: [0, 4668], ca_tanf: [5700, 0]} # Same grants in reverse order.
