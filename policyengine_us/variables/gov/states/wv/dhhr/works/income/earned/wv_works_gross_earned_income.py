@@ -42,11 +42,13 @@ def _parents_farm_profit(person, period, parameters, gross_earned):
     # Only their own entered zeros replace the average in other months.
     name = "tanf_gross_earned_income"
     entered = reported(person, name, period)
-    positive = gross_earned > 0
-    if np.any(entered & (gross_earned == 0)):
+    own_total = (np.abs(gross_earned - listed) >= 0.01) | (entered & (gross_earned > 0))
+    zero = entered & (gross_earned == 0)
+    if np.any(zero):
         for month in year.get_subperiods(MONTH):
-            positive |= reported(person, name, month) & (person(name, month) > 0)
-    own_total = (np.abs(gross_earned - listed) >= 0.01) | (entered & positive)
+            own_total |= (
+                zero & reported(person, name, month) & (person(name, month) > 0)
+            )
     # Manual 4.5.4.A disallows net losses against other earnings.
     profit = max_(person("farm_operations_income", period), 0)
     return where(member & ~on_ssi & ~own_total, profit, 0)
