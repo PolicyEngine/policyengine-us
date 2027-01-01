@@ -156,7 +156,7 @@
       ratio: {members: [ratio_parent, ratio_child], state_code: CA, is_on_tribal_land: false}
       calc: {members: [calc_parent, calc_child], state_code: CA, is_on_tribal_land: false}
   output:
-    # 28,000 + 4,000 = 32,000, or 1.513 x 21,150. That is above 31,700 and within
+    # 28,000 + 4,000 = 32,000, or about 1.513 x 21,150. That is above 31,700 and within
     # 32,600 from June: 7 x 19 = 133.
     lifeline: [133, 133]
 
