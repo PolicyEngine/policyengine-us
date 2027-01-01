@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class ri_property_tax_credit_eligible(Variable):
     value_type = bool
     entity = TaxUnit
-    label = "Rhode Island property tax credit eligibility status"
+    label = "Rhode Island property tax credit eligibility before claimant selection"
     definition_period = YEAR
     reference = (
         "http://webserver.rilin.state.ri.us/Statutes/TITLE44/44-33/44-33-3.htm",  # (1) & (2) determines age and disability eligibility
@@ -27,6 +27,6 @@ class ri_property_tax_credit_eligible(Variable):
         eligible_claimant = filer & (age_eligible | disabled) & ~claimed
         household_income = tax_unit("ri_property_tax_household_income", period)
         income_threshold = p.rate.one_person.thresholds[-1]
-        # The tax form RI-1040H specifies the income of a household as a eligibility requirement
-        household_income_eligible = household_income <= income_threshold
-        return tax_unit.any(eligible_claimant) & household_income_eligible
+        # Test each return before comparing positive claims within a household.
+        has_candidate = tax_unit.any(eligible_claimant)
+        return has_candidate & (household_income <= income_threshold)

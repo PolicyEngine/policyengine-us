@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     has_parent_ids,
     unlinked_parent,
@@ -54,23 +55,64 @@ def _ssi_unlinked_parental_resource_pool(person, resources, parent, spouse):
     return total, count, keys
 
 
+def _counted_parents(person, year, first, second):
+    """Name both parents of a household's only child from two child counts.
+
+    Two adults who each report one own child, beside one child at home, are
+    that child's parents. Their ages have to rule out that one is the other's
+    parent, because a count can mean a grown child. Return the two rows as if
+    the child's ids named them, and whether the counts supplied one.
+    """
+    household = person.household
+    rows = np.arange(person.count)
+    age = person("age", year)
+    count = person("own_children_in_household", year)
+    minor = age < 18
+    pair = (count == 1) & ~minor
+    id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
+    named = (id_1 != 0).astype(int) + (id_2 != 0)
+    at_home = (first >= 0).astype(int) + (second >= 0)
+    names_pair = ((first < 0) | pair[first]) & ((second < 0) | pair[second])
+    open_child = minor & (named < 2) & (named == at_home) & names_pair
+    youngest = household.min(where(pair, age, np.inf))
+    oldest = household.max(where(pair, age, -np.inf))
+    child_age = household.max(where(minor, age, -np.inf))
+    other_adult = ~minor & ~pair
+    settled = (
+        (household.sum(minor) == 1)
+        & (household.sum(count > 0) == 2)
+        & (household.sum(pair) == 2)
+        & (youngest >= child_age + PARENT_AGE_GAP)
+        & (oldest < youngest + PARENT_AGE_GAP)
+        & ~household.any(other_adult & (age + PARENT_AGE_GAP <= oldest))
+        & ~household.any(~minor & ((id_1 != 0) | (id_2 != 0)))
+    )
+    shown = open_child & settled
+    lower = household.min(where(pair, rows, person.count)).astype(int)
+    upper = household.max(where(pair, rows, -1)).astype(int)
+    return where(shown, lower, first), where(shown, upper, second), shown
+
+
 def _ssi_parental_resource_pool(person, period, resources):
     """Resolve relationships first and identify children sharing deemors.
 
     416.1202(b)(1) includes named co-resident natural, adoptive or step
     parents, wherever their tax units, and an established co-resident spouse
-    of each parent. Duplicate named/inferred parents count once. Without
-    ids, use only unlinked_parent in the tax-unit proxy, as the parent-link
+    of each parent. Duplicate named/inferred parents count once. Two own-child
+    counts can complete missing ids for the only minor when ages and links
+    rule out other children. Otherwise, without ids, use only unlinked_parent
+    in the tax-unit proxy, as the parent-link
     contract requires. SI 01330.200 B divides the excess among children of
     the same parent(s), so allocation groups are exact deemor sets rather
     than tax units, including when linked and unlinked children share a set.
     """
     first, second = co_resident_parent_indices(person, period)
+    first, second, counted = _counted_parents(person, period.this_year, first, second)
     spouse = _ssi_spouse_index(person, period)
     total, count, keys = _ssi_unlinked_parental_resource_pool(
         person, resources, unlinked_parent(person, period), spouse
     )
-    linked = has_parent_ids(person, period)
+    linked = has_parent_ids(person, period) | counted
     if np.any(linked):
         first_spouse = np.where(first >= 0, spouse[first], -1)
         second_spouse = np.where(second >= 0, spouse[second], -1)
