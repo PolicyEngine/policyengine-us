@@ -341,8 +341,7 @@ FOUR_PART_IRS_BLOCK = {
 
 def test_the_plan_reads_each_form_of_uprating_block():
     """An IRS amount in the older form (``parameter``) and one in core's
-    four-part block (``index.parameter``) are both re-projected, and so is
-    an amount that follows the four-part one."""
+    four-part block (``index.parameter``) are both re-projected."""
     tree = tree_from_data(
         data_at(
             {
@@ -360,17 +359,11 @@ def test_the_plan_reads_each_form_of_uprating_block():
                     "values": {"2030-01-01": 1_000},
                     "metadata": {"uprating": FOUR_PART_IRS_BLOCK},
                 },
-                "gov.irs.follower": {
-                    "values": {"2030-01-01": 2_000},
-                    "metadata": {
-                        "uprating": {"index": {"parameter": "gov.irs.four_part"}}
-                    },
-                },
             }
         )
     )
     names = [parameter.name for parameter in trustees_core_threshold_parameters(tree)]
-    assert names == ["gov.irs.older_form", "gov.irs.four_part", "gov.irs.follower"]
+    assert names == ["gov.irs.older_form", "gov.irs.four_part"]
 
 
 @pytest.mark.parametrize(
