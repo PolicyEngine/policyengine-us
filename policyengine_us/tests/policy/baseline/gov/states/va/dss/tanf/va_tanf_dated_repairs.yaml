@@ -642,3 +642,15 @@
     households: {second: *second_va, first: *first_va}
   output:
     va_tanf: [5868, 7044] # 12 × [$489, $587]
+
+- name: Arlington relative with only excluded interest
+  period: 2026
+  input:
+    <<: *already_out
+    people:
+      <<: *ssi_home
+      grandmother: {age: 60, person_id: 12, interest_income: 60}
+    spm_units: *extended_units
+  output:
+    # §305.4 A.37 excludes $60 / 12 = $5. Mother and children get 12 × $587.
+    va_tanf: 7044

@@ -69,11 +69,26 @@ class va_tanf_has_nonparticipating_relative(Variable):
         # each source separately so a loss cannot cancel another receipt.
         for month in months:
             sources = parameters(month).gov.hhs.tanf.cash.income.sources
+            # §305.4 A.37. Match the annual cents in the source and
+            # the monthly gross total before testing for other income.
+            gross = person("tanf_gross_unearned_income", month)
+            if month.start >= (2024, 7, 1):
+                p = parameters(month).gov.states.va.dss.tanf.income
+                interest = person("interest_income", period).astype(np.float64)
+                cents = np.rint(interest * 100)
+                limit = p.small_interest_limit * MONTHS_IN_YEAR * 100
+                exempt = where((cents > 0) & (cents < limit), cents, 0)
+                gross = (
+                    np.rint(gross.astype(np.float64) * MONTHS_IN_YEAR * 100) - exempt
+                )
+            relative &= gross == 0
             for source in (*sources.earned, *sources.unearned):
-                relative &= add(person, month, [source]) == 0
+                if source == "interest_income" and month.start >= (2024, 7, 1):
+                    relative &= cents == exempt
+                else:
+                    relative &= add(person, month, [source]) == 0
             for name in (
                 "tanf_gross_earned_income",
-                "tanf_gross_unearned_income",
                 "ssi",
             ):
                 relative &= person(name, month) == 0
