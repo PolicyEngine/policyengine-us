@@ -325,7 +325,7 @@
     household_child_care_subsidies: [0, 10_900]
 
 - name: NJ repair, preschool child charge and unrelated pooled bill in both orders.
-  period: 2026-09
+  period: 2026
   absolute_error_margin: 0.001
   input:
     people:
@@ -343,10 +343,10 @@
       c: {members: [p3, c3]}
       d: {members: [p4, c4]}
     spm_units:
-      a: {members: [p1, c1], nj_ccap_copay: 100}
-      b: {members: [p2, c2], nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 12_000}
-      c: {members: [p3, c3], nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 12_000}
-      d: {members: [p4, c4], nj_ccap_copay: 100}
+      a: {members: [p1, c1], nj_ccap_copay: &sept_copay {2026-09: 100}}
+      b: {members: [p2, c2], nj_ccap_copay: *sept_copay, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      c: {members: [p3, c3], nj_ccap_copay: *sept_copay, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      d: {members: [p4, c4], nj_ccap_copay: *sept_copay}
     households:
       a: {members: [p1, c1], state_code: NJ}
       b: {members: [p2, c2], state_code: NJ}
@@ -354,10 +354,10 @@
       d: {members: [p4, c4], state_code: NJ}
   output:
     # CC-230 (03/26): min(24_000 / 12, 1_265.66) - 100 or 12_000 / 12 - 100.
-    nj_ccap: [1_165.6600, 900.0000, 900.0000, 1_165.6600]
+    nj_ccap: {2026-09: [1_165.6600, 900.0000, 900.0000, 1_165.6600]}
 
 - name: NJ repair, preschool renewals at 20 and 19 hours in both orders.
-  period: 2026-09
+  period: 2026
   absolute_error_margin: 0.001
   input:
     people:
@@ -375,10 +375,10 @@
       c: {members: [p3, c3]}
       d: {members: [p4, c4]}
     spm_units:
-      a: {members: [p1, c1], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
-      b: {members: [p2, c2], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
-      c: {members: [p3, c3], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
-      d: {members: [p4, c4], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      a: {members: [p1, c1], nj_ccap_enrolled: true, nj_ccap_copay: &renewal_copay {2026-09: 100}, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      b: {members: [p2, c2], nj_ccap_enrolled: true, nj_ccap_copay: *renewal_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      c: {members: [p3, c3], nj_ccap_enrolled: true, nj_ccap_copay: *renewal_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      d: {members: [p4, c4], nj_ccap_enrolled: true, nj_ccap_copay: *renewal_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
     households:
       a: {members: [p1, c1], state_code: NJ}
       b: {members: [p2, c2], state_code: NJ}
@@ -386,10 +386,10 @@
       d: {members: [p4, c4], state_code: NJ}
   output:
     # At renewal only 20 hours qualifies for min(2_000, 1_265.66) - 100.
-    nj_ccap: [1_165.6600, 0.0000, 0.0000, 1_165.6600]
+    nj_ccap: {2026-09: [1_165.6600, 0.0000, 0.0000, 1_165.6600]}
 
 - name: NJ repair, ten hours during authorization and at renewal in both orders, plus a new sibling.
-  period: 2026-09
+  period: 2026
   absolute_error_margin: 0.001
   input:
     people:
@@ -411,11 +411,11 @@
       d: {members: [p4, c4]}
       e: {members: [p5, c5, sibling]}
     spm_units:
-      a: {members: [p1, c1], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
-      b: {members: [p2, c2], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
-      c: {members: [p3, c3], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
-      d: {members: [p4, c4], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
-      e: {members: [p5, c5, sibling], nj_ccap_enrolled: true, nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      a: {members: [p1, c1], nj_ccap_enrolled: true, nj_ccap_copay: &active_copay {2026-09: 100}, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      b: {members: [p2, c2], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      c: {members: [p3, c3], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      d: {members: [p4, c4], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      e: {members: [p5, c5, sibling], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
     households:
       a: {members: [p1, c1], state_code: NJ}
       b: {members: [p2, c2], state_code: NJ}
@@ -424,10 +424,10 @@
       e: {members: [p5, c5, sibling], state_code: NJ}
   output:
     # 10 < 20. Section 2.5 protects only the authorized place, 1_265.66 - 100.
-    nj_ccap: [1_165.6600, 0.0000, 0.0000, 1_165.6600, 1_165.6600]
+    nj_ccap: {2026-09: [1_165.6600, 0.0000, 0.0000, 1_165.6600, 1_165.6600]}
 
 - name: NJ repair, infant and school child with separate or pooled charges in both orders.
-  period: 2026-09
+  period: 2026
   absolute_error_margin: 0.001
   input:
     people:
@@ -453,11 +453,11 @@
       d: {members: [p4, i4, s4]}
       e: {members: [p5, i5, s5]}
     spm_units:
-      a: {members: [p1, i1, s1], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
-      b: {members: [p2, i2, s2], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
-      c: {members: [p3, i3, s3], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
-      d: {members: [p4, i4, s4], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
-      e: {members: [p5, i5, s5], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      a: {members: [p1, i1, s1], nj_ccap_copay: &pair_copay {2026-09: 125}, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      b: {members: [p2, i2, s2], nj_ccap_copay: *pair_copay, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      c: {members: [p3, i3, s3], nj_ccap_copay: *pair_copay, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      d: {members: [p4, i4, s4], nj_ccap_copay: *pair_copay, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      e: {members: [p5, i5, s5], nj_ccap_copay: *pair_copay, spm_unit_pre_subsidy_childcare_expenses: 27_600}
     households:
       a: {members: [p1, i1, s1], state_code: NJ}
       b: {members: [p2, i2, s2], state_code: NJ}
@@ -467,4 +467,4 @@
   output:
     # CC-230 (03/26): min(2_000, 1_591.66) + min(300, 596.77) - 125.
     # With no complete breakdown keep min(2_300, 1_591.66 + 596.77) - 125.
-    nj_ccap: [1_766.6600, 2_063.4300, 2_063.4300, 1_766.6600, 2_063.4300]
+    nj_ccap: {2026-09: [1_766.6600, 2_063.4300, 2_063.4300, 1_766.6600, 2_063.4300]}
