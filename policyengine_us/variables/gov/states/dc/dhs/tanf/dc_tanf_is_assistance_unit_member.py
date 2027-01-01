@@ -142,6 +142,8 @@ class dc_tanf_is_assistance_unit_member(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(d)",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=92",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
+        # Section 1.12, multiple generations in the home.
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=104",
     )
     defined_for = StateCode.DC
 
@@ -192,8 +194,11 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # A parent lives here, and both ids of every child of the unit name other
         # people than this adult. A caretaker relative joins the unit only if neither
         # parent lives in the home (4-205.15(d)). An adult who is pregnant can qualify
-        # alone, and a stepparent is in the unit by (a)(1A). The income of a minor
-        # parent's own parent counts by 4-205.22(d)(1), so relatives with income stay.
+        # alone, and a stepparent is in the unit by (a)(1A). Every adult beside a parent
+        # under 18 stays. That parent is a child too, so the minor's own parent, or a
+        # relative who looks after the minor, can share one unit with the minor and the
+        # baby (ESA Policy Manual, part IV, 1.4 and 1.12). If not, the income of the
+        # minor's own parent counts by 4-205.22(d)(1).
         linked = linked_child_count(person, year, related_child) > 0
         minor = linked & (person("age", year) < p.age_threshold.minor_child)
         # The income and savings of a parent on SSI count by 4-205.11(b), but the model
@@ -235,7 +240,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~person("is_pregnant", year)
             & ~spouse
             & ~more_children
-            & ~(home.any(minor) & (money > 0))
+            & ~home.any(minor)
         )
 
         # A parent is in the unit. A grown child or another relative isn't, but the

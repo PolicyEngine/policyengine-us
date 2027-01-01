@@ -609,6 +609,7 @@ RULED_READS = {
     # The helper these supplements share reads entered SSI to tell an older claim
     # from one based on age (_ssi_age_attainment.py).
     "mt_ssp": {"ssi"},
+    "nh_ssp": {"ssi"},
     "nj_ssp": {"ssi"},
     "nv_oss": {"ssi"},
     "vt_aabd_federal": {"ssi"},
@@ -767,6 +768,7 @@ READS_BY_COMPUTED_NAME = {
     "ca_state_supplement_person",
     "ia_ssa_federal",
     "mt_ssp",
+    "nh_ssp",
     "nj_ssp",
     "nv_oss",
     "ny_ssp",

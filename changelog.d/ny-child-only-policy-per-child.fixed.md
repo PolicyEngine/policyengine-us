@@ -1,1 +1,0 @@
-A New York Marketplace policy covering only children now charges the child rate for each child, up to three, instead of once per policy. At a single benchmark rate of $900 a month, a parent earning $77,460 with 19-year-old twins on the benchmark plan gets a 2025 premium tax credit of $4,251.60 instead of $0.
