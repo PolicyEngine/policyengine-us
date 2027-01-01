@@ -2071,3 +2071,36 @@
     social_security_retirement: 10_806
   output:
     medicaid_optional_senior_or_disabled_countable_income: 16_104
+
+# 1,500 - 50 - 25 - 93 Social Security tax = 1,332 a month, above the 1,330 limit.
+# The estimated withholding of 62.18 takes the second person to 1,269.82.
+- name: Illinois estimates withholding for a person without an entry beside one who enters zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 18_000
+        il_withheld_income_tax: 0
+      person2:
+        age: 70
+        employment_income: 18_000
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    households:
+      household1: {members: [person1], state_code: IL}
+      household2: {members: [person2], state_code: IL}
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: [15_984, 15_237.79]
+    is_optional_senior_or_disabled_income_eligible: [false, true]

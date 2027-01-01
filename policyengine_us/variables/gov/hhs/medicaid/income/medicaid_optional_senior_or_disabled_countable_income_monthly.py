@@ -19,6 +19,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_total,
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.il.dhs.aabd.income.earned.il_aabd_earned_income_after_exemption_person import (
     apply_earnings_schedule,
 )
@@ -262,15 +265,16 @@ def _illinois_countable_income(person, period, parameters, couple_computation):
     # unavailable. Cash AABD's wage-based child care deduction is inapplicable.
     # Section 120.372(d) takes child care off profits, which is not modeled:
     # childcare_expenses is net of subsidies that depend on Medicaid.
+    tax = gov.states.il.tax.income
+    wages = person("employment_income", period)
+    il_withholding = max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
     withheld = annual_input(person, period, "il_withheld_income_tax")
-    if withheld is None:
-        tax = gov.states.il.tax.income
-        wages = person("employment_income", period)
-        il_withholding = (
-            max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
+    if withheld is not None:
+        # Core stores zero for a person without an entry once another has one.
+        entered = reported(person, "il_withheld_income_tax", period.this_year)
+        il_withholding = where(
+            entered | ~np.any(entered), withheld / MONTHS_IN_YEAR, il_withholding
         )
-    else:
-        il_withholding = withheld / MONTHS_IN_YEAR
     # 120.362(b) exempts part of gross wages and net profits. These expenses
     # come out of wages, so none reduce profits before the exemption.
     il_remaining, il_expenses = apply_earnings_schedule(
