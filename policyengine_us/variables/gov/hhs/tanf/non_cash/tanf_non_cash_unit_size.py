@@ -31,9 +31,9 @@ class tanf_non_cash_unit_size(Variable):
 def snap_filing_group_size(spm_unit, period):
     """Number of people in the SNAP household, with the members who can't get SNAP.
 
-    An ineligible student isn't a member of the household (7 CFR 273.11(d)). A larger
+    Omit ineligible students and institution residents (7 CFR 273.11(d)). A larger
     SNAP unit can only be one that was entered directly, and it stays as entered.
     """
     size = spm_unit("spm_unit_size", period.this_year)
-    students = add(spm_unit, period, ["is_snap_ineligible_student"])
-    return max_(size - students, spm_unit("snap_unit_size", period))
+    nonmembers = add(spm_unit, period, ["is_snap_nonhousehold_member"])
+    return max_(size - nonmembers, spm_unit("snap_unit_size", period))

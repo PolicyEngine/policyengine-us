@@ -183,3 +183,88 @@
         # defined_for = StateCode.DE -> ineligible and no benefit outside Delaware.
         de_ui_monetarily_eligible: false
         de_ui: 0
+
+# Claims filed on February 10, 2026. The regular base period is October 2024 to
+# September 2025 and the alternate one January to December 2025 (19 Del. C. § 3302(3)).
+# - Persons 1 and 2 were paid 9,200 in November 2025 and nothing before. Person 1 enters
+#   the regular base period, which is empty, and person 2 the alternate one, which
+#   applies.
+# - Person 3 was paid 300 in September 2025 and 400 in November 2025. That is 300 in the
+#   regular base period and 700 in the alternate one, entered here.
+- name: Case 6, first claims on the alternate base period.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [DE, DE, DE]
+    de_ui_high_quarter_wages: [0, 9_200, 400]
+    de_ui_second_high_quarter_wages: [0, 0, 300]
+    de_ui_base_period_wages: [0, 9_200, 700]
+    weeks_unemployed: [10, 10, 10]
+  output:
+    # 9,200 / 46 = 200, and 36 x 200 = 7,200 <= 9,200. 700 is below 720.
+    de_ui_monetarily_eligible: [false, true, false]
+    # The lesser of 26 x 200 = 5,200 and half of 9,200 = 4,600.
+    de_ui_maximum_benefit_amount: [0, 4_600, 0]
+    de_ui: [0, 2_000, 0]
+
+# An earlier claim filed on February 5, 2025 paid nothing. Its base period ended in
+# September 2024, so § 3315(6)b. takes away pay from October 1, 2024 to February 4, 2025
+# unless enough was earned in a new job. The new claims are as in Case 6.
+# - Persons 1 and 2 were paid 20,700 in November 2024 and 20,700 in late pay from the old
+#   job in November 2025. The first 20,700 is lost, so the regular base period (person 1)
+#   has nothing left. The alternate one (person 2) has only the second, all of it kept.
+# - Person 3 was paid 4,000 in January 2025, which is lost, 600 in March 2025 and 9,200 in
+#   late pay in November 2025. The regular base period has 600 left, below 720, so the
+#   alternate one applies: 9,200 and 4,600, with 9,200 and 600 left.
+# - Person 4 is the same, but was also paid 20,700 in November 2024, and 3,000 of the 9,200
+#   came from a new job. On the regular base period 25,300 / 46 is above the maximum of
+#   450 a week, and 3,000 < 10 x 450, so the wages from before the earlier claim are lost
+#   and 600 is left. The alternate one doesn't reach back to November 2024. Without the
+#   20,700 the regular one would give 4,600 / 46 = 100 a week, 3,000 would pass its test,
+#   and it would apply. Person 5 is person 4 with the regular one entered.
+- name: Case 7, second benefit years on the alternate base period.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [DE, DE, DE, DE, DE]
+    de_ui_high_quarter_wages: [20_700, 20_700, 9_200, 9_200, 20_700]
+    de_ui_second_high_quarter_wages: [0, 0, 4_600, 4_600, 4_600]
+    de_ui_base_period_wages: [20_700, 20_700, 13_800, 13_800, 25_300]
+    de_ui_high_quarter_wages_after_removal: [0, 20_700, 9_200, 9_200, 600]
+    de_ui_second_high_quarter_wages_after_removal: [0, 0, 600, 600, 0]
+    de_ui_base_period_wages_after_removal: [0, 20_700, 9_800, 9_800, 600]
+    unemployment_insurance_has_prior_benefit_year: [true, true, true, true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [0, 0, 0, 3_000, 3_000]
+    weeks_unemployed: [11, 11, 11, 11, 11]
+  output:
+    # With all wages, persons 3 and 4 have 13,800 / 46 = 300 a week: 10 x 300 = 3,000.
+    de_ui_meets_requalifying_test: [false, false, false, true, false]
+    de_ui_monetarily_eligible: [false, true, true, true, false]
+    # 20,700 / 46 = 450. 9,800 / 46 = 213.04 -> 213.
+    # Half of 20,700 = 10,350, half of 9,800 = 4,900 and half of 13,800 = 6,900 are each
+    # less than 26 times the weekly amount.
+    de_ui_maximum_benefit_amount: [0, 10_350, 4_900, 6_900, 0]
+    # 11 x 450, 11 x 213 and 11 x 300.
+    de_ui: [0, 4_950, 2_343, 3_300, 0]
+
+# An earlier claim filed on February 5, 2025 paid nothing. The new claim is as in Case 6.
+# The claimant was paid 600 in March 2025 by the old job and 8,600 in November 2025 by a
+# new one. Person 1 enters the regular base period, October 2024 to September 2025, with
+# 600. Its weekly amount is the $20 minimum, so 8,600 meets the 10-times test, but 600 is
+# below 720. So the alternate one applies, January to December 2025 (person 2).
+- name: Case 8, the 10-times test met and too few wages in the regular base period.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [DE, DE]
+    de_ui_high_quarter_wages: [600, 8_600]
+    de_ui_second_high_quarter_wages: [0, 600]
+    de_ui_base_period_wages: [600, 9_200]
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [8_600, 8_600]
+    weeks_unemployed: [10, 10]
+  output:
+    de_ui_meets_requalifying_test: [true, true]
+    de_ui_monetarily_eligible: [false, true]
+    # 9,200 / 46 = 200 a week.
+    de_ui: [0, 2_000]

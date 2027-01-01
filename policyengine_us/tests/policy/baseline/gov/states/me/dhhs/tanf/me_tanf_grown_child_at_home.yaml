@@ -1,0 +1,211 @@
+# Rule 124A II A(2), E(2) and F(1). With no shelter costs or income,
+# two people get 9 x $686 + 3 x $705 = $8,289 in 2026.
+# Three get 9 x $917 + 3 x $943 = $11,082.
+- name: A college student living with a participating parent leaves the grant.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      student: {age: 19, person_id: 2, parent_1_id: 1, is_full_time_student: true, is_in_secondary_school: false}
+      child: {age: 10, person_id: 3}
+    households:
+      home: {members: [parent, student, child], state_code: ME}
+  output:
+    me_tanf_is_assistance_unit_member: {2026-01: [true, false, true]}
+    me_tanf: 8_289
+
+- name: A grown child's wages do not count under Rule 120A IV E(4).
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      worker: {age: 23, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 30_000}
+      child: {age: 8, person_id: 3}
+    households:
+      home: {members: [parent, worker, child], state_code: ME}
+  output:
+    me_tanf_countable_income: 0.0000
+    me_tanf: 8_289
+
+- name: The second parent ID alone identifies the participating parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      adult: {age: 19, person_id: 2, parent_2_id: 1}
+      child: {age: 10, person_id: 3}
+    households:
+      home: {members: [parent, adult, child], state_code: ME}
+  output:
+    me_tanf: 8_289
+
+- name: A child out of school turns 18 in July.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      older:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_in_secondary_school: false
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+      younger: {age: 10, person_id: 3}
+    households:
+      home: {members: [parent, older, younger], state_code: ME}
+  output:
+    # 6 x $917 + 3 x $686 + 3 x $705.
+    me_tanf: 9_675
+
+- name: Without parent IDs the student could be a caretaker.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      student: {age: 19, is_full_time_student: true, is_in_secondary_school: false}
+      child: {age: 10}
+    households:
+      home: {members: [parent, student, child], state_code: ME}
+  output:
+    me_tanf: 11_082
+
+- name: A full-time secondary pupil aged 20 is still dependent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      pupil: {age: 20, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+      child: {age: 10, person_id: 3}
+    households:
+      home: {members: [parent, pupil, child], state_code: ME}
+  output:
+    me_tanf: 11_082
+
+- name: A daughter who has her own child at home stays in the grant.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      daughter: {age: 20, person_id: 2, parent_1_id: 1}
+      child: {age: 10, person_id: 3}
+      baby: {age: 1, person_id: 4, parent_1_id: 2}
+    households:
+      home: {members: [parent, daughter, child, baby], state_code: ME}
+  output:
+    # 9 x $1,155 + 3 x $1,187.
+    me_tanf: 13_956
+
+- name: A parent ID in the first home leaves the second home unchanged.
+  period: 2026
+  input:
+    people:
+      a: {age: 45, person_id: 1}
+      b: {age: 19, person_id: 2, parent_1_id: 1, is_full_time_student: true}
+      c: {age: 10, person_id: 3}
+      d: {age: 45, person_id: 4}
+      e: {age: 19, person_id: 5, is_full_time_student: true}
+      f: {age: 10, person_id: 6}
+    tax_units:
+      linked: {members: [a, b, c]}
+      unknown: {members: [d, e, f]}
+    spm_units:
+      linked: {members: [a, b, c]}
+      unknown: {members: [d, e, f]}
+    households:
+      linked: {members: [a, b, c], state_code: ME}
+      unknown: {members: [d, e, f], state_code: ME}
+  output:
+    me_tanf: [8_289, 11_082]
+
+- name: A parent ID in the second home leaves the first home unchanged.
+  period: 2026
+  input:
+    people:
+      d: {age: 45, person_id: 4}
+      e: {age: 19, person_id: 5, is_full_time_student: true}
+      f: {age: 10, person_id: 6}
+      a: {age: 45, person_id: 1}
+      b: {age: 19, person_id: 2, parent_1_id: 1, is_full_time_student: true}
+      c: {age: 10, person_id: 3}
+    tax_units:
+      unknown: {members: [d, e, f]}
+      linked: {members: [a, b, c]}
+    spm_units:
+      unknown: {members: [d, e, f]}
+      linked: {members: [a, b, c]}
+    households:
+      unknown: {members: [d, e, f], state_code: ME}
+      linked: {members: [a, b, c], state_code: ME}
+  output:
+    me_tanf: [11_082, 8_289]
+
+- name: Only the child on SSI gets a dependent allocation in either home.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income_before_lsr: 12_000}
+      on_ssi: {age: 9, person_id: 2, parent_1_id: 1, ssi: 7_200}
+      child: {age: 10, person_id: 3, parent_1_id: 1}
+      adult: {age: 19, person_id: 4, parent_1_id: 1}
+      other: {age: 45, person_id: 5, employment_income_before_lsr: 12_000}
+      other_ssi: {age: 9, person_id: 6, parent_1_id: 5, ssi: 7_200}
+      other_child: {age: 10, person_id: 7, parent_1_id: 5}
+    tax_units:
+      with_adult: {members: [parent, on_ssi, child, adult]}
+      without_adult: {members: [other, other_ssi, other_child]}
+    spm_units:
+      with_adult: {members: [parent, on_ssi, child, adult]}
+      without_adult: {members: [other, other_ssi, other_child]}
+    households:
+      with_adult: {members: [parent, on_ssi, child, adult], state_code: ME}
+      without_adult: {members: [other, other_ssi, other_child], state_code: ME}
+  output:
+    # Rule 120A IV B(4)(a). ($12,000 / 12 - $108) / 2 = $446.
+    # 9 x ($786 - $446 + $296) + 3 x ($805 - $446 + $303) = $7,710.
+    me_tanf: [7_710, 7_710]
+
+- name: Pregnancy, a reported child, or a resident spouse keeps an adult in the group.
+  period: 2026
+  input:
+    people:
+      parent: {age: 55, person_id: 1}
+      pregnant: {age: 19, person_id: 2, parent_1_id: 1, is_pregnant: true}
+      caretaker: {age: 23, person_id: 3, parent_1_id: 1, own_children_in_household: 1}
+      married: {age: 24, person_id: 4, parent_1_id: 1}
+      spouse: {age: 25, person_id: 5}
+      child: {age: 1, person_id: 6}
+    marital_units:
+      parent: {members: [parent]}
+      pregnant: {members: [pregnant]}
+      caretaker: {members: [caretaker]}
+      couple: {members: [married, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, pregnant, caretaker, married, spouse, child], state_code: ME}
+  output:
+    me_tanf_is_assistance_unit_member: {2026-01: [true, true, true, true, true, true]}
+
+- name: Zero IDs and a parent outside the grant leave possible caretakers in it.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, parent_1_id: 0, parent_2_id: 0, ssi: 7_200}
+      sibling: {age: 23, person_id: 2, parent_1_id: 1, parent_2_id: 0}
+      adult: {age: 19, person_id: 3, parent_1_id: 0, parent_2_id: 0}
+      child: {age: 10, person_id: 4, parent_1_id: 1, parent_2_id: 0}
+    households:
+      home: {members: [parent, sibling, adult, child], state_code: ME}
+  output:
+    me_tanf_is_assistance_unit_member: {2026-01: [false, true, true, true]}

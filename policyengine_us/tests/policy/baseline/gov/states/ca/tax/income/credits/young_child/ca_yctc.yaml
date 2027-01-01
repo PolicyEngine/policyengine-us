@@ -1267,3 +1267,45 @@
     ca_agi: -1_500
     # FTB 3514 line 23b leaves -1,500 - 0 + 0 = -1,500.
     ca_yctc: 1_229
+
+- name: 2026 self-employment loss at the limit keeps the young child credit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income: -36_852
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 8, limit of $36,852:
+    # https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+    ca_yctc: 1_229
+
+- name: 2026 self-employment loss one dollar above the limit gets no young child credit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income: -36_853
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 8, limit of $36,852:
+    # https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+    ca_yctc: 0
