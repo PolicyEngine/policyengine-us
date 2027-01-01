@@ -228,24 +228,29 @@ def payment_standard(families, period, parameters, size, no_shelter_cost=False):
         )
     # Entered rent is already net of subsidy. Never request calculated
     # rent here, since it depends on housing assistance.
+    remaining = gross_rent
     if has_input_for_period(simulation, "rent", year):
-        reported_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
-        # DCF 2420.0342. Allocate only the remaining net rent to
-        # unreported months, allowing one cent of rounding per report.
-        report_count = 0
-        for month in year.get_subperiods(MONTH):
-            if has_input_for_period(simulation, "fl_tca_tenant_rent", month):
-                amount = spm_unit("fl_tca_tenant_rent", month)
-                report_count = report_count + (amount >= 0)
-                reported_rent = reported_rent - max_(cents(amount), 0)
+        net_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+        remaining = where(gross_rent == 0, net_rent, gross_rent)
+        tenant_rent = where(gross_rent == 0, net_rent, tenant_rent)
+
+    # DCF 2420.0342 uses the obligation for each month. We spread the
+    # balance evenly across missing months, allowing a cent per report.
+    report_count = 0
+    for month in year.get_subperiods(MONTH):
+        if has_input_for_period(simulation, "fl_tca_tenant_rent", month):
+            amount = spm_unit("fl_tca_tenant_rent", month)
+            report_count = report_count + (amount >= 0)
+            remaining = remaining - max_(cents(amount), 0)
+    if np.any(report_count):
         remaining_months = max_(MONTHS_IN_YEAR - report_count, 1)
-        # Keep annual cents for the shelter threshold comparison.
-        reported_rent = where(
-            reported_rent > report_count,
-            reported_rent * MONTHS_IN_YEAR / remaining_months,
-            0,
+        # Keep annual cents. Gross rent only bounds the tenant's share
+        # because a subsidy may have covered part of a reported month.
+        share = where(
+            remaining > report_count, remaining * MONTHS_IN_YEAR / remaining_months, 0
         )
-        tenant_rent = where(gross_rent == 0, reported_rent, tenant_rent)
+        estimate = where(gross_rent == 0, share, np.minimum(tenant_rent, share))
+        tenant_rent = where(report_count > 0, estimate, tenant_rent)
     if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
         rent = spm_unit("fl_tca_tenant_rent", period)
         tenant_rent = where(rent >= 0, cents(rent) * MONTHS_IN_YEAR, tenant_rent)
