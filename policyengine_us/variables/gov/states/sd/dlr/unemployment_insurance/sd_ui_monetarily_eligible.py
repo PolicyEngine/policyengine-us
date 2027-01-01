@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.states._ui_wages_left import (
     ui_wages_left_fit,
 )
 from policyengine_us.variables.gov.states.sd.dlr.unemployment_insurance._wages_used import (
+    claim_wages,
     wages_used,
 )
 
@@ -49,10 +50,10 @@ class sd_ui_monetarily_eligible(Variable):
     could not happen. They compare the wages left with the full record and do
     not check whether the full record itself is possible.
 
-    The 20-times test is exact to the cent. Wages that carry into a later year
-    grow with incomes, while the weekly amount has a fixed maximum. So wages just
-    short of the limit can reach it in the later year. Enter them again for that
-    year to avoid this.
+    The 20-times test is exact to the cent. A claim that began last year, entered
+    with a negative start day, keeps last year's wages. Without that day, wages that
+    carry into a later year grow with incomes, while the weekly amount has a fixed
+    maximum. So wages just short of the limit can then reach it.
     """
 
     value_type = bool
@@ -71,13 +72,14 @@ class sd_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sd.dlr.unemployment_insurance
         meets_test = person("sd_ui_meets_requalifying_test", period)
+        wages = claim_wages(person)
         high_quarter_wages = wages_used(person, period, "sd_ui_high_quarter_wages")
         total_left, high_quarter_left = read_wages_left(
-            person, period, "sd_ui_base_period_wages", "sd_ui_high_quarter_wages"
+            wages, period, "sd_ui_base_period_wages", "sd_ui_high_quarter_wages"
         )
         wba = person("sd_ui_weekly_benefit_amount", period)
-        total = person("sd_ui_base_period_wages", period)
-        high_quarter = person("sd_ui_high_quarter_wages", period)
+        total = wages("sd_ui_base_period_wages", period)
+        high_quarter = wages("sd_ui_high_quarter_wages", period)
         # Rounding to a millionth of a dollar removes float64 noise, so that wages
         # exactly at the limit meet it.
         wages_outside_high_quarter = np.round(

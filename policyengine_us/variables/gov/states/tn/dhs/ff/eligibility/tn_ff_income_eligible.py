@@ -22,10 +22,9 @@ class tn_ff_income_eligible(Variable):
         )
         p = parameters(period).gov.states.tn.dhs.ff
         unit_size = assistance_unit_size(spm_unit, period)
-        need_size = min_(unit_size, p.payment.max_family_size)
-        gross_size = min_(unit_size, p.income.max_group_size)
-        need = p.payment.consolidated_need_standard[need_size]
-        gis = p.income.gross_income_standard[gross_size]
+        capped_size = min_(unit_size, p.income.max_group_size)
+        need = p.payment.consolidated_need_standard[capped_size]
+        gis = p.income.gross_income_standard[capped_size]
         countable = spm_unit("tn_ff_countable_income", period)
         return (gross_income <= gis) & (countable < need)
 
@@ -36,11 +35,10 @@ class tn_ff_income_eligible(Variable):
 
         p = parameters(period).gov.states.tn.dhs.ff
         unit_size = assistance_unit_size(spm_unit, period)
-        need_size = min_(unit_size, p.payment.max_family_size)
-        gross_size = min_(unit_size, p.income.max_group_size)
+        capped_size = min_(unit_size, p.income.max_group_size)
 
-        cns = p.payment.consolidated_need_standard[need_size]
-        gis = p.income.gross_income_standard[gross_size]
+        cns = p.payment.consolidated_need_standard[capped_size]
+        gis = p.income.gross_income_standard[capped_size]
         gross_income_test = gross_income <= gis
 
         countable_income = spm_unit("tn_ff_countable_income", period)
