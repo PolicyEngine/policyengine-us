@@ -134,3 +134,107 @@
   output:
     # The same four homes in reverse.
     mn_income_tax_before_refundable_credits: [1_449.4500, 1_128.4500, 1_374.9500, 928.4500]
+
+- name: A spouse flag on another return preserves the spouse's 529 credit
+  period: 2026
+  input: &spouse_flag
+    people:
+      a1: &earner_a {age: 45, employment_income: 60_000}
+      a2: &spouse_a {age: 43, is_tax_unit_spouse: true}
+      b1: &earner_b {age: 40, employment_income: 60_000}
+      b2: &spouse_b {age: 38, investment_in_529_plan_indv: 1_000}
+      child: &child_b {age: 8}
+    marital_units:
+      couple_a: &pair_a {members: [a1, a2]}
+      couple_b: &pair_b {members: [b1, b2]}
+      minor: &minor_b {members: [child]}
+    tax_units: &returns_ab
+      a: *pair_a
+      b: &return_b {members: [b1, b2, child]}
+    spm_units: *returns_ab
+    households:
+      a: &family_a {members: [a1, a2], state_code: MN}
+      b: &family_b {members: [b1, b2, child], state_code: MN}
+  output:
+    # M1529 line 1 includes the spouse's payment. A paid $0, B gets 50% of $1,000.
+    mn_529_contribution_credit: [0.0000, 500.0000]
+
+- name: A spouse flag on a later return preserves the spouse's 529 credit
+  period: 2026
+  input: &spouse_flag_reverse
+    people:
+      b1: *earner_b
+      b2: *spouse_b
+      child: *child_b
+      a1: *earner_a
+      a2: *spouse_a
+    marital_units: {couple_b: *pair_b, minor: *minor_b, couple_a: *pair_a}
+    tax_units: &returns_ba {b: *return_b, a: *pair_a}
+    spm_units: *returns_ba
+    households: {b: *family_b, a: *family_a}
+  output:
+    # B gets 50% of $1,000 and A paid nothing.
+    mn_529_contribution_credit: [500.0000, 0.0000]
+
+- name: A head flag on another return preserves the spouse's 529 credit
+  period: 2026
+  input:
+    <<: *spouse_flag
+    people:
+      a1: &head_a {<<: *earner_a, is_tax_unit_head: true}
+      a2: &unmarked_a {age: 43}
+      b1: *earner_b
+      b2: *spouse_b
+      child: *child_b
+  output:
+    # A paid nothing and B gets 50% of $1,000.
+    mn_529_contribution_credit: [0.0000, 500.0000]
+
+- name: A head flag on a later return preserves the spouse's 529 credit
+  period: 2026
+  input:
+    <<: *spouse_flag_reverse
+    people:
+      b1: *earner_b
+      b2: *spouse_b
+      child: *child_b
+      a1: *head_a
+      a2: *unmarked_a
+  output:
+    # B gets 50% of $1,000 and A paid nothing.
+    mn_529_contribution_credit: [500.0000, 0.0000]
+
+- name: A spouse flag on another return preserves the spouse's 529 subtraction
+  period: 2026
+  input:
+    <<: *spouse_flag
+    tax_units:
+      a: *pair_a
+      b: &subtract_b {<<: *return_b, mn_529_benefit_choice: SUBTRACTION}
+  output:
+    # A paid nothing. B elects the subtraction and the full $1,000 is below the cap.
+    mn_529_contribution_subtraction: [0.0000, 1_000.0000]
+
+- name: A spouse flag on a later return preserves the spouse's 529 subtraction
+  period: 2026
+  input:
+    <<: *spouse_flag_reverse
+    tax_units: {b: *subtract_b, a: *pair_a}
+  output:
+    # B subtracts the full $1,000 and A paid nothing.
+    mn_529_contribution_subtraction: [1_000.0000, 0.0000]
+
+- name: An eligible borrower counts all qualified education loans
+  period: 2026
+  input:
+    state_code: MN
+    age: 35
+    employment_income: 30_000
+    adjusted_gross_income: 30_000
+    own_student_loan_payments: 2_600
+    student_loan_interest: 100
+    # $3,000 for a public college plus $2,000 for a for-profit college.
+    own_student_loan_amount_borrowed: 5_000
+  output:
+    # 290.0682 subd. 2(b): min(2,600 - 10% * 20,000, 100 + 10% * 5,000, 500).
+    mn_student_loan_credit: 500.0000

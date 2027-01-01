@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def credit_limit(tax_unit, period, parameters):
@@ -17,11 +20,36 @@ def credit_limit(tax_unit, period, parameters):
     return max_(0, where(joint, first - second, maximum))
 
 
+def own_dependents(tax_unit, period):
+    """Keep another return's role flags from excluding a spouse's payment."""
+    person = tax_unit.members
+    dependent = person("is_tax_unit_dependent", period)
+    flags = ("is_tax_unit_head", "is_tax_unit_spouse", "is_tax_unit_dependent")
+    entered = np.any([reported(person, flag, period) for flag in flags], axis=0)
+    if not entered.any():
+        return dependent
+    # Core fills blank flags with false when another return supplies one.
+    # Infer a couple only on returns without any role entries.
+    blank = (
+        ~tax_unit.project(tax_unit.any(entered))
+        & ~person.tax_unit("tax_unit_roles_supplied", period)
+        & ~person("is_separated", period)
+    )
+    marital_unit = person.marital_unit
+    unit = tax_unit.members_entity_id
+    couple = (
+        (marital_unit.nb_persons() == 2)
+        & (marital_unit.sum(blank) == 2)
+        & (marital_unit.min(unit) == marital_unit.max(unit))
+    )
+    return dependent & ~couple
+
+
 def net_529_contributions(tax_unit, period):
     # Schedule M1529, line 1 counts only what the filer and spouse paid.
     person = tax_unit.members
     payments = person("investment_in_529_plan_indv", period)
-    dependent = person("is_tax_unit_dependent", period)
+    dependent = own_dependents(tax_unit, period)
     total = tax_unit("investment_in_529_plan", period)
     # A total below the sum of the personal payments can't include them all:
     # it leaves the dependents' out, or only another home entered a total.
