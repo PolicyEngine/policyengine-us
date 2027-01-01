@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported as has_entry
 from policyengine_us.variables.gov.states.sc.dss.ccap._reported_person_input import (
     reported_person_input,
 )
@@ -57,6 +58,10 @@ class sc_ccap(Variable):
         unitemized = max_(family_expenses - spm_unit.sum(child_expenses), 0)
         covered = monthly_cap > 0
         share_of_bill = ~reported & (in_care | covered)
+        # A missing flag can be padded with False when another family
+        # answers. Only a child's own exclusion removes them from the split.
+        sharing = "shares_childcare_bill"
+        share_of_bill &= ~has_entry(person, sharing, year) | person(sharing, year)
         # If a child is below the minimum hours, split the bill by weekly hours,
         # as long as they are known for everyone who shares it. Else split evenly.
         hours = person("sc_ccap_weekly_care_hours", period)

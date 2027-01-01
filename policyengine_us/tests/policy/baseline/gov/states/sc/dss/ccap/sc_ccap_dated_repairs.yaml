@@ -72,3 +72,77 @@
       linked: *family
   output:
     sc_ccap: [0.0000, 11_076.0000]
+
+- name: A parent repeats the $6,000 total for only the ten-hour pupil
+  period: 2026
+  input: &assigned
+    people: &siblings
+      parent: &paying {<<: *worker, pre_subsidy_childcare_expenses: 6_000}
+      young: &off
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        shares_childcare_bill: false
+      pupil: &on
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 10
+        shares_childcare_bill: true
+    tax_units:
+      first: &three {members: [parent, young, pupil]}
+    spm_units:
+      assigned: &bill
+        <<: *three
+        tanf: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      first: &urban {<<: *home, members: [parent, young, pupil]}
+  output:
+    # The infant owes $0. The pupil's 10 hours fall below 15, so $0 of
+    # the single $6,000 bill qualifies.
+    sc_ccap: 0.0000
+
+- name: Two siblings without sharing entries split $6,000 by hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *assigned
+    people:
+      parent: *paying
+      young: &full {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      pupil: &short {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 10}
+  output:
+    # Only the infant qualifies. $6,000 x 40 / (40 + 10) = $4,800.
+    sc_ccap: 4_800.0000
+
+- name: A pupil's assigned bill leaves another family's hourly split intact
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &bill_pair
+    people:
+      <<: *siblings
+      adult: *paying
+      baby: *full
+      student: *short
+    tax_units:
+      first: *three
+      second: &second {members: [adult, baby, student]}
+    spm_units:
+      assigned: *bill
+      split: &split {<<: *bill, members: [adult, baby, student]}
+    households:
+      first: *urban
+      second: {<<: *home, members: [adult, baby, student]}
+  output:
+    sc_ccap: [0.0000, 4_800.0000]
+
+- name: Siblings sharing by hours come before a pupil with the entire bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *bill_pair
+    spm_units:
+      split: *split
+      assigned: *bill
+  output:
+    sc_ccap: [4_800.0000, 0.0000]
