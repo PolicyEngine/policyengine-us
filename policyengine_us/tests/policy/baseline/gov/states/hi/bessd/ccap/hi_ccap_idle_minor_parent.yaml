@@ -1,0 +1,209 @@
+# HAR 17-798.3-9(b)(3)(I). At $24,000 / 12 = $2,000 there is no fee.
+# 30 x 52 / 12 = 130 hours. The $600 monthly bills fit the registered
+# family limits of $600 for the four-year-old and $650 for the baby.
+- name: Only the applicant's own child qualifies when the minor parent is idle
+  period: 2026
+  input: &base
+    people: &people
+      g: &applicant {age: 45, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 24_000, weekly_hours_worked_before_lsr: 30}
+      m: &idle
+        <<: &minor {age: 17, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+        is_in_k12_school: false
+      o: &own
+        <<: &own_unpriced
+          <<: &care
+            tax_unit_role_input: DEPENDENT
+            immigration_status: CITIZEN
+            is_in_k12_school: false
+            childcare_hours_per_week: 30
+            hi_ccap_provider_category: REGISTERED_FAMILY
+          age: 4
+          person_id: 3
+          parent_1_id: 1
+        pre_subsidy_childcare_expenses: 7_200
+      b: &baby
+        <<: &baby_unpriced
+          <<: &unlinked {<<: *care, age: 1, person_id: 4}
+          parent_1_id: 2
+        pre_subsidy_childcare_expenses: 7_200
+    tax_units:
+      t: &family {members: [g, m, o, b]}
+    spm_units:
+      s: &unit {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 14_400, takes_up_tanf_if_eligible: false}
+    households:
+      h: &home {<<: *family, state_code: HI}
+  output: &one
+    hi_ccap_eligible_child:
+      2026-01: [false, false, true, false]
+    # Only the four-year-old gets 12 x $600.
+    hi_child_care_subsidies: 7_200.0000
+
+- name: No eligible child when only the idle minor parent's baby needs care
+  period: 2026
+  input:
+    people: {g: *applicant, m: *idle, b: *baby}
+    tax_units:
+      t: {members: &three [g, m, b]}
+    spm_units:
+      s: {<<: *unit, members: *three, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      h: {<<: *home, members: *three}
+  output:
+    hi_ccap_eligible_child:
+      2026-01: [false, false, false]
+    # The only bill is the baby's, so 12 x $0.
+    hi_child_care_subsidies: 0.0000
+
+- name: The baby retains a share of an unitemized bill
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, o: *own_unpriced, b: *baby_unpriced}
+  # Only one share of $14,400 / 2 is payable.
+  output: *one
+
+- name: Both younger children have school entries but the minor parent has none
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: *minor}
+  output: &both
+    hi_ccap_eligible_child:
+      2026-01: [false, false, true, true]
+    # School may continue, so 12 x ($600 + $600).
+    hi_child_care_subsidies: 14_400.0000
+
+- name: A negative full-time entry leaves part-time school open
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_full_time_student: false}}
+  # Possible part-time attendance preserves 12 x $1,200.
+  output: *both
+
+- name: The minor parent attends school
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &pupil {<<: *minor, is_in_k12_school: true}}
+  # School qualifies under (D), so 12 x $1,200.
+  output: *both
+
+- name: Half-time study outside K-12 qualifies the minor parent
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *idle, hi_ccap_is_at_least_half_time_student: true}}
+  # Study qualifies under (D), so 12 x $1,200.
+  output: *both
+
+- name: Work hours without reported wages show an activity
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *idle, weekly_hours_worked_before_lsr: 10}}
+  # The model still uses the applicant's hours for both bills, 12 x $1,200.
+  output: *both
+
+- name: No parent link identifies the baby as the minor's child
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, b: {<<: *unlinked, pre_subsidy_childcare_expenses: 7_200}}
+  # Neither bill is excluded, so 12 x $1,200.
+  output: *both
+
+- name: The minor rule ends at age 18
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *idle, age: 18}}
+  # The model keeps 12 x $1,200. By law only 12 x $600 is due.
+  output: *both
+
+- name: The baby also has an adult father in the home
+  period: 2026
+  input:
+    people:
+      <<: *people
+      b: {<<: *baby, parent_2_id: 5}
+      f: {age: 19, person_id: 5, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      t: {members: &five [g, m, o, b, f]}
+    spm_units:
+      s: {<<: *unit, members: *five}
+    households:
+      h: {<<: *home, members: *five}
+  output:
+    hi_ccap_eligible_child:
+      2026-01: [false, false, true, true, false]
+    # The adult link preserves both bills, 12 x $1,200.
+    hi_child_care_subsidies: 14_400.0000
+
+- name: August 6 change first applies to the September monthly period
+  period: 2021
+  input: *base
+  output:
+    hi_ccap:
+      # August pays $600 + $600. September pays only the older child's $600.
+      2021-08: 1_200.0000
+      2021-09: 600.0000
+
+- name: Idle minor parent before a missing entry and a pupil
+  period: 2026
+  input:
+    people:
+      <<: *people
+      g4: *applicant
+      m4: *minor
+      o4: *own
+      b4: *baby
+      g6: *applicant
+      m6: *pupil
+      o6: *own
+      b6: *baby
+    tax_units:
+      t: *family
+      t4: {members: &four [g4, m4, o4, b4]}
+      t6: {members: &six [g6, m6, o6, b6]}
+    spm_units:
+      s: *unit
+      s4: &unit4 {<<: *unit, members: *four}
+      s6: &unit6 {<<: *unit, members: *six}
+    households:
+      h: *home
+      h4: &home4 {<<: *home, members: *four}
+      h6: &home6 {<<: *home, members: *six}
+  output:
+    hi_ccap_eligible_child:
+      2026-01: [false, false, true, false, false, false, true, true, false, false, true, true]
+    # One, two and two bills at 12 x $600 each.
+    hi_child_care_subsidies: [7_200.0000, 14_400.0000, 14_400.0000]
+
+- name: Pupil before a missing entry and an idle minor parent
+  period: 2026
+  input:
+    people:
+      g6: *applicant
+      m6: *pupil
+      o6: *own
+      b6: *baby
+      g4: *applicant
+      m4: *minor
+      o4: *own
+      b4: *baby
+      g: *applicant
+      m: *idle
+      o: *own
+      b: *baby
+    tax_units:
+      t6: {members: *six}
+      t4: {members: *four}
+      t: *family
+    spm_units: {s6: *unit6, s4: *unit4, s: *unit}
+    households: {h6: *home6, h4: *home4, h: *home}
+  output:
+    hi_ccap_eligible_child:
+      2026-01: [false, false, true, true, false, false, true, true, false, false, true, false]
+    # Two, two and one bills at 12 x $600 each.
+    hi_child_care_subsidies: [14_400.0000, 14_400.0000, 7_200.0000]

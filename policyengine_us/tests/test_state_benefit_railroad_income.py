@@ -477,12 +477,6 @@ GA_TANF = (
     "1318). These lists reached main after this pull request's last review "
     "round, so a follow-up adds railroad benefits to them."
 )
-IA_FIP = (
-    "Employees' Manual 4-E, page 29, counts railroad retirement as unearned "
-    "income: what the person receives, plus the Medicare premium. This list "
-    "reached main after this pull request's reviews, so a follow-up adds railroad "
-    "benefits to it. PolicyEngine/policyengine-us#13199 tracks it."
-)
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
 _STATE_CODE = "variables/gov/states/"
@@ -513,7 +507,6 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/incapacity/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
-    _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
     _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
         "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
         "only the Social Security-equivalent share of tier 1, which has no input "
@@ -540,10 +533,9 @@ NO_RAILROAD_INCOME = {
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
     _STATES + "tx/tdhca/ceap/vulnerable/disability_indicators.yaml": SIGNAL,
-    # Read both with the per-applicant income rules that
+    # Read it with the per-applicant income rules that
     # PolicyEngine/policyengine-us#12304 tracks.
     _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
-    _STATE_CODE + "wa/dcyf/eceap/wa_eceap_income_eligible.py": ECEAP,
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
@@ -947,6 +939,9 @@ FEDERAL_GAPS = {
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
     "aca_ptc_before_filing_gate": "Credit before the return: WA premium help",
+    "aca_ptc_before_filing_gate_by_month": (
+        "Monthly credit before the return: California's premium subsidy"
+    ),
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of

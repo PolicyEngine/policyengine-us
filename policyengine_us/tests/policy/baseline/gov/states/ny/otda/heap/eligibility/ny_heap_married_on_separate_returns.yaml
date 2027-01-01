@@ -1,0 +1,366 @@
+# 18 NYCRR 393.4(c)(1)(iii) and 398-4.5(a) cover an SSI couple living
+# alone regardless of filing status. No case supplies marital units.
+- name: A family reports a marriage across separate returns.
+  period: 2026
+  input: &married
+    people:
+      a: &first
+        age: 69
+        employment_income: 12_000
+        ssi:
+          2026-01: 266.75
+          2026-02: 266.75
+          2026-03: 266.75
+          2026-04: 266.75
+          2026-05: 266.75
+          2026-06: 266.75
+          2026-07: 266.75
+          2026-08: 266.75
+          2026-09: 266.75
+          2026-10: 266.75
+          2026-11: 266.75
+          2026-12: 266.75
+        ssi_federal_living_arrangement:
+          2026-01: OWN_HOUSEHOLD
+          2026-02: OWN_HOUSEHOLD
+          2026-03: OWN_HOUSEHOLD
+          2026-04: OWN_HOUSEHOLD
+          2026-05: OWN_HOUSEHOLD
+          2026-06: OWN_HOUSEHOLD
+          2026-07: OWN_HOUSEHOLD
+          2026-08: OWN_HOUSEHOLD
+          2026-09: OWN_HOUSEHOLD
+          2026-10: OWN_HOUSEHOLD
+          2026-11: OWN_HOUSEHOLD
+          2026-12: OWN_HOUSEHOLD
+      b: &second {<<: *first, age: 67}
+    tax_units: &separate
+      first: {members: [a]}
+      second: {members: [b]}
+    families:
+      pair: &couple {members: [a, b], is_married: true}
+    spm_units:
+      home: &gas {members: [a, b], heating_type: NATURAL_GAS, gas_expense: 1200, snap: 0, tanf: 0}
+    households:
+      home: &ny {members: [a, b], state_code: NY}
+  output:
+    # $24,000 / 12 + $533.50 = $2,533.50 > $2,291. SSI gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: The SPM unit reports the marriage.
+  period: 2026
+  input:
+    <<: *married
+    families: &blank {pair: {members: [a, b]}}
+    spm_units:
+      home: {<<: *gas, spm_unit_is_married: true}
+  output:
+    # SSI gives Tier I despite $2,533.50 > $2,291. $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: Both returns report cohabiting spouses.
+  period: 2026
+  input:
+    <<: *married
+    families: *blank
+    tax_units:
+      first: &reported {members: [a], cohabitating_spouses: true}
+      second: {members: [b], cohabitating_spouses: true}
+  output:
+    # Both returns identify the couple. Tier I pays $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: Both recipients claim SSI as a couple in January.
+  period: 2026
+  input:
+    <<: *married
+    families: *blank
+    people:
+      a: {<<: *first, ssi_couple_computation_applies: {2026-01: true}}
+      b: {<<: *second, ssi_couple_computation_applies: {2026-01: true}}
+  output:
+    # The joint SSI claim gives Tier I. $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: Two siblings leave all marriage entries blank.
+  period: 2026
+  input:
+    <<: *married
+    families: *blank
+  output:
+    # $2,291 < $2,533.50 <= $4,542. Tier II pays $400 + $35.
+    ny_heap_categorically_eligible: false
+    ny_heap: 435.0000
+
+- name: Only one return reports cohabiting spouses.
+  period: 2026
+  input:
+    <<: *married
+    families: *blank
+    tax_units: {<<: *separate, first: *reported}
+  output:
+    # Nobody else lives there to be the spouse. SSI gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: The couple earns just below the maximum.
+  period: 2026
+  input:
+    <<: *married
+    people:
+      a: {<<: *first, employment_income: 24_000}
+      b: {<<: *second, employment_income: 24_000}
+  output:
+    # $48,000 / 12 + $533.50 = $4,533.50 < $4,542. SSI gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: The couple earns above the maximum.
+  period: 2026
+  input:
+    <<: *married
+    people:
+      a: {<<: *first, employment_income: 24_600}
+      b: {<<: *second, employment_income: 24_600}
+  output:
+    # $49,200 / 12 + $533.50 = $4,633.50 > $4,542. SSI gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: The couple already meets the Tier I income limit.
+  period: 2026
+  input:
+    <<: *married
+    people:
+      a: {<<: *first, employment_income: 9_000}
+      b: {<<: *second, employment_income: 9_000}
+  output:
+    # $18,000 / 12 + $533.50 = $2,033.50 < $2,291. Either route pays $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: The married SSI recipients exceed the 2023 maximum.
+  period: 2023
+  input:
+    <<: *married
+    people:
+      a: &younger
+        age: 45
+        employment_income: 21_600
+        ssi:
+          2023-01: 136.50
+          2023-02: 136.50
+          2023-03: 136.50
+          2023-04: 136.50
+          2023-05: 136.50
+          2023-06: 136.50
+          2023-07: 136.50
+          2023-08: 136.50
+          2023-09: 136.50
+          2023-10: 136.50
+          2023-11: 136.50
+          2023-12: 136.50
+        ssi_federal_living_arrangement:
+          2023-01: OWN_HOUSEHOLD
+          2023-02: OWN_HOUSEHOLD
+          2023-03: OWN_HOUSEHOLD
+          2023-04: OWN_HOUSEHOLD
+          2023-05: OWN_HOUSEHOLD
+          2023-06: OWN_HOUSEHOLD
+          2023-07: OWN_HOUSEHOLD
+          2023-08: OWN_HOUSEHOLD
+          2023-09: OWN_HOUSEHOLD
+          2023-10: OWN_HOUSEHOLD
+          2023-11: OWN_HOUSEHOLD
+          2023-12: OWN_HOUSEHOLD
+      b: {<<: *younger, age: 43}
+  output:
+    # $43,200 / 12 + $273 = $3,873 > $3,730. SSI gives $500 + $41 + $35.
+    ny_heap_categorically_eligible: true
+    ny_heap: 576.0000
+
+- name: Three SSI recipients cannot qualify as a couple.
+  period: 2026
+  input:
+    people: {a: *first, b: *second, c: {<<: *first, age: 45}}
+    tax_units: {<<: *separate, third: {members: [c]}}
+    families: {family: {<<: *couple, members: [a, b, c]}}
+    spm_units: {home: {<<: *gas, members: [a, b, c]}}
+    households: {home: {<<: *ny, members: [a, b, c]}}
+  output:
+    # $2,887 < 3 x ($1,000 + $266.75) = $3,800.25 < $5,611. $400 + $35.
+    ny_heap_categorically_eligible: false
+    ny_heap: 435.0000
+
+- name: Only one spouse receives SSI.
+  period: 2026
+  input:
+    <<: *married
+    people:
+      a: *first
+      b: {<<: *second, ssi: 0, receives_ssi: false}
+  output:
+    # $2,000 + $266.75 = $2,266.75 < $2,291. Income alone gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: false
+    ny_heap: 496.0000
+
+- name: A head and spouse share a return.
+  period: 2026
+  input:
+    <<: *married
+    families: *blank
+    tax_units: {joint: {members: [a, b]}}
+  output:
+    # A shared return identifies the couple. $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: The married couple precedes the siblings.
+  period: 2026
+  input: &two
+    people: {a: *first, b: *second, c: *first, d: *second}
+    tax_units:
+      <<: *separate
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families:
+      pair: *couple
+      siblings: &siblings {members: [c, d]}
+    spm_units: {home: *gas, other: &other {<<: *gas, members: [c, d]}}
+    households: {home: *ny, other: &other_ny {<<: *ny, members: [c, d]}}
+  output:
+    # Both get $400 + $35. Only the first home gets $61 more.
+    ny_heap_categorically_eligible: [true, false]
+    ny_heap: [496.0000, 435.0000]
+
+- name: The siblings precede the married couple.
+  period: 2026
+  input:
+    <<: *two
+    people: {c: *first, d: *second, a: *first, b: *second}
+    tax_units: {third: {members: [c]}, fourth: {members: [d]}, first: {members: [a]}, second: {members: [b]}}
+    families: {siblings: *siblings, pair: *couple}
+    spm_units: {other: *other, home: *gas}
+    households: {other: *other_ny, home: *ny}
+  output:
+    # Both get $400 + $35. Only the second home gets $61 more.
+    ny_heap_categorically_eligible: [false, true]
+    ny_heap: [435.0000, 496.0000]
+
+- name: The couple pays for heat through rent.
+  period: 2026
+  input:
+    <<: *married
+    spm_units:
+      home: {members: [a, b], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, snap: 0, tanf: 0}
+  output:
+    # At $2,533.50 SSI raises the rent benefit from $45 to $50.
+    ny_heap_categorically_eligible: true
+    ny_heap: 50.0000
+
+- name: Only one return reports cohabiting spouses above the 2023 maximum.
+  period: 2023
+  input:
+    <<: *married
+    people: {a: *younger, b: {<<: *younger, age: 43}}
+    families: *blank
+    tax_units: {<<: *separate, first: *reported}
+  output:
+    # $43,200 / 12 + $273 = $3,873 > $3,730. SSI gives $500 + $41 + $35.
+    ny_heap_categorically_eligible: true
+    ny_heap: 576.0000
+
+- name: Only one recipient claims SSI as a couple in January.
+  period: 2026
+  input:
+    <<: *married
+    families: *blank
+    people:
+      a: {<<: *first, ssi_couple_computation_applies: {2026-01: true}}
+      b: *second
+  output:
+    # $2,533.50 > $2,291. The joint SSI claim gives $400 + $35 + $61.
+    ny_heap_categorically_eligible: true
+    ny_heap: 496.0000
+
+- name: One entry of a spouse doesn't make three recipients a couple.
+  period: 2026
+  input:
+    people:
+      a: {<<: *first, ssi_couple_computation_applies: {2026-01: true}}
+      b: *second
+      c: {<<: *first, age: 45}
+    tax_units: {<<: *separate, first: *reported, third: {members: [c]}}
+    families: {family: {members: [a, b, c]}}
+    spm_units: {home: {<<: *gas, members: [a, b, c]}}
+    households: {home: {<<: *ny, members: [a, b, c]}}
+  output:
+    # $2,887 < 3 x ($1,000 + $266.75) = $3,800.25 < $5,611. $400 + $35.
+    ny_heap_categorically_eligible: false
+    ny_heap: 435.0000
+
+- name: A separate couple precedes siblings who enter their marital units.
+  period: 2026
+  input:
+    <<: *two
+    tax_units:
+      first: {members: [a], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families: &unnamed {pair: {members: [a, b]}, siblings: *siblings}
+    marital_units: &single {third: {members: [c]}, fourth: {members: [d]}}
+  output:
+    # Only married people file separately. Both get $400 + $35, the couple $61 more.
+    ny_heap_categorically_eligible: [true, false]
+    ny_heap: [496.0000, 435.0000]
+
+- name: Siblings who enter their marital units precede a separate couple.
+  period: 2026
+  input:
+    people: {c: *first, d: *second, a: *first, b: *second}
+    tax_units:
+      third: {members: [c]}
+      fourth: {members: [d]}
+      first: {members: [a], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+    families: {siblings: *siblings, pair: {members: [a, b]}}
+    marital_units: *single
+    spm_units: {other: *other, home: *gas}
+    households: {other: *other_ny, home: *ny}
+  output:
+    # Both get $400 + $35, the couple $61 more.
+    ny_heap_categorically_eligible: [false, true]
+    ny_heap: [435.0000, 496.0000]
+
+- name: A joint claim for the year precedes a couple that claims for January.
+  period: 2026
+  input:
+    <<: *two
+    people:
+      a: &year {<<: *first, ssi_claim_is_joint: true}
+      b: &year_too {<<: *second, ssi_claim_is_joint: true}
+      c: &january {<<: *first, ssi_couple_computation_applies: {2026-01: true}}
+      d: &january_too {<<: *second, ssi_couple_computation_applies: {2026-01: true}}
+    families: *unnamed
+  output:
+    # Each claim shows its couple. Each home gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496.0000, 496.0000]
+
+- name: A couple that claims for January precedes a joint claim for the year.
+  period: 2026
+  input:
+    people: {c: *january, d: *january_too, a: *year, b: *year_too}
+    tax_units: {third: {members: [c]}, fourth: {members: [d]}, first: {members: [a]}, second: {members: [b]}}
+    families: {siblings: *siblings, pair: {members: [a, b]}}
+    spm_units: {other: *other, home: *gas}
+    households: {other: *other_ny, home: *ny}
+  output:
+    # Each claim shows its couple. Each home gets $400 + $35 + $61.
+    ny_heap_categorically_eligible: [true, true]
+    ny_heap: [496.0000, 496.0000]

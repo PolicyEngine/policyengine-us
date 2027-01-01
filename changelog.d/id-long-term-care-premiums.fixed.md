@@ -1,1 +1,0 @@
-Idaho filers can now subtract the long-term care insurance premiums they paid, as far as they haven't deducted them already (Form 39R, line 19). A couple with the standard deduction and two $4,000 premiums owes $424 less for 2025. The model takes it that the filer paid a dependent's premium, unless the dependent's own self-employment deduction covers it.
