@@ -1,0 +1,221 @@
+# Manual 603-1 excludes resources owned exclusively by the spouse or the unborn child's father.
+- name: Only the husband owns the bank account
+  period: 2026-01
+  input: &couple
+    people:
+      woman: &woman {age: 28, is_pregnant: true, current_pregnancy_month: 7, is_tax_unit_head: true}
+      husband: &saver {age: 30, is_tax_unit_spouse: true, bank_account_assets: 4_000}
+    marital_units:
+      couple: {members: [woman, husband]}
+    tax_units:
+      joint: {members: [woman, husband]}
+    spm_units:
+      home: {members: [woman, husband]}
+    households:
+      home: {members: [woman, husband], state_code: MT}
+  # $4,000 - $4,000 = $0, so she gets $425 less zero income.
+  output: &full
+    mt_tanf_countable_resources: 0.0000
+    mt_tanf_resources_eligible: true
+    mt_tanf: 425.0000
+
+- name: His stocks and bonds are exclusively his
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {age: 30, is_tax_unit_spouse: true, stock_assets: 2_500, bond_assets: 1_500}
+  # Exclude all $2,500 + $1,500, leaving $0 and the full $425.
+  output: *full
+
+- name: Her savings at the limit beside more of her husband's
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, bank_account_assets: 3_000}
+      husband: *saver
+  output:
+    # Both amounts can hold half of $6,000 in joint accounts. Only $1,000 is surely his.
+    mt_tanf_countable_resources: 6000.0000
+    mt_tanf_resources_eligible: false
+    mt_tanf: 0.0000
+
+- name: Her savings exceed the limit by one dollar
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, bank_account_assets: 3_001}
+      husband: *saver
+  output:
+    # $3,001 + $3,001 = $6,002 > $3,000, so no grant.
+    mt_tanf_countable_resources: 6002.0000
+    mt_tanf_resources_eligible: false
+    mt_tanf: 0.0000
+
+- name: Only the woman has savings
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: &owner {<<: *woman, bank_account_assets: 4_000}
+      husband: &husband {age: 30, is_tax_unit_spouse: true}
+  # Her $4,000 exceeds $3,000, so no grant.
+  output: &over
+    mt_tanf_countable_resources: 4000.0000
+    mt_tanf_resources_eligible: false
+    mt_tanf: 0.0000
+
+- name: His own savings are below the limit
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, bank_account_assets: 2_900}
+  # $2,900 - $2,900 = $0, preserving the full $425.
+  output: *full
+
+- name: A unit total alone cannot establish ownership
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: *husband
+    spm_units:
+      home: &total {members: [woman, husband], spm_unit_cash_assets: 4_000}
+  # All $4,000 counts without an owner, above $3,000, so no grant.
+  output: *over
+
+- name: Married on separate returns with his own savings
+  period: 2026-01
+  input: &separate
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {age: 30, is_tax_unit_head: true, bank_account_assets: 4_000}
+    tax_units:
+      hers: {members: [woman]}
+      his: {members: [husband]}
+  # Separate returns still leave $4,000 - $4,000 = $0 and a $425 grant.
+  output: *full
+
+- name: Unmarried father owns the account
+  period: 2026-01
+  input:
+    <<: *separate
+    marital_units:
+      hers: {members: [woman]}
+      his: {members: [husband]}
+  # Exclude the father's $4,000, leaving $0 and the full $425.
+  output: *full
+
+- name: His earnings are still deemed
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *saver, employment_income_before_lsr: 8_400}
+  output:
+    # $4,000 - $4,000 = $0. Grant = $425 - ($8,400 / 12 - $90 - $464).
+    mt_tanf_countable_resources: 0.0000
+    mt_tanf_resources_eligible: true
+    mt_tanf: 279.0000
+
+- name: A child on the joint return keeps his savings in the case
+  period: 2026-01
+  input:
+    people:
+      woman: *woman
+      husband: *saver
+      child: &child {age: 4, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [woman, husband]}
+      child: {members: [child]}
+    tax_units:
+      joint: {members: [woman, husband, child]}
+    spm_units:
+      home: {members: [woman, husband, child]}
+    households:
+      home: {members: [woman, husband, child], state_code: MT}
+  # All $4,000 counts, exceeding $3,000, so no grant.
+  output: *over
+
+- name: Month five is too early for the exclusion
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, current_pregnancy_month: 5}
+      husband: *saver
+  # Month 5 < 6, so $4,000 > $3,000 and no grant.
+  output: *over
+
+- name: June 2023 precedes the one-person table
+  period: 2023-06
+  input: &dated
+    <<: *couple
+    people:
+      woman: {age: {2023: 28}, is_pregnant: {2023: true}, current_pregnancy_month: 7, is_tax_unit_head: {2023: true}}
+      husband: {age: {2023: 30}, is_tax_unit_spouse: {2023: true}, bank_account_assets: {2023: 4_000}}
+    households:
+      home: {members: [woman, husband], state_code: {2023: MT}}
+  # The previous calculation keeps $4,000 > $3,000 and pays $0.
+  output: *over
+
+- name: July 2023 starts the one-person table
+  period: 2023-07
+  input: *dated
+  # $4,000 - $4,000 = $0, so the one-person grant is $425.
+  output: *full
+
+- name: Only the first home identifies his savings
+  period: 2026-01
+  input: &mixed
+    people:
+      a: *woman
+      b: *saver
+      mother: {age: 28, is_tax_unit_head: true, bank_account_assets: 4_000}
+      child: *child
+      woman: *woman
+      husband: *husband
+    marital_units:
+      first: {members: [a, b]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+      last: {members: [woman, husband]}
+    tax_units:
+      first: {members: [a, b]}
+      family: {members: [mother, child]}
+      last: {members: [woman, husband]}
+    spm_units:
+      first: &identified {members: [a, b], spm_unit_cash_assets: 4_000}
+      family: &family {members: [mother, child], spm_unit_cash_assets: 4_000}
+      last: *total
+    households:
+      first: {members: [a, b], state_code: MT}
+      family: {members: [mother, child], state_code: MT}
+      last: {members: [woman, husband], state_code: MT}
+  output:
+    # Only his $4,000 is excluded. The mother's and unassigned $4,000 exceed $3,000.
+    mt_tanf_countable_resources: [0.0000, 4000.0000, 4000.0000]
+    mt_tanf_resources_eligible: [true, false, false]
+    mt_tanf: [425.0000, 0.0000, 0.0000]
+
+- name: Only the last home identifies his savings
+  period: 2026-01
+  input:
+    <<: *mixed
+    spm_units:
+      last: *total
+      family: *family
+      first: *identified
+  output:
+    # Two totals exceed $3,000. Only the last has $4,000 - $4,000 = $0 and gets $425.
+    mt_tanf_countable_resources: [4000.0000, 4000.0000, 0.0000]
+    mt_tanf_resources_eligible: [false, false, true]
+    mt_tanf: [0.0000, 0.0000, 425.0000]

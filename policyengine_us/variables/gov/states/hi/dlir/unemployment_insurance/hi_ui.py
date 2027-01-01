@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefits_already_paid import (
+    open_claim_payments,
+)
 
 
 class hi_ui(Variable):
@@ -20,8 +23,8 @@ class hi_ui(Variable):
     calendar year covers. Under HRS § 383-1 a benefit year begins on the
     first day of the week a new valid claim is filed and normally lasts 52
     weeks; it lasts 53 weeks if filing would overlap any quarter of the base
-    year of a previously filed new claim. The claim starts from the full
-    maximum benefit amount, with the same weekly earnings in every week
+    year of a previously filed new claim. The claim uses the remaining
+    benefit amount, with the same weekly earnings in every week
     claimed. weeks_unemployed counts the otherwise eligible weeks of
     unemployment, as § 383-1 defines it, claimed in that benefit year, waiting
     week included.
@@ -139,20 +142,12 @@ class hi_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    Only the requalification test uses that date. Zero or a blank keeps
-    January 1. Payment still uses this year's weekly rate, which can be
-    too high. Enter only the remaining weeks in weeks_unemployed, including
-    any modeled waiting week. Enter zero if the claim is exhausted.
-    For a continuing partial claim the model keeps a January 1 refusal
-    if opening the claim at the annual rate would more than double the
-    weekly benefit due after the earnings deduction. This limits payment
-    error until the model can pay at the claim rate.
-
-    Claims that continue past January 1, and later claims. Each calendar year
-    is worked out on its own: a remaining balance, benefits already paid or a
-    waiting week already served in the prior year is not modeled. The model
-    charges a new waiting week and gives a new maximum benefit amount in each
-    calendar year, whatever the claim has already used.
+    Enter unemployment_insurance_benefits_already_paid to use that claim's
+    rate and remaining balance. With zero paid, enter hi_ui_waiting_week_served
+    if the unpaid week has passed. Positive payments establish that it has.
+    Enter only eligible weeks ending this period within the benefit year,
+    including the waiting week if still due. Without payment history the
+    annual payment estimate and separate requalification test remain in use.
     - The claim-history inputs do carry over: a later year without its own
       values keeps the last ones entered, in the same dollars. For a continuing
       claim, keep describing the same earlier benefit year, add covered wages
@@ -175,18 +170,8 @@ class hi_ui(Variable):
       entered. Set the history inputs to false and zero only if no benefit
       year, in Hawaii or any other state, came before.
 
-    Maximum weekly benefit amount. The law uses the maximum for the year in
-    which the benefit year began (§ 383-22(b)); the model uses the simulated
-    year's. So a claim whose benefit year began in 2025 gets up to $868 a week
-    in a 2026 run instead of $835. With high-quarter wages above $18,207, it is
-    still wrongly refused if base-period wages are $21,710.00 to $22,567.99.
-    With a 2025 start entered, the requalification test uses at most
-    5 x $835 = $4,175, unless the claim keeps the January 1 result because of
-    its weekly earnings, as described above. At $17,550 in the high quarter,
-    26 full weeks pay
-    $21,736 at $836 instead of $21,710 at $835.
-
-    Payment parameters are read on January 1 of the simulated year. Those of the
+    The maximum follows the claim year (§ 383-22(b)) when both the start
+    day and prior payments are supplied. Other parameters of the
     statutory regime that 1991 Act 68 began carry its true start date,
     January 5, 1992 (benefit years beginning after January 4, 1992), so a
     YEAR run applies them from 1993. The published maximum weekly benefit
@@ -198,8 +183,7 @@ class hi_ui(Variable):
     partial claim (attachment to a regular employer, full-time worker, lack of
     full-time work); the § 383-22(b) annual derivation of the maximum weekly
     benefit amount from the state average weekly wage (only the published
-    dollar amount is parameterized) and its application to payments by benefit-year start
-    date rather than calendar year; non-monetary eligibility under
+    dollar amount is parameterized); non-monetary eligibility under
     § 383-29(a)(1)-(3) and (6) and § 383-29(b); disqualifications under
     § 383-30; offsets for pensions, separation pay, workers' compensation and
     temporary disability benefits; Extended Benefits, training extensions and
@@ -277,6 +261,11 @@ class hi_ui(Variable):
         weeks_unemployed = person("weeks_unemployed", period)
         # HRS § 383-29(a)(4): one week of unemployment in the benefit year is
         # an unpaid waiting period.
-        weeks_paid = max_(weeks_unemployed - p.waiting_weeks, 0)
+        paid = open_claim_payments(person, period)
+        served = (paid > 0) | (
+            (paid == 0) & person("hi_ui_waiting_week_served", period)
+        )
+        weeks_paid = max_(weeks_unemployed - where(served, 0, p.waiting_weeks), 0)
         # The same weekly earnings are assumed in every week claimed.
-        return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
+        balance = max_(maximum_benefit_amount - max_(paid, 0), 0)
+        return min_(weekly_payable * weeks_paid, balance)

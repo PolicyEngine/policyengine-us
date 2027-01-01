@@ -1,0 +1,324 @@
+# 42 CFR 435.602(a)(2)(iii): "When a couple ceases to live together, the agency
+# must count only the income of the individual spouse". 55 Pa. Code Chapter 178,
+# Appendix A: "One person…$2,400". The monthly income limit is $425 (MA Handbook
+# 369, Appendix A).
+- name: PA care home spouse meets the medically needy limits for one person, to the cent
+  period: 2026
+  input:
+    people:
+      # 12 * (425 + 20) = 5,340. Income equal to the limit qualifies.
+      income_at: {age: 70, taxable_private_pension_income: 5_340.00, bank_account_assets: 2_300, pa_ssp_care_home: PERSONAL_CARE}
+      income_at_spouse: {age: 70, taxable_private_pension_income: 15_600}
+      income_over: {age: 70, taxable_private_pension_income: 5_340.01, bank_account_assets: 2_300, pa_ssp_care_home: PERSONAL_CARE}
+      income_over_spouse: {age: 70, taxable_private_pension_income: 15_600}
+      # 55 Pa. Code 178.1(a): resources "do not exceed the MA resource limit".
+      savings_at: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_400.00, pa_ssp_care_home: PERSONAL_CARE}
+      savings_at_spouse: {age: 70, taxable_private_pension_income: 15_600}
+      savings_over: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_400.01, pa_ssp_care_home: PERSONAL_CARE}
+      savings_over_spouse: {age: 70, taxable_private_pension_income: 15_600}
+      # 21,000 - 240 - 15,660.00 = 5,100 = 12 * 425.
+      costs_at: {age: 70, taxable_private_pension_income: 21_000, other_medical_expenses: 15_660.00, pa_ssp_care_home: PERSONAL_CARE}
+      costs_at_spouse: {age: 70, taxable_private_pension_income: 12_000, pa_ssp_care_home: PERSONAL_CARE}
+      costs_under: {age: 70, taxable_private_pension_income: 21_000, other_medical_expenses: 15_659.99, pa_ssp_care_home: PERSONAL_CARE}
+      costs_under_spouse: {age: 70, taxable_private_pension_income: 12_000, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [income_at, income_at_spouse]}
+      m2: {members: [income_over, income_over_spouse]}
+      m3: {members: [savings_at, savings_at_spouse]}
+      m4: {members: [savings_over, savings_over_spouse]}
+      m5: {members: [costs_at, costs_at_spouse]}
+      m6: {members: [costs_under, costs_under_spouse]}
+    tax_units:
+      t1: {members: [income_at, income_at_spouse]}
+      t2: {members: [income_over, income_over_spouse]}
+      t3: {members: [savings_at, savings_at_spouse]}
+      t4: {members: [savings_over, savings_over_spouse]}
+      t5: {members: [costs_at, costs_at_spouse]}
+      t6: {members: [costs_under, costs_under_spouse]}
+    households:
+      h1: {members: [income_at, income_at_spouse], state_code: PA}
+      h2: {members: [income_over, income_over_spouse], state_code: PA}
+      h3: {members: [savings_at, savings_at_spouse], state_code: PA}
+      h4: {members: [savings_over, savings_over_spouse], state_code: PA}
+      h5: {members: [costs_at, costs_at_spouse], state_code: PA}
+      h6: {members: [costs_under, costs_under_spouse], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      2026-01: [true, false, false, false, true, false, false, false, true, false, false, false]
+      2026-12: [true, false, false, false, true, false, false, false, true, false, false, false]
+
+# The Medicare Savings Programs pay the Part B premium of 202.90 a month for one
+# person strictly below 135% of the annual guideline, 21,546 or 1,795.50 a month.
+- name: PA care home spouse's Part B premium counts as it would for one person
+  period: 2026
+  input:
+    people:
+      # A program would pay for the resident alone, so 530 stays above 425. The
+      # model's test of both spouses, 3,530 against 2,434.50, refuses it.
+      low: {age: 70, taxable_private_pension_income: 6_600, bank_account_assets: 2_300, pa_ssp_care_home: PERSONAL_CARE}
+      low_spouse: {age: 70, taxable_private_pension_income: 36_000}
+      # 1,830 is above 1,795.50, so the premium is owed: 1,830 - 1,300 - 202.90
+      # = 327.10. The model's test of both spouses, 2,130, would pay it.
+      high: {age: 70, taxable_private_pension_income: 22_200, other_medical_expenses: 15_600, pa_ssp_care_home: PERSONAL_CARE}
+      high_spouse: {age: 70, taxable_private_pension_income: 3_600}
+      # An entered premium counts as entered: 530 - 202.90 = 327.10.
+      entered: {age: 70, taxable_private_pension_income: 6_600, bank_account_assets: 2_300, health_insurance_premiums: 2_434.80, pa_ssp_care_home: PERSONAL_CARE}
+      entered_spouse: {age: 70, taxable_private_pension_income: 36_000}
+    marital_units:
+      m1: {members: [low, low_spouse]}
+      m2: {members: [high, high_spouse]}
+      m3: {members: [entered, entered_spouse]}
+    tax_units:
+      t1: {members: [low, low_spouse]}
+      t2: {members: [high, high_spouse]}
+      t3: {members: [entered, entered_spouse]}
+    households:
+      h1: {members: [low, low_spouse], state_code: PA}
+      h2: {members: [high, high_spouse], state_code: PA}
+      h3: {members: [entered, entered_spouse], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      2026-01: [false, false, true, true, true, false]
+
+- name: PA care home spouse's medical costs count as entered when their total is entered
+  period: 2026
+  input:
+    people:
+      # 6,600 - 240 - 1,260 = 5,100 = 12 * 425.
+      resident: {age: 70, taxable_private_pension_income: 6_600, bank_account_assets: 2_300, medicaid_medically_needy_medical_expenses: 1_260, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 36_000, medicaid_medically_needy_medical_expenses: 0}
+    marital_units:
+      m1: {members: [resident, at_home]}
+    tax_units:
+      t1: {members: [resident, at_home]}
+    households:
+      h1: {members: [resident, at_home], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      2026-01: [true, false]
+
+- name: PA spouses are tested one by one for the medically needy group from the month after the move
+  period: 2026
+  input:
+    people:
+      mover: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_300, pa_ssp_care_home: {2026-05: NONE, 2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
+      at_home: {age: 70, taxable_private_pension_income: 4_800}
+    marital_units:
+      m1: {members: [mover, at_home]}
+    tax_units:
+      t1: {members: [mover, at_home]}
+    households:
+      h1: {members: [mover, at_home], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      2026-06: [false, false]
+      2026-07: [true, true]
+
+- name: PA one-person medically needy test leaves out couples who count together, single people and other states
+  period: 2026-01
+  input:
+    people:
+      husband: {age: 70, taxable_private_pension_income: {2026: 2_400}}
+      wife: {age: 70, taxable_private_pension_income: {2026: 2_400}}
+      together: {age: 70, taxable_private_pension_income: {2026: 2_400}, pa_ssp_care_home: DOMICILIARY_CARE}
+      together_spouse: {age: 70, taxable_private_pension_income: {2026: 2_400}, pa_ssp_care_home: DOMICILIARY_CARE}
+      single: {age: 70, taxable_private_pension_income: {2026: 4_800}, pa_ssp_care_home: PERSONAL_CARE}
+      new_york_resident: {age: 70, taxable_private_pension_income: {2026: 4_800}, pa_ssp_care_home: PERSONAL_CARE}
+      new_york_spouse: {age: 70, taxable_private_pension_income: {2026: 4_800}}
+    marital_units:
+      m1: {members: [husband, wife]}
+      m2: {members: [together, together_spouse]}
+      m3: {members: [single]}
+      m4: {members: [new_york_resident, new_york_spouse]}
+    tax_units:
+      t1: {members: [husband, wife]}
+      t2: {members: [together, together_spouse]}
+      t3: {members: [single]}
+      t4: {members: [new_york_resident, new_york_spouse]}
+    households:
+      h1: {members: [husband, wife], state_code: PA}
+      h2: {members: [together, together_spouse], state_code: PA}
+      h3: {members: [single], state_code: PA}
+      h4: {members: [new_york_resident, new_york_spouse], state_code: NY}
+  output:
+    is_pa_spouse_within_medically_needy_limits: [false, false, false, false, false, false, false]
+
+- name: PA care home spouse owes the Part B premium at or above 135 percent or without federal Medicaid status
+  period: 2026
+  input:
+    people:
+      # 1,795.75 exceeds 1,795.50, so 1,795.75 - 1,370 - 202.90 = 222.85 <= 425.
+      below: {age: 70, taxable_private_pension_income: 21_789, other_medical_expenses: 16_440, pa_ssp_care_home: PERSONAL_CARE}
+      below_spouse: {age: 70, taxable_private_pension_income: 12_000}
+      # 1,796 is not below it, so the premium is owed: 1,796 - 1,370 - 202.90.
+      at_limit: {age: 70, taxable_private_pension_income: 21_792, other_medical_expenses: 16_440, pa_ssp_care_home: PERSONAL_CARE}
+      at_limit_spouse: {age: 70, taxable_private_pension_income: 12_000}
+      # 1,730 - 1,150 = 580. A program would pay the citizen's premium.
+      citizen: {age: 70, taxable_private_pension_income: 21_000, other_medical_expenses: 13_800, pa_ssp_care_home: PERSONAL_CARE}
+      citizen_spouse: {age: 70, taxable_private_pension_income: 12_000}
+      # The programs are federal Medicaid benefits with a five-year bar, so this
+      # person owes the premium: 580 - 202.90 = 377.10.
+      newcomer: {age: 70, taxable_private_pension_income: 21_000, other_medical_expenses: 13_800, pa_ssp_care_home: PERSONAL_CARE, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 3, medicare_quarters_of_coverage: 40}
+      newcomer_spouse: {age: 70, taxable_private_pension_income: 12_000}
+    marital_units:
+      m1: {members: [below, below_spouse]}
+      m2: {members: [at_limit, at_limit_spouse]}
+      m3: {members: [citizen, citizen_spouse]}
+      m4: {members: [newcomer, newcomer_spouse]}
+    tax_units:
+      t1: {members: [below, below_spouse]}
+      t2: {members: [at_limit, at_limit_spouse]}
+      t3: {members: [citizen, citizen_spouse]}
+      t4: {members: [newcomer, newcomer_spouse]}
+    households:
+      h1: {members: [below, below_spouse], state_code: PA}
+      h2: {members: [at_limit, at_limit_spouse], state_code: PA}
+      h3: {members: [citizen, citizen_spouse], state_code: PA}
+      h4: {members: [newcomer, newcomer_spouse], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      2026-01: [true, false, true, false, false, false, true, false]
+
+- name: PA care home spouse's premiums count as entered when their total is entered
+  period: 2026
+  input:
+    people:
+      # 6,600 - 240 - 1,260 = 5,100 = 12 * 425.
+      resident: {age: 70, taxable_private_pension_income: 6_600, bank_account_assets: 2_300, medicaid_eligibility_health_insurance_premiums: 1_260, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 36_000, medicaid_eligibility_health_insurance_premiums: 0}
+    marital_units:
+      m1: {members: [resident, at_home]}
+    tax_units:
+      t1: {members: [resident, at_home]}
+    households:
+      h1: {members: [resident, at_home], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      2026-01: [true, false]
+
+# 21,546 - 16,440 - 2,434.80 = 2,671.20. One cent below, 5,105.99 exceeds 5,100.
+- name: PA patient owes Part B at 135 percent of the guideline in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 21785.99, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 16440}
+      spouse1: {age: 70, taxable_private_pension_income: 3600}
+      resident2: {age: 70, taxable_private_pension_income: 21786.00, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 16440}
+      spouse2: {age: 70, taxable_private_pension_income: 3600}
+      resident3: {age: 70, taxable_private_pension_income: 21786.01, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 16440}
+      spouse3: {age: 70, taxable_private_pension_income: 3600}
+      resident4: {age: 70, taxable_private_pension_income: 21789.00, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 16440}
+      spouse4: {age: 70, taxable_private_pension_income: 3600}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+      m4: {members: [resident4, spouse4]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+      t4: {members: [resident4, spouse4]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+      h4: {members: [resident4, spouse4], state_code: PA}
+  output:
+    people:
+      resident1: {medicaid: 0}
+      resident2: {medicaid: 9_231.18}
+      resident3: {medicaid: 9_231.18}
+      resident4: {medicaid: 9_231.18}
+
+# 1.35 times 15,650 is 21,127.50. One cent below, 5,127.49 exceeds 5,100.
+- name: PA patient owes Part B at 135 percent of the guideline in 2025
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 21367.49, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 16000}
+      spouse1: {age: 70, taxable_private_pension_income: 3600}
+      resident2: {age: 70, taxable_private_pension_income: 21367.50, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 16000}
+      spouse2: {age: 70, taxable_private_pension_income: 3600}
+      resident3: {age: 70, taxable_private_pension_income: 21367.51, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 16000}
+      spouse3: {age: 70, taxable_private_pension_income: 3600}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+  output:
+    people:
+      resident1: {medicaid: 0}
+      resident2: {medicaid: 8_779.57}
+      resident3: {medicaid: 8_779.57}
+
+# 22,200 - 240 - 17,400 = 4,560, within 5,100.
+- name: PA patient is presumed liable for own costs
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 22200, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 17_400}
+      spouse1: {age: 70, taxable_private_pension_income: 13200, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+  output:
+    people:
+      resident1: {medicaid: 9_231.18}
+
+# 55 Pa. Code 181.14(d) allows the legal obligation of the applicant.
+- name: PA entered liability determines which spouse can deduct the costs
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 22200, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 17_400, medicaid_medically_needy_medical_expenses: 17_400}
+      spouse1: {age: 70, taxable_private_pension_income: 13200, pa_ssp_care_home: PERSONAL_CARE, medicaid_medically_needy_medical_expenses: 0}
+      resident2: {age: 70, taxable_private_pension_income: 22200, pa_ssp_care_home: PERSONAL_CARE, other_medical_expenses: 17_400, medicaid_medically_needy_medical_expenses: 0}
+      spouse2: {age: 70, taxable_private_pension_income: 13200, pa_ssp_care_home: PERSONAL_CARE, medicaid_medically_needy_medical_expenses: 17_400}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+  output:
+    people:
+      resident1: {medicaid: 9_231.18}
+      resident2: {medicaid: 0}
+
+# 55 Pa. Code 181.81 (5) leaves the help out: 4,800 - 240 = 4,560 is within 5,100.
+# With the help it would be 8,776.
+- name: PA help with shelter doesn't count for a medically needy spouse whose partner is in a care home
+  period: 2026
+  input:
+    people:
+      helped: {age: 70, taxable_private_pension_income: 4_800, ssi_receives_outside_shelter_support: true}
+      resident: {age: 50, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [helped, resident]}
+    tax_units:
+      t1: {members: [helped, resident]}
+    households:
+      h1: {members: [helped, resident], state_code: PA}
+  output:
+    is_pa_spouse_within_medically_needy_limits:
+      # The resident has no income.
+      2026-06: [true, true]

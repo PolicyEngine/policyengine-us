@@ -720,3 +720,410 @@
   output:
     ia_fip_countable_income: 300
     ia_fip: 61
+
+- name: A parent applies through a child on SSI in only one home
+  # Manual 4-C p. 42. $5,000 exceeds 185% of $719. No diversion.
+  # $183 - $100.80 pays $82 versus $361 - $205 - $100.80 paying $55.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mom1: {age: 34, person_id: 1, employment_income_before_lsr: 3600, ia_fip_separate_application: SSI_CHILD}
+      disabled1: {age: 7, person_id: 2, parent_1_id: 1, receives_ssi: true}
+      sibling1: {age: 8, person_id: 3, parent_1_id: 1, social_security: 2460}
+      shared1: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 5, immigration_status: UNDOCUMENTED}
+      dad1: {age: 36, person_id: 5, employment_income_before_lsr: 60000}
+      mom2: {age: 34, person_id: 6, employment_income_before_lsr: 3600, ia_fip_separate_application: NOT_REPORTED}
+      disabled2: {age: 7, person_id: 7, parent_1_id: 6, receives_ssi: true, ia_fip_separate_application: NOT_REPORTED}
+      sibling2: {age: 8, person_id: 8, parent_1_id: 6, social_security: 2460, ia_fip_separate_application: NOT_REPORTED}
+      shared2: {age: 4, person_id: 9, parent_1_id: 6, parent_2_id: 10, immigration_status: UNDOCUMENTED, ia_fip_separate_application: NOT_REPORTED}
+      dad2: {age: 36, person_id: 10, employment_income_before_lsr: 60000, ia_fip_separate_application: NOT_REPORTED}
+    marital_units:
+      mom1: {members: [mom1]}
+      disabled1: {members: [disabled1]}
+      sibling1: {members: [sibling1]}
+      shared1: {members: [shared1]}
+      dad1: {members: [dad1]}
+      mom2: {members: [mom2]}
+      disabled2: {members: [disabled2]}
+      sibling2: {members: [sibling2]}
+      shared2: {members: [shared2]}
+      dad2: {members: [dad2]}
+    tax_units:
+      alone0: {members: [mom1, disabled1, sibling1, shared1]}
+      alone1: {members: [dad1]}
+      combined0: {members: [mom2, disabled2, sibling2, shared2]}
+      combined1: {members: [dad2]}
+    spm_units:
+      alone: {members: [mom1, disabled1, sibling1, shared1, dad1], spm_unit_cash_assets: 0}
+      combined: {members: [mom2, disabled2, sibling2, shared2, dad2], spm_unit_cash_assets: 0}
+    households:
+      alone: {members: [mom1, disabled1, sibling1, shared1, dad1], state_code: IA, household_vehicles_value: 0}
+      combined: {members: [mom2, disabled2, sibling2, shared2, dad2], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip_eligible_group_size: [1, 2]
+    ia_fip_countable_income: [100.80, 305.80]
+    ia_fip: [82, 55]
+
+- name: A minor parent or one spouse applies with their own children
+  # Manual 4-C pp. 53-55. Two get $361. Without the link and election,
+  # $495 - $500 and $548 - $600 both pay zero.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandma1: {age: 42, person_id: 1, ia_fip_is_recipient: false}
+      mother1: {age: 16, person_id: 2, parent_1_id: 1, ia_fip_separate_application: MINOR_PARENT}
+      baby1: {age: 1, person_id: 3, parent_1_id: 2}
+      brother1: {age: 10, person_id: 4, parent_1_id: 1, social_security: 6000}
+      friend1: {age: 50, person_id: 5, employment_income_before_lsr: 36000}
+      wife2: {age: 36, person_id: 6}
+      dad2: {age: 38, person_id: 7, ia_fip_separate_application: SPOUSE}
+      hers2: {age: 9, person_id: 8, parent_1_id: 6}
+      his2: {age: 8, person_id: 9, parent_1_id: 7}
+      second2: {age: 10, person_id: 10, parent_1_id: 6, social_security: 7200}
+      friend2: {age: 50, person_id: 11, employment_income_before_lsr: 36000}
+      grandma3: {age: 42, person_id: 12, ia_fip_is_recipient: false}
+      mother3: {age: 16, person_id: 13, parent_1_id: 12}
+      baby3: {age: 1, person_id: 14}
+      brother3: {age: 10, person_id: 15, parent_1_id: 12, social_security: 6000}
+      friend3: {age: 50, person_id: 16, employment_income_before_lsr: 36000}
+      wife4: {age: 36, person_id: 17}
+      dad4: {age: 38, person_id: 18}
+      hers4: {age: 9, person_id: 19, parent_1_id: 17}
+      his4: {age: 8, person_id: 20}
+      second4: {age: 10, person_id: 21, parent_1_id: 17, social_security: 7200}
+      friend4: {age: 50, person_id: 22, employment_income_before_lsr: 36000}
+    marital_units:
+      grandma1: {members: [grandma1]}
+      mother1: {members: [mother1]}
+      baby1: {members: [baby1]}
+      brother1: {members: [brother1]}
+      friend1: {members: [friend1]}
+      father: {members: [wife2, dad2]}
+      hers2: {members: [hers2]}
+      his2: {members: [his2]}
+      second2: {members: [second2]}
+      friend2: {members: [friend2]}
+      grandma3: {members: [grandma3]}
+      mother3: {members: [mother3]}
+      baby3: {members: [baby3]}
+      brother3: {members: [brother3]}
+      friend3: {members: [friend3]}
+      couple: {members: [wife4, dad4]}
+      hers4: {members: [hers4]}
+      his4: {members: [his4]}
+      second4: {members: [second4]}
+      friend4: {members: [friend4]}
+    tax_units:
+      minor0: {members: [grandma1, mother1, baby1]}
+      minor1: {members: [friend1, brother1]}
+      father0: {members: [wife2, dad2, hers2, his2]}
+      father1: {members: [friend2, second2]}
+      family0: {members: [grandma3, mother3, baby3]}
+      family1: {members: [friend3, brother3]}
+      couple0: {members: [wife4, dad4, hers4, his4]}
+      couple1: {members: [friend4, second4]}
+    spm_units:
+      minor: {members: [grandma1, mother1, baby1, brother1, friend1], spm_unit_cash_assets: 0}
+      father: {members: [wife2, dad2, hers2, his2, second2, friend2], spm_unit_cash_assets: 0}
+      family: {members: [grandma3, mother3, baby3, brother3, friend3], spm_unit_cash_assets: 0}
+      couple: {members: [wife4, dad4, hers4, his4, second4, friend4], spm_unit_cash_assets: 0}
+    households:
+      minor: {members: [grandma1, mother1, baby1, brother1, friend1], state_code: IA, household_vehicles_value: 0}
+      father: {members: [wife2, dad2, hers2, his2, second2, friend2], state_code: IA, household_vehicles_value: 0}
+      family: {members: [grandma3, mother3, baby3, brother3, friend3], state_code: IA, household_vehicles_value: 0}
+      couple: {members: [wife4, dad4, hers4, his4, second4, friend4], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip_eligible_group_size: [2, 2, 4, 5]
+    ia_fip: [361, 361, 0, 0]
+
+- name: Children with absent parents apply separately from their aunt’s family
+  # Manual 4-C p. 56. $555.20 + at least $504 fails $849 for the mother
+  # and her children. One niece gets $183, two get $361.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: 36, person_id: 1, employment_income_before_lsr: 8328}
+      niece1: {age: 5, person_id: 2, parent_1_id: 903, ia_fip_separate_application: CHILD_ONLY}
+      hers1: {age: 9, person_id: 3, parent_1_id: 1}
+      second1: {age: 10, person_id: 4, parent_1_id: 1, is_related_to_head_or_spouse: false, child_support_received: 6648}
+      friend1: {age: 50, person_id: 5, employment_income_before_lsr: 36000}
+      mother2: {age: 36, person_id: 6, employment_income_before_lsr: 8328}
+      niece2: {age: 5, person_id: 7, parent_1_id: 904, ia_fip_separate_application: CHILD_ONLY}
+      sister2: {age: 7, person_id: 8, parent_1_id: 904, ia_fip_separate_application: CHILD_ONLY}
+      hers2: {age: 9, person_id: 9, parent_1_id: 6}
+      second2: {age: 10, person_id: 10, parent_1_id: 6, is_related_to_head_or_spouse: false, child_support_received: 6648}
+      friend2: {age: 50, person_id: 11, employment_income_before_lsr: 36000}
+    marital_units:
+      mother1: {members: [mother1]}
+      niece1: {members: [niece1]}
+      hers1: {members: [hers1]}
+      second1: {members: [second1]}
+      friend1: {members: [friend1]}
+      mother2: {members: [mother2]}
+      niece2: {members: [niece2]}
+      sister2: {members: [sister2]}
+      hers2: {members: [hers2]}
+      second2: {members: [second2]}
+      friend2: {members: [friend2]}
+    tax_units:
+      single0: {members: [mother1, niece1, hers1]}
+      single1: {members: [friend1, second1]}
+      pair0: {members: [mother2, niece2, sister2, hers2]}
+      pair1: {members: [friend2, second2]}
+    spm_units:
+      single: {members: [mother1, niece1, hers1, second1, friend1], spm_unit_cash_assets: 0}
+      pair: {members: [mother2, niece2, sister2, hers2, second2, friend2], spm_unit_cash_assets: 0}
+    households:
+      single: {members: [mother1, niece1, hers1, second1, friend1], state_code: IA, household_vehicles_value: 0}
+      pair: {members: [mother2, niece2, sister2, hers2, second2, friend2], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip_eligible_group_size: [1, 2]
+    ia_fip: [183, 361]
+
+- name: A separate application keeps the stepparent budget and required children
+  # Manual 4-C p. 53 and 441 IAC 41.27(8). The wife applies with her child.
+  # Her husband and his child retain $719. ($800 - $719) x .42 = $34.02.
+  # $361 - $34.02 pays $326. A shared dependent instead requires all five.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      wife1: {age: 32, person_id: 1, ia_fip_separate_application: SPOUSE}
+      husband1: {age: 34, person_id: 2, employment_income_before_lsr: 12000}
+      hers1: {age: 7, person_id: 3, parent_2_id: 1}
+      his1: {age: 9, person_id: 4, parent_1_id: 2}
+      wife2: {age: 32, person_id: 5, ia_fip_separate_application: SPOUSE}
+      husband2: {age: 34, person_id: 6}
+      hers2: {age: 7, person_id: 7, parent_1_id: 5}
+      his2: {age: 9, person_id: 8, parent_1_id: 6}
+      shared: {age: 3, person_id: 9, parent_1_id: 6, parent_2_id: 5}
+    marital_units:
+      first: {members: [wife1, husband1]}
+      second: {members: [wife2, husband2]}
+      a: {members: [hers1]}
+      b: {members: [his1]}
+      c: {members: [hers2]}
+      d: {members: [his2]}
+      e: {members: [shared]}
+    tax_units:
+      first: {members: [wife1, husband1, hers1, his1]}
+      second: {members: [wife2, husband2, hers2, his2, shared]}
+    spm_units:
+      first: {members: [wife1, husband1, hers1, his1], spm_unit_cash_assets: 0}
+      second: {members: [wife2, husband2, hers2, his2, shared], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [wife1, husband1, hers1, his1], state_code: IA, household_vehicles_value: 0}
+      second: {members: [wife2, husband2, hers2, his2, shared], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip_eligible_group_size: [2, 5]
+    ia_fip_countable_income: [34.02, 0]
+    ia_fip: [326, 548]
+
+- name: A child-only application cannot split siblings or claim an unlinked child
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 40, person_id: 1}
+      niece: {age: 8, person_id: 2, parent_1_id: 99, ia_fip_separate_application: CHILD_ONLY}
+      sister: {age: 6, person_id: 3, parent_2_id: 99}
+      relative: {age: 41, person_id: 4}
+      unlinked: {age: 7, person_id: 5, ia_fip_separate_application: CHILD_ONLY}
+    tax_units:
+      one: {members: [aunt, niece, sister]}
+      two: {members: [relative, unlinked]}
+    spm_units:
+      one: {members: [aunt, niece, sister]}
+      two: {members: [relative, unlinked]}
+    households:
+      one: {members: [aunt, niece, sister], state_code: IA}
+      two: {members: [relative, unlinked], state_code: IA}
+  output:
+    ia_fip_separate_applicant: [false, false, false, false, false]
+
+- name: Minor parent in the ordinary family budget without a separate application
+  # Both couples exceed $986 after the 20% deduction. For the single
+  # mother $426 - $480 x .42 pays $224. The stepfather retains $365,
+  # leaving $426 - ($920 - $365) x .42, paid as $192.
+  period: 2026-01
+  input:
+    people:
+      gm1: {age: 42, person_id: 1, ia_fip_is_recipient: false}
+      gf1: {age: 44, person_id: 2, ia_fip_is_recipient: false, employment_income_before_lsr: 15600}
+      minor1: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      baby1: {age: 1, person_id: 4, parent_1_id: 3}
+      gm2: {age: 42, person_id: 5, ia_fip_is_recipient: false}
+      gf2: {age: 44, person_id: 6, ia_fip_is_recipient: false, employment_income_before_lsr: 21600}
+      minor2: {age: 16, person_id: 7, parent_1_id: 5, parent_2_id: 6}
+      baby2: {age: 1, person_id: 8, parent_1_id: 7}
+      gm3: {age: 42, person_id: 9, ia_fip_is_recipient: false, employment_income_before_lsr: 7200}
+      minor3: {age: 16, person_id: 10, parent_1_id: 9}
+      baby3: {age: 1, person_id: 11, parent_1_id: 10}
+      gm4: {age: 42, person_id: 12, ia_fip_is_recipient: false}
+      step: {age: 44, person_id: 13, ia_fip_is_recipient: false, employment_income_before_lsr: 13800}
+      minor4: {age: 16, person_id: 14, parent_1_id: 12}
+      baby4: {age: 1, person_id: 15, parent_1_id: 14}
+      gm5: {age: 42, person_id: 16, ia_fip_is_recipient: false, employment_income_before_lsr: 0.12}
+      minor5: {age: 16, person_id: 17, parent_1_id: 16}
+      baby5: {age: 1, person_id: 18, parent_1_id: 17}
+    marital_units:
+      first: {members: [gm1, gf1]}
+      second: {members: [gm2, gf2]}
+      single: {members: [gm3]}
+      married: {members: [gm4, step]}
+      cent: {members: [gm5]}
+      minor1: {members: [minor1]}
+      baby1: {members: [baby1]}
+      minor2: {members: [minor2]}
+      baby2: {members: [baby2]}
+      minor3: {members: [minor3]}
+      baby3: {members: [baby3]}
+      minor4: {members: [minor4]}
+      baby4: {members: [baby4]}
+      minor5: {members: [minor5]}
+      baby5: {members: [baby5]}
+    tax_units:
+      first: {members: [gm1, gf1, minor1, baby1]}
+      second: {members: [gm2, gf2, minor2, baby2]}
+      single: {members: [gm3, minor3, baby3]}
+      married: {members: [gm4, step, minor4, baby4]}
+      cent: {members: [gm5, minor5, baby5]}
+    spm_units:
+      first: {members: [gm1, gf1, minor1, baby1], spm_unit_cash_assets: 0}
+      second: {members: [gm2, gf2, minor2, baby2], spm_unit_cash_assets: 0}
+      single: {members: [gm3, minor3, baby3], spm_unit_cash_assets: 0}
+      married: {members: [gm4, step, minor4, baby4], spm_unit_cash_assets: 0}
+      cent: {members: [gm5, minor5, baby5], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [gm1, gf1, minor1, baby1], state_code: IA, household_vehicles_value: 0}
+      second: {members: [gm2, gf2, minor2, baby2], state_code: IA, household_vehicles_value: 0}
+      single: {members: [gm3, minor3, baby3], state_code: IA, household_vehicles_value: 0}
+      married: {members: [gm4, step, minor4, baby4], state_code: IA, household_vehicles_value: 0}
+      cent: {members: [gm5, minor5, baby5], state_code: IA, household_vehicles_value: 0}
+  output:
+    # Both percentage deductions on $0.01 truncate to zero under
+    # 441 IAC 41.27(9)"d". $426 - $0.01 pays $425 in whole dollars.
+    ia_fip: [0, 0, 224, 192, 425]
+
+- name: Minor parent elections preserve the ordinary budget when a parent or spouse earns income
+  # Until the separate 4-E pp. 90-96 budget is available, keep the same
+  # four grants as above. The fifth home has no income and can elect $361.
+  period: 2026-01
+  input:
+    people:
+      gm1: {age: 42, person_id: 1, ia_fip_is_recipient: false}
+      gf1: {age: 44, person_id: 2, ia_fip_is_recipient: false, employment_income_before_lsr: 15600}
+      minor1: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 2, ia_fip_separate_application: MINOR_PARENT}
+      baby1: {age: 1, person_id: 4, parent_1_id: 3}
+      gm2: {age: 42, person_id: 5, ia_fip_is_recipient: false}
+      gf2: {age: 44, person_id: 6, ia_fip_is_recipient: false, employment_income_before_lsr: 21600}
+      minor2: {age: 16, person_id: 7, parent_1_id: 5, parent_2_id: 6, ia_fip_separate_application: MINOR_PARENT}
+      baby2: {age: 1, person_id: 8, parent_1_id: 7}
+      gm3: {age: 42, person_id: 9, ia_fip_is_recipient: false, employment_income_before_lsr: 7200}
+      minor3: {age: 16, person_id: 10, parent_1_id: 9, ia_fip_separate_application: MINOR_PARENT}
+      baby3: {age: 1, person_id: 11, parent_1_id: 10}
+      gm4: {age: 42, person_id: 12, ia_fip_is_recipient: false}
+      step: {age: 44, person_id: 13, ia_fip_is_recipient: false, employment_income_before_lsr: 13800}
+      minor4: {age: 16, person_id: 14, parent_1_id: 12, ia_fip_separate_application: MINOR_PARENT}
+      baby4: {age: 1, person_id: 15, parent_1_id: 14}
+      gm5: {age: 42, person_id: 16, ia_fip_is_recipient: false}
+      minor5: {age: 16, person_id: 17, parent_1_id: 16, ia_fip_separate_application: MINOR_PARENT}
+      baby5: {age: 1, person_id: 18, parent_1_id: 17}
+    marital_units:
+      first: {members: [gm1, gf1]}
+      second: {members: [gm2, gf2]}
+      single: {members: [gm3]}
+      married: {members: [gm4, step]}
+      none: {members: [gm5]}
+      minor1: {members: [minor1]}
+      baby1: {members: [baby1]}
+      minor2: {members: [minor2]}
+      baby2: {members: [baby2]}
+      minor3: {members: [minor3]}
+      baby3: {members: [baby3]}
+      minor4: {members: [minor4]}
+      baby4: {members: [baby4]}
+      minor5: {members: [minor5]}
+      baby5: {members: [baby5]}
+    tax_units:
+      first: {members: [gm1, gf1, minor1, baby1]}
+      second: {members: [gm2, gf2, minor2, baby2]}
+      single: {members: [gm3, minor3, baby3]}
+      married: {members: [gm4, step, minor4, baby4]}
+      none: {members: [gm5, minor5, baby5]}
+    spm_units:
+      first: {members: [gm1, gf1, minor1, baby1], spm_unit_cash_assets: 0}
+      second: {members: [gm2, gf2, minor2, baby2], spm_unit_cash_assets: 0}
+      single: {members: [gm3, minor3, baby3], spm_unit_cash_assets: 0}
+      married: {members: [gm4, step, minor4, baby4], spm_unit_cash_assets: 0}
+      none: {members: [gm5, minor5, baby5], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [gm1, gf1, minor1, baby1], state_code: IA, household_vehicles_value: 0}
+      second: {members: [gm2, gf2, minor2, baby2], state_code: IA, household_vehicles_value: 0}
+      single: {members: [gm3, minor3, baby3], state_code: IA, household_vehicles_value: 0}
+      married: {members: [gm4, step, minor4, baby4], state_code: IA, household_vehicles_value: 0}
+      none: {members: [gm5, minor5, baby5], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip: [0, 0, 224, 192, 361]
+
+- name: Minor parent elections ignore SSI income and truncate each monthly source separately
+  # 441 IAC 41.27(9)"d". $0.11 a year gives no monthly cents, $0.12
+  # and $0.13 give one. A rental loss cannot hide survivor benefits.
+  period: 2026-01
+  input:
+    people:
+      gm1: {age: 42, person_id: 1, ia_fip_is_recipient: false, receives_ssi: true, employment_income_before_lsr: 5000}
+      minor1: {age: 16, person_id: 2, parent_1_id: 1, ia_fip_separate_application: MINOR_PARENT}
+      baby1: {age: 1, person_id: 3, parent_1_id: 2}
+      gm2: {age: 42, person_id: 4, ia_fip_is_recipient: false, employment_income_before_lsr: 0.11}
+      minor2: {age: 16, person_id: 5, parent_1_id: 4, ia_fip_separate_application: MINOR_PARENT}
+      baby2: {age: 1, person_id: 6, parent_1_id: 5}
+      gm3: {age: 42, person_id: 7, ia_fip_is_recipient: false, employment_income_before_lsr: 0.12}
+      minor3: {age: 16, person_id: 8, parent_1_id: 7, ia_fip_separate_application: MINOR_PARENT}
+      baby3: {age: 1, person_id: 9, parent_1_id: 8}
+      gm4: {age: 42, person_id: 10, ia_fip_is_recipient: false, employment_income_before_lsr: 0.13}
+      minor4: {age: 16, person_id: 11, parent_1_id: 10, ia_fip_separate_application: MINOR_PARENT}
+      baby4: {age: 1, person_id: 12, parent_1_id: 11}
+      gm5: {age: 42, person_id: 13, ia_fip_is_recipient: false, survivor_benefits: 1200, rental_income: -1200}
+      minor5: {age: 16, person_id: 14, parent_1_id: 13, ia_fip_separate_application: MINOR_PARENT}
+      baby5: {age: 1, person_id: 15, parent_1_id: 14}
+    marital_units:
+      gm1: {members: [gm1]}
+      minor1: {members: [minor1]}
+      baby1: {members: [baby1]}
+      gm2: {members: [gm2]}
+      minor2: {members: [minor2]}
+      baby2: {members: [baby2]}
+      gm3: {members: [gm3]}
+      minor3: {members: [minor3]}
+      baby3: {members: [baby3]}
+      gm4: {members: [gm4]}
+      minor4: {members: [minor4]}
+      baby4: {members: [baby4]}
+      gm5: {members: [gm5]}
+      minor5: {members: [minor5]}
+      baby5: {members: [baby5]}
+    tax_units:
+      ssi: {members: [gm1, minor1, baby1]}
+      below: {members: [gm2, minor2, baby2]}
+      cent: {members: [gm3, minor3, baby3]}
+      above: {members: [gm4, minor4, baby4]}
+      loss: {members: [gm5, minor5, baby5]}
+    spm_units:
+      ssi: {members: [gm1, minor1, baby1], spm_unit_cash_assets: 0}
+      below: {members: [gm2, minor2, baby2], spm_unit_cash_assets: 0}
+      cent: {members: [gm3, minor3, baby3], spm_unit_cash_assets: 0}
+      above: {members: [gm4, minor4, baby4], spm_unit_cash_assets: 0}
+      loss: {members: [gm5, minor5, baby5], spm_unit_cash_assets: 0}
+    households:
+      ssi: {members: [gm1, minor1, baby1], state_code: IA, household_vehicles_value: 0}
+      below: {members: [gm2, minor2, baby2], state_code: IA, household_vehicles_value: 0}
+      cent: {members: [gm3, minor3, baby3], state_code: IA, household_vehicles_value: 0}
+      above: {members: [gm4, minor4, baby4], state_code: IA, household_vehicles_value: 0}
+      loss: {members: [gm5, minor5, baby5], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip_separate_applicant: [false, true, false, false, true, false, false, false, false, false, false, false, false, false, false]
+    ia_fip_eligible_group_size: [2, 2, 3, 3, 3]
+    ia_fip: [361, 361, 425, 425, 426]

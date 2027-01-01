@@ -1,0 +1,171 @@
+# Maryland TCA Manual 902.3: drop annual cents, then use whole weekly dollars x 4.
+- name: Yearly gross at the weekly dollar that ends eligibility
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 12_584}
+      older: {age: 5}
+      younger: {age: 3}
+    spm_units:
+      unit: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # $12,584 / 52 = $242. $242 x 4 x 80% = $774.40 > $773.
+    md_tca: 0
+
+- name: Yearly gross at forty dollars a week
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 2_080}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    # $2,080 / 52 = $40. ($612 - $40 x 4 x 60%) x 12 = $6,192.
+    md_tca: 6_192
+
+- name: Yearly gross one cent below the weekly boundary
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 12_583.99}
+      older: {age: 5}
+      younger: {age: 3}
+    spm_units:
+      unit: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # $12,583 / 52 gives $241 whole. $964 x 80% = $771.20 < $773.
+    # Drop cents from $964 x 60% = $578.40. ($773 - $578) x 12 = $2,340.
+    md_tca: 2_340
+
+- name: Yearly gross one cent above the weekly boundary
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 12_584.01}
+      older: {age: 5}
+      younger: {age: 3}
+    spm_units:
+      unit: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # Drop the cent. $12,584 / 52 x 4 x 80% = $774.40 > $773.
+    md_tca: 0
+
+- name: Annual wages alone at the eligibility boundary
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12_584}
+      older: {age: 5}
+      younger: {age: 3}
+    spm_units:
+      unit: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # $12,584 / 52 x 4 x 80% = $774.40 > $773.
+    md_tca: 0
+
+- name: January gross stays below one hundred dollars a week
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 433.33}
+      older: {age: 5}
+      younger: {age: 3}
+    spm_units:
+      unit: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # $433.33 x 12 = $5,199.96. $5,199 / 52 gives $99 whole x 4 = $396.
+    md_tca_gross_earned_income: [396, 0, 0]
+
+- name: Twelve monthly entries just above the eligibility boundary
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 1_048.67
+          2026-02: 1_048.67
+          2026-03: 1_048.67
+          2026-04: 1_048.67
+          2026-05: 1_048.67
+          2026-06: 1_048.67
+          2026-07: 1_048.67
+          2026-08: 1_048.67
+          2026-09: 1_048.67
+          2026-10: 1_048.67
+          2026-11: 1_048.67
+          2026-12: 1_048.67
+      older: {age: 5}
+      younger: {age: 3}
+    spm_units:
+      unit: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # $1,048.67 x 12 = $12,584.04. $242 x 4 x 80% = $774.40 > $773.
+    md_tca: 0
+
+- name: Annual wages alone at one hundred dollars a week
+  period: 2026
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 5_200}
+      child: {age: 5}
+    spm_units:
+      wage: {members: [worker, child], is_tanf_enrolled: false}
+    households:
+      second: {members: [worker, child], state_code: MD}
+  output:
+    # ($612 - $5,200 / 52 x 4 x 60%) x 12 = $4,464.
+    md_tca: 4_464
+
+- name: Entered yearly gross followed by a family with wages alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, tanf_gross_earned_income: 12_584}
+      older: {age: 5}
+      younger: {age: 3}
+      worker: {age: 35, employment_income_before_lsr: 5_200}
+      child: {age: 5}
+    spm_units:
+      gross: {members: [parent, older, younger], is_tanf_enrolled: false}
+      wage: {members: [worker, child], is_tanf_enrolled: false}
+    households:
+      first: {members: [parent, older, younger], state_code: MD}
+      second: {members: [worker, child], state_code: MD}
+  output:
+    # $242 x 4 x 80% > $773. ($612 - $100 x 4 x 60%) x 12 = $4,464.
+    md_tca: [0, 4_464]
+
+- name: Family with wages alone followed by entered yearly gross
+  period: 2026
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 5_200}
+      child: {age: 5}
+      parent: {age: 35, tanf_gross_earned_income: 12_584}
+      older: {age: 5}
+      younger: {age: 3}
+    spm_units:
+      wage: {members: [worker, child], is_tanf_enrolled: false}
+      gross: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      second: {members: [worker, child], state_code: MD}
+      first: {members: [parent, older, younger], state_code: MD}
+  output:
+    # ($612 - $100 x 4 x 60%) x 12 = $4,464. $242 x 4 x 80% > $773.
+    md_tca: [4_464, 0]

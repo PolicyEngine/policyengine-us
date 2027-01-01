@@ -3,9 +3,7 @@ description: Florida provides this base regular heating payment by income band u
 # minimum and $1,350 maximum, the FY2025 figures. The October 2025 matrix pays
 # $200 to $700 with all additions, and manual Part 200 Q.4 (page 9) and
 # contract D(10)b (page 9) require the current matrix, so FY2026 follows it.
-# The draft FFY2027 plan (Section 2.6) estimates a $200 minimum and $700
-# maximum, matching these bases with all additions; no FY2027 matrix is
-# published.
+# The FY2027 matrix keeps the FY2026 bases.
 1:
   2024-10-01: 1_000
   2025-10-01: 350
@@ -28,7 +26,7 @@ metadata:
   reference:
     - title: Florida FY2025 LIHEAP Payment Matrix, home energy benefit
       href: https://liheapch.acf.gov/docs/2025/benefits-matricies/FL_BenefitMatrix_2025.pdf
+    - title: Florida FY2027 LIHEAP Payment Matrix, home energy benefit
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
     - title: Florida FY2026 LIHEAP Payment Matrix, home energy benefit
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/FL_BenefitMatrix_Heat-Cool_2026.pdf
-    - title: Florida draft FFY2027 LIHEAP State Plan, Section 2.6 (estimated minimum $200, maximum $700)
-      href: https://www.floridajobs.org/docs/lwdb-resources/lwdb-grants-management/economic-self-sufficiency-organizations/esso-grant-agreements/liheap/2026-liheap/draft-ffy2027_comm_liheap_model-plan-template_watermark.pdf#page=9

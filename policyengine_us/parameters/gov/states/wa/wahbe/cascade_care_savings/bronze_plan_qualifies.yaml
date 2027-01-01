@@ -1,0 +1,14 @@
+description: Washington allows a bronze plan for members without federal subsidies under Cascade Care Savings when this is true.
+values:
+  0000-01-01: false
+  2027-01-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Washington Cascade Care Savings bronze plan eligibility without federal subsidies
+  reference:
+    - title: RCW 43.71.110(4)(a)(iii) (silver or gold standard plan)
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=43.71.110
+    - title: WAHBE Final PY 2027 Cascade Care Savings Policy, Section 4(2)(c)
+      href: https://www.wahbexchange.org/content/dam/materials/communications/policy/2026/Final_PY_2027_Cascade_Care_Savings_Policy.pdf#page=3

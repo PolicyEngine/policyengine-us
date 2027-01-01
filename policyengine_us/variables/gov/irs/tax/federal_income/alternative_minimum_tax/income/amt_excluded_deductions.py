@@ -11,7 +11,9 @@ class amt_excluded_deductions(Variable):
 
     def formula(tax_unit, period, parameters):
         itemizing = tax_unit("tax_unit_itemizes", period)
-        standard_deduction = tax_unit("standard_deduction", period)
+        standard_deduction = tax_unit("standard_deduction", period) - tax_unit(
+            "standard_deduction_for_exempt_territory_income", period
+        )
         p = parameters(period).gov.irs.income.amt
         itemized_deductions_add_back = add(
             tax_unit, period, p.itemized_deductions_add_back
