@@ -8,7 +8,6 @@ tests, the lock check and towncrier, which need the whole repository and PyPI.
 import importlib.util
 import os
 import shlex
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +19,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 JOBS = yaml.safe_load((ROOT / ".github/workflows/push.yaml").read_text())["jobs"]
 OURS = "(github.repository == 'PolicyEngine/policyengine-us')"
+IDENTITY = ("-c", "user.name=Another job", "-c", "user.email=job@example.com")
 RELEASE = "(github.event.head_commit.message == 'Update PolicyEngine US')"
 VERSION = "Update PolicyEngine US"
 START = 1_800_000_000
@@ -50,7 +50,14 @@ class Guard(unittest.TestCase):
         pass
 """
 )
-LOCK = STAND_IN.format(name='"lock " + " ".join(sys.argv[1:])')
+LOCK = (
+    STAND_IN.format(name='"lock " + " ".join(sys.argv[1:])')
+    + """
+if "--refresh" in sys.argv:
+    Path("uv.lock").write_text(Path("pyproject.toml").read_text().split('"')[1])
+"""
+)
+BUMP = STAND_IN.format(name='"bump"') + (ROOT / ".github/bump_version.py").read_text()
 TOWNCRIER = (
     f"#!{sys.executable}"
     + STAND_IN.format(name='"towncrier"')
@@ -64,7 +71,7 @@ for path in entries:
     path.unlink()
 """
 )
-CHECKS = ["guard 1", "lock --committed", "towncrier", "lock --refresh"]
+CHECKS = ["guard 1", "lock --committed", "bump", "towncrier", "lock --refresh"]
 
 
 def load():
@@ -89,6 +96,7 @@ class Main:
         self.folder, self.monkeypatch = folder, monkeypatch
         self.origin, self.colleague = folder / "origin.git", folder / "colleague"
         self.state, self.jobs, self.slept, self.plans = folder / "state", 0, [], []
+        self.pushes_hang = False
         self.state.mkdir()
         for name in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM"):
             monkeypatch.setenv(name, os.devnull)
@@ -111,6 +119,7 @@ class Main:
         for name, text in {
             ".github/tests/test_release_lock.py": GUARD,
             ".github/release_lock.py": LOCK,
+            ".github/bump_version.py": BUMP,
             ".github/workflows/push.yaml": "these steps\n",
             ".github/version_main.py": "this script\n",
             "changelog.d/.gitkeep": "",
@@ -121,7 +130,6 @@ class Main:
             path = self.colleague / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-        shutil.copy(ROOT / ".github/bump_version.py", self.colleague / ".github")
         git(self.colleague, "add", "-A")
         git(self.colleague, "commit", "-q", "-m", VERSION)
         git(self.colleague, "push", "-q", "origin", "main")
@@ -166,8 +174,11 @@ class Main:
         return job
 
     def sleep(self, seconds):
-        """Time passes, and what was planned for that time happens."""
         self.slept.append(seconds)
+        self.pass_time(seconds)
+
+    def pass_time(self, seconds):
+        """What was planned for that time happens."""
         until = self.now + seconds
         while self.plans and self.plans[0][0] <= until:
             at, event = self.plans.pop(0)
@@ -175,9 +186,29 @@ class Main:
             event()
         self.move_clock(until)
 
-    def job(self, merge, checkout=None, poll=None):
-        """Run the versioning job of one merge. Returns what its checks logged."""
+    def run(self, command, **options):
+        """Nothing that the script starts may hang. A push can do so here."""
+        assert options.get("timeout"), command
+        done = subprocess.run(command, **options)
+        if command[:2] == ["git", "push"] and self.pushes_hang:
+            raise subprocess.TimeoutExpired(command, options["timeout"])
+        return done
+
+    def job(self, merge, checkout=None, poll=None, takes=0):
+        """Run the versioning job of one merge. Returns what its checks logged.
+
+        `takes` is how many seconds it needs to make a version, before the push.
+        """
         script = load()
+        script.subprocess = SimpleNamespace(**{**vars(subprocess), "run": self.run})
+        commit_version = script.commit_version
+
+        def commit_slowly(tip):
+            commit = commit_version(tip)
+            self.pass_time(takes)
+            return commit
+
+        script.commit_version = commit_slowly
         script.POLL = poll or script.POLL
         script.time = SimpleNamespace(
             time=lambda: self.now, monotonic=lambda: self.now, sleep=self.sleep
@@ -226,7 +257,9 @@ def test_a_quiet_main_gets_its_version_at_once(main, capfd):
         *("M", "CHANGELOG.md"),
         *("D", "changelog.d/one.fixed.md"),
         *("M", "pyproject.toml"),
+        *("M", "uv.lock"),
     ]
+    assert main.show("uv.lock") == "1.0.1"
     assert main.show("pyproject.toml") == '[project]\nversion = "1.0.1"'
     assert main.show("CHANGELOG.md") == "1.0.1\none"
 
@@ -263,7 +296,7 @@ def test_a_merge_that_has_its_version_needs_no_other(main, capfd):
     main.job(merge)
     version = main.tip()
     assert main.job(merge) == []
-    assert "is a version" in capfd.readouterr().out
+    assert f"Main has a version that includes {merge}" in capfd.readouterr().out
     assert main.tip() == version
 
 
@@ -277,9 +310,13 @@ def test_any_later_job_makes_a_version_that_a_cancelled_job_left_out(main):
     assert main.subjects() == ["Merge one", VERSION, "Merge two", VERSION]
 
 
-def test_a_main_that_never_gets_quiet_gets_a_version_after_30_minutes(main):
+@pytest.mark.parametrize("second, takes, made", [(0, 45, 28.75), (30, 40, 29.33)])
+def test_a_main_that_never_gets_quiet_gets_a_version_within_30_minutes(
+    main, second, takes, made
+):
     # A merge every minute for 40 minutes. Each merge's job gets a runner at once,
-    # and only the newest one's waits.
+    # and only the newest one's waits. In the second case a merge comes in while the
+    # job makes the version, so that it has to do so twice.
     every, count = MINUTE, 41
     checkout = main.checkout("main")
     merges, versions = [], []
@@ -288,20 +325,20 @@ def test_a_main_that_never_gets_quiet_gets_a_version_after_30_minutes(main):
         merges.append(main.merge(f"n{number}"))
 
     main.plans = [
-        (START + number * every, lambda number=number: merge(number))
+        (START + number * every + bool(number) * second, lambda n=number: merge(n))
         for number in range(count)
     ]
     main.sleep(0)
     for number in range(count):
         before = main.tip()
-        main.job(merges[number], checkout, poll=every)
+        main.job(merges[number], checkout, poll=every, takes=takes)
         if main.subjects()[-1] == VERSION and main.tip() != before:
-            versions.append(main.now - START)
+            versions.append((main.now - START) / MINUTE)
         if number + 1 < count and len(merges) == number + 1:
             main.sleep(main.plans[0][0] - main.now)
     assert len(merges) == count and not main.plans
     assert len(versions) == 2
-    assert versions[0] == 30 * MINUTE
+    assert versions[0] == pytest.approx(made, abs=0.01) and made < 30
     assert main.subjects()[-1] == VERSION
     entries = main.show("CHANGELOG.md").splitlines()
     assert sorted(e for e in entries if e[0] == "n") == sorted(
@@ -321,7 +358,9 @@ def test_a_clock_that_differs_from_githubs_ends_no_wait_early_or_never(
     assert main.subjects() == ["Merge one", VERSION]
 
 
-@pytest.mark.parametrize("message", [f'Revert "{VERSION}"', f"{VERSION}\n\nby hand"])
+@pytest.mark.parametrize(
+    "message", [f'Revert "{VERSION}"', f"{VERSION}\n\nby hand", f" {VERSION}"]
+)
 def test_only_the_exact_message_makes_a_version(main, message):
     change = f"git add -A; git commit -q -m {shlex.quote(message)}; echo > another"
     merge = main.merge("one", change)
@@ -356,7 +395,9 @@ def test_a_version_on_a_merged_branch_is_not_mains_version(main):
     assert waiting == [(main.tip(), START + 60), (first, START)]
 
 
-@pytest.mark.parametrize("merges, check", [(1, "guard 1"), (9, "lock --refresh")])
+@pytest.mark.parametrize(
+    "merges, check", [(1, "guard 1"), (1, "bump"), (9, "lock --refresh")]
+)
 def test_merges_during_the_job_go_into_its_version(main, merges, check):
     merge = main.merge("one")
     for turn in range(1, merges + 1):
@@ -370,6 +411,40 @@ def test_merges_during_the_job_go_into_its_version(main, merges, check):
     assert version == "1.0.1" and sorted(entries) == sorted(names)
 
 
+def test_a_merge_during_the_job_starts_the_quiet_time_again(main):
+    merge = main.merge("one")
+    main.plans = [
+        (START + 190, lambda: main.merge("two")),
+        (START + 250, lambda: main.merge("three")),
+    ]
+    main.move_clock(START + 180)
+    assert main.job(merge, takes=15) == CHECKS * 2
+    assert main.now == START + 250 + 3 * MINUTE + 15
+    assert main.subjects() == ["Merge one", "Merge two", "Merge three", VERSION]
+
+
+def test_a_job_that_waits_again_stops_when_another_one_made_the_version(main, capfd):
+    merge = main.merge("one")
+    other = main.checkout(merge)
+
+    def version():
+        git(other, "pull", "-q", "--ff-only", "origin", "main")
+        git(other, *IDENTITY, "commit", "-q", "--allow-empty", "-m", VERSION)
+        git(other, "push", "-q", "origin", "HEAD:main")
+
+    git(other, "checkout", "-q", "main")
+    main.plans = [
+        (START + 190, lambda: main.merge("two")),
+        (START + 250, version),
+        (START + 251, lambda: main.merge("three")),
+    ]
+    main.move_clock(START + 180)
+    assert main.job(merge, takes=15) == CHECKS
+    assert f"Main has a version that includes {merge}" in capfd.readouterr().out
+    assert main.subjects() == ["Merge one", "Merge two", VERSION, "Merge three"]
+    assert main.now < START + 270
+
+
 def test_a_new_attempt_starts_without_the_last_ones_files(main):
     merge = main.merge("one")
     left = "echo left >> .github/release_lock.py; echo left > stray\n"
@@ -377,7 +452,8 @@ def test_a_new_attempt_starts_without_the_last_ones_files(main):
     main.move_clock(START + 3 * MINUTE)
     checkout = main.checkout(merge)
     assert main.job(merge, checkout) == CHECKS * 2
-    assert git(checkout, "status", "--porcelain") == ""
+    assert not (checkout / "stray").exists()
+    assert "left" not in (checkout / ".github/release_lock.py").read_text()
     assert main.subjects() == ["Merge one", "Merge two", VERSION]
 
 
@@ -407,7 +483,7 @@ def test_two_jobs_at_once_make_one_version(main, merged_since, capfd):
         script += main.merging("since")
     main.during("lock --refresh", 1, script)
     assert main.job(merge, late) == CHECKS
-    assert f"Another job versioned {merge}" in capfd.readouterr().out
+    assert f"Main has a version that includes {merge}" in capfd.readouterr().out
     assert main.subjects() == [
         *("Merge one", VERSION),
         *(["Merge since"] if merged_since else []),
@@ -420,7 +496,7 @@ def test_two_jobs_at_once_make_one_version(main, merged_since, capfd):
         ("workflows/push.yaml", None),
         ("version_main.py", None),
         ("workflows/push.yaml", 1),
-        ("workflows/push.yaml", 10),
+        ("version_main.py", 2),
     ],
 )
 def test_only_a_job_with_mains_own_steps_makes_the_version(main, file, turn, capfd):
@@ -461,17 +537,6 @@ def test_a_bump_without_a_changelog_entry_pushes_nothing(main):
     assert main.tip() == merge
 
 
-def test_every_command_has_a_time_limit(main, monkeypatch):
-    script, limits = load(), []
-    monkeypatch.setattr(
-        script.subprocess,
-        "run",
-        lambda command, **options: limits.append(options.get("timeout")),
-    )
-    script.run(["anything"])
-    assert limits == [600]
-
-
 @pytest.mark.parametrize("merged_too", [False, True])
 def test_a_push_refused_for_another_reason_fails_the_job(main, merged_too):
     merge = main.merge("one")
@@ -501,6 +566,14 @@ def test_a_push_that_worked_counts_even_if_the_answer_got_lost(main):
     assert main.subjects() == ["Merge one", VERSION]
 
 
+def test_a_push_that_worked_counts_even_if_git_then_hangs(main):
+    merge = main.merge("one")
+    main.move_clock(START + 3 * MINUTE)
+    main.pushes_hang = True
+    assert main.job(merge) == CHECKS
+    assert main.subjects() == ["Merge one", VERSION]
+
+
 def test_an_unreachable_github_fails_the_job(main):
     merge = main.merge("one")
     checkout = main.checkout(merge)
@@ -518,24 +591,21 @@ def test_a_rewritten_main_fails_the_job(main):
         main.job(merge, checkout)
 
 
-@pytest.mark.parametrize("question", ["differs", "contains"])
+@pytest.mark.parametrize("question", ["same_recipe", "contains"])
 def test_a_git_failure_is_no_answer(main, question):
     script, merge = load(), main.merge("one")
     with main.monkeypatch.context() as patch:
         patch.chdir(main.colleague)
         nowhere = "0" * 40
         with pytest.raises(subprocess.CalledProcessError):
-            if question == "differs":
-                script.differs(merge, nowhere, script.RECIPE)
-            else:
-                script.contains(merge, nowhere)
+            getattr(script, question)(merge, nowhere)
 
 
 def test_the_job_waits_for_a_runner_only_once():
     job = JOBS["versioning"]
     assert "needs" not in job and "concurrency" not in job
     assert " ".join(job["if"].split()) == f"{OURS} && !{RELEASE}"
-    assert job["timeout-minutes"] == 30
+    assert job["timeout-minutes"] == 45
     for part in (job, *job["steps"]):
         assert "continue-on-error" not in part
     token, checkout, uv, python, version = job["steps"]

@@ -74,8 +74,9 @@ jobs:
       (github.repository == 'PolicyEngine/policyengine-us')
       && !(github.event.head_commit.message == 'Update PolicyEngine US')
     runs-on: ubuntu-latest
-    # About a minute, and up to three more until main is quiet.
-    timeout-minutes: 30
+    # About a minute, and up to three more until main is quiet. If merges keep
+    # coming while it makes the version, up to about half an hour.
+    timeout-minutes: 45
     steps:
       - name: Generate GitHub App token
         id: app-token

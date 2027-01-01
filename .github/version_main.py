@@ -4,15 +4,18 @@ push.yaml runs this after each merge, in a checkout of that merge. Jobs can wait
 long for a runner, so the first one to get a runner may version main's newest
 commit, and with it every merge before it. It does so once main has been quiet
 for QUIET seconds. Without that time, a row of merges would make many versions,
-each with a full test run. If main never gets quiet, the version comes as soon as
-LIMIT seconds have passed since the first merge without one.
+each with a full test run. If main never gets quiet, the job makes the version once
+LIMIT seconds have passed since the first merge without one. That leaves two minutes
+to finish within half an hour.
 
 Until then, a job whose merge isn't main's newest commit has nothing to do: the
 newest merge's own job waits. So each merge gets its version unless the newest
-merge's job fails or is cancelled; then run that job again, or any later one.
+merge's job fails, is cancelled or never starts ([skip ci]). Then the next merge's
+job makes it, or any of these jobs when somebody runs it again.
 
-A merge can land while a version is being made. GitHub refuses the push then, and
-the job makes the version again from main's new newest commit.
+A merge can land while a version is being made. GitHub refuses the push then. The
+job waits by the same rule again, and makes the version from main's new newest
+commit unless another job does so first.
 
 Everything about main comes from `git fetch`. Any command that fails, fails the
 job: it ends well only if main has the version or another job will make it.
@@ -27,13 +30,14 @@ import tomllib
 MESSAGE = "Update PolicyEngine US"  # push.yaml's release jobs look for exactly this.
 AUTHOR = "Github Actions[bot]"
 QUIET = 3 * 60
-LIMIT = 30 * 60
+LIMIT = 28 * 60
 POLL = 15
 ATTEMPTS = 10
 # A merge that changes these is versioned only by a job that has them.
 RECIPE = (".github/workflows/push.yaml", ".github/version_main.py")
 CHANGED = ("pyproject.toml", "uv.lock", "CHANGELOG.md", "changelog.d")
 CHECK_LIMIT = 10 * 60
+GIT_LIMIT = 5 * 60
 
 GUARD_TESTS = [
     *(sys.executable, "-m", "unittest", "discover"),
@@ -64,25 +68,29 @@ def run(command, **extra):
 
 def git(*arguments):
     return subprocess.run(
-        ["git", *arguments], check=True, stdout=subprocess.PIPE, text=True
+        ["git", *arguments],
+        check=True,
+        timeout=GIT_LIMIT,
+        stdout=subprocess.PIPE,
+        text=True,
     ).stdout.strip()
 
 
-def differs(one, other, paths):
-    """Git answers 1 for a difference. Every other answer but 0 is a failure."""
-    command = ["git", "diff", "--quiet", one, other, "--", *paths]
-    code = subprocess.run(command).returncode
-    if code not in (0, 1):
-        raise subprocess.CalledProcessError(code, command)
-    return code == 1
-
-
-def contains(newer, older):
-    command = ["git", "merge-base", "--is-ancestor", older, newer]
-    code = subprocess.run(command).returncode
+def git_says(*question):
+    """Git answers some questions with 0 for yes and 1 for no. All else is a failure."""
+    command = ["git", *question]
+    code = subprocess.run(command, timeout=GIT_LIMIT).returncode
     if code not in (0, 1):
         raise subprocess.CalledProcessError(code, command)
     return code == 0
+
+
+def contains(newer, older):
+    return git_says("merge-base", "--is-ancestor", older, newer)
+
+
+def same_recipe(one, other):
+    return git_says("diff", "--quiet", one, other, "--", *RECIPE)
 
 
 def fetch_main():
@@ -96,7 +104,7 @@ def unversioned(tip):
     log = git("log", "--first-parent", "-z", "--format=%H %ct %B", tip)
     for entry in log.split("\0"):
         commit, seconds, message = entry.split(" ", 2)
-        if message.strip() == MESSAGE:
+        if message.rstrip("\n") == MESSAGE:
             break
         merges.append((commit, int(seconds)))
     return merges
@@ -117,8 +125,12 @@ def notice(text):
     print(f"::notice title=No version from this job::{text}", flush=True)
 
 
-def wait_for_turn(merge):
-    """Return the commit to version, or None if another job sees to it."""
+def wait_for_turn(merge, tried=None):
+    """Return the commit to version, or None if another job sees to it.
+
+    `tried` is the first commit that this job tried to version. From then on it stays
+    until that commit has a version, also when main has newer merges.
+    """
     tip = None
     while True:
         newest = fetch_main()
@@ -127,16 +139,16 @@ def wait_for_turn(merge):
         if not contains(tip, merge):
             raise SystemExit(f"main ({tip}) doesn't contain {merge}.")
         merges = unversioned(tip)
-        if not merges:
-            notice(f"Main's newest commit {tip} is a version. It includes {merge}.")
+        if not merges or tried and tried not in [commit for commit, _ in merges]:
+            notice(f"Main has a version that includes {tried or merge}.")
             return None
-        if differs(merge, tip, RECIPE):
+        if not same_recipe(merge, tip):
             notice(f"A merge after {merge} changed how versions are made.")
             return None
         left = seconds_left(merges, time.monotonic() - since)
         if not left:
             return tip
-        if tip != merge:
+        if tip != merge and not tried:
             notice(f"Main has a newer merge, {tip}. Its own job makes the version.")
             return None
         time.sleep(min(POLL, left))
@@ -167,32 +179,31 @@ def commit_version(tip):
 
 def push(commit):
     """Push without force, so GitHub accepts it only on top of main's newest commit."""
-    subprocess.run(["git", "push", "origin", f"{commit}:refs/heads/main"])
+    command = ["git", "push", "origin", f"{commit}:refs/heads/main"]
+    try:
+        subprocess.run(command, timeout=GIT_LIMIT)
+    except subprocess.TimeoutExpired as error:
+        print(error, flush=True)
     # Main itself shows whether it worked, also when the answer got lost.
     return fetch_main()
 
 
 def main():
     merge = os.environ["GITHUB_SHA"]
-    tip = wait_for_turn(merge)
+    tried = None
     for _ in range(ATTEMPTS):
+        tip = wait_for_turn(merge, tried)
         if tip is None:
             return
+        tried = tried or tip
         commit = commit_version(tip)
         newest = push(commit)
         if contains(newest, commit):
             print(f"Main has its version: {commit} on {tip}.")
             return
-        if newest == tip or not contains(newest, tip):
-            raise SystemExit(f"The push failed, and main is at {newest}.")
-        if tip not in [commit for commit, _ in unversioned(newest)]:
-            notice(f"Another job versioned {tip} meanwhile.")
-            return
-        if differs(merge, newest, RECIPE):
-            notice(f"A merge after {tip} changed how versions are made.")
-            return
+        if newest == tip:
+            raise SystemExit(f"The push failed, and main is still at {tip}.")
         print(f"Main moved from {tip} to {newest}. Again from there.", flush=True)
-        tip = newest
     raise SystemExit(f"Main moved during each of {ATTEMPTS} attempts.")
 
 
