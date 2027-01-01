@@ -1,0 +1,1 @@
+Fixed Alaska unemployment insurance so a two-person return no longer identifies a younger ward explicitly marked as a non-spouse as the claimant's spouse. This restores $480 for one qualifying ward over 20 paid weeks in 2026.

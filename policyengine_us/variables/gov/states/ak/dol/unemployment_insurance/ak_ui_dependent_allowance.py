@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states._spouses import state_is_married
 from policyengine_us.variables.gov.states._ui_dependent_allowance import parent_id_links
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -59,7 +60,12 @@ def _family_pair(person, year, age, filer, dependent, files_separately):
     single = together & (tax.nb_persons() == 1)
     separate = single & (home.sum(single) == 2)
     joint = together & (tax.nb_persons() == 2) & (home.sum(together) == 2)
-    joint = joint & ~tax.any(files_separately)
+    # A younger ward can share a return with a married guardian. A false
+    # spouse flag filled in because another home supplied one proves nothing.
+    not_spouse = reported(person, "is_tax_unit_spouse", year) & ~person(
+        "is_tax_unit_spouse", year
+    )
+    joint = joint & ~tax.any(files_separately | (not_spouse & (age < tax.max(age))))
     partner = where(joint, tax.sum(row), home.sum(row * single)) - row
     partner = np.where(joint | separate, partner, 0).astype(int)
     alone = group.nb_persons() == 1

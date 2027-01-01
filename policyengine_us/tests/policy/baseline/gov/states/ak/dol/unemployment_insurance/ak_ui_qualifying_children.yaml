@@ -2435,3 +2435,54 @@
       home: {members: [claimant, other, eight, five, teen], state_code: AK}
   output:
     ak_ui: [8360, 0, 0, 0, 0]  # The two younger children. 20 x ($370 + 2 x $24).
+
+- name: A guardian claims a 17-year-old ward explicitly marked as a non-spouse
+  keywords: [ward_spouse_flag]
+  period: 2026
+  input:
+    people: &guardian_and_ward
+      guardian: *guardian
+      ward: &non_spouse {age: 17, person_id: 2, is_tax_unit_spouse: false}
+      adult: &other_adult {age: 26, person_id: 3}
+    tax_units: &ward_returns
+      guardian: {members: [guardian, ward], cohabitating_spouses: true}
+      adult: {members: [adult]}
+    households: &ward_home
+      ward: {members: [guardian, ward, adult], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0]  # One unmarried ward. 20 x ($370 + $24).
+
+- name: A guardian and ward precede a young couple without spouse flags
+  keywords: [ward_spouse_flag]
+  period: 2026
+  input:
+    people:
+      <<: *guardian_and_ward
+      filer: *guardian
+      spouse: &minor_spouse {age: 17, person_id: 2}
+      grandparent: *other_adult
+    tax_units: &ward_and_couple_returns
+      <<: *ward_returns
+      couple: {members: [filer, spouse], cohabitating_spouses: true}
+      grandparent: {members: [grandparent]}
+    households: &ward_and_couple_homes
+      <<: *ward_home
+      couple: {members: [filer, spouse, grandparent], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 7400, 0, 0]  # Ward 20 x ($370 + $24), spouse 20 x $370.
+
+- name: A young couple without spouse flags precedes a guardian and ward
+  keywords: [ward_spouse_flag]
+  period: 2026
+  input:
+    people:
+      filer: *guardian
+      spouse: *minor_spouse
+      grandparent: *other_adult
+      guardian: *guardian
+      ward: *non_spouse
+      adult: *other_adult
+    tax_units: *ward_and_couple_returns
+    households: *ward_and_couple_homes
+  output:
+    ak_ui: [7400, 0, 0, 7880, 0, 0]  # Spouse 20 x $370, ward 20 x ($370 + $24).
