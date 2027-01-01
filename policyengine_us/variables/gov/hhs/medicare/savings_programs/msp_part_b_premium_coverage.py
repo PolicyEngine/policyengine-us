@@ -36,9 +36,12 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             & person("msp_income_eligible", month)
             & asset_eligible
             & immigration_eligible
+            & person("msp_participation", month)
             & ~(qi_is_closed & in_qi_band)
         )
-        monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
+        monthly_coverage = monthly_coverage + where(
+            eligible_for_coverage, monthly_standard_premium, 0
+        )
     return monthly_coverage
 
 

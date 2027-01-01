@@ -31,6 +31,9 @@ class msp_federal_cost(Variable):
             cost_share = p.medicaid.cost_share
             msp_fmap = cost_share.fmap[state] + cost_share.ffcra_fmap_increase
             category = person("msp_category", month)
+            eligible_participant = person("msp_eligible", month) & person(
+                "msp_participation", month
+            )
             monthly_cost = person("msp_benefit_value", month) + person(
                 "qmb_cost_sharing", month
             )
@@ -47,6 +50,8 @@ class msp_federal_cost(Variable):
                 ],
                 default=0,
             )
-            federal_cost += monthly_cost * federal_share
+            federal_cost = (
+                federal_cost + monthly_cost * federal_share * eligible_participant
+            )
 
         return where(person("medicaid_enrolled", period), 0, federal_cost)

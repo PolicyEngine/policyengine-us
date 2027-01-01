@@ -11,8 +11,10 @@ values:
     # applicants who are not excluded from that unit (7 CFR 247.9(b)(1)).
     - ks_dcf_csfp_snap_participant
     - fdpir
-    # msp reflects computed Medicare Savings Program eligibility; the model
-    # has no reported-receipt input for it, unlike receives_ssi and receives_snap.
+    # msp requires computed eligibility and participation. Take-up defaults
+    # to true, so the MSP route assumes full take-up unless
+    # takes_up_msp_if_eligible is set. There is no separate reported MSP
+    # receipt input.
     - msp
     - receives_medicare_part_d_low_income_subsidy
 

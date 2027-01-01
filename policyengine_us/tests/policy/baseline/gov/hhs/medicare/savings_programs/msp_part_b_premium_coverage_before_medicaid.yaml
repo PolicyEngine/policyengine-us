@@ -194,3 +194,21 @@
       2026-10: false
     msp_part_b_premium_coverage_before_medicaid: 1_826.10
     msp_part_b_premium_coverage: 1_826.10
+
+- name: Case 1, a person who declines the savings program still has the premium as a Medicaid expense.
+  period: 2026
+  absolute_error_margin: 0.01
+  # Both are within the QMB limit: 16,000 / 12 - 20 = 1,313.33 a month, below
+  # 15,960 / 12 = 1,330. Only the first takes up the program.
+  input:
+    state_code: [TX, TX]
+    age: [68, 68]
+    social_security_retirement: [16_000, 16_000]
+    is_medicare_eligible: [true, true]
+    medicare_enrolled: [true, true]
+    receives_ssi: [false, false]
+    takes_up_msp_if_eligible: [true, false]
+  output:
+    # 12 x 202.90 = 2,434.80.
+    msp_part_b_premium_coverage_before_medicaid: [2_434.8, 0]
+    medicare_part_b_premium_before_buy_in: [0, 2_434.8]

@@ -57,6 +57,18 @@
   output:
     part_d_lis_deemed_eligible: true
 
+- name: Case 12, a person who declines the Medicare Savings Program is not deemed through it.
+  period: 2026
+  input:
+    people:
+      person1:
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+        takes_up_msp_if_eligible: false
+  output:
+    part_d_lis_deemed_eligible: false
+
 - name: None of the three is not deemed eligible.
   period: 2026
   input:

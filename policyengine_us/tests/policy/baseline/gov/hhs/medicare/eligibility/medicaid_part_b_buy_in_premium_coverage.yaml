@@ -191,3 +191,80 @@
     is_209b_ssi_recipient_for_medicaid: false
     medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0
+
+- name: Case 11, declining MSP keeps Medicaid's buy-in where the agreement covers all Medicaid groups.
+  period: 2026
+  absolute_error_margin: 0.01
+  # Kansas covers all Medicaid groups; Texas covers cash assistance and MSPs.
+  # The second Kansas senior has no Medicaid. All are within the MSP limits:
+  # 16,000 / 12 - 20 = 1,313.33 a month, below 15,960 / 12 = 1,330.
+  input:
+    state_code: [KS, KS, TX]
+    age: [68, 68, 68]
+    social_security_retirement: [16_000, 16_000, 16_000]
+    is_medicare_eligible: [true, true, true]
+    medicare_enrolled: [true, true, true]
+    medicaid_enrolled: [true, false, true]
+    receives_ssi: [false, false, false]
+    takes_up_msp_if_eligible: [false, false, false]
+  output:
+    ssi: [0, 0, 0]
+    msp_part_b_premium_coverage: [0, 0, 0]
+    # 12 x 202.90 = 2,434.80.
+    medicaid_part_b_buy_in_premium_coverage: [2_434.8, 0, 0]
+    medicare_part_b_premium: [0, 2_434.8, 2_434.8]
+
+- name: Case 12, calculated Medicaid keeps the buy-in under the community engagement requirement.
+  # From 2027 Medicaid reads SNAP, whose medical deduction reads the net Part B
+  # premium, so this case also covers the loop between them.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 68
+    social_security_retirement: 16_000
+    is_medicare_eligible: true
+    medicare_enrolled: true
+    receives_ssi: false
+    takes_up_msp_if_eligible: false
+    base_part_b_premium: 2_434.8
+    gross_medicare_part_b_premium: 2_434.8
+  output:
+    medicaid_enrolled: true
+    msp_part_b_premium_coverage: 0
+    # The buy-in runs all year: 2,434.80 - 2,434.80 = 0 left to pay.
+    medicaid_part_b_buy_in_premium_coverage: 2_434.8
+    medicare_part_b_premium: 0
+
+- name: Kansas requires a Medicaid application for SSI buy-in when MSP is declined.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 68
+    state_code: KS
+    medicare_quarters_of_coverage: 40
+    ssi: 11_928
+    takes_up_medicaid_if_eligible: false
+    takes_up_msp_if_eligible: false
+  output:
+    medicaid_enrolled: false
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: Georgia cannot pay the Part B premium required to meet Medicaid spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 67
+    state_code: GA
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20_400
+    other_medical_expenses: 13_922
+    takes_up_medicaid_if_eligible: true
+    takes_up_msp_if_eligible: false
+  output:
+    # $20,400 - $240 - $13,922 - $2,434.80 = $3,803.20, just under $3,804.
+    medicaid_enrolled: true
+    meets_medically_needy_limits_without_part_b_premium: false
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80

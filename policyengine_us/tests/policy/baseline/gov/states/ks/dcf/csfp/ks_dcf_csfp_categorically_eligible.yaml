@@ -19,7 +19,7 @@
       2025-12: true
       2025: true
 
-- name: Case 2, annual eligibility uses year-end receipt rather than an earlier month.
+- name: Case 2, receipt in any month of the year confers annual CSFP eligibility.
   period: 2026
   input:
     state_code: KS
@@ -40,7 +40,8 @@
       2026-01: true
       2026-12: false
       2026: false
-    commodity_supplemental_food_program_eligible: false
+    commodity_supplemental_food_program_eligible: true
+    commodity_supplemental_food_program: 651
 
 # Kansas CSFP State Plan, PDF p. 4, and 7 CFR 247.9(b)(1) require the
 # applicant to participate in a qualifying program. 7 USC 2015(f) excludes
