@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_countable_income import (
+    own_countable_income,
+)
 
 
 class ma_ccfa_copay_level(Variable):
@@ -14,7 +17,7 @@ class ma_ccfa_copay_level(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ma.eec.ccfa.copay.fee_level
-        income = spm_unit("ma_ccfa_countable_income", period)
+        income = own_countable_income(spm_unit, period, parameters)
         family_size = spm_unit("ma_ccfa_family_size_in_month", period)
         capped_size = np.clip(family_size, 2, 12)
         chart_fpg = spm_unit("ma_ccfa_copay_chart_fpg", period)

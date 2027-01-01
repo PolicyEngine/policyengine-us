@@ -91,6 +91,8 @@ SOI_TOTALS = tuple(
 # Parameters whose uprating metadata names each path (the cap names NAWI too,
 # but the cap extension sets it), as a walk of the tree found them.
 UPRATING_READERS = (
+    "gov.hhs.medicaid.eligibility.long_term_care.financial.wa.medically_needy"
+    ".income_level",
     "gov.ssa.ssi.amount.couple",
     "gov.ssa.ssi.amount.individual",
     "gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student.amount",
@@ -106,10 +108,8 @@ UPRATING_READERS = (
     "gov.states.ok.dhs.ssp.ineligible_spouse_standard",
     "gov.states.sd.dss.ssp.assisted_living_daily_rate",
 )
-NAWI_READERS = (
-    "gov.irs.income.exemption.overtime.hce_salary_threshold",
-    "gov.irs.income.exemption.overtime.salary_basis_threshold",
-)
+# No parameter outside the wage-indexed tables is uprated by the index itself.
+NAWI_READERS = ()
 TOUCHED = (
     NAWI,
     UPRATING,
@@ -176,7 +176,6 @@ def _release_cached_systems():
 
 @lru_cache(maxsize=1)
 def _reformed_system():
-    # System init applies a reform set twice.
     return CountryTaxBenefitSystem(reform=trustees_2026_economic_assumptions_reform)
 
 
@@ -335,8 +334,8 @@ def test_current_law_cap_copy_pins(copy):
 
 @pytest.mark.parametrize("copy", COPIES)
 def test_current_law_cap_copy_holds_after_one_cap_policy_from_2028(copy):
-    """One pass: after the assumption, a policy sets the payroll cap from
-    2028, and the assumption's copy holds.
+    """After the assumption, a policy sets the payroll cap from 2028, and the
+    assumption's copy holds.
 
     Reuse the cached default-tree copy and restore its cap after the check.
     """
@@ -387,12 +386,10 @@ CAP_POLICIES = {"cap_removed": math.inf, "cap_of_10_million": 10_000_000}
 @pytest.mark.parametrize("copy", COPIES)
 @pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
 @pytest.mark.parametrize("policy_cap", CAP_POLICIES.values(), ids=CAP_POLICIES)
-def test_current_law_cap_copy_survives_both_passes_of_a_2027_cap_policy(
-    policy_cap, order, copy
-):
-    """A built system applies its reform set twice. Replay both passes with a
-    policy that sets the payroll cap from 2027, in either tuple order: the
-    policy's 2027 cap must not become the copy's no-decrease floor."""
+def test_current_law_cap_copy_survives_a_2027_cap_policy(policy_cap, order, copy):
+    """Apply the assumption and a policy that sets the payroll cap from 2027,
+    in either order: the policy's 2027 cap must not become the copy's
+    no-decrease floor."""
 
     def policy(parameters):
         get_parameter(parameters, CAP).update(start="2027-01-01", value=policy_cap)
@@ -402,7 +399,7 @@ def test_current_law_cap_copy_survives_both_passes_of_a_2027_cap_policy(
         reform_set = reform_set[::-1]
     tree = _applied_once()
     with _on_default_values(tree):
-        for apply in reform_set * 2:
+        for apply in reform_set:
             apply(tree)
         assert _value(tree, copy, 2060) == 654_900
         for year in range(2028, LAST_TABLE_YEAR + 1):
@@ -416,9 +413,9 @@ def test_current_law_cap_copy_survives_both_passes_of_a_2027_cap_policy(
 
 @pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
 @pytest.mark.parametrize("policy_cap", CAP_POLICIES.values(), ids=CAP_POLICIES)
-def test_wage_base_survives_both_passes_of_a_2027_cap_policy(policy_cap, order):
+def test_wage_base_survives_a_2027_cap_policy(policy_cap, order):
     """A policy that sets only the payroll cap from 2027 leaves the benefit
-    wage base on the assumption's path after both passes, in either order."""
+    wage base on the assumption's path, in either order."""
 
     def policy(parameters):
         get_parameter(parameters, CAP).update(start="2027-01-01", value=policy_cap)
@@ -428,7 +425,7 @@ def test_wage_base_survives_both_passes_of_a_2027_cap_policy(policy_cap, order):
         reform_set = reform_set[::-1]
     tree = _applied_once()
     with _on_default_values(tree):
-        for apply in reform_set * 2:
+        for apply in reform_set:
             apply(tree)
         for year in range(2027, LAST_TABLE_YEAR + 1):
             assert _value(tree, CAP, year) == policy_cap, year
@@ -439,11 +436,10 @@ COPY_POLICY_CAP = 10_000_000
 
 
 @pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
-def test_wage_base_survives_both_passes_of_a_2027_owners_draw_copy_policy(order):
+def test_wage_base_survives_a_2027_owners_draw_copy_policy(order):
     """A policy that sets only the owners' draw copy from 2027 leaves the
     benefit wage base and the employer payroll tax response's copy equal to
-    the assumption baseline's, entry for entry, after both passes, in either
-    order."""
+    the assumption baseline's, entry for entry, in either order."""
 
     def policy(parameters):
         get_parameter(parameters, OWNERS_DRAW_CAP).update(
@@ -458,7 +454,7 @@ def test_wage_base_survives_both_passes_of_a_2027_owners_draw_copy_policy(order)
     }
     tree = _applied_once()
     with _on_default_values(tree):
-        for apply in reform_set * 2:
+        for apply in reform_set:
             apply(tree)
         for path, entries in baseline.items():
             assert _entries(tree, path) == entries, path
@@ -468,8 +464,8 @@ def test_wage_base_survives_both_passes_of_a_2027_owners_draw_copy_policy(order)
 
 def test_a_policy_after_the_assumption_keeps_the_wage_base_it_sets():
     """A policy that means to credit the newly taxed earnings sets the wage
-    base itself. After the assumption in the tuple, it applies last in both
-    passes, so its wage base stands."""
+    base itself. After the assumption in the tuple, it applies last, so its
+    wage base stands."""
 
     def policy(parameters):
         for path in (CAP, WAGE_BASE):
@@ -477,7 +473,7 @@ def test_a_policy_after_the_assumption_keeps_the_wage_base_it_sets():
 
     tree = _applied_once()
     with _on_default_values(tree):
-        for apply in (apply_trustees_2026_economic_assumptions, policy) * 2:
+        for apply in (apply_trustees_2026_economic_assumptions, policy):
             apply(tree)
         for year in range(2027, LAST_TABLE_YEAR + 1):
             assert _value(tree, WAGE_BASE, year) == math.inf, year
@@ -717,9 +713,10 @@ def test_function_leaves_the_default_tree_alone():
     _assert_default_tree_untouched()
 
 
-def test_once_on_a_copy_matches_twice_in_a_built_system():
-    """Applying the function once gives every value the built system holds
-    after applying the reform twice."""
+def test_a_copy_matches_a_built_system():
+    """Applying the function to a copy gives every value a system built with the
+    reform holds. Core grows what follows from the two paths again in the
+    system, and this module has already written the same values."""
     assert _snapshot(_applied_once()) == _snapshot(_reformed())
 
 
@@ -972,7 +969,7 @@ def test_cap_qc_threshold_and_bend_points_never_fall(years):
 
 @PROPERTIES
 @given(st.sampled_from(TOUCHED), YEARS)
-def test_applying_twice_equals_applying_once(path, year):
+def test_a_copy_matches_a_built_system_in_any_year(path, year):
     assert _value(_reformed(), path, year) == _value(_applied_once(), path, year)
 
 
@@ -980,10 +977,10 @@ def _cap_policies():
     """A start year from 2027 to 2100 and a cap from the assumption's cap in
     that year up to no cap.
 
-    The assumption re-extends the cap from 2028 on the no-decrease rule, so
-    its second pass overwrites a policy cap that starts in 2028 or later. A
-    policy from 2027 is the one that reaches the wage base through the
-    second pass, so 2027 and no cap are drawn often.
+    The assumption extends the cap from 2028 on the no-decrease rule, so
+    applied after a policy it overwrites a cap that starts in 2028 or later. A
+    policy from 2027 is the one that could reach the wage base through that
+    rule, so 2027 and no cap are drawn often.
     """
     years = st.one_of(st.just(2027), st.integers(2027, LAST_TABLE_YEAR))
     return years.flatmap(
@@ -1006,9 +1003,9 @@ def _cap_policies():
 @example(policy=(2027, math.inf), first=False)
 @example(policy=(2027, math.inf), first=True)
 def test_any_cap_only_policy_leaves_the_wage_base_and_the_copy(policy, first):
-    """Replay both passes of the assumption and any cap-only policy, in
-    either order: the wage base and the current-law copies keep the values
-    the assumption alone gives them."""
+    """Apply the assumption and any cap-only policy, in either order: the
+    wage base and the current-law copies keep the values the assumption alone
+    gives them."""
     start_year, policy_cap = policy
 
     def apply_policy(parameters):
@@ -1022,7 +1019,7 @@ def test_any_cap_only_policy_leaves_the_wage_base_and_the_copy(policy, first):
     tree = _applied_once()
     expected = {path: _entries(tree, path) for path in (WAGE_BASE, *COPIES)}
     with _on_default_values(tree):
-        for apply in reform_set * 2:
+        for apply in reform_set:
             apply(tree)
         for path, entries in expected.items():
             assert _entries(tree, path) == entries, path
@@ -1048,16 +1045,7 @@ def _core_thresholds_under(reforms):
             ],
         )
     }
-    # The joint and surviving spouse amounts follow the single amount.
-    standard = parameters.gov.irs.deductions.standard.amount
-    followers = {
-        status: {
-            year: getattr(standard, status)(f"{year}-01-01")
-            for year in range(2027, 2101)
-        }
-        for status in ("JOINT", "SURVIVING_SPOUSE")
-    }
-    return nawi, thresholds, followers
+    return nawi, thresholds
 
 
 def _statutory_base(parameter):
@@ -1099,18 +1087,22 @@ COMPOSITIONS = {
 
 @pytest.mark.parametrize("order", COMPOSITIONS)
 def test_core_thresholds_follow_the_trustees_2026_nawi(order):
-    """In either order, every IRS parameter the core-thresholds reform
-    wage-indexes follows the Trustees' NAWI after 2034. A built system
-    applies its reform set twice, so on the second pass the core-thresholds
-    reform reads this assumption's NAWI whichever comes first.
+    """Every IRS parameter the core-thresholds reform wage-indexes follows,
+    after 2034, the NAWI in force when that reform is applied: the Trustees'
+    if this assumption comes first, as it should, and the default path if it
+    comes second. A built system applies each reform once, in order.
 
     Last in the module: it frees the cached trees before building its own.
     """
     for cached in (_reformed_system, _applied_once, _end_to_end, _cap_policy_run):
         cached.cache_clear()
-    nawi, thresholds, followers = _core_thresholds_under(COMPOSITIONS[order])
+    nawi, thresholds = _core_thresholds_under(COMPOSITIONS[order])
     for year in range(2026, 2101):
         assert nawi[year] == pytest.approx(_tr_nawi(year), rel=1e-12)
+    default_nawi = {
+        year: _value(system.parameters, NAWI, year) for year in range(2026, 2101)
+    }
+    nawi_read = nawi if order == "assumption_first" else default_nawi
     assert len(thresholds) > 100
     for path, values in thresholds.items():
         default = get_parameter(system.parameters, path)
@@ -1122,7 +1114,9 @@ def test_core_thresholds_follow_the_trustees_2026_nawi(order):
                 expected = default(f"{year}-01-01")
             else:
                 expected = _round_like_core_thresholds(
-                    base * (nawi[year - 1] / nawi[2033]), rounding, statutory_base
+                    base * (nawi_read[year - 1] / nawi_read[2033]),
+                    rounding,
+                    statutory_base,
                 )
             assert value == pytest.approx(expected, rel=1e-12), (path, year)
     for path in (
@@ -1133,16 +1127,15 @@ def test_core_thresholds_follow_the_trustees_2026_nawi(order):
         rounding = _rounding(default.metadata["uprating"])
         for year in (2035, 2060, 2100):
             on_default_nawi = _round_like_core_thresholds(
-                default("2034-01-01")
-                * _value(system.parameters, NAWI, year - 1)
-                / _value(system.parameters, NAWI, 2033),
+                default("2034-01-01") * default_nawi[year - 1] / default_nawi[2033],
                 rounding,
                 _statutory_base(default),
             )
-            assert thresholds[path][year] != on_default_nawi
-    # 26 U.S.C. 63(c)(2)(A): the joint and surviving spouse amounts, which
-    # follow the single amount, stay at twice it on the Trustees' NAWI.
-    single = thresholds["gov.irs.deductions.standard.amount.SINGLE"]
-    for status, values in followers.items():
-        for year, value in values.items():
-            assert value == 2 * single[year], (status, year)
+            on_default = thresholds[path][year] == on_default_nawi
+            assert on_default == (order == "core_thresholds_first")
+    # 26 U.S.C. 63(c)(2)(A): the joint and surviving spouse amounts stay at
+    # twice the single amount.
+    standard = "gov.irs.deductions.standard.amount"
+    for status in ("JOINT", "SURVIVING_SPOUSE"):
+        for year, value in thresholds[f"{standard}.{status}"].items():
+            assert value == 2 * thresholds[f"{standard}.SINGLE"][year], (status, year)

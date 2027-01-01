@@ -260,21 +260,22 @@
     vt_ccfap_family_share: 1_841.67
 
 - <<: *threshold
-  name: Income is one annual dollar above 575 percent of FPL after support.
+  name: Income is one annual dollar above the schedule's last row after support.
   input:
     <<: *threshold_input
     people:
       <<: *threshold_people
       parent:
         <<: *threshold_parent
-        employment_income: {2026: 163_091}
+        employment_income: {2026: 163_093}
   output:
-    # ($163,091 - $6,000) / 12 = $13,090.92, above the $13,090.83 limit.
-    vt_ccfap_countable_income: 13_090.92
+    # The March 22, 2026 schedule prints 575 percent as $13,091 a month, or $157,092
+    # a year. ($163,093 - $6,000) / 12 = $13,091.08.
+    vt_ccfap_countable_income: 13_091.08
     vt_ccfap_income_eligible: false
     vt_ccfap_family_share: 1_841.67
 
-- name: Payments and a history total entered for the whole year aren't split by month.
+- name: Weekly, biweekly and semimonthly payments and a history total entered for the year aren't split by month.
   period: 2026-04
   absolute_error_margin: 0.01
   input:
@@ -300,3 +301,83 @@
     # The parent pays $100 * 4.3 + $100 * 2.15 + $50 * 2 = $745 a month and the
     # guardian $1,800 / 3 = $600. $60,000 / 12 - $745 - $600 = $3,655.
     vt_ccfap_countable_income: 3_655
+
+- name: Parent enters $500 for the year as verified monthly support
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 28}, own_children_in_household: {"2026": 2}, employment_income: {"2026": 51_000}, vt_ccfap_child_support_verified_monthly: {"2026": 500}}
+      infant: {age: {"2026": 1}, is_tax_unit_dependent: {"2026": true}, childcare_hours_per_week: {"2026": 40}, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: {"2026": 8}, is_tax_unit_dependent: {"2026": true}}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: {"2026": 0}}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: {"2026": VT}}
+  output:
+    # ($51,000 - $500) / 12.
+    vt_ccfap_countable_income: 4_208.33
+
+- name: Parent enters $500 for the year as scheduled monthly support
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 28}, own_children_in_household: {"2026": 2}, employment_income: {"2026": 51_000}, vt_ccfap_child_support_paid_monthly: {"2026": 500}}
+      infant: {age: {"2026": 1}, is_tax_unit_dependent: {"2026": true}, childcare_hours_per_week: {"2026": 40}, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: {"2026": 8}, is_tax_unit_dependent: {"2026": true}}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: {"2026": 0}}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: {"2026": VT}}
+  output:
+    # ($51,000 - $500) / 12.
+    vt_ccfap_countable_income: 4_208.33
+
+- name: Parent enters $6000 for the year as verified monthly support
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 28}, own_children_in_household: {"2026": 2}, employment_income: {"2026": 51_000}, vt_ccfap_child_support_verified_monthly: {"2026": 6000}}
+      infant: {age: {"2026": 1}, is_tax_unit_dependent: {"2026": true}, childcare_hours_per_week: {"2026": 40}, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: {"2026": 8}, is_tax_unit_dependent: {"2026": true}}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: {"2026": 0}}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: {"2026": VT}}
+  output:
+    # ($51,000 - $6000) / 12.
+    vt_ccfap_countable_income: 3_750
+
+- name: Parent enters $6000 for the year as scheduled monthly support
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 28}, own_children_in_household: {"2026": 2}, employment_income: {"2026": 51_000}, vt_ccfap_child_support_paid_monthly: {"2026": 6000}}
+      infant: {age: {"2026": 1}, is_tax_unit_dependent: {"2026": true}, childcare_hours_per_week: {"2026": 40}, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: {"2026": 8}, is_tax_unit_dependent: {"2026": true}}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: {"2026": 0}}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: {"2026": VT}}
+  output:
+    # ($51,000 - $6000) / 12.
+    vt_ccfap_countable_income: 3_750
+
+- name: Parent starts paying $100 weekly in April
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {"2026": 28}, own_children_in_household: {"2026": 2}, employment_income: {"2026": 51_000}, vt_ccfap_child_support_paid_weekly: {"2026-04": 100}}
+      infant: {age: {"2026": 1}, is_tax_unit_dependent: {"2026": true}, childcare_hours_per_week: {"2026": 40}, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: {"2026": 8}, is_tax_unit_dependent: {"2026": true}}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: {"2026": 0}}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: {"2026": VT}}
+  output:
+    # $51,000 / 12 - 4.3 x $100.
+    vt_ccfap_countable_income: 3_820
