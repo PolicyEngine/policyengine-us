@@ -474,13 +474,25 @@ def earliest_input_year(simulation):
     return min(years, default=None)
 
 
+def _released_children(person, period):
+    """Read a release only when supplied for this period."""
+    simulation = getattr(person, "simulation", None)
+    name = "eitc_dependency_claim_released"
+    if simulation is None or name not in simulation.tax_benefit_system.get_variables():
+        return None
+    if not has_input_for_period(simulation, name, period):
+        return None
+    return person(name, period)
+
+
 def on_federal_return(person, period):
     """Count related nondependents even when spouse roles are incomplete."""
     # Releasing the claim leaves the child's wages (IRC 73(a)) and other
     # income outside the custodial parent's return.
-    related = person("is_related_to_head_or_spouse", period) & ~person(
-        "eitc_dependency_claim_released", period
-    )
+    related = person("is_related_to_head_or_spouse", period)
+    released = _released_children(person, period)
+    if released is not None:
+        related = related & ~released
     return ~person("is_tax_unit_dependent", period) & (
         related | person("is_tax_unit_head_or_spouse", period)
     )
