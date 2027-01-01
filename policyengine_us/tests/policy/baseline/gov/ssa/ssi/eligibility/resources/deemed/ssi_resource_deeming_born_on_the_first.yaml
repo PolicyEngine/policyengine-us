@@ -67,7 +67,7 @@
   output: &full
     ssi: [0.0000, 11_928.0000]  # 12 x $994.
 
-- name: June 1 birthday with yearly age 17
+- name: Inconsistent input with year-end age 17 despite turning 18 on June 1
   period: 2026
   input:
     <<: *home
@@ -219,3 +219,74 @@
       other_child: {<<: *first, person_id: 4, parent_1_id: 3}
   output:
     ssi: [0.0000, 5_964.0000, 0.0000, 6_958.0000]
+
+- name: May 31 birthday reaches 18 on May 30
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        <<: *first
+        social_security_birth_month: 5
+        social_security_birth_day: 31
+        monthly_age: {<<: *ages, 2026-05: 18}
+  # Deeming ends after May under 416.1165, so June through December pay 7 x $994.
+  output: *seven
+
+# With $2,500 deemed through May, June 1 pays 7 x $994 under 416.120(c)(4).
+# Without confirmation, retain deeming through June and pay 6 x $994.
+- name: Confirmed June 1 beside a missing June entry
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: *first
+      other_parent: *other_parent
+      other_child: {<<: *other_child, social_security_birth_day: 1, monthly_age: *early}
+  output: &seven_six
+    ssi: [0.0000, 6_958.0000, 0.0000, 5_964.0000]
+
+- name: Earlier age 18 contradicts June 1 only for the child who reported it
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: {<<: *first, monthly_age: &conflict {<<: *ages, 2026-04: 18}}
+      other_parent: *other_parent
+      other_child: {<<: *other_child, social_security_birth_day: 1}
+  output:
+    ssi: [0.0000, 5_964.0000, 0.0000, 6_958.0000]
+
+- name: Confirmed June 1 beside a contradictory earlier age 18
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: *first
+      other_parent: *other_parent
+      other_child: {<<: *other_child, social_security_birth_day: 1, monthly_age: *conflict}
+  output: *seven_six
+
+- name: June age 19 cannot confirm an eighteenth birthday
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *first, monthly_age: {<<: *ages, 2026-06: 19}}
+  output: *six
+
+- name: June age 17 cannot confirm an eighteenth birthday
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *first, monthly_age: {<<: *ages, 2026-06: 17}}
+  # The entered ages put the transition in July, leaving August to December.
+  output:
+    ssi: [0.0000, 4_970.0000]  # 5 x $994 under 416.1165.

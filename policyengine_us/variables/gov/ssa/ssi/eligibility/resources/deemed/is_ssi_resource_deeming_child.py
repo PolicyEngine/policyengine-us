@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_eligible_apart_from_means,
     _ssi_is_married,
@@ -13,16 +14,17 @@ def _first_day_birthday_at_18(person, period):
     )
     if not np.any(matches):
         return matches
-    # A yearly age filling a missing monthly entry cannot confirm the birthday.
-    # When another person supplies the month, omitted rows have monthly_age 0.
+    # Only this person's entries can confirm or contradict the birthday.
+    matches &= reported(person, "monthly_age", period)
+    if not np.any(matches):
+        return matches
     matches &= person("monthly_age", period) == 18
-    if not has_input_for_period(person.simulation, "monthly_age", period):
-        return person.filled_array(False)
     for month in year.get_subperiods(MONTH):
         if month.start >= period.start or not np.any(matches):
             break
-        if has_input_for_period(person.simulation, "monthly_age", month):
-            matches &= person("monthly_age", month) < 18
+        entered = reported(person, "monthly_age", month)
+        if np.any(matches & entered):
+            matches &= ~entered | (person("monthly_age", month) < 18)
     return matches
 
 

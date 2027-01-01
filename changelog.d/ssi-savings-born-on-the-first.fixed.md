@@ -1,1 +1,2 @@
 Stop counting parental savings for SSI in the month of a child's 18th birthday when the child was born on the first and the monthly ages confirm the birth month.
+In 2026, a June 1 birthday can raise annual SSI from $5,964 to $6,958. With two disabled children and $4,500 or $4,700 in savings, missing parent IDs can still cause SSI to count only one parent. In these examples the household total falls from $17,892 to $16,898. Entering both parents' IDs for each child gives the correct $23,856 for two parents.
