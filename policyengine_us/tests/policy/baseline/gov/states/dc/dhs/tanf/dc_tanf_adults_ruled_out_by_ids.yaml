@@ -351,3 +351,144 @@
       <<: *guest_people
       adult: {<<: *brother, is_pregnant: true}
   output: {dc_tanf: 9_636.0000}  # Model keeps three, 12 x 803
+
+# $1,920 / 12 = $160, all covered by the work expense. Under 4-205.15(a)(1)
+# and (1A) the mother stays in unless she opts out, so her husband joins her.
+# Opting out would leave the child alone at $504.
+- name: Household evidence, only the childless couple enters tax roles.
+  period: 2026
+  input: &neighbors
+    people: &neighbors_people
+      mother: *mother
+      husband: &husband {age: 40, person_id: 3, weekly_hours_worked: 0}
+      child: *child
+      head: &head {age: 45, person_id: 4, is_tax_unit_head: true}
+      wife: &wife {age: 40, person_id: 5, is_tax_unit_spouse: true}
+    tax_units: &returns
+      trio: &trio {members: [mother, husband, child]}
+      pair: &pair {members: [head, wife]}
+    spm_units: *returns
+    households:
+      first: &first {<<: *trio, state_code: DC}
+      second: &second {<<: *pair, state_code: DC}
+  output: &standards
+    dc_tanf_assistance_unit_size: {2026-01: [3, 2]}
+    dc_tanf_standard_payment: {2026-01: [803.0000, 629.0000]}  # Three and two members.
+
+- name: Household evidence, the couple with tax roles comes first.
+  period: 2026
+  input: &reversed
+    people: &reversed_people
+      head: *head
+      wife: *wife
+      mother: *mother
+      husband: *husband
+      child: *child
+    tax_units: &reverse_returns {pair: *pair, trio: *trio}
+    spm_units: *reverse_returns
+    households: {second: *second, first: *first}
+  output: &reverse_standards
+    dc_tanf_assistance_unit_size: {2026-01: [2, 3]}
+    dc_tanf_standard_payment: {2026-01: [629.0000, 803.0000]}  # Two and three members.
+
+- name: Household evidence, the husband's savings count.
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      <<: *neighbors_people
+      husband: &saved {<<: *husband, bank_account_assets: 3_500}
+  output:
+    <<: *standards
+    dc_tanf_countable_resources: {2026-01: [3_500.0000, 0.0000]}
+    dc_tanf_resources_eligible: {2026-01: [false, true]}  # $3,500 > $3,000 >= $0.
+
+- name: Household evidence, the husband with savings comes second.
+  period: 2026
+  input:
+    <<: *reversed
+    people: {<<: *reversed_people, husband: *saved}
+  output:
+    <<: *reverse_standards
+    dc_tanf_countable_resources: {2026-01: [0.0000, 3_500.0000]}
+    dc_tanf_resources_eligible: {2026-01: [true, false]}  # $0 <= $3,000 < $3,500.
+
+- name: Household evidence, both couples enter their roles.
+  period: 2026
+  input:
+    <<: *neighbors
+    people: &roles
+      <<: *neighbors_people
+      mother: {<<: *mother, is_tax_unit_head: true}
+      husband: {<<: *husband, is_tax_unit_spouse: true}
+  output: {dc_tanf: [9_636.0000, 0.0000]}  # 12 x $803, no child in the other home.
+
+- name: Household evidence, both couples enter roles and the husband has savings.
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {<<: *roles, husband: {<<: *saved, is_tax_unit_spouse: true}}
+  output: {dc_tanf: [0.0000, 0.0000]}  # $3,500 > $3,000, no child in the other home.
+
+- name: Household evidence, a father's count includes a child naming a stepfather.
+  period: 2026
+  input: &father_home
+    people: &father_people
+      mother: {<<: *mother, own_children_in_household: 2}
+      child: *child
+      younger: {<<: *child, age: 6, person_id: 3, parent_2_id: 98}
+      father: &father {age: 30, person_id: 4, own_children_in_household: 1}
+    tax_units:
+      family: {members: [mother, child, younger]}
+      separate: {members: [father]}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      y: {members: [younger]}
+      f: {members: [father]}
+    spm_units:
+      unit: &four_people {members: [mother, child, younger, father]}
+    households:
+      residence: {<<: *four_people, state_code: DC}
+  output: {dc_tanf: 11_796.0000}  # Both parents and children, 12 x $983.
+
+- name: Household evidence, the father's savings count too.
+  period: 2026
+  input:
+    <<: *father_home
+    people: {<<: *father_people, father: {<<: *father, bank_account_assets: 3_500}}
+  output: {dc_tanf: 0.0000}  # $3,500 > $3,000.
+
+- name: Household evidence, the brother's grown child accounts for his entire count.
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *child
+      brother: {age: 45, person_id: 3, own_children_in_household: 1}
+      nephew: {age: 21, person_id: 4, parent_1_id: 3}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [brother]}
+      grown: {members: [nephew]}
+    spm_units:
+      unit: &extended {members: [mother, child, brother, nephew]}
+    households:
+      residence: {<<: *extended, state_code: DC}
+  output: {dc_tanf: 7_548.0000}  # Only mother and child, 12 x $629.
+
+- name: Household evidence, spouses on separate returns both report living together.
+  period: 2026
+  input: &separate_spouses
+    <<: *home
+    tax_units:
+      family: {members: [mother, child], cohabitating_spouses: true}
+      separate: {members: [adult], cohabitating_spouses: true}
+  output: {dc_tanf: 9_636.0000}  # The stepfather joins, 12 x $803.
+
+- name: Household evidence, the separately filing stepfather has savings.
+  period: 2026
+  input:
+    <<: *separate_spouses
+    people: {<<: *people, adult: *saver}
+  output: {dc_tanf: 0.0000}  # $3,500 > $3,000.

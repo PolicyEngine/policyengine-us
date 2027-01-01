@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
@@ -172,11 +173,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
         own_children = person("own_children_in_household", year)
         # An explicit is_parent in another home can replace inferred
         # values with false. Preserve this family's own links and counts.
+        linked_count = linked_child_count(person, year)
         is_parent = (
-            person("is_parent", year)
-            | parent
-            | (own_children > 0)
-            | (linked_child_count(person, year) > 0)
+            person("is_parent", year) | parent | (own_children > 0) | (linked_count > 0)
         )
         counted = home.any(~child & (own_children > 0))
         if has_input_for_period(person.simulation, "is_parent", year):
@@ -211,6 +210,20 @@ class dc_tanf_is_assistance_unit_member(Variable):
             home.any(on_ssi & (own_savings > 0))
             & (np.round(family_savings, 2) > limits.standard)
         )
+        # An extra child in the count may name a stepparent instead.
+        # Grown children who name this adult already explain their share.
+        more_children = own_children > linked_count
+        together = person.tax_unit("cohabitating_spouses", year)
+        spouse = person.marital_unit.any(linked) | (
+            together & home.any(linked & together)
+        )
+        # Tax roles in another home can hide a couple. Match partners within
+        # each copy of the households when a simulation has several points.
+        couples = couples_by_household(person.simulation)
+        if couples is not None:
+            partner, _ = couples
+            paired = linked.reshape(-1, len(partner))[:, partner]
+            spouse |= ((partner >= 0) & paired).ravel()
         stranger |= (
             others_named
             & home.any(linked)
@@ -220,7 +233,8 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~unrelated
             & (person("age", year) >= CHILD_AGE_LIMIT)
             & ~person("is_pregnant", year)
-            & ~person.marital_unit.any(linked)
+            & ~spouse
+            & ~more_children
             & ~(home.any(minor) & (money > 0))
         )
 
