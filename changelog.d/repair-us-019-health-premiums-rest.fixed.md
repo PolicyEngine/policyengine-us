@@ -1,1 +1,1 @@
-Project the ACA employer coverage affordability threshold after 2027 using the same indexing method as the premium tax credit percentages.
+Project ACA employer coverage affordability after 2027 using the premium tax credit indexing method. Count self-only and family offers exactly at the limit as affordable. In the 2028 projection, a $3,625.83 offer on $35,100 of income meets the 10.33% limit. Losing federal credit eligibility can also reduce projected annual assistance by $1,200 in New Jersey, $840 in Colorado or $420 in Washington.
