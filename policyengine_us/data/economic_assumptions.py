@@ -107,9 +107,9 @@ def get_parameter_last_year(parameter) -> int:
     returns the year component of the latest entry.
 
     This deliberately reads the YAML on disk rather than the runtime
-    ``values_list``, because ``uprating_extensions.py`` programmatically
-    extends many parameters to 2100 after loading — and we want the
-    last *authored* year, not the extrapolated one.
+    ``values_list``, because many series are calculated parameters that
+    core extends to 2100 as it builds the system — and we want the last
+    *authored* year, not the extrapolated one.
     """
     with open(parameter.file_path) as f:
         data = yaml.safe_load(f)

@@ -61,6 +61,10 @@ def files_metadata():
 LEFT_AS_THEY_ARE = {"gov/hhs/smi/amount.yaml"}
 
 
+# The keys of the forms before the four parts. ``rounding`` is in both.
+OLDER_KEYS = {"parameter", "base", "start_instant", "at_defined_interval"}
+
+
 def test_uprating_metadata_is_structured():
     not_structured = [
         where
@@ -68,7 +72,10 @@ def test_uprating_metadata_is_structured():
         if where not in LEFT_AS_THEY_ARE
         and (
             (uprating := metadata.get("uprating")) == "self"
-            or (isinstance(uprating, dict) and "index" not in uprating)
+            or (
+                isinstance(uprating, dict)
+                and ("index" not in uprating or not OLDER_KEYS.isdisjoint(uprating))
+            )
         )
     ]
     assert not_structured == []

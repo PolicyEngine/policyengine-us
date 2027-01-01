@@ -100,11 +100,12 @@ def extend_ar_income_tax_uprating(parameters: ParameterNode, end_year: int) -> N
     every year from AR_FIRST_INDEXED_YEAR to ``end_year``, by adjusting the
     preceding rounded bound and rounding again to its metadata's interval.
     The first adjustment starts from the 2026 statutory value. Core's own
-    rounding would send exact ties to even, so the bounds are written here,
-    and Core's uprating, which starts after a parameter's last value, then
-    adds nothing. Bracket-adjustment amounts are not bounds and stay fixed.
-    Call this once, on a freshly loaded tree: it reads each bound's 2026
-    value as the statutory base.
+    rounding would send exact ties to even, so the bounds are written here.
+    Bracket-adjustment amounts are not bounds and stay fixed. The build
+    calls this once, after core's ``grow`` step, so the values written here
+    from AR_FIRST_INDEXED_YEAR on replace those that core's growth gave each
+    bound. It reads each bound's 2026 value, a law value, as the statutory
+    base.
     """
     income = parameters.gov.states.ar.tax.income
     index = income.uprating

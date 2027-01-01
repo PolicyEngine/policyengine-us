@@ -181,8 +181,8 @@
 - name: 2042 dependent filer without earned income gets the indexed $1,900 floor
   # Past CBO's 2036 horizon, 63(c)(4)(B)(i) increases the 63(c)(5)(A) $500
   # by the 1(f)(3) adjustment with calendar year 1987 as the base year.
-  # C-CPI-U for the 12 months ending August 2041: uprating_extensions.py
-  # extends CBO's tax-year projection (tax_year_projection/c_cpi_u.yaml)
+  # C-CPI-U for the 12 months ending August 2041: CBO's tax-year projection
+  # (tax_year_projection/c_cpi_u.yaml) is a calculated parameter that grows
   # past 2036 at its 2035-2036 growth rate,
   # 217.68 x (217.68 / 213.471)^6 = 244.735, and applies its growth since
   # 2027 to the last observed average: 182.501 x 244.735 / 181.654 = 245.876.
