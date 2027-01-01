@@ -215,3 +215,82 @@
       2026: [2895, 1959, 2631]
       2026-03: [318, 0, 293]
       2026-05: [201, 315, 171]
+
+- name: December history prevents a fresh deduction in February.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &exhausted
+        age: &adult_age {2025: 34, 2026: 35}
+        is_tax_unit_head_or_spouse: true
+        tx_tanf_disregard_months_used: {2025-08: 0, 2025-09: 1, 2025-10: 2, 2025-11: 3, 2025-12: 4}
+        tx_tanf_gross_earned_income: &winter
+          2025-08: 280
+          2025-09: 280
+          2025-10: 280
+          2025-11: 280
+          2026-01: 120
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+      child: &young {age: {2025: 4, 2026: 5}}
+  output:
+    # 500 - 120 = 380 > 163. 331 + 4×0 + 4×331 + 3×336.
+    tx_regular_tanf: 2663
+
+- name: December history preserves the existing grant at $280 monthly.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *exhausted
+        tx_tanf_gross_earned_income:
+          <<: *winter
+          2026-01: 280
+          2026-02: 280
+          2026-03: 280
+          2026-04: 280
+          2026-05: 0
+      child: *young
+  output:
+    # Main counts 160×0.67. By law 4×(331 - 160) + 5×331 + 3×336 = $3,347.
+    tx_regular_tanf: 3558.2000
+
+- name: December history omitted allows four paid deductions from February.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: *adult_age, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: *winter}
+      child: *young
+  output:
+    # 331 + 4×(331 - 38) + 4×331 + 3×336.
+    tx_regular_tanf: 3835
+
+- name: December history beside another family's January zero.
+  period: 2026
+  input:
+    people:
+      p1: *exhausted
+      c1: *young
+      p2: &zero {age: 35, is_tax_unit_head_or_spouse: true, tx_tanf_disregard_months_used: {2026-01: 0}}
+      c2: *child
+    spm_units: {one: *one, two: *two}
+    tax_units: {one: *one, two: *two}
+    households: {one: *h1, two: *h2}
+  output:
+    # Second family receives 9×331 + 3×336.
+    tx_regular_tanf: [2663, 3987]
+
+- name: December history after another family's January zero.
+  period: 2026
+  input:
+    people: {p2: *zero, c2: *child, p1: *exhausted, c1: *young}
+    spm_units: {two: *two, one: *one}
+    tax_units: {two: *two, one: *one}
+    households: {two: *h2, one: *h1}
+  output:
+    tx_regular_tanf: [3987, 2663]

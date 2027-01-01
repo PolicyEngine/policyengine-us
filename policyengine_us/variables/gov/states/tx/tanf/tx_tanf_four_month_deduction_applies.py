@@ -9,8 +9,8 @@ class tx_tanf_four_month_deduction_applies(Variable):
     defined_for = StateCode.TX
     documentation = (
         "True in a month with wages above the work expense if nobody in the "
-        "unit reports used months of the 90% deduction this year or next "
-        "January, TANF receipt is the same in all twelve months, and "
+        "unit reports used months of the 90% deduction from last December "
+        "through next January, TANF receipt is the same in all twelve months, and "
         "everybody with such wages is in the certified group."
     )
     reference = (
@@ -27,9 +27,11 @@ class tx_tanf_four_month_deduction_applies(Variable):
         )
         months = period.this_year.get_subperiods(MONTH)
         # A blank count and a zero count look alike, so only a positive one
-        # shows used months. December's use shows in next January's count.
+        # shows used months. December's use shows in next January's count, and
+        # last December's count shows a period that may still run in January.
         name = "tx_tanf_disregard_months_used"
         counted = person(name, months[-1].offset(1)) > 0
+        counted = counted | (person(name, months[0].offset(-1)) > 0)
         received = np.zeros(spm_unit.count)
         for month in months:
             counted = counted | (person(name, month) > 0)
