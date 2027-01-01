@@ -39,10 +39,11 @@ class census_money_income(Variable):
         "SSI income. The model has no separate variable for three sources "
         "Appendix A lists: Black lung payments, military family allotments "
         "and foreign government pensions; the default data puts the survey's "
-        "Black lung disability payments in disability_benefits. The "
-        "model's only foster care payments are California's infant supplement "
-        "and expectant parent payment, which cover every county in the state. "
-        "It has no variable for interest credited inside retirement accounts, "
+        "Black lung disability payments in disability_benefits. Other "
+        "income counts two foster child payments, California's infant "
+        "supplement and expectant parent payment, which cover every county in "
+        "the state. The model has no variable for interest credited inside "
+        "retirement accounts, "
         "which the survey has counted as interest since the 1988 CPS ASEC."
     )
     reference = (

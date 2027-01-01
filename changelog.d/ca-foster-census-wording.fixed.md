@@ -1,1 +1,1 @@
-Correct the Census money income documentation, which said the model has foster care payments only for Los Angeles County. California's infant supplement and expectant parent payment apply in every county of the state. No amounts change.
+Correct the Census money income documentation, which said the model has foster child payments only for Los Angeles County. California's infant supplement and expectant parent payment apply in every county of the state. No amounts change.

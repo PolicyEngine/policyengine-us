@@ -2,8 +2,8 @@ description: The Census Bureau counts these sources as other income, source 18 o
 # Appendix A's other income covers payments received regularly that no
 # other source covers, such as state foster child payments, military
 # family allotments and foreign government pensions. The model has no
-# variables for the last two, and of foster payments only the two
-# California payments below.
+# variables for the last two. Of foster child payments, this list has
+# the two California payments below.
 values:
   0000-01-01:
     # Guaranteed income pilot payments.
