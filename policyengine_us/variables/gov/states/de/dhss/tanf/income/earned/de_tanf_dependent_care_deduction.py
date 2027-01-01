@@ -40,7 +40,11 @@ class de_tanf_dependent_care_deduction(Variable):
         age = person("age_in_month", period)
 
         # Calculate maximum deduction per care recipient based on age
-        is_member = is_unit_member(person, period, parameters)
+        # In the due month only the mother receives TANF (DSSM 4010), so care for
+        # the father doesn't count.
+        father = person("de_tanf_is_unborn_child_father", period)
+        couple = spm_unit.project(spm_unit("de_tanf_due_month_couple", period))
+        is_member = is_unit_member(person, period, parameters) & ~(father & couple)
         care_recipient = (is_dependent | incapacitated_adult) & is_member
         max_per_person = p.dependent_care.calc(age)
         total_max = spm_unit.sum(max_per_person * care_recipient)
