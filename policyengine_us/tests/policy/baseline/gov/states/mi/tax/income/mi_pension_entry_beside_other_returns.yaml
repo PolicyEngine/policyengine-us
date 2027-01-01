@@ -413,3 +413,194 @@
     <<: *last
     people: {public: *public25, saver: *saver25, worker: *worker25, pensioner: *withdrawal25}
   output: *withdrawal_result25
+
+# MCL 206.30(1)(p) reduces the investment limit by the full retirement
+# deduction. Only the pension remains in AGI beside the entered withdrawal.
+- name: Mixed retirement income - couple before the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &couple_first
+    people:
+      head: &head25 {age: 81, taxable_interest_income: 49_000, taxable_private_pension_income: 11_000}
+      spouse: &spouse11 {age: 61, taxable_ira_distributions: 11_000}
+      pensioner: &entry25 {age: 81, taxable_retirement_distributions: 3_500}
+    tax_units:
+      couple: &joint_unit {members: [head, spouse], filing_status: JOINT}
+      pensioner: &entered_unit {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 3_500}
+    marital_units:
+      couple: &partners {members: [head, spouse]}
+      pensioner: &alone {members: [pensioner]}
+    households:
+      couple: &joint_home {members: [head, spouse], state_code: MI}
+      pensioner: &entered_home {members: [pensioner], state_code: MI}
+  output: &joint25
+    # $29,376 - $22,000 = $7,376. ($60,000 - $11,000 - $7,376 - $11,600)
+    # x 4.25% = $1,276.02. The pensioner's $3,500 deduction offsets $3,500.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 7_376.0000, mi_subtractions: 18_376.0000, mi_income_tax_before_non_refundable_credits: 1_276.0200}
+      pensioner: &no_tax {mi_income_tax_before_non_refundable_credits: 0.0000}
+
+- name: Mixed retirement income - couple after the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &couple_last
+    people: {pensioner: *entry25, head: *head25, spouse: *spouse11}
+    tax_units: {pensioner: *entered_unit, couple: *joint_unit}
+    marital_units: {pensioner: *alone, couple: *partners}
+    households: {pensioner: *entered_home, couple: *joint_home}
+  output: *joint25
+
+- name: Mixed retirement income - couple alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {head: *head25, spouse: *spouse11}
+    tax_units: {couple: *joint_unit}
+    marital_units: {couple: *partners}
+    households: {couple: *joint_home}
+  output:
+    # AGI includes the IRA. ($71,000 - $22,000 - $7,376 - $11,600) x 4.25%.
+    mi_income_tax_before_non_refundable_credits: 1_276.0200
+
+- name: Mixed retirement income - larger IRA before the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      head: &smaller25 {<<: *head25, taxable_private_pension_income: 10_000}
+      spouse: &spouse12 {age: 61, taxable_ira_distributions: 12_000}
+      pensioner: *entry25
+  output: &larger25
+    # Still $22,000 of retirement income. ($59,000 - $10,000 - $7,376 - $11,600) x 4.25%.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 7_376.0000, mi_subtractions: 17_376.0000, mi_income_tax_before_non_refundable_credits: 1_276.0200}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - larger IRA after the pensioner in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_last
+    people: {pensioner: *entry25, head: *smaller25, spouse: *spouse12}
+  output: *larger25
+
+- name: Mixed retirement income - couple before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      head: &head17 {<<: *head25, age: 73}
+      spouse: *spouse11
+      pensioner: &entry17 {<<: *entry25, age: 73}
+  output: &joint17
+    # $22,518 - $22,000 = $518. ($60,000 - $11,000 - $518 - $8,000) x 4.25%.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 518.0000, mi_subtractions: 11_518.0000, mi_income_tax_before_non_refundable_credits: 1_720.4850}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - couple after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_last
+    people: {pensioner: *entry17, head: *head17, spouse: *spouse11}
+  output: *joint17
+
+- name: Mixed retirement income - larger IRA before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      head: &smaller17 {<<: *smaller25, age: 73}
+      spouse: *spouse12
+      pensioner: *entry17
+  output: &larger17
+    # ($59,000 - $10,000 - $518 - $8,000) x 4.25% = $1,720.485.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 518.0000, mi_subtractions: 10_518.0000, mi_income_tax_before_non_refundable_credits: 1_720.4850}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - larger IRA after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_last
+    people: {pensioner: *entry17, head: *smaller17, spouse: *spouse12}
+  output: *larger17
+
+- name: Mixed retirement income - single filer before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver: &single17 {age: 73, taxable_interest_income: 36_000, taxable_private_pension_income: 9_000, taxable_ira_distributions: 4_000}
+      pensioner: *entry17
+    tax_units:
+      saver: &single_unit {members: [saver], filing_status: SINGLE}
+      pensioner: *entered_unit
+    marital_units:
+      saver: &single_member {members: [saver]}
+      pensioner: *alone
+    households:
+      saver: &single_home {members: [saver], state_code: MI}
+      pensioner: *entered_home
+  output: &single_result17
+    # $13,000 exceeds $11,259. ($45,000 - $9,000 - $4,000) x 4.25% = $1,360.
+    tax_units:
+      saver: {mi_interest_dividends_capital_gains_deduction: 0.0000, mi_subtractions: 9_000.0000, mi_income_tax_before_non_refundable_credits: 1_360.0000}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - single filer after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people: {pensioner: *entry17, saver: *single17}
+    tax_units: {pensioner: *entered_unit, saver: *single_unit}
+    marital_units: {pensioner: *alone, saver: *single_member}
+    households: {pensioner: *entered_home, saver: *single_home}
+  output: *single_result17
+
+- name: Mixed retirement income - single limit before the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: &under_limit {<<: *single17, taxable_ira_distributions: 2_258.99}
+      at_limit: &on_limit {<<: *single17, taxable_ira_distributions: 2_259}
+      above: &over_limit {<<: *single17, taxable_ira_distributions: 2_259.01}
+      pensioner: *entry17
+    tax_units:
+      below: &below_unit {members: [below], filing_status: SINGLE}
+      at_limit: &limit_unit {members: [at_limit], filing_status: SINGLE}
+      above: &above_unit {members: [above], filing_status: SINGLE}
+      pensioner: *entered_unit
+    marital_units:
+      below: &below_member {members: [below]}
+      at_limit: &limit_member {members: [at_limit]}
+      above: &above_member {members: [above]}
+      pensioner: *alone
+    households:
+      below: &below_home {members: [below], state_code: MI}
+      at_limit: &limit_home {members: [at_limit], state_code: MI}
+      above: &above_home {members: [above], state_code: MI}
+      pensioner: *entered_home
+  output: &limit_result
+    # max(0, $11,259 - $9,000 - IRA) leaves one cent only below the limit.
+    tax_units:
+      below: {mi_interest_dividends_capital_gains_deduction: 0.0100}
+      at_limit: {mi_interest_dividends_capital_gains_deduction: 0.0000}
+      above: {mi_interest_dividends_capital_gains_deduction: 0.0000}
+      pensioner: *no_tax
+
+- name: Mixed retirement income - single limit after the pensioner in 2017
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *entry17, above: *over_limit, at_limit: *on_limit, below: *under_limit}
+    tax_units: {pensioner: *entered_unit, above: *above_unit, at_limit: *limit_unit, below: *below_unit}
+    marital_units: {pensioner: *alone, above: *above_member, at_limit: *limit_member, below: *below_member}
+    households: {pensioner: *entered_home, above: *above_home, at_limit: *limit_home, below: *below_home}
+  output: *limit_result

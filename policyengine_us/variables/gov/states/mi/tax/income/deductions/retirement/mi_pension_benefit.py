@@ -41,20 +41,18 @@ def left_out_of_income(tax_unit, period):
     return tax_unit.sum(filer * left_out)
 
 
-def pension_benefit_by_return(tax_unit, period):
+def pension_benefit_by_return(tax_unit, period, *, subtracted=False):
     """Each return's own entry or, without one, its calculated deduction."""
     name = "mi_pension_benefit"
     benefit = tax_unit(name, period)
     if not has_input_for_period(tax_unit.simulation, name, period):
         return benefit
-    # Core fills missing entries with zero, including federal retirement
-    # totals entered only on another return. Deducting the omitted income
-    # again would exclude it twice.
-    calculated = max_(
-        0,
-        calculated_pension_benefit(tax_unit, period)
-        - left_out_of_income(tax_unit, period),
-    )
+    calculated = calculated_pension_benefit(tax_unit, period)
+    if subtracted:
+        # Core fills missing federal totals with zero when another return
+        # enters them. Avoid subtracting omitted income twice from AGI.
+        # MCL 206.30(1)(p) still reduces the investment limit by the full deduction.
+        calculated = max_(0, calculated - left_out_of_income(tax_unit, period))
     return where(reported(tax_unit, name, period), benefit, calculated)
 
 

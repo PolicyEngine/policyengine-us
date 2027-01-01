@@ -31,7 +31,7 @@ class mi_subtractions(Variable):
         if "mi_pension_benefit" in p.subtractions:
             # Another return's entry doesn't take away this return's deduction.
             stored = tax_unit("mi_pension_benefit", period)
-            own = pension_benefit_by_return(tax_unit, period)
+            own = pension_benefit_by_return(tax_unit, period, subtracted=True)
             total_subtractions = total_subtractions + (own - stored)
         # Prevent negative subtractions from acting as additions
         return max_(0, total_subtractions)
