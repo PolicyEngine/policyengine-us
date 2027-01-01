@@ -583,6 +583,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "in/ihcda/eap/in_eap_separate_household.py": SIGNAL,
+    _STATE_CODE + "la/dcfs/fitap/eligibility/la_fitap_eligible.py": (
+        "The formula names Social Security only to exclude what an SSI recipient "
+        "receives. The income itself comes from the federal TANF cash income "
+        "list, which has no railroad benefits."
+    ),
     _STATE_CODE + "la/dcfs/fitap/income/la_fitap_countable_income.py": (
         "The formula names Social Security only to exclude what an SSI recipient "
         "receives. The income itself comes from the federal TANF cash income "
