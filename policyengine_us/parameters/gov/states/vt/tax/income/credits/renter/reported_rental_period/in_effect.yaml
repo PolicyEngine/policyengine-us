@@ -2,7 +2,6 @@ description: PolicyEngine applies reported Vermont Renter Credit rental duration
 values:
   0000-01-01: false
   2025-01-01: true
-  2026-01-01: false
 metadata:
   unit: bool
   period: year
@@ -10,3 +9,7 @@ metadata:
   reference:
     - title: 2025 Form RCC-146, lines 2 through 7
       href: https://tax.vermont.gov/sites/tax/files/documents/RCC-146-2025.pdf#page=1
+    - title: 32 V.S.A. § 6066(b)(1)(E), (c)(1) and (c)(3)
+      href: https://legislature.vermont.gov/statutes/section/32/154/06066
+    - title: 2026 Renter Credit Website Calculator, Calculator sheet, cells G7 and G17
+      href: https://tax.vermont.gov/document/renter-credit-website-calculator

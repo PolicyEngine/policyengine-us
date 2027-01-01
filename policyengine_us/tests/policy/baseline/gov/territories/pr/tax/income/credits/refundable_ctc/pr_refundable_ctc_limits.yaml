@@ -134,6 +134,7 @@
 
 - name: Federal wages use part of the credit
   period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       head:
@@ -155,7 +156,9 @@
         members: [head, spouse, child1, child2]
         state_code: PR
   output:
-    pr_refundable_ctc: 1920  # min(3,400, 4,000 - (50,000 - 29,200) × 10%)
+    # Publication 570 (2024), p. 34 allows 29,200 × 50,000 / 90,000 = 16,222.22.
+    # Tax on 50,000 - 16,222.22 is 23,200 × 10% + 10,577.78 × 12% = 3,589.33.
+    pr_refundable_ctc: 410.67  # min(3,400, 4,000 - 3,589.33)
 
 - name: Joint filers with children aged 8
   period: 2026
@@ -473,6 +476,7 @@
 
 - name: Only the family reporting Puerto Rico income deducts federal tax
   period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       head:
@@ -505,7 +509,10 @@
         members: [head_b, child1_b]
         state_code: PR
   output:
-    pr_refundable_ctc: [1_920, 1_700]  # min(3,400, 4,000 - (50,000 - 29,200) × 10%) and min(2,000, 1 × 1,700)
+    # Publication 570 (2024), p. 34 allows 29,200 × 50,000 / 90,000 = 16,222.22.
+    # Tax on 50,000 - 16,222.22 is 23,200 × 10% + 10,577.78 × 12% = 3,589.33.
+    # First family: min(3,400, 4,000 - 3,589.33). Second: min(2,000, 1 × 1,700).
+    pr_refundable_ctc: [410.67, 1_700]
 
 - name: Federal tax uses up part of the credit when entered taxable earnings cover all pay
   period: 2025

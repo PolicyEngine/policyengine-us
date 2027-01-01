@@ -1,8 +1,7 @@
 # State codes of states with an approved USDA FNS statewide waiver of the
 # SNAP ABAWD time limit under 7 U.S.C. 2015(o)(4) and 7 CFR 273.24(f).
 #
-# Only waivers verified as STATEWIDE from FNS waiver response letters are
-# encoded here:
+# Only statewide and territory-wide waivers are encoded here:
 # - CA: statewide, 2024-11-01 through 2025-10-31 (FNS response,
 #   Aug 12, 2024), replaced by a statewide waiver effective 2025-02-01
 #   (FNS response, Jan 15, 2025), which the May 21, 2025
@@ -37,6 +36,10 @@
 #   2025 took effect 2025-01-01, originally through 2026-12-31. The May 21,
 #   2025 rescission-and-reissue letter set its expiration to 2025-12-31,
 #   and Appendix A of the memorandum matches it.
+# - GU: territory-wide, modeled from 2025-01-01 (FNS FY2025 Q2 status
+#   report) through 2026-01-31 (Appendix A of the memorandum below).
+# - VI: territory-wide, 2025-01-01 through 2025-12-31 (FNS response,
+#   Nov 19, 2024, page 3).
 #
 # In November 2025, USDA terminated waivers approved under the
 # "lack of sufficient jobs" criterion, which P.L. 119-21 (OBBBA)
@@ -102,8 +105,7 @@
 #   and Delaware's FY2024 statewide waiver (FNS response, Sep 28, 2023,
 #   2023-10-01 through 2024-09-30), which ended before that date, is
 #   omitted.
-# - Guam and the U.S. Virgin Islands held territory-wide waivers but are not
-#   modeled by PolicyEngine US.
+# - Guam's coverage before 2025-01-01 is unverified and omitted.
 description: The Department of Agriculture waives the Able-Bodied Adult Without Dependents (ABAWD) time limit under the Supplemental Nutrition Assistance Program statewide in these states.
 
 values:
@@ -124,22 +126,27 @@ values:
   2025-01-01:
     - CA
     - DC
+    - GU
     - IL
     - NV
     - NY
+    - VI
   # NY statewide waiver expired 2025-02-28; from 2025-03-01 New York held
   # a 61-county partial waiver, encoded in waived_counties/ny.yaml.
   2025-03-01:
     - CA
     - DC
+    - GU
     - IL
     - NV
-  # DC districtwide waiver expired 2025-12-31.
+    - VI
+  # DC and VI waivers expired 2025-12-31.
   2026-01-01:
     - CA
+    - GU
     - IL
     - NV
-  # CA, IL, and NV statewide waivers expired 2026-01-31.
+  # CA, GU, IL, and NV waivers expired 2026-01-31.
   2026-02-01:
     []
 
@@ -152,6 +159,8 @@ metadata:
       href: https://uscode.house.gov/us/usc/t7/s2015/#o-4
     - title: 7 CFR 273.24(f) - Waivers
       href: https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(f)
+    - title: USDA FNS U.S. Virgin Islands ABAWD Waiver Response, November 19, 2024 (effective January 1 through December 31, 2025)
+      href: https://www.fns.usda.gov/sites/default/files/resource-files/vi-abawd-response-fy2025.pdf#page=3
     - title: USDA FNS California Statewide ABAWD Waiver Response, FY 2025 (effective 2024-11-01)
       href: https://www.fns.usda.gov/sites/default/files/resource-files/ca-abawd-response-fy2025.pdf#page=3
     - title: USDA FNS California Statewide ABAWD Waiver Response, January 15, 2025 (effective 2025-02-01)

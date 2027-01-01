@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.pa.dhs.tanf.income.pa_tanf_gross_unearned_income import (
+    receives_ssi,
+)
 
 
 class pa_tanf_disregard_eligible(Variable):
@@ -8,7 +11,8 @@ class pa_tanf_disregard_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.PA
     reference = (
-        "https://www.law.cornell.edu/regulations/pennsylvania/55-Pa-Code-SS-183-94"
+        "https://www.law.cornell.edu/regulations/pennsylvania/55-Pa-Code-SS-183-94",
+        "https://www.law.cornell.edu/regulations/pennsylvania/55-Pa-Code-SS-183-53",
     )
 
     def formula(spm_unit, period, parameters):
@@ -17,7 +21,11 @@ class pa_tanf_disregard_eligible(Variable):
 
         is_enrolled = spm_unit("is_tanf_enrolled", period)
 
-        gross_earned = person("pa_tanf_gross_earned_income", period)
+        gross_earned = where(
+            receives_ssi(person, period),
+            0,
+            person("pa_tanf_gross_earned_income", period),
+        )
         preliminary_earned_per_person = max_(gross_earned - p.work_expense.initial, 0)
         preliminary_earned = spm_unit.sum(preliminary_earned_per_person)
 

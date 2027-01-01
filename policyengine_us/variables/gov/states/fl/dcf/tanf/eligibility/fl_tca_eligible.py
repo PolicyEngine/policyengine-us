@@ -3,11 +3,16 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     can_be_parent,
     is_child_in_own_unit,
     people_in_unit,
+    shares_parent,
     with_linked_families,
     young_family_is_split,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
 )
 
 
@@ -15,6 +20,16 @@ class fl_tca_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Florida TCA eligible"
+    documentation = """
+    A high school student of 18 counts as the caretaker of a younger child in the
+    SPM unit who can be a relative. Without an entry the model takes the two for
+    relatives, so enter is_related_to_head_or_spouse as false for somebody unrelated.
+    A parent_1_id or parent_2_id that the child shares with a partner under 18
+    (is_unmarried_partner_of_household_head) shows the partner's brother or sister.
+    If the student is the only adult in the SPM unit, such a child doesn't count
+    unless the child shares one with the student too, so enter both parents of a
+    half brother or sister. The id can name a parent who lives elsewhere.
+    """
     definition_period = MONTH
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
@@ -50,14 +65,42 @@ class fl_tca_eligible(Variable):
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        of_age = members("age_in_month", period) >= adult_age
+        of_age = each_age_in_month(members, period) >= adult_age
+        younger = minor_child & ~of_age
         # An unmarried partner can head a separate tax unit without being
         # related to the household head by blood or marriage.
-        partner = members("is_unmarried_partner_of_household_head", period.this_year)
-        related = members("is_related_to_head_or_spouse", period.this_year) & ~partner
+        year = period.this_year
+        partner = members("is_unmarried_partner_of_household_head", year)
+        related = members("is_related_to_head_or_spouse", year) & ~partner
+        # A shared parent id shows a brother or sister of somebody of 18 or more, or of
+        # the partner. A second person of 18 could be one of the partner's relatives.
+        sibling = np.zeros(members.count, dtype=bool)
+        of_partner = np.zeros(members.count, dtype=bool)
+        for row in group_member_indices(members.spm_unit):
+            shared = (row >= 0) & shares_parent(members, year, row)
+            sibling |= shared & of_age[row]
+            of_partner |= shared & partner[row]
+        one_of_age = members.spm_unit.sum(of_age) == 1
+        of_partner &= ~sibling & one_of_age
+        # Section 414.0252(8): a minor child isn't married.
+        unmarried = members.marital_unit.nb_persons() != 2
+        child = younger & unmarried & ~partner & ~of_partner
+        # Ids that show only brothers and sisters outweigh an entry of unrelated.
+        # With anybody else here, the group would be larger than the family.
         adult_relative = (
-            of_age & related & members.spm_unit.any(minor_child & ~of_age & related)
+            of_age
+            & members.spm_unit.any(child)
+            & (
+                (related & members.spm_unit.any(younger & related))
+                | ~members.spm_unit.any(~sibling)
+            )
         )
+        # Another home's entry of age_in_month gives everybody here a zero. Then age
+        # counts only for one person of 18 or more who lives with younger relatives
+        # alone, because the group has everybody in the SPM unit.
+        others = ~of_age & ~(child & (related | sibling))
+        only_family = one_of_age & ~members.spm_unit.any(others)
+        adult_relative &= only_family | (members("age_in_month", period) >= adult_age)
         caretaker = (
             ~minor_child
             | named

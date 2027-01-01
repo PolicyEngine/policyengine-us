@@ -1,0 +1,291 @@
+# 42 CFR 435.603(d)(1), 26 USC 36B(d)(2)(B)(iii) and IRS Publication 915.
+# The joint filers count both incomes. The non-filing child counts only
+# resident parents. Person order is parent, spouse, child unless noted.
+- name: A North Dakota child excludes the absent spouse's benefits
+  period: 2024
+  input: &nd
+    people: &people
+      parent: &parent
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 34_000
+      spouse: &spouse
+        person_id: 2
+        age: 66
+        is_tax_unit_spouse: true
+        social_security_retirement: 24_000
+      child: &child
+        person_id: 3
+        age: 17
+        parent_1_id: 1
+    tax_units:
+      joint: &joint
+        members: [parent, spouse]
+        cohabitating_spouses: false
+        tax_unit_is_filer: true
+      separate: &separate {members: [child], tax_unit_is_filer: false}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    families:
+      resident: {members: [parent, child]}
+      away: {members: [spouse]}
+    households:
+      home: {members: [parent, child], state_code: ND}
+      away: {members: [spouse], state_code: ND}
+  output: &nd_result
+    # 34,000 + 12,000 = 46,000. Taxed = 6,000 + 0.85 x 2,000 = 7,700.
+    # All 16,300 untaxed belongs to the spouse. Joint total = 34,000 + 24,000.
+    medicaid_magi_person: [34_000.0000, 24_000.0000, 0.0000]
+    medicaid_household_income: [58_000.0000, 58_000.0000, 34_000.0000]
+    people:
+      child: {is_medicaid_eligible: true}
+
+- name: North Dakota includes the child at the rounded monthly limit
+  period: 2024
+  input:
+    <<: *nd
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 41_904}
+  output:
+    # ceil(2.05 x 20,440 / 12) x 12 = 41,904. Taxed = 6,000 +
+    # 0.85 x 9,904 = 14,418.40. Spouse adds 9,581.60 to reach 24,000.
+    medicaid_magi_person: [41_904.0000, 24_000.0000, 0.0000]
+    medicaid_household_income: [65_904.0000, 65_904.0000, 41_904.0000]
+    people:
+      child: {is_medicaid_eligible: true}
+
+- name: North Dakota excludes the child one cent above the annual limit
+  period: 2024
+  input:
+    <<: *nd
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 41_904.01}
+  output:
+    # 41,904.01 > 3,492 x 12. The spouse still has all 24,000,
+    # including 6,000 + 0.85 x 9,904.01 taxable.
+    medicaid_magi_person: [41_904.0100, 24_000.0000, 0.0000]
+    medicaid_household_income: [65_904.0100, 65_904.0100, 41_904.0100]
+    people:
+      child: {is_medicaid_eligible: false}
+
+- name: The resident parent receives all the untaxed benefits
+  period: 2026
+  input: &wa
+    <<: *nd
+    people:
+      parent: &recipient {<<: *parent, employment_income: 26_000, social_security_retirement: 10_000}
+      spouse: &without {<<: *spouse, social_security_retirement: 0}
+      child: *child
+    households:
+      home: {members: [parent, child], state_code: WA}
+      away: {members: [spouse], state_code: WA}
+  output: &resident_result
+    # 26,000 + 5,000 < 32,000. Parent counts 26,000 + 10,000.
+    medicaid_magi_person: [36_000.0000, 0.0000, 0.0000]
+    medicaid_household_income: [36_000.0000, 36_000.0000, 36_000.0000]
+
+- name: The resident parent's benefits reach the taxable cap
+  period: 2026
+  input:
+    <<: *wa
+    people:
+      parent: {<<: *recipient, employment_income: 60_000}
+      spouse: *without
+      child: *child
+  output:
+    # 60,000 + 8,500 taxable (85% cap) + 1,500 untaxed = 70,000.
+    medicaid_magi_person: [70_000.0000, 0.0000, 0.0000]
+    medicaid_household_income: [70_000.0000, 70_000.0000, 70_000.0000]
+
+- name: Both spouses receive unequal untaxed benefits
+  period: 2026
+  input:
+    <<: *wa
+    people:
+      parent: {<<: *parent, employment_income: 20_000, social_security_retirement: 6_000}
+      spouse: {<<: *spouse, social_security_retirement: 12_000}
+      child: *child
+  output:
+    # 20,000 + 9,000 < 32,000. Parent counts 20,000 + 6,000.
+    # Joint income also includes the other 12,000.
+    medicaid_magi_person: [26_000.0000, 12_000.0000, 0.0000]
+    medicaid_household_income: [38_000.0000, 38_000.0000, 26_000.0000]
+
+- name: Wages stay with each spouse when neither receives benefits
+  period: 2026
+  input:
+    <<: *wa
+    people:
+      parent: *parent
+      spouse: {<<: *without, employment_income: 10_000}
+      child: *child
+  output:
+    # Joint wages = 34,000 + 10,000. Child counts the first wage only.
+    medicaid_magi_person: [34_000.0000, 10_000.0000, 0.0000]
+    medicaid_household_income: [44_000.0000, 44_000.0000, 34_000.0000]
+
+- name: Both parents live with the child
+  period: 2026
+  input:
+    people:
+      parent: *recipient
+      spouse: *without
+      child: {<<: *child, parent_2_id: 2}
+    tax_units:
+      joint: {<<: *joint, cohabitating_spouses: true}
+      separate: *separate
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: WA}
+  # All three count 26,000 + 10,000 + 0.
+  output: *resident_result
+
+- name: A single parent keeps all benefits
+  period: 2026
+  input:
+    people:
+      parent: *recipient
+      child: *child
+    tax_units:
+      filer: {members: [parent], tax_unit_is_filer: true}
+      separate: *separate
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # Taxable and untaxed benefits together add 10,000 to 26,000.
+    medicaid_magi_person: [36_000.0000, 0.0000]
+    medicaid_household_income: [36_000.0000, 36_000.0000]
+
+- name: An unrelated filer follows the North Dakota family
+  period: 2024
+  input: &mixed
+    people:
+      parent: *parent
+      spouse: *spouse
+      child: *child
+      other: &other {person_id: 4, age: 35, is_tax_unit_head: true, employment_income: 15_000}
+    tax_units:
+      joint: *joint
+      separate: *separate
+      other: &other_return {members: [other], tax_unit_is_filer: true}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+      other: {members: [other]}
+    families:
+      resident: {members: [parent, child]}
+      away: {members: [spouse]}
+      other: {members: [other]}
+    households:
+      home: {members: [parent, child], state_code: ND}
+      away: {members: [spouse], state_code: ND}
+      other: {members: [other], state_code: ND}
+  output:
+    # Same 34,000 + 24,000 as above. The unrelated filer has only 15,000.
+    medicaid_magi_person: [34_000.0000, 24_000.0000, 0.0000, 15_000.0000]
+    medicaid_household_income: [58_000.0000, 58_000.0000, 34_000.0000, 15_000.0000]
+    people:
+      child: {is_medicaid_eligible: true}
+
+- name: An unrelated filer precedes the North Dakota family
+  period: 2024
+  input:
+    people:
+      other: *other
+      parent: *parent
+      spouse: *spouse
+      child: *child
+    tax_units:
+      other: *other_return
+      joint: *joint
+      separate: *separate
+    marital_units:
+      other: {members: [other]}
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    families:
+      other: {members: [other]}
+      resident: {members: [parent, child]}
+      away: {members: [spouse]}
+    households:
+      other: {members: [other], state_code: ND}
+      home: {members: [parent, child], state_code: ND}
+      away: {members: [spouse], state_code: ND}
+  output:
+    # The first filer counts 15,000. Only the joint filers count 34,000 + 24,000.
+    medicaid_magi_person: [15_000.0000, 34_000.0000, 24_000.0000, 0.0000]
+    medicaid_household_income: [15_000.0000, 58_000.0000, 58_000.0000, 34_000.0000]
+    people:
+      child: {is_medicaid_eligible: true}
+
+- name: Explicit zero inputs leave the North Dakota family's amounts unchanged
+  period: 2024
+  input:
+    <<: *nd
+    people:
+      parent:
+        <<: *parent
+        parent_1_id: 0
+        parent_2_id: 0
+        tax_exempt_interest_income: 0
+        social_security_retirement: 0
+        social_security_dependents_reported: 0
+        social_security_disability_reported: 0
+        social_security_survivors_reported: 0
+      spouse:
+        <<: *spouse
+        parent_1_id: 0
+        parent_2_id: 0
+        employment_income: 0
+        tax_exempt_interest_income: 0
+        social_security_dependents_reported: 0
+        social_security_disability_reported: 0
+        social_security_survivors_reported: 0
+      child:
+        <<: *child
+        parent_2_id: 0
+        employment_income: 0
+        tax_exempt_interest_income: 0
+        social_security_retirement: 0
+        social_security_dependents_reported: 0
+        social_security_disability_reported: 0
+        social_security_survivors_reported: 0
+    tax_units:
+      joint:
+        <<: *joint
+        foreign_earned_income_exclusion_amount: 0
+        foreign_housing_exclusion: 0
+        foreign_housing_deduction: 0
+        foreign_earned_income_exclusion_allocable_deductions: 0
+        foreign_earned_income_exclusion_disallowed_deductions: 0
+      separate: *separate
+  # Zero interest, other benefits and exclusions add nothing to 34,000 or 24,000.
+  output: *nd_result
+
+- name: A joint section 911 exclusion still splits equally
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 0}
+      spouse: *without
+    tax_units:
+      joint: {members: [parent, spouse], tax_unit_is_filer: true, foreign_earned_income_exclusion: 4_000}
+    marital_units:
+      couple: {members: [parent, spouse]}
+    households:
+      home: {members: [parent, spouse], state_code: WA}
+  output:
+    # 4,000 / 2 = 2,000 per filer. Each household total includes both halves.
+    medicaid_magi_person: [2_000.0000, 2_000.0000]
+    medicaid_household_income: [4_000.0000, 4_000.0000]
