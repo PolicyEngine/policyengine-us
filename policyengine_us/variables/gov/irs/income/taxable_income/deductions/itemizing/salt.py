@@ -8,6 +8,29 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+class meets_dependent_income_or_age_test_for_itemized_payments(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = YEAR
+    label = "Meets a dependent income or age test for itemized payments"
+    reference = "https://uscode.house.gov/us/usc/t26/s152/"
+
+    def formula(person, period, parameters):
+        # At or above the exemption amount, only a qualifying child
+        # can be claimed. Disability removes the child's age limit.
+        p = parameters(period).gov.irs
+        limits = p.dependent.ineligible_age
+        student = person("is_full_time_student", period)
+        age = person("age", period)
+        income = person("irs_gross_income", period).astype(np.float64)
+        limit = np.rint(100 * p.income.exemption.amount)
+        return (
+            (np.rint(100 * income) < limit)
+            | (age < where(student, limits.student, limits.non_student))
+            | person("is_permanently_and_totally_disabled", period)
+        )
+
+
 def payment_dependents(tax_unit, period):
     person = tax_unit.members
     name = "is_tax_unit_dependent"
@@ -74,16 +97,8 @@ def payment_dependents(tax_unit, period):
         & (age >= head_age)
         & ((earned_cents >= 1) | tax_unit.project(not_a_couple))
     )
-    # Under 26 U.S.C. 152, someone at or above the exemption amount
-    # must meet the qualifying child age or disability test to be claimed.
-    p = simulation.tax_benefit_system.parameters(period).gov.irs
-    limits = p.dependent.ineligible_age
-    student = person("is_full_time_student", period)
-    limit = np.rint(100 * p.income.exemption.amount)
-    claimable = (
-        (np.rint(100 * income) < limit)
-        | (age < where(student, limits.student, limits.non_student))
-        | person("is_permanently_and_totally_disabled", period)
+    claimable = person(
+        "meets_dependent_income_or_age_test_for_itemized_payments", period
     )
     # An older member may file and claim both inferred filers unless
     # they filed a joint return.
