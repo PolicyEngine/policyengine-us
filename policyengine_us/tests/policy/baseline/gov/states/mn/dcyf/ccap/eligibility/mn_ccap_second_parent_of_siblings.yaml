@@ -324,3 +324,51 @@
   output:
     mn_ccap_activity_eligible: {2026-01: [false, false, false, false, true, true, true, true, false]}
     mn_child_care_subsidies: [0, 0, 0, 0, 20540, 20540, 20540, 20488, 0]
+
+- name: Minnesota families with a baby and teen where the older filer counts two children or just the mother
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &teen_homes
+    people:
+      a: &mother35 {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      b: &baby {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      c: &teen {age: 14, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1}
+      d: &father50 {age: 50, own_children_in_household: 2, person_id: 2}
+      e: *mother35
+      f: *baby
+      g: *teen
+      h: {<<: *father50, own_children_in_household: 1}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      abc: {members: [a, b, c]}
+      d: {members: [d]}
+      efg: {members: [e, f, g]}
+      h: {members: [h]}
+    spm_units:
+      two: &two_children {members: [a, b, c, d], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      one: &one_child {members: [e, f, g, h], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+    households:
+      two: {members: [a, b, c, d], state_code: MN, county: BECKER_COUNTY_MN}
+      one: {members: [e, f, g, h], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Manual 5.9: sharing even just the 14-year-old includes the inactive
+    # parent (0 < 20 hours). One count could be the mother alone: $205 x 52.
+    mn_child_care_subsidies: [0.0000, 10660.0000]
+
+- name: Minnesota families with a baby and teen where the older filer counts just the mother or two children
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *teen_homes
+    spm_units: {one: *one_child, two: *two_children}
+  output:
+    # Becker family care $205 x 52, then no aid for the inactive parent.
+    mn_child_care_subsidies: [10660.0000, 0.0000]

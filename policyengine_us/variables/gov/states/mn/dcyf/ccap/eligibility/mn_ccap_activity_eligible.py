@@ -110,8 +110,8 @@ class mn_ccap_activity_eligible(Variable):
         "blank slot the partner remains a possible parent. For two separate "
         "filers and a child with one parent ID, own_children_in_household "
         "identifies both parents if each filer counts everybody else but the "
-        "other filer, and two such children are in care or the unnamed "
-        "filer is less than 12 years older than the named parent. A dependent "
+        "other filer, and two such children are minors or in care, or the "
+        "unnamed filer is less than 12 years older than the named parent. A dependent "
         "may count an adult filer or spouse as a child. Age gaps are estimates. "
         "For an older dependent co-parent, name both parents on the child "
         "or identify the unmarried partner. Use "
@@ -208,11 +208,13 @@ class mn_ccap_activity_eligible(Variable):
                 & (partial_links > 0)
                 & ~person.spm_unit.any(claimant & ((one != 0) | (two != 0)))
             )
-            # The older filer may be counting the named parent as a child. With
-            # two such children in care, the count still includes one of them.
+            # Even if the older filer counts the named parent, at least one
+            # of two minors is shared. Manual 5.9 includes a shared minor
+            # even when only the younger sibling needs care.
             named_age = person.spm_unit.sum(age * (named & claimant))
             near_in_age = age < named_age + PARENT_AGE_GAP
-            siblings = (partial_links > 1) & (named_age > 0)
+            minor_links = person.spm_unit.sum((age < 18) & partial)
+            siblings = ((partial_links > 1) | (minor_links > 1)) & (named_age > 0)
             parent |= claimant & unambiguous & (near_in_age | siblings)
 
         caretaker = (filer & person.tax_unit.any(child)) | parent
