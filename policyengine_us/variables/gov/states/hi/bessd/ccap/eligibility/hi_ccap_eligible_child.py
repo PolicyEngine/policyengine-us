@@ -93,6 +93,14 @@ def minor_parent_left_school(person, period, parameters):
         | person("is_enrolled_at_least_half_time_for_american_opportunity_credit", year)
         | (person("qualified_tuition_expenses", year) > 0)
         | (person("weekly_snap_work_program_hours", year) > 0)
+        | (person("medicaid_community_engagement_work_program_hours", year) > 0)
+        # A work program can be training under (D) or First-to-Work under (E).
+        | person("is_in_work_program", period)
+        | person("is_snap_work_program_participant", period)
+        | (person("pell_grant_months_in_school", year) > 0)
+        | (person("cost_of_attending_college", year) > 0)
+        | person("is_pursuing_credential_for_american_opportunity_credit", year)
+        | person("is_in_k12_nonpublic_school", year)
     )
     # Read the entered variables too. Another home's entry of a calculated
     # one leaves zero there for everybody else in the calculation.

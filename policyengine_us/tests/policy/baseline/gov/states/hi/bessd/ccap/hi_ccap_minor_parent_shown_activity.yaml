@@ -740,3 +740,210 @@
     households: {h2: *home2, h: *home}
   # 12 x $600 first, then 12 x ($600 + $600) under (D).
   output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000]}
+
+- name: Additional activity - Pell Grant school months
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &pell {<<: *minor, pell_grant_months_in_school: 12}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - a work program all year
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &program {<<: *minor, is_in_work_program: true}}
+  # Training under (D) or First-to-Work under (E), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - a work program from January through June
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: &half_year
+        <<: *minor
+        is_in_work_program:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  # Under (I) the baby qualifies for six months, 6 x $1,200 + 6 x $600.
+  output: {hi_child_care_subsidies: 10_800.0000}
+
+- name: Additional activity - all seven entries false or zero
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m:
+        <<: *minor
+        pell_grant_months_in_school: 0
+        cost_of_attending_college: 0
+        is_in_work_program: false
+        is_snap_work_program_participant: false
+        medicaid_community_engagement_work_program_hours: 0
+        is_pursuing_credential_for_american_opportunity_credit: false
+        is_in_k12_nonpublic_school: false
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Additional activity - college attendance costs
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, cost_of_attending_college: 5_000}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - SNAP work program participation
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_snap_work_program_participant: true}}
+  # Training under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - Medicaid work program hours
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, medicaid_community_engagement_work_program_hours: 40}}
+  # Training under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - pursuing a credential
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_pursuing_credential_for_american_opportunity_credit: true}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - nonpublic school enrollment
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_in_k12_nonpublic_school: true}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - Pell study before a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *pell
+      o: *own
+      b: *baby
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+    tax_units: {t: *family, t2: *family2}
+    spm_units: {s: *unit, s2: *unit2}
+    households: {h: *home, h2: *home2}
+  # Under (D) and (I), 12 x $1,200 for the student and 12 x $600 otherwise.
+  output: {hi_child_care_subsidies: [14_400.0000, 7_200.0000]}
+
+- name: Additional activity - Pell study after a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+      g: *applicant
+      m: *pell
+      o: *own
+      b: *baby
+    tax_units: {t2: *family2, t: *family}
+    spm_units: {s2: *unit2, s: *unit}
+    households: {h2: *home2, h: *home}
+  # Under (I) and (D), 12 x $600 first, then 12 x $1,200.
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000]}
+
+- name: Additional activity - Pell study with unequal bills
+  period: 2026
+  input: &unequal
+    <<: *base
+    people: &unequal_people
+      g: {<<: *applicant, age: 43, employment_income_before_lsr: 21_600}
+      m: *pell
+      b: &infant {<<: *baby, person_id: 3, pre_subsidy_childcare_expenses: 7_800}
+      o: {<<: *own, person_id: 4, pre_subsidy_childcare_expenses: 3_840}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 11_640}
+  # $21,600 / 12 = $1,800, no fee. Under (D) and Exhibit I, 12 x ($320 + $650).
+  output: {hi_child_care_subsidies: 11_640.0000}
+
+- name: Additional activity - year-round work program with unequal bills
+  period: 2026
+  input:
+    <<: *unequal
+    people: {<<: *unequal_people, m: *program}
+  # Training or First-to-Work under (D) or (E), 12 x ($320 + $650).
+  output: {hi_child_care_subsidies: 11_640.0000}
+
+- name: Additional activity - six months of training with unequal bills
+  period: 2026
+  input:
+    <<: *unequal
+    people:
+      <<: *unequal_people
+      m: *half_year
+      b: {<<: *infant, pre_subsidy_childcare_expenses: 6_480}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 10_320}
+  # Under (D) and (I), 6 x ($320 + $540) + 6 x $320.
+  output: {hi_child_care_subsidies: 7_080.0000}
+
+- name: Additional activity - negative entries do not show study or training
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m:
+        <<: *minor
+        cost_of_attending_college: -0.01
+        medicaid_community_engagement_work_program_hours: -1
+        pell_grant_months_in_school: -1
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Additional activity - one cent of college attendance costs
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, cost_of_attending_college: 0.01}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - one hour of work program training
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, medicaid_community_engagement_work_program_hours: 1}}
+  # No minimum hours under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - one Pell school month without specific dates
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, pell_grant_months_in_school: 1}}
+  # Annual study evidence cannot identify idle months under (I), 12 x $1,200.
+  output: *both
