@@ -38,8 +38,13 @@ def adult_budget(person, year, minor, child, earned, other):
     # A separate return alone doesn't establish independence under 120.510(f).
     # Keep linked children when claimability is unknown or another parent claims them.
     claimable = "claimable_as_dependent_on_another_return"
+    # The default head formula only selects adults. A minor on a
+    # return without adults can file independently without a head entry.
+    minor_return = ~person.tax_unit.any(~minor) & ~reported(
+        person, "is_tax_unit_head", year
+    )
     independent = (
-        person("is_tax_unit_head", year)
+        (person("is_tax_unit_head", year) | minor_return)
         & reported(person, claimable, year)
         & ~person(claimable, year)
         & ~person("claimed_as_dependent_on_another_return", year)
