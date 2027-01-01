@@ -533,7 +533,21 @@ RULED_READS = {
     # detect entered SSI. None of these reads adds income to the payment.
     "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
     "al_ssp": {"ssi"},
-    "ca_capi_person": {"ca_state_supplement_person", "ssi"},
+    # The earnings and capital gains names come from the table reported() uses to
+    # match an entry with its stored name. The formula only asks it who entered an
+    # in-kind support total, which it subtracts for that spouse.
+    "ca_capi_person": {
+        "ca_state_supplement_person",
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "ssi",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
     # branches copy the pre-response inputs, neutralize the behavioral
@@ -768,6 +782,8 @@ READS_BY_COMPUTED_NAME = {
     "ak_ssp",
     # Alabama tests gross income by reading each SSI source in annual cents.
     "al_ssp",
+    # The names are the yearly and monthly totals of in-kind support.
+    "ca_capi_person",
     "capital_gains_behavioral_response",
     # The names are the monthly support reports and the renewal month.
     "co_tanf",
