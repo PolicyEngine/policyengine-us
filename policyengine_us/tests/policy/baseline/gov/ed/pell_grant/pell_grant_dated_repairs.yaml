@@ -65,3 +65,62 @@
     spm_units:
       # Pell qualifies the family for 12 months at the $30 ACP cap.
       second: {acp: 360}
+
+# 2023-24 EFC guide pp. 4-7. The parents contribute (35,000 - 35,000)
+# x .22 = 0. With Schedule 1 and no benefit the student's assets contribute
+# 35,000 x .20 = 7,000 > 6,656. Otherwise EFC is zero and Pell is 7,395.
+- name: Students whose parents deduct an HSA, offset rents, file separately or earn wages alone
+  period: 2023
+  input:
+    people:
+      parent1: &worker {age: 45, is_tax_unit_head: true, employment_income: 35000, medicaid_enrolled: false, ssi: 0, wic: 0}
+      hsa: &saver
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        cost_of_attending_college: 7500
+        pell_grant_months_in_school: 9
+        pell_grant_countable_assets: 35000
+        pell_grant_head_allowances: 35000
+        medicaid_enrolled: false
+        ssi: 0
+        wic: 0
+      parent2: {<<: *worker, rental_income: 1}
+      joint: {age: 44, is_tax_unit_spouse: true, rental_income: -1, medicaid_enrolled: false, ssi: 0, wic: 0}
+      rents: *saver
+      parent3: *worker
+      other: {<<: *worker, employment_income: 0, rental_income: 1}
+      split: *saver
+      parent4: *worker
+      wages: *saver
+    tax_units:
+      a: {members: &a [parent1, hsa], pell_grant_primary_income: 35000, health_savings_account_ald: 100}
+      b: {members: &b [parent2, joint, rents], pell_grant_primary_income: 35000}
+      c: {members: [parent3, split], pell_grant_primary_income: 35000}
+      other: {members: [other]}
+      d: {members: &d [parent4, wages], pell_grant_primary_income: 35000}
+    marital_units:
+      a: {members: [parent1]}
+      b: {members: [parent2, joint]}
+      c: {members: [parent3, other]}
+      d: {members: [parent4]}
+      e: {members: [hsa]}
+      f: {members: [rents]}
+      g: {members: [split]}
+      h: {members: [wages]}
+    spm_units:
+      a: &none {members: *a, snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+      b: {<<: *none, members: *b}
+      c: {<<: *none, members: &c [parent3, other, split]}
+      d: {<<: *none, members: *d}
+    households:
+      a: {members: *a, state_code: TX}
+      b: {members: *b, state_code: TX}
+      c: {members: *c, state_code: TX}
+      d: {members: *d, state_code: TX}
+  output:
+    people:
+      hsa: {pell_grant_efc: 7000, pell_grant: 0}
+      rents: {pell_grant_efc: 7000, pell_grant: 0}
+      split: {pell_grant_efc: 7000, pell_grant: 0}
+      wages: {pell_grant_efc: 0, pell_grant: 7395}

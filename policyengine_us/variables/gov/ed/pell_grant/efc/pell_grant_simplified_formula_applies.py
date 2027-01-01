@@ -24,9 +24,14 @@ class pell_grant_simplified_formula_applies(Variable):
         has_benefits = any_month(tax_unit, period, p.benefits)
         # A family without a benefit qualifies if the filers' return has no
         # Schedule 1, apart from a few items such as unemployment compensation.
-        schedule_1_income = sum(
-            np.abs(tax_unit_non_dep_add(tax_unit, period, [source]))
-            for source in p.schedule_1_income
-        )
-        qualifies = has_benefits | (schedule_1_income == 0)
+        # Test each filer before combining returns so opposite rents cannot
+        # cancel. A dependent student's own return isn't a parent's return.
+        filer = ~person("is_tax_unit_dependent", period)
+        required = np.zeros(person.count, dtype=bool)
+        for source in p.schedule_1_income:
+            required |= np.abs(person(source, period)) > 0
+        for adjustment in p.schedule_1_adjustments:
+            required |= tax_unit_non_dep_add(tax_unit, period, [adjustment]) != 0
+        either_spouse = person.marital_unit.any(filer & required)
+        qualifies = has_benefits | ~tax_unit.any(filer & either_spouse)
         return income_eligible & qualifies & p.applies

@@ -1,0 +1,14 @@
+description: The Department of Education excludes filers claiming these adjustments from the simplified EFC return test.
+values:
+  2015-01-01:
+    - health_savings_account_ald
+    - early_withdrawal_penalty
+    - alimony_expense_ald
+metadata:
+  unit: list
+  label: Adjustments that rule out the EFC simplified formula without a benefit
+  reference:
+    - title: THE EFC FORMULA, 2019–2020 (Form 1040A or 1040EZ)
+      href: https://fsapartners.ed.gov/sites/default/files/attachments/efcformulaguide/1920EFCFormulaGuide.pdf#page=4
+    - title: THE EFC FORMULA, 2023–2024 (Schedule 1 exceptions)
+      href: https://fsapartners.ed.gov/sites/default/files/2022-08/2324EFCFormulaGuide.pdf#page=4
