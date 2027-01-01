@@ -1,0 +1,1 @@
+From 2026, Marin County General Relief leaves out an unmarried housemate's high pay, and savings that are entered for the housemate, if only one adult in the home can get the relief in every month. In 2026, an applicant with no income or assets living with a housemate on SSI who has $1,000 in the bank can receive $2,322 instead of $0.
