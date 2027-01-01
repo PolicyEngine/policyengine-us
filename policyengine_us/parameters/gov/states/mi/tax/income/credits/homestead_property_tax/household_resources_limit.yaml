@@ -6,9 +6,32 @@ metadata:
   calculated:
     function: policyengine_us.parameter_calculations.states:michigan_household_resources_limit
     inputs:
-      - gov.states.mi.tax.income.credits.homestead_property_tax.reduction.start
-      - gov.states.mi.tax.income.credits.homestead_property_tax.reduction.rate
-      - gov.states.mi.tax.income.credits.homestead_property_tax.reduction.increment
+      - gov.hhs.fpg_uprating
+    # Copies of the law's values of the policy amounts this starts from, so a
+    # policy that changes one leaves this amount at the law's. Each matches the
+    # amount's file (test_parameter_build.py).
+    arguments:
+      reduction_start:
+        copy_of: gov.states.mi.tax.income.credits.homestead_property_tax.reduction.start
+        values:
+          2025-01-01: 62_500
+        uprating:
+          index:
+            parameter: gov.hhs.fpg_uprating
+            read:
+              years_before: 0
+          grow_from: previous_rounded_value
+          rounding:
+            type: nearest
+            interval: 100
+      reduction_rate:
+        copy_of: gov.states.mi.tax.income.credits.homestead_property_tax.reduction.rate
+        values:
+          2016-01-01: 0.1
+      reduction_increment:
+        copy_of: gov.states.mi.tax.income.credits.homestead_property_tax.reduction.increment
+        values:
+          2016-01-01: 1000
   reference:
     - title: Michigan Income Tax Act 206.520 - (8)
       href: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-520

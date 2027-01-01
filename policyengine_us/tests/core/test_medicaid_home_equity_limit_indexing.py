@@ -128,6 +128,10 @@ def _home_equity_tree(minimum, agricultural, non_agricultural, september_cpi):
             ("limit", non_agricultural),
         )
     }
+    # The non-agricultural limit's copy of the agricultural limit's law values
+    # changes with them.
+    arguments = limits["limit"]["metadata"]["calculated"]["arguments"]
+    arguments["agricultural_limit"]["values"] = dict(agricultural)
     return grown(
         tree_from_data(
             {

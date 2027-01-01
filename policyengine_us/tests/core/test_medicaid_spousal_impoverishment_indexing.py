@@ -114,12 +114,14 @@ def test_unpublished_standards_use_january_cpi_u_projections():
     assert FEDERAL.csra.minimum("2027-01-01") > FEDERAL.csra.minimum("2026-01-01")
 
 
-def _standard(name, values):
-    """A standard's values, with the metadata its file states."""
-    return {
-        "values": values,
-        "metadata": metadata_in_file(f"{FEDERAL_FILES}/{name}.yaml"),
-    }
+def _standard(name, values, copied_values):
+    """A standard's values, with the metadata its file states, except that
+    its copies of the statutory base and indexing settings in ``arguments``
+    hold ``copied_values``, by argument, as the tree's own parameters do."""
+    metadata = metadata_in_file(f"{FEDERAL_FILES}/{name}.yaml")
+    for argument, value in copied_values.items():
+        metadata["calculated"]["arguments"][argument]["values"] = {"1989-01-01": value}
+    return {"values": values, "metadata": metadata}
 
 
 def _parameters(
@@ -138,6 +140,7 @@ def _parameters(
         minimum["2020-01-01"] = 25_728
         maximum["2020-01-01"] = 128_640
         mmmna_maximum["2020-01-01"] = 3_216
+    rounding = {"percentage_rounding_interval": rounding_interval}
     return tree_from_data(
         {
             "gov": {
@@ -162,10 +165,12 @@ def _parameters(
                                         },
                                         "csra": {
                                             "minimum": _standard(
-                                                "csra/minimum", minimum
+                                                "csra/minimum",
+                                                minimum,
+                                                {**rounding, "base": minimum_base},
                                             ),
                                             "maximum": _standard(
-                                                "csra/maximum", maximum
+                                                "csra/maximum", maximum, rounding
                                             ),
                                             "minimum_base": {
                                                 "values": {"1989-01-01": minimum_base}
@@ -176,7 +181,9 @@ def _parameters(
                                         },
                                         "mmmna": {
                                             "maximum": _standard(
-                                                "mmmna/maximum", mmmna_maximum
+                                                "mmmna/maximum",
+                                                mmmna_maximum,
+                                                rounding,
                                             ),
                                             "maximum_base": {
                                                 "values": {"1989-01-01": 1_500}
@@ -257,7 +264,7 @@ def test_historical_published_standards_are_preserved():
         assert parameter("2020-01-01") == value
 
 
-def test_projection_reads_reformed_statutory_bases():
+def test_projection_reads_the_statutory_base_its_copy_holds():
     federal = grown(_parameters(minimum_base=13_000)).gov.hhs.medicaid.eligibility
     federal = federal.long_term_care.financial.federal
     assert federal.csra.minimum("2027-01-01") == 36_660

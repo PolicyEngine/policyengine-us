@@ -259,6 +259,10 @@ def synthetic_parameters(single_values):
     small CPI-U series, grown."""
     standard = file_data(f"{LA_FILES}/deductions/standard/amount.yaml")
     standard["SINGLE"]["values"] = single_values
+    # The other statuses hold one copy of the single deduction's law values,
+    # which a change to its values changes too.
+    copy = standard["JOINT"]["metadata"]["calculated"]["arguments"]["single"]
+    copy["values"] = dict(single_values)
     cpi = {
         "cpi_u": {
             "values": {

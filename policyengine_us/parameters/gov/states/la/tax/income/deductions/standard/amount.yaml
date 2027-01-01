@@ -39,8 +39,16 @@ SURVIVING_SPOUSE:
     calculated:
       function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
       inputs:
-        - gov.states.la.tax.income.deductions.standard.amount.SINGLE
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
+      # Copies of the law's values of the policy amounts this starts from, so a
+      # policy that changes one leaves this amount at the law's. Each matches the
+      # amount's file (test_parameter_build.py).
       arguments:
+        single: &single_standard_deduction
+          copy_of: gov.states.la.tax.income.deductions.standard.amount.SINGLE
+          values:
+            2026-01-01: 12_838
         share_of_single: 2
 SEPARATE:
   values:
@@ -50,8 +58,10 @@ SEPARATE:
     calculated:
       function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
       inputs:
-        - gov.states.la.tax.income.deductions.standard.amount.SINGLE
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
       arguments:
+        single: *single_standard_deduction
         share_of_single: 1
 # R.S. 47:294(A)(2) sets the head of household, joint and surviving spouse
 # amounts at 200% of the single amount; RIB 26-019 doubles the rounded
@@ -64,8 +74,10 @@ HEAD_OF_HOUSEHOLD:
     calculated:
       function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
       inputs:
-        - gov.states.la.tax.income.deductions.standard.amount.SINGLE
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
       arguments:
+        single: *single_standard_deduction
         share_of_single: 2
 JOINT:
   values:
@@ -75,6 +87,8 @@ JOINT:
     calculated:
       function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
       inputs:
-        - gov.states.la.tax.income.deductions.standard.amount.SINGLE
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
       arguments:
+        single: *single_standard_deduction
         share_of_single: 2

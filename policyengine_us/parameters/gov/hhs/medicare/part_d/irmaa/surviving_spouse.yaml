@@ -123,7 +123,15 @@ brackets:
           function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
           inputs:
             - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
-            - gov.hhs.medicare.part_d.base_beneficiary_premium_percent
+          # Copies of the law's values of the policy amounts this starts from, so a
+          # policy that changes one leaves this amount at the law's. Each matches the
+          # amount's file (test_parameter_build.py).
+          arguments:
+            base_beneficiary_premium_percent: &base_beneficiary_premium_percent
+              copy_of: gov.hhs.medicare.part_d.base_beneficiary_premium_percent
+              values:
+                2006-01-01: 0.255
+                2030-01-01: 0.2
   - threshold:
       values:
         2015-01-01: 107_001
@@ -165,7 +173,8 @@ brackets:
           function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
           inputs:
             - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
-            - gov.hhs.medicare.part_d.base_beneficiary_premium_percent
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent
   - threshold:
       values:
         2015-01-01: 160_001
@@ -207,7 +216,8 @@ brackets:
           function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
           inputs:
             - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
-            - gov.hhs.medicare.part_d.base_beneficiary_premium_percent
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent
   - threshold:
       values:
         2015-01-01: 214_001
@@ -249,7 +259,8 @@ brackets:
           function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
           inputs:
             - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
-            - gov.hhs.medicare.part_d.base_beneficiary_premium_percent
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent
   - threshold:
       values:
         # The 85% tier begins in 2019 (Bipartisan Budget Act of 2018, section 53114).
@@ -293,4 +304,5 @@ brackets:
           function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
           inputs:
             - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
-            - gov.hhs.medicare.part_d.base_beneficiary_premium_percent
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent

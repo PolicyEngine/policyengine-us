@@ -15,7 +15,14 @@ metadata:
     function: policyengine_us.parameter_calculations.states:arkansas_income_tax_index
     inputs:
       - gov.bls.cpi.cpi_u
-      - gov.states.ar.tax.income.uprating_cap
+    # Copies of the law's values of the policy amounts this starts from, so a
+    # policy that changes one leaves this amount at the law's. Each matches the
+    # amount's file (test_parameter_build.py).
+    arguments:
+      uprating_cap:
+        copy_of: gov.states.ar.tax.income.uprating_cap
+        values:
+          2014-01-01: 0.03
   reference:
   - title: A.C.A. § 26-51-201(d)(2), Act 1459 of 2013, § 2 (CPI-U average for twelve months ending August 31 of the current calendar year, positive increase capped at three percent)
     href: https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2013%2FPublic%2F&file=1459.pdf&ddBienniumSession=2013%2F2013R#page=3

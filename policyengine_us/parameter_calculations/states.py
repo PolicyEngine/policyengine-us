@@ -21,6 +21,8 @@ from policyengine_us.parameters.uprating_extensions import (
 if TYPE_CHECKING:
     from policyengine_core.parameters.calculated import CalculationInputs
 
+    from policyengine_us.parameter_calculations._inputs import DatedEntry
+
 CPI_U = "gov.bls.cpi.cpi_u"
 CPI_U_NSA_DECEMBER = "gov.bls.cpi.cpi_u_nsa_december"
 CPI_W = "gov.bls.cpi.cpi_w"
@@ -30,7 +32,6 @@ MONTHS_IN_YEAR = 12
 # Arkansas
 
 AR_INCOME_TAX_INDEX = "gov.states.ar.tax.income.uprating"
-AR_INCOME_TAX_UPRATING_CAP = "gov.states.ar.tax.income.uprating_cap"
 # PolicyEngine selects 2026 as the first adjustment year under
 # us-ar:first-indexed-year-after-act-1-2026. Neither (a)(5) nor (d) names it.
 # DFA indexed newly enacted tables in its 2022-2024 cards, but lists unindexed
@@ -66,10 +67,11 @@ def arkansas_income_tax_index(inputs: CalculationInputs) -> dict[str, float]:
     2018-2021 cards follow this window (see test_ar_income_tax_indexing.py).
     The index compounds from its last law value, from the year after the
     later of that value's year and the year before ``AR_FIRST_INDEXED_YEAR``.
-    Values run to the year of CPI-U's last value.
+    Values run to the year of CPI-U's last value. The cap is a copy in
+    ``arguments.uprating_cap``.
     """
     cpi_u = InputSeries.of_input(inputs, CPI_U)
-    cap = InputSeries.of_input(inputs, AR_INCOME_TAX_UPRATING_CAP)
+    cap = InputSeries.of_copy(inputs, "uprating_cap")
     own = InputSeries.own(inputs)
     start_year = max(AR_FIRST_INDEXED_YEAR - 1, own.last_year)
     index = own.last_entry.value
@@ -127,10 +129,6 @@ def arkansas_bracket_bound(inputs: CalculationInputs) -> dict[str, float]:
 
 
 # Louisiana
-
-LA_STANDARD_DEDUCTION_SINGLE = (
-    "gov.states.la.tax.income.deductions.standard.amount.SINGLE"
-)
 
 
 def louisiana_cpi_u_percentage_increase(
@@ -194,10 +192,19 @@ def louisiana_cpi_u_indexed_amount(inputs: CalculationInputs) -> dict[str, float
     """
     december = InputSeries.of_input(inputs, CPI_U_NSA_DECEMBER)
     cpi_u = InputSeries.of_input(inputs, CPI_U)
-    own = InputSeries.own(inputs)
-    amount = own.last_entry.value
+    return louisiana_adjusted_amounts(
+        december, cpi_u, InputSeries.own(inputs).last_entry
+    )
+
+
+def louisiana_adjusted_amounts(
+    december: InputSeries, cpi_u: InputSeries, last: DatedEntry
+) -> dict[str, float]:
+    """The amounts after ``last``, a last law value, each the year before's
+    adjusted as ``louisiana_cpi_u_indexed_amount`` describes, by date."""
+    amount = last.value
     values = {}
-    for year in range(own.last_year + 1, cpi_u.last_year + 1):
+    for year in range(int(last.instant_str[:4]) + 1, cpi_u.last_year + 1):
         percentage = louisiana_cpi_u_percentage_increase(december, cpi_u, year - 1)
         amount = adjust_louisiana_amount(amount, percentage)
         values[january(year)] = amount
@@ -213,9 +220,19 @@ def louisiana_multiple_of_single_deduction(
     deduction at 200 percent of the single amount, so it doubles the rounded
     single amount rather than being adjusted on its own. The married
     separate amount is the single amount. ``arguments.share_of_single`` is
-    the multiple.
+    the multiple. The single amount is a copy in ``arguments.single``, adjusted
+    after its last law value as ``louisiana_cpi_u_indexed_amount`` adjusts it.
     """
-    single = InputSeries.of_input(inputs, LA_STANDARD_DEDUCTION_SINGLE)
+    copy = InputSeries.of_copy(inputs, "single")
+    december = InputSeries.of_input(inputs, CPI_U_NSA_DECEMBER)
+    cpi_u = InputSeries.of_input(inputs, CPI_U)
+    single = InputSeries.of_values(
+        copy.name,
+        {
+            **{entry.instant_str: entry.value for entry in copy.values_list},
+            **louisiana_adjusted_amounts(december, cpi_u, copy.last_entry),
+        },
+    )
     share = inputs.arguments["share_of_single"]
     own = InputSeries.own(inputs)
     return {
@@ -225,8 +242,6 @@ def louisiana_multiple_of_single_deduction(
 
 
 # Michigan
-
-MI_HOMESTEAD = "gov.states.mi.tax.income.credits.homestead_property_tax"
 
 
 def michigan_household_resources_limit(
@@ -238,11 +253,12 @@ def michigan_household_resources_limit(
     Table B's limit is the upper end of the last band with a positive credit
     under the phase-out in MCL 206.520(8): the reduction's start plus the
     number of whole increments before the reduction reaches 100 percent.
-    Values run to the year of the reduction start's last value.
+    Values run to the year of the reduction start's last value. The start,
+    rate and increment are copies in ``arguments``.
     """
-    start = InputSeries.of_input(inputs, f"{MI_HOMESTEAD}.reduction.start")
-    rate = InputSeries.of_input(inputs, f"{MI_HOMESTEAD}.reduction.rate")
-    increment = InputSeries.of_input(inputs, f"{MI_HOMESTEAD}.reduction.increment")
+    start = InputSeries.of_copy(inputs, "reduction_start")
+    rate = InputSeries.of_copy(inputs, "reduction_rate")
+    increment = InputSeries.of_copy(inputs, "reduction_increment")
     own = InputSeries.own(inputs)
     values = {}
     for year in range(own.last_year + 1, start.last_year + 1):
@@ -379,8 +395,6 @@ def washington_millionaires_standard_deduction(
 
 # Wisconsin
 
-WI_STANDARD_DEDUCTION = "gov.states.wi.tax.income.deductions.standard"
-
 
 def wisconsin_head_of_household_crossover(
     inputs: CalculationInputs,
@@ -392,15 +406,13 @@ def wisconsin_head_of_household_crossover(
     rate. The threshold is the single phase-out start plus the difference
     between the two maximum deductions over the difference between the two
     phase-out rates, rounded to the nearest dollar. Values run to the year of
-    the single maximum's last value.
+    the single maximum's last value. Each amount is a copy in ``arguments``.
     """
-    maximum = f"{WI_STANDARD_DEDUCTION}.max"
-    phase_out = f"{WI_STANDARD_DEDUCTION}.phase_out"
-    single_max = InputSeries.of_input(inputs, f"{maximum}.SINGLE")
-    head_max = InputSeries.of_input(inputs, f"{maximum}.HEAD_OF_HOUSEHOLD")
-    single_rate = InputSeries.of_input(inputs, f"{phase_out}.single[1].rate")
-    head_rate = InputSeries.of_input(inputs, f"{phase_out}.head_of_household[1].rate")
-    single_start = InputSeries.of_input(inputs, f"{phase_out}.single[1].threshold")
+    single_max = InputSeries.of_copy(inputs, "single_maximum")
+    head_max = InputSeries.of_copy(inputs, "head_of_household_maximum")
+    single_rate = InputSeries.of_copy(inputs, "single_phase_out_rate")
+    head_rate = InputSeries.of_copy(inputs, "head_of_household_phase_out_rate")
+    single_start = InputSeries.of_copy(inputs, "single_phase_out_start")
     own = InputSeries.own(inputs)
     values = {}
     for year in range(own.last_year + 1, single_max.last_year + 1):

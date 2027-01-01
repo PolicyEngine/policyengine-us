@@ -17,7 +17,29 @@ metadata:
   calculated:
     function: policyengine_us.parameter_calculations.medicare_and_medicaid:home_equity_non_agricultural_limit
     inputs:
-      - gov.hhs.medicaid.eligibility.long_term_care.home_equity.agricultural_limit
+      - gov.bls.cpi.cpi_u_nsa_september_spliced
+    # Copies of the law's values of the policy amounts this starts from, so a
+    # policy that changes one leaves this amount at the law's. Each matches the
+    # amount's file (test_parameter_build.py).
+    arguments:
+      agricultural_limit:
+        copy_of: gov.hhs.medicaid.eligibility.long_term_care.home_equity.agricultural_limit
+        values:
+          2026-01-01: 1_130_000
+        uprating:
+          index:
+            parameter: gov.bls.cpi.cpi_u_nsa_september_spliced
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2010
+              value: 750_000
+          rounding:
+            type: nearest
+            interval: 1000
+          limits:
+            minimum: base
   reference:
     - title: Updated 2025 SSI and Spousal Impoverishment Standards, CMCS Informational Bulletin, May 28, 2025
       href: https://www.medicaid.gov/federal-policy-guidance/downloads/cib05282025.pdf#page=2

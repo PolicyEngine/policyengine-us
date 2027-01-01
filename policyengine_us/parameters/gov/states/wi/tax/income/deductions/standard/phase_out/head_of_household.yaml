@@ -65,10 +65,72 @@ brackets:
         calculated:
           function: policyengine_us.parameter_calculations.states:wisconsin_head_of_household_crossover
           inputs:
-            - gov.states.wi.tax.income.deductions.standard.max.SINGLE
-            - gov.states.wi.tax.income.deductions.standard.max.HEAD_OF_HOUSEHOLD
-            - gov.states.wi.tax.income.deductions.standard.phase_out.single[1].rate
-            - gov.states.wi.tax.income.deductions.standard.phase_out.head_of_household[1].rate
-            - gov.states.wi.tax.income.deductions.standard.phase_out.single[1].threshold
+            - gov.states.wi.tax.income.cpi
+          # Copies of the law's values of the policy amounts this starts from, so a
+          # policy that changes one leaves this amount at the law's. Each matches the
+          # amount's file (test_parameter_build.py).
+          arguments:
+            single_maximum:
+              copy_of: gov.states.wi.tax.income.deductions.standard.max.SINGLE
+              values:
+                2026-01-01: 13_960
+              uprating:
+                index:
+                  parameter: gov.states.wi.tax.income.cpi
+                  read:
+                    years_before: 0
+                grow_from:
+                  base:
+                    period: 2000
+                    value: 7200
+                rounding:
+                  type: nearest
+                  interval: 10
+                limits:
+                  minimum: previous_value
+            head_of_household_maximum:
+              copy_of: gov.states.wi.tax.income.deductions.standard.max.HEAD_OF_HOUSEHOLD
+              values:
+                2026-01-01: 18_030
+              uprating:
+                index:
+                  parameter: gov.states.wi.tax.income.cpi
+                  read:
+                    years_before: 0
+                grow_from:
+                  base:
+                    period: 2000
+                    value: 9300
+                rounding:
+                  type: nearest
+                  interval: 10
+                limits:
+                  minimum: previous_value
+            single_phase_out_rate:
+              copy_of: gov.states.wi.tax.income.deductions.standard.phase_out.single[1].rate
+              values:
+                2021-01-01: 0.12
+            head_of_household_phase_out_rate:
+              copy_of: gov.states.wi.tax.income.deductions.standard.phase_out.head_of_household[1].rate
+              values:
+                2021-01-01: 0.22515
+            single_phase_out_start:
+              copy_of: gov.states.wi.tax.income.deductions.standard.phase_out.single[1].threshold
+              values:
+                2026-01-01: 20_120
+              uprating:
+                index:
+                  parameter: gov.states.wi.tax.income.cpi
+                  read:
+                    years_before: 0
+                grow_from:
+                  base:
+                    period: 2000
+                    value: 10_380
+                rounding:
+                  type: nearest
+                  interval: 10
+                limits:
+                  minimum: previous_value
     rate:
       2021-01-01: 0.12

@@ -504,6 +504,33 @@ INDEX_REFORMS = [
         "gov.aca.required_contribution_percentage.initial",
         2035,
     ),
+    # Indexes that a copy of a policy amount grows from, in a calculation's
+    # `arguments`: the full Part A premium's, for the reduced premium; the
+    # September CPI-U's, for the 2027 home equity limit; the poverty
+    # guidelines', for Michigan's household resources limit; and Wisconsin's
+    # CPI, for its head of household phase-out crossover.
+    (
+        "calibration.gov.hhs.cms.medicare_part_a_premium_per_enrollee",
+        "gov.hhs.medicare.part_a.reduced_premium",
+        2035,
+    ),
+    (
+        "gov.bls.cpi.cpi_u_nsa_september_spliced",
+        "gov.hhs.medicaid.eligibility.long_term_care.home_equity.limit",
+        2027,
+    ),
+    (
+        "gov.hhs.fpg_uprating",
+        "gov.states.mi.tax.income.credits.homestead_property_tax"
+        ".household_resources_limit",
+        2035,
+    ),
+    (
+        "gov.states.wi.tax.income.cpi",
+        "gov.states.wi.tax.income.deductions.standard.phase_out"
+        ".head_of_household[2].threshold",
+        2035,
+    ),
 ]
 
 

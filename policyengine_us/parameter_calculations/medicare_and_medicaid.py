@@ -52,7 +52,6 @@ def _years_after_law(inputs: CalculationInputs, last_year: int) -> range:
 # 42 U.S.C. 1395i-2(d)(4): an individual with 30 to 39 quarters of coverage
 # pays the Part A premium reduced by 45 percent.
 MEDICARE_PART_A_REDUCED_PREMIUM_SHARE = 0.55
-PART_A_FULL_PREMIUM = "gov.hhs.medicare.part_a.full_premium"
 
 
 def part_a_reduced_premium(inputs: CalculationInputs) -> dict[str, float]:
@@ -63,7 +62,7 @@ def part_a_reduced_premium(inputs: CalculationInputs) -> dict[str, float]:
     published reduced premiums follow that rule in every year from 2015 to
     2026.
     """
-    full = InputSeries.of_input(inputs, PART_A_FULL_PREMIUM)
+    full = InputSeries.of_copy(inputs, "full_premium")
     return {
         january(year): round_half_up(
             MEDICARE_PART_A_REDUCED_PREMIUM_SHARE * full(january(year)), 1
@@ -213,9 +212,6 @@ def irmaa_threshold(inputs: CalculationInputs) -> dict[str, float]:
 PART_D_BASE_BENEFICIARY_PREMIUM = (
     "calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee"
 )
-PART_D_BASE_BENEFICIARY_PREMIUM_PERCENT = (
-    "gov.hhs.medicare.part_d.base_beneficiary_premium_percent"
-)
 
 
 def part_d_irmaa_amount(inputs: CalculationInputs) -> dict[str, float]:
@@ -233,7 +229,7 @@ def part_d_irmaa_amount(inputs: CalculationInputs) -> dict[str, float]:
         raise ValueError(f"{inputs.path}: the first IRMAA bracket has no amount.")
     applicable = MEDICARE_IRMAA_APPLICABLE_PERCENTAGES[status][bracket - 1]
     premium = InputSeries.of_input(inputs, PART_D_BASE_BENEFICIARY_PREMIUM)
-    percent = InputSeries.of_input(inputs, PART_D_BASE_BENEFICIARY_PREMIUM_PERCENT)
+    percent = InputSeries.of_copy(inputs, "base_beneficiary_premium_percent")
     return {
         january(year): medicare_part_d_irmaa_amount(
             premium(january(year)), applicable, percent(january(year))
@@ -320,21 +316,23 @@ def spousal_impoverishment_standard(inputs: CalculationInputs) -> dict[str, floa
 
     Each year after the last published standard applies the cumulative CPI-U
     multiplier (``spousal_impoverishment_multiplier``) to the statutory
-    dollar base that ``arguments.base`` names, effective January 1, to the
-    cent. July's minimum MMMNA follows the separate poverty-guideline
-    schedule and is not calculated here.
+    dollar base, effective January 1, to the cent. The base and the indexing
+    settings are copies in ``arguments`` (``base``, ``base_year``,
+    ``reference_month`` and ``percentage_rounding_interval``). July's
+    minimum MMMNA follows the separate poverty-guideline schedule and is not
+    calculated here.
     """
     series = {
         path: InputSeries.of_input(inputs, path)
-        for path in (
-            CPI_U_NSA_SEPTEMBER,
-            CPI_U,
-            SPOUSAL_BASE_YEAR,
-            SPOUSAL_REFERENCE_MONTH,
-            SPOUSAL_ROUNDING_INTERVAL,
-        )
+        for path in (CPI_U_NSA_SEPTEMBER, CPI_U)
     }
-    statutory_base = InputSeries.of_input(inputs, inputs.arguments["base"])
+    for path, argument in (
+        (SPOUSAL_BASE_YEAR, "base_year"),
+        (SPOUSAL_REFERENCE_MONTH, "reference_month"),
+        (SPOUSAL_ROUNDING_INTERVAL, "percentage_rounding_interval"),
+    ):
+        series[path] = InputSeries.of_copy(inputs, argument)
+    statutory_base = InputSeries.of_copy(inputs, "base")
     values = {}
     for year in _years_after_law(inputs, series[CPI_U].last_year):
         date = january(year)
@@ -348,9 +346,6 @@ def spousal_impoverishment_standard(inputs: CalculationInputs) -> dict[str, floa
     return values
 
 
-AGRICULTURAL_HOME_EQUITY_LIMIT = (
-    "gov.hhs.medicaid.eligibility.long_term_care.home_equity.agricultural_limit"
-)
 # P.L. 119-21 section 71108(c): the $1,000,000 cap on non-agricultural homes
 # applies beginning January 1, 2028.
 HOME_EQUITY_NON_AGRICULTURAL_CAP_START_YEAR = 2028
@@ -364,9 +359,10 @@ def home_equity_non_agricultural_limit(
 
     Before P.L. 119-21 section 71108 caps it at $1,000,000 from 2028, each
     year the file states no value for takes the agricultural limit, which
-    42 U.S.C. 1396p(f)(1)(C) indexes.
+    42 U.S.C. 1396p(f)(1)(C) indexes. The agricultural limit is a copy in
+    ``arguments.agricultural_limit``.
     """
-    agricultural = InputSeries.of_input(inputs, AGRICULTURAL_HOME_EQUITY_LIMIT)
+    agricultural = InputSeries.of_copy(inputs, "agricultural_limit")
     stated = InputSeries.own(inputs).years()
     return {
         january(year): agricultural(january(year))

@@ -729,6 +729,12 @@ def _part_a_tree_with_2028_values(full_2028=640, reduced_2028=353):
         if value_2028 is not None:
             data["values"]["2028-01-01"] = value_2028
         entries[f"gov.hhs.medicare.part_a.{name}"] = data
+    if full_2028 is not None:
+        # The reduced premium's copy of the full premium's last law value
+        # changes with it.
+        reduced = entries["gov.hhs.medicare.part_a.reduced_premium"]
+        copy = reduced["metadata"]["calculated"]["arguments"]["full_premium"]
+        copy["values"] = {"2028-01-01": full_2028}
     return grown(tree_from_data(data_at(entries))).gov.hhs.medicare.part_a
 
 
