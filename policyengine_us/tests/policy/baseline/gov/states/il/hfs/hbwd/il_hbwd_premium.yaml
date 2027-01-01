@@ -506,3 +506,33 @@
   output:
     # Rounding the monthly share to $251 would incorrectly charge $6.
     il_hbwd_premium: {"2025-06": 0}
+
+- name: Illinois uses the two-dimensional table at all six nonadditive cells and both corners.
+  period: 2026-01
+  input:
+    people:
+      zero: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 0, il_hbwd_countable_unearned_income: 0}
+      a: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 251, il_hbwd_countable_unearned_income: 751}
+      b: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 600, il_hbwd_countable_unearned_income: 300}
+      c: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 501, il_hbwd_countable_unearned_income: 501}
+      d: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 751, il_hbwd_countable_unearned_income: 501}
+      e: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_001, il_hbwd_countable_unearned_income: 1_501}
+      f: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_501, il_hbwd_countable_unearned_income: 2_251}
+      highest: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 5_001, il_hbwd_countable_unearned_income: 5_001}
+    households:
+      home: {members: [zero, a, b, c, d, e, f, highest], state_code: IL}
+  output:
+    # 89 Ill. Adm. Code 120.510(n)(3). The regulated $79 is tested above.
+    il_hbwd_premium: [0, 63, 31, 50, 56, 137, 206, 500]
+
+- name: The premium table applies before the April 2022 income rule change.
+  period: 2022-03
+  input:
+    people:
+      p0: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_350, il_hbwd_countable_unearned_income: 600}
+      p1: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_600, il_hbwd_countable_unearned_income: 2_350}
+    households:
+      home: {members: [p0, p1], state_code: {"2022": IL}}
+  output:
+    # $1,251-1,500 with $501-750 is $79; $1,501-1,750 with $2,251-2,500 is $206.
+    il_hbwd_premium: [79, 206]

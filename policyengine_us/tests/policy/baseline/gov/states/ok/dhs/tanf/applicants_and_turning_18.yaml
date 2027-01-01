@@ -1,0 +1,524 @@
+# Schedule IX-A pays $225 for two and $292 for three. Count the
+# birthday month under OAC 340:10-3-56(a).
+- name: December birthday gives twelve months at $225
+  period: 2026
+  input:
+    people:
+      a: &parent {age: 40}
+      b: &dec {age: 18, ok_tanf_birth_month: 12}
+    spm_units: {one: &ab {members: [a, b]}}
+    tax_units: {one: *ab}
+    households: {one: &home_ab {members: [a, b], state_code: OK}}
+  output:
+    ok_tanf: 2700
+
+- name: November birthday gives eleven months at $225
+  period: 2026
+  input: &november
+    people:
+      c: *parent
+      d: &nov {age: 18, ok_tanf_birth_month: 11}
+    spm_units: {two: &cd {members: [c, d]}}
+    tax_units: {two: *cd}
+    households: {two: &home_cd {members: [c, d], state_code: OK}}
+  output:
+    ok_tanf: 2475
+
+- name: No December grant after a November birthday
+  period: 2026
+  input: *november
+  output:
+    ok_tanf:
+      2026-12: 0
+
+- name: March birthday gives three months at $225
+  period: 2026
+  input:
+    people: {a: *parent, b: &mar {age: 18, ok_tanf_birth_month: 3}}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 675
+
+- name: Missing birthday keeps the annual age test
+  period: 2026
+  input:
+    people: {c: *parent, d: &unknown {age: 18}}
+    spm_units: {two: *cd}
+    tax_units: {two: *cd}
+    households: {two: *home_cd}
+  output:
+    ok_tanf: 0
+
+- name: Late graduation ends the whole grant after March
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: &late
+        age: 18
+        ok_tanf_birth_month: 3
+        is_in_secondary_school: true
+        is_full_time_student: true
+        ok_tanf_child_meets_school_requirement: {2026: false}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 675
+
+- name: Full-time pupil with no reported delay qualifies all year
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: &student
+        age: 18
+        ok_tanf_birth_month: 3
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 2700
+
+- name: Undocumented child cannot qualify the parent
+  period: 2026
+  input:
+    people:
+      c: *parent
+      d: &excluded {age: 18, ok_tanf_birth_month: 12, immigration_status: UNDOCUMENTED}
+    spm_units: {two: *cd}
+    tax_units: {two: *cd}
+    households: {two: *home_cd}
+  output:
+    ok_tanf: 0
+
+- name: December birthday qualifies two members with an undocumented sibling
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: *dec
+      e: &sibling {age: 8, immigration_status: UNDOCUMENTED}
+    spm_units: {one: &abe {members: [a, b, e]}}
+    tax_units: {one: *abe}
+    households: {one: &home_abe {members: [a, b, e], state_code: OK}}
+  output:
+    ok_tanf: 2700
+
+- name: Younger sibling keeps the family eligible for seven months at $292 and five at $225
+  period: 2026
+  input:
+    people:
+      c: *parent
+      d: &jul {age: 18, ok_tanf_birth_month: 7}
+      f: &eight {age: 8}
+    spm_units: {two: &cdf {members: [c, d, f]}}
+    tax_units: {two: *cdf}
+    households: {two: &home_cdf {members: [c, d, f], state_code: OK}}
+  output:
+    ok_tanf:
+      2026: 3169
+      2026-01: 292
+      2026-02: 292
+      2026-03: 292
+      2026-04: 292
+      2026-05: 292
+      2026-06: 292
+      2026-07: 292
+      2026-08: 225
+      2026-09: 225
+      2026-10: 225
+      2026-11: 225
+      2026-12: 225
+
+# Instructions to Staff 3: $225 - ($500 - $240) / 2 = $95 a month
+# at 20+ hours with a child under six, otherwise $35 below 30 hours.
+- name: Applicant working 25 hours with a three-year-old
+  period: 2026
+  input:
+    people:
+      a: &worker {age: 30, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25}
+      b: &three {age: 3}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 1140
+
+- name: Enrolled caretaker working 25 hours with a three-year-old
+  period: 2026
+  input:
+    people: {c: *worker, d: *three}
+    spm_units: {two: &enrolled {members: [c, d], is_tanf_enrolled: {2026: true}}}
+    tax_units: {two: *cd}
+    households: {two: *home_cd}
+  output:
+    ok_tanf: 1140
+
+- name: Nineteen hours falls below the caretaker threshold
+  period: 2026
+  input:
+    people:
+      a: &short {age: 30, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 19}
+      b: *three
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 420
+
+- name: Six-year-old does not lower the hours threshold
+  period: 2026
+  input:
+    people: {c: *worker, d: &six {age: 6}}
+    spm_units: {two: *cd}
+    tax_units: {two: *cd}
+    households: {two: *home_cd}
+  output:
+    ok_tanf: 420
+
+- name: Thirty hours earns the full deduction
+  period: 2026
+  input:
+    people:
+      c: &full {age: 30, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 30}
+      d: *three
+    spm_units: {two: *cd}
+    tax_units: {two: *cd}
+    households: {two: *home_cd}
+  output:
+    ok_tanf: 1140
+
+- name: Twenty hours with two young children pays $292 - ($700 - $240) / 2 = $62 monthly
+  period: 2026
+  input:
+    people:
+      a: &twenty {age: 28, employment_income_before_lsr: 8400, weekly_hours_worked_before_lsr: 20}
+      b: &two {age: 2}
+      e: &four {age: 4}
+    spm_units: {one: *abe}
+    tax_units: {one: *abe}
+    households: {one: *home_abe}
+  output:
+    ok_tanf: 744
+
+# Reverse both the people and the units so inputs stay with their own family.
+- name: December and November birthdays together
+  period: 2026
+  input:
+    people: {a: *parent, b: *dec, c: *parent, d: *nov}
+    spm_units: &pairs {one: *ab, two: *cd}
+    tax_units: *pairs
+    households: &homes {one: *home_ab, two: *home_cd}
+  output:
+    ok_tanf:
+      2026: [2700, 2475]
+      2026-12: [225, 0]
+
+- name: November and December birthdays together
+  period: 2026
+  input:
+    people: {c: *parent, d: *nov, a: *parent, b: *dec}
+    spm_units: &reverse_pairs {two: *cd, one: *ab}
+    tax_units: *reverse_pairs
+    households: &reverse_homes {two: *home_cd, one: *home_ab}
+  output:
+    ok_tanf:
+      2026: [2475, 2700]
+      2026-12: [0, 225]
+
+- name: March birthday and missing birthday
+  period: 2026
+  input:
+    people: {a: *parent, b: *mar, c: *parent, d: *unknown}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [675, 0]
+
+- name: Missing birthday and March birthday
+  period: 2026
+  input:
+    people: {c: *parent, d: *unknown, a: *parent, b: *mar}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [0, 675]
+
+- name: Late graduation and undocumented child
+  period: 2026
+  input:
+    people: {a: *parent, b: *late, c: *parent, d: *excluded}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [675, 0]
+
+- name: Undocumented child and late graduation
+  period: 2026
+  input:
+    people: {c: *parent, d: *excluded, a: *parent, b: *late}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [0, 675]
+
+- name: Full-time pupil and nonstudent with no birth month
+  period: 2026
+  input:
+    people: {a: *parent, b: *student, c: *parent, d: *unknown}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [2700, 0]
+
+- name: Nonstudent with no birth month and full-time pupil
+  period: 2026
+  input:
+    people: {c: *parent, d: *unknown, a: *parent, b: *student}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [0, 2700]
+
+- name: Undocumented and citizen younger siblings
+  period: 2026
+  input:
+    people: {a: *parent, b: *dec, e: *sibling, c: *parent, d: *jul, f: *eight}
+    spm_units: &trios {one: *abe, two: *cdf}
+    tax_units: *trios
+    households: {one: *home_abe, two: *home_cdf}
+  output:
+    ok_tanf: [2700, 3169]
+
+- name: Citizen and undocumented younger siblings
+  period: 2026
+  input:
+    people: {c: *parent, d: *jul, f: *eight, a: *parent, b: *dec, e: *sibling}
+    spm_units: &reverse_trios {two: *cdf, one: *abe}
+    tax_units: *reverse_trios
+    households: {two: *home_cdf, one: *home_abe}
+  output:
+    ok_tanf: [3169, 2700]
+
+- name: Applicant and enrolled caretaker at 25 hours
+  period: 2026
+  input:
+    people: {a: *worker, b: *three, c: *worker, d: *three}
+    spm_units: {one: *ab, two: *enrolled}
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [1140, 1140]
+
+- name: Enrolled caretaker and applicant at 25 hours
+  period: 2026
+  input:
+    people: {c: *worker, d: *three, a: *worker, b: *three}
+    spm_units: {two: *enrolled, one: *ab}
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [1140, 1140]
+
+- name: Below the hours threshold and at the child age limit
+  period: 2026
+  input:
+    people: {a: *short, b: *three, c: *worker, d: *six}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [420, 420]
+
+- name: At the child age limit and below the hours threshold
+  period: 2026
+  input:
+    people: {c: *worker, d: *six, a: *short, b: *three}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [420, 420]
+
+- name: Twenty and thirty hours with young children
+  period: 2026
+  input:
+    people: {a: *twenty, b: *two, e: *four, c: *full, d: *three}
+    spm_units: &mixed {one: *abe, two: *cd}
+    tax_units: *mixed
+    households: {one: *home_abe, two: *home_cd}
+  output:
+    ok_tanf: [744, 1140]
+
+- name: Thirty and twenty hours with young children
+  period: 2026
+  input:
+    people: {c: *full, d: *three, a: *twenty, b: *two, e: *four}
+    spm_units: &reverse_mixed {two: *cd, one: *abe}
+    tax_units: *reverse_mixed
+    households: {two: *home_cd, one: *home_abe}
+  output:
+    ok_tanf: [1140, 744]
+
+- name: Part-time pupil needs no extension through March
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: {age: 18, ok_tanf_birth_month: 3, is_in_secondary_school: true, is_full_time_student: false}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf:
+      2026-02: 225
+      2026-03: 225
+      2026-04: 0
+
+# OAC 340:10-5-1(a)(2) extends the age limit to 19 for a child who "attends
+# school full time". A part-time pupil is past the limit after turning 18.
+- name: Part-time pupil who turns nineteen in December gets no extension
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: &part_time_19 {age: 19, ok_tanf_birth_month: 12, is_in_secondary_school: true, is_full_time_student: false}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 0
+
+- name: Full-time pupil who turns nineteen in December gives twelve months at $225
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: {<<: *part_time_19, is_full_time_student: true}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 2700
+
+# Each family alone gets 12 x $225. Another family's entry of birth_year or
+# of one month's school requirement leaves the other pupil's age and school as
+# entered.
+- name: One pupil's birth year beside a pupil with an age alone
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: *student
+      c: *parent
+      d: &with_year {<<: *student, birth_year: 2008}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: A pupil with an age alone beside one with a birth year
+  period: 2026
+  input:
+    people: {c: *parent, d: *with_year, a: *parent, b: *student}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: Two pupils with the school requirement entered for different months
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: &april {<<: *student, ok_tanf_child_meets_school_requirement: {2026-04: true}}
+      c: *parent
+      d: &may {<<: *student, ok_tanf_child_meets_school_requirement: {2026-05: true}}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: The same two pupils in reverse order
+  period: 2026
+  input:
+    people: {c: *parent, d: *may, a: *parent, b: *april}
+    spm_units: *reverse_pairs
+    tax_units: *reverse_pairs
+    households: *reverse_homes
+  output:
+    ok_tanf: [2700, 2700]
+
+- name: A failed school requirement in April counts only for its owner
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: {<<: *student, ok_tanf_child_meets_school_requirement: {2026-04: false}}
+      c: *parent
+      d: *student
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    # 11 x $225 and 12 x $225.
+    ok_tanf: [2475, 2700]
+
+# The state plan, page 8: the $120 or $240 depends "upon the age of the
+# child(ren) included in the assistance unit".
+- name: A four-year-old on SSI does not lower the hours threshold
+  period: 2026
+  input:
+    people:
+      a: *worker
+      b: &four_on_ssi {age: 4, receives_ssi: true}
+      e: {age: 9}
+    spm_units: {one: *abe}
+    tax_units: {one: *abe}
+    households: {one: *home_abe}
+  output:
+    # $225 - ($500 - $120) / 2 = $35 for the parent and the nine-year-old.
+    ok_tanf: 420
+
+- name: A four-year-old on SSI as the only child
+  period: 2026
+  input:
+    people: {a: *worker, b: *four_on_ssi}
+    spm_units: {one: *ab}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    # ($500 - $120) / 2 = $190 exceeds the standard for one, $180.
+    ok_tanf: 0
+
+- name: A child born in December lowers the hours threshold from December
+  period: 2026
+  input:
+    people:
+      a: &newborn_parent {age: 30, employment_income_before_lsr: 7800, weekly_hours_worked_before_lsr: 20}
+      b: {age: 0, ok_tanf_birth_month: 12}
+      e: {age: 9}
+    spm_units: {one: *abe}
+    tax_units: {one: *abe}
+    households: {one: *home_abe}
+  output:
+    # Through November ($650 - $120) / 2 = $265 exceeds $225. In December
+    # $292 - ($650 - $240) / 2 = $87.
+    ok_tanf:
+      2026: 87
+      2026-11: 0
+      2026-12: 87

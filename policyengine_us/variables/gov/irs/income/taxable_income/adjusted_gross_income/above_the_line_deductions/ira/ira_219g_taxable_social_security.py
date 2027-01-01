@@ -36,6 +36,13 @@ class ira_219g_taxable_social_security(Variable):
         gross = 0
         for source in sources:
             gross += on_return * max_(0, add(person, period, [source]))
+        # IRC 86(b)(2) does not add back the section 131 exclusion for
+        # qualified Medicaid waiver pay, as in taxable_ss_magi.
+        if (
+            period.start.year >= 2014
+            and "irs_employment_income" in irs.gross_income.sources
+        ):
+            gross -= on_return * person("excluded_medicaid_waiver_payments", period)
         gross = tax_unit.sum(gross)
         gross += tax_unit("section_911_excluded_income", period)
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:

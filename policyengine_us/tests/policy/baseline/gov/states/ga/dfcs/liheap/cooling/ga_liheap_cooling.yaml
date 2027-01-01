@@ -1,4 +1,4 @@
-# Georgia regular cooling benefit: the FY2025 and FY2026 matrices (step 2, COOLING BENEFIT)
+# Georgia regular cooling benefit: the FY2025 to FY2027 matrices (step 2, COOLING BENEFIT)
 # pay $500 in Level I and $400 in Level II for every main heating fuel. Step 1 Level I
 # cutoffs are inclusive. Wages: full time at the $7.25 federal minimum wage,
 # 7.25 x 40 x 52 = 15_080; a Georgia cashier at the BLS OEWS May 2025 median, $29,070
@@ -149,10 +149,9 @@
     ga_liheap_cooling_eligible: [true, false]
     ga_liheap_cooling: [400, 0]
 
-# FY2027 (period 2027): no FY2027 matrix is posted, and FY2027 plan item 3.6 (page 11)
-# keeps the $400 minimum and $500 maximum cooling benefit, so the FY2026 COOLING BENEFIT
-# column carries forward. A one-person household at 15_080 is above the 13_589 Level I
-# cutoff and within the FY2027 limit of 35_916 (plan item 3.1, page 10: 60% of state
+# FY2027 (period 2027): the FY2027 matrix prints the same COOLING BENEFIT column. A
+# one-person household at 15_080 is above the 14_127 Level I cutoff and within the
+# FY2027 limit of 35_916 (plan item 3.1, page 10: 60% of state
 # median income), so cooling pays the Level II amount, 400. Kerosene heat pays the
 # Level II OIL heating amount, 710, as a separate benefit, so the national LIHEAP total
 # is 400 + 710 = 1_110.
