@@ -60,12 +60,16 @@ class nj_ccap(Variable):
         incomplete = spm_unit.any(receiving_care & ~reported) & (
             family_bill > spm_unit.sum(charges)
         )
+        uncovered_charges = spm_unit.sum(
+            where(reported & in_care & ~receiving_care, max_(charges, 0), 0)
+        )
+        remaining_bill = max_(family_bill - uncovered_charges, 0)
         # CC-230 leaves each provider's excess with the parent. Apply the
         # family copayment once after capping each child's monthly charge.
         capped_expenses = where(
             itemized & ~incomplete,
             spm_unit.sum(min_(max_(charges, 0) / MONTHS_IN_YEAR, maximum)),
-            min_(family_bill / MONTHS_IN_YEAR, spm_unit.sum(maximum)),
+            min_(remaining_bill / MONTHS_IN_YEAR, spm_unit.sum(maximum)),
         )
         capped_expenses = where(ambiguous_pooled, 0, capped_expenses)
         return max_(capped_expenses - copay, 0)

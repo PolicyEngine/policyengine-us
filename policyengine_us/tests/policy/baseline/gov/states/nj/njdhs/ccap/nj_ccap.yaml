@@ -478,3 +478,55 @@
     # CC-230 (03/26): min(2_000, 1_591.66) + min(300, 596.77) - 125.
     # With no complete breakdown keep min(2_300, 1_591.66 + 596.77) - 125.
     nj_ccap: {2026-09: [1_766.6600, 2_063.4300, 2_063.4300, 1_766.6600, 2_063.4300]}
+
+- name: NJ breakdown, only the uncovered sibling reports a charge.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 30_000, weekly_hours_worked_before_lsr: 10, is_full_time_student: false}
+      covered: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35, nj_ccap_child_in_active_authorization: true}
+      sibling: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 15, pre_subsidy_childcare_expenses: 19_200}
+    tax_units:
+      family: {members: [parent, covered, sibling]}
+    spm_units:
+      family: {members: [parent, covered, sibling], nj_ccap_enrolled: true, nj_ccap_copay: 1_200, spm_unit_pre_subsidy_childcare_expenses: 21_600}
+    households:
+      family: {members: [parent, covered, sibling], state_code: NJ}
+  output:
+    # Section 2.5 protects only the preschooler. Under 10:15-9.1(k),
+    # (21_600 - 19_200) / 12 = 200 below the cap, less 100 each month.
+    nj_ccap: 1_200.0000
+
+- name: NJ breakdown, uncovered charge alongside an unrelated pooled bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: {age: 35, employment_income: 30_000, weekly_hours_worked_before_lsr: 10, is_full_time_student: false}
+      c1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35, nj_ccap_child_in_active_authorization: true}
+      s1: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 15, pre_subsidy_childcare_expenses: 19_200}
+      p2: &part_worker {age: 35, employment_income: 28_500, weekly_hours_worked_before_lsr: 17, is_full_time_student: false}
+      c2: &protected_child {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 35, nj_ccap_child_in_active_authorization: true}
+      s2: &uncovered_child {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 15}
+      p3: *part_worker
+      c3: {<<: *protected_child, pre_subsidy_childcare_expenses: 3_000}
+      s3: *uncovered_child
+    tax_units:
+      a: {members: [p1, c1, s1]}
+      b: {members: [p2, c2, s2]}
+      c: {members: [p3, c3, s3]}
+    spm_units:
+      a: {members: [p1, c1, s1], nj_ccap_enrolled: true, nj_ccap_copay: {2026-09: 100}, spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      b: {members: [p2, c2, s2], nj_ccap_enrolled: true, nj_ccap_copay: {2026-09: 100}, spm_unit_pre_subsidy_childcare_expenses: 9_000}
+      c: {members: [p3, c3, s3], nj_ccap_enrolled: true, nj_ccap_copay: {2026-09: 100}, spm_unit_pre_subsidy_childcare_expenses: 9_000}
+    households:
+      a: {members: [p1, c1, s1], state_code: NJ}
+      b: {members: [p2, c2, s2], state_code: NJ}
+      c: {members: [p3, c3, s3], state_code: NJ}
+  output:
+    # a: (21_600 - 19_200) / 12 - 100 = 100 under 10:15-9.1(k).
+    # b: keep main's zero because the bill does not identify the covered cost.
+    # c: pre_subsidy_childcare_expenses on the authorized child resolves it.
+    # Only that place qualifies under section 2.5, so 3_000 / 12 - 100 = 150.
+    nj_ccap: {2026-09: [100.0000, 0.0000, 150.0000]}
