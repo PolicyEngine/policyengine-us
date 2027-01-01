@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
     linked_child_count,
     possible_parent,
 )
@@ -30,17 +31,36 @@ class la_fitap_filing_unit_income(Variable):
         unearned = person("tanf_gross_unearned_income", period)
         # B-620-8 counts a child's support whoever reports it.
         support = add(person, period, ["child_support_received"])
-        own = earned + unearned - min_(support, max_(unearned, 0))
         siblings, relatives = _income_left_out_for_status(person, period, parameters)
         outside = person("la_fitap_outside_filing_unit", period) | relatives
-        # A brother's or sister's own support is their income too (LAC 1229(G)).
+        # Enter support on its beneficiary. Without a sibling link, keep
+        # treating an outside adult as reporting support for the child.
+        if np.any(outside & (support > 0)):
+            siblings |= outside & _has_child_sibling(person, period, parameters)
+        held_for_child = where(siblings, 0, min_(support, max_(unearned, 0)))
         theirs = spm_unit.sum(
-            where(outside, own, 0) + where(siblings, earned + unearned, 0)
+            where(outside | siblings, earned + unearned - held_for_child, 0)
         )
         # Back to cents, so that the subtraction leaves no float digits
         # that would cost a dollar when the deficit is rounded down.
         rest = np.round(countable.astype(np.float64) - theirs, 2)
         return where(theirs != 0, max_(rest, 0), countable)
+
+
+def _has_child_sibling(person, period, parameters):
+    year = period.this_year
+    limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    student = person("is_in_secondary_school", period)
+    child = person("age", year) < where(student, limit.student, limit.non_student)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    sibling = np.zeros(person.count, dtype=bool)
+    for row in group_member_indices(person.spm_unit):
+        shared = ((first != 0) & ((first == first[row]) | (first == second[row]))) | (
+            (second != 0) & ((second == first[row]) | (second == second[row]))
+        )
+        sibling |= (row >= 0) & child[row] & shared
+    return sibling
 
 
 def _income_left_out_for_status(person, period, parameters):
@@ -63,24 +83,22 @@ def _income_left_out_for_status(person, period, parameters):
     child = age < where(student, limit.student, limit.non_student)
     # Someone of 18 is a brother or sister in school, or not in the unit.
     young = age < limit.student
-    may_have_child = (
-        (linked_child_count(person, year) > 0)
-        | possible_parent(person, year)
-        | (
-            person("is_tax_unit_head_or_spouse", year)
-            & (person.tax_unit.nb_persons() > 1)
-        )
-    )
     first, second = co_resident_parent_indices(person, year)
     parent_1 = person("parent_1_id", year)
     parent_2 = person("parent_2_id", year)
-    parents_elsewhere = (
-        (parent_1 != 0)
-        & (parent_2 != 0)
-        & (parent_1 != parent_2)
-        & (first < 0)
-        & (second < 0)
+    complete = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    # A teen filer cannot be their own child. Only another child with
+    # incomplete links leaves room for a presumed parent.
+    unlinked = child & ~complete
+    may_have_child = (
+        (linked_child_count(person, year) > 0)
+        | (possible_parent(person, year) & (person.spm_unit.sum(unlinked) > unlinked))
+        | (
+            person("is_tax_unit_head_or_spouse", year)
+            & (person.tax_unit.sum(unlinked) > unlinked)
+        )
     )
+    parents_elsewhere = complete & (first < 0) & (second < 0)
     family = person.spm_unit
     no_parent_home = family.any(child) & ~family.any(child & ~parents_elsewhere)
     return lacks & young & ~may_have_child, lacks & ~young & no_parent_home

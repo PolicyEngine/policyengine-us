@@ -1,1 +1,3 @@
 From January 2018, Louisiana cash aid (FITAP) excludes grown children, grandparents and housemates and their income when family details rule them out as parents or stepparents and another caretaker is present. In 2026, a mother and her 10-year-old child receive $4,512 a year instead of $0 when her 20-year-old son lives with them and earns $24,000. If he has no income, they receive $4,512 instead of $5,808.
+
+Two distinct parent IDs take precedence over an unmatched count of children. Record support on the person it belongs to. When a shared parent ID identifies an excluded grown sibling, $180 a month recorded on that sibling leaves the pair with $4,512 a year. The same support recorded on the younger child leaves $2,352.
