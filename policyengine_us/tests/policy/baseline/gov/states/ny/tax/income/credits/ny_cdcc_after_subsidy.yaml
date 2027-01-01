@@ -55,3 +55,23 @@
     ny_cdcc_qualifying_expenses: 500.0000
     ny_cdcc: 265.0000
     nyc_cdcc: 198.7500
+
+# IT-216 line 3 column C excludes the entire $2,000 teen bill.
+- name: Net care when only a nonqualifying teenager has a bill
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 23000}
+      child: {age: 8}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      family: {members: [parent, child, teen]}
+    tax_units:
+      unit: {members: [parent, child, teen]}
+    spm_units:
+      home: {members: [parent, child, teen], child_care_subsidies: 500}
+    households:
+      home: {members: [parent, child, teen], state_code: NY, in_nyc: true}
+  output:
+    ny_cdcc: 0.0000

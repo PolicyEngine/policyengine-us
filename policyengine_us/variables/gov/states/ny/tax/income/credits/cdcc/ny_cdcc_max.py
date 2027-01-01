@@ -1,4 +1,6 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import credit_exclusion
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     annual_charge_cents,
@@ -31,7 +33,18 @@ def ny_childcare_allocation(tax_unit, period, allocation):
         & (eligible > 0)
         & (annual_charge_cents(qualifying) == max_(eligible - aid, 0))
     )
-    return where(exact | net_known, qualifying, childcare), net_known
+    # Line 3 column C excludes nonqualifying care even if we cannot
+    # assign the aid. A federal input on another return can leave a
+    # placeholder zero here, which supplies no ceiling for this return.
+    name = "cdcc_qualifying_childcare_expenses"
+    has_child = tax_unit.any(
+        person("is_cdcc_eligible", period) & person("is_child", period)
+    )
+    bounded = usable & has_child
+    if has_input_for_period(tax_unit.simulation, name, period):
+        bounded = bounded & reported(tax_unit, name, period)
+    line_3a = where(exact | net_known, qualifying, childcare)
+    return where(bounded, min_(line_3a, qualifying), line_3a), net_known
 
 
 def ny_childcare_expenses(tax_unit, period):

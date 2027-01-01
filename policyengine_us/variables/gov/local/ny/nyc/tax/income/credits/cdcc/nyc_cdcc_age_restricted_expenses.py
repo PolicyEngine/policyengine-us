@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.ny.tax.income.credits.cdcc.ny_cdcc_max
     ny_childcare_allocation,
 )
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
     childcare_charge_allocation,
 )
 
@@ -52,6 +53,30 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         younger = tax_unit.any(billed & qualifying_child)
         older = tax_unit.any(billed & ~qualifying_child)
         known_share = net_known & ~(younger & older)
+        mixed = net_known & younger & older
+        if np.any(mixed):
+            # Preserve the child-count credit through the line 5 cap
+            # and Worksheet 2's division by the uncapped line 3a.
+            ny = parameters(period).gov.states.ny.tax.income.credits.cdcc
+            cap = ny.max.calc(tax_unit("count_cdcc_eligible", period)) * 100
+            net = annual_charge_cents(line_3a)
+            paid = annual_charge_cents(tax_unit_childcare_expenses)
+            capped = min_(net, cap)
+            target = np.zeros_like(net)
+            mask = mixed & (capped > 0)
+            target[mask] = (
+                net[mask]
+                * qualifying_child_share[mask]
+                * min_(paid, cap)[mask]
+                / capped[mask]
+            )
+            # At most all of the aid went to the younger children.
+            bills = annual_charge_cents(charge)
+            young = tax_unit.sum(bills * billed * qualifying_child)
+            aid = tax_unit.sum(bills * billed) - net
+            lower = max_(young - aid, 0)
+            upper = min_(young, net)
+            estimated = where(mixed, np.clip(target, lower, upper) / 100, estimated)
         under_four = where(
             exact,
             tax_unit.sum(charge * qualifying_child),
