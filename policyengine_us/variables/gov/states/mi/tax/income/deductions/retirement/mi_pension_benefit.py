@@ -17,19 +17,45 @@ def calculated_pension_benefit(tax_unit, period):
     return max_(tier_one + tier_three, expanded_pension)
 
 
+def left_out_of_income(tax_unit, period):
+    """Filer retirement income reported in parts but missing from federal totals."""
+    person = tax_unit.members
+    filer = person("is_tax_unit_head_or_spouse", period)
+    pension = person("taxable_public_pension_income", period) + person(
+        "taxable_private_pension_income", period
+    )
+    withdrawals = add(
+        person,
+        period,
+        [
+            "taxable_ira_distributions",
+            "taxable_401k_distributions",
+            "taxable_sep_distributions",
+            "taxable_403b_distributions",
+            "keogh_distributions",
+        ],
+    )
+    left_out = max_(0, pension - person("taxable_pension_income", period)) + max_(
+        0, withdrawals - person("taxable_retirement_distributions", period)
+    )
+    return tax_unit.sum(filer * left_out)
+
+
 def pension_benefit_by_return(tax_unit, period):
     """Each return's own entry or, without one, its calculated deduction."""
     name = "mi_pension_benefit"
     benefit = tax_unit(name, period)
     if not has_input_for_period(tax_unit.simulation, name, period):
         return benefit
-    # Core stores zero for a return that enters nothing when another one
-    # enters this amount.
-    return where(
-        reported(tax_unit, name, period),
-        benefit,
-        calculated_pension_benefit(tax_unit, period),
+    # Core fills missing entries with zero, including federal retirement
+    # totals entered only on another return. Deducting the omitted income
+    # again would exclude it twice.
+    calculated = max_(
+        0,
+        calculated_pension_benefit(tax_unit, period)
+        - left_out_of_income(tax_unit, period),
     )
+    return where(reported(tax_unit, name, period), benefit, calculated)
 
 
 class mi_pension_benefit(Variable):

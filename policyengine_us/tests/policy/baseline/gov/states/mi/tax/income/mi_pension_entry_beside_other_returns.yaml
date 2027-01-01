@@ -206,3 +206,210 @@
     tax_units:
       blank: {mi_subtractions: 20_000, mi_income_tax_before_non_refundable_credits: 1_028.5}
       entered: {mi_subtractions: 0, mi_income_tax_before_non_refundable_credits: 603.5}
+
+# MCL 206.30(1)(f). Follow the same 1944 birth cohort in both years.
+# Alone, the full private pension and IRA fit under the private limit.
+# The qualifying public pension is deductible even above 2017's $50,509 limit.
+# Only wages remain. ($34,000 - $4,000) x 4.25% = $1,275 in 2017
+# and ($34,000 - $5,800) x 4.25% = $1,198.50 in 2025.
+- name: Michigan retirement totals - worker alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &worker_alone
+    people: {worker: &worker {age: 73, employment_income: 34_000, taxable_private_pension_income: 30_000}}
+    tax_units: {worker: &worker_unit {members: [worker], filing_status: SINGLE}}
+    marital_units: {worker: &worker_members {members: [worker]}}
+    households: {worker: &worker_home {members: [worker], state_code: MI}}
+  output:
+    mi_subtractions: 30_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Michigan retirement totals - saver alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &saver_alone
+    people: {saver: &saver {<<: *worker, taxable_ira_distributions: 10_000}}
+    tax_units: {saver: &saver_unit {members: [saver], filing_status: SINGLE}}
+    marital_units: {saver: &saver_members {members: [saver]}}
+    households: {saver: &saver_home {members: [saver], state_code: MI}}
+  output:
+    mi_subtractions: 40_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Michigan retirement totals - public pension alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &public_alone
+    people: {public: &public {age: 73, employment_income: 34_000, taxable_public_pension_income: 60_000}}
+    tax_units: {public: &public_unit {members: [public], filing_status: SINGLE}}
+    marital_units: {public: &public_members {members: [public]}}
+    households: {public: &public_home {members: [public], state_code: MI}}
+  output:
+    mi_subtractions: 60_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Michigan retirement totals - worker alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_alone
+    people: {worker: &worker25 {<<: *worker, age: 81}}
+  output:
+    mi_subtractions: 30_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_198.5000
+
+- name: Michigan retirement totals - saver alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *saver_alone
+    people: {saver: &saver25 {<<: *saver, age: 81}}
+  output:
+    mi_subtractions: 40_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_198.5000
+
+- name: Michigan retirement totals - public pension alone in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *public_alone
+    people: {public: &public25 {<<: *public, age: 81}}
+  output:
+    mi_subtractions: 60_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_198.5000
+
+- name: Michigan retirement totals - pension total first in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &first
+    people:
+      pensioner: &pension {age: 73, taxable_pension_income: 30_000}
+      worker: *worker
+      saver: *saver
+      public: *public
+    tax_units:
+      pensioner: &entry {members: [pensioner], filing_status: SINGLE, mi_pension_benefit: 30_000}
+      worker: *worker_unit
+      saver: *saver_unit
+      public: *public_unit
+    marital_units:
+      pensioner: &members {members: [pensioner]}
+      worker: *worker_members
+      saver: *saver_members
+      public: *public_members
+    households:
+      pensioner: &home {members: [pensioner], state_code: MI}
+      worker: *worker_home
+      saver: *saver_home
+      public: *public_home
+  output: &pension17
+    # Federal income omits the pensions. Only the saver's $10,000 IRA
+    # remains to subtract from $44,000, leaving the same $34,000 of wages.
+    tax_units:
+      pensioner: &reported {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 0.0000}
+      worker: &wages17 {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      saver: {mi_subtractions: 10_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      public: *wages17
+
+- name: Michigan retirement totals - pension total last in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &last
+    people:
+      public: *public
+      saver: *saver
+      worker: *worker
+      pensioner: *pension
+    tax_units:
+      public: *public_unit
+      saver: *saver_unit
+      worker: *worker_unit
+      pensioner: *entry
+    marital_units:
+      public: *public_members
+      saver: *saver_members
+      worker: *worker_members
+      pensioner: *members
+    households:
+      public: *public_home
+      saver: *saver_home
+      worker: *worker_home
+      pensioner: *home
+  output: *pension17
+
+- name: Michigan retirement totals - withdrawal total first in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *first
+    people:
+      pensioner: &withdrawal {age: 73, taxable_retirement_distributions: 30_000}
+      worker: *worker
+      saver: *saver
+      public: *public
+  output: &withdrawal17
+    # Federal income omits the IRA. Both private pensions still count
+    # ($64,000 - $30,000), as does the public one ($94,000 - $60,000).
+    tax_units:
+      pensioner: *reported
+      worker: &private17 {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      saver: *private17
+      public: {mi_subtractions: 60_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+
+- name: Michigan retirement totals - withdrawal total last in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *last
+    people: {public: *public, saver: *saver, worker: *worker, pensioner: *withdrawal}
+  output: *withdrawal17
+
+- name: Michigan retirement totals - pension total first in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *first
+    people:
+      pensioner: &pension25 {<<: *pension, age: 81}
+      worker: *worker25
+      saver: *saver25
+      public: *public25
+  output: &pension_result25
+    tax_units:
+      pensioner: *reported
+      worker: &wages25 {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+      saver: {mi_subtractions: 10_000.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+      public: *wages25
+
+- name: Michigan retirement totals - pension total last in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *last
+    people: {public: *public25, saver: *saver25, worker: *worker25, pensioner: *pension25}
+  output: *pension_result25
+
+- name: Michigan retirement totals - withdrawal total first in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *first
+    people:
+      pensioner: &withdrawal25 {<<: *withdrawal, age: 81}
+      worker: *worker25
+      saver: *saver25
+      public: *public25
+  output: &withdrawal_result25
+    tax_units:
+      pensioner: *reported
+      worker: &private25 {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+      saver: *private25
+      public: {mi_subtractions: 60_000.0000, mi_income_tax_before_non_refundable_credits: 1_198.5000}
+
+- name: Michigan retirement totals - withdrawal total last in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *last
+    people: {public: *public25, saver: *saver25, worker: *worker25, pensioner: *withdrawal25}
+  output: *withdrawal_result25
