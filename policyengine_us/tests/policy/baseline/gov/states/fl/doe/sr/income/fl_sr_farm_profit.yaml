@@ -29,9 +29,9 @@
       fifth: &he {members: [e, ce], state_code: FL}
       sixth: &hf {members: [f, cf], state_code: FL}
   output:
-    # Fla. Stat. 1002.81(7): divide 20,000, 20,000, 0, 30,000 - 3,000
+    # Fla. Stat. 1002.81(7): divide 20,000, 20,000, 0, 30,000 (gross wages)
     # and 38,545.56 ± 0.01 by 12. Entry limit = 70,082.84 × 55% = 38,545.562.
-    fl_sr_countable_income: [1_666.6667, 1_666.6667, 0.0000, 2_250.0000, 3_212.1292, 3_212.1308]
+    fl_sr_countable_income: [1_666.6667, 1_666.6667, 0.0000, 2_500.0000, 3_212.1292, 3_212.1308]
     is_fl_sr_income_eligible: [true, true, true, true, true, false]
 
 - name: Florida farm households retain their results in reverse order.
@@ -53,5 +53,5 @@
     spm_units: {above: *f, below: *e, loss: *d, election: *c, both: *b, profit: *a}
     households: {sixth: *hf, fifth: *he, fourth: *hd, third: *hc, second: *hb, first: *ha}
   output:
-    fl_sr_countable_income: [3_212.1308, 3_212.1292, 2_250.0000, 0.0000, 1_666.6667, 1_666.6667]
+    fl_sr_countable_income: [3_212.1308, 3_212.1292, 2_500.0000, 0.0000, 1_666.6667, 1_666.6667]
     is_fl_sr_income_eligible: [false, true, true, true, true, true]

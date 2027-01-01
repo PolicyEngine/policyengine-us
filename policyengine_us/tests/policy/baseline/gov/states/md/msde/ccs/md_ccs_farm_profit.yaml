@@ -30,9 +30,9 @@
       sixth: &hf {members: [f, cf], state_code: MD}
   output:
     # COMAR 13A.14.06.03F(8)(a)(i): 20,000 × 70% = 14,000.
-    # Divide 14,000, 14,000, 0, 30,000 - 3,000 × 70% and the two-person
+    # Divide 14,000, 14,000, 0, 30,000 (wages received under .02B(28)(a)) and the two-person
     # application limit of 76,117 ± 0.01 by 12.
-    md_ccs_countable_income: [1_166.6667, 1_166.6667, 0.0000, 2_325.0000, 6_343.0825, 6_343.0842]
+    md_ccs_countable_income: [1_166.6667, 1_166.6667, 0.0000, 2_500.0000, 6_343.0825, 6_343.0842]
     md_ccs_income_eligible: [true, true, true, true, true, false]
 
 - name: Maryland farm households retain their results in reverse order.
@@ -54,5 +54,5 @@
     spm_units: {above: *f, below: *e, loss: *d, election: *c, both: *b, profit: *a}
     households: {sixth: *hf, fifth: *he, fourth: *hd, third: *hc, second: *hb, first: *ha}
   output:
-    md_ccs_countable_income: [6_343.0842, 6_343.0825, 2_325.0000, 0.0000, 1_166.6667, 1_166.6667]
+    md_ccs_countable_income: [6_343.0842, 6_343.0825, 2_500.0000, 0.0000, 1_166.6667, 1_166.6667]
     md_ccs_income_eligible: [false, true, true, true, true, true]

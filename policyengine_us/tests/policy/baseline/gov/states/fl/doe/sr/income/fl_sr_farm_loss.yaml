@@ -1,0 +1,72 @@
+- name: A farm loss cannot bring Florida wages below the entry limit.
+  period: 2026-01
+  input:
+    people:
+      a: &high {age: 35, employment_income: 40_000, farm_operations_income: -5_000}
+      ca: &child {age: 4}
+    spm_units:
+      high: &a {members: [a, ca], fl_sr_enrolled: false}
+    households:
+      first: &ha {members: [a, ca], state_code: FL}
+  output:
+    # Fla. Stat. 1002.81(7): gross wages of 40,000 / 12 exceed the entry limit.
+    fl_sr_countable_income: 3_333.3333
+    is_fl_sr_income_eligible: false
+
+- name: Florida counts all wages below the entry limit despite a farm loss.
+  period: 2026-01
+  input:
+    people:
+      b: &low {<<: *high, employment_income: 36_000}
+      cb: *child
+    spm_units:
+      low: &b {members: [b, cb], fl_sr_enrolled: false}
+    households:
+      second: &hb {members: [b, cb], state_code: FL}
+  output:
+    # Gross wages of 36,000 / 12 = 3,000.
+    fl_sr_countable_income: 3_000.0000
+    is_fl_sr_income_eligible: true
+
+- name: Florida assesses unrelated families with farm losses separately.
+  period: 2026-01
+  input:
+    people: {a: *high, ca: *child, b: *low, cb: *child}
+    spm_units: {high: *a, low: *b}
+    households: {first: *ha, second: *hb}
+  output:
+    fl_sr_countable_income: [3_333.3333, 3_000.0000]
+    is_fl_sr_income_eligible: [false, true]
+
+- name: Florida farm losses give the same results in reverse order.
+  period: 2026-01
+  input:
+    people: {b: *low, cb: *child, a: *high, ca: *child}
+    spm_units: {low: *b, high: *a}
+    households: {second: *hb, first: *ha}
+  output:
+    fl_sr_countable_income: [3_000.0000, 3_333.3333]
+    is_fl_sr_income_eligible: [true, false]
+
+- name: Florida counts only the positive cent around zero farm income.
+  period: 2026-01
+  absolute_error_margin: 0.00005
+  input:
+    people:
+      a: {age: 35, farm_operations_income: -0.01}
+      b: {age: 35, farm_operations_income: 0}
+      c: {age: 35, farm_operations_income: 0.01}
+      ca: *child
+      cb: *child
+      cc: *child
+    spm_units:
+      loss: *a
+      zero: *b
+      profit: {members: [c, cc], fl_sr_enrolled: false}
+    households:
+      first: *ha
+      second: *hb
+      third: {members: [c, cc], state_code: FL}
+  output:
+    # Only the profit counts, 0.01 / 12.
+    fl_sr_countable_income: [0.0000, 0.0000, 0.0008]

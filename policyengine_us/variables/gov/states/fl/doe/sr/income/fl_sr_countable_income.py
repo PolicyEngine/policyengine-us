@@ -80,7 +80,9 @@ class fl_sr_countable_income(Variable):
                 monthly_amount = person(source, period).astype(np.float64)
                 amount = np.round(monthly_amount * MONTHS_IN_YEAR, 2)
             exclude_for_student = qualifying_student & (source in earned_sources)
-            if source == "miscellaneous_income":
+            # Fla. Stat. 1002.81(7) counts gross income, so a farm loss
+            # cannot reduce other income.
+            if source in ("miscellaneous_income", "farm_operations_income"):
                 amount = max_(amount, 0)
             elif source == "employment_income":
                 amount = amount - min_(max_(amount, 0), overtime)

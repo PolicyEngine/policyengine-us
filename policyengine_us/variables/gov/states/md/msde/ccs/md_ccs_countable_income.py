@@ -179,7 +179,7 @@ def annual_countable_income(spm_unit, period, parameters, *, use_cents=None):
 
     business = (
         annual_source("self_employment_income")
-        + annual_source("farm_operations_income")
+        + max_(annual_source("farm_operations_income"), 0)
         + annual_source("md_ccs_business_property_sale_proceeds")
     )
     income = where(exempt, 0, business * (1 - p.self_employment_deduction_rate))
