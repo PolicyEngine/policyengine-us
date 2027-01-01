@@ -460,3 +460,65 @@
   output:
     # 264 x $68 and 264 x ($68 + $31.50).
     la_ccap: [17952.0000, 26268.0000]
+
+- name: Family of four with a former partner filing separately.
+  period: 2026
+  input: &separate_return
+    <<: *couple
+    people: &separate_people
+      <<: *third
+      claimed: {<<: *former, is_tax_unit_dependent: {2026: false}}
+    tax_units:
+      a: {members: [mother, husband, child, other]}
+      b: {members: [claimed]}
+  output:
+    # For four, $36,000 / 12 = $3,000 incurs no fee. 12 x 22 x $68.
+    la_ccap: 17952.0000
+
+- name: Family of four with a separate filer and a husband working 19.99 hours.
+  period: 2026
+  input:
+    <<: *separate_return
+    people:
+      <<: *separate_people
+      husband: *below_limit
+  output:
+    # For four, $36,000 / 12 = $3,000 incurs no fee, but 19.99 < 20
+    # hours under §509.A.5, so no months qualify.
+    la_ccap: 0.0000
+
+- name: Family of four claiming the former partner at $6,000 a month.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      mother: {<<: *married_mother, employment_income: {2026: 60_000}}
+  output:
+    # For four, $72,000 / 12 = $6,000 costs $8 a day in January and
+    # $3 from February. 22 x ($68 - $8) + 11 x 22 x ($68 - $3).
+    la_ccap: 17050.0000
+
+- name: Family of four claiming the former partner at the February income limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      mother: {<<: *married_mother, employment_income: {2026: 71_412}}
+  output:
+    # For four, $83,412 / 12 = $6,951 exceeds January's $6,786 but equals
+    # February's rounded 85% x $98,137 / 12. 11 x 22 x ($68 - $10).
+    la_ccap: 14036.0000
+
+- name: Family of four claiming the former partner one cent over the monthly limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      mother: {<<: *married_mother, employment_income: {2026: 71_412.12}}
+  output:
+    # For four, $83,412.12 / 12 = $6,951.01 exceeds both January's $6,786
+    # and February's $6,951 under §509.A.3. No months qualify.
+    la_ccap: 0.0000
