@@ -44,9 +44,7 @@ def military_answers(person, year):
     # Another home's tax roles can leave this return without a head. Anybody
     # on it who served counts then.
     answers["is_tax_unit_head_or_spouse"] = (
-        person("is_tax_unit_head_or_spouse", year)
-        | files
-        | ~person.tax_unit.any(files)
+        person("is_tax_unit_head_or_spouse", year) | files | ~person.tax_unit.any(files)
     )
     return answers
 
