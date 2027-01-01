@@ -124,3 +124,60 @@
       rents: {pell_grant_efc: 7000, pell_grant: 0}
       split: {pell_grant_efc: 7000, pell_grant: 0}
       wages: {pell_grant_efc: 0, pell_grant: 7395}
+
+# IRC 2(b)(1)(A)(i) and 20 USC 1070a(a)(2)(D), (b)(1). With SAI 8,000
+# only the maximum and minimum apply. A partner reporting just the baby
+# leaves the five-year-old to account for the student's one child.
+- name: Students living with a partner who claims a baby and reports one or two children
+  period: 2026
+  input:
+    people:
+      low: &student
+        person_id: 1
+        age: {2024: 38, 2026: 40}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        own_children_in_household: 1
+        pell_grant_sai: 8000
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      partner1: &partner {person_id: 2, age: 29, is_tax_unit_head: true, own_children_in_household: 1}
+      baby1: &baby {person_id: 3, age: 1, is_tax_unit_dependent: true, parent_1_id: 2}
+      child1: &child {person_id: 4, age: 5, is_tax_unit_dependent: true, parent_1_id: 5}
+      father1: &father {person_id: 5, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      high: {<<: *student, person_id: 6, employment_income: {2024: 54000, 2026: 54000}}
+      partner2: {<<: *partner, person_id: 7}
+      baby2: {<<: *baby, person_id: 8, parent_1_id: 7}
+      child2: {<<: *child, person_id: 9, parent_1_id: 10}
+      father2: {<<: *father, person_id: 10}
+      shared: {<<: *student, person_id: 11}
+      partner3: {<<: *partner, person_id: 12, own_children_in_household: 2}
+      baby3: {<<: *baby, person_id: 13, parent_1_id: 12}
+      child3: {<<: *child, person_id: 14, parent_1_id: 15}
+      father3: {<<: *father, person_id: 15}
+    tax_units:
+      a: {members: [low], pell_grant_uses_second_preceding_tax_year: true}
+      b: {members: [partner1, baby1]}
+      c: {members: [father1, child1]}
+      d: {members: [high], pell_grant_uses_second_preceding_tax_year: true}
+      e: {members: [partner2, baby2]}
+      f: {members: [father2, child2]}
+      g: {members: [shared], pell_grant_uses_second_preceding_tax_year: true}
+      h: {members: [partner3, baby3]}
+      i: {members: [father3, child3]}
+    households:
+      home1: {members: [low, partner1, baby1, child1], state_name: &ca {2024: CA, 2026: CA}}
+      away1: {members: [father1], state_name: *ca}
+      home2: {members: [high, partner2, baby2, child2], state_name: *ca}
+      away2: {members: [father2], state_name: *ca}
+      home3: {members: [shared, partner3, baby3, child3], state_name: *ca}
+      away3: {members: [father3], state_name: *ca}
+  output:
+    people:
+      # 30,000 < 15,060 x 225% = 33,885.
+      low: {pell_grant: 7395}
+      # 33,885 < 54,000 < 15,060 x 400% = 60,240.
+      high: {pell_grant: 740}
+      # The partner reports both children. 26,355 < 30,000 < 52,710
+      # (175% and 350% of 15,060), so only the minimum is due.
+      shared: {pell_grant: 740}

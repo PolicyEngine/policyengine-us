@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.ed.pell_grant.sai.eligibility_type._external_
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    co_resident_parent_indices,
     has_parent_ids,
     household_member_indices,
     linked_child_count,
@@ -29,9 +30,6 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     # A child naming only an absent parent must belong to the filer if no
     # other child could explain the count. Do not count a named child twice.
     linked = linked_child_count(person, period)
-    other_children = person.household.sum(alternatives) - linked_child_count(
-        person, period, alternatives
-    )
     # A parent without a count reports at least one child.
     count = max_(
         person("own_children_in_household", period), person("is_parent", period)
@@ -47,11 +45,32 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     unit = person.tax_unit.reference_entity.members_entity_id
     dependent = person("is_tax_unit_dependent", period)
     unlinked_filer = ~dependent & ~has_ids
-    reports_other_child = count > max_(linked, person.tax_unit.sum(dependent))
+    claimed = person.tax_unit.sum(dependent)
+    reports_other_child = count > max_(linked, claimed)
+    # A separate filer's dependents can account for their whole reported
+    # count. Keep them as alternatives if another filer besides the student
+    # reports a child outside their own return.
+    reported = person("own_children_in_household", period)
+    excess = ~dependent & (reported > claimed)
+    other_excess = person.household.sum(excess) > excess
+    covered = ~dependent & (reported > 0) & (reported <= claimed)
+    accounted = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        accounted |= (member >= 0) & (unit[member] == unit) & covered[member]
+    other_children = np.zeros(person.count)
+    row = np.arange(person.count)
+    home_first, home_second = co_resident_parent_indices(person, period)
     minimum_gap = where(reports_other_child, PARENT_AGE_GAP, GROWN_CHILD_AGE_GAP)
     grown_children = np.zeros(person.count)
     one_absent_parent = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
+        named = (home_first[member] == row) | (home_second[member] == row)
+        other_children += (
+            (member >= 0)
+            & alternatives[member]
+            & ~named
+            & ((unit[member] == unit) | ~accounted[member] | other_excess)
+        )
         grown_children += (
             (member >= 0)
             & unlinked_filer[member]
