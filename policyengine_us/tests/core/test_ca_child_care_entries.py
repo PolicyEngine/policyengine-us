@@ -333,3 +333,19 @@ def test_another_households_entry_changes_nothing(alone, where, name, value):
     together = simulate({**HOMES, "neighbor": ([child], household)})
     for home, amounts in alone.items():
         assert together[home] == pytest.approx(amounts, abs=0.01), home
+
+
+@pytest.mark.parametrize("neighbor_first", [True, False])
+def test_the_order_of_the_homes_changes_nothing(alone, neighbor_first):
+    """All of a neighbor's categories are newer, whoever is entered first."""
+    child = {
+        **FULL_WEEK,
+        CATEGORY: in_month("02", "HOURLY"),
+        PROVIDER: in_month("02", "LICENSE_EXEMPT"),
+        FACTOR: in_month("02", "EXCEPTIONAL_NEEDS"),
+    }
+    neighbor = {"neighbor": ([child], {})}
+    homes = {**neighbor, **HOMES} if neighbor_first else {**HOMES, **neighbor}
+    together = simulate(homes)
+    for home, amounts in alone.items():
+        assert together[home] == pytest.approx(amounts, abs=0.01), home
