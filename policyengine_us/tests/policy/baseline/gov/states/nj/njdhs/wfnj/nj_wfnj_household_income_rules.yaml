@@ -2576,7 +2576,7 @@
       f: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
       f1: {age: 17, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
       f2: {age: 8}
-      # Both left school. The first family can have the same entries.
+      # Unlike family a, both teenagers have their own negative K-12 entry.
       g: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
       g1: {age: 17, is_in_k12_school: false}
       g2: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
@@ -2629,12 +2629,11 @@
   output:
     nj_wfnj:
       # 425 - 200 for the pupils, 559 - 400 x 25% - 200 x 50% or 559 - 400 x 50%
-      # at 15, 425 - 200 - 400 x 50% for the known leaver and 425 - 400 x 50%
-      # where both left.
-      2026-07: [225, 225, 359, 359, 225, 25, 225]
+      # at 15, 425 - 200 - 400 x 50% for both f and g.
+      2026-07: [225, 225, 359, 359, 225, 25, 25]
       # First, second and fifth get 12 x (425 - 200). At 15 the third still
-      # gets 4,008. With two leavers the family stays open (see next case).
-      2026: [2_700, 2_700, 4_008, 4_508, 2_700, 500, 2_900]
+      # gets 4,008. For f and g, January pays 425 - 200, then 11 x 25.
+      2026: [2_700, 2_700, 4_008, 4_508, 2_700, 500, 500]
 
 - name: Two children who both left school can be entered as settled
   period: 2026

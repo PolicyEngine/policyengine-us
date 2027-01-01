@@ -1,0 +1,389 @@
+# Appendix A (2024 guidelines): monthly limits $3,151 for two, $3,981 for three.
+# Each attending child costs min(8,520 / 12, 20 x 38) = $710 per month.
+- name: Case 1, retired grandmother files separately.
+  period: 2026
+  input: &retired
+    people:
+      parent: &mother {person_id: 1, age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      child: &care
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+      other: &grandmother {person_id: 3, age: 60, social_security: 12_000}
+    tax_units: &apart {a: {members: [parent, child]}, b: {members: [other]}}
+    spm_units: &three {unit: {members: [parent, child, other]}}
+    households: &home {home: {members: [parent, child, other], state_code: WV}}
+  # $2,500 for two. (710 - 20 x 7.25) x 12.
+  output: {wv_ccap: 6_780}
+
+- name: Case 2, retired grandmother is a dependent.
+  period: 2026
+  input:
+    <<: *retired
+    people:
+      parent: *mother
+      child: *care
+      other: {<<: *grandmother, is_tax_unit_dependent: true}
+    tax_units: *three
+  # Exclude her $1,000 monthly. (710 - 145) x 12.
+  output: {wv_ccap: 6_780}
+
+- name: Case 3, adult son names his mother.
+  period: 2026
+  input: &son_home
+    people:
+      parent: &older {<<: *mother, age: 40}
+      child: *care
+      other: &son {person_id: 3, age: 19, is_tax_unit_dependent: true, employment_income: 24_000, weekly_hours_worked_before_lsr: 40, parent_1_id: 1}
+    tax_units: *three
+    spm_units: *three
+    households: *home
+  # Exclude $2,000 monthly under §5.1.3. (710 - 145) x 12.
+  output: {wv_ccap: 6_780}
+
+- name: Case 4, a 19-year-old without links could be the father.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: *older
+      child: *care
+      other: &unknown {person_id: 3, age: 19, is_tax_unit_dependent: true, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+  # 19 - 4 = 15. Keep $4,500 > $3,981.
+  output: {wv_ccap: 0}
+
+- name: Case 5, dependent only 14 years older than child.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: *older
+      child: *care
+      other: {<<: *unknown, age: 18}
+  # 18 - 4 < 15. $2,500 for two gives (710 - 145) x 12.
+  output: {wv_ccap: 6_780}
+
+- name: Case 6, removing a son without income lowers the limit.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: &higher {<<: *older, employment_income: 45_000}
+      child: *care
+      other: &unpaid {person_id: 3, age: 19, is_tax_unit_dependent: true, parent_1_id: 1}
+  # $3,750 > $3,151 for two.
+  output: {wv_ccap: 0}
+
+- name: Case 7, possible other parent files separately.
+  period: 2026
+  input: &partner_home
+    <<: *retired
+    people:
+      parent: *mother
+      child: *care
+      other: &partner {<<: *mother, person_id: 3, age: 32}
+  # $60,000 / 12 > $3,981.
+  output: {wv_ccap: 0}
+
+- name: Case 8, both parents identified and one absent.
+  period: 2026
+  input:
+    <<: *retired
+    people:
+      parent: *mother
+      child: {<<: *care, parent_1_id: 1, parent_2_id: 9}
+      other: *partner
+  # Only $2,500 counts. (710 - 145) x 12.
+  output: {wv_ccap: 6_780}
+
+- name: Case 9, both parents identified and present.
+  period: 2026
+  input:
+    <<: *retired
+    people:
+      parent: *mother
+      child: &linked {<<: *care, parent_1_id: 1, parent_2_id: 3}
+      other: *partner
+  # Both wages count. $5,000 > $3,981.
+  output: {wv_ccap: 0}
+
+- name: Case 10, minor's wages do not end eligibility.
+  period: 2026
+  input: &teen_home
+    <<: *son_home
+    people:
+      parent: *higher
+      child: *care
+      other: &teen {<<: *unknown, age: 16, employment_income: 6_000}
+  # $3,750 for three after §5.2.5.11. (710 - 20 x 5.50) x 12.
+  output: {wv_ccap: 7_200}
+
+- name: Case 11, excluding minor's wages lowers the fee.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: {<<: *older, employment_income: 36_000}
+      child: *care
+      other: *teen
+  # $3,000 for three. (710 - 20 x 4.25) x 12.
+  output: {wv_ccap: 7_500}
+
+- name: Case 12, child's mother is a dependent and works 25 hours.
+  period: 2026
+  input: &generations
+    <<: *son_home
+    people:
+      parent: &head {<<: *mother, age: 50}
+      child: &grandchild {<<: *care, parent_1_id: 3}
+      other: &daughter {person_id: 3, age: 20, is_tax_unit_dependent: true, employment_income: 12_000, weekly_hours_worked_before_lsr: 25, parent_1_id: 1}
+  # Only the daughter's $1,000 counts. (710 - 20 x 2.50) x 12.
+  output: {wv_ccap: 7_920}
+
+- name: Case 13, three generations without links.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: *head
+      child: *care
+      other: {<<: *daughter, parent_1_id: 0}
+  # $3,500 for three. (710 - 20 x 5.25) x 12.
+  output: {wv_ccap: 7_260}
+
+- name: Case 14, foster parent above the limit.
+  period: 2026
+  input: &foster_home
+    people:
+      parent: &foster_parent {<<: *mother, age: 45, employment_income: 60_000}
+      child: &foster {<<: *care, is_in_foster_care: true}
+    tax_units: &two {unit: {members: [parent, child]}}
+    spm_units: *two
+    households: &small {home: {members: [parent, child], state_code: WV}}
+  # Child income $0 and fee waived. 710 x 12.
+  output: {wv_ccap: 8_520}
+
+- name: Case 15, foster and own child both attending.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: *foster_parent
+      child: *foster
+      other: {<<: *care, person_id: 3}
+  # $5,000 > $3,151 for two. §§3.2.4.3-4 pay 12 x $710 for the foster child.
+  output: {wv_ccap: 8_520}
+
+- name: Case 16, foster parent does not work.
+  period: 2026
+  input:
+    <<: *foster_home
+    people:
+      parent: {person_id: 1, age: 45}
+      child: *foster
+  # Zero hours fails §3.2.4.4 despite $0 countable income.
+  output: {wv_ccap: 0}
+
+- name: Case 17, two-person limit exactly.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: {<<: *older, employment_income: 37_812}
+      child: *care
+      other: *unpaid
+  # $3,151 qualifies. (710 - 20 x 9.25) x 12.
+  output: {wv_ccap: 6_300}
+
+- name: Case 18, one cent above the two-person limit.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: {<<: *older, employment_income: 37_812.12}
+      child: *care
+      other: *unpaid
+  # $37,812.12 / 12 = $3,151.01 > $3,151.
+  output: {wv_ccap: 0}
+
+- name: Case 19, lone grandmother raises the child.
+  period: 2026
+  input:
+    <<: *foster_home
+    people:
+      parent: {<<: *mother, age: 60}
+      child: *care
+  # $2,500 for two. (710 - 145) x 12.
+  output: {wv_ccap: 6_780}
+
+- name: Case 20, married parents.
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      parent: {<<: *mother, employment_income: 20_000, is_tax_unit_head: true}
+      child: *care
+      other: {<<: *partner, age: 31, employment_income: 20_000, is_tax_unit_spouse: true}
+    marital_units: {couple: {members: [parent, other]}, minor: {members: [child]}}
+  # $40,000 / 12 for three. (710 - 20 x 5) x 12.
+  output: {wv_ccap: 7_320}
+
+- name: Case 21, teenage mother on grandmother's return.
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      parent: *head
+      child: *grandchild
+      other: {person_id: 3, age: 17, is_tax_unit_dependent: true, parent_1_id: 1}
+  # Keep $2,500 for three. (710 - 20 x 3.50) x 12.
+  output: {wv_ccap: 7_680}
+
+- name: Case 22, two sisters raising separate children.
+  period: 2026
+  input:
+    people:
+      parent: *mother
+      child: *care
+      sister: {<<: *partner, age: 33}
+      cousin: {<<: *care, person_id: 4}
+    tax_units: {a: {members: [parent, child]}, b: {members: [sister, cousin]}}
+    spm_units: {unit: {members: [parent, child, sister, cousin]}}
+    households: {home: {members: [parent, child, sister, cousin], state_code: WV}}
+  # Both are applicants. $5,000 exceeds 185% x (15,060 + 3 x 5,380) / 12.
+  output: {wv_ccap: 0}
+
+- name: Case 23, unlinked 50-year-old could be a grandparent or father.
+  period: 2026
+  input:
+    <<: *retired
+    people:
+      parent: *mother
+      child: *care
+      other: &older_partner {<<: *partner, age: 50}
+  # 50 - 30 >= 16. (710 - 145) x 12 is wrong for a father, right for a grandparent.
+  output: {wv_ccap: 6_780}
+
+- name: Case 24, parent ID overrides the age gap.
+  period: 2026
+  input:
+    <<: *retired
+    people: {parent: *mother, child: *linked, other: *older_partner}
+  # Two parents earn $5,000 > $3,981.
+  output: {wv_ccap: 0}
+
+- name: Case 25, September retains all members.
+  period: 2024-09
+  input: &boundary
+    people:
+      parent: {person_id: {2024: 1}, age: {2024: 40}, employment_income: {2024: 30_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      child: {person_id: {2024: 2}, age: {2024: 4}, is_tax_unit_dependent: {2024: true}}
+      other: {person_id: {2024: 3}, age: {2024: 19}, is_tax_unit_dependent: {2024: true}, parent_1_id: {2024: 1}, employment_income: {2024: 24_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: {2024: WV}}}
+  # 3 - 0 = 3 before the start date.
+  output:
+    wv_ccap_is_relative: [false, false, false]
+    wv_ccap_family_member: [true, true, true]
+    wv_ccap_family_size: 3
+
+- name: Case 26, October excludes the linked adult son.
+  period: 2024-10
+  input: *boundary
+  # 3 - 1 = 2 from October.
+  output: {wv_ccap_family_size: 2}
+
+- name: Case 27, entered size includes an unlisted member.
+  period: 2026-01
+  input:
+    <<: *retired
+    spm_units: {unit: {members: [parent, child, other], spm_unit_size: 4}}
+  # 4 - 1 grandmother = 3.
+  output: {wv_ccap_family_size: 3}
+
+- name: Case 28, adult alone with entered size.
+  period: 2026-01
+  input: {state_code: WV, age: 40, spm_unit_size: 2}
+  # No children, so 2 - 0 = 2.
+  output: {wv_ccap_family_size: 2}
+
+- name: Case 29, grandmother beside a possible father.
+  period: 2026
+  input: &pair
+    people:
+      parent: *mother
+      child: *care
+      other: *grandmother
+      p: *mother
+      c: *care
+      o: *partner
+    tax_units:
+      a: {members: [parent, child]}
+      b: {members: [other]}
+      d: {members: [p, c]}
+      e: {members: [o]}
+    spm_units: {first: {members: [parent, child, other]}, second: {members: [p, c, o]}}
+    households:
+      first: {members: [parent, child, other], state_code: WV}
+      second: {members: [p, c, o], state_code: WV}
+  # Case 1 gets (710 - 145) x 12. Case 7 has $5,000 > $3,981.
+  output: {wv_ccap: [6_780, 0]}
+
+- name: Case 30, possible father beside a grandmother.
+  period: 2026
+  input:
+    <<: *pair
+    people: {parent: *mother, child: *care, other: *partner, p: *mother, c: *care, o: *grandmother}
+  # Reverse the same facts. $5,000 > $3,981 and (710 - 145) x 12.
+  output: {wv_ccap: [0, 6_780]}
+
+- name: Case 31, only one household has a foster child.
+  period: 2026
+  input:
+    people: {parent: *foster_parent, child: *foster, p: *mother, c: *care}
+    tax_units: &pairs {first: {members: [parent, child]}, second: {members: [p, c]}}
+    spm_units: *pairs
+    households:
+      first: {members: [parent, child], state_code: WV}
+      second: {members: [p, c], state_code: WV}
+  # Foster family gets 710 x 12. Other family gets (710 - 145) x 12.
+  output: {wv_ccap: [8_520, 6_780]}
+
+- name: Case 32, September counts minor earnings.
+  period: 2024-09
+  input:
+    <<: *boundary
+    people:
+      parent: &earner_2024 {age: {2024: 40}, employment_income: {2024: 45_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      child: &child_2024 {age: {2024: 4}, is_tax_unit_dependent: {2024: true}}
+      other: &teen_2024 {age: {2024: 16}, is_tax_unit_dependent: {2024: true}, employment_income: {2024: 6_000}}
+  # (45,000 + 6,000) / 12.
+  output: {wv_ccap_countable_income: 4_250}
+
+- name: Case 33, October retains only the minor's unearned income.
+  period: 2024-10
+  input:
+    <<: *boundary
+    people:
+      parent: *earner_2024
+      child: *child_2024
+      other: {<<: *teen_2024, farm_operations_income: {2024: 1_200}, self_employment_income: {2024: 1_200}, interest_income: {2024: 120}}
+  # (45,000 + 120) / 12, excluding all three sources of earned income.
+  output: {wv_ccap_countable_income: 3_760}
+
+- name: Case 34, dependent parent must work.
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      parent: *head
+      child: *grandchild
+      other: {<<: *daughter, weekly_hours_worked_before_lsr: 0, employment_income: 0}
+  # The daughter's zero hours fail even though the grandmother works 40.
+  output: {wv_ccap: 0}

@@ -1,8 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.non_cash.is_tanf_non_cash_eligible import (
+    passes_non_cash_tests,
+)
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
     marital_partner,
     under_age_limit,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
@@ -65,10 +71,9 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     savings = np.zeros(person.count, dtype=float)
     for source in snap.asset_test.sources:
         savings += np.round(person(source, period.this_year).astype(float), 2)
-    # 7 CFR 273.11(c)-(d): excluded members' savings count, but an
-    # ineligible student is not a household member.
-    student = person("is_snap_ineligible_student", period)
-    savings = where(receives_ssi | student, 0, max_(savings, 0))
+    # 7 CFR 273.11(d) excludes nonhousehold members' savings.
+    nonmember = person("is_snap_nonhousehold_member", period)
+    savings = where(receives_ssi | nonmember, 0, max_(savings, 0))
     total = spm_unit.sum(savings)
     of_unit = spm_unit.sum(where(outside, 0, savings))
     candidate = outside & person("ar_tea_may_be_unshown_parent", period)
@@ -183,10 +188,15 @@ class meets_snap_categorical_eligibility(Variable):
         spm_level_programs = [program for program in programs if program != "ssi"]
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        all_members_receive_ssi = spm_unit.all(receives_ssi)
+        # 7 CFR 273.2(j)(2)(i),(ix)(D) requires someone outside the institution.
+        in_institution = person("is_snap_institution_resident", period)
+        all_members_receive_ssi = spm_unit.any(~in_institution) & spm_unit.all(
+            receives_ssi | in_institution
+        )
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
-        # the whole SPM unit except in Kansas and Arkansas. Arkansas TEA counts
+        # the whole SPM unit except in Kansas, Arkansas and, from October 2015,
+        # Oklahoma. Arkansas TEA counts
         # only in the months that have one, and somebody outside the TEA unit
         # receives nothing. Entered TANF counts for everybody in a month without a
         # qualifying child, because nothing shows whom it covers. So does TEA in a
@@ -227,8 +237,11 @@ class meets_snap_categorical_eligibility(Variable):
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
         # KEESM 2510(1): a paid or reported Kansas grant covers only its
-        # monthly assistance unit. KEESM 2143.4 leaves excluded SNAP
-        # members out of this non-financial test.
+        # monthly assistance unit. 7 CFR 273.2(j)(2)(ix) leaves ineligible
+        # noncitizens, ineligible students and people who fail the work
+        # requirements of § 273.7 out of the household, and § 273.24(b)
+        # leaves out people past the time limit. KEESM 2143.4 leaves
+        # noncitizens without documents out of the non-financial tests.
         kansas = spm_unit.household("state_code", period.this_year) == StateCode.KS
         if kansas.any():
             member = person("ks_tanf_is_monthly_assistance_unit_member", period)
@@ -238,6 +251,20 @@ class meets_snap_categorical_eligibility(Variable):
                     ~member & ~receives_ssi & ~person("is_snap_excluded_member", period)
                 )
             )
+        # Oklahoma identifies adults outside the grant from October 2015.
+        # Only SNAP members without SSI break the all-members cash test.
+        ok_partial_case = spm_unit.filled_array(False)
+        if period.start >= (2015, 10, 1):
+            oklahoma = spm_unit.household("state_code_str", period) == "OK"
+            if oklahoma.any():
+                outside_ok = (
+                    person("ok_tanf_adult_outside_case", period)
+                    & ~person("ok_tanf_is_assistance_unit_member", period)
+                    & ~person("is_snap_excluded_member", period)
+                    & ~receives_ssi
+                )
+                ok_partial_case = oklahoma & spm_unit.any(outside_ok)
+                without_cash = without_cash | ok_partial_case
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
@@ -258,6 +285,15 @@ class meets_snap_categorical_eligibility(Variable):
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0
+            if program == "is_tanf_non_cash_eligible":
+                # Once one home enters this month, Core stores false for the
+                # others. An Oklahoma home whose grant doesn't cover everybody
+                # keeps its calculated answer. Any other home keeps the stored one.
+                entered = reported(spm_unit, program, period)
+                blank = ok_partial_case & receives_tanf_cash & ~entered
+                if entered.any() and blank.any():
+                    calculated = passes_non_cash_tests(spm_unit, period)
+                    receives = where(blank, calculated, receives)
             if program == "tanf":
                 receives = receives & receives_tanf_cash & ~without_cash
             receives_qualifying_benefit = receives_qualifying_benefit | receives

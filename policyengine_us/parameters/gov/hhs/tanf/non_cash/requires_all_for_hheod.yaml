@@ -13,6 +13,12 @@ IL:
   2015-10-01: false
 IN:
   2018-01-01: false
+KY:
+  # MS 3160(A)(3)(b) reserved 200% for households in which ALL members
+  # were elderly or disabled until the general limit rose to 200%.
+  2015-10-01: false
+  2018-06-01: true
+  2020-05-01: false
 LA:
   2020-04-01: false
 NE:
@@ -38,6 +44,8 @@ metadata:
   period: year
   label: TANF non-cash elderly/disabled household classification requirement
   reference:
+    - title: Kentucky DCBS Operation Manual Volume II MS 3160(A)(3), OMTL-530, June 1, 2018
+      href: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=94
     - title: Arkansas SNAP Certification Manual, Section 1910, Aged/Disabled Household
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=103
     - title: SNAP Screener SNAP Eligibility Parameters

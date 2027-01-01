@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    is_enrolled,
+)
 
 
 class ks_ccap_income_eligible(Variable):
@@ -18,7 +21,7 @@ class ks_ccap_income_eligible(Variable):
         # The F-1 income limit is 85% of monthly SMI, rounded to whole dollars.
         p = parameters(period).gov.states.ks.dcf.ccap.family_share
         income = spm_unit("ks_ccap_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ks_ccap_family_size", period)
         state = spm_unit.household("state_code_str", period.this_year)
         # CCAP requires a child, so the schedule starts at a family of 2;
         # families larger than the F-1 maximum use the largest column's values.
@@ -42,5 +45,5 @@ class ks_ccap_income_eligible(Variable):
         income_eligible = np.round(income.astype(np.float64), 2) <= income_limit
         # KEESM 7540: a family need not demonstrate financial need (the income
         # test) when someone in the household is a TANF recipient.
-        is_tanf = spm_unit("is_tanf_enrolled", period)
+        is_tanf = is_enrolled(spm_unit, period)
         return is_tanf | income_eligible

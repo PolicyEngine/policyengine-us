@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employed_health_insurance_earned_income_limit import (
+    form_7206_earned_incomes,
+)
 
 
 class self_employed_health_insurance_premiums(Variable):
@@ -9,7 +12,7 @@ class self_employed_health_insurance_premiums(Variable):
     documentation = (
         "Form 7206 line 1 takes the person's total health_insurance_premiums "
         "or, if zero, the Medicare Part B premium they report paying, up to "
-        "the profit of their own business or farm. The model omits the "
+        "the earned income of their own business or farm. The model omits the "
         "calculated Part B premium because it depends on this deduction "
         "through adjusted gross income. A spouse's Medicare premium counts "
         "only if entered on the self-employed person who pays it. "
@@ -49,12 +52,9 @@ class self_employed_health_insurance_premiums(Variable):
         # Counsel Advice 201228037). A sole proprietor or farmer pays it
         # directly. A partner's or shareholder's business has to pay or
         # reimburse it, and that amount belongs in health_insurance_premiums.
-        own_profit = max_(
-            person("total_self_employment_income", period),
-            person("farm_operations_income", period),
-        )
+        schedule_c, farm, _, _ = form_7206_earned_incomes(person, period, parameters)
         part_b = person("medicare_part_b_premiums_reported", period)
-        counted_part_b = max_(min_(part_b, own_profit), 0)
+        counted_part_b = max_(min_(part_b, max_(schedule_c, farm)), 0)
         # A person's own total already holds the Part B premium.
         premiums = where(total == 0, counted_part_b, total)
         employer_plan_eligible = person(
