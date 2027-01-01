@@ -2,8 +2,8 @@ description: Maryland counts these income sources under the Child Care Scholarsh
 values:
   2022-05-01:
     - employment_income
-    # Note: self_employment_income is handled separately in the formula
-    # with a 30% deduction per COMAR 13A.14.06.03F(8)(a)(i)
+    # The formula deducts 30% from self_employment_income, farm_operations_income
+    # and md_ccs_business_property_sale_proceeds under COMAR 13A.14.06.03F(8)(a)(i).
     - social_security
     - railroad_benefits_excluding_lump_sums
     - pension_income
@@ -16,7 +16,6 @@ values:
     - workers_compensation
     - veterans_benefits
     - disability_benefits
-    - farm_income
     - military_retirement_income
     # COMAR .02B(28)(b)(v) pensions and annuities are modeled through
     # pension_income, and military retired pay and Survivor Benefit Plan

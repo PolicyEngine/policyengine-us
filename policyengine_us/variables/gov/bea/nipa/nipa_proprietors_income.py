@@ -16,6 +16,6 @@ class nipa_proprietors_income(Variable):
     reference = "https://www.bea.gov/itable/national-gdp-and-personal-income"
     adds = [
         "self_employment_income_before_lsr",
-        "farm_income",
+        "farm_operations_income",
         "partnership_s_corp_income",
     ]

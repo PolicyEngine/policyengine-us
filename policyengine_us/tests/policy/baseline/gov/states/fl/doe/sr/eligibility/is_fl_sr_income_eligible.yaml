@@ -597,11 +597,11 @@
   input:
     people:
       parent: {age: 35, employment_income: 43_888.42}
-      partner: {age: 34, farm_income: 12_796.23}
+      partner: {age: 34, farm_operations_income: 12_796.23}
       child: {age: 4}
       sibling: {age: 8}
       parent2: {age: 35, employment_income: 43_888.42}
-      partner2: {age: 34, farm_income: 12_796.24}
+      partner2: {age: 34, farm_operations_income: 12_796.24}
       child2: {age: 4}
       sibling2: {age: 8}
     spm_units:

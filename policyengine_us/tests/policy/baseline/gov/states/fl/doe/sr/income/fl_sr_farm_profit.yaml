@@ -1,0 +1,57 @@
+- name: Farm profit counts once and a farm loss offsets Florida wages.
+  period: 2026-01
+  input:
+    people:
+      a: &profit {age: 35, farm_operations_income: 20_000}
+      b: {<<: *profit, farm_income: 5_000}
+      c: {age: 35, farm_income: 5_000}
+      d: {age: 35, employment_income: 30_000, farm_operations_income: -3_000}
+      e: {<<: *profit, employment_income: 18_545.55}
+      f: {<<: *profit, employment_income: 18_545.57}
+      ca: &child {age: 4}
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+      cf: *child
+    spm_units:
+      profit: &a {members: [a, ca], fl_sr_enrolled: false}
+      both: &b {<<: *a, members: [b, cb]}
+      election: &c {<<: *a, members: [c, cc]}
+      loss: &d {<<: *a, members: [d, cd]}
+      below: &e {<<: *a, members: [e, ce]}
+      above: &f {<<: *a, members: [f, cf]}
+    households:
+      first: &ha {members: [a, ca], state_code: FL}
+      second: &hb {members: [b, cb], state_code: FL}
+      third: &hc {members: [c, cc], state_code: FL}
+      fourth: &hd {members: [d, cd], state_code: FL}
+      fifth: &he {members: [e, ce], state_code: FL}
+      sixth: &hf {members: [f, cf], state_code: FL}
+  output:
+    # Fla. Stat. 1002.81(7): divide 20,000, 20,000, 0, 30,000 - 3,000
+    # and 38,545.56 ± 0.01 by 12. Entry limit = 70,082.84 × 55% = 38,545.562.
+    fl_sr_countable_income: [1_666.6667, 1_666.6667, 0.0000, 2_250.0000, 3_212.1292, 3_212.1308]
+    is_fl_sr_income_eligible: [true, true, true, true, true, false]
+
+- name: Florida farm households retain their results in reverse order.
+  period: 2026-01
+  input:
+    people:
+      f: {<<: *profit, employment_income: 18_545.57}
+      e: {<<: *profit, employment_income: 18_545.55}
+      d: {age: 35, employment_income: 30_000, farm_operations_income: -3_000}
+      c: {age: 35, farm_income: 5_000}
+      b: {<<: *profit, farm_income: 5_000}
+      a: *profit
+      cf: *child
+      ce: *child
+      cd: *child
+      cc: *child
+      cb: *child
+      ca: *child
+    spm_units: {above: *f, below: *e, loss: *d, election: *c, both: *b, profit: *a}
+    households: {sixth: *hf, fifth: *he, fourth: *hd, third: *hc, second: *hb, first: *ha}
+  output:
+    fl_sr_countable_income: [3_212.1308, 3_212.1292, 2_250.0000, 0.0000, 1_666.6667, 1_666.6667]
+    is_fl_sr_income_eligible: [false, true, true, true, true, true]

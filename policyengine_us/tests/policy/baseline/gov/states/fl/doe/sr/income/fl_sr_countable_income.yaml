@@ -178,7 +178,7 @@
         employment_income: 9_000
         self_employment_income: 2_000
         sstb_self_employment_income: 1_500
-        farm_income: 500
+        farm_operations_income: 500
         tip_income: 2_000
         interest_income: 600
     spm_units:

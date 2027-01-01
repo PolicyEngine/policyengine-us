@@ -177,8 +177,10 @@ def annual_countable_income(spm_unit, period, parameters, *, use_cents=None):
         amount = income_amount(person, name, year).astype(np.float64)
         return where(round_source, np.round(amount, 2), amount)
 
-    business = annual_source("self_employment_income") + annual_source(
-        "md_ccs_business_property_sale_proceeds"
+    business = (
+        annual_source("self_employment_income")
+        + annual_source("farm_operations_income")
+        + annual_source("md_ccs_business_property_sale_proceeds")
     )
     income = where(exempt, 0, business * (1 - p.self_employment_deduction_rate))
     for source in p.countable_income.sources:
