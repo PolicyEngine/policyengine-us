@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
-    named_parents,
-)
 
 
 class wa_wccc_activity_eligible(Variable):
@@ -41,11 +38,8 @@ class wa_wccc_activity_eligible(Variable):
             | is_disabled
             | person("wa_wccc_high_school_parent", period)
         )
+        # An adult outside the family needs no activity. wa_wccc_eligible asks
+        # a parent whom such an adult claims.
         outside = person("wa_wccc_is_outside_family", period)
         tested = is_head_or_spouse & ~outside
-        # A parent claimed by an excluded grandparent still needs activity.
-        # Earlier years lack the child age thresholds used to identify parents.
-        if outside.any():
-            parent, _ = named_parents(person, period)
-            tested |= person.spm_unit.any(outside) & parent & ~outside
         return spm_unit.sum(tested & ~individually_eligible) == 0

@@ -1,0 +1,50 @@
+- name: A Washington parent whose pay falls in July 2023
+  period: 2023
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 24600
+        monthly_employment_income: {2023-01: 2400, 2023-02: 2400, 2023-03: 2400, 2023-04: 2400, 2023-05: 2400, 2023-06: 2400, 2023-07: 1700, 2023-08: 1700, 2023-09: 1700, 2023-10: 1700, 2023-11: 1700, 2023-12: 1700}
+      second:
+        age: 8
+    tax_units:
+      unit1:
+        members: [adult, second]
+    spm_units:
+      unit1:
+        members: [adult, second]
+    households:
+      unit1:
+        members: [adult, second]
+        state_code: WA
+  output:
+    # June: 2,400 x 80% - 193 = 1,727, and 516 - 519 is below the minimum of 23.
+    # July: 1,700 x 80% - 193 = 1,167, and 516 - 351. October: 1,162, and 535 - 349.
+    snap_counts_pay_by_month: true
+    snap: {2023-06: 23, 2023-07: 165, 2023-10: 186}
+
+- name: A Washington parent whose pay falls in July 2026
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+        employment_income: 24600
+        monthly_employment_income: {2026-01: 2400, 2026-02: 2400, 2026-03: 2400, 2026-04: 2400, 2026-05: 2400, 2026-06: 2400, 2026-07: 1700, 2026-08: 1700, 2026-09: 1700, 2026-10: 1700, 2026-11: 1700, 2026-12: 1700}
+      second:
+        age: 8
+    tax_units:
+      unit1:
+        members: [adult, second]
+    spm_units:
+      unit1:
+        members: [adult, second]
+    households:
+      unit1:
+        members: [adult, second]
+        state_code: WA
+  output:
+    # June: 2,400 x 80% - 209 = 1,711, and 546 - 514. July: 1,151, and 546 - 346.
+    snap_counts_pay_by_month: true
+    snap: {2026-06: 32, 2026-07: 200}

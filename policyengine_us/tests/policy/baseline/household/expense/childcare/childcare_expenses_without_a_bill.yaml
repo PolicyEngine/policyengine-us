@@ -1,0 +1,190 @@
+# Without any child care charge, childcare_expenses skips the states' programs.
+# These households have charges that offset each other or entered payments, so
+# the skip must not apply to them.
+- name: Charges that offset each other keep the programs' result
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 24_000, weekly_hours_worked: 35}
+      younger: {age: 4, pre_subsidy_childcare_expenses: -1_200}
+      older: {age: 15, pre_subsidy_childcare_expenses: 1_200}
+    households:
+      household: {members: [parent, younger, older], state_code: AR}
+  output:
+    # Arkansas pays for the younger child alone: 0 - (-1,200) = 1,200.
+    childcare_expenses: 1_200
+
+- name: An entered payment below zero counts without a bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 4}
+    spm_units:
+      spm_unit: {members: [parent, child], child_care_subsidies: -600}
+    households:
+      household: {members: [parent, child], state_code: TX}
+  output:
+    childcare_expenses: 600
+
+- name: An entered amount above the provider's bill counts without a bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        child_care_subsidies_above_provider_bills: 1_200
+    households:
+      household: {members: [parent, child], state_code: MO}
+  output:
+    # No bill and no subsidy: 0 - (0 - 1,200) = 1,200.
+    childcare_expenses: 1_200
+
+- name: No charge and no payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 24_000, weekly_hours_worked: 35}
+      child: {age: 4}
+    households:
+      household: {members: [parent, child], state_code: AR}
+  output:
+    childcare_expenses: 0
+
+- name: An entered write-off below zero counts without a bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 4}
+    spm_units:
+      spm_unit: {members: [parent, child], regular_child_care_charges_providers_absorb: -600}
+    households:
+      household: {members: [parent, child], state_code: MO}
+  output:
+    # 0 - 0 - (-600) = 600.
+    childcare_expenses: 600
+
+- name: A state program's entered payment below zero counts without a bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 4}
+    spm_units:
+      spm_unit: {members: [parent, child], mo_child_care_subsidies: -600}
+    households:
+      household: {members: [parent, child], state_code: MO}
+  output:
+    # The federal total adds up the state's: 0 - (-600) = 600.
+    childcare_expenses: 600
+
+- name: Florida's entered payment above the bill counts without a bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        fl_sr: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        fl_sr_payment_above_bill: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+    households:
+      household: {members: [parent, child], state_code: FL}
+  output:
+    # 12 x $100 lies above the bill and the subsidy is zero:
+    # 0 - (0 - 1,200) = 1,200.
+    child_care_subsidies: 0
+    childcare_expenses: 1_200
+
+- name: Florida's entered payment counts the same before a family without entries
+  period: 2026
+  input:
+    people:
+      florida_parent: {age: 34}
+      florida_child: {age: 4}
+      arkansas_parent: {age: 34}
+      arkansas_child: {age: 4}
+    tax_units:
+      florida: {members: [florida_parent, florida_child]}
+      arkansas: {members: [arkansas_parent, arkansas_child]}
+    spm_units:
+      florida: {members: [florida_parent, florida_child],
+        fl_sr: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0},
+        fl_sr_payment_above_bill: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      arkansas: {members: [arkansas_parent, arkansas_child]}
+    households:
+      florida: {members: [florida_parent, florida_child], state_code: FL}
+      arkansas: {members: [arkansas_parent, arkansas_child], state_code: AR}
+  output:
+    # Each family gets its result alone: 1,200 as above, and 0.
+    childcare_expenses: [1_200, 0]
+
+- name: Florida's entered payment counts the same after a family without entries
+  period: 2026
+  input:
+    people:
+      arkansas_parent: {age: 34}
+      arkansas_child: {age: 4}
+      florida_parent: {age: 34}
+      florida_child: {age: 4}
+    tax_units:
+      arkansas: {members: [arkansas_parent, arkansas_child]}
+      florida: {members: [florida_parent, florida_child]}
+    spm_units:
+      arkansas: {members: [arkansas_parent, arkansas_child]}
+      florida: {members: [florida_parent, florida_child],
+        fl_sr: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0},
+        fl_sr_payment_above_bill: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+    households:
+      arkansas: {members: [arkansas_parent, arkansas_child], state_code: AR}
+      florida: {members: [florida_parent, florida_child], state_code: FL}
+  output:
+    # The same two families in the other order.
+    childcare_expenses: [0, 1_200]
+
+- name: Florida's entered payment counts the same beside a family with a bill
+  period: 2026
+  input:
+    people:
+      florida_parent: {age: 34}
+      florida_child: {age: 4}
+      arkansas_parent: {age: 34}
+      arkansas_child: {age: 15, pre_subsidy_childcare_expenses: 100}
+    tax_units:
+      florida: {members: [florida_parent, florida_child]}
+      arkansas: {members: [arkansas_parent, arkansas_child]}
+    spm_units:
+      florida: {members: [florida_parent, florida_child],
+        fl_sr: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0},
+        fl_sr_payment_above_bill: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      arkansas: {members: [arkansas_parent, arkansas_child]}
+    households:
+      florida: {members: [florida_parent, florida_child], state_code: FL}
+      arkansas: {members: [arkansas_parent, arkansas_child], state_code: AR}
+  output:
+    # Arkansas pays nothing for a 15-year-old: 100 - 0 = 100.
+    childcare_expenses: [1_200, 100]
+
+- name: A family bill counts when no person has a charge
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 400_000}
+      # Care entered as free. The brother's care carries the family's bill.
+      younger: {age: 4, pre_subsidy_childcare_expenses: 0}
+      older: {age: 9}
+    spm_units:
+      spm_unit: {members: [parent, younger, older], spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      household: {members: [parent, younger, older], state_code: VT}
+  output:
+    pre_subsidy_childcare_expenses: [0, 0, 0]
+    # Wages of $400,000 are above Vermont's income limit, so the family pays
+    # its whole bill: 3,600 - 0 = 3,600.
+    child_care_subsidies: 0
+    childcare_expenses: 3_600
