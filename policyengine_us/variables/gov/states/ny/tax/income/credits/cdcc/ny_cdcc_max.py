@@ -15,7 +15,11 @@ def ny_childcare_allocation(tax_unit, period, allocation):
     if not np.any(usable):
         return childcare, False
 
-    qualifying = tax_unit("cdcc_qualifying_childcare_expenses", period)
+    name = "cdcc_qualifying_childcare_expenses"
+    qualifying = tax_unit(name, period)
+    own_amount = True
+    if has_input_for_period(tax_unit.simulation, name, period):
+        own_amount = reported(tax_unit, name, period)
     # The federal ceiling can be a gross bound when another child could
     # receive the aid. Use it as a net bill only when it accounts for the
     # entire reduction on an itemized bill belonging to this return.
@@ -27,6 +31,7 @@ def ny_childcare_allocation(tax_unit, period, allocation):
     aid = gross - paid
     net_known = (
         usable
+        & own_amount
         & (unassigned == 0)
         & (gross == tax_unit.spm_unit.sum(charges))
         & (aid > 0)
@@ -36,13 +41,10 @@ def ny_childcare_allocation(tax_unit, period, allocation):
     # Line 3 column C excludes nonqualifying care even if we cannot
     # assign the aid. A federal input on another return can leave a
     # placeholder zero here, which supplies no ceiling for this return.
-    name = "cdcc_qualifying_childcare_expenses"
     has_child = tax_unit.any(
         person("is_cdcc_eligible", period) & person("is_child", period)
     )
-    bounded = usable & has_child
-    if has_input_for_period(tax_unit.simulation, name, period):
-        bounded = bounded & reported(tax_unit, name, period)
+    bounded = usable & has_child & own_amount
     line_3a = where(exact | net_known, qualifying, childcare)
     return where(bounded, min_(line_3a, qualifying), line_3a), net_known
 
