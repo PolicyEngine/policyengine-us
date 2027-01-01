@@ -22,7 +22,7 @@ class wa_wccc_custodian_not_counted(Variable):
     def formula_2024_10_01(person, period, parameters):
         year = period.this_year
         unit = person.spm_unit
-        adult = person("is_adult", year)
+        adult = person("age", year) >= 18
         child = person("wa_wccc_eligible_child", period)
         raising = person("is_grandparent_raising_grandchild", year) & adult & ~child
         if not raising.any():

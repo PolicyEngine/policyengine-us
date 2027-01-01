@@ -16,7 +16,7 @@ def named_parents(person, period):
     """Adults whom an eligible child names, and children with such a parent."""
     year = period.this_year
     unit_id = person.spm_unit.reference_entity.members_entity_id
-    adult = person("is_adult", year)
+    adult = person("age", year) >= 18
     child = person("wa_wccc_eligible_child", period)
     parent = person.filled_array(False)
     has_parent = person.filled_array(False)
@@ -59,15 +59,17 @@ def links_show_outside_family(person, period):
     year = period.this_year
     unit = person.spm_unit
     unit_id = unit.reference_entity.members_entity_id
-    adult = person("is_adult", year)
+    adult = person("age", year) >= 18
     child = person("wa_wccc_eligible_child", period)
     parent, has_parent = named_parents(person, period)
 
     # Identify a named parent's own parent and grown children.
     relative = person.filled_array(False)
     grown_child = person.filled_array(False)
+    shared_child = child.copy()
     for index in co_resident_parent_indices(person, year):
         local = (index >= 0) & (unit_id[index] == unit_id)
+        shared_child &= local & parent[index]
         relative[index[local & parent]] = True
         grown_child |= local & parent[index]
     # Siblings can name the same parent even outside the household.
@@ -85,6 +87,18 @@ def links_show_outside_family(person, period):
     )
     partner &= ~relative
 
+    # WAC 110-15-0015(1). Do not combine separate applicants' children
+    # into one family by dropping their common relative.
+    count = unit.sum(parent)
+    partners = (person.marital_unit.sum(parent) == 2) | (
+        person.tax_unit.sum(parent & head_or_spouse) == 2
+    )
+    one_family = (count == 1) | (
+        (count == 2) & unit.any(shared_child | (parent & partners))
+    )
+    # An unlinked minor could be the relative's own child.
+    unlinked = ~adult & (ids[0] == 0) & (ids[1] == 0)
+
     # An unrelated adult could be a second parent unless every eligible
     # child names both parents.
     both_named = ~unit.any(child & ((ids[0] == 0) | (ids[1] == 0)))
@@ -98,6 +112,8 @@ def links_show_outside_family(person, period):
     # retaining another adult's income. Keep the unit intact if uncertain.
     return (
         leaves
+        & one_family
+        & ~unit.any(unlinked)
         & unit.any(child)
         & ~unit.any(child & ~has_parent)
         & ~unit.any(other_adult & ~leaves)

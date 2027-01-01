@@ -238,3 +238,15 @@
   output:
     # 9 × 535 + 3 × 496, 3 × 303, 9 × 510 + 3 × 440, 12 × 600.
     wa_child_care_subsidies: [6303.0000, 909.0000, 5910.0000, 7200.0000]
+
+- name: A neighbor reports adulthood beside a grandmother raising a grandchild
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    people: {<<: *pair, neighbor: {person_id: 9, age: 40, is_adult: true}}
+    tax_units: {a: *return, b: &neighbor_only {members: [neighbor]}}
+    marital_units: {<<: *single, b: *neighbor_only}
+    spm_units: {a: *unit, b: *neighbor_only}
+    households: {a: *king, b: {<<: *king, members: [neighbor]}}
+  # WAC 110-15-0015(1)(d). No child income, 12 × 600.
+  output: {wa_wccc: [7_200.0000, 0.0000]}

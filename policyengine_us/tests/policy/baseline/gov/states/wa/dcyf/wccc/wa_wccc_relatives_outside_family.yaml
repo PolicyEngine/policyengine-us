@@ -475,3 +475,103 @@
     people: {<<: *workers, mother: {<<: *daughter, age: 17, is_in_k12_school: false}}
   output:
     wa_child_care_subsidies: 5_040  # Keep three at $63,000. 9 × 435 + 3 × 375.
+
+# WAC 110-15-0015(1)(a), 0020(2) and 0075(2). Only the working
+# sister and her child apply. $33,000 for two gives 9 × 535 + 3 × 496
+# whether the other sister is idle or working at break-even.
+- name: Working sister pays for care while grandmother claims the idle sister
+  keywords: [wccc_family_links]
+  period: 2026
+  input: &two_sisters
+    people: &sister_people
+      mother: {<<: *daughter, age: 31, tax_unit_role_input: HEAD}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      other: {<<: *worker, age: 60, employment_income: 24_000, tax_unit_role_input: HEAD}
+      sister: &idle_sister {age: 25, person_id: 4, parent_1_id: 3, tax_unit_role_input: DEPENDENT}
+      cousin: &little_cousin {age: 2, person_id: 5, parent_1_id: 4, tax_unit_role_input: DEPENDENT}
+    tax_units: {a: *return, b: {members: [other, sister, cousin]}}
+    spm_units: {family: {<<: *pair, members: &five_people [mother, child, other, sister, cousin]}}
+    households: {home: {<<: *king, members: *five_people}}
+  output: {wa_wccc: 6_303.0000}
+
+- name: Working sister pays for care while the claimed sister breaks even
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    <<: *two_sisters
+    people: {<<: *sister_people, sister: {<<: *idle_sister, is_self_employed: true}}
+  output: {wa_wccc: 6_303.0000}
+
+- name: Student and self-employed sister name the same father for their children
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    people:
+      other: {<<: *worker, age: 52, employment_income: 33_000, tax_unit_role_input: HEAD}
+      mother: {<<: *idle_sister, age: 21, person_id: 1, is_in_secondary_school: true, is_in_k12_school: false}
+      child: {<<: *child, parent_2_id: 6, tax_unit_role_input: DEPENDENT}
+      sister: {<<: *idle_sister, age: 22, is_self_employed: true}
+      cousin: {<<: *little_cousin, parent_2_id: 6}
+      father: {age: 23, person_id: 6, tax_unit_role_input: DEPENDENT}
+    tax_units: {a: {members: &six_people [other, mother, child, sister, cousin, father]}}
+    spm_units: {family: {<<: *pair, members: *six_people}}
+    households: {home: {<<: *king, members: *six_people}}
+  # RCW 43.216.814(2)-(3) waives the copay and co-parent test for
+  # the student's child in care. 12 × 600.
+  output: {wa_wccc: 7_200.0000}
+
+- name: Grandmother's own teenager has no parent link
+  keywords: [wccc_family_links]
+  period: 2026
+  input: &teen_unknown
+    people: &teen_people
+      mother: {<<: *daughter, age: 34, employment_income: 61_000}
+      child: *child
+      other: {<<: *worker, employment_income: 31_000}
+      teen: &teen_unknown_parent {age: 16, person_id: 4}
+    tax_units: {mother: *return, other: {members: [other, teen]}}
+    marital_units: {<<: *unmarried, teen: {members: [teen]}}
+    spm_units: {family: {<<: *pair, members: &four_people [mother, child, other, teen]}}
+    households: {home: {<<: *king, members: *four_people}}
+  # WAC 110-15-0005. $61,000 for two exceeds even 60% × $146,816 × .68.
+  output: {wa_wccc: 0.0000}
+
+- name: The teenager names the working mother
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    <<: *teen_unknown
+    people: {<<: *teen_people, teen: {<<: *teen_unknown_parent, parent_1_id: 1}}
+  # WAC 110-15-0075(2). $61,000 for three gives 9 × 435 + 3 × 375.
+  output: {wa_wccc: 5_040.0000}
+
+- name: A neighbor reports adulthood beside a retired grandmother
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    people: {mother: *daughter, child: *child, other: *retired, neighbor: {age: 40, person_id: 9, is_adult: true}}
+    tax_units: {<<: *returns, b: &neighbor_unit {members: [neighbor]}}
+    marital_units: {<<: *unmarried, b: *neighbor_unit}
+    spm_units: {a: *trio, b: *neighbor_unit}
+    households: {a: *home, b: {<<: *king, members: [neighbor]}}
+  # WAC 110-15-0015(1)(a). $33,000 for two gives 9 × 535 + 3 × 496.
+  output: {wa_wccc: [6_303.0000, 0.0000]}
+
+# Compare the 17-year-old who left school above. At 18 and 19 the named
+# parent is an adult. WAC 110-15-0015(1)(a) and 0075(2) give 9 × 535
+# + 3 × 496 for the mother and child on $33,000.
+- name: An 18-year-old mother lives with her working mother
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    <<: *working
+    people: {<<: *workers, mother: {<<: *daughter, age: 18, is_in_k12_school: false}}
+  output: {wa_wccc: 6_303.0000}
+
+- name: A 19-year-old mother lives with her working mother
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    <<: *working
+    people: {<<: *workers, mother: {<<: *daughter, age: 19, is_in_k12_school: false}}
+  output: {wa_wccc: 6_303.0000}
