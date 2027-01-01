@@ -47,6 +47,7 @@ class snap_countable_resources(Variable):
             ("meets_snap_non_parent_student_exception", period),
             ("meets_snap_work_exception", year),
             ("is_snap_employment_training_or_work_incentive_student", year),
+            ("is_usda_disabled", year),
         )
         entered = [a for a in answers if has_input_for_period(person.simulation, *a)]
         if entered:
@@ -70,11 +71,18 @@ class snap_countable_resources(Variable):
                     person("is_snap_employment_training_student", year)
                     | person("is_snap_work_incentive_student", year),
                 )
+                programs = parameters(year).gov.usda.disabled_programs
+                received = [add(person, year, [benefit]) > 0 for benefit in programs]
+                usda_disabled = where(
+                    reported(person, "is_usda_disabled", year),
+                    person("is_usda_disabled", year),
+                    np.logical_or.reduce(received),
+                )
                 exempt = (
                     work
                     | program
                     | person("is_disabled", year)
-                    | person("is_usda_disabled", year)
+                    | usda_disabled
                     | p.age_threshold.calc(age).astype(bool)
                 )
             for name, when in entered:
