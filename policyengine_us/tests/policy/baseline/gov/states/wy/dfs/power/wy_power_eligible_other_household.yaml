@@ -1,0 +1,78 @@
+# DFS §507 excludes the grandmother. Table II gives the remaining three
+# 6 * (902 + 939) = 11,046 and the other two 6 * (847 + 882) = 10,374.
+- name: Adult daughter and two children with a grandmother and no person answers
+  period: 2026
+  input: &alone
+    people:
+      gm: &gm {age: 50, person_id: 1}
+      daughter: &daughter {age: 25, person_id: 2, parent_1_id: 1}
+      child: &child {age: 3, person_id: 3, parent_1_id: 2}
+      baby: &baby {age: 1, person_id: 4, parent_1_id: 2}
+    tax_units:
+      gm: &single {members: [gm]}
+      family: &family {members: [daughter, child, baby]}
+    spm_units:
+      first: &first {members: [gm, daughter, child, baby], is_demographic_tanf_eligible: true}
+    households:
+      first: &home {members: [gm, daughter, child, baby], state_code: WY}
+  output:
+    wy_power: 11046.0000
+
+- name: Adult daughter and two children before a parent reporting an eligible eight-year-old
+  period: 2026
+  input:
+    people:
+      gm: *gm
+      daughter: *daughter
+      child: *child
+      baby: *baby
+      adult: &adult {age: 30, person_id: 5}
+      pupil: &pupil {age: 8, person_id: 6, parent_1_id: 5, is_person_demographic_tanf_eligible: true}
+    tax_units:
+      gm: *single
+      family: *family
+      other: &other {members: [adult, pupil]}
+    spm_units:
+      first: *first
+      second: *other
+    households:
+      first: *home
+      second: &second {members: [adult, pupil], state_code: WY}
+  output:
+    wy_power: [11046.0000, 10374.0000]
+
+- name: Parent reporting an eligible eight-year-old before the adult daughter and two children
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      pupil: *pupil
+      gm: *gm
+      daughter: *daughter
+      child: *child
+      baby: *baby
+    tax_units:
+      other: *other
+      gm: *single
+      family: *family
+    spm_units:
+      second: *other
+      first: *first
+    households:
+      second: *second
+      first: *home
+  output:
+    wy_power: [10374.0000, 11046.0000]
+
+- name: Adult daughter with both children explicitly marked ineligible
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      gm: *gm
+      daughter: *daughter
+      child: {<<: *child, is_person_demographic_tanf_eligible: false}
+      baby: {<<: *baby, is_person_demographic_tanf_eligible: false}
+  output:
+    # No qualifying member remains after §507, so no grant is payable.
+    wy_power: 0.0000

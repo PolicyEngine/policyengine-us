@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_eligible import (
+    qualifying_people,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -215,7 +218,7 @@ def _separate_relatives(person, period, parameters):
     # Keep a minor with a baby in a mixed family until separate units are given.
     # wy_power_eligible takes the age for the year, so a sibling leaves only if
     # the child who stays still counts there.
-    counted = person("is_person_demographic_tanf_eligible", period)
+    counted = qualifying_people(person, period, parameters)
     staying = dependent & ~ssi & counted
     staying_parent = _linked_parents(person, first, second, staying)
     sibling = emancipated & ~married & ~parent & names_parent(staying_parent & ~ssi)
