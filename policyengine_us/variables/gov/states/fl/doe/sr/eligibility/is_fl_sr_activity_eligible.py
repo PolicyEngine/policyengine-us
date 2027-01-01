@@ -56,7 +56,9 @@ class is_fl_sr_activity_eligible(Variable):
         parents = co_resident_parent_indices(person, year)
         linked_single_ok = False
         linked_pair = False
-        if np.any((parents[0] >= 0) | (parents[1] >= 0)):
+        own = person("own_children_in_household", year)
+        no_children = (own == 0) & reported(person, "own_children_in_household", year)
+        if np.any(has_parent_ids(person, year) | no_children):
             child = person("is_fl_sr_child_eligible", period)
             unit = spm_unit.members_entity_id
             named = np.zeros(person.count, dtype=bool)
@@ -75,10 +77,16 @@ class is_fl_sr_activity_eligible(Variable):
                 relative[row[local & named_filer]] = True
                 co_parent[row[local & names_filer]] = True
 
-            # Age alone can make a sibling look like the filer's spouse.
-            # Keep an explicit marriage and the child's own named parents.
+            # Age alone can make a relative look like the filer's spouse.
+            # Two distinct parent IDs leave no vacant slot for that adult.
             first_id = person("parent_1_id", year)
             second_id = person("parent_2_id", year)
+            both_ids = (first_id != 0) & (second_id != 0) & (first_id != second_id)
+            all_named = ~spm_unit.any(child & ~(names_filer & both_ids))
+            head = person("is_tax_unit_head", year)
+            # Without a link, prefer a positive count, then the return's head.
+            identified = named_filer | (is_parent & (own > 0))
+            primary = identified | (head & ~person.tax_unit.any(identified))
             marital = person.marital_unit.reference_entity.members_entity_id
             couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
                 "is_couple_inferred_from_ages", year
@@ -88,22 +96,35 @@ class is_fl_sr_activity_eligible(Variable):
                 reported(person, "is_tax_unit_spouse", year)
                 | person.tax_unit("tax_unit_roles_supplied", year)
             )
+            non_parent = np.zeros(person.count, dtype=bool)
+            adult = person("is_adult", year)
+            outside = named_filer & spm_unit.project(all_named)
             for other in group_member_indices(person.spm_unit):
-                sibling = (
-                    (other >= 0)
-                    & named_filer[other]
-                    & share_parent(first_id, second_id, other)
-                )
+                sibling = share_parent(first_id, second_id, other)
                 married = (couple & (marital == marital[other])) | (
                     (tax == tax[other]) & (spouse | spouse[other])
                 )
-                relative |= sibling & ~married & person("is_adult", year)
+                relative |= (
+                    (other >= 0) & named_filer[other] & sibling & ~married & adult
+                )
+                separate = marital != marital[other]
+                non_parent |= (
+                    (other >= 0)
+                    & primary[other]
+                    & ~primary
+                    & (tax == tax[other])
+                    & ~married
+                    & (outside[other] | (separate & (sibling | no_children)))
+                    & adult
+                    & (own == 0)
+                )
 
             complete = ~spm_unit.any(child & ~names_filer)
             accounted_for = person(
                 "own_children_in_household", year
             ) <= linked_child_count(person, year)
             exclude = spm_unit.project(complete) & ~named & relative & accounted_for
+            exclude |= non_parent & ~named
             include = co_parent & person("is_tax_unit_dependent", year)
             # Study counts, but there is no input for study hours.
             student = spm_unit.any(named & full_time_student)

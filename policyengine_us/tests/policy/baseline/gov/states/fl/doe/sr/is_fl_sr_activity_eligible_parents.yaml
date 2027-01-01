@@ -478,3 +478,168 @@
   output:
     # Coverage starts in October, so 3 x 8 x $17.63 = $423.12.
     fl_sr: 423.1200
+
+# Fla. Stat. 1002.81(14)(a): the sole parent works 40 >= 20 hours.
+# Baker registered home, part time, age three, zero copay. Only one child
+# attends. Both schedules pay 8 x $17.63 = $141.04 per covered month.
+# Under (b), a spouse or co-parent with no activity fails even at 40 + 0.
+- name: Baker relatives before spouses and co-parents in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &relatives_first
+    people:
+      p1: &worker_id {<<: *working, person_id: 1}
+      r1: &relative {age: 32, person_id: 3, weekly_hours_worked_before_lsr: 0}
+      c1: *linked_child
+      p2: {<<: *working, own_children_in_household: 1}
+      r2: &no_children {<<: *relative, own_children_in_household: 0}
+      c2: *preschooler
+      p3: &sibling_parent {<<: *worker_id, parent_1_id: 98}
+      r3: &sibling_adult {<<: *relative, parent_2_id: 98}
+      c3: &one_link {<<: *linked_child, parent_2_id: 0}
+      minor3: &unlinked_minor {age: 6, immigration_status: CITIZEN}
+      p4: *sibling_parent
+      r4: {<<: *sibling_adult, own_children_in_household: 0}
+      c4: *one_link
+      minor4: *unlinked_minor
+      p5: *worker_id
+      r5: *no_children
+      c5: *linked_child
+      p6: *worker_id
+      r6: {<<: *no_children, is_tax_unit_dependent: true}
+      c6: {<<: *linked_child, parent_2_id: 3}
+      p7: {<<: *working, own_children_in_household: 1}
+      r7: {<<: *relative, own_children_in_household: 1, is_tax_unit_dependent: true}
+      c7: *preschooler
+    marital_units:
+      p1: {members: [p1]}
+      r1: {members: [r1]}
+      c1: {members: [c1]}
+      p2: {members: [p2]}
+      r2: {members: [r2]}
+      c2: {members: [c2]}
+      p3: {members: [p3]}
+      r3: {members: [r3]}
+      c3: {members: [c3]}
+      minor3: {members: [minor3]}
+      p4: {members: [p4]}
+      r4: {members: [r4]}
+      c4: {members: [c4]}
+      minor4: {members: [minor4]}
+      couple: {members: [p5, r5]}
+      c5: {members: [c5]}
+      p6: {members: [p6]}
+      r6: {members: [r6]}
+      c6: {members: [c6]}
+      p7: {members: [p7]}
+      r7: {members: [r7]}
+      c7: {members: [c7]}
+    tax_units:
+      outside: &t1 {members: [p1, r1, c1]}
+      zero: &t2 {members: [p2, r2, c2]}
+      sibling: &t3 {members: [p3, r3, c3, minor3]}
+      sibling_zero: &t4 {members: [p4, r4, c4, minor4]}
+      spouse: &t5 {members: [p5, r5, c5]}
+      linked: &t6 {members: [p6, r6, c6]}
+      counted: &t7 {members: [p7, r7, c7]}
+    spm_units:
+      outside: &u1 {<<: *t1, fl_sr_copay: 0, meets_ccdf_activity_test: false}
+      zero: &u2 {<<: [*t2, *u1]}
+      sibling: &u3 {<<: [*t3, *u1]}
+      sibling_zero: &u4 {<<: [*t4, *u1]}
+      spouse: &u5 {<<: [*t5, *u1]}
+      linked: &u6 {<<: [*t6, *u1]}
+      counted: &u7 {<<: [*t7, *u1]}
+    households:
+      outside: &h1 {<<: *t1, state_code: FL, county_str: BAKER_COUNTY_FL}
+      zero: &h2 {<<: [*t2, *h1]}
+      sibling: &h3 {<<: [*t3, *h1]}
+      sibling_zero: &h4 {<<: [*t4, *h1]}
+      spouse: &h5 {<<: [*t5, *h1]}
+      linked: &h6 {<<: [*t6, *h1]}
+      counted: &h7 {<<: [*t7, *h1]}
+  output:
+    # 12 x $141.04 for each sole parent, $0 for each inactive pair.
+    fl_sr: [1692.4800, 1692.4800, 1692.4800, 1692.4800, 0.0000, 0.0000, 0.0000]
+
+- name: Baker relatives after spouses and co-parents in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &relatives_last
+    <<: *relatives_first
+    tax_units: {counted: *t7, linked: *t6, spouse: *t5, sibling_zero: *t4, sibling: *t3, zero: *t2, outside: *t1}
+    spm_units: {counted: *u7, linked: *u6, spouse: *u5, sibling_zero: *u4, sibling: *u3, zero: *u2, outside: *u1}
+    households: {counted: *h7, linked: *h6, spouse: *h5, sibling_zero: *h4, sibling: *h3, zero: *h2, outside: *h1}
+  output:
+    # (b) pays zero, then (a) pays 12 x $141.04.
+    fl_sr: [0.0000, 0.0000, 0.0000, 1692.4800, 1692.4800, 1692.4800, 1692.4800]
+
+- name: Baker relatives before spouses and co-parents in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *relatives_first
+  output:
+    # October through December, 3 x $141.04 under (a), zero under (b).
+    fl_sr: [423.1200, 423.1200, 423.1200, 423.1200, 0.0000, 0.0000, 0.0000]
+
+- name: Baker relatives after spouses and co-parents in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *relatives_last
+  output:
+    # In reverse order, zero under (b), then 3 x $141.04 under (a).
+    fl_sr: [0.0000, 0.0000, 0.0000, 423.1200, 423.1200, 423.1200, 423.1200]
+
+# Section 1002.81(14)(b) requires participation by both parents. Main paid
+# both families even without the entries below because one parent worked 40
+# hours. With no second activity reported, the model now pays zero, as it
+# should for an inactive spouse, but misses approved training or unreported
+# hours. The yearly meets_ccdf_activity_test and weekly_hours_worked_before_lsr
+# entries respectively restore the legal payments for those two families.
+- name: Baker relatives comparison with missing activities first
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &missing_first
+    people:
+      a: *working
+      b: &trainee {age: 32, is_tax_unit_spouse: true}
+      c: &baby {<<: *preschooler, age: 0, childcare_attending_days_per_month: 10}
+      d: *working
+      e: &earner {<<: *trainee, employment_income: 780}
+      f: *preschooler
+      g: *working
+      h: *trainee
+      i: *baby
+      j: *working
+      k: {<<: *earner, weekly_hours_worked_before_lsr: 1}
+      l: *preschooler
+    tax_units:
+      missing_training: &mt {members: [a, b, c]}
+      missing_hours: &mh {members: [d, e, f]}
+      training: &training {members: [g, h, i]}
+      hours: &hours {members: [j, k, l]}
+    spm_units:
+      missing_training: &umt {<<: *mt, fl_sr_copay: 0}
+      missing_hours: &umh {<<: *mh, fl_sr_copay: 0}
+      training: &ut {<<: *training, fl_sr_copay: 0, meets_ccdf_activity_test: true}
+      hours: &uh {<<: *hours, fl_sr_copay: 0}
+    households:
+      missing_training: &hmt {<<: [*mt, *h1]}
+      missing_hours: &hmh {<<: [*mh, *h1]}
+      training: &ht {<<: [*training, *h1]}
+      hours: &hh {<<: [*hours, *h1]}
+  output:
+    # No evidence of participation, then 12 x 10 x $32.19 and 12 x 8 x $17.63.
+    fl_sr: [0.0000, 0.0000, 3862.8000, 1692.4800]
+
+- name: Baker relatives comparison with missing activities last
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *missing_first
+    tax_units: {hours: *hours, training: *training, missing_hours: *mh, missing_training: *mt}
+    spm_units: {hours: *uh, training: *ut, missing_hours: *umh, missing_training: *umt}
+    households: {hours: *hh, training: *ht, missing_hours: *hmh, missing_training: *hmt}
+  output:
+    # 12 x 8 x $17.63 and 12 x 10 x $32.19, then zero without the entries.
+    fl_sr: [1692.4800, 3862.8000, 0.0000, 0.0000]
