@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class pa_ccw_activity_eligible(Variable):
@@ -15,7 +18,11 @@ class pa_ccw_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.pa.dhs.ccw.activity_requirements
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        is_parent = (
+            person("is_tax_unit_head_or_spouse", period)
+            | (person("own_children_in_household", period) > 0)
+            | (linked_child_count(person, period) > 0)
+        )
         hours_worked = person("weekly_hours_worked", period)
         meets_work_requirement = hours_worked >= p.weekly_hours
         age = person("age", period)
@@ -32,6 +39,6 @@ class pa_ccw_activity_eligible(Variable):
         # Fallback for non-derivable activities (job search, DV waiver, etc.)
         fallback = spm_unit("meets_ccdf_activity_test", period)
         # All parents must qualify (55 Pa. Code 3042.33).
-        n_parents = spm_unit.sum(is_head_or_spouse)
-        n_qualifying = spm_unit.sum(is_head_or_spouse & individually_eligible)
+        n_parents = spm_unit.sum(is_parent)
+        n_qualifying = spm_unit.sum(is_parent & individually_eligible)
         return (n_qualifying >= n_parents) | fallback
