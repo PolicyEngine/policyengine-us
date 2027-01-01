@@ -31,9 +31,9 @@ def income_is_in_case(person, year):
     It is false for somebody on SSI. It is also false for everybody in a home
     without a child, with two tax returns, with a person besides the head and
     spouse who is old enough to be a child's parent, or with a grandparent who
-    raises a grandchild. Somebody there may be outside the case. Except in Maine
-    and Montana, a child with two parent IDs that name nobody at home doesn't
-    make the head a parent.
+    raises a grandchild. Somebody there may be outside the case. Only in Hawaii,
+    Kansas, New Mexico and New Hampshire do we leave out children whose two
+    parent IDs name people outside the home when identifying a parent.
     """
     # `person.spm_unit` gives each person the value of the home.
     home = person.spm_unit
@@ -48,11 +48,14 @@ def income_is_in_case(person, year):
     first, second = co_resident_parent_indices(person, year)
     two_named = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
     state = person.household("state_code", year)
-    # Maine includes the caretaker unless me_tanf_excluded_from_assistance_group
-    # excludes them.
-    # Montana counts the filing caretaker's profit just as it counts wages.
-    caretaker_counts = (state == StateCode.ME) | (state == StateCode.MT)
-    parents_elsewhere = two_named & (first < 0) & (second < 0) & ~caretaker_counts
+    # Only these four states use absent parents to rule out the head as a parent.
+    check_parents = (
+        (state == StateCode.HI)
+        | (state == StateCode.KS)
+        | (state == StateCode.NM)
+        | (state == StateCode.NH)
+    )
+    parents_elsewhere = check_parents & two_named & (first < 0) & (second < 0)
     receives_ssi = (person("ssi", year) > 0) | (add(person, year, ["receives_ssi"]) > 0)
     return (
         home.any(child & ~parents_elsewhere)
