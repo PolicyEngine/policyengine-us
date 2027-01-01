@@ -809,7 +809,10 @@
       minor: {members: [child]}
       other: {members: [adult]}
   output:
-    ut_fep: 1344
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: 0
 
 - name: Adult age 65 with counts False first
   period: 2026
@@ -840,7 +843,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [1344, 7944]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the first family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [0, 7944]
 
 - name: Adult age 65 with counts False last
   period: 2026
@@ -871,7 +877,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [7944, 1344]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the last family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [7944, 0]
 
 - name: Adult age 65 with counts True alone
   period: 2026
@@ -892,7 +901,10 @@
       minor: {members: [child]}
       other: {members: [adult]}
   output:
-    ut_fep: 1344
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: 0
 
 - name: Adult age 65 with counts True first
   period: 2026
@@ -923,7 +935,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [1344, 7944]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the first family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [0, 7944]
 
 - name: Adult age 65 with counts True last
   period: 2026
@@ -954,7 +969,10 @@
       second_minor: {members: [second_child]}
       second_other: {members: [second_adult]}
   output:
-    ut_fep: [7944, 1344]
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the last family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [7944, 0]
 
 - name: Adult age 41 with counts True alone
   period: 2026
@@ -1293,7 +1311,8 @@
     households:
       home: {members: [parent, child], state_code: UT}
   output:
-    ut_fep: 5172
+    # R986-200-205(2)(a) excludes the parent and pension. Child gets 383 * 12.
+    ut_fep: 4596
 
 - name: Reported SSI first
   period: 2026
@@ -1310,7 +1329,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [5172, 6372]
+    # R986-200-205(2)(a) excludes the first parent and pension. [383, 531] * 12.
+    ut_fep: [4596, 6372]
 
 - name: Reported SSI last
   period: 2026
@@ -1327,7 +1347,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [6372, 5172]
+    # R986-200-205(2)(a) excludes the second parent and pension. [531, 383] * 12.
+    ut_fep: [6372, 4596]
 
 - name: Calculated SSI alone
   period: 2026
@@ -1340,7 +1361,8 @@
     households:
       home: {members: [parent, child], state_code: UT}
   output:
-    ut_fep: 5172
+    # R986-200-205(2)(a) excludes the parent and pension. Child gets 383 * 12.
+    ut_fep: 4596
 
 - name: Calculated SSI first
   period: 2026
@@ -1357,7 +1379,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [5172, 6372]
+    # R986-200-205(2)(a) excludes the first parent and pension. [383, 531] * 12.
+    ut_fep: [4596, 6372]
 
 - name: Calculated SSI last
   period: 2026
@@ -1374,7 +1397,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [6372, 5172]
+    # R986-200-205(2)(a) excludes the second parent and pension. [531, 383] * 12.
+    ut_fep: [6372, 4596]
 
 - name: employment_income and monthly support 143.99 alone
   period: 2026

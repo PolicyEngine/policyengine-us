@@ -24,6 +24,8 @@ metadata:
     href: https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf#page=14
   - title: Arkansas 2025 Individual Income Tax Forms and Instructions
     href: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=14
+  - title: Arkansas 2026 Individual Income Tax Forms and Instructions
+    href: https://www.dfa.arkansas.gov/wp-content/uploads/2026_AR1000F_and_AR1000NR_Instructions.pdf#page=16
 JOINT:
   # $4,400 in 2015 + COLA, rounded by $10.
   2021-01-01: 4_400
@@ -31,6 +33,7 @@ JOINT:
   2023-01-01: 4_680
   2024-01-01: 4_820
   2025-01-01: 4_940
+  2026-01-01: 5_080
 SINGLE:
   # $2_200 in 2015 + COLA, rounded by $10.
   2021-01-01: 2_200
@@ -38,6 +41,7 @@ SINGLE:
   2023-01-01: 2_340
   2024-01-01: 2_410
   2025-01-01: 2_470
+  2026-01-01: 2_540
 SEPARATE:
   # $2,200 in 2015 + COLA, rounded by $10.
   2021-01-01: 2_200
@@ -45,6 +49,7 @@ SEPARATE:
   2023-01-01: 2_340
   2024-01-01: 2_410
   2025-01-01: 2_470
+  2026-01-01: 2_540
 HEAD_OF_HOUSEHOLD:
  # $2,200 in 2015 + COLA, rounded by $10.
   2021-01-01: 2_200
@@ -52,6 +57,7 @@ HEAD_OF_HOUSEHOLD:
   2023-01-01: 2_340
   2024-01-01: 2_410
   2025-01-01: 2_470
+  2026-01-01: 2_540
 SURVIVING_SPOUSE:
  # $2,200 in 2015 + COLA, rounded by $10.
   2021-01-01: 2_200
@@ -59,3 +65,4 @@ SURVIVING_SPOUSE:
   2023-01-01: 2_340
   2024-01-01: 2_410
   2025-01-01: 2_470
+  2026-01-01: 2_540
