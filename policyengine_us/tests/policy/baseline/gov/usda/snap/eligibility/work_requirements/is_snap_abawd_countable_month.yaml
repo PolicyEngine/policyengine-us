@@ -1,0 +1,79 @@
+# 7 CFR 273.24(b): each adult has three countable months left.
+- name: Case 1, two Texans report different months.
+  period: 2026
+  input:
+    people: &different_months
+      first: &january
+        age: 30
+        snap_abawd_countable_months_used: 0
+        is_snap_abawd_countable_month: {2026-01: true}
+      second: &february
+        age: 30
+        snap_abawd_countable_months_used: 0
+        is_snap_abawd_countable_month: {2026-02: true}
+    spm_units: &separate
+      a: {members: [first]}
+      b: {members: [second]}
+    families: *separate
+    tax_units: *separate
+    households: &texas
+      a: {members: [first], state_code: TX, county_str: TRAVIS_COUNTY_TX}
+      b: {members: [second], state_code: TX, county_str: TRAVIS_COUNTY_TX}
+  output: &three_months
+    # January through March count for both. 3 x $298 = $894.
+    snap:
+      2026-03: [298, 298]
+      2026-04: [0, 0]
+      2026: [894, 894]
+
+- name: Case 2, two Texans report different months in reverse order.
+  period: 2026
+  input:
+    people:
+      first: *february
+      second: *january
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    households: *texas
+  output: *three_months
+
+- name: Case 3, D.C. counts each entered month plus July and August.
+  period: 2026
+  input:
+    people: *different_months
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    households:
+      a: {members: [first], state_code: DC}
+      b: {members: [second], state_code: DC}
+  output:
+    # Screening under 7 CFR 273.24(k) delays automatic counting until July.
+    # January through August paid, 8 x $298 = $2,384.
+    snap:
+      2026-08: [298, 298]
+      2026-09: [0, 0]
+      2026: [2384, 2384]
+
+- name: Case 4, an explicit false delays only that Texan's count.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        is_snap_abawd_countable_month: {2026-01: false}
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 0
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    households: *texas
+  output:
+    # February through April count for the first, January through March
+    # for the second. 4 x $298 = $1,192 and 3 x $298 = $894.
+    snap:
+      2026-04: [298, 0]
+      2026: [1192, 894]

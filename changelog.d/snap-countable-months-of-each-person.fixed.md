@@ -1,0 +1,1 @@
+Fixed SNAP time limits so one person's reported countable months no longer extend another person's benefits. In 2026, two eligible adults living separately in Travis County who each report a different countable month in January or February now receive $894 each instead of $1,192 each when starting with zero months used and no income.

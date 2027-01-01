@@ -2,8 +2,12 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.is_in_snap_abawd_waived_area import (
     in_listed_abawd_waiver_area,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.is_snap_abawd_countable_month import (
+    calculate_snap_abawd_countable_month,
 )
 
 
@@ -96,8 +100,19 @@ def has_countable_months_left(person, period, parameters):
     if not known.any():
         return False
     # From January upward: each month then finds the earlier ones stored.
+    countable = "is_snap_abawd_countable_month"
     for month in months:
-        used = used + person("is_snap_abawd_countable_month", month)
+        counts = person(countable, month)
+        if has_input_for_period(person.simulation, countable, month):
+            # A stored false can be an explicit answer or another person's blank.
+            entered = reported(person, countable, month)
+            if not entered.all():
+                counts = where(
+                    entered,
+                    counts,
+                    calculate_snap_abawd_countable_month(person, month, parameters),
+                )
+        used = used + counts
     return known & (used < abawd(period).countable_month_limit)
 
 
