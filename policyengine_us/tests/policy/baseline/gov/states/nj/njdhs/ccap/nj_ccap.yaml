@@ -404,27 +404,37 @@
       p5: *reduced
       c5: *active
       sibling: *renewal
+      p6: *reduced
+      c6: {<<: *active, pre_subsidy_childcare_expenses: 18_000}
+      new_child: {<<: *renewal, pre_subsidy_childcare_expenses: 6_000}
     tax_units:
       a: {members: [p1, c1]}
       b: {members: [p2, c2]}
       c: {members: [p3, c3]}
       d: {members: [p4, c4]}
       e: {members: [p5, c5, sibling]}
+      f: {members: [p6, c6, new_child]}
     spm_units:
       a: {members: [p1, c1], nj_ccap_enrolled: true, nj_ccap_copay: &active_copay {2026-09: 100}, spm_unit_pre_subsidy_childcare_expenses: 24_000}
       b: {members: [p2, c2], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
       c: {members: [p3, c3], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
       d: {members: [p4, c4], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
       e: {members: [p5, c5, sibling], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      f: {members: [p6, c6, new_child], nj_ccap_enrolled: true, nj_ccap_copay: *active_copay, spm_unit_pre_subsidy_childcare_expenses: 24_000}
     households:
       a: {members: [p1, c1], state_code: NJ}
       b: {members: [p2, c2], state_code: NJ}
       c: {members: [p3, c3], state_code: NJ}
       d: {members: [p4, c4], state_code: NJ}
       e: {members: [p5, c5, sibling], state_code: NJ}
+      f: {members: [p6, c6, new_child], state_code: NJ}
   output:
-    # 10 < 20. Section 2.5 protects only the authorized place, 1_265.66 - 100.
-    nj_ccap: {2026-09: [1_165.6600, 0.0000, 0.0000, 1_165.6600, 1_165.6600]}
+    # At 10 < 20 hours, FFY 2025-27 section 2.5 protects only existing places.
+    # a/d: min(24_000 / 12, 1_265.66) - 100. b/c: no authorization, so zero.
+    # e: keep main's zero because the shared bill leaves the split unknown.
+    # f: entering pre_subsidy_childcare_expenses settles it. CC-230 (03/26)
+    # gives min(18_000 / 12, 1_265.66) - 100 = 1_165.66 for the authorized child.
+    nj_ccap: {2026-09: [1_165.6600, 0.0000, 0.0000, 1_165.6600, 0.0000, 1_165.6600]}
 
 - name: NJ repair, infant and school child with separate or pooled charges in both orders.
   period: 2026

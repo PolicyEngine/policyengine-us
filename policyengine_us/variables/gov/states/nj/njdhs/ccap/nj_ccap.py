@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.ccap.eligibility.nj_ccap_activity_eligible import (
+    meets_activity_requirements,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
@@ -41,6 +44,17 @@ class nj_ccap(Variable):
         reported = reports_childcare_charge(person, period.this_year)
         charges = person("pre_subsidy_childcare_expenses", period.this_year)
         receiving_care = maximum > 0
+        active = person("nj_ccap_child_in_active_authorization", period)
+        protected_only = spm_unit.any(active) & ~meets_activity_requirements(
+            spm_unit, period, parameters
+        )
+        # A shared bill cannot price the protected place when neither
+        # the authorized child nor the new sibling has a reported charge.
+        ambiguous_pooled = (
+            protected_only
+            & spm_unit.any(receiving_care & ~reported)
+            & spm_unit.any(in_care & ~active & ~reported)
+        )
         itemized = spm_unit.any(reported & in_care)
         # Keep the pooled estimate if a larger bill covers unpriced care.
         incomplete = spm_unit.any(receiving_care & ~reported) & (
@@ -53,4 +67,5 @@ class nj_ccap(Variable):
             spm_unit.sum(min_(max_(charges, 0) / MONTHS_IN_YEAR, maximum)),
             min_(family_bill / MONTHS_IN_YEAR, spm_unit.sum(maximum)),
         )
+        capped_expenses = where(ambiguous_pooled, 0, capped_expenses)
         return max_(capped_expenses - copay, 0)
