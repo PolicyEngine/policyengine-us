@@ -39,6 +39,72 @@
     tx_ceap_countable_income: [24_797.1000, 22_565.2000, 25_000.0000]
     tx_ceap: [0.0000, 1_200.0000, 0.0000]
 
+# 10 TAC 6.309(c)(2), (e). Severe disability allows all twelve bills.
+# 14,000 / 15,960 = 87.7%, so both 2,400 and 1,500 are capped at 1,200.
+# With two citizens, 14,000 / 21,640 = 64.7%, capped at 1,500.
+- name: Disabled citizen with an undocumented partner and 2400 in electricity
+  period: 2026
+  input:
+    people:
+      a: &worker {age: 35, immigration_status: CITIZEN, is_severely_disabled: true, employment_income: 14_000}
+      b: &partner {age: 40, immigration_status: UNDOCUMENTED}
+    tax_units:
+      ab: &abt {members: [a, b]}
+    spm_units:
+      ab: &abu {members: [a, b], electricity_expense: 2_400, is_snap_eligible: false}
+    households:
+      ab: &abh {members: [a, b], state_code: TX}
+  output:
+    tx_ceap: 1_200.0000
+
+- name: Disabled citizen with an undocumented partner and 1500 in electricity
+  period: 2026
+  input:
+    people: {c: *worker, d: *partner}
+    tax_units:
+      cd: &cdt {members: [c, d]}
+    spm_units:
+      cd: &cdu {members: [c, d], electricity_expense: 1_500, is_snap_eligible: false}
+    households:
+      cd: &cdh {members: [c, d], state_code: TX}
+  output:
+    tx_ceap: 1_200.0000
+
+- name: Two mixed households followed by two citizens with the same wages
+  period: 2026
+  input:
+    people:
+      a: *worker
+      b: *partner
+      c: *worker
+      d: *partner
+      e: *worker
+      f: &citizen {age: 40, immigration_status: CITIZEN}
+    tax_units:
+      ab: *abt
+      cd: *cdt
+      ef: &eft {members: [e, f]}
+    spm_units:
+      ab: *abu
+      cd: *cdu
+      ef: &efu {members: [e, f], electricity_expense: 2_400, is_snap_eligible: false}
+    households:
+      ab: *abh
+      cd: *cdh
+      ef: &efh {members: [e, f], state_code: TX}
+  output:
+    tx_ceap: [1_200.0000, 1_200.0000, 1_500.0000]
+
+- name: Two citizens followed by mixed households with smaller and larger bills
+  period: 2026
+  input:
+    people: {e: *worker, f: *citizen, c: *worker, d: *partner, a: *worker, b: *partner}
+    tax_units: {ef: *eft, cd: *cdt, ab: *abt}
+    spm_units: {ef: *efu, cd: *cdu, ab: *abu}
+    households: {ef: *efh, cd: *cdh, ab: *abh}
+  output:
+    tx_ceap: [1_500.0000, 1_200.0000, 1_200.0000]
+
 - name: Retirees with a zero premium, a blank and one payment
   period: 2026
   input:

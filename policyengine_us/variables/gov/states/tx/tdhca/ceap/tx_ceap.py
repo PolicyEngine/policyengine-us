@@ -1,4 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg as poverty_guideline
+
+
+def ceap_fpg(spm_unit, period, parameters):
+    # 10 TAC 6.309(c)(1)-(2): in mixed households all adults' income
+    # counts, but only qualified members determine the guideline.
+    qualified = spm_unit.members("is_citizen_or_legal_immigrant", period)
+    size = spm_unit.sum(qualified)
+    mixed = (size > 0) & spm_unit.any(~qualified)
+    guideline = spm_unit("spm_unit_fpg", period)
+    if not np.any(mixed):
+        return guideline
+    group = spm_unit.household("state_group_str", period)
+    return where(
+        mixed, poverty_guideline(max_(size, 1), group, period, parameters), guideline
+    )
 
 
 class tx_ceap(Variable):
@@ -26,7 +42,7 @@ class tx_ceap(Variable):
         p = parameters(period).gov.states.tx.tdhca.ceap.utility_assistance
 
         income = spm_unit("tx_ceap_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        fpg = ceap_fpg(spm_unit, period, parameters)
 
         # Determine FPG ratio for income bracket
         fpg_ratio = where(fpg > 0, income / fpg, 0)
