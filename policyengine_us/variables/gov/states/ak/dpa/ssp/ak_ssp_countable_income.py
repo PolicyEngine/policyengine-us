@@ -174,7 +174,9 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         # Compare in cents without treating a one-cent difference as
         # sub-cent because of binary floating point subtraction.
         difference = np.round((monthly - average) * 100, 8)
-        return where(np.abs(difference) >= 1, monthly, average)
+        # Even a one-cent annual pension belongs entirely to its month.
+        known_share = both & (empty | full)
+        return where(known_share | (np.abs(difference) >= 1), monthly, average)
 
     earned = monthly_income("ssi_marital_earned_income", "ssi_earned_income")
     # A resident's own reconciled wages settle even an ambiguous joint
