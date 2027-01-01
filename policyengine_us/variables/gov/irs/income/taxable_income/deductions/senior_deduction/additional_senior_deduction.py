@@ -13,7 +13,16 @@ class additional_senior_deduction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.irs.deductions.senior_deduction
+        deductions = parameters(period).gov.irs.deductions
+        # Both lists drop the deduction in 2029 under 26 USC 151(d)(5)(C)(i).
+        # The CRFB extension restores it to both lists.
+        if (
+            "additional_senior_deduction" not in deductions.deductions_if_itemizing
+            and "additional_senior_deduction"
+            not in deductions.deductions_if_not_itemizing
+        ):
+            return 0
+        p = deductions.senior_deduction
         eligible_seniors = add(
             tax_unit,
             period,

@@ -62,7 +62,9 @@ class ct_covered_connecticut(Variable):
         "benefits and subsidies are not counted as income for Connecticut "
         "personal income tax purposes (C.G.S. 19a-754c(e), formerly Public Act "
         "21-2, Section 16(d)), so they are not added to Connecticut adjusted "
-        "gross income."
+        "gross income. Covered Connecticut pays nothing on a reported "
+        "refund-only joint return because enrollees must use the full "
+        "advance credit and reconcile it on their return."
     )
 
     def formula(tax_unit, period, parameters):
@@ -77,8 +79,13 @@ class ct_covered_connecticut(Variable):
         aca_ptc = tax_unit("aca_ptc", period)
         # Residual benchmark premium after the federal APTC. The max_(0, ...)
         # floor is defensive and redundant only for the benchmark in the
-        # baseline, where aca_ptc never exceeds the benchmark slcsp.
-        residual = max_(0, slcsp_annual - aca_ptc)
+        # baseline, where aca_ptc never exceeds the benchmark slcsp. A
+        # refund-only joint return turns the credit down, so nothing is
+        # paid for the benchmark or for the chosen plan.
+        status = tax_unit("filing_status", period)
+        joint = status == status.possible_values.JOINT
+        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
+        residual = where(refund_only, 0, max_(0, slcsp_annual - aca_ptc))
         # C.G.S. 19a-754c(b)(1) fully subsidizes the silver plan in which the
         # members are enrolled. P.A. 22-118, Sec. 252, replaced "the benchmark
         # qualified health plan" with "a qualified health plan". The ratio is
@@ -107,7 +114,9 @@ class ct_covered_connecticut(Variable):
             where(price_ratio == 1, 1, (entered != 0).mean(axis=0)),
             tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
         )
-        plan_residual = max_(0, slcsp_annual * price_ratio - aca_ptc) * covered
+        plan_residual = where(
+            refund_only, 0, max_(0, slcsp_annual * price_ratio - aca_ptc) * covered
+        )
         person = tax_unit.members
         has_credit = person("is_aca_ptc_eligible", period)
         qualifies = person("ct_covered_connecticut_eligible_person", period)

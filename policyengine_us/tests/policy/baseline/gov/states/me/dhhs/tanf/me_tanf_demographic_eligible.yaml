@@ -122,7 +122,7 @@
     # but the pupil lives alone and fails Rule 118A II E(1).
     me_tanf_demographic_eligible: [true, false, false, false]
 
-- name: A pupil who turns 19 during the year stays a child on the school entry alone.
+- name: A pupil who turns 19 during the year still needs a relative at home.
   period: 2026-08
   input:
     state_code: {2026: ME}
