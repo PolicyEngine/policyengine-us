@@ -1183,3 +1183,36 @@
   output:
     # 12 x ($706.70 less $50, $50, $0.01, $0 and $0 respectively).
     ma_eaedc: [7880.4000, 7880.4000, 8480.2800, 8480.4000, 8480.4000]
+
+- name: EAEDC named ward support cannot use a sibling's exclusion
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *guardian26
+      b: {<<: *ward26, child_support_received: 599.88}
+      c: *ward26
+      d: *guardian26
+      e: {<<: *ward26, child_support_received: 600}
+      f: *ward26
+      g: *guardian26
+      h: {<<: *ward26, child_support_received: 600.12}
+      i: *ward26
+      j: *guardian26
+      k: {<<: *ward26, child_support_received: 1200}
+      l: *ward26
+      m: {<<: *guardian26, child_support_received: 720}
+      n: {<<: *ward26, child_support_received: 1200}
+      o: *ward26
+    tax_units: *limit_units
+    spm_units: *limit_units
+    households:
+      one: {members: *limit_one, state_code: MA}
+      two: {members: *limit_two, state_code: MA}
+      three: {members: *limit_three, state_code: MA}
+      four: {members: *limit_four, state_code: MA}
+      five: {members: *limit_five, state_code: MA}
+  output:
+    # 704.250(GG): 12 x ($706.70 less $0, $0, $0.01, $50 or $60).
+    # In the last home the guardian can use the second ward's $50.
+    ma_eaedc: [8480.4000, 8480.4000, 8480.2800, 7880.4000, 7760.4000]

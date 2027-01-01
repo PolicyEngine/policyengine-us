@@ -221,15 +221,18 @@ def eaedc_unearned_income(person, period, parameters, *, in_unit, total=None):
         return other + person("child_support_received", period)
     annual_support = person("child_support_received", period.this_year)
     support = annual_support.astype(np.float64) / 12
-    # 704.250(GG): allow one exclusion per child in the unit, even when
-    # the caretaker reports the support. Without a total, each applies alone.
+    # 704.250(GG): apply each child's exclusion to their own support first.
+    # Only support reported by adults can use the remaining exclusions.
     p = parameters(period).gov.states.ma.dta.tcap
     children = person("age_in_month", period) < p.eaedc.age_threshold.dependent
-    if total is not None:
-        other = total(other)
-        support = total(support)
-        children = total(children.astype(int))
-    return other + max_(support - children * p.deductions.child_support_received, 0)
+    exclusion = children * p.deductions.child_support_received
+    if total is None:
+        return other + max_(support - exclusion, 0)
+    child_support = where(children, support, 0)
+    excess = total(max_(child_support - exclusion, 0))
+    remaining = total(max_(exclusion - child_support, 0))
+    pooled = total(where(children, 0, support))
+    return total(other) + excess + max_(pooled - remaining, 0)
 
 
 def unearned_and_deemed_income(spm_unit, period, parameters, counted, separate=None):
