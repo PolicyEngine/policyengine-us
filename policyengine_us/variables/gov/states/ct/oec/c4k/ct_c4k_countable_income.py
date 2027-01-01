@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     is_parent_of_child_in_spm_unit,
     linked_child_count,
 )
@@ -30,8 +31,12 @@ def is_adult_or_known_parent(person, period):
     year = period.this_year
     child = child_in_care(person, period)
     is_filer = person("is_tax_unit_head_or_spouse", year)
+    # A sibling on another return does not rule out the filer's own baby.
+    unnamed = person.tax_unit.any(child & ~has_parent_ids(person, year))
     is_parent = is_parent_of_child_in_spm_unit(person, year, child) | (
-        is_filer & person.tax_unit.any(child) & ~shares_parent(person, year, child)
+        is_filer
+        & person.tax_unit.any(child)
+        & (unnamed | ~shares_parent(person, year, child))
     )
     is_adult = person("age", year) >= 18
     return person("ct_c4k_member", period) & (is_adult | is_parent)
