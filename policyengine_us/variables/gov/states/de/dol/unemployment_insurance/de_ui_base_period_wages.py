@@ -21,8 +21,9 @@ class de_ui_base_period_wages(Variable):
     enter $9,200 from the alternate one.
 
     For a later claim, use the new claim's base period, not the earlier one's. If
-    the law takes away wages because of the earlier claim (§ 3315(6)b.), take
-    them out first and then see whether $720 is left in the regular one. The law
+    the claimant falls short of the 10-times test on the regular one, take out the
+    wages lost because of the earlier claim (§ 3315(6)b.) and then see whether
+    $720 is left there. A claimant who meets that test keeps them all. The law
     says that such wages may not "be considered as wages in a subsequent base
     period", so the model reads a regular base period without them as
     insufficient. We found no decision on this. Having no work since an earlier

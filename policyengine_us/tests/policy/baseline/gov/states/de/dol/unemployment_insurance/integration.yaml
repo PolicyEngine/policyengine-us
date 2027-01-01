@@ -216,28 +216,33 @@
 # - Person 3 was paid 4,000 in January 2025, which is lost, 600 in March 2025 and 9,200 in
 #   late pay in November 2025. The regular base period has 600 left, below 720, so the
 #   alternate one applies: 9,200 and 4,600, with 9,200 and 600 left.
-# - Person 4 is the same, but 3,000 of the 9,200 came from a new job.
+# - Person 4 is the same, but was also paid 20,700 in November 2024, and 3,000 of the 9,200
+#   came from a new job. On the regular base period 25,300 / 46 is above the maximum of
+#   450 a week, and 3,000 < 10 x 450, so the wages from before the earlier claim are lost
+#   and 600 is left. The alternate one doesn't reach back to November 2024. Without the
+#   20,700 the regular one would give 4,600 / 46 = 100 a week, 3,000 would pass its test,
+#   and it would apply. Person 5 is person 4 with the regular one entered.
 - name: Case 7, second benefit years on the alternate base period.
   period: 2026
   absolute_error_margin: 0
   input:
-    state_code: [DE, DE, DE, DE]
-    de_ui_high_quarter_wages: [20_700, 20_700, 9_200, 9_200]
-    de_ui_second_high_quarter_wages: [0, 0, 4_600, 4_600]
-    de_ui_base_period_wages: [20_700, 20_700, 13_800, 13_800]
-    de_ui_high_quarter_wages_after_removal: [0, 20_700, 9_200, 9_200]
-    de_ui_second_high_quarter_wages_after_removal: [0, 0, 600, 600]
-    de_ui_base_period_wages_after_removal: [0, 20_700, 9_800, 9_800]
-    unemployment_insurance_has_prior_benefit_year: [true, true, true, true]
-    unemployment_insurance_insured_wages_since_prior_benefit_year: [0, 0, 0, 3_000]
-    weeks_unemployed: [11, 11, 11, 11]
+    state_code: [DE, DE, DE, DE, DE]
+    de_ui_high_quarter_wages: [20_700, 20_700, 9_200, 9_200, 20_700]
+    de_ui_second_high_quarter_wages: [0, 0, 4_600, 4_600, 4_600]
+    de_ui_base_period_wages: [20_700, 20_700, 13_800, 13_800, 25_300]
+    de_ui_high_quarter_wages_after_removal: [0, 20_700, 9_200, 9_200, 600]
+    de_ui_second_high_quarter_wages_after_removal: [0, 0, 600, 600, 0]
+    de_ui_base_period_wages_after_removal: [0, 20_700, 9_800, 9_800, 600]
+    unemployment_insurance_has_prior_benefit_year: [true, true, true, true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [0, 0, 0, 3_000, 3_000]
+    weeks_unemployed: [11, 11, 11, 11, 11]
   output:
     # With all wages, persons 3 and 4 have 13,800 / 46 = 300 a week: 10 x 300 = 3,000.
-    de_ui_meets_requalifying_test: [false, false, false, true]
-    de_ui_monetarily_eligible: [false, true, true, true]
+    de_ui_meets_requalifying_test: [false, false, false, true, false]
+    de_ui_monetarily_eligible: [false, true, true, true, false]
     # 20,700 / 46 = 450. 9,800 / 46 = 213.04 -> 213.
     # Half of 20,700 = 10,350, half of 9,800 = 4,900 and half of 13,800 = 6,900 are each
     # less than 26 times the weekly amount.
-    de_ui_maximum_benefit_amount: [0, 10_350, 4_900, 6_900]
+    de_ui_maximum_benefit_amount: [0, 10_350, 4_900, 6_900, 0]
     # 11 x 450, 11 x 213 and 11 x 300.
-    de_ui: [0, 4_950, 2_343, 3_300]
+    de_ui: [0, 4_950, 2_343, 3_300, 0]

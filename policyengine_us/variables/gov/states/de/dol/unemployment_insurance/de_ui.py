@@ -111,10 +111,11 @@ class de_ui(Variable):
       $4,500 for the 10-times test, $20,700 in two quarters for the highest
       weekly benefit amount and $23,400 in all for the highest maximum benefit.
       The check for typing errors allows for the difference.
-    - The new claim: if the wages left in its regular base period are below
-      $720, describe the alternate one instead, in all six wage inputs. Take the
-      same wages out of it. The 10-times test then uses the weekly benefit amount
-      from all the wages in the alternate one.
+    - The new claim: first put the regular base period to the 10-times test. A
+      claimant who meets it keeps all the wages there. If one falls short and the
+      wages left there are below $720, describe the alternate one instead, in all
+      six wage inputs. Take the same wages out of it. The 10-times test then uses
+      the weekly benefit amount from all the wages in the alternate one.
     - If the regular base period held too few wages, the earlier claim rested
       on the four latest completed quarters instead (§ 3302(3)). That base
       period ended with the last quarter completed before its year began, so
@@ -122,8 +123,10 @@ class de_ui(Variable):
       2025. The pay of October to December 2024 then stays, though the earlier
       claim used it too. We found no rule that takes it out.
     - The dates matter near the end of a quarter. A claim filed Friday, January
-      2, 2026 has a year that began December 28, 2025 and a base period that
-      ended June 30, 2025, so pay from July 1, 2025 to January 1, 2026 is lost.
+      2, 2026 has a year that began December 28, 2025 and a regular base period
+      that ended June 30, 2025, so pay from July 1, 2025 to January 1, 2026 is
+      lost. If that claim rested on the alternate one, which ended September 30,
+      2025, only pay from October 1, 2025 on is lost.
     - A new claim whose year begins six or more quarters after the quarter of
       the earlier filing has none of these wages in its base period, so nothing
       is taken away.
