@@ -1,0 +1,72 @@
+Source: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1391656#page=8
+Pages 8-8, fetched 2026-12-30, text extracted with pdftotext -layout (poppler). pdftotext drops strike-through and underline marks, so deleted and added words both appear.
+PDF SHA256: 637e00003a4737a4e5884c20042d8f40e93b10aae808f46270d2e55b0f7d1dcc
+
+     HB NO. 10                                                                   ENROLLED
+
+ 1          year's standard deduction by the percentage increase in the Consumer Price Index
+
+ 2          United States city average for all urban consumers(CPI-U), as reported by the United
+
+ 3          States Department of Labor, Bureau of Labor Statistics, or its successor, for the
+
+ 4          previous calendar year.
+
+ 5          §295. Tax imposed on individuals; administration
+
+ 6                 A. There is imposed an income tax for each taxable year upon the Louisiana
+
+ 7          income of every individual, whether resident or nonresident. The amount of the tax
+
+ 8          shall be determined from tax tables imposing the maximum tax allowed under the
+
+ 9          rates of tax and brackets set forth in accordance with the provisions of R.S. 47:32
+
+10          promulgated by the secretary under authority of this Section in accordance with the
+
+11          Administrative Procedure Act. However, the tax imposed by this Part shall never
+
+12          exceed the rates of tax and brackets set forth in R.S. 47:32.
+
+13                 B. The secretary shall establish tax tables that calculate the tax owed by
+
+14          taxpayers based upon where their taxable income falls within a range that shall not
+
+15          exceed two hundred fifty dollars. The secretary shall provide in the tax tables that
+
+16          the combined personal exemption, standard deduction, and other exemption
+
+17          deductions in R.S. 47:294 shall be deducted from the lowest bracket. If the combined
+
+18          exemptions and deductions exceed the lowest bracket, the excess shall be deducted
+
+19          from the next lowest bracket. If the combined exemptions and deductions exceed the
+
+20          two lowest brackets, the excess shall be deducted from the next lowest bracket.
+
+21                 C. The secretary of the Department of Revenue shall administer and enforce
+
+22          this Part. and He may adopt, prescribe, and from time to time alter and enforce
+
+23          reasonable rules, orders, and regulations for the purpose of implementing this Part.
+
+24          He The secretary may, upon making a record of his reasons therefor, waive, reduce,
+
+25          or compromise any of the taxes, penalties, or interest or other amounts provided by
+
+26          this Part. Until December 31, 2015, in any case when the penalty exceeds twenty-
+
+27          five thousand dollars, it can be waived by the secretary only after approval by the
+
+28          Board of Tax Appeals. Notwithstanding the provisions of R.S. 47:1508, beginning
+
+29          January 1, 2016, waivers of all penalties exceeding twenty-five thousand dollars
+
+
+
+
+                                           Page 8 of 162
+
+     CODING: Words in struck through type are deletions from existing law; words underscored
+     are additions.
+

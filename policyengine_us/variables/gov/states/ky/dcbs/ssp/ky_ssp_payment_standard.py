@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.ky.dcbs.ssp.ky_ssp_care_receivers import (
+    _ky_ssp_both_receive_care,
+)
 
 
 def _ky_ssp_one_care_recipient(person, period, spouse):
@@ -47,6 +53,26 @@ class ky_ssp_payment_standard(Variable):
         standard = p[category][claim_type][care_receivers]
         spouse = _ssi_spouse_index(person, period.this_year)
         one_care = _ky_ssp_one_care_recipient(person, period, spouse)
-        # The parameter stores half of the one-care couple standard.
-        couple_standard = 2 * p.CARETAKER.COUPLE_BOTH_ELIGIBLE.ONE
-        return where(one_care, couple_standard, standard)
+        # Two caretaker spouses share one standard, so an entry for one of them covers
+        # both. Without one their categories decide. Core fills in ONE for them if
+        # another couple in the calculation has an entry.
+        partner = np.maximum(spouse, 0)
+        entered = reported(person, "ky_ssp_care_receivers", period)
+        says_both = entered & (care_receivers == care_receivers.possible_values.BOTH)
+        both_care = (
+            (category == category.possible_values.CARETAKER)
+            & (claim_type == claim_type.possible_values.COUPLE_BOTH_ELIGIBLE)
+            & (spouse >= 0)
+            & where(
+                entered | entered[partner],
+                says_both | says_both[partner],
+                _ky_ssp_both_receive_care(person, period),
+            )
+        )
+        # The parameter stores half of each couple standard.
+        half_standard = p.CARETAKER.COUPLE_BOTH_ELIGIBLE
+        return select(
+            [one_care, both_care],
+            [2 * half_standard.ONE, half_standard.BOTH],
+            default=standard,
+        )

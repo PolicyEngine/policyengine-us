@@ -345,14 +345,14 @@
     ca_tanf_eligible: true
     ca_calworks_child_care_eligible: true
     ca_capp_eligible: false  # Not CAPP because currently TANF eligible
-    # Part-time rate (childcare_hours_per_week defaults to 0 -> full_time = false)
-    ca_calworks_child_care_full_time: [false, false]
-    # Payment standard: part-time rate for middle age group at child care center
-    ca_calworks_child_care_payment_standard: [0, 793.85]
+    # Stage 1 care without hours entered is full-time (All County Letter 19-99).
+    ca_calworks_child_care_full_time: [false, true]
+    # Full-time monthly ceiling for a three-year-old in a center in Los Angeles
+    ca_calworks_child_care_payment_standard: [0, 1_253.26]
     # Stage 1 payment
-    ca_calworks_child_care_payment: [0, 793.85]
+    ca_calworks_child_care_payment: [0, 1_253.26]
     # Total subsidies: Stage 1 only (no double counting)
-    ca_child_care_subsidies: 793.85
+    ca_child_care_subsidies: 1_253.26
 
 - name: Case 10, YEAR period test for Stage 3 (25 months since exit).
   absolute_error_margin: 0.1
@@ -411,7 +411,59 @@
     ca_tanf_eligible: true
     ca_calworks_child_care_eligible: true
     ca_capp_eligible: false
-    # Annual Stage 1 payment: 793.85 * 12 = 9,526.2
-    ca_calworks_child_care_payment: [0, 9_526.2]
-    # Total subsidies: Stage 1 only = 9,526.2
-    ca_child_care_subsidies: 9_526.2
+    # Annual Stage 1 payment, full-time: 1,253.26 * 12 = 15,039.12
+    ca_calworks_child_care_payment: [0, 15_039.12]
+    # Total subsidies: Stage 1 only = 15,039.12
+    ca_child_care_subsidies: 15_039.12
+
+- name: Case 12, Stage 2 and CAPP payments follow the household's county.
+  absolute_error_margin: 0.01
+  period: 2026-01
+  input:
+    people:
+      marin_parent:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 48_000
+      marin_child:
+        age: 3
+        immigration_status: CITIZEN
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        pre_subsidy_childcare_expenses: 24_000
+      san_diego_parent:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 48_000
+      san_diego_child:
+        age: 3
+        immigration_status: CITIZEN
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+        pre_subsidy_childcare_expenses: 24_000
+    spm_units:
+      marin_unit:
+        members: [marin_parent, marin_child]
+        was_calworks_recipient: true
+        months_since_calworks_exit: 12
+      san_diego_unit:
+        members: [san_diego_parent, san_diego_child]
+        was_calworks_recipient: false
+    households:
+      marin:
+        members: [marin_parent, marin_child]
+        state_code: CA
+        county: MARIN_COUNTY_CA
+      san_diego:
+        members: [san_diego_parent, san_diego_child]
+        state_code: CA
+        county: SAN_DIEGO_COUNTY_CA
+  output:
+    # January 1, 2022 tables, Child Care Centers, 2 through 5 Years, full-time
+    # monthly: Marin 1,619.32, San Diego 1,198.54. Both are below the 2,000
+    # monthly bill, and income under 75% of the state median means no fee.
+    ca_calworks_stage_2: [1_619.32, 0]
+    ca_capp: [0, 1_198.54]
+    ca_child_care_subsidies: [1_619.32, 1_198.54]

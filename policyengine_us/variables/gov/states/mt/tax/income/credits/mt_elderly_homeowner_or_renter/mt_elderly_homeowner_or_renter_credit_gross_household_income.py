@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     unrelated_gross_income,
 )
@@ -9,6 +12,53 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
+
+# Calculated amounts behind a household's income. Once one person's is
+# entered, core stores zero for everybody without an entry.
+CALCULATED_AMOUNTS = (
+    "pre_tax_contributions",
+    "elective_deferral_limit",
+    "elective_deferral_contribution_scale",
+    "traditional_401k_contributions",
+    "traditional_403b_contributions",
+    "dependent_gross_income",
+    "ira_compensation",
+    "traditional_ira_age_eligible",
+    "traditional_ira_contributions",
+    "roth_ira_contributions",
+    "dependent_traditional_ira_deduction",
+    "above_the_line_deductions",
+    "above_the_line_deductions_person",
+    "capped_qualified_tuition_expenses_ald",
+    "excluded_medicaid_waiver_payments",
+)
+
+# What somebody enters for an above-the-line deduction, beside the amounts in
+# PERSON_ABOVE_THE_LINE_DEDUCTIONS.
+DEDUCTION_ENTRIES = [
+    "self_employment_income",
+    "sstb_self_employment_income",
+    "farm_operations_income",
+    "partnership_self_employment_net_earnings",
+    "s_corp_shareholder_medicare_wages",
+    "educator_expense",
+    "alimony_expense",
+    "health_savings_account_ald_person",
+]
+CHARITABLE_ENTRIES = [
+    "charitable_cash_donations",
+    "charitable_cash_donations_50_pct_orgs",
+]
+# A tax unit dependent can't take these. Their own IRA deduction is counted.
+FILER_DEDUCTION_ENTRIES = [
+    "student_loan_interest",
+    "student_loan_interest_ald",
+    "traditional_ira_contributions_desired",
+    "traditional_ira_deduction",
+]
 
 
 class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
@@ -65,16 +115,47 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # business/capital losses never reduce Montana household income.
         # Parent-owned adoption/bond exclusions recorded on dependents
         # remain with the filer under the existing convention.
-        # A dependent's federal AGI also holds their own taxable dependent care
-        # benefits (Form 1040 line 1e). They aren't counted here yet. So the
-        # amounts are the ones without them: no part of the IRA deduction
-        # comes out of the benefits.
-        own = dependent_amounts_without_line_1e(person, period, parameters)
-        own_deductions = add_with_amounts(person, period, deduction_variables, own)
         is_dependent = person("is_tax_unit_dependent", period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        own = dependent_amounts_without_line_1e(person, period, parameters)
+        # A dependent's federal AGI also holds their own taxable dependent care
+        # benefits (Form 1040 line 1e, zero while an exclusion is possible).
+        # Count them with the IRA deduction they support. If anybody entered
+        # one of the calculated amounts, a deduction or an income can be
+        # missing for the others, so the benefits stay out for everybody.
+        care_benefits = 0
+        if not any(
+            has_input_for_period(person.simulation, name, period)
+            for name in CALCULATED_AMOUNTS
+        ):
+            # They also stay out of a home where somebody may have another
+            # deduction. unrelated_gross_income leaves out a partner's, and an
+            # amount that another home enters can set anybody's to zero.
+            ira = "dependent_traditional_ira_deduction"
+            entries = DEDUCTION_ENTRIES + deduction_variables
+            if "charitable_contributions_ald" in ald.deductions:
+                entries = entries + CHARITABLE_ENTRIES
+            deducts = person.filled_array(False)
+            for name in entries:
+                if name != ira:
+                    deducts = deducts | (person(name, period) > 0)
+            for name in FILER_DEDUCTION_ENTRIES:
+                deducts = deducts | (~is_dependent & (person(name, period) > 0))
+            line_1e = dependent_line_1e(person, period, parameters)
+            counted = is_dependent & ~head_or_spouse & (line_1e > 0)
+            counted = counted & ~person.household.any(deducts)
+            # Take off the part of the IRA deduction that rests on the benefits
+            # here, in whole cents, so that no fraction of a cent is left.
+            if ira in deduction_variables:
+                line_1e = line_1e - (np.float64(person(ira, period)) - own[ira])
+            care_benefits = np.float32(counted * np.round(line_1e, 2))
+        own_deductions = add_with_amounts(person, period, deduction_variables, own)
         dependent_income = is_dependent * (
-            # Schedule E stays net for this credit (MCA 15-30-2337).
             own["dependent_gross_income"]
+            + care_benefits
+            # MCA 15-30-2337 includes compensation excluded under IRC 85(c).
+            + dependent_uc_exclusion(person, period, parameters)
+            # Schedule E stays net for this credit (MCA 15-30-2337).
             - person("dependent_gross_income_expense_add_back", period)
             - own_deductions
         )
@@ -86,7 +167,6 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # rest, so all SS is counted once per § 15-30-2337(9)(a)(viii) even
         # when a person is input as both a dependent and the head.
         social_security = person("social_security", period)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         counted_social_security = where(
             is_dependent,
             ~head_or_spouse * own["dependent_taxable_social_security"],
@@ -136,7 +216,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # net amount supplied directly, and the gain is max(0, net +
         # carryover); the carryover is never counted as a gain the parts did
         # not show.
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         long_term_capital_gains = person("long_term_capital_gains", period)
         short_term_capital_gains = person("short_term_capital_gains", period)
         short_term_gains = max_(0, short_term_capital_gains)
@@ -166,8 +246,39 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         )
         counted_by_a_path = ~(is_dependent & head_or_spouse)
         lost_capital_gains = counted_by_a_path * (gains_without_losses - counted_gains)
+
+        # MCA 15-30-2337(9)(b) and Schedule 2EC line 5. Basis excludes
+        # rollovers. Neither can offset another plan or another person's
+        # income, even if the retirement total was entered directly.
+        def exclusion(distribution, basis, rollover=0):
+            return min_(max_(0, distribution), max_(0, basis) + max_(0, rollover))
+
+        excluded = exclusion(
+            person("tax_exempt_401k_distributions", period),
+            person("mt_401k_recovered_basis", period),
+            person("mt_401k_excluded_rollover", period),
+        ) + exclusion(
+            person("tax_exempt_403b_distributions", period),
+            person("mt_403b_recovered_basis", period),
+            person("mt_403b_excluded_rollover", period),
+        )
+        # Keep the open IRA question (including SEPs) unchanged from 2024.
+        if p.ira_basis_applies:
+            excluded = (
+                excluded
+                + exclusion(
+                    person("tax_exempt_ira_distributions", period),
+                    person("mt_ira_recovered_basis", period),
+                )
+                + exclusion(
+                    person("tax_exempt_sep_distributions", period),
+                    person("mt_sep_recovered_basis", period),
+                )
+            )
+        retirement = person("tax_exempt_retirement_distributions", period)
         return (
             sources
+            - min_(max_(0, retirement), excluded)
             + dependent_income
             + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security

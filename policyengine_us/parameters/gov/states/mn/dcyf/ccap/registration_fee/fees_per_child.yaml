@@ -1,0 +1,10 @@
+description: Minnesota pays up to this number of registration fees per child under the Child Care Assistance Program.
+values:
+  2025-01-06: 2
+metadata:
+  unit: int
+  period: year
+  label: Minnesota CCAP annual registration fees per child
+  reference:
+    - title: "Minnesota Maximum Child Care Registration Fees (DHS-6443D) #page 1"
+      href: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6443D-ENG#page=1
