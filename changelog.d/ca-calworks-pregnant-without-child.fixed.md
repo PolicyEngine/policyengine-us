@@ -1,1 +1,0 @@
-CalWORKs now limits aid to the pregnant person's grant when another adult lives in the home and there is no child, and that grant follows each month's wages and maximum payment. A Los Angeles couple expecting their first child with no income receives $10,047 a year in place of $12,360 in 2026.

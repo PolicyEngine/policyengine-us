@@ -1,1 +1,0 @@
-Include the prior-year tax on passive foreign investment company excess distributions from Form 8621 in federal income tax and the AMT comparison. Add the separately reported interest after nonrefundable credits.
