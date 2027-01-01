@@ -10,6 +10,7 @@ class il_tanf_payment_eligible_parent(Variable):
         "https://ftp.ilga.gov/JCAR/AdminCode/089/08900112sections.html",  # 89 Ill. Adm. Code 112.300
         "https://www.dhs.state.il.us/page.aspx?item=13494",  # PM 04-01-04
         "https://www.dhs.state.il.us/page.aspx?item=13506",  # PM 04-01-07-a
+        "https://www.dhs.state.il.us/page.aspx?item=15286",  # PM 08-01-07-c
     )
     defined_for = StateCode.IL
 
@@ -17,4 +18,5 @@ class il_tanf_payment_eligible_parent(Variable):
         adult = person("il_tanf_adult_in_filing_unit", period)
         eligible_requirements = person("il_tanf_payment_eligible_requirements", period)
 
-        return adult & eligible_requirements
+        outside = person("il_tanf_disability_excluded_parent", period)
+        return adult & eligible_requirements & ~outside

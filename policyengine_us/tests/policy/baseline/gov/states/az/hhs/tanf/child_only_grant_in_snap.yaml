@@ -1,0 +1,380 @@
+- name: Only the niece receives aid under 7 CFR 273.5(b)(3)
+  period: 2026
+  input: &home
+    people:
+      aunt: &student {age: 30, is_full_time_college_student: true}
+      niece: &niece
+        age: 12
+        child_support_received: 1800
+        az_tanf_child_only_applicant: &months
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    # Twelve grants of floor($204.30 - $150). Only one SNAP member.
+    tanf: 648
+    snap: 3600
+
+- name: The aunt enters her own share
+  period: 2026
+  input:
+    <<: *home
+    people: {aunt: &entered {<<: *student, tanf_person: 324}, niece: *niece}
+  output: {tanf: 648, snap: 6600}
+
+- name: The household reports receipt
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {unit: {members: [aunt, niece], receives_tanf: *months}}
+  output: {tanf: 648, snap: 6600}
+
+- name: Twenty hours of work independently qualify the student
+  period: 2026
+  input:
+    <<: *home
+    people: {aunt: &worker {<<: *student, weekly_hours_worked_before_lsr: 20}, niece: *niece}
+  output: {tanf: 648, snap: 6600}
+
+- name: Kinship foster aid does not cover all members under 7 CFR 273.2(j)(2)(i)(A)
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &high {age: 45, employment_income: 90000}
+      niece: &foster {<<: *niece, age: 8, az_tanf_kinship_foster_child: *months}
+    spm_units:
+      unit: &electric {members: [aunt, niece], heating_type: ELECTRICITY, pre_subsidy_electricity_expense: 1800}
+  output: {tanf: 648, snap: 0}
+
+- name: The household passes ordinary SNAP tests on lower wages
+  period: 2026
+  input:
+    <<: *home
+    people: {aunt: &low {age: 45, employment_income: 12000}, niece: *niece}
+  output: {tanf: 648, snap: 3738}
+
+- name: A studying parent applies with the child
+  period: 2026
+  input:
+    people: {parent: *student, child: &child {age: 12, child_support_received: 1800}}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: AZ}}
+  output: {snap: 6600}
+
+- name: Reports exceed annual support with no other source listed
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &excess
+        age: 45
+        child_support_received: 1800
+        tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      niece: &applicant {age: 12, az_tanf_child_only_applicant: *months}
+  output: {tanf: 648}
+
+- name: Reports exactly match annual support
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &equal
+        <<: *excess
+        tanf_gross_unearned_income: {2026-01: 150, 2026-02: 150, 2026-03: 150, 2026-04: 150, 2026-05: 150, 2026-06: 150, 2026-07: 150, 2026-08: 150, 2026-09: 150, 2026-10: 150, 2026-11: 150, 2026-12: 150}
+      niece: *applicant
+  output: {tanf: 648}
+
+- name: Two months of unemployment pay beside steady support
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &short_spell
+        <<: *excess
+        unemployment_compensation: 240
+        tanf_gross_unearned_income: {2026-01: 270, 2026-02: 270, 2026-03: 150, 2026-04: 150, 2026-05: 150, 2026-06: 150, 2026-07: 150, 2026-08: 150, 2026-09: 150, 2026-10: 150, 2026-11: 150, 2026-12: 150}
+      niece: *applicant
+  # $240 of unemployment pay came in two months. Support is $150 in each month.
+  # Twelve grants of floor($204.30 - $150) = $54.
+  output: {tanf: 648}
+
+- name: Each family keeps its own reports and student exception
+  period: 2026
+  input:
+    people:
+      a1: *student
+      c1: *niece
+      a2: *entered
+      c2: *niece
+      a3: *student
+      c3: *niece
+      a4: *worker
+      c4: *niece
+      a5: *high
+      c5: *foster
+      a6: *low
+      c6: *niece
+      a7: *student
+      c7: *child
+      a8: *excess
+      c8: *applicant
+      a9: *equal
+      c9: *applicant
+      a10: *short_spell
+      c10: *applicant
+    tax_units: &units
+      u1: &one {members: [a1, c1]}
+      u2: &two {members: [a2, c2]}
+      u3: &three {members: [a3, c3]}
+      u4: &four {members: [a4, c4]}
+      u5: &five {members: [a5, c5]}
+      u6: &six {members: [a6, c6]}
+      u7: &seven {members: [a7, c7]}
+      u8: &eight {members: [a8, c8]}
+      u9: &nine {members: [a9, c9]}
+      u10: &ten {members: [a10, c10]}
+    families: *units
+    spm_units:
+      <<: *units
+      u3: &receipt {<<: *three, receives_tanf: *months}
+      u5: &bill {<<: *electric, members: [a5, c5]}
+    households:
+      h1: &h1 {<<: *one, state_code: AZ}
+      h2: &h2 {<<: *two, state_code: AZ}
+      h3: &h3 {<<: *three, state_code: AZ}
+      h4: &h4 {<<: *four, state_code: AZ}
+      h5: &h5 {<<: *five, state_code: AZ}
+      h6: &h6 {<<: *six, state_code: AZ}
+      h7: &h7 {<<: *seven, state_code: AZ}
+      h8: &h8 {<<: *eight, state_code: AZ}
+      h9: &h9 {<<: *nine, state_code: AZ}
+      h10: &h10 {<<: *ten, state_code: AZ}
+  output:
+    tanf: [648, 648, 648, 648, 648, 648, 284.292, 648, 648, 648]
+    snap: [3600, 6600, 6600, 6600, 0, 3738, 6600, 6600, 6600, 6546]
+
+- name: The same families in reverse order
+  period: 2026
+  input:
+    people:
+      a10: *short_spell
+      c10: *applicant
+      a9: *equal
+      c9: *applicant
+      a8: *excess
+      c8: *applicant
+      a7: *student
+      c7: *child
+      a6: *low
+      c6: *niece
+      a5: *high
+      c5: *foster
+      a4: *worker
+      c4: *niece
+      a3: *student
+      c3: *niece
+      a2: *entered
+      c2: *niece
+      a1: *student
+      c1: *niece
+    tax_units: &reverse {u10: *ten, u9: *nine, u8: *eight, u7: *seven, u6: *six, u5: *five, u4: *four, u3: *three, u2: *two, u1: *one}
+    families: *reverse
+    spm_units: {<<: *reverse, u5: *bill, u3: *receipt}
+    households: {h10: *h10, h9: *h9, h8: *h8, h7: *h7, h6: *h6, h5: *h5, h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  output:
+    tanf: [648, 648, 648, 284.292, 648, 648, 648, 648, 648, 648]
+    snap: [6546, 6600, 6600, 6600, 3738, 0, 6600, 6600, 6600, 3600]
+
+- name: A longer spell of unemployment with steady support
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &spell
+        <<: *excess
+        unemployment_compensation: 1800
+        tanf_gross_unearned_income: {2026-01: 1050, 2026-02: 1050, 2026-03: 150, 2026-04: 150, 2026-05: 150, 2026-06: 150, 2026-07: 150, 2026-08: 150, 2026-09: 150, 2026-10: 150, 2026-11: 150, 2026-12: 150}
+      niece: *applicant
+  # Unemployment pay is $900 in January and February. Support is $150 in each month.
+  # Twelve grants of floor($204.30 - $150) = $54.
+  output: {tanf: 648}
+
+- name: Support stops at midyear and $30 of interest is left out
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &stops
+        <<: *excess
+        child_support_received: 2520
+        tanf_gross_unearned_income: {2026-01: 450, 2026-02: 420, 2026-03: 420, 2026-04: 420, 2026-05: 420, 2026-06: 420, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      niece: *applicant
+  # The reports add up to $2,550. The level is $420, and 6 x $420 = $2,520.
+  # No grant for six months, then 6 x floor($204.30) = $1,224.
+  output: {tanf: 1224}
+
+- name: One cent of other income in each month without support
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt:
+        <<: *excess
+        tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 0.01, 2026-08: 0.01, 2026-09: 0.01, 2026-10: 0.01, 2026-11: 0.01, 2026-12: 0.01}
+      niece: *applicant
+  # The level is ($1,800 - 6 x $0.01) / 6 = $299.99.
+  # No grant for six months, then 6 x floor($204.30 - $0.01) = $1,224.
+  output: {tanf: 1224}
+
+- name: Uneven reports add up to the support exactly
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt:
+        <<: *excess
+        tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      niece: *applicant
+  # No grant for six months, then 6 x floor($204.30) = $1,224.
+  output: {tanf: 1224}
+
+- name: Six reports above the support and no entry for the other months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt:
+        <<: *excess
+        tanf_gross_unearned_income: {2026-01: 301, 2026-02: 301, 2026-03: 301, 2026-04: 301, 2026-05: 301, 2026-06: 301}
+      niece: *applicant
+  # The level is $1,800 / 6 = $300, so no support is left for the other six months.
+  # 6 x floor($204.30) = $1,224.
+  output: {tanf: 1224}
+
+- name: The level leaves the smallest grant that is paid
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: {<<: *excess, child_support_received: 2331.6}
+      niece: *applicant
+  # Twelve reports of $300. The level is $2,331.60 / 12 = $194.30.
+  # Twelve grants of $204.30 - $194.30 = $10.
+  output: {tanf: 120}
+
+- name: The level leaves one cent less than the smallest grant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: {<<: *excess, child_support_received: 2331.72}
+      niece: *applicant
+  # The level is $2,331.72 / 12 = $194.31. A grant of $9.99 isn't paid.
+  output: {tanf: 0}
+
+- name: The aunt gets SSI in four months and the niece gets cash aid
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &ssi_aunt
+        age: 21
+        is_disabled: true
+        is_full_time_college_student: true
+        employment_income: 27600
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      niece: &no_support {age: 12, az_tanf_child_only_applicant: *months}
+  output:
+    # Twelve grants of floor($204.30).
+    tanf: 2448
+    # In January and February $2,300 + $994 + $204 = $3,498 is above 185% of the
+    # poverty line, $3,260.63. Everybody gets SSI or cash aid under 7 CFR
+    # 273.2(j)(2)(i)(E), so the smallest allotment is due. It is due in the other
+    # months too: 9 x $24 + 3 x $25 = $291.
+    snap: 291
+
+- name: The aunt can't be a SNAP member because of her immigration status
+  period: 2026
+  input:
+    <<: *home
+    people:
+      aunt: &undocumented {<<: *high, immigration_status: UNDOCUMENTED}
+      niece: *foster
+  output:
+    # The niece is the only SNAP member, and she gets cash aid (7 CFR
+    # 273.2(j)(2)(ix)(A)). 30% of $7,500 / 2 x 80% is above her full allotment, so
+    # she gets the smallest one: 9 x $24 + 3 x $25 = $291.
+    tanf: 648
+    snap: 291
+
+- name: The aunt enters that she has no share of the grant
+  period: 2026
+  input:
+    <<: *home
+    people: {aunt: {<<: *high, tanf_person: 0}, niece: *foster}
+  # An entered zero doesn't make her a recipient, so her wages count.
+  output: {tanf: 648, snap: 0}
+
+- name: Reports, SSI and immigration status stay with each family
+  period: 2026
+  input:
+    people:
+      a1: *spell
+      c1: *applicant
+      a2: *stops
+      c2: *applicant
+      a3: *ssi_aunt
+      c3: *no_support
+      a4: *undocumented
+      c4: *foster
+      a5: *high
+      c5: *foster
+    tax_units: &few {u1: *one, u2: *two, u3: *three, u4: *four, u5: *five}
+    families: *few
+    spm_units: *few
+    households: {h1: *h1, h2: *h2, h3: *h3, h4: *h4, h5: *h5}
+  output:
+    tanf: [648, 1224, 2448, 648, 648]
+    # First family: ($1,800 + $1,800 + $648) / 12 = $354 a month.
+    # $546 - 30% x ($354 - $209) = $502.50 and $562 - 30% x ($354 - $217) = $520.90,
+    # so 9 x $502 + 3 x $520 = $6,078.
+    # Second family: ($2,520 + $1,224) / 12 = $312 a month.
+    # $546 - 30% x ($312 - $209) = $515.10 and $562 - 30% x ($312 - $217) = $533.50,
+    # so 9 x $515 + 3 x $533 = $6,234.
+    snap: [6078, 6234, 291, 291, 0]
+
+- name: The same five families in reverse order
+  period: 2026
+  input:
+    people:
+      a5: *high
+      c5: *foster
+      a4: *undocumented
+      c4: *foster
+      a3: *ssi_aunt
+      c3: *no_support
+      a2: *stops
+      c2: *applicant
+      a1: *spell
+      c1: *applicant
+    tax_units: &back {u5: *five, u4: *four, u3: *three, u2: *two, u1: *one}
+    families: *back
+    spm_units: *back
+    households: {h5: *h5, h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  output:
+    tanf: [648, 648, 2448, 1224, 648]
+    snap: [0, 291, 291, 6234, 6078]
