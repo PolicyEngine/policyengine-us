@@ -23,4 +23,4 @@ class nc_net_operating_loss_deduction(Variable):
             period,
             {"nc_net_operating_loss_deduction": np.zeros(tax_unit.count)},
         )
-        return min_(loss, max_(0, branch.calculate("nc_taxable_income", period)))
+        return min_(loss, max_(0, branch.tax_unit("nc_taxable_income", period)))

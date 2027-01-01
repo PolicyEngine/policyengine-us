@@ -30,9 +30,9 @@ class mi_net_operating_loss_deduction(Variable):
         # Form 5674 lines 7 and 9 use the full base before exemptions.
         income = max_(
             0,
-            branch.calculate("adjusted_gross_income", period)
-            + branch.calculate("mi_additions", period)
-            - branch.calculate("mi_subtractions", period),
+            branch.tax_unit("adjusted_gross_income", period)
+            + branch.tax_unit("mi_additions", period)
+            - branch.tax_unit("mi_subtractions", period),
         )
         p = parameters(period).gov.states.mi.tax.income.net_operating_loss
         return min_(income, old_loss + min_(new_loss, p.limit_rate * income))

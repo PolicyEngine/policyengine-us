@@ -30,7 +30,7 @@ class ga_net_operating_loss_deduction(Variable):
             period,
             {"ga_net_operating_loss_deduction": np.zeros(tax_unit.count)},
         )
-        income = max_(0, branch.calculate("ga_taxable_income", period))
+        income = max_(0, branch.tax_unit("ga_taxable_income", period))
         p = parameters(period).gov.states.ga.tax.income.net_operating_loss
         used = min_(old_loss, income)
         return used + min_(new_loss, p.limit_rate * (income - used))

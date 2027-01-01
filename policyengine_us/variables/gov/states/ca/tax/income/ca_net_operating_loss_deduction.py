@@ -46,8 +46,8 @@ class ca_net_operating_loss_deduction(Variable):
         )
         # FTB 3805V Part II restores the capital loss before flooring income.
         modified_income = (
-            branch.calculate("ca_agi", period)
-            - branch.calculate("ca_deductions", period)
-            + branch.calculate("limited_capital_loss", period)
+            branch.tax_unit("ca_agi", period)
+            - branch.tax_unit("ca_deductions", period)
+            + branch.tax_unit("limited_capital_loss", period)
         )
         return min_(loss, max_(0, modified_income))

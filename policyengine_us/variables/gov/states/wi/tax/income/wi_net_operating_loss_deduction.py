@@ -27,4 +27,4 @@ class wi_net_operating_loss_deduction(Variable):
             period,
             {"wi_net_operating_loss_deduction": np.zeros(tax_unit.count)},
         )
-        return min_(loss, max_(0, branch.calculate("wi_taxable_income", period)))
+        return min_(loss, max_(0, branch.tax_unit("wi_taxable_income", period)))
