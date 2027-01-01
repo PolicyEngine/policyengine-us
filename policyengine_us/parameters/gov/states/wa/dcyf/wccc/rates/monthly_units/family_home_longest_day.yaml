@@ -1,0 +1,17 @@
+description: Washington uses these usual daily hour limits to estimate scheduled care in a licensed family home when daily hours are missing under the Working Connections Child Care program.
+metadata:
+  propagate_metadata_to_children: true
+  unit: hour
+  period: day
+  label: Washington WCCC family home daily care hour limits
+  reference:
+    - title: WAC 110-15-0190(4) and (7), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190
+    - title: WAC 110-300-0455(1), Maximum hours of care
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-300-0455
+
+FULL_DAY:
+  2023-07-01: 10
+# A half day is strictly less than five hours.
+HALF_DAY:
+  2023-07-01: 5

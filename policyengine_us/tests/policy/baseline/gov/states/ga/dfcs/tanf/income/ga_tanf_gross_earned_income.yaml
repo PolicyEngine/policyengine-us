@@ -260,3 +260,117 @@
       2026-06: false
     ga_tanf:
       2026-06: 0
+
+- name: Managed rent qualifies for the work deduction at twenty weekly hours
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, rental_income: 3600, ga_tanf_rental_management_hours: 20}
+      child: {age: 10}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    # $3,600 / 12 - $250 = $50. Grant = min($235, $356 - $50).
+    ga_tanf_gross_earned_income: [300, 0]
+    ga_tanf_gross_unearned_income: [0, 0]
+    ga_tanf_countable_income: 50
+    ga_tanf: 235
+
+- name: Management hours and supplied earnings stay with each owner
+  period: 2025-01
+  input:
+    people:
+      first: {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 19}
+      second: {age: 33, rental_income: 3600, ga_tanf_rental_management_hours: 21, employment_income_before_lsr: 1200}
+      third: {age: 40, rental_income: 3600, ga_tanf_rental_management_hours: 20, tanf_gross_earned_income: 350}
+      fourth: {age: 38, rental_income: 3600}
+    spm_units:
+      one: {members: [first, second]}
+      two: {members: [third, fourth]}
+    households:
+      one: {members: [first, second], state_code: GA}
+      two: {members: [third, fourth], state_code: GA}
+  output:
+    # 19 hours and omitted hours leave $300 unearned. The second owner
+    # gets one $250 deduction on $300 + $100. The third supplied a total.
+    ga_tanf_gross_earned_income: [0, 400, 350, 0]
+    ga_tanf_gross_unearned_income: [300, 0, 0, 300]
+    ga_tanf_earned_income_after_disregard: [0, 150, 100, 0]
+
+- name: Zero rent and losses create no managed earnings
+  period: 2025-01
+  input:
+    people:
+      first: {age: 35, rental_income: 0, ga_tanf_rental_management_hours: 20}
+      second: {age: 33, rental_income: -1200, ga_tanf_rental_management_hours: 21}
+    households:
+      home: {members: [first, second], state_code: GA}
+  output:
+    # Neither owner has positive rent. The existing loss stays at -$1,200 / 12.
+    ga_tanf_managed_rental_income: [0, 0]
+    ga_tanf_gross_unearned_income: [0, -100]
+
+- name: Georgia households managing rent just below, at and above 20 weekly hours
+  period: 2025-01
+  input:
+    people:
+      below: {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 19.99}
+      at: {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 20}
+      above: {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 20.01}
+      first: {age: 9}
+      second: {age: 9}
+      third: {age: 9}
+    tax_units:
+      one: {members: [below, first]}
+      two: {members: [at, second]}
+      three: {members: [above, third]}
+    spm_units:
+      one: {members: [below, first], is_tanf_enrolled: true}
+      two: {members: [at, second], is_tanf_enrolled: true}
+      three: {members: [above, third], is_tanf_enrolled: true}
+    households:
+      one: {members: [below, first], state_code: GA}
+      two: {members: [at, second], state_code: GA}
+      three: {members: [above, third], state_code: GA}
+  output:
+    # $3,600 / 12 = $300. Below 20 hours, $356 - $300 = $56.
+    # At 20 hours or more, min($235, $356 - ($300 - $250)) = $235.
+    ga_tanf: [56, 235, 235]
+
+- name: Enrolled parent managing rent for 19 hours a week in 2025
+  period: 2025
+  input: &rental_family
+    people:
+      parent: &rental_parent {age: 35, rental_income: 3600, ga_tanf_rental_management_hours: 19}
+      child: &rental_child {age: 8}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    # Section 1540 treats $3,600 / 12 as unearned. 12 × ($356 - $300).
+    ga_tanf: 672
+
+- name: Enrolled parent managing rent for 20 hours a week in 2025
+  period: 2025
+  input:
+    <<: *rental_family
+    people:
+      parent: {<<: *rental_parent, ga_tanf_rental_management_hours: 20}
+      child: *rental_child
+  output:
+    # At 20 hours the rent is earned. 12 × min($235, $356 - ($300 - $250)).
+    ga_tanf: 2_820
+
+- name: Enrolled parent managing rent for 21 hours a week in 2025
+  period: 2025
+  input:
+    <<: *rental_family
+    people:
+      parent: {<<: *rental_parent, ga_tanf_rental_management_hours: 21}
+      child: *rental_child
+  output:
+    # Above 20 hours the same $250 deduction leaves the full 12 × $235.
+    ga_tanf: 2_820

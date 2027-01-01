@@ -1,0 +1,225 @@
+- name: A citizen parent cannot qualify through an undocumented only child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, immigration_status: {2026: UNDOCUMENTED}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # Sections 9.3 and 9.4 exclude the only child, leaving no group and $0.
+    nm_works_demographic_eligible: false
+    nm_works: 0.0000
+
+- name: A permanent resident child qualifies without a five-year wait
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # State funds cover the wait. The two-person grant is $439 - $0.
+    nm_works_demographic_eligible: true
+    nm_works: 439.0000
+
+- name: An omitted child status defaults to citizen
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # The citizen child qualifies. Two people receive $439 - $0.
+    nm_works_demographic_eligible: true
+    nm_works: 439.0000
+
+- name: Temporary Protected Status alone does not qualify the child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 6, immigration_status: {2026: TPS}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # TPS is outside the qualified list, so no child qualifies and aid is $0.
+    nm_works_demographic_eligible: false
+    nm_works: 0.0000
+
+- name: A citizen child qualifies alongside an undocumented parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: 6}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # One citizen dependent meets the child requirement on their own.
+    nm_works_demographic_eligible: true
+
+- name: One citizen sibling meets the child requirement
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      older: {age: 6, immigration_status: {2026: UNDOCUMENTED}}
+      younger: {age: 3}
+    tax_units:
+      unit: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger]}
+    households:
+      home: {members: [parent, older, younger], state_code: {2026: NM}}
+  output:
+    # The younger child counts, leaving one qualifying child out of two.
+    nm_works_demographic_eligible: true
+
+- name: Verified pregnancy qualifies in month seven with an undocumented child
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: {2026-01: 6, 2026-02: 7}
+        nm_works_pregnancy_medically_verified: {2026-01: true, 2026-02: true}
+        nm_works_unborn_child_eligible: {2026-01: true, 2026-02: true}
+      child: {age: {2026: 6}, immigration_status: {2026: UNDOCUMENTED}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # No child counts. Month 6 is below 7 and month 7 meets the minimum.
+    nm_works_demographic_eligible: {2026-01: false, 2026-02: true}
+
+- name: The child status requirement begins in July 2024
+  period: 2024-06
+  input:
+    people:
+      parent: {age: {2024: 35}}
+      child: {age: {2024: 6}, immigration_status: {2024: UNDOCUMENTED}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: NM}}
+  output:
+    # June counts the six-year-old. The July plan excludes the only child.
+    nm_works_demographic_eligible: {2024-06: true, 2024-07: false}
+
+- name: Neither undocumented family member qualifies
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: 6, immigration_status: {2026: UNDOCUMENTED}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # Zero eligible members means a $0 grant under either rule.
+    nm_works: 0.0000
+
+- name: Child status affects only the child's own family
+  period: 2026-01
+  input:
+    people:
+      a: {age: 35}
+      a_child: {age: 6, immigration_status: {2026: UNDOCUMENTED}}
+      b: {age: 35}
+      b_child: {age: 6, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}}
+      c: {age: 30}
+      c_child: {age: 3}
+    tax_units:
+      first: {members: [a, a_child]}
+      second: {members: [b, b_child]}
+      third: {members: [c, c_child]}
+    spm_units:
+      first: {members: [a, a_child]}
+      second: {members: [b, b_child]}
+      third: {members: [c, c_child]}
+    households:
+      first: {members: [a, a_child], state_code: {2026: NM}}
+      second: {members: [b, b_child], state_code: {2026: NM}}
+      third: {members: [c, c_child], state_code: {2026: NM}}
+  output:
+    # No group pays $0. The resident and citizen families each get $439 - $0.
+    nm_works: [0.0000, 439.0000, 439.0000]
+
+- name: Reversing family order preserves each grant
+  period: 2026-01
+  input:
+    people:
+      c: {age: 30}
+      c_child: {age: 3}
+      b: {age: 35}
+      b_child: {age: 6, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}}
+      a: {age: 35}
+      a_child: {age: 6, immigration_status: {2026: UNDOCUMENTED}}
+    tax_units:
+      first: {members: [c, c_child]}
+      second: {members: [b, b_child]}
+      third: {members: [a, a_child]}
+    spm_units:
+      first: {members: [c, c_child]}
+      second: {members: [b, b_child]}
+      third: {members: [a, a_child]}
+    households:
+      first: {members: [c, c_child], state_code: {2026: NM}}
+      second: {members: [b, b_child], state_code: {2026: NM}}
+      third: {members: [a, a_child], state_code: {2026: NM}}
+  output:
+    # Citizen and resident families get $439 - $0 each. The last gets $0.
+    nm_works: [439.0000, 439.0000, 0.0000]
+
+- name: A grandmother cannot qualify through an undocumented grandchild
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 63, person_id: 1}
+      grandchild:
+        age: 5
+        person_id: 2
+        parent_1_id: 99
+        immigration_status: {2026: UNDOCUMENTED}
+    tax_units:
+      unit: {members: [grandmother, grandchild]}
+    spm_units:
+      family: {members: [grandmother, grandchild]}
+    households:
+      home: {members: [grandmother, grandchild], state_code: {2026: NM}}
+  output:
+    # The relative can provide care, but no child can join the group. Aid is $0.
+    nm_works: 0.0000

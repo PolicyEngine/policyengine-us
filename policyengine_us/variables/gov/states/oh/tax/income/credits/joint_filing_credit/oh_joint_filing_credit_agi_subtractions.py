@@ -2,19 +2,12 @@ from policyengine_us.model_api import *
 
 
 def _exclusions_are_known(person, period):
-    """Joint filers whose Ohio AGI has no unspecified adjustment.
-
-    An amount in oh_other_additions or oh_other_subtractions may be
-    interest, so the exclusion can't be worked out for its owner.
-    """
+    """Joint filers from 2021, whose excluded income in Ohio AGI is worked out."""
     if period.start.year < 2021:
         return np.zeros(person.count, dtype=bool)
     status = person.tax_unit("filing_status", period)
-    return (
-        (status == status.possible_values.JOINT)
-        & ~person("is_tax_unit_dependent", period)
-        & (person("oh_other_additions", period) == 0)
-        & (person("oh_other_subtractions", period) == 0)
+    return (status == status.possible_values.JOINT) & ~person(
+        "is_tax_unit_dependent", period
     )
 
 
@@ -40,6 +33,11 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                 person("taxable_interest_income", period)
                 - person("us_govt_interest_person", period),
             )
+            # An unspecified addition may be interest too.
+            additions = max_(0, person("oh_other_additions", period))
+            ohio_interest = min_(
+                person("interest_income", period), ohio_interest + additions
+            )
 
         if deduct_losses and period.start.year >= 2021:
             # Match loss_ald_person, including capital losses offsetting gains.
@@ -54,6 +52,7 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
             allowed_loss = capital_part * share
             business_part = max_(0, person("loss_ald_person", period) - allowed_loss)
             rent = person("rental_income", period)
+            farm_rent = person("farm_rent_income", period)
 
         included = 0
         for source in p.agi_subtractions:
@@ -72,5 +71,10 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                     # Section 461(l) can limit the loss included in AGI.
                     net_rent = max_(rent, 0) - min_(max_(-rent, 0), business_part)
                     amount = where(known, net_rent, amount)
+                elif deduct_losses and source == "farm_rent_income":
+                    # Other rental losses use the deductible loss first.
+                    left = max_(business_part - max_(-rent, 0), 0)
+                    farm_loss = min_(max_(-farm_rent, 0), left)
+                    amount = where(known, max_(farm_rent, 0) - farm_loss, amount)
             included = included + amount
         return included
