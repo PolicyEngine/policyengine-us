@@ -1,1 +1,0 @@
-Fixed Maryland Temporary Cash Assistance overpayments when yearly earnings entered as a total lost a dollar in the weekly calculation. In 2026, a new applicant with two children and $12,584 of wages now receives $0 instead of $2,340 a year, and one with one child and $2,080 of wages receives $6,192 instead of $6,228.

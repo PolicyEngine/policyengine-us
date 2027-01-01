@@ -584,8 +584,10 @@ RULED_READS = {
     },
     # January and February compare last year's amounts with this year's, count a
     # rise in the claimant's own Social Security at once and need a payment in
-    # November and December (_hi_oss_budget_month.py).
-    "hi_oss": {"social_security", "ssi"},
+    # November and December (_hi_oss_budget_month.py). A need-based veterans
+    # pension is taken out of unearned income and counted in full, without the
+    # general exclusion. All of it reduces the payment, so no source counts twice.
+    "hi_oss": {"social_security", "ssi", "veterans_benefits"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     # Idaho restores a farm loss that SSI takes off other income. Idaho and
