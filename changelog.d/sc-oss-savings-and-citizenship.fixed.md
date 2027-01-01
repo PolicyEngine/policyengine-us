@@ -1,1 +1,1 @@
-Apply SSI citizenship or qualifying noncitizen requirements and the individual SSI resource limit to South Carolina Optional State Supplementation applicants who do not receive SSI.
+Apply SSI citizenship or qualifying noncitizen requirements and the individual SSI resource limit to South Carolina Optional State Supplementation applicants who do not receive SSI. Trafficking victims with T status qualify. Permanent residents who are veterans or on active duty, and their spouses and dependent children, qualify without 40 quarters of work.

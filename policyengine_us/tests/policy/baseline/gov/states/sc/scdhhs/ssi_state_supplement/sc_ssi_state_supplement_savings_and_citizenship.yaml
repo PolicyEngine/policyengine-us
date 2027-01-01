@@ -383,3 +383,226 @@
     sc_ssi_state_supplement_facility_has_agreement: true
   output:
     sc_ssi_state_supplement: 3_888.0000  # Citizen with $0 resources gets 12 x $324
+
+- name: A refugee keeps the supplement beside a home that enters the SSI status
+  period: 2026
+  input:
+    people:
+      entered: &entered
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 32
+        is_ssi_qualified_noncitizen: true
+      refugee: &refugee
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: REFUGEE
+    households:
+      entered: &entered_home {members: [entered], state_code: SC}
+      refugee: &refugee_home {members: [refugee], state_code: SC}
+  output:
+    # The entry decides for the first resident, the status for the second: 12 x $324.
+    sc_ssi_state_supplement: [3_888.0000, 3_888.0000]
+
+- name: A refugee keeps the supplement before a home that enters the SSI status
+  period: 2026
+  input:
+    people:
+      refugee: *refugee
+      entered: *entered
+    households:
+      refugee: *refugee_home
+      entered: *entered_home
+  output:
+    sc_ssi_state_supplement: [3_888.0000, 3_888.0000]
+
+- name: Another home's entry doesn't qualify an undocumented resident
+  period: 2026
+  input:
+    people:
+      entered: *entered
+      undocumented: &undocumented
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: UNDOCUMENTED
+    households:
+      entered: *entered_home
+      undocumented: &undocumented_home {members: [undocumented], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [3_888.0000, 0.0000]  # No qualifying status for the second
+
+- name: A refugee past seven years who answers no beside a refugee without an answer
+  period: 2026
+  input:
+    people:
+      past: &past
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: REFUGEE
+        is_ssi_qualified_noncitizen: false
+      refugee: *refugee
+    households:
+      past: &past_home {members: [past], state_code: SC}
+      refugee: *refugee_home
+  output:
+    # 8 USC 1612(a)(2)(A) ends after seven years for the first resident only.
+    sc_ssi_state_supplement: [0.0000, 3_888.0000]
+
+- name: A refugee without an answer before a refugee past seven years who answers no
+  period: 2026
+  input:
+    people:
+      refugee: *refugee
+      past: *past
+    households:
+      refugee: *refugee_home
+      past: *past_home
+  output:
+    sc_ssi_state_supplement: [3_888.0000, 0.0000]
+
+- name: Bank savings count beside a home that enters SSI resources
+  period: 2026
+  input:
+    people:
+      entered: &resources
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        ssi_countable_resources: 2_000
+      saver: &saver
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        bank_account_assets: 2_000.01
+    households:
+      entered: &resources_home {members: [entered], state_code: SC}
+      saver: &saver_home {members: [saver], state_code: SC}
+  output:
+    # $2,000 entered qualifies for 12 x $324, and $2,000.01 in the bank is over.
+    sc_ssi_state_supplement: [3_888.0000, 0.0000]
+
+- name: Bank savings count before a home that enters SSI resources
+  period: 2026
+  input:
+    people:
+      saver: *saver
+      entered: *resources
+    households:
+      saver: *saver_home
+      entered: *resources_home
+  output:
+    sc_ssi_state_supplement: [0.0000, 3_888.0000]
+
+- name: Entered SSI resources count instead of the resident's bank savings
+  period: 2026
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+    pension_income: 18_000
+    bank_account_assets: 1_000
+    ssi_countable_resources: 2_000.01
+  output:
+    sc_ssi_state_supplement: 0.0000  # $2,000.01 > $2,000
+
+- name: Trafficking victim with T status
+  period: 2026
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+    pension_income: 18_000
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+  output:
+    # 22 USC 7105(b)(1)(A) gives the benefits of a refugee: 12 x $324.
+    sc_ssi_state_supplement: 3_888.0000
+
+- name: Trafficking victim whose own answer is no
+  period: 2026
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+    pension_income: 18_000
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    is_ssi_qualified_noncitizen: false
+  output:
+    sc_ssi_state_supplement: 0.0000  # No certification, or past seven years
+
+- name: Battered noncitizen without work quarters
+  period: 2026
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+    pension_income: 18_000
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+  output:
+    # 8 USC 1612(a)(1) bars SSI without one of the exceptions in (a)(2).
+    sc_ssi_state_supplement: 0.0000
+
+- name: Veteran with a green card and 39 quarters
+  period: 2026
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+    pension_income: 18_000
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 39
+    is_veteran: true
+  output:
+    sc_ssi_state_supplement: 3_888.0000  # 8 USC 1612(a)(2)(C): 12 x $324
+
+- name: The spouse of a veteran needs no quarters and a neighbor does
+  period: 2026
+  input:
+    people:
+      veteran: &veteran
+        age: 71
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        is_veteran: true
+      spouse: &short
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 32
+      neighbor: *short
+    marital_units:
+      couple: &couple {members: [veteran, spouse]}
+      neighbor: &single {members: [neighbor]}
+    tax_units:
+      couple: &joint {members: [veteran, spouse]}
+      neighbor: &own_return {members: [neighbor]}
+    households:
+      couple: &couple_home {members: [veteran, spouse], state_code: SC}
+      neighbor: &neighbor_home {members: [neighbor], state_code: SC}
+  output:
+    # 8 USC 1612(a)(2)(C)(iii) covers the spouse. The neighbor has 32 < 40.
+    sc_ssi_state_supplement: [3_888.0000, 3_888.0000, 0.0000]
+
+- name: A neighbor with 32 quarters before a veteran's spouse
+  period: 2026
+  input:
+    people:
+      neighbor: *short
+      veteran: *veteran
+      spouse: *short
+    marital_units:
+      neighbor: *single
+      couple: *couple
+    tax_units:
+      neighbor: *own_return
+      couple: *joint
+    households:
+      neighbor: *neighbor_home
+      couple: *couple_home
+  output:
+    sc_ssi_state_supplement: [0.0000, 3_888.0000, 3_888.0000]

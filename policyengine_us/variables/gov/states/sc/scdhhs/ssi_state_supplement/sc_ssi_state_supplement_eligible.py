@@ -1,8 +1,24 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import round_to_cents
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
     ssi_age_reached,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_qualified_noncitizen import (
+    ssi_qualified_noncitizen,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.waiting_period.is_snap_alien_military_connected import (
+    military_connected,
+)
+
+
+def own_or_worked_out(person, name, year, worked_out):
+    """The stored value, or the worked-out one where only another home enters it.
+
+    Core stores zero or false for everybody who leaves out such an entry.
+    """
+    own = reported(person, name, year)
+    return where(own | ~own.any(), person(name, year), worked_out)
 
 
 class sc_ssi_state_supplement_eligible(Variable):
@@ -17,6 +33,9 @@ class sc_ssi_state_supplement_eligible(Variable):
         "https://img1.scdhhs.gov/mppm/SCMPPM/Chapter_402.docx",
         "https://www.ecfr.gov/current/title-20/section-416.1205",
         "https://www.ecfr.gov/current/title-20/section-416.202",
+        "https://uscode.house.gov/us/usc/t8/s1612/#a-2-C",
+        "https://uscode.house.gov/us/usc/t22/s7105/#b-1-A",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500502111",
         "https://www.scdhhs.gov/communications/social-security-and-supplemental-security-income-cost-living-adjustment-increases-0",
     )
     defined_for = StateCode.SC
@@ -32,19 +51,37 @@ class sc_ssi_state_supplement_eligible(Variable):
         countable_income = person("sc_ssi_state_supplement_countable_income", period)
         ssi = person("ssi", period)
         receives_ssi = (ssi > 0) | person("receives_ssi", period)
-        status = person("immigration_status", period.this_year)
-        citizen = status == status.possible_values.CITIZEN
-        immigration_eligible = citizen | person(
-            "is_ssi_qualified_noncitizen", period.this_year
+        year = period.this_year
+        status = person("immigration_status", year)
+        statuses = status.possible_values
+        own_answer = reported(person, "is_ssi_qualified_noncitizen", year)
+        qualified = own_or_worked_out(
+            person,
+            "is_ssi_qualified_noncitizen",
+            year,
+            ssi_qualified_noncitizen(person, year, parameters),
+        )
+        # SSI accepts trafficking victims like refugees (22 U.S.C. 7105(b)(1)(A))
+        # and asks no quarters of permanent residents who served, or of their
+        # families (8 U.S.C. 1612(a)(2)(C)). A resident's own answer comes first.
+        accepted = (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION) | (
+            (status == statuses.LEGAL_PERMANENT_RESIDENT)
+            & military_connected(person, year, parameters)
+        )
+        immigration_eligible = (
+            (status == statuses.CITIZEN) | qualified | (accepted & ~own_answer)
         )
         # Manual 403.06 exempts SSI recipients from resource checks. Count
         # only the resident's resources: 402.07 excludes a spouse living
         # elsewhere and 126-920(B) treats two resident spouses individually.
-        resources = round_to_cents(person("ssi_countable_resources", period.this_year))
-        resource_limit = parameters(
-            period
-        ).gov.ssa.ssi.eligibility.resources.limit.individual
-        resource_eligible = resources <= resource_limit
+        p_resources = parameters(period).gov.ssa.ssi.eligibility.resources
+        resources = own_or_worked_out(
+            person,
+            "ssi_countable_resources",
+            year,
+            add(person, year, p_resources.countable),
+        )
+        resource_eligible = round_to_cents(resources) <= p_resources.limit.individual
         income_eligible = (countable_income + ssi) < nil
         # 126-920(A)(6): the home has a participation agreement with the state.
         has_agreement = person("sc_ssi_state_supplement_facility_has_agreement", period)
