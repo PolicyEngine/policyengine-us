@@ -1,3 +1,88 @@
+## [2.306.23] - 2027-01-01
+
+### Fixed
+
+- Ohio's gross income limit for SNAP categorical eligibility is 200 percent of the poverty guideline from October 1, 2024, also for households without an elderly or disabled member, and is rounded up to the next dollar as in the state's tables.
+- From 2015, an adult marked `is_related_to_head_or_spouse: false` no longer takes the filer's or spouse's place when another candidate is related. Earlier years keep the previous filing status so employee payroll tax can still be calculated. Where marital units are left out, SSI follows the entry in earlier years too. A shared marital unit, entered tax roles or a return entered as `JOINT` without marital units still settle the couple. Benefits that use the inferred spouse follow the same change. In California in 2026, a filer earning $3,200 who supports an unrelated adult receiving $1,246 in disability pay before retirement age gets $206 of CalEITC instead of $288, down $82 a year. In Texas in 2025, a filer earning $40,000 who supports an unrelated adult with no income owes $2,171.50 in federal income tax instead of $850, up $1,321.50 a year.
+
+  Two input errors can move results further from the law. If unrelated adults earning $40,000 and $50,000 share one Texas return in 2025, `income_tax` is now $2,671.50 instead of $6,543. The second adult's $3,871.50 moves to `dependent_income_tax`, which the household's total tax includes. State income tax can leave that adult out, $1,535 in Pennsylvania. Give each earner a tax unit. If a married couple has separate marital units and one spouse is marked unrelated, the same $40,000 single-earner example can overstate tax by $1,321.50 a year. Give the couple one marital unit. Without a relationship entry, an unrelated adult can still be inferred as a spouse. Set `is_related_to_head_or_spouse: false` or supply the dependent role.
+
+
+## [2.306.22] - 2027-01-01
+
+### Changed
+
+- Parameters are built by policyengine-core's own sequence of steps, which this package adds its own steps to, and a reform is applied once. A simulation given a reform to an index such as `gov.irs.uprating` now also changes the parameters that policyengine-core grows from that index, unless it is also given a system that is already built. A reform that sets such an index to 0 for a year left those parameters unchanged before. In some years it now stops with an error, as with `gov.ssa.uprating` at 0 for 2026 or `gov.irs.uprating` at 0 for 2030. In others, the parameters are 0 in that year. Most then return to their amounts, as with `gov.ssa.uprating` at 0 for 2030, but those that grow each from the one before, such as the school meal amounts under `gov.bls.cpi.cpi_u`, stay at 0. Amounts that this package projects itself, such as California's and Arkansas's tax brackets, don't follow yet. The seven amounts that grew from another policy amount, such as the joint standard deduction, now grow from the index itself. policyengine-core 3.64.1 or later is required.
+
+### Fixed
+
+- Vermont child care assistance now reads the state's income schedule by its columns (a family of two as three, and seven or more as six when the share is set), compares income with it in cents as far as the stored 32-bit amounts hold them, counts the schedules since February 26, 2023 and the state rates of December 17, 2023, June 30, 2024 and July 13, 2025 from their own first day (on December 17, 2023 the limit at the provider's bill ends too), and pays the full-time or extended rate for any care above 25 or 50 hours a week; before July 2023 the schedule can only lower a payment. In a month with two schedules or two rate tables, the state's payment to each child's provider is worked out for each part of the month and averaged by days, and a family whose eligibility is entered as true counts as eligible on every day. A family share that one family enters leaves another family's payment alone, and so does a countable income from August 2022. Adults outside the family count in neither the income nor the family size that the schedule reads.
+
+
+## [2.306.21] - 2027-01-01
+
+### Fixed
+
+- Exclude filers in Palau or reporting a main home abroad for at least half the year from the federal earned income credit, with or without children. Preserve the military exception for filers and spouses. This removes up to $664 in 2026 for a childless filer and the full credit for families with children.
+- Apply SNAP time limit waivers to households that select Bay City, Detroit, Eastpointe, Flint, Jackson, or Saginaw in Michigan or Camden in New Jersey, including when counting months used before January.
+- Iowa's sliding fees for child care, and its Exit fees for special needs care, now follow the income charts of those years from July 2022 through June 2024, so a parent of two earning $32,000 with one child in care for $7,200 a year gets $6,121 in 2023 instead of $6,186. From July 2022 through June 2023, the weekly work requirement was 28 hours, so with 30 hours of work a week and $25,000 the same family gets $3,548 in 2023 instead of $0. A new entry, `ia_cca_employment_pay_frequency`, says how often a person's wages are paid, because Iowa counts four weekly or two biweekly paychecks as a month's wages. A parent of two who works 40 hours for $550 a week and has one child in care for $7,200 a year gets $7,148 in 2025 with this entry and $6,771 without it. Without the entry, wages count as weekly pay from July 2022 through June 2024 and as a twelfth of the year's wages in other months. Families paid once or twice a month need the entry for those two years: the parent with $32,000 then gets $5,731 in 2023.
+- South Dakota Child Care Assistance now lets families report, from August 2026, continued care for a child who turns 13 during certification. It counts until renewal or the end of the year in which the child turns 13, whichever comes first.
+
+
+## [2.306.20] - 2027-01-01
+
+### Fixed
+
+- Apply SNAP time limit waivers in the U.S. Virgin Islands throughout 2025 and in Guam from January 2025 through January 2026, preserving unused months after each waiver expires.
+
+
+## [2.306.19] - 2027-01-01
+
+### Fixed
+
+- Limit the self-employed health insurance deduction to the business that established the plan when a person reports its share of income from several businesses of the same kind.
+
+
+## [2.306.18] - 2027-01-01
+
+### Fixed
+
+- Both 2020 recovery rebates now include qualifying children on a joint return when only the second filer has a valid Social Security number, even if no tax role was entered for that filer. A couple with one qualifying child below the phase-out threshold receives $2,900 instead of $1,800.
+- On joint returns, the 2020 Recovery Rebate Credit now counts an eligible spouse without a tax role or an eligible absent spouse reported with YES.
+
+  If the absent spouse was ineligible and a self-supporting relative is listed without a tax role, leaving the answer blank can give the filer $1,800 too much in 2020 or $1,400 too much in 2021. Enter NO in `rrc_absent_joint_filer_eligible` to prevent the model from counting that relative as the spouse.
+
+  A widowed parent who files as a surviving spouse now gets the 2021 rebate and the second 2020 rebate up to the income limits of a joint return.
+
+
+## [2.306.17] - 2027-01-01
+
+### Fixed
+
+- Pennsylvania TANF now excludes people receiving SSI from the family size and leaves out their income. In Philadelphia, a parent on SSI with two children gets $3,792 a year instead of $4,836, a difference of $1,044. If the parent also receives $500 a month in Social Security, the family gets $3,792 a year instead of $0.
+- Treat spouses without a residence as individuals for SSI and exclude parental income and resource deeming for children without a residence. State supplements, Medicaid and Medicare help that use SSI's test for couples follow it. Minnesota and New Hampshire still count these spouses as couples for their supplements, and New York and New Jersey apply their own rules for homeless people.
+  Allow either spouse to report months when SSI treats the spouses as living apart in any state. In these months the model takes a child to stay with their own parent, and a stepparent's children from another relationship to leave with the stepparent. A stepparent's income then doesn't count for the child, nothing is set aside for the children who leave, and the child's parent keeps the allowance for one parent. Of two parents on separate returns, the one whose return lists the child counts. On a joint return both still count. If the children live otherwise, leave the entry out. The child's SSI then stays as for a family together.
+  Use reported monthly parental wages for SSI deeming and retain annual averages for missing months.
+  Preserve cents in SSI resource totals.
+
+
+## [2.306.16] - 2027-01-01
+
+### Fixed
+
+- From October 2024 on, a child with a reported free place no longer raises D.C.'s child care payment for a brother or sister, and the family owes no daily fee for that place. This needs a bill for each child in care that together make up the family's total. For two pupils with 10 days of care a month and no co-payment, one free and one billed $6,000, the payment falls from $6,000 to $4,408.80 for 2026. D.C. now pays these families its rate less the fee even if the bill is lower, and the family still owes the fee. For a parent with $42,000 in wages, one free pupil and one billed $4,408.80, the yearly co-payment falls from $452.40 to $222.
+- From February 2015 through December 2017, American Indians and Alaska Natives, adults whose immigration status Medicaid doesn't cover, and women who enter only the number of pregnancies owe no Healthy Indiana Plan contribution. An adult with DACA and $15,000 pays $0 for 2016 instead of $300.
+  A count of days after a pregnancy in one household no longer cancels the contribution of the other households in the same calculation.
+- Maine TANF now excludes a dependent pupil's wages when the pupil lives with a baby and the pupil's own parent less than 12 years older, both report a child, and the parent is identified by `is_parent_of_filer_or_spouse`. For a full-time pupil earning $21,600 in 2026, this raises the three-person grant from $2,550 to $11,082. Parent IDs still identify the relationship. Without either entry, the same child counts also fit two parents raising their baby, so the grant stays at $2,550.
+- Count employer pensions of the two preceding years for the saver's credit, for both spouses if they filed jointly in both years, and keep an annuity that was entered for an earlier year out in the later years. In 2026, a single filer of 60 with $29,000 of wages, $2,000 saved and a pension of $2,000 in 2024 and zero in 2025 and 2026 gets $0 instead of $200. A worker of 40 with $36,000 of wages and $1,600 saved, whose mother of 62 has a $5,000 pension and a marital unit of her own, gets $800 instead of $0.
+- Free school meals now count reported SNAP or TANF that ended before December when nothing else qualifies the household, from the first month of receipt, which stands for the approval, through June for receipt before July and through December for receipt from July on. In the model, a Florida parent of one earning $80,000 who reports SNAP from January through May 2025 now gets $539.10 for the year instead of $0. Reported TANF of that kind now also opens the Emergency Broadband Benefit and the Affordable Connectivity Program (up to $400 in 2021 and $360 in 2022 and 2023 outside Tribal lands), as reported SNAP did already. Set `takes_up_school_meals_if_eligible` to false for a family whose children were never approved or don't eat at school.
+- Wisconsin's homestead credit now leaves out each month in which the filer or spouse got a Wisconsin Works payment. With $7,200 of rent including heat and no income phase-out, payments in nine months reduce the credit from $1,152 to $288, and payments in all twelve months leave no credit. A family that does not participate should enter `takes_up_tanf_if_eligible: false` to avoid losing up to $1,168 a year.
+- Idaho AABD cash payments now reflect federal SSI cost-of-living increases and count the SSI payment as income for single participants, couples and participants living with an essential person. Shelter that others pay for, when entered, no longer counts as income for these payments. Net self-employment income now also has its 7.65 percent deduction before March 17, 2022.
+- From November 2022 on, Maryland Temporary Cash Assistance leaves out a grown child who names a parent at home in parent_1_id or parent_2_id, with income and support paid, unless the child is a full-time pupil of 18, a parent, pregnant or files a return with a minor.
+  A pupil of 18 in secondary school counts as full time in Maryland Temporary Cash Assistance unless is_full_time_student is entered as false for that pupil.
+  Maryland Public Assistance to Adults now counts all wages of working students, because the state's rule has no student exclusion.
+
+
 ## [2.306.15] - 2027-01-01
 
 ### Fixed

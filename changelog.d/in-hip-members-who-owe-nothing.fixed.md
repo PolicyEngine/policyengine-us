@@ -1,2 +1,0 @@
-From February 2015 through December 2017, American Indians and Alaska Natives, adults whose immigration status Medicaid doesn't cover, and women who enter only the number of pregnancies owe no Healthy Indiana Plan contribution. An adult with DACA and $15,000 pays $0 for 2016 instead of $300.
-A count of days after a pregnancy in one household no longer cancels the contribution of the other households in the same calculation.
