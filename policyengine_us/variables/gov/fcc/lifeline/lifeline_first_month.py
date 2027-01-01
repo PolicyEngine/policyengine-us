@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.fcc._first_qualifying_month import (
     NO_MONTH,
     first_month_of_lifeline_programs,
@@ -25,7 +26,7 @@ class lifeline_first_month(Variable):
 
     def formula(spm_unit, period, parameters):
         january = np.ones(spm_unit.count, dtype=int)
-        if period.start.month != 1:
+        if period.start.month != 1 or period.start.year < FIRST_MODELED_YEAR:
             return january
         # Entered eligibility also works before the income data begin.
         all_year = reported(spm_unit, "is_lifeline_eligible", period) | reported(
