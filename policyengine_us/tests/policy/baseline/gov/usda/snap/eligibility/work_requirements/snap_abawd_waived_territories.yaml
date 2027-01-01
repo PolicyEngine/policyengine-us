@@ -83,26 +83,30 @@
       2026-01: 0
 
 - name: Case 7, Pre-HR1 geography keeps the Virgin Islands waived.
-  period: 2026-06
+  period: 2026
   input:
     age: 30
     state_code: VI
     gov.usda.snap.work_requirements.abawd.hr1_waiver_criteria.in_effect: false
   output:
     # Waived on July 3, 2025, so June pays 1 x $383.
-    is_in_snap_abawd_waived_area: true
-    snap: 383
+    is_in_snap_abawd_waived_area:
+      2026-06: true
+    snap:
+      2026-06: 383
 
 - name: Case 8, Pre-HR1 geography keeps Guam waived.
-  period: 2026-06
+  period: 2026
   input:
     age: 30
     state_code: GU
     gov.usda.snap.work_requirements.abawd.hr1_waiver_criteria.in_effect: false
   output:
     # Waived on July 3, 2025, so June pays 1 x $439.
-    is_in_snap_abawd_waived_area: true
-    snap: 439
+    is_in_snap_abawd_waived_area:
+      2026-06: true
+    snap:
+      2026-06: 439
 
 - name: Case 9, Texas has no waiver in 2025.
   period: 2025
