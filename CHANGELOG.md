@@ -1,3 +1,11 @@
+## [2.304.14] - 2027-01-01
+
+### Fixed
+
+- For periods starting on or after February 1, 2017, North Carolina's Work First program counts military retirement pay, military survivor annuities and income from trusts and estates as unearned income. In 2025, a parent and child with $3,600 a year from one of these sources and no other income receive $1,032 instead of $2,832. If the model mistakes a non-parent caretaker for a parent, a $9,600 military pension can reduce the annual grant from $2,832 to $0 instead of the child-only $2,172. In a calculation with several households, SSI entered for one no longer brings the income of a parent in another, who enters no SSI and whose SSI the model calculates, into the budget.
+- Starting in July 2024, Nevada child care aid includes the child of a foster teenager under 18 in the teenager's foster group, so the foster parent's income no longer counts for that child, nor do the wages of a teenager who attends school for a diploma or a GED. With a $7,200 child care bill, a teenager at school and a foster parent with $84,000 in wages, the home receives $7,200 a year instead of $0.
+
+
 ## [2.304.13] - 2027-01-01
 
 ### Fixed
