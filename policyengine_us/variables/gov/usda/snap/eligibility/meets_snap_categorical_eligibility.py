@@ -243,11 +243,11 @@ class meets_snap_categorical_eligibility(Variable):
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
         # IDAPA 16.03.04.178 asks for TAFI, AABD or SSI for everybody. Beside a paid TAFI
-        # grant, somebody outside the TAFI family may have AABD or SSI. If not, the
-        # ordinary tests decide. Section .179 names an ineligible legal noncitizen, not
-        # an undocumented relative. A student whom SNAP leaves out isn't tested, because
-        # 7 CFR 273.11(d) leaves out the student's money too. Neither is a resident of an
-        # institution (7 CFR 273.2(j)(2)(ix)(D)).
+        # grant, somebody outside the TAFI family may have AABD or SSI. If not, noncash
+        # aid or the ordinary tests decide. Section .179 names an ineligible legal
+        # noncitizen, not an undocumented relative. A student whom SNAP leaves out isn't
+        # tested, because 7 CFR 273.11(d) leaves out the student's money too. Neither is a
+        # resident of an institution (7 CFR 273.2(j)(2)(ix)(D)).
         outside_tafi = (
             outside_paid_tafi_family(person, period, parameters) & ~receives_ssi
         )
