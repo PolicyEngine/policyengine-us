@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     linked_child_count,
 )
@@ -31,7 +34,7 @@ class nm_works_childcare_deduction(Variable):
         person = spm_unit.members
         is_dependent = person("is_tax_unit_dependent", period)
         # Use monthly_age with the yearly fallback for omitted family members.
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         year = period.this_year
         paid = spm_unit("childcare_expenses", year).astype(np.float64)
         subsidy = spm_unit("child_care_subsidies", year)

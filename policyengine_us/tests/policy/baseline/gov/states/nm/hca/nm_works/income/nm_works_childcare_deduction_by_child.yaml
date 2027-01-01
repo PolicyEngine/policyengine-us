@@ -333,3 +333,35 @@
     spm_units: {other: *listed, shared: *shared_bill}
   output:
     nm_works_childcare_deduction: [175.0000, 150.0000]
+
+- name: NM Works preserves yearly ages before another home with an explicit monthly age.
+  period: 2026-01
+  input:
+    people:
+      a: &adult_a {age: 35}
+      younger: &younger_a {age: 3, pre_subsidy_childcare_expenses: 2_400}
+      older: &older_a {age: 8, pre_subsidy_childcare_expenses: 2_400}
+      b: &adult_b {age: 30}
+      child: &child_b {age: 4, age_in_month: 4, pre_subsidy_childcare_expenses: 1_200}
+    spm_units:
+      a: &unit_a {members: [a, younger, older], child_care_subsidies: 0}
+      b: &unit_b {members: [b, child], child_care_subsidies: 0}
+    tax_units:
+      a: &return_a {members: [a, younger, older]}
+      b: &return_b {members: [b, child]}
+    households:
+      a: &home_a {members: [a, younger, older], state_code: NM}
+      b: &home_b {members: [b, child], state_code: NM}
+  output:
+    # A gets 2 x min(2,400 / 12, 175). B gets 1,200 / 12.
+    nm_works_childcare_deduction: [350.0000, 100.0000]
+
+- name: NM Works preserves yearly ages after another home with an explicit monthly age.
+  period: 2026-01
+  input:
+    people: {b: *adult_b, child: *child_b, a: *adult_a, younger: *younger_a, older: *older_a}
+    spm_units: {b: *unit_b, a: *unit_a}
+    tax_units: {b: *return_b, a: *return_a}
+    households: {b: *home_b, a: *home_a}
+  output:
+    nm_works_childcare_deduction: [100.0000, 350.0000]

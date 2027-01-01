@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_b
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
     only_child_at_home,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -33,7 +36,7 @@ class nm_works_earned_income_deduction_person(Variable):
         member = person("nm_works_benefit_group_member", period)
         # The dependent child eligibility formula starts in July 2024.
         if period.start < (2024, 7, 1):
-            child = member & (person("age_in_month", period) < 18)
+            child = member & (each_age_in_month(person, period) < 18)
         else:
             child = member & person("nm_works_dependent_child_eligible", period)
         counted = child & only_child_at_home(person, period)
