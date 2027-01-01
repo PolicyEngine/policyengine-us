@@ -44,8 +44,11 @@ def other_adults(person, period, parameters):
     own_children = person("own_children_in_household", year)
     # A blank on another return also stores zero. Only an explicit zero
     # rules out parenthood, and a named parent still takes precedence.
-    no_children = (own_children == 0) & has_answer(
-        person, "own_children_in_household", year
+    count_entered = has_answer(person, "own_children_in_household", year)
+    parent_entered = has_answer(person, "is_parent", year)
+    blank = ~count_entered & ~parent_entered
+    no_children = ((own_children == 0) & count_entered) | (
+        ~count_entered & parent_entered & ~person("is_parent", year)
     )
     person_id = person("person_id", year)
     first_id = person("parent_1_id", year)
@@ -139,10 +142,14 @@ def other_adults(person, period, parameters):
             (age - oldest[member] >= GRANDPARENT_AGE_GAP) & older_filer & ~partner
         )
         shown = two_others | relative | too_young | grandparent | no_children
-        apart = (
-            (age - oldest[member] >= CO_PARENT_AGE_GAP)
-            | (youngest[member] - age >= CO_PARENT_AGE_GAP)
-        ) & ~partner
+        age_gap = (age - oldest[member] >= CO_PARENT_AGE_GAP) | (
+            youngest[member] - age >= CO_PARENT_AGE_GAP
+        )
+        apart = age_gap & ~partner
+        # For peers of the claiming parent, a blank cannot distinguish
+        # a second parent from an unrelated partner. Keep the existing
+        # age rules for young filers and adults a generation apart.
+        unknown = blank & older_filer & ~age_gap
         reports_none = (own_children <= 0) & (reported[member] > 0)
         is_named |= elsewhere & names
         open_child |= elsewhere & ~names & ~shown
@@ -151,6 +158,7 @@ def other_adults(person, period, parameters):
             & ~names
             & (
                 shown
+                | unknown
                 | young
                 | apart
                 | reports_none

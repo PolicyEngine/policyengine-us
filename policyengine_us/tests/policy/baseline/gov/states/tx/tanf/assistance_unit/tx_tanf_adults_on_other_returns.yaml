@@ -167,7 +167,7 @@
     people: &parent_people
       parent: {age: 35, employment_income: 3_000}
       child: *plain_child
-      adult: &second {age: 34, employment_income: 2_400}
+      adult: &second {age: 34, employment_income: 2_400, is_parent: true}
   output:
     tx_regular_tanf: 1588  # 4×(418 - 13 - 8), then 210 > 206
 
@@ -212,6 +212,7 @@
     people:
       <<: *parent_people
       parent: {age: 35, employment_income: 3_000, own_children_in_household: 1}
+      adult: {age: 34, employment_income: 2_400}
   output:
     tx_regular_tanf: 3348.60
   absolute_error_margin: 0.01
@@ -614,7 +615,7 @@
       adult: *none
       p2: *worker
       c2: *nine
-      a2: &blank {age: 42, employment_income: 3132, is_unmarried_partner_of_household_head: true}
+      a2: &blank {age: 42, employment_income: 3132, is_unmarried_partner_of_household_head: true, is_parent: true}
     marital_units: *six_single
     tax_units: *four_returns
     spm_units:
@@ -624,7 +625,7 @@
       one: {members: *all, state_code: TX}
       two: {members: *others, state_code: TX}
   output:
-    # Blank retains two parents. 90 + 3132/12 - 120 = 231 > 206.
+    # The second adult reports being a parent. 90 + 3132/12 - 120 = 231 > 206.
     # Four grants of 418 - floor(231×10%) = 395 give 1580.
     tx_regular_tanf: [3231, 1580]
 
