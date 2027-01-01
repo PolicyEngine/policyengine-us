@@ -6397,6 +6397,34 @@ candidates:
   state: ruled
   note: PE-US bars the credit when it pays the household SNAP in any month of the year or the household reports
     receipt (`receives_snap`).
+- id: us-ga:low-income-credit-from-age-65
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a filer of 65 or older get double Georgia's low income credit, or one more unit?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7A-3(b)
+    url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html#t48c7As48-7A-3
+  - kind: instructions
+    citation: 2025 IT-511, Low Income Credit Worksheet, lines 2 and 3, page 35
+    url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=35
+  readings:
+    statute: Each taxpayer aged 65 or older may claim double the credit, so the units for children double too.
+    other: The worksheet adds one unit for each filer aged 65 or older and leaves the units for children unchanged.
+  example: In 2025, a 67-year-old filer with their own eight-year-old child and $15,200 in wages gets 3 units
+    of $5 ($15) on the worksheet or double 2 units of $5 ($20) under the statute, before the limit to tax owed.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14963
+  state: open
+  note: For a filer aged 65 or older filing alone, both readings give 2 units. They differ only with a dependent
+    child or on a joint return. The statute does not say how to double the credit when only one spouse is 65
+    or older. That question needs an answer before the model changes.
 - id: us-ga:child-credit-dependent-filer-child
   program: income-tax
   years:
