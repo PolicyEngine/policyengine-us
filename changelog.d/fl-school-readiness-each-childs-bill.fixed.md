@@ -1,1 +1,0 @@
-Florida School Readiness credits now give the rest of the bill to the one covered child without a charge, keep a bill that the head or spouse enters, and leave out a child who doesn't share the bill. In a Miami-Dade family with an $18,000 infant center charge and a $4,800 family home balance, the annual credit falls from $19,968 to $18,048.
