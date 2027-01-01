@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     PARENT_AGE_GAP,
 )
@@ -42,6 +43,14 @@ class is_fl_sr_activity_eligible(Variable):
         # Use pre-response hours so the test does not move with the
         # policy's own incentive effects (SNAP work-requirement convention).
         hours = person("weekly_hours_worked_before_lsr", year)
+        # An explicit answer overrides school attendance only for that person.
+        full_time_student = where(
+            reported(person, "is_full_time_student", year),
+            person("is_full_time_student", year),
+            person("is_full_time_college_student", year)
+            | person("is_in_k12_school", year)
+            | person("is_in_secondary_school", year),
+        )
         parents = co_resident_parent_indices(person, year)
         linked_single_ok = False
         linked_pair = False
@@ -71,7 +80,7 @@ class is_fl_sr_activity_eligible(Variable):
             exclude = spm_unit.project(complete) & ~named & relative & accounted_for
             include = co_parent & person("is_tax_unit_dependent", year)
             # Study counts, but there is no input for study hours.
-            student = spm_unit.any(named & person("is_full_time_student", year))
+            student = spm_unit.any(named & full_time_student)
             linked_parents = (is_parent & ~exclude) | include
             # Keep the student proxy, but also allow a sole linked parent
             # to qualify on recorded work alone under (a).
@@ -119,7 +128,7 @@ class is_fl_sr_activity_eligible(Variable):
             & spm_unit.any(unlinked & person("is_fl_sr_child_eligible", period))
             & (spm_unit.sum(adult * remaining) > spm_unit.sum(unlinked))
             & (spm_unit.any(partner) | (gap < PARENT_AGE_GAP))
-            & ~spm_unit.any(adult & person("is_full_time_student", year))
+            & ~spm_unit.any(adult & full_time_student)
         )
         is_parent = is_parent | (dependent & spm_unit.project(shared))
         # Exempt from work due to age or disability under 1002.81(14)(c).
@@ -144,7 +153,7 @@ class is_fl_sr_activity_eligible(Variable):
         pair = (n_parents == 2) & (
             linked_pair | shared | spm_unit.any(person("is_tax_unit_spouse", year))
         )
-        participating = (hours > 0) | person("is_full_time_student", year)
+        participating = (hours > 0) | full_time_student
         # Exempt parents can still work under (b). Retain the previous
         # combined-hours proxy when the family relationship is ambiguous.
         both_active = ~spm_unit.any(is_parent & ~participating)
