@@ -637,3 +637,100 @@
     people: {p: {<<: *worker, employment_income: 210890.00}, q: {age: 34}, a: *minor, b: *minor, c: *minor, d: *minor, e: *minor, f: *minor}
   output:
     nm_ccap_income_eligible: {2024-01: false}
+
+- name: Case 36, family size with a claimed daughter filing separately first.
+  period: 2024
+  input: &claimed_first
+    <<: *pair
+    people:
+      p: &parent95 {<<: *earner, employment_income: 95_000}
+      c: *child
+      g: &claimed {<<: *grown, age: 19, employment_income: 8_000, claimed_as_dependent_on_another_return: true}
+      p0: *parent95
+      c0: *child
+      g0: &independent {<<: *claimed, claimed_as_dependent_on_another_return: false}
+  # 8.9.3.11.C(1): 4 x 20,440 < 95,000 < 4 x 25,820.
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, false]}
+
+- name: Case 37, family size with the unclaimed daughter first.
+  period: 2024
+  input: &independent_first
+    <<: *pair
+    people: {p: *parent95, c: *child, g: *independent, p0: *parent95, c0: *child, g0: *claimed}
+  output:
+    nm_ccap_income_eligible: {2024-01: [false, true]}
+
+- name: Case 38, family size with the claimed daughter first during the waiver.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: *claimed_first
+  # 4 x 19,720 < 95,000 < 4 x 24,860. June pays min(700, 12,000 / 12).
+  output:
+    nm_ccap: {2023-06: [700.0000, 0.0000]}
+
+- name: Case 39, family size with the unclaimed daughter first during the waiver.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: *independent_first
+  output:
+    nm_ccap: {2023-06: [0.0000, 700.0000]}
+
+- name: Case 40, family size includes a son on the parent’s return without a role.
+  period: 2024
+  input:
+    <<: *home
+    people:
+      parent: *parent95
+      child: *child
+      son: {<<: *grown, employment_income: 4_000, weekly_hours_worked: 10}
+    tax_units:
+      family: {members: &with_son [parent, child, son]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [son]}
+    spm_units:
+      unit: {<<: *unit, members: *with_son}
+    households:
+      home: {members: *with_son, state_code: NM}
+  # 95,000 is below the three-person limit of 103,280.
+  output:
+    nm_ccap_income_eligible: {2024-01: true}
+
+- name: Case 41, family size excludes a sister filing separately with no child.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *first, employment_income: 95_000}
+      child: *child
+      grandparent: *sibling
+  # The sister shares parent ID 8. For two, 95,000 exceeds 4 x 20,440.
+  output:
+    nm_ccap_income_eligible: {2024-01: false}
+    nm_child_care_subsidies: 0.0000
+
+- name: Case 42, family size entered for the first home only.
+  period: 2024
+  input: &entered_first
+    <<: *continuation
+    people: {p: *parent95, c: *child, p0: &lower {<<: *parent95, employment_income: 60_000}, c0: *child}
+    spm_units:
+      first: {<<: *unit, members: [p, c], spm_unit_size: 3}
+      second: {<<: *unit, members: [p0, c0]}
+  # 95,000 < 103,280 for three and 60,000 < 81,760 for two.
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, true]}
+
+- name: Case 43, family size entered for the second home only.
+  period: 2024
+  input:
+    <<: *entered_first
+    people: {p: *lower, c: *child, p0: *parent95, c0: *child}
+    spm_units:
+      first: {<<: *unit, members: [p, c]}
+      second: {<<: *unit, members: [p0, c0], spm_unit_size: 3}
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, true]}
