@@ -14,10 +14,10 @@ def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
     They need last year's start day and weeks out of work (is_last_years_claim), and the
-    same result of the four-times test. SDCL § 61-6-36 counts pay up to the day the claim
-    was filed, so one claim has one result. If last year's is another one, its inputs
-    leave out the earlier benefit year or the pay since, and its benefit is on the wrong
-    wages.
+    same result of the four-times test (SDCL § 61-6-36). The model counts pay for it up
+    to the day the claim was filed (see sd_ui), so one claim has one result. If the two
+    years' inputs give different ones, those of one year are wrong or leave something
+    out, and last year's benefit may be on other wages than this year's.
     """
     same_claim = is_last_years_claim(
         person, period, LONGEST_BENEFIT_YEAR_DAYS, is_entered=has_weeks_entered

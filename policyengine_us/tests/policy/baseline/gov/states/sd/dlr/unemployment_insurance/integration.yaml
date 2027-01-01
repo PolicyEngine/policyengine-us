@@ -238,3 +238,44 @@
     sd_ui: {2025: [60, 800, 0, 6_000], 2026: [330, 300, 4_400, 666]}
     sd_ui_benefits_already_paid: {2026: [60, 0, 0, 6_000]}
     sd_ui_waiting_weeks: {2026: [0, 1, 0, 0]}
+
+# The same wages and claim with the earlier benefit year entered for both years, and the
+# pay since, 1,600 = 4 x 400, for one of them. The results of the four-times test differ,
+# so the model doesn't use 2025: a waiting week and a whole maximum in 2026.
+# - The first: 2 x 30 = 60 in 2025 and 10 x 400 = 4,000 in 2026.
+# - The second: 2 x 400 = 800 in 2025, more than the 466 that the wages left allow, and
+#   10 x 30 = 300 in 2026.
+- name: Pay since the earlier benefit year entered for one of the two years.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      pay_in_2026:
+        sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
+        sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
+        sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
+        sd_ui_high_quarter_wages_after_removal: {2025: 780, 2026: 780}
+        sd_ui_base_period_wages_after_removal: {2025: 1_400, 2026: 1_400}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
+        weeks_unemployed: {2025: 3, 2026: 11}
+        unemployment_insurance_has_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 0, 2026: 1_600}
+      pay_in_2025:
+        sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
+        sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
+        sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
+        sd_ui_high_quarter_wages_after_removal: {2025: 780, 2026: 780}
+        sd_ui_base_period_wages_after_removal: {2025: 1_400, 2026: 1_400}
+        unemployment_insurance_benefit_year_start_day: {2025: 215, 2026: -151}
+        weeks_unemployed: {2025: 3, 2026: 11}
+        unemployment_insurance_has_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 1_600, 2026: 0}
+    households:
+      household:
+        members: [pay_in_2026, pay_in_2025]
+        state_code: {2025: SD, 2026: SD}
+  output:
+    sd_ui_meets_requalifying_test: {2025: [false, true], 2026: [true, false]}
+    sd_ui: {2025: [60, 800], 2026: [4_000, 300]}
+    sd_ui_benefits_already_paid: {2026: [0, 0]}
+    sd_ui_waiting_weeks: {2026: [1, 1]}
