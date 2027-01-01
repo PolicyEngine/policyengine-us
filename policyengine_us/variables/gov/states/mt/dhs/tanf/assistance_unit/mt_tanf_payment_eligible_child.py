@@ -20,11 +20,16 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
     first = person("parent_1_id", year)
     second = person("parent_2_id", year)
     unit = person.spm_unit
+    # A missing parent could connect half-siblings through an absent parent.
+    incomplete = (first == 0) | (second == 0) | (first == second)
+    paid = eligible_child & person("mt_tanf_payment_eligible_requirements", period)
+    unrelated = unrelated & ~unit.any(paid & incomplete)
+    if not np.any(unrelated):
+        return unrelated
     resident_1, resident_2 = co_resident_parent_indices(person, year)
     unrelated = unrelated & (resident_1 < 0) & (resident_2 < 0)
 
-    # An additional adult may be a second parent missing from the grant.
-    # A couple or two parents named by the same child settle their roles.
+    # A second parent may have brought another child into the family.
     adult = person("is_adult", year) & ~eligible_child
     adults = unit.sum(adult)
     unit_id = unit.reference_entity.members_entity_id
@@ -32,8 +37,13 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
     for parent in (resident_1, resident_2):
         pair = pair & (parent >= 0) & adult[parent] & (unit_id[parent] == unit_id)
     married = adult & (person.marital_unit.sum(adult) == 2)
+    second_parent = (
+        adult
+        & ~person("is_tax_unit_head", year)
+        & (person("own_children_in_household", year) > 0)
+    )
     settled = (adults == 1) | (
-        (adults == 2) & ((unit.sum(married) == 2) | unit.any(pair))
+        (adults == 2) & (unit.sum(married) == 2) & ~unit.any(pair | second_parent)
     )
     unrelated = unrelated & settled
 
@@ -55,6 +65,7 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
     is_parent = person("is_parent", year) | (linked_child_count(person, year) > 0)
     # Preserve membership for children with income. The Montana income
     # variables already filter by kinship, so check their inputs too.
+    candidates = unrelated & ~is_parent & paid
     sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
     for source in (
         *sources.earned,
@@ -67,7 +78,9 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
         "disability_benefits",
     ):
         unrelated = unrelated & (person(source, period) == 0)
-    return unrelated & ~is_parent
+    # Keeping one child's income but removing another child can put the
+    # entire case over the smaller unit's income limit.
+    return candidates & ~unit.any(candidates & ~unrelated)
 
 
 class mt_tanf_payment_eligible_child(Variable):
@@ -76,9 +89,12 @@ class mt_tanf_payment_eligible_child(Variable):
     definition_period = MONTH
     label = "Eligible child for Montana Temporary Assistance for Needy Families (TANF) payment"
     documentation = (
-        "From July 2021, a false relationship to the head or spouse can exclude "
-        "a child without income when adult roles are clear. Shared parent IDs "
-        "connect eligible siblings, including through absent parents."
+        "From July 2021, excluding a child marked unrelated to the head or "
+        "spouse requires both parent IDs for every child in the payment. "
+        "Missing IDs preserve the original payment because half-siblings "
+        "may share an absent parent. The payment also stays unchanged if "
+        "both resident parents are identified, a second adult reports own "
+        "children or any child otherwise excluded has income."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",

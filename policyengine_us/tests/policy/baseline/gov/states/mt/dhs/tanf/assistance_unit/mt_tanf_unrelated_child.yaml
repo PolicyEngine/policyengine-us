@@ -397,3 +397,82 @@
     households: {home: {members: [parent, child, loss, zero, gain], state_code: MT}}
   output:
     mt_tanf_payment_eligible_child: {2026-01: [false, true, true, false, true]}
+
+- name: Complete parent records distinguish unrelated children from possible siblings.
+  keywords: [parent_records]
+  period: 2026
+  input:
+    people:
+      a: &a {age: 35, person_id: 1, alimony_income: 5_916.12}
+      a1: &a1 {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 20, is_tax_unit_dependent: true}
+      a2: &a2 {age: 6, person_id: 3, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      b: &b {age: 35, person_id: 4}
+      b1: &b1 {age: 5, person_id: 5, parent_1_id: 4, parent_2_id: 21, is_tax_unit_dependent: true}
+      b2: &b2 {age: 6, person_id: 6, parent_1_id: 22, parent_2_id: 23, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, child_support_received: 7_464.12}
+      b3: &b3 {age: 7, person_id: 7, parent_1_id: 24, parent_2_id: 25, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      c: &c {age: 35, person_id: 8, alimony_income: 7_464.12}
+      partner: &partner {age: 32, person_id: 9, own_children_in_household: 2, is_tax_unit_dependent: true}
+      c1: &c1 {age: 5, person_id: 10, parent_1_id: 8, parent_2_id: 9, is_tax_unit_dependent: true}
+      c2: &c2 {age: 6, person_id: 11, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      d: &d {age: 35, person_id: 12}
+      d1: &d1 {age: 5, person_id: 13, parent_1_id: 12, parent_2_id: 26, is_tax_unit_dependent: true}
+      d2: &d2 {age: 6, person_id: 14, parent_1_id: 27, parent_2_id: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: &forward
+      missing: {members: [a, a1, a2]}
+      support: {members: [b, b1, b2, b3]}
+      parents: {members: [c, partner, c1, c2]}
+      complete: {members: [d, d1, d2]}
+    spm_units: *forward
+    households:
+      missing: {members: [a, a1, a2], state_code: MT}
+      support: {members: [b, b1, b2, b3], state_code: MT}
+      parents: {members: [c, partner, c1, c2], state_code: MT}
+      complete: {members: [d, d1, d2], state_code: MT}
+  output:
+    # Manual 201-1 includes half-siblings. Missing IDs keep three people,
+    # 12 x ($725 - $493.01) = $2,783.88. Unrelated, $493.01 > $493 gives $0.
+    # The two unrelated children and their support should be excluded,
+    # 12 x $575 = $6,900. While support counts, retain all four people,
+    # 12 x ($875 - $622.01) = $3,035.88 under TANF 001.
+    # The second parent reports both children. Four people with the same
+    # alimony receive 12 x ($875 - $622.01) = $3,035.88.
+    # Distinct parent pairs leave two people, 12 x $575 = $6,900.
+    mt_tanf_assistance_unit_size: {2026-01: [3, 4, 4, 2]}
+    mt_tanf: [2_783.8800, 3_035.8800, 3_035.8800, 6_900.0000]
+
+- name: Reversing the four Montana homes preserves each payment.
+  keywords: [parent_records]
+  period: 2026
+  input:
+    people:
+      d: *d
+      d1: *d1
+      d2: *d2
+      c: *c
+      partner: *partner
+      c1: *c1
+      c2: *c2
+      b: *b
+      b1: *b1
+      b2: *b2
+      b3: *b3
+      a: *a
+      a1: *a1
+      a2: *a2
+    tax_units: &reverse
+      complete: {members: [d, d1, d2]}
+      parents: {members: [c, partner, c1, c2]}
+      support: {members: [b, b1, b2, b3]}
+      missing: {members: [a, a1, a2]}
+    spm_units: *reverse
+    households:
+      complete: {members: [d, d1, d2], state_code: MT}
+      parents: {members: [c, partner, c1, c2], state_code: MT}
+      support: {members: [b, b1, b2, b3], state_code: MT}
+      missing: {members: [a, a1, a2], state_code: MT}
+  output:
+    # TANF 001 in reverse order gives 12 x $575, twice 12 x ($875 - $622.01),
+    # then 12 x ($725 - $493.01). Manual 201-1 would remove both unrelated
+    # children and their support from the third home for 12 x $575 instead.
+    mt_tanf_assistance_unit_size: {2026-01: [2, 4, 4, 3]}
+    mt_tanf: [6_900.0000, 3_035.8800, 3_035.8800, 2_783.8800]
