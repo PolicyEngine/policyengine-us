@@ -95,6 +95,6 @@ class ct_c4k_member(Variable):
             | cash_member
             | (person("is_household_head", year) & ~separate_child)
             | (person("is_tax_unit_head", year) & ~separate_child)
-            | person("ct_c4k_eligible_child", period)
+            | person("ct_c4k_child_in_care", period)
         )
         return ~grown | protected

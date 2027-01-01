@@ -54,7 +54,7 @@ class ct_c4k(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.oec.c4k
         person = spm_unit.members
-        eligible_child = person("ct_c4k_eligible_child", period)
+        eligible_child = person("ct_c4k_child_in_care", period)
         weekly_rate = person("ct_c4k_payment_rate", period)
         # A child is in care if eligible or if hours of care are entered.
         hours = person("childcare_hours_per_week", period.this_year)

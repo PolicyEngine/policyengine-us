@@ -117,3 +117,42 @@
     spm_units: {parent: *parent, sibling: *head}
     households: {parent: *ph, sibling: *hh}
   output: {ct_c4k: [8520.0000, 0.0000]}
+
+# RCSA 17b-749-05 and -13. Exclude the grown dependent's wages.
+# (6,000 + 9,600) x 2% = 312. Monthly aid = 800 - 26 = 774.
+# The other family's fee is 12,000 x 2% = 240, with no charges.
+- name: Dependent teen parent beside a family reporting January eligibility
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: &jan
+      a: {age: 45, person_id: 101, is_tax_unit_head: true}
+      m: {age: 17, person_id: 102, is_tax_unit_dependent: true, sstb_self_employment_income: 6_000}
+      c: {<<: *baby, parent_1_id: 102, social_security: 9_600}
+      s: {age: 18, is_tax_unit_dependent: true, employment_income: 6_000}
+      b: {age: 35, is_tax_unit_head: true, employment_income: 12_000}
+      d: {age: 4, is_tax_unit_dependent: true, ct_c4k_eligible_child: {"2024-01": true}}
+    tax_units: &jan_returns
+      teen: &family {members: [a, m, c, s]}
+      other: &other {members: [b, d]}
+    spm_units:
+      teen: &care {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      other: *other
+    households:
+      teen: &teen_home {<<: *home1, members: [a, m, c, s]}
+      other: &other_home {<<: *home1, members: [b, d]}
+  output:
+    ct_c4k_family_fee: [312.0000, 240.0000]
+    ct_c4k: {"2024-01": [774.0000, 0.0000], "2024": [9288.0000, 0.0000]}
+
+- name: Family reporting January eligibility before a dependent teen parent
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: *jan
+    tax_units: {other: *other, teen: *family}
+    spm_units: {other: *other, teen: *care}
+    households: {other: *other_home, teen: *teen_home}
+  output:
+    ct_c4k_family_fee: [240.0000, 312.0000]
+    ct_c4k: {"2024-01": [0.0000, 774.0000], "2024": [0.0000, 9288.0000]}

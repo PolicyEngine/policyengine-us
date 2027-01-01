@@ -7,9 +7,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def child_in_care(person, period):
-    # In a year without the state, or beside another family's own entry, nobody
-    # in the unit reads as eligible. The dependents then stand in.
-    child = person("ct_c4k_eligible_child", period)
+    # In a year without the state, dependents stand in for eligible children.
+    child = person("ct_c4k_child_in_care", period)
     dependent = person("is_tax_unit_dependent", period.this_year)
     return where(person.spm_unit.any(child), child, dependent)
 

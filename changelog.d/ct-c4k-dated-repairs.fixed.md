@@ -1,1 +1,1 @@
-Correct Connecticut Care 4 Kids payments when a dependent parent reports a separate charge for their own care at a confirmed uniform hourly price.
+Correct Connecticut Care 4 Kids payments for dependent parents with separate care charges at a confirmed uniform hourly price, grown children filing separately or jointly, and teens claiming a sibling. Keep one family's child eligibility entry from reducing another family's payment.
