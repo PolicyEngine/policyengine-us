@@ -1,0 +1,1 @@
+Apply the federal five-year wait to New Hampshire FANF when no family member meets the immigration requirement. A parent and child two years into the wait with no income lose $1,082 a month ($12,984 annualized) in September 2026.
