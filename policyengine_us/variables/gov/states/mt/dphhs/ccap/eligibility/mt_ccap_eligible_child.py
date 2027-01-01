@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class mt_ccap_eligible_child(Variable):
@@ -17,9 +18,16 @@ class mt_ccap_eligible_child(Variable):
         p = parameters(period).gov.states.mt.dphhs.ccap.eligibility
         age = person("age", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
+        # CCDF State Plan §2.2.1(b): use disability as a proxy only when
+        # the family has not answered the self-care question for this child.
+        incapable = where(
+            reported(person, "is_incapable_of_self_care", period.this_year),
+            person("is_incapable_of_self_care", period.this_year),
+            is_disabled,
+        )
         under_court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(
-            is_disabled | under_court_supervision,
+            incapable | under_court_supervision,
             p.special_needs_child_age_limit,
             p.child_age_limit,
         )
