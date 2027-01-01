@@ -33,3 +33,44 @@
     filing_status: SURVIVING_SPOUSE
   output:
     head_spouse_count: 1
+
+- name: Dated repair - young New York parents with supplied roles and 19-year-old twins without roles
+  period: 2017-01
+  input:
+    people:
+      head: {age: 24, monthly_age: 24, tax_unit_role_input: HEAD, is_aca_marketplace_enrollee: true}
+      spouse: {age: 20, monthly_age: 20, tax_unit_role_input: SPOUSE, is_aca_marketplace_enrollee: true}
+      baby: {age: 0, monthly_age: 0, tax_unit_role_input: DEPENDENT, is_aca_marketplace_enrollee: true, is_aca_family_tier_dependent_child: true}
+      twin1: {age: 19, monthly_age: 19, is_aca_marketplace_enrollee: true}
+      twin2: {age: 19, monthly_age: 19, is_aca_marketplace_enrollee: true}
+    tax_units:
+      parents: {members: [head, spouse, baby]}
+      twins: {members: [twin1, twin2]}
+    households:
+      parents: {members: [head, spouse, baby], state_code: NY, slcsp_age_0: 900}
+      twins: {members: [twin1, twin2], state_code: NY, slcsp_age_0: 900}
+  output:
+    # NY DFS Exhibit 25. Two parents plus a child cost 2.85 x 900.
+    # With no supplied couple the twins cost 2 x 0.412 x 900.
+    head_spouse_count: [2, 2]
+    slcsp_family_tier_multiplier: [2.8500, 0.8240]
+    slcsp: [2565.0000, 741.6000]
+
+- name: Dated repair - Vermont parents aged 24 and 20 with an entered marriage and a baby
+  period: 2017-01
+  input:
+    people:
+      head: {age: 24, monthly_age: 24, is_aca_marketplace_enrollee: true}
+      spouse: {age: 20, monthly_age: 20, is_aca_marketplace_enrollee: true}
+      baby: {age: 0, monthly_age: 0, is_aca_marketplace_enrollee: true}
+    marital_units:
+      parents: {members: [head, spouse]}
+      child: {members: [baby]}
+    tax_units:
+      family: {members: [head, spouse, baby]}
+    households:
+      family: {members: [head, spouse, baby], state_code: VT, slcsp_age_0: 900}
+  output:
+    # Vermont's two-adult family factor is 2.81. 2.81 x 900 = 2,529.
+    head_spouse_count: 2
+    slcsp: 2529.0000
