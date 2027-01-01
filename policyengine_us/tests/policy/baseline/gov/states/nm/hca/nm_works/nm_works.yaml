@@ -275,3 +275,37 @@
   output:
     # ($602.36 - $225) / 2 + ($303.64 - $225) / 2 = $228. $549 - $228.
     nm_works: 321
+
+- name: Bernalillo County military retired pay and support in a separate family
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, military_retirement_pay: 3_600}
+      older: {age: 12}
+      younger: {age: 9}
+      recipient:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        military_retirement_pay: 3_600
+        child_support_received: 3_600
+      first: {age: 6}
+      second: {age: 8}
+    tax_units: &bernalillo_units
+      pension: {members: [parent, older, younger]}
+      support: {members: [recipient, first, second]}
+    spm_units: *bernalillo_units
+    households:
+      pension:
+        members: [parent, older, younger]
+        state_code: NM
+        county_str: BERNALILLO_COUNTY_NM
+      support:
+        members: [recipient, first, second]
+        state_code: NM
+  output:
+    # 8.102.520.8 and .9 NMAC. Only the eligible parent's $3,600 / 12 counts.
+    # The other children's support counts once, less $50 and $200.
+    nm_works_countable_unearned_income: {2026-01: [300.0000, 50.0000]}
+    # 8.102.500.8(D) NMAC. 9 x ($549 - $300) + 3 x ($550 - $300)
+    # and 12 x ($439 - $50).
+    nm_works: [2_991, 4_668]
