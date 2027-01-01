@@ -150,9 +150,12 @@ class is_fl_sr_activity_eligible(Variable):
         single_ok = (n_parents == 1) & (spm_unit.sum(meets_individual) >= 1)
         # (b) Require participation from both parents. Separate filers alone
         # cannot distinguish a co-parent from another relative.
-        pair = (n_parents == 2) & (
-            linked_pair | shared | spm_unit.any(person("is_tax_unit_spouse", year))
+        married = spm_unit.any(
+            is_parent
+            & person("is_tax_unit_spouse", year)
+            & person.tax_unit.any(is_parent & person("is_tax_unit_head", year))
         )
+        pair = (n_parents == 2) & (linked_pair | shared | married)
         participating = (hours > 0) | full_time_student
         # Exempt parents can still work under (b). Retain the previous
         # combined-hours proxy when the family relationship is ambiguous.
