@@ -1,2 +1,0 @@
-Added regression coverage for Delaware Status 4 returns when the higher-tax spouse can use only part of the nonrefundable earned income credit.
-Delaware TANF now tests both parents against three-person limits in the due month and pays the mother alone when `de_tanf_is_unborn_child_father` is true for the father in the applicant's two-person unit. In October 2026 a mother without income gets $241, where the model paid $324 or, if the father earns $414 a month, $0.

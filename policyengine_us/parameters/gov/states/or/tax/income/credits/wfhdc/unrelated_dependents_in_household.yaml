@@ -1,0 +1,13 @@
+description: Oregon includes unrelated dependents who are not qualifying individuals in the household size for its working family household and dependent care credit if this is true.
+values:
+  0000-01-01: true
+  2019-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Oregon working family household and dependent care credit inclusion of unrelated nonqualifying dependents
+  reference:
+    - title: 2019 Schedule OR-WFHDC instructions, section 3, lines 16–20
+      href: https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-inst_101-195-1_2019.pdf#page=6
+    - title: 2025 Schedule OR-WFHDC instructions, section 3, line 14
+      href: https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-wfhdc-inst_101-195-1_2025.pdf#page=6
