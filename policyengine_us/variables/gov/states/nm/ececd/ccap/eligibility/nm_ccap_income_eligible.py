@@ -40,6 +40,10 @@ class nm_ccap_income_eligible(Variable):
         size = spm_unit.sum(
             people_who_count(spm_unit.members, period, for_family_size=True)
         )
+        # 8.9.3.11.C(1) counts absent members who plan to return. When one
+        # home enters a size, homes without an entry have a stored size of 0.
+        entered = spm_unit("spm_unit_size", period.this_year)
+        size = where((entered > 0) & (entered != spm_unit.nb_persons()), entered, size)
         state_group = spm_unit.household("state_group_str", period.this_year)
         guideline = fpg(size, state_group, period.this_year, parameters)
         enrolled = spm_unit("nm_ccap_enrolled", period)
