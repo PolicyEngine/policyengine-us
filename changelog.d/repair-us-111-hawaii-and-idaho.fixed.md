@@ -1,0 +1,1 @@
+Idaho AABD cash payments now reflect federal SSI cost-of-living increases and count the SSI payment as income for single participants, couples and participants living with an essential person. Shelter that others pay for, when entered, no longer counts as income for these payments. Net self-employment income now also has its 7.65 percent deduction before March 17, 2022.

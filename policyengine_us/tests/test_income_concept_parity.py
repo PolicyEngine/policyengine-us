@@ -593,15 +593,17 @@ RULED_READS = {
     "hi_oss": {"social_security", "ssi", "veterans_benefits"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
-    # Idaho restores a farm loss that SSI takes off other income. Idaho and
-    # Indiana budget their own business income on a branch, which keeps the
-    # Social Security inputs when it drops inherited values (period_branch.py).
+    # Idaho restores a farm loss that SSI takes off other income and counts the
+    # SSI payment as income, which lowers its own payment. Idaho and Indiana
+    # budget their own business income on a branch, which keeps the Social
+    # Security inputs when it drops inherited values (period_branch.py).
     "id_aabd": {
         "farm_operations_income",
         "social_security_dependents",
         "social_security_disability",
         "social_security_retirement",
         "social_security_survivors",
+        "ssi",
     },
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {
