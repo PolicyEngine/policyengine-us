@@ -1,2 +1,2 @@
 From July 2010, Illinois families on cash aid no longer deduct the cost of care for a child under 13 just because an older dependent lives there. Naming the older dependent who receives care can prevent a shortfall of up to $2,100 a year.
-Illinois now applies each person's monthly limit when families apply and when it sets their grant, counting care the state pays for directly only at application.
+When a family names who is in care, the model now applies each person's own monthly limit, both when the family applies and when the grant is set. Care that the state pays directly counts only at application.

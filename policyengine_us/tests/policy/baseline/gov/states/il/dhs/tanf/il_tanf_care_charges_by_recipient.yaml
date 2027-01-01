@@ -618,3 +618,287 @@
     spm_units: {first: *other_total, second: *total}
   output:
     il_tanf: [9384, 6330]
+
+# 112.143(b). At intake the named care and the rest of the bill each
+# use the recipient's remaining limit. For three, the annual maximum
+# is 9 x $777 + 3 x $797 = $9,384. PM 10-01-02 rounds each grant down.
+- name: Remaining care after a teen's qualifying expense
+  period: 2026
+  input: &partial
+    <<: *home
+    people: &partial_people
+      parent: &partial_worker {<<: *parent, employment_income: {2026: 15600}}
+      younger: *young
+      older: &named_teen {<<: *teen_without_charge, il_tanf_qualifying_childcare_expenses: {2026: 1200}}
+    spm_units: {unit: &partial_unit {<<: *applying, childcare_expenses: {2026: 3120}}}
+  output:
+    il_tanf: 6684 # $1300 - $260 passes. $9384 - 12 x ($325 - $100)
+
+- name: Remaining care with prepaid care only in October
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *partial_worker
+      younger: &prepaid_two {<<: *young, age: 2, il_tanf_qualifying_childcare_expenses: {2026-10: 160}}
+      older: *young
+    spm_units: {unit: &prepaid_unit {<<: *applying, childcare_expenses: 3840}}
+  output:
+    il_tanf: 5644 # $9384 - 12 x $325 + $160 in October
+
+- name: Remaining care with annual and October entries in separate families
+  period: 2026
+  input: &partial_pair
+    people:
+      <<: *partial_people
+      other_parent: *partial_worker
+      other_younger: *prepaid_two
+      other_older: *young
+    households: *houses
+    tax_units: *returns
+    spm_units: {first: *partial_unit, second: &other_prepaid {<<: *prepaid_unit, members: *others}}
+  output:
+    il_tanf: [6684, 5644]
+
+- name: Remaining care with the October entry first
+  period: 2026
+  input:
+    <<: *partial_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_prepaid, second: *partial_unit}
+  output:
+    il_tanf: [5644, 6684]
+
+- name: Remaining care when the younger child has a separate charge
+  period: 2026
+  input: &separate_charge
+    <<: *home
+    people: &separate_people
+      parent: &earner {<<: *parent, employment_income: 15000}
+      younger: &young_charge {<<: *young, pre_subsidy_childcare_expenses: 1920}
+      older: *named_teen
+    spm_units: {unit: *applying}
+  output:
+    il_tanf: 6828 # $1250 - $160 - $100 passes. $9384 - 12 x ceil($312.50 - $100)
+
+- name: Remaining care beside a family reporting the same teen expense twice
+  period: 2026
+  input: &overlap_pair
+    <<: *partial_pair
+    people:
+      <<: *separate_people
+      other_parent: *earner
+      other_younger: *young
+      other_older: {<<: *named_teen, pre_subsidy_childcare_expenses: 1200}
+    spm_units: {first: *applying, second: *other_application}
+  output:
+    il_tanf: [6828, 0] # $1250 - $100 exceeds $1139 when both entries cover one bill
+
+- name: Remaining care with the overlapping entries first
+  period: 2026
+  input:
+    <<: *overlap_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: *reverse_applications
+  output:
+    il_tanf: [0, 6828]
+
+- name: Remaining care above the teen's charge at intake
+  period: 2026
+  input:
+    <<: *partial
+    people: &charged_teen_people
+      parent: *partial_worker
+      younger: *young
+      older: &hundred {<<: *teen, pre_subsidy_childcare_expenses: {2026: 1200}}
+  output:
+    il_tanf: 6684 # $260 at intake, only $100 for the grant
+
+- name: Remaining care for a second teen on aid
+  period: 2026
+  input: &two_teens
+    <<: *home
+    people:
+      parent: &enrolled_worker {<<: *parent, employment_income: {2026: 19200}}
+      younger: &uncharged {<<: *young, age: {2026: 13}}
+      older: &charged_fifteen {<<: *hundred, age: {2026: 15}}
+    spm_units: {unit: &both_teens {<<: *unit, childcare_expenses: {2026: 3600}}}
+  output:
+    il_tanf: 7884 # $9384 - 12 x ($400 - $100 - min($200, $175))
+
+- name: Remaining care beside a family with two teens
+  period: 2026
+  input: &charge_remainders
+    <<: *partial_pair
+    people:
+      <<: *charged_teen_people
+      other_parent: *enrolled_worker
+      other_younger: *uncharged
+      other_older: *charged_fifteen
+    spm_units: {first: *partial_unit, second: &other_teens {<<: *both_teens, members: *others}}
+  output:
+    il_tanf: [6684, 7884]
+
+- name: Remaining care with two teens first
+  period: 2026
+  input:
+    <<: *charge_remainders
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_teens, second: *partial_unit}
+  output:
+    il_tanf: [7884, 6684]
+
+- name: Remaining care with direct payment for the younger child
+  period: 2026
+  input: &young_direct
+    <<: *home
+    people: &marked_people
+      parent: *parent
+      younger: {<<: *young, il_tanf_care_is_paid_directly: true}
+      older: *teen_without_charge
+    spm_units: {unit: &marked_unit {<<: *applying, childcare_expenses: 1920}}
+  output:
+    il_tanf: 6984 # $9384 - 12 x $200. Only intake counts the $160.
+    il_tanf_countable_earned_income_for_initial_eligibility: 3452.0000 # 12 x $640 - 2 x $334 - 7 x $362 - 3 x $342
+
+- name: Remaining care beside an applicant without direct payment
+  period: 2026
+  input: &marked_pair
+    <<: *partial_pair
+    people:
+      <<: *marked_people
+      other_parent: *parent
+      other_younger: {<<: *young, il_tanf_care_is_paid_directly: false}
+      other_older: *teen_without_charge
+    spm_units: {first: *marked_unit, second: &other_marked {<<: *marked_unit, members: *others}}
+  output:
+    il_tanf: [6984, 7464] # Unassigned care leaves ($800 - $160) / 4
+
+- name: Remaining care with the unmarked applicant first
+  period: 2026
+  input:
+    <<: *marked_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_marked, second: *marked_unit}
+  output:
+    il_tanf: [7464, 6984]
+
+- name: Remaining care with a net bill shared by the teen alone
+  period: 2026
+  input:
+    <<: *sharing
+    spm_units: {unit: &net_unit {<<: *unit, childcare_expenses: 2100}}
+  output:
+    il_tanf: 9084 # $9384 - 12 x ($200 - $175)
+
+- name: Remaining care beside a net bill for the younger child
+  period: 2026
+  input: &net_pair
+    <<: *partial_pair
+    people:
+      <<: *sharing_people
+      other_parent: *parent
+      other_younger: {<<: *young, shares_childcare_bill: true}
+      other_older: *teen_without_charge
+    spm_units: {first: *net_unit, second: &other_net {<<: *net_unit, members: *others}}
+  output:
+    il_tanf: [9084, 6984]
+
+- name: Remaining care with the younger child's net bill first
+  period: 2026
+  input:
+    <<: *net_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_net, second: *net_unit}
+  output:
+    il_tanf: [6984, 9084]
+
+- name: Remaining care at the October intake limit
+  period: 2026-10
+  input: &at_ceiling
+    <<: *partial
+    people: &ceiling_people
+      <<: *partial_people
+      parent: &at_parent {<<: *parent, employment_income: {2026: 16776}}
+  output:
+    il_tanf_countable_earned_income_for_initial_eligibility: 796.0000 # $1398 - $260 - $342
+    il_tanf: 547 # floor($797 - $1398 / 4 + $100)
+
+- name: Remaining care one dollar above the October intake limit
+  period: 2026-10
+  input:
+    <<: *partial
+    people:
+      <<: *partial_people
+      parent: &over_parent {<<: *parent, employment_income: {2026: 16788}}
+  output:
+    il_tanf: 0 # $1399 - $260 - $342 = $797
+
+- name: Remaining care at and above the October limit in separate families
+  period: 2026-10
+  input: &ceiling_pair
+    <<: *partial_pair
+    people:
+      <<: *ceiling_people
+      other_parent: *over_parent
+      other_younger: *young
+      other_older: *named_teen
+    spm_units: {first: *partial_unit, second: &other_limit {<<: *partial_unit, members: *others}}
+  output:
+    il_tanf: [547, 0]
+
+- name: Remaining care with the applicant over the October limit first
+  period: 2026-10
+  input:
+    <<: *ceiling_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_limit, second: *partial_unit}
+  output:
+    il_tanf: [0, 547]
+
+- name: Remaining care one cent either side of the October intake limit
+  period: 2026-10
+  input:
+    <<: *ceiling_pair
+    people:
+      <<: *ceiling_people
+      other_parent: *at_parent
+      other_younger: *young
+      other_older: *named_teen
+    # WAG 10-02-04 drops paycheck cents in October. Vary care by a cent.
+    spm_units:
+      first: {<<: *partial_unit, childcare_expenses: {2026: 3120.12}}
+      second: {<<: *other_limit, childcare_expenses: {2026: 3119.88}}
+  output:
+    il_tanf_countable_earned_income_for_initial_eligibility: [795.9900, 796.0100]
+    il_tanf: [547, 0] # $795.99 and $796.01 after deductions
+
+- name: Remaining care one cent below the second teen's limit
+  period: 2026-10
+  input:
+    <<: *two_teens
+    spm_units: {unit: {<<: *both_teens, childcare_expenses: {2026: 3299.88}}}
+  output:
+    il_tanf_childcare_deduction: 274.9900 # $100 + $174.99
+
+- name: Remaining care at the second teen's limit
+  period: 2026-10
+  input:
+    <<: *two_teens
+    spm_units: {unit: {<<: *both_teens, childcare_expenses: {2026: 3300}}}
+  output:
+    il_tanf_childcare_deduction: 275.0000
+
+- name: Remaining care one cent above the second teen's limit
+  period: 2026-10
+  input:
+    <<: *two_teens
+    spm_units: {unit: {<<: *both_teens, childcare_expenses: {2026: 3300.12}}}
+  output:
+    il_tanf_childcare_deduction: 275.0000 # $100 + min($175.01, $175)

@@ -7,6 +7,8 @@ class il_tanf_qualifying_childcare_expenses(Variable):
     label = "Child care expenses that qualify for the Illinois TANF care disregard"
     unit = USD
     definition_period = MONTH
+    # Keep a monthly entry in its own month even beside a yearly entry.
+    calculate_output = calculate_output_add
     reference = "https://www.dhs.state.il.us/page.aspx?item=15234"
     defined_for = StateCode.IL
     documentation = """
@@ -14,8 +16,9 @@ class il_tanf_qualifying_childcare_expenses(Variable):
     for the year. A month without an entry has none. Applicants who paid for
     the month of application in advance enter it for that month.
     A positive entry identifies who received care. Each person's limit
-    applies at intake and for the grant. Zeroes alone leave the family
-    bill unassigned.
+    applies at intake and for the grant. At application, the rest of the
+    family's bill still counts, up to the other persons' limits.
+    Zeroes alone leave the family bill unassigned.
     For families on aid with a child under 13, the bill then generally
     counts as that child's care, which the state pays directly, so enter
     qualifying care for an older dependent here, or as that person's charge

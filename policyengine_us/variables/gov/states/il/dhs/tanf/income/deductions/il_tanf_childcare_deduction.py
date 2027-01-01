@@ -52,16 +52,29 @@ class il_tanf_childcare_deduction(Variable):
         # An unassigned bill usually covers the younger child's direct
         # payment, so it should not use an older dependent's allowance.
         charge = il_tanf_recipient_charges(spm_unit, period)
+        bill = il_tanf_monthly_charge(annual_bill)
+        has_charge = spm_unit.any(charge > 0)
+        paid_directly = spm_unit.any(direct)
+        # Without a younger child or a direct payment, an unassigned
+        # balance can cover older dependents who have no charge.
+        uncharged_room = spm_unit.sum(older_dependent * (charge == 0) * remaining)
+        balance = where(
+            has_charge & ~spm_unit.any(dependent & (age < 13)) & ~paid_directly,
+            min_(max_(bill - spm_unit.sum(charge), 0), uncharged_room),
+            0,
+        )
         family_bill = where(
             il_tanf_family_bill_paid_directly(spm_unit, period)
-            | spm_unit.any(charge > 0),
+            | paid_directly
+            | has_charge,
             min_(
-                il_tanf_monthly_charge(annual_bill),
+                bill,
                 il_tanf_older_dependents_bill(
                     spm_unit, older_dependent, remaining, charge
-                ),
+                )
+                + balance,
             ),
-            il_tanf_monthly_charge(annual_bill),
+            bill,
         )
         family_care = no_entry * min_(max_(family_bill, 0), room)
         deduction = spm_unit.sum(person_deduction) + family_care
@@ -149,6 +162,9 @@ def il_tanf_recipient_charges(spm_unit, period):
     only_older = spm_unit.any(marked) & ~spm_unit.any(marked & ~older)
     use_shares = only_older & ~spm_unit.any(charge > 0)
     bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+    use_net = (bill == 0) & reported(spm_unit, "childcare_expenses", year)
+    if use_net.any():
+        bill = where(use_net, spm_unit("childcare_expenses", year), bill)
     share = il_tanf_monthly_charge(bill) / max_(spm_unit.sum(marked), 1)
     return where(
         spm_unit.project(use_shares) & marked,
@@ -179,13 +195,19 @@ def il_tanf_intake_care(spm_unit, period, parameters):
     family = min_(bill + spm_unit.sum(own), total_limit)
     charge = il_tanf_recipient_charges(spm_unit, period)
     qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
-    # At intake direct payments count too. Apply the net bill once, after
-    # limiting each charge to the allowance left by that person's other care.
-    other = min_(own, limit)
-    itemized = spm_unit.sum(other) + min_(
-        bill, spm_unit.sum(min_(charge, limit - other))
+    # A qualifying expense may also appear in the same person's charge.
+    capped = min_(own + qualifying, limit)
+    left = limit - capped
+    overlap = spm_unit.sum(min_(charge, qualifying))
+    additional = min_(
+        max_(bill - overlap, 0),
+        spm_unit.sum(min_(max_(charge - qualifying, 0), left)),
     )
-    intake = where(spm_unit.any(charge > 0), itemized, family)
+    # A charge above its limit cannot use somebody else's allowance.
+    rest = max_(bill - spm_unit.sum(max_(charge, qualifying)), 0)
+    uncharged = (dependent | incapacitated_adult) & (charge == 0)
+    unnamed = min_(where(rest < 0.005, 0, rest), spm_unit.sum(left * uncharged))
+    itemized = spm_unit.sum(capped) + additional + unnamed
     # A dependent parent can report a separate, unassigned family bill.
     # Keep that intake budget when only the grant expenses are itemized.
     family_reporter = (
@@ -193,11 +215,10 @@ def il_tanf_intake_care(spm_unit, period, parameters):
         & reported(spm_unit, "childcare_expenses", period.this_year)
         & ~spm_unit.any(charge > 0)
     )
-    named = spm_unit.sum(min_(own + qualifying, limit))
     return where(
-        spm_unit.any(qualifying > 0),
-        where(family_reporter, max_(intake, named), named),
-        intake,
+        spm_unit.any((charge > 0) | (qualifying > 0)),
+        where(family_reporter, max_(family, itemized), itemized),
+        family,
     )
 
 
