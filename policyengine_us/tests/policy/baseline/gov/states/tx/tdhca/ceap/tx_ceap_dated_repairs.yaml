@@ -305,3 +305,72 @@
   output:
     tx_ceap_eligible: false
     tx_ceap: 0.0000
+
+# 10 TAC 6.309(c), (e), (i). Each citizen earns 87.7% of $15,960.
+# Six bills total $1,500, above the $1,200 cap in either order.
+- name: CEAP own entry - blank before an unrelated citizen reporting true
+  period: 2026
+  input:
+    people:
+      a: &alone {age: 40, immigration_status: CITIZEN, employment_income: 14_000}
+      b: &yes {<<: *alone, is_citizen_or_legal_immigrant: true}
+    tax_units:
+      a: &ta {members: [a]}
+      b: &tb {members: [b]}
+    spm_units:
+      a: &sa {members: [a], electricity_expense: 3_000, snap: 0}
+      b: &sb {members: [b], electricity_expense: 3_000, snap: 0}
+    households:
+      a: &ha {members: [a], state_code: TX}
+      b: &hb {members: [b], state_code: TX}
+  output:
+    tx_ceap: [1_200.0000, 1_200.0000]
+
+- name: CEAP own entry - blank after an unrelated citizen reporting true
+  period: 2026
+  input:
+    people: {b: *yes, a: *alone}
+    tax_units: {b: *tb, a: *ta}
+    spm_units: {b: *sb, a: *sa}
+    households: {b: *hb, a: *ha}
+  output:
+    tx_ceap: [1_200.0000, 1_200.0000]
+
+# Two qualified members give $14,000 / $21,640 = 64.7%. An explicit
+# false leaves one qualified member and the 87.7% tier.
+- name: CEAP own entry - citizen spouse leaves the answer blank
+  period: 2026
+  input:
+    people:
+      a: &worker_yes {<<: *worker, is_citizen_or_legal_immigrant: true}
+      b: *citizen
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 1_500.0000
+
+- name: CEAP own entry - citizen spouse answers false
+  period: 2026
+  input:
+    people:
+      a: *worker_yes
+      b: {<<: *citizen, is_citizen_or_legal_immigrant: false}
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 1_200.0000
+
+# $14,000 / $15,060 exceeds 75% even after the March 2024 list change.
+- name: CEAP own entry - explicit false overrides the 2024 year-end list
+  period: 2024
+  input:
+    people:
+      a: *worker_yes
+      b: {age: 40, immigration_status: COFA_RESIDENT, is_citizen_or_legal_immigrant: false}
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 2_200.0000
