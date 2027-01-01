@@ -1,0 +1,100 @@
+# W. Va. Code § 11-21-23(e) bars the return owing federal AMT.
+- name: Parent owing AMT with an adult child filing separately
+  period: 2024
+  input:
+    people:
+      parent: &parent {age: 45, employment_income: 52_000, real_estate_taxes: 3_150}
+      child: &child {age: 20}
+    tax_units:
+      parent_return: &parent_return {members: [parent], alternative_minimum_tax: 150}
+      child_return: &child_return {members: [child]}
+    families:
+      relatives: &relatives {members: [parent, child]}
+    households:
+      home: &home {members: [parent, child], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # $52,000 <= 3 x $20,440. AMT bars min($1,000, $3,150 - $2,080).
+    # The child paid no property tax.
+    wv_homestead_excess_property_tax_credit: [0.0000, 0.0000]
+
+- name: Single owner owing AMT below the credit cap
+  period: 2024
+  input:
+    people:
+      single: &single {age: 45, employment_income: 30_000, real_estate_taxes: 1_850}
+    tax_units:
+      single_return: &single_return {members: [single], alternative_minimum_tax: 150}
+    families:
+      one: &one {members: [single]}
+    households:
+      house: &house {members: [single], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # $30,000 <= 3 x $15,060. AMT bars $1,850 - 4% x $30,000 = $650.
+    wv_homestead_excess_property_tax_credit: 0.0000
+
+- name: Parent and single owner owing AMT followed by unrelated owners without AMT
+  period: 2024
+  input:
+    people: &people
+      parent: *parent
+      child: *child
+      single: *single
+      neighbor: *single
+      other_parent: *parent
+      other_child: *child
+    tax_units:
+      parent_return: *parent_return
+      child_return: *child_return
+      single_return: *single_return
+      neighbor_return: &neighbor_return {members: [neighbor], alternative_minimum_tax: 0}
+      other_return: &other_return {members: [other_parent], alternative_minimum_tax: 0}
+      other_child_return: &other_child_return {members: [other_child]}
+    families: &families
+      relatives: *relatives
+      one: *one
+      neighbor_family: {members: [neighbor]}
+      other_family: {members: [other_parent, other_child]}
+    households:
+      home: *home
+      house: *house
+      nearby: &nearby {members: [neighbor], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      other: &other {members: [other_parent, other_child], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # Without AMT, $1,850 - $1,200 = $650 and $3,150 - $2,080 caps at $1,000.
+    wv_homestead_excess_property_tax_credit: [0.0000, 0.0000, 0.0000, 650.0000, 1000.0000, 0.0000]
+
+- name: Owners without AMT followed by the unrelated single owner and parent owing AMT
+  period: 2024
+  input:
+    people: *people
+    tax_units:
+      other_return: *other_return
+      other_child_return: *other_child_return
+      neighbor_return: *neighbor_return
+      single_return: *single_return
+      parent_return: *parent_return
+      child_return: *child_return
+    families: *families
+    households:
+      other: *other
+      nearby: *nearby
+      house: *house
+      home: *home
+  output:
+    # The same $1,000 and $650 belong only to the first two homes.
+    wv_homestead_excess_property_tax_credit: [1000.0000, 0.0000, 650.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Single owner reporting AMT in 2012 with income supplied directly
+  period: 2012
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 45
+    adjusted_gross_income: 30_000
+    wv_gross_household_income: 30_000
+    wv_sctc: 0
+    real_estate_taxes: 1_850
+    alternative_minimum_tax: 150
+  output:
+    # $30,000 <= 3 x $11,170. Reported AMT bars $1,850 - $1,200 = $650.
+    wv_homestead_excess_property_tax_credit: 0.0000
