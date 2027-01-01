@@ -39,7 +39,11 @@ class is_fl_sr_activity_eligible(Variable):
         # is a named filer's parent or child only when every eligible child
         # names a filer and no unlinked children could belong to that adult.
         year = period.this_year
+        # Use pre-response hours so the test does not move with the
+        # policy's own incentive effects (SNAP work-requirement convention).
+        hours = person("weekly_hours_worked_before_lsr", year)
         parents = co_resident_parent_indices(person, year)
+        linked_single_ok = False
         if np.any((parents[0] >= 0) | (parents[1] >= 0)):
             child = person("is_fl_sr_child_eligible", period)
             unit = spm_unit.members_entity_id
@@ -67,9 +71,16 @@ class is_fl_sr_activity_eligible(Variable):
             include = co_parent & person("is_tax_unit_dependent", year)
             # Study counts, but there is no input for study hours.
             student = spm_unit.any(named & person("is_full_time_student", year))
-            is_parent = where(
-                spm_unit.project(student), is_parent, (is_parent & ~exclude) | include
-            )
+            linked_parents = (is_parent & ~exclude) | include
+            # Keep the student proxy, but also allow a sole linked parent
+            # to qualify on recorded work alone under (a).
+            if np.any(student):
+                linked_single_ok = (
+                    student
+                    & (spm_unit.sum(linked_parents) == 1)
+                    & spm_unit.any(linked_parents & (hours >= p.activity_hours_single))
+                )
+            is_parent = where(spm_unit.project(student), is_parent, linked_parents)
         # Parent IDs are clearer than counts. Only infer a shared child when
         # the two adults' remaining counts cannot fit on distinct minors.
         adult = person("is_adult", year)
@@ -99,9 +110,6 @@ class is_fl_sr_activity_eligible(Variable):
             & ~spm_unit.any(adult & person("is_full_time_student", year))
         )
         is_parent = is_parent | (dependent & spm_unit.project(shared))
-        # Pre-labor-supply-response hours, so the test does not move with the
-        # policy's own incentive effects (SNAP work-requirement convention).
-        hours = person("weekly_hours_worked_before_lsr", period.this_year)
         # Exempt from work due to age or disability under 1002.81(14)(c).
         # Disability uses is_disabled; age uses the repository-wide senior flag
         # as an approximation. A documented exemption outside these proxies is
@@ -132,4 +140,11 @@ class is_fl_sr_activity_eligible(Variable):
         # State Plan s. 2.2.2.h waives the activity requirement for a child who
         # receives or needs protective services.
         protective_services = spm_unit("fl_sr_protective_services", period)
-        return single_ok | two_parent_ok | exemption_ok | fallback | protective_services
+        return (
+            single_ok
+            | linked_single_ok
+            | two_parent_ok
+            | exemption_ok
+            | fallback
+            | protective_services
+        )
