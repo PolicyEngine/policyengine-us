@@ -137,8 +137,8 @@ HOMES = {
         [{**FULL_WEEK, PROVIDER: in_month("01", "FAMILY_CHILD_CARE_HOME")}],
         {},
     ),
-    "severely_disabled_since_january": (
-        [{**FULL_WEEK, FACTOR: in_month("01", "SEVERELY_DISABLED")}],
+    "evenings_since_january": (
+        [{**FULL_WEEK, FACTOR: in_month("01", "EVENING_AND_WEEKEND_I")}],
         {},
     ),
     "care_after_a_year_without": (
@@ -292,12 +292,12 @@ def test_entries_of_an_earlier_year_still_hold(alone):
 
 def test_a_category_holds_from_the_month_of_its_entry(alone):
     # Eight days at 67.37 and 73.99, and full-time weeks of 301.55 and 309.93 in a
-    # center and of 214.55 and 245.28 in a family child care home.
+    # center and of 214.55 and 245.28 in a family child care home. Evenings: 1.25.
     for home, amounts in {
         "daily_since_january": [538.96, 591.92],
         "daily_in_january_weekly_since": [1_306.72, 1_343.03],
         "family_home_since_january": [929.72, 1_062.88],
-        "severely_disabled_since_january": [1_960.08, 2_014.55],
+        "evenings_since_january": [1_633.40, 1_678.79],
     }.items():
         assert alone[home] == pytest.approx(amounts, abs=0.01), home
 
