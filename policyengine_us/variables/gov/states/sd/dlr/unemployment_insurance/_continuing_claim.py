@@ -10,31 +10,22 @@ from policyengine_us.variables.gov.states._ui_continuing_claims import (
 LONGEST_BENEFIT_YEAR_DAYS = 366
 
 
-def has_earlier_benefit_year(person, period):
-    """Return whether either input shows a benefit year before the claim."""
-    return person("unemployment_insurance_has_prior_benefit_year", period) | person(
-        "unemployment_insurance_received_in_prior_benefit_year", period
-    )
-
-
 def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
-    They need last year's start day and weeks out of work (is_last_years_claim). A
-    claimant who falls short of the four-times test can lose wages. If last year's inputs
-    then leave out the earlier benefit year, they still hold those wages, and last year's
-    benefit is too high. So they don't count.
+    They need last year's start day and weeks out of work (is_last_years_claim), and the
+    same result of the four-times test. SDCL § 61-6-36 counts pay up to the day the claim
+    was filed, so one claim has one result. If last year's is another one, its inputs
+    leave out the earlier benefit year or the pay since, and its benefit is on the wrong
+    wages.
     """
     same_claim = is_last_years_claim(
         person, period, LONGEST_BENEFIT_YEAR_DAYS, is_entered=has_weeks_entered
     )
     if not np.any(same_claim):
         return same_claim
-    left_out = has_earlier_benefit_year(person, period) & ~has_earlier_benefit_year(
-        person, period.last_year
-    )
-    loses_wages = ~person("sd_ui_meets_requalifying_test", period)
-    return same_claim & ~(left_out & loses_wages)
+    test = "sd_ui_meets_requalifying_test"
+    return same_claim & (person(test, period) == person(test, period.last_year))
 
 
 def had_payable_week_last_year(person, period, waiting_weeks):

@@ -275,10 +275,10 @@ class sd_ui(Variable):
     - If no amount is entered, the model uses its own benefit for last year, if
       that year has the claim's start day and weeks_unemployed. A week out of work
       for which the claim could be paid then also shows that the waiting week was
-      served. Enter an earlier benefit year, and the pay since, for both years. If
-      last year leaves it out, the model takes the claim to have met the
-      four-times test then if it meets it now. If it doesn't, the model doesn't
-      use last year's benefit.
+      served. Enter an earlier benefit year, and the pay since, for both years. The
+      four-times test counts pay up to the day the claim was filed, so a claim has
+      one result. If the two years give different ones, the model doesn't use last
+      year's benefit or weeks.
     - Someone who lived in another state last year needs the amount entered: the
       model works out South Dakota benefits only for a year with South Dakota as
       the state.

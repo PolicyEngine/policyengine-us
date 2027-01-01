@@ -130,10 +130,10 @@
 
 # The same wages and claims from November 2, 2025, with one week out of work in 2025.
 # - The first earned 500 in it, more than the 400 a week pays.
-# - The second has an earlier benefit year and no pay since, and no wages left, so it
-#   fails the four-times test. It meets it in 2026 with 1,600 = 4 x 400.
-# - The third enters the earlier benefit year for 2026 only. It meets the test in 2026, so
-#   the model takes it to have met it in 2025.
+# - The second has an earlier benefit year and, for 2026 only, the pay since: 1,600 = 4 x
+#   400. Without it 2025 fails the four-times test, so the model doesn't use that year.
+# - The third enters the earlier benefit year for 2026 only. Both years meet the test, so
+#   2025's week counts.
 - name: Last year's week shows a served waiting week only if the claim could be paid.
   period: 2026
   absolute_error_margin: 0
@@ -146,7 +146,7 @@
         unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
         weeks_unemployed: {2025: 1, 2026: 11}
         sd_ui_gross_weekly_earnings: {2025: 500, 2026: 0}
-      requalified_later:
+      pay_left_out:
         sd_ui_high_quarter_wages: {2025: 10_400, 2026: 10_400}
         sd_ui_second_high_quarter_wages: {2025: 9_600, 2026: 9_600}
         sd_ui_base_period_wages: {2025: 20_000, 2026: 20_000}
@@ -164,7 +164,7 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 0, 2026: 1_600}
     households:
       household:
-        members: [full_earnings, requalified_later, history_left_out]
+        members: [full_earnings, pay_left_out, history_left_out]
         state_code: {2025: SD, 2026: SD}
   output:
     sd_ui_waiting_weeks: {2026: [1, 1, 0]}
@@ -173,8 +173,9 @@
 # A claim from August 3, 2025 with an earlier benefit year. Pay since is 1,400 < 4 x 400, so
 # only the wages left count: 780 / 26 = 30 a week and 1,400 / 3 = 466 at most.
 # - The first enters the earlier year for both years: 2 x 30 = 60 in 2025.
-# - The second leaves it out for 2025. That year then gives 2 x 400 = 800, more than the
-#   claim can pay in all, so it isn't used: a waiting week and the whole 466.
+# - The second leaves it out for 2025. That year then meets the test and gives 2 x 400 =
+#   800, more than the claim can pay in all, so it isn't used: a waiting week and the
+#   whole 466.
 # - The third was paid in the earlier year and has enough pay since, 1,600. It sets one
 #   of the two history inputs for both years and the other for 2026 only. Either shows
 #   the earlier year.
