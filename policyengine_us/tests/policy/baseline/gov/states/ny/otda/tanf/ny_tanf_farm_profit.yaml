@@ -401,16 +401,19 @@
     people: &relatives
       <<: *aunt_home
       parent: {age: 40, person_id: 1, rental_income: 36000}
-  output: {ca_tanf: 0} # MPP 44-113.1 counts net rent. 3,000 - 450 > 1,892.
+  # MPP 82-828.21 and .121: a relative whose income costs more than it adds stays out.
+  # An unaided one gives the children the higher table (MPP 89-110.23 and .31, Example 4),
+  # 9 × 1,039 + 3 × 1,058. Rent of 36,000 is no longer held against the applicant limit.
+  output: {ca_tanf: 12525}
 
 - name: Farm case rule preserves the California grant at lower rent
   period: 2026
   input:
     <<: *california
     people: {<<: *relatives, parent: {age: 40, person_id: 1, rental_income: 24000}}
-  # Count (2,000 - 600) / 2. Without a county, main pays 12 × (1,175 - 700).
-  # The October increase would add 3 × 21 under the 2026 schedule.
-  output: {ca_tanf: 5700}
+  # With the relative in the unit, 700 a month would count: 9 × 475 + 3 × 496 = 5,763.
+  # Without her the children get 9 × 1,039 + 3 × 1,058 (MPP 82-828.121 and 89-110.23).
+  output: {ca_tanf: 12525}
 
 - name: Farm case with a Missouri relative outside the grant
   period: 2026
@@ -448,8 +451,9 @@
     households:
       farm: {members: [parent, older, younger], state_code: NY}
       other: {members: [p, a, b], state_code: CA}
-  # New York retains 12 × 389. California counts 700 a month.
-  output: {ny_tanf: [4668, 0], ca_tanf: [0, 5700]}
+  # New York retains 12 × 389. California leaves the relative out and pays the children
+  # 9 × 1,039 + 3 × 1,058 (MPP 82-828.21, .121 and 89-110.23).
+  output: {ny_tanf: [4668, 0], ca_tanf: [0, 12525]}
 
 - name: Farm case in New York after a California relative
   period: 2026
@@ -465,4 +469,4 @@
     households:
       farm: {members: [parent, older, younger], state_code: CA}
       other: {members: [p, a, b], state_code: NY}
-  output: {ny_tanf: [0, 4668], ca_tanf: [5700, 0]} # Same grants in reverse order.
+  output: {ny_tanf: [0, 4668], ca_tanf: [12525, 0]} # Same grants in reverse order.
