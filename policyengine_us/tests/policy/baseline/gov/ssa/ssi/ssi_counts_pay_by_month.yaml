@@ -1,0 +1,659 @@
+- name: NJ unemployment for twelve weeks ends SSI only in May through July
+  period: 2024
+  input:
+    people:
+      adult: &claimant
+        age: 70
+        unemployment_compensation: 10_248
+        monthly_unemployment_compensation: &summer {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 3416, 2024-06: 3416, 2024-07: 3416, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+    households:
+      home: {members: [adult], state_code: NJ}
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: {2024-06: 0, 2024-08: 943, 2024: 8487} # 9 x 943
+
+- name: NJ supplement follows the nine months of SSI
+  period: 2026
+  input:
+    people:
+      adult: &claimant26
+        age: 70
+        unemployment_compensation: 10_248
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 3416, 2026-06: 3416, 2026-07: 3416, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    households:
+      home: {members: [adult], state_code: NJ}
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 8946 # 9 x 994
+    nj_ssp: 281.2500 # 9 x 31.25
+
+- name: Four months of high wages
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 66
+        employment_income: 16_000
+        monthly_employment_income: {2024-01: 4000, 2024-02: 4000, 2024-03: 4000, 2024-04: 4000, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+    households: &ks
+      home: {members: [adult], state_code: KS}
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 7544 # 8 x 943
+
+- name: Wages followed by unemployment
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        employment_income: 6000
+        monthly_employment_income: &spring {2024-01: 1500, 2024-02: 1500, 2024-03: 1500, 2024-04: 1500, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+        unemployment_compensation: 4800
+        monthly_unemployment_compensation: &benefits {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 1600, 2024-06: 1600, 2024-07: 1600, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 5657 # 4 x (943 - (1500 - 85)/2) + 5 x 943
+
+- name: One dollar of SSI left after unemployment
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        unemployment_compensation: 962
+        monthly_unemployment_compensation: &june {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 962, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    # NOTE: 416.1124(c)(6) also leaves out $60 a quarter of a payment that
+    # comes only once. The model doesn't have that exclusion.
+    ssi: 10374 # 11 x 943 + (943 - 962 + 20)
+
+- name: Unemployment exactly exhausts June SSI
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        unemployment_compensation: 963
+        monthly_unemployment_compensation: {<<: *june, 2024-06: 963}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10373 # 11 x 943 since 963 - 20 = 943
+
+- name: One dollar of SSI left after wages
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        employment_income: 1969
+        monthly_employment_income: {<<: *june, 2024-06: 1969}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10374 # 11 x 943 + (943 - (1969 - 85)/2)
+
+- name: Wages exactly exhaust June SSI
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        employment_income: 1971
+        monthly_employment_income: {<<: *june, 2024-06: 1971}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10373 # 11 x 943 since (1971 - 85)/2 = 943
+
+- name: Only three monthly general exclusions
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        unemployment_compensation: 1500
+        monthly_unemployment_compensation: {<<: *summer, 2024-05: 500, 2024-06: 500, 2024-07: 500}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 9876 # 3 x (943 - 480) + 9 x 943
+
+- name: Retirement income keeps its twelfth alongside summer wages
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        social_security_retirement: 6000
+        employment_income: 2400
+        monthly_employment_income: {<<: *june, 2024-06: 800, 2024-07: 800, 2024-08: 800}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 4453.5000 # 9 x 463 + 3 x (463 - (800 - 65)/2)
+
+- name: Current-month approximation counts winter wages in this year
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        employment_income: 1400
+        monthly_employment_income: {<<: *june, 2024-06: 0, 2024-11: 700, 2024-12: 700}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10701 # 12 x 943 - 2 x (700 - 85)/2
+
+- name: Steady unemployment exceeds SSI every month
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        unemployment_compensation: 12000
+        monthly_unemployment_compensation: {2024-01: 1000, 2024-02: 1000, 2024-03: 1000, 2024-04: 1000, 2024-05: 1000, 2024-06: 1000, 2024-07: 1000, 2024-08: 1000, 2024-09: 1000, 2024-10: 1000, 2024-11: 1000, 2024-12: 1000}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 0 # 1000 - 20 > 943
+
+- name: December missing
+  period: 2024
+  input:
+    people:
+      adult:
+        <<: *claimant
+        monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 3416, 2024-06: 3416, 2024-07: 3416, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1308 # 12 x (943 - 854 + 20)
+
+- name: Website blank entry
+  period: 2024
+  input:
+    people:
+      adult: {<<: *claimant, monthly_unemployment_compensation: -1}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1308 # 12 x (943 - 854 + 20)
+
+- name: Two dollars missing from the monthly sum
+  period: 2024
+  input:
+    people:
+      adult: {<<: *claimant, unemployment_compensation: 10250}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1306 # 12 x (943 + 20) - 10250
+
+- name: Annual wages without dates keep both incomes averaged
+  period: 2024
+  input:
+    people:
+      adult: {<<: *claimant, employment_income: 1200}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1098 # 1308 - 12 x (100 - 65)/2
+
+- name: One dollar missing is within the reconciliation limit
+  period: 2024
+  input:
+    people:
+      adult: {<<: *claimant, unemployment_compensation: 10249}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 8487 # 9 x 943
+
+- name: Year before the monthly entries start
+  period: 2014
+  input:
+    people:
+      adult:
+        age: 70
+        unemployment_compensation: 4800
+        monthly_unemployment_compensation: {2014-01: 0, 2014-02: 0, 2014-03: 0, 2014-04: 0, 2014-05: 1600, 2014-06: 1600, 2014-07: 1600, 2014-08: 0, 2014-09: 0, 2014-10: 0, 2014-11: 0, 2014-12: 0}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 4092 # 12 x (721 - 400 + 20)
+
+- name: First modeled year
+  period: 2015
+  input:
+    people:
+      adult:
+        age: 70
+        unemployment_compensation: 4800
+        monthly_unemployment_compensation: {2015-01: 0, 2015-02: 0, 2015-03: 0, 2015-04: 0, 2015-05: 1600, 2015-06: 1600, 2015-07: 1600, 2015-08: 0, 2015-09: 0, 2015-10: 0, 2015-11: 0, 2015-12: 0}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 6597 # 9 x 733
+
+- name: Couple at home keeps the shared annual budget
+  period: 2024
+  input:
+    people:
+      adult: *claimant
+      spouse: {age: 68}
+    marital_units: &couple
+      pair: {members: [adult, spouse]}
+    tax_units: *couple
+    spm_units: *couple
+    households:
+      home: {members: [adult, spouse], state_code: KS}
+  output:
+    ssi_counts_pay_by_month: [false, false]
+    ssi: [3486, 3486] # 12 x (1415 - 834)/2 each
+
+- name: Mother's unemployment is deemed to a blind child
+  period: 2024
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 40
+        unemployment_compensation: 18000
+        monthly_unemployment_compensation: {<<: *june, 2024-01: 3000, 2024-02: 3000, 2024-03: 3000, 2024-04: 3000, 2024-05: 3000, 2024-06: 3000}
+      child: {person_id: 2, parent_1_id: 1, age: 10, is_blind: true}
+    marital_units: &separate
+      one: {members: [mother]}
+      two: {members: [child]}
+    tax_units: &family
+      unit: {members: [mother, child]}
+    spm_units: *family
+    households: &family_home
+      home: {members: [mother, child], state_code: KS}
+  output:
+    ssi_counts_pay_by_month: [false, false]
+    ssi: [0, 5112] # 12 x (943 - (1500 - 20 - 943 - 20))
+
+- name: SNAP follows monthly SSI for a person alone
+  period: 2026
+  input:
+    people:
+      adult: *claimant26
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    snap_counts_pay_by_month: false
+    ssi: 8946 # 9 x 994
+    snap: {2026-01: 62, 2026-06: 0, 2026-10: 72, 2026: 588} # 6 x 62 + 3 x 72
+
+- name: SNAP follows four months of wages
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 66
+        employment_income: 16000
+        monthly_employment_income: {2026-01: 4000, 2026-02: 4000, 2026-03: 4000, 2026-04: 4000, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    snap_counts_pay_by_month: false
+    ssi: 7952 # 8 x 994
+    snap: 526 # 5 x 62 + 3 x 72
+
+- name: Supplied annual SSI keeps SNAP on average unemployment
+  period: 2026
+  input:
+    people:
+      adult: {<<: *claimant26, ssi: 8946}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    snap_counts_pay_by_month: false
+    ssi: 8946 # supplied 9 x 994
+    snap: 291 # minimum 9 x 24 + 3 x 25
+
+- name: Blind minor keeps average wages
+  period: 2024
+  input:
+    people:
+      mother: &mother {age: 45, person_id: 1}
+      child: &worker
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        is_blind: true
+        is_full_time_student: false
+        employment_income: 4500
+        monthly_employment_income: {<<: *june, 2024-06: 1500, 2024-07: 1500, 2024-08: 1500}
+    marital_units: *separate
+    tax_units: *family
+    spm_units: *family
+    households: *family_home
+  output:
+    ssi_counts_pay_by_month: [false, false]
+    ssi: [0, 9576] # 12 x (943 - (375 - 85)/2)
+
+- name: Blind adult at eighteen counts own summer wages
+  period: 2024
+  input:
+    people:
+      mother: *mother
+      child: {<<: *worker, age: 18}
+    marital_units: *separate
+    tax_units: *family
+    spm_units: *family
+    households: *family_home
+  output:
+    ssi_counts_pay_by_month: [false, true]
+    ssi: [0, 9193.5000] # 9 x 943 + 3 x (943 - 707.50)
+
+- name: Blind student keeps the existing student exclusion
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 20
+        is_blind: true
+        is_full_time_student: true
+        employment_income: 6000
+        monthly_employment_income: {<<: *june, 2024-06: 2000, 2024-07: 2000, 2024-08: 2000}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 11316 # all earnings excluded, 12 x 943
+
+- name: Pretax premiums reduce annual earnings below wages
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        employment_income: 6000
+        monthly_employment_income: *spring
+        pre_tax_health_insurance_premiums: 1200
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 9426 # 12 x (943 - (400 - 85)/2)
+
+- name: Business income doesn't hide two dollars of pretax premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: &business
+        age: 70
+        employment_income: 2301
+        monthly_employment_income: {<<: *june, 2024-06: 2301}
+        self_employment_income: 1020
+        pre_tax_health_insurance_premiums: 2
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    # 7.65% of the business profit comes off under 42 U.S.C. 411(a)(11).
+    # (2301 + 1020 x 0.9235 - 2)/12 = 270.0808, 12 x (943 - (270.0808 - 85)/2)
+    ssi: 10205.5150
+
+- name: One dollar of pretax premiums beside business income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {<<: *business, pre_tax_health_insurance_premiums: 1}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10373 # 11 x 943, June's (2301 + 78.4142 - 85)/2 exceeds 943
+
+- name: Wages, business income and pretax premiums keep the average
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {<<: *business, pre_tax_health_insurance_premiums: 1020}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    # (2301 + 1020 x 0.9235 - 1020)/12 = 185.2475
+    ssi: 10714.5150 # 12 x (943 - (185.2475 - 85)/2)
+
+- name: Work-study student with wages keeps the average in SSI and SNAP
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: &work_study
+        age: 25
+        is_blind: true
+        is_full_time_student: true
+        is_federal_work_study_participant: true
+        employment_income: 1501
+        monthly_employment_income: {<<: *june, 2024-06: 1501}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 11075.5000 # 12 x (943 - (1501/12 - 85)/2)
+    # SSI of 922.9583 a month and no work-study pay in SNAP.
+    # 291 - 218 = 73 through September, then 292 - 216 = 76.
+    snap: 885 # 9 x 73 + 3 x 76
+
+- name: Work-study student with unemployment pay alone goes by the month
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        <<: *work_study
+        employment_income: 0
+        monthly_employment_income: -1
+        unemployment_compensation: 1200
+        monthly_unemployment_compensation: {<<: *june, 2024-06: 1200}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 10373 # 11 x 943, since 1200 - 20 exceeds 943 in June
+    # 291 - 224 = 67 in eight months through September, the minimum of 23 in
+    # June, and 292 - 222 = 70 from October.
+    snap: 769 # 8 x 67 + 23 + 3 x 70
+
+- name: Entered yearly countable income keeps the average in SNAP
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: &entered_countable {<<: *claimant, ssi_countable_income: 10191}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1125 # 12 x 943 - 10191
+    # 854 + 93.75 a month. 291 - 225 = 66 through September, then 292 - 224 = 68.
+    snap: 798 # 9 x 66 + 3 x 68
+
+- name: Entered countable income in the first of two homes
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *entered_countable
+      second: *claimant
+    marital_units: &two_homes
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: &two_kansas
+      first_home: {members: [first], state_code: KS}
+      second_home: {members: [second], state_code: KS}
+  output:
+    ssi_counts_pay_by_month: [false, true]
+    # NOTE: the first home's entry gives the second $0 of countable income, so
+    # its SSI is 12 x 943. That is older than the monthly entries.
+    ssi: [1125, 11316]
+    # 9 x 66 + 3 x 68, and 6 x 67 + 3 x 70 with the minimum of 23 beside SSI
+    # from May to July. Alone, the second home gets 612.
+    snap: [798, 681]
+
+- name: Entered countable income in the second of two homes
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: *claimant
+      second: *entered_countable
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi_counts_pay_by_month: [true, false]
+    ssi: [11316, 1125]
+    snap: [681, 798] # as above
+
+# 20 CFR 416.1124(c)(12) takes no $20 off a VA pension based on need.
+- name: VA pension based on need counts in full in the months without unemployment pay
+  period: 2024
+  input:
+    people:
+      adult: {<<: *claimant, veterans_benefits: 3600, receives_veterans_pension: true}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 5787 # 9 x (943 - 300)
+
+- name: VA pension based on need leaves the exclusions to summer wages
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        veterans_benefits: 3600
+        receives_veterans_pension: true
+        employment_income: 2400
+        monthly_employment_income: {<<: *june, 2024-06: 800, 2024-07: 800, 2024-08: 800}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 6643.5000 # 9 x 643 + 3 x (643 - (800 - 85)/2)
+
+- name: VA pension in one home and unemployment pay by the month in the other
+  period: 2024
+  input:
+    people:
+      first: {age: 70, veterans_benefits: 3600, receives_veterans_pension: true}
+      second: *claimant
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi_counts_pay_by_month: [false, true]
+    ssi: [7716, 8487] # 12 x (943 - 300) and 9 x 943
+
+- name: Counted outside shelter support
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        unemployment_compensation: 4800
+        monthly_unemployment_compensation: *benefits
+        ssi_receives_outside_shelter_support: true
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 2744 # 12 x (943 - 400 - 943/3)
+
+- name: Colorado has its own state budget
+  period: 2024
+  input:
+    people:
+      adult: *claimant
+    households:
+      home: {members: [adult], state_code: CO}
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1308 # 12 x (943 - 834)
+
+- name: Virginia resident at home
+  period: 2024
+  input:
+    people:
+      adult: *claimant
+    households: &virginia
+      home: {members: [adult], state_code: VA}
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 8487 # 9 x 943
+
+- name: Virginia certified care keeps the annual average
+  period: 2024
+  input:
+    people:
+      adult: {<<: *claimant, va_ag_certified: true}
+    households: *virginia
+  output:
+    ssi_counts_pay_by_month: false
+    ssi: 1308 # 12 x (943 - 834)
+
+- name: Only the first unrelated household qualifies
+  period: 2024
+  input:
+    people:
+      first: *claimant
+      blank: &blank {age: 70, unemployment_compensation: 10248}
+      adult: *claimant
+      spouse: {age: 68}
+      young: &young {<<: *claimant, age: 30}
+    marital_units: &units
+      first_unit: {members: [first]}
+      blank_unit: {members: [blank]}
+      pair: {members: [adult, spouse]}
+      young_unit: {members: [young]}
+    tax_units: *units
+    spm_units: *units
+    families: *units
+    households:
+      first_home: {members: [first], state_code: NJ}
+      blank_home: {members: [blank], state_code: NJ}
+      pair_home: {members: [adult, spouse], state_code: KS}
+      young_home: {members: [young], state_code: KS}
+  output:
+    ssi_counts_pay_by_month: [true, false, false, false, false]
+    # 9 x 943, 12 x 109, 6 x (1415 - 834) each, and ineligible.
+    ssi: [8487, 1308, 3486, 3486, 0]
+
+- name: Only the last unrelated household qualifies
+  period: 2024
+  input:
+    people:
+      young: *young
+      spouse: {age: 68}
+      adult: *claimant
+      blank: *blank
+      first: *claimant
+    marital_units: &reverse
+      young_unit: {members: [young]}
+      pair: {members: [adult, spouse]}
+      blank_unit: {members: [blank]}
+      first_unit: {members: [first]}
+    tax_units: *reverse
+    spm_units: *reverse
+    families: *reverse
+    households:
+      young_home: {members: [young], state_code: KS}
+      pair_home: {members: [adult, spouse], state_code: KS}
+      blank_home: {members: [blank], state_code: NJ}
+      first_home: {members: [first], state_code: NJ}
+  output:
+    ssi_counts_pay_by_month: [false, false, false, false, true]
+    # Ineligible, 6 x (1415 - 834) each, 12 x 109, and 9 x 943.
+    ssi: [0, 3486, 3486, 1308, 8487]

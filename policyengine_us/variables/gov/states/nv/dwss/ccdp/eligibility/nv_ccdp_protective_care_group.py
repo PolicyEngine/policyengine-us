@@ -10,7 +10,10 @@ class nv_ccdp_protective_care_group(Variable):
     label = "Nevada CCDP foster or CPS placement group (zero for other members)"
     definition_period = MONTH
     defined_for = StateCode.NV
-    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=43"
+    reference = (
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=43",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=42",
+    )
 
     def formula_2024_07_01(person, period, parameters):
         year = period.this_year
@@ -54,7 +57,9 @@ class nv_ccdp_protective_care_group(Variable):
 
         has_placement = np.zeros(person.count, dtype=bool)
         has_placement[group[placed]] = True
-        return where(has_placement[group], group + 1, 0)
+        groups = where(has_placement[group], group + 1, 0)
+        served, teen = child_of_foster_teen(person, period, parameters)
+        return where(served, groups[teen], groups)
 
 
 def _eligibility_age(person, period):
@@ -64,6 +69,22 @@ def _eligibility_age(person, period):
     certified = person.spm_unit("nv_ccdp_in_certification_period", period)
     january = person("age_in_month", period.this_year.first_month)
     return where(certified, min_(age, january), age)
+
+
+def child_of_foster_teen(person, period, parameters):
+    # MS 216.4.3.1: the child of a minor parent in foster care is served with
+    # the parent. Returns these children and the row of their parent.
+    year = period.this_year
+    p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
+    foster = person("is_in_foster_care", period)
+    teen = foster & person("is_child", year)
+    units = person.spm_unit.reference_entity.members_entity_id
+    row = np.full(person.count, -1)
+    for parent in co_resident_parent_indices(person, year):
+        named = (parent >= 0) & (units[parent] == units) & teen[parent]
+        row = np.where((row < 0) & named, parent, row)
+    dependent = _eligibility_age(person, period) < p.special_needs_child_age_limit
+    return dependent & ~foster & (row >= 0), row
 
 
 def nv_ccdp_child_in_month(person, period, parameters):

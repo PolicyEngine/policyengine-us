@@ -165,8 +165,25 @@ def has_complete_utility_inputs(spm_unit, period, p):
     return ~required | has_full_year_of_entries(spm_unit, period)
 
 
-def has_full_year_of_entries(spm_unit, period):
-    """Use the Kentucky rules only for households with a full calendar year."""
+def has_complete_assistance_answers(spm_unit, period, p):
+    """Whether the entries let the rule on energy assistance apply.
+
+    Unlike has_complete_utility_inputs, it doesn't ask what a bill for
+    electricity or a fuel pays for, because the assistance settles the
+    allowance either way.
+    """
+    region = spm_unit.household("snap_utility_region_str", period)
+    required = is_in(region, p.full_year_entries_required)
+    if not required.any():
+        return ~required
+    return ~required | has_full_year_of_answers(spm_unit, period)
+
+
+def has_full_year_of_answers(spm_unit, period):
+    """Whether a home answered on energy assistance for all twelve months.
+
+    A home with a member without eligible immigration status doesn't count.
+    """
     year = period.this_year
     answers = energy_assistance_answers(spm_unit, year)
     complete = ((answers == 0) | (answers == 1)).all(axis=1)
@@ -180,9 +197,16 @@ def has_full_year_of_entries(spm_unit, period):
     # (us-ky:snap-ineligible-noncitizen-shelter-costs in source_conflicts). Such a home
     # keeps the previous calculation, because more costs could go further from the manual.
     complete &= ~spm_unit.any(~person("is_snap_immigration_status_eligible", period))
+    return complete
+
+
+def has_full_year_of_entries(spm_unit, period):
+    """Use the Kentucky rules only for households with a full calendar year."""
+    complete = has_full_year_of_answers(spm_unit, period)
     if not complete.any():
         return complete
 
+    year = period.this_year
     # Any of these bills may pay for heating or air conditioning. Neither a
     # fuel type nor a calculated false answers both questions.
     fuel = (

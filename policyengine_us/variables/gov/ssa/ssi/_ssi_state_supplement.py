@@ -48,6 +48,7 @@ def ssi_state_supplement(
     federal_payment_rules=True,
     joint=None,
     federal_payment_timing=None,
+    use_actual_ssi=False,
 ):
     """Apply SSI-based supplement income, couple and spouse-deeming rules.
 
@@ -60,13 +61,20 @@ def ssi_state_supplement(
     SI 02001.005 and SI 02001.010. Callers apply state-specific eligibility.
     Pass joint only where a state's couple test differs from SSI's.
     Federal payment timing is independent of rounding and the minimum.
+    By default a child whose $30 rate depends on private insurance is budgeted
+    without that limit, as SSA does for the supplements it pays (POMS SI
+    00520.011 F.4). Set use_actual_ssi for a state that pays its own.
     """
     if joint is None:
         joint = person("ssi_couple_computation_applies", period)
     couple_total = _ssi_couple_total(person, period.this_year, couple_rate / 2)
     standard = where(joint, couple_total / 2, individual_rate)
-    countable = person("ssi_countable_income_monthly", period)
-    federal_amount = person("ssi_amount_if_eligible", period)
+    if use_actual_ssi:
+        countable = person("ssi_countable_income_monthly", period)
+        federal_amount = person("ssi_amount_if_eligible", period)
+    else:
+        countable = person("ssi_countable_income_monthly_before_combined_limit", period)
+        federal_amount = person("ssi_amount_if_eligible_before_combined_limit", period)
     excess = max_(countable - federal_amount, 0)
     payment = max_(standard - excess, 0)
 

@@ -7,9 +7,8 @@
 # *_before_lsr / *_before_response input keys that production's Simulation
 # wrapper backfills (issue #8802). Outputs re-pinned to current model values
 # under the corrected inputs.
-# All seven cases enter $4,000 as il_tanf_countable_gross_earned_income for the
-# year, $333.33 a month, in place of the parents' wages of $36,000 and $12,000.
-# The family applies. Three quarters is exempt (IDHS PM 08-01-02-c), so
+# All seven cases enter $4,000 of gross earnings for the year, $333.33 a month,
+# for a family that applies. Three quarters is exempt (IDHS PM 08-01-02-c), so
 # $83.33 counts. Both children are under 13, so the state usually pays for
 # their care directly. That care counts in the first income test but doesn't
 # lower the income that sets the grant (89 Ill. Adm. Code 112.143(b)(1),

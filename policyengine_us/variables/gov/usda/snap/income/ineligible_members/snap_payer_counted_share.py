@@ -9,7 +9,8 @@ class snap_payer_counted_share(Variable):
     documentation = (
         "A bill counts at the same share as the income of the member who pays "
         "it: in full for most members, all but the ineligible members' shares "
-        "for a prorated member and not at all for an ineligible student. In "
+        "for a prorated member and zero for a nonhousehold member whose "
+        "income is excluded. In "
         "Texas a prorated member pays every bill if no other household member "
         "has income."
     )
@@ -26,9 +27,8 @@ class snap_payer_counted_share(Variable):
         prorated_pay_all = person.spm_unit(
             "snap_prorated_members_pay_all_bills", period
         )
-        # An ineligible student is not a household member. A student with
-        # income can pay a bill that isn't the household's.
-        student = person("is_snap_ineligible_student", period)
+        # A nonhousehold member with income can pay a separate bill.
+        nonmember = person("is_snap_nonhousehold_member", period)
         has_income = person("snap_own_income_person", period) > 0
         fraction = person.spm_unit("snap_prorated_income_fraction", period)
-        return where(prorated_pay_all & ~(student & has_income), fraction, share)
+        return where(prorated_pay_all & ~(nonmember & has_income), fraction, share)
