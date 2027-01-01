@@ -1,0 +1,1 @@
+West Virginia's child care assistance program now counts profits from law, health, consulting and other specified service businesses. A mother with $60,000 in practice profit and a four-year-old child no longer receives $8,520 in child care aid in 2026.
