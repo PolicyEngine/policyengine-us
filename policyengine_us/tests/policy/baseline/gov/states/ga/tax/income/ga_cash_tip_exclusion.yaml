@@ -187,3 +187,62 @@
     # All $5,000 are employee tips, capped at $1,750 in Georgia.
     ga_cash_tip_exclusion: 1_750
     tip_income_deduction: 5_000
+
+- name: Dated repair - spouses with ordinary job tips and service profits before Georgia's exclusion
+  period: 2025
+  input: &ordinary_job_tips
+    people:
+      first: &first_worker
+        age: 35
+        is_tax_unit_head: true
+        tip_income: 4_200
+        sstb_self_employment_income: 900
+        self_employment_tip_income: 0
+        tip_income_deduction_occupation_requirement_met: true
+      second: &second_worker
+        age: 35
+        is_tax_unit_spouse: true
+        tip_income: 1_100
+        sstb_self_employment_income: 600
+        self_employment_tip_income: 0
+        tip_income_deduction_occupation_requirement_met: true
+      other: &other_worker {age: 35, tip_income: 0}
+    tax_units:
+      couple: &tip_couple {members: [first, second], filing_status: JOINT}
+      single: &tip_single {members: [other], filing_status: SINGLE}
+    households:
+      one: &tip_home {members: [first, second], state_code: GA}
+      two: &other_home {members: [other], state_code: GA}
+  output:
+    # HB463 § 2-4 applies only to tax years 2026 through 2028.
+    ga_cash_tip_exclusion: [0, 0]
+
+- name: Dated repair - ordinary job tips in the first year beside a worker without tips
+  period: 2026
+  input: *ordinary_job_tips
+  output:
+    # No tips came from either service business. min(4,200, 1,750) + 1,100.
+    ga_cash_tip_exclusion: [2_850, 0]
+
+- name: Dated repair - worker without tips first in the last year of the spouses' exclusion
+  period: 2028
+  input: &ordinary_job_tips_last
+    people:
+      other: *other_worker
+      first: *first_worker
+      second: *second_worker
+    tax_units:
+      single: *tip_single
+      couple: *tip_couple
+    households:
+      two: *other_home
+      one: *tip_home
+  output:
+    ga_cash_tip_exclusion: [0, 2_850]
+
+- name: Dated repair - spouses with ordinary job tips after the Georgia repeal
+  period: 2029
+  input: *ordinary_job_tips_last
+  output:
+    # O.C.G.A. § 48-7-27(a)(17)(E) repeals the exclusion December 31, 2028.
+    ga_cash_tip_exclusion: [0, 0]

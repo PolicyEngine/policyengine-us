@@ -278,9 +278,7 @@
 
 - name: GA HB463 - TY 2029 overtime/tips exclusions self-repealed; no subtraction flows
   # Both paragraphs stand repealed 12/31/2028; subtractions list drops both
-  # at 2029-01-01. The variables themselves may still compute non-zero
-  # values from the person-level inputs, but they should NOT contribute
-  # to ga_subtractions because they are no longer in the list.
+  # at 2029-01-01. The standalone tip exclusion expires too.
   period: 2029
   input:
     people:
@@ -307,7 +305,8 @@
     # ga_qualified_overtime_exclusion and ga_cash_tip_exclusion from
     # 2029-01-01, so neither flows through ga_subtractions.
     ga_qualified_overtime_exclusion: 1_750
-    ga_cash_tip_exclusion: 1_750
+    # Paragraph (17)(E) leaves no exclusion for the $4,000 of tips.
+    ga_cash_tip_exclusion: 0
     ga_subtractions: 0
 
 - name: GA HB463 - TY 2026 cash tip exclusion caps at $1,750 for tipped occupations

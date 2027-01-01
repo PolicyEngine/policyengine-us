@@ -15,13 +15,14 @@ class ga_cash_tip_exclusion(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.GA
+    end = "2028-12-31"  # O.C.G.A. § 48-7-27(a)(17)(E).
     # GA HB463 Section 2-4 adds O.C.G.A. § 48-7-27(a)(17).
     reference = (
         # PDF pages 7-8
         "https://www.legis.ga.gov/api/legislation/document/20252026/249080#page=7"
     )
 
-    def formula(tax_unit, period, parameters):
+    def formula_2026(tax_unit, period, parameters):
         # GA HB463 § 48-7-27(a)(17) (TY 2026-2028): each individual in a
         # customarily-tipped occupation may exclude up to $1,750 of cash
         # tips from Georgia taxable income.
