@@ -20,7 +20,8 @@ class va_ag(Variable):
         rate = person("va_ag_care_rate", period)
         days = person("va_ag_partial_month_days", period)
         partial_month = (days > 0) & (days < period.days)
-        rate = where(partial_month, rate / p.proration_days * days, rate)
+        # Dividing first can put an exact half-dollar just below the tie.
+        rate = where(partial_month, rate * days / p.proration_days, rate)
         need = rate + p.personal_needs_allowance
         deficiency = max_(need - person("va_ag_countable_income", period), 0)
         return np.floor(deficiency + 0.5)

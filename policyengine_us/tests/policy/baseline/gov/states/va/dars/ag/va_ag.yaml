@@ -748,3 +748,53 @@
       2026-06: false
       2026-07: true
       2026-08: true
+
+- name: Henrico SSI recipient enters care for 15 days in January
+  period: 2025
+  input:
+    age: 70
+    state_code: VA
+    county: HENRICO_COUNTY_VA
+    va_ag_certified: true
+    va_ag_partial_month_days: {2025-01: 15}
+  output:
+    # AG Manual J 3.3: 2,103 x 15 / 30 + 87 - 967 = 171.50, rounded up.
+    # Full month = 2,103 + 87 - 967 = 1,223. Year = 172 + 11 x 1,223.
+    va_ag:
+      2025-01: 172
+      2025: 13_625
+
+- name: Henrico SSI recipient with 15 days in care before a full-month resident
+  period: 2025
+  input:
+    people:
+      entrant: &entrant
+        age: 70
+        va_ag_certified: true
+        va_ag_partial_month_days: {2025-01: 15}
+      resident: &resident
+        age: 70
+        va_ag_certified: true
+    households:
+      first: &entry_home {members: [entrant], state_code: VA, county: HENRICO_COUNTY_VA}
+      second: &full_home {members: [resident], state_code: VA, county: HENRICO_COUNTY_VA}
+  output:
+    # 2,103 x 15 / 30 - 880 = 171.50. Full rate less 880 = 1,223.
+    va_ag:
+      2025-01: [172, 1_223]
+      2025: [13_625, 14_676] # 172 + 11 x 1,223 and 12 x 1,223.
+
+- name: Henrico full-month SSI resident before a recipient with 15 days in care
+  period: 2025
+  input:
+    people:
+      resident: *resident
+      entrant: *entrant
+    households:
+      first: *full_home
+      second: *entry_home
+  output:
+    # 2,103 - 880 = 1,223. Half the rate less 880 = 171.50.
+    va_ag:
+      2025-01: [1_223, 172]
+      2025: [14_676, 13_625] # 12 x 1,223 and 172 + 11 x 1,223.
