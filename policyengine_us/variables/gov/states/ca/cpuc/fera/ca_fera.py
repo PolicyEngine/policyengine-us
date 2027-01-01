@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cpuc.fera.ca_fera_eligible import (
+    months_meeting_fera_size_requirement,
+)
 
 
 class ca_fera(Variable):
@@ -23,4 +26,8 @@ class ca_fera(Variable):
     def formula(household, period, parameters):
         expense = add(household, period, ["pre_subsidy_electricity_expense"])
         p = parameters(period).gov.states.ca.cpuc.fera
-        return p.discount * expense
+        months = months_meeting_fera_size_requirement(household, period, parameters)
+        # Spread the annual bill evenly. With zero qualifying months, only
+        # directly supplied eligibility can give a discount, for the full year.
+        share = where(months > 0, months / 12, 1)
+        return p.discount * expense * share

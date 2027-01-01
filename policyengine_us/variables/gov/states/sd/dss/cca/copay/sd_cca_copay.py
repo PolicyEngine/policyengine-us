@@ -12,7 +12,9 @@ class sd_cca_copay(Variable):
     definition_period = MONTH
     defined_for = "sd_cca_eligible"
     reference = (
+        "https://dss.sd.gov/docs/childcare/state_plan/2025-2027/2025-2027_State_Plan_original.pdf#page=47",
         "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=42",
+        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=43",
         "https://dss.sd.gov/docs/childcare/assistance/Sliding_Fee_Scale.pdf",
     )
 
@@ -50,12 +52,36 @@ class sd_cca_copay(Variable):
         receives_child_based_waiver = person("is_in_foster_care", period) | person(
             "receives_or_needs_protective_services", period.this_year
         )
-        has_waived_eligible_child = (
-            spm_unit.sum(is_eligible_child & receives_child_based_waiver) > 0
-        )
-        has_non_waived_eligible_child = (
-            spm_unit.sum(is_eligible_child & ~receives_child_based_waiver) > 0
-        )
-        child_based_waiver = has_waived_eligible_child & ~has_non_waived_eligible_child
+        waived_child = is_eligible_child & receives_child_based_waiver
+        ordinary_child = is_eligible_child & ~receives_child_based_waiver
+        # The state plan in force from October 2024 waives the fee for these
+        # children, and BEES 9.2 divides it among the children in care. So an
+        # ordinary child without care doesn't owe it beside a waived child
+        # who is in care. Any entered hours, days or bill of the child's own,
+        # care after school included, or an entered share of the family's bill
+        # shows care. So does a fee that the state has already assigned.
+        if period.start >= (2024, 10, 1):
+            year = period.this_year
+            hours = person("childcare_hours_per_week", year)
+            in_care = (
+                (hours > 0)
+                | (person("childcare_days_per_week", year) > 0)
+                | (person("childcare_hours_per_day", year) > 0)
+                | (person("childcare_attending_days_per_month", year) > 0)
+                | (person("after_school_expenses", year) > 0)
+                | spm_unit.project(active_certification & (certified_copay > 0))
+            )
+            # Without an entered bill the model splits the family's bill among
+            # all its children, so a calculated share doesn't show care.
+            if has_input_for_period(
+                person.simulation, "pre_subsidy_childcare_expenses", year
+            ):
+                in_care = in_care | (person("pre_subsidy_childcare_expenses", year) > 0)
+            # An entered share does: it says whose care the family's bill pays for.
+            if has_input_for_period(person.simulation, "shares_childcare_bill", year):
+                in_care = in_care | person("shares_childcare_bill", year)
+            waived_care = spm_unit.project(spm_unit.any(waived_child & (hours > 0)))
+            ordinary_child = ordinary_child & (in_care | ~waived_care)
+        child_based_waiver = spm_unit.any(waived_child) & ~spm_unit.any(ordinary_child)
         waived = is_tanf_enrolled | child_based_waiver
         return where(waived, 0, copay)

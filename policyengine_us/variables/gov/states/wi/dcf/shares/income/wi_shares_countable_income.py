@@ -37,15 +37,28 @@ class wi_shares_countable_income(Variable):
                 ],
             )
         )
+        outside = person("wi_shares_is_outside_group", period)
+        if np.any(outside):
+            group_income = spm_unit.sum(
+                where(outside, 0, add(person, period, p.sources))
+            )
+            base_income = where(spm_unit.any(outside), group_income, base_income)
         # SSI of adults in the assistance group is counted (Section 6.2); ssi
         # is not in the sources list so the minor-dependent disregard can be
         # applied here.
-        counted_ssi = spm_unit.sum(~is_minor_dependent * person("ssi", period))
+        counted_ssi = spm_unit.sum(
+            (~is_minor_dependent & ~outside) * person("ssi", period)
+        )
         # Court-ordered child and family support is fully disregarded when the
         # assistance group's monthly total is at or below the cap; when it
         # exceeds the cap, the entire amount counts (a cliff, not a
         # deduction; Sections 6.2 and 6.3).
         child_support = add(spm_unit, period, ["child_support_received"])
+        if np.any(outside):
+            group_support = spm_unit.sum(
+                where(outside, 0, person("child_support_received", period))
+            )
+            child_support = where(spm_unit.any(outside), group_support, child_support)
         counted_child_support = where(
             child_support > p.child_support_disregard_cap, child_support, 0
         )
