@@ -1,0 +1,33 @@
+description: South Dakota sets this monthly rate for regular assisted living under the State Optional Supplemental Assisted Living program.
+values:
+  # The January 2019 letter gives $1,633 as the rate just before it. No earlier
+  # letter was found, so the model applies $1,633 to earlier months too.
+  2018-12-01: 1_633
+  2019-01-01: 1_679
+  # The January 2021 increase was from $1,746. The starting month of
+  # that earlier rate is assumed to be January 2020.
+  2020-01-01: 1_746
+  2021-01-01: 1_816
+  2022-01-01: 1_923
+  2023-01-01: 2_090
+  2024-01-01: 2_195
+  # Later fee schedules list only the daily rate.
+  2025-01-01: null
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: South Dakota SSP assisted living monthly rate
+  reference:
+    - title: South Dakota DHS, January 2019 assisted living reimbursement, December 12, 2018
+      href: https://web.archive.org/web/20190108170929id_/https://dhs.sd.gov/docs/FY19%20AL%20rate%20memo%20Jan%20final.pdf#page=1
+    - title: South Dakota DHS, SFY 2022 assisted living reimbursement, May 3, 2021, page 2
+      href: https://web.archive.org/web/20210529100336id_/https://dhs.sd.gov/docs/SFY%202022%20Assisted%20Living%20Rate%20Memo.pdf#page=2
+    - title: South Dakota DHS, SFY 2023 assisted living reimbursement, May 23, 2022
+      href: https://web.archive.org/web/20220618121408id_/https://dhs.sd.gov/docs/FY23%20AL%20Rate%20Letter-%20(002).pdf#page=1
+    - title: South Dakota DHS, SFY 2024 assisted living reimbursement, May 9, 2023
+      href: https://dhs.sd.gov/content/dam/digital/united-states/south-dakota/sdo/pdf/long-term-services-and-supports/provider-portal/SFY24%20AL%20Rate%20Memo.pdf#page=1
+    - title: South Dakota DHS, 2024 regular assisted living state pay program, November 28, 2023
+      href: https://dhs.sd.gov/content/dam/digital/united-states/south-dakota/sdo/pdf/long-term-services-and-supports/provider-portal/Assisted-Living-Rate-Memo-CY2024-Rate-Change.pdf#page=1
+    - title: ARSD 67:46:06:10, Basis of payment for program benefits
+      href: https://sdlegislature.gov/Rules/Administrative/67:46:06:10

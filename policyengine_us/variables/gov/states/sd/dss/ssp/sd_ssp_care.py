@@ -74,12 +74,19 @@ class sd_ssp_care(Variable):
         cost = max_(person("sd_ssp_approved_care_cost", period), 0)
         setting = person("sd_ssp_care_setting", period)
         foster = setting == setting.possible_values.ADULT_FOSTER_CARE
-        cost = where(foster, cost, min_(cost, days * p.assisted_living_daily_rate))
+        # DHS set a monthly rate for full months through 2024. Its later fee
+        # schedules set only a daily rate.
+        daily_cap = days * p.assisted_living_daily_rate
+        monthly_cap = period.days * p.assisted_living_daily_rate
+        if hasattr(p, "assisted_living_monthly_rate"):
+            monthly_cap = p.assisted_living_monthly_rate
+        cap = where(partial_month, daily_cap, monthly_cap)
+        cost = where(foster, cost, min_(cost, cap))
         # ARSD 67:46:04:15 makes a resident whose net income exceeds the monthly
         # care rate ineligible. 67:46:06:01 applies this chapter 67:46:04 test
         # before the 67:46:06:09 partial-month rule, so the covered-days charge
         # is scaled to a full month.
-        monthly_rate = cost * period.days / days
+        monthly_rate = cost * where(foster, period.days / days, monthly_cap / cap)
         # Care uses gross income, including SSI, before state-approved
         # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (

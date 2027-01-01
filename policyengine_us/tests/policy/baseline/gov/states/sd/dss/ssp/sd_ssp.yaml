@@ -817,6 +817,102 @@
       2025-01: 1_359.55
       2025-07: 1_359.55
 
+- name: A South Dakota foster care resident at the resource limit qualifies in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 65
+    ssi_countable_resources: 2_000
+    sd_ssp_care_certified: true
+    sd_ssp_care_setting: ADULT_FOSTER_CARE
+    sd_ssp_approved_care_cost: 1_500
+  output:
+    # ARSD 67:46:05:30 and 67:46:06:03. Approved cost less $735 SSI.
+    sd_ssp: 765
+
+- name: South Dakota limits a full assisted living month to the monthly rate through 2024.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: SD, 2019: SD, 2020: SD, 2021: SD, 2022: SD, 2023: SD, 2024: SD}
+    age: {2018: 70, 2019: 71, 2020: 72, 2021: 73, 2022: 74, 2023: 75, 2024: 76}
+    sd_ssp_care_certified: {2018-11: true, 2019-01: true, 2020-12: true, 2021-01: true, 2022-01: true, 2023-01: true, 2024-02: true}
+    sd_ssp_approved_care_cost: {2018-11: 3_000, 2019-01: 3_000, 2020-12: 3_000, 2021-01: 3_000, 2022-01: 3_000, 2023-01: 3_000, 2024-02: 3_000}
+  output:
+    # Monthly rate less SSI, ARSD 67:46:06:10: 1,633 - 750, 1,679 - 771,
+    # 1,746 - 783, 1,816 - 794, 1,923 - 841, 2,090 - 914 and 2,195 - 943.
+    sd_ssp_care: {2018-11: 883, 2019-01: 908, 2020-12: 963, 2021-01: 1_022, 2022-01: 1_082, 2023-01: 1_176, 2024-02: 1_252}
+
+- name: South Dakota limits a three-day stay to three daily rates in January 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 1_000
+    sd_ssp_care_partial_month_days: 3
+  output:
+    # 3 x $63.22, with no contribution in an ordinary partial month.
+    sd_ssp_care: 189.66
+
+- name: South Dakota uses the non-waiver daily rate for a partial stay in July 2023.
+  period: 2023-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: SD}
+    age: {2023: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 900
+    sd_ssp_care_partial_month_days: 10
+  output:
+    # Table 18, $68.72 for 10 days. No ordinary partial-month contribution.
+    sd_ssp: 687.20
+
+- name: South Dakota compares income with the published monthly rate for a February partial stay.
+  period: 2024-02
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: SD}
+    age: {2024: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 216.45
+    sd_ssp_care_partial_month_days: 3
+    social_security_retirement: {2024: 25_800}
+  output:
+    # $2,150 is below $2,195 but above 29 x $72.15. ARSD 67:46:06:09
+    # leaves the full 3-day charge payable on admission.
+    ssi: 0
+    sd_ssp: 216.45
+
+- name: South Dakota denies a partial stay above the 2024 assisted living monthly limit.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 900
+    sd_ssp_care_partial_month_days: 10
+    social_security_retirement: 26_352
+  output:
+    # $2,196 is above the $2,195 monthly limit, even in a 31-day month.
+    sd_ssp: 0
+
+- name: South Dakota tests age in the month of the independent living payment.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 18
+    monthly_age: {2017-01: 17, 2017-02: 18}
+    is_blind: true
+    ssi: {2017-01: 735, 2017-02: 735}
+  output:
+    # ARSD 67:12:14:02(2) requires age 18 even for a blind SSI recipient.
+    sd_ssp_independent: {2017-01: 0, 2017-02: 15}
+
 - name: Age attainment in July with a supplied birth month.
   period: 2026
   input:
