@@ -1592,6 +1592,53 @@
     # Schedule 2: 5,501 and up -> 0.
     az_property_tax_credit: 0
 
+# 26 U.S.C. 1212(b)(1)(B): 8,500 - 1,000 = 7,500 of long-term loss is left. Zero
+# short-term loss is true, and nobody entered the long-term loss.
+- name: Zero short-term loss doesn't end a couple's long-term loss
+  period: 2025
+  input:
+    people:
+      head:
+        age: {2024: 69, 2025: 70}
+        real_estate_taxes: 800
+        own_long_term_capital_loss_carryover: {2024: 7_500}
+        long_term_capital_gains: {2024: 1_000, 2025: 0}
+      spouse:
+        age: {2024: 69, 2025: 70}
+        long_term_capital_gains: {2024: -8_500, 2025: 0}
+        own_short_term_capital_loss_carryover: {2025: 0}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      couple: {members: [head, spouse]}
+    households:
+      couple: {members: [head, spouse], state_code: AZ}
+  output:
+    # Schedule 2: 5,501 and up -> 0.
+    az_property_tax_credit: 0
+
+# 26 U.S.C. 1212(b)(1)(A): gains took the 7,500 of long-term loss up, and
+# 3,500 - 1,000 = 2,500 of short-term loss is left.
+- name: A short-term loss replaces the long-term one that gains took up
+  period: 2025
+  input:
+    people:
+      owner:
+        age: {2024: 69, 2025: 70}
+        real_estate_taxes: 800
+        own_long_term_capital_loss_carryover: {2024: 7_500}
+        long_term_capital_gains: {2024: 1_000, 2025: 0}
+        short_term_capital_gains: {2024: -3_500, 2025: 0}
+        own_short_term_capital_loss_carryover: {2025: 2_500}
+    tax_units:
+      owner: {members: [owner]}
+    households:
+      owner: {members: [owner], state_code: AZ}
+  output:
+    az_property_tax_credit_capital_gains: 2_500
+    # Schedule 1: 2,451 to under 2,551 -> 323.
+    az_property_tax_credit: 323
+
 - name: Gains and a carryover entered for an earlier year only stay together
   period: 2025
   input:

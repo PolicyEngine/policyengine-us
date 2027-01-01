@@ -84,8 +84,8 @@
       gains_set_to_zero: {members: [gains_set_to_zero]}
   output:
     # The first and the third home enter short-term gains for 2025, so core
-    # sets the last one's to zero. 3,000 projects to 3,775.08.
-    total_short_term_capital_loss_carryover: [0, 0, 3_775.08, 0]
+    # sets the last one's to zero.
+    total_short_term_capital_loss_carryover: [0, 0, 3_000, 0]
 
 - name: What is left of a trust's loss counts once, as the person's own
   period: 2025
@@ -124,8 +124,8 @@
     households:
       one_home: {members: [one_home]}
   output:
-    # 3,775.08 + 500.
-    total_short_term_capital_loss_carryover: 4_275.08
+    # 3,000 + 500.
+    total_short_term_capital_loss_carryover: 3_500
 
 - name: No more carries over than the year's net loss
   period: 2025
@@ -144,3 +144,20 @@
   output:
     # The net loss of 1,000 projects to 1,258.36.
     total_short_term_capital_loss_carryover: 1_258.36
+
+# The total of 2024 can be a short-term loss, so zero long-term loss doesn't say
+# that gains took the short-term carryover up.
+- name: A total of gains doesn't tell the holding period
+  period: 2025
+  input:
+    people:
+      owner:
+        own_short_term_capital_loss_carryover: {2024: 3_000}
+        capital_gains: {2024: -3_000}
+        short_term_capital_gains: {2025: 0}
+        long_term_capital_gains: {2025: 0}
+        own_long_term_capital_loss_carryover: {2025: 0}
+    households:
+      owner: {members: [owner]}
+  output:
+    total_short_term_capital_loss_carryover: 3_000

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.income.person.capital_gains._carryover_entries import (
+    LONG_TERM,
     carryover_from_entries,
 )
 
@@ -42,13 +43,4 @@ class total_long_term_capital_loss_carryover(Variable):
     ]
 
     def formula(person, period, parameters):
-        return carryover_from_entries(
-            person,
-            period,
-            "long_term_capital_gains",
-            own=[
-                "long_term_capital_loss_carryover",
-                "own_long_term_capital_loss_carryover",
-            ],
-            trust="estate_or_trust_long_term_capital_loss_carryover",
-        )
+        return carryover_from_entries(person, period, parameters, LONG_TERM)
