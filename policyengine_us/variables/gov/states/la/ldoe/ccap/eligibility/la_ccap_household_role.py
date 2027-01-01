@@ -3,7 +3,9 @@ from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours i
     has_unclear_hours,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -45,7 +47,21 @@ class la_ccap_household_role(Variable):
         "partner: one of these entries, is_unmarried_partner_of_household_head, "
         "parent ids naming both adults, or their child counts. An adult whose "
         "own_children_in_household exceeds what ids and the parent's count can "
-        "explain separately may be a partner, including a stepparent. A shared "
+        "explain separately may be a partner, including a stepparent. This count "
+        "alone does not identify a partner who shares a parent id with a head, is "
+        "married to someone else or, if a parent can care for the child, is entered "
+        "as the partner or spouse of a household head who is neither the child's "
+        "parent nor that parent's spouse. Unless exempt, a dependent aged 18 or older "
+        "must meet the activity rule if the child in care names both the dependent "
+        "and the sole head on the same return, or if own_children_in_household "
+        "exceeds what parent IDs, other children and a grown child can explain. "
+        "This excludes the head's own child, anyone entered as "
+        "is_parent_of_filer_or_spouse and, if a parent can care for the child, a "
+        "grandparent whom the parent's own ids name or who is entered as "
+        "is_grandparent_of_filer_or_spouse. Beside two parents who are a couple, the "
+        "count needs a partner entry too. From 12 to under "
+        "15 years older than the youngest unlinked adult, it needs one as well. "
+        "A shared "
         "marital unit or is_household_spouse beside is_household_head can identify "
         "a stepparent at least 15 years older than the parent. A possible partner "
         "counts as in a home that the inputs do not settle, because the rule "
@@ -57,18 +73,15 @@ class la_ccap_household_role(Variable):
         "in care, ids have to show that the other child has other parents. Parent "
         "ids, is_parent_of_filer_or_spouse and the entries for a spouse show an "
         "adult's place. "
-        "Four adults still count although the inputs could show more. The amounts are "
+        "Three adults still count although the inputs could show more. The amounts are "
         "for February 2026, with one child of 2 in care that costs $15,600 a year. "
         "(1) A grandparent who claims the child, with only "
         "is_parent_of_filer_or_spouse entered: beside $90,000 in wages the family "
         "gets $0, and the rule gives $924. Parent ids for the parent and the child "
-        "settle it. (2) A grandparent who is a dependent on the parent's tax return: "
-        "with $26,000 of Social Security, a parent with $45,000 gets $0, and the rule "
-        "gives $880. Without income, a parent with $60,000 gets $858, and the rule "
-        "gives $0. A tax unit of the grandparent's own settles it. (3) A grandparent "
+        "settle it. (2) A grandparent "
         "whose tax return claims the child's grown parent, with parent ids: beside "
         "$90,000 in wages the family gets $0, and the rule gives $924. A tax unit for "
-        "the parent and the child settles it. (4) A grown child on the parent's tax "
+        "the parent and the child settles it. (3) A grown child on the parent's tax "
         "return, with parent ids that name only one parent of the child in care: "
         "beside $60,000 in wages the family gets $0, and the rule gives $924. Naming "
         "both parents settles it."
@@ -179,31 +192,57 @@ class la_ccap_household_role(Variable):
         unlinked = (parent_rows[0] < 0) & (parent_rows[1] < 0)
         age = person("age", year)
         youngest_grown = spm_unit.min(where(grown & unlinked, age, np.inf))
+        could_be_parent = age - youngest_grown >= PARENT_AGE_GAP
         may_have_grown_child = age - youngest_grown >= 15
         own = person("own_children_in_household", year)
         remaining = own - linked_child_count(person, year)
         head_remaining = spm_unit.max(where(head & ~may_have_grown_child, remaining, 0))
         available = max_(spm_unit.sum(~grown & unlinked) - head_remaining, 0)
-        shares_child = (remaining > available) & ~may_have_grown_child
+        # An unexplained count alone does not make a sibling or someone
+        # else's spouse a partner. The entered partner or spouse of another
+        # household head is that person's spouse if a parent can care for the child.
+        # Otherwise that household head may be the head here. Siblings can name
+        # an absent parent in either slot. Compare only co-residents in the same
+        # SPM unit.
+        partner = person("is_unmarried_partner_of_household_head", year)
+        linked = household_spouse | partner
+        parent_1 = person("parent_1_id", year)
+        parent_2 = person("parent_2_id", year)
+        marital_unit_id = person.marital_unit.reference_entity.members_entity_id
+        married = person.marital_unit.nb_persons() == 2
+        other_spouse = np.zeros(person.count, dtype=bool)
+        sibling = np.zeros(person.count, dtype=bool)
+        rows = np.arange(person.count)
+        for row in household_member_indices(person):
+            other = (row >= 0) & (spm_unit_id[row] == spm_unit_id) & (row != rows)
+            other_spouse |= (
+                other & married & (marital_unit_id[row] == marital_unit_id) & ~head[row]
+            )
+            other_spouse |= (
+                other & linked & household_head[row] & ~head[row] & ~no_able_parent
+            )
+            for parent_id in (parent_1, parent_2):
+                shared = (parent_id == parent_1[row]) | (parent_id == parent_2[row])
+                sibling |= other & head[row] & (parent_id != 0) & shared
+        shares_child = (remaining > available) & ~(
+            may_have_grown_child | other_spouse | sibling
+        )
 
         # A possible partner can be shown by a household relationship, a
         # cohabiting spouse on a return, or a shared child shown by ids or
         # counts, including a stepchild.
-        linked = household_spouse | person(
-            "is_unmarried_partner_of_household_head", year
-        )
         may_be_household_head = household_head | ~person.household.any(household_head)
         both_parents_home = (parent_rows[0] >= 0) & (parent_rows[1] >= 0)
-        may_be_partner = (
-            shares_child
-            | (linked & spm_unit.any(head & may_be_household_head))
+        shown_partner = (
+            (linked & spm_unit.any(head & may_be_household_head))
             | (may_be_household_head & spm_unit.any(head & linked))
             | (
                 ~spm_unit.any(reported_couple)
                 & (reports_spouse | spm_unit.any(head & reports_spouse))
             )
             | is_parent_of(both_parents_home & has_parent_in(head))
-        ) & ~(head | has_parent_in(head))
+        )
+        may_be_partner = (shares_child | shown_partner) & ~(head | has_parent_in(head))
         # Another adult is not the spouse if the inputs show a parent of the
         # filer, of the head or of the spouse, or that both parents of every
         # child in care are other people. That holds only if a parent can care
@@ -212,8 +251,6 @@ class la_ccap_household_role(Variable):
         # one of them lives in the home and nothing else shows a partner. If
         # neither parent lives in the home, another adult may be the partner of
         # the head of household, unless ids make that adult the head's own child.
-        parent_1 = person("parent_1_id", year)
-        parent_2 = person("parent_2_id", year)
         both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
         all_named = ~spm_unit.any(child & ~both_named)
         every_child_named = ~spm_unit.any(child & ~has_parent_in(parent))
@@ -257,12 +294,13 @@ class la_ccap_household_role(Variable):
         # care, who is in the household whatever the others are. A dependent
         # aged 18 or older may be the child's parent, unless ids name two others.
         # Then the dependent is outside, because §103 counts children under 18.
+        # A parent of the filer, the head or the spouse is neither a spouse
+        # nor a child under 18, even when claimed as a dependent.
         other_dependent = (
             ~adult
-            & all_named
             & ~is_parent_of(child)
             & ~no_able_parent
-            & ~may_be_partner
+            & (parent_of_filer | is_parent_of(head) | (all_named & ~may_be_partner))
         )
         placed = head | non_member | other_dependent
         known = is_one_family(head) & ~spm_unit.any((grown | adult) & ~placed)
@@ -282,11 +320,31 @@ class la_ccap_household_role(Variable):
         named_parent = (
             parent & is_one_family(parent) & every_child_named & ~no_able_parent
         )
+        # A count alone cannot distinguish a partner from the filer's parent,
+        # whom an entry or a parent's own parent ids can show. §103 makes a parent
+        # who can care for the child the head, even as someone else's dependent.
+        # A child in care can name both parents even when no count is left. Beside
+        # two heads who are a couple, a count alone shows no further spouse.
+        second_parent = (
+            is_parent_of(child & both_parents_home & has_parent_in(head))
+            & tax_unit.any(head)
+            & (spm_unit.sum(head) == 1)
+        )
+        grandparent = person("is_grandparent_of_filer_or_spouse", year)
+        grandparent = grandparent | is_parent_of(head | able_parent)
+        couple_heads = is_one_family(head) & (spm_unit.sum(head) == 2)
+        count_suffices = ~could_be_parent & ~couple_heads
+        dependent_partner = (
+            grown
+            & ~(parent_of_filer | (grandparent & ~no_able_parent))
+            & may_be_partner
+            & (second_parent | (shares_child & (count_suffices | shown_partner)))
+        )
         return select(
             [
                 known & outside,
                 where(known, head, named_parent),
-                adult,
+                adult | dependent_partner,
             ],
             [
                 LaCCAPHouseholdRole.NON_MEMBER,

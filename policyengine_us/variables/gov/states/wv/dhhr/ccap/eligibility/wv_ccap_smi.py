@@ -22,7 +22,7 @@ class wv_ccap_smi(Variable):
         year = period.start.year
         program_year = year if period.start.month >= 10 else year - 1
         table_year = program_year - int(p.smi_year_lag)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("wv_ccap_family_size", period)
         state = spm_unit.household("state_code_str", period.this_year)
         annual_smi = smi(size, state, f"{table_year}-10-01", parameters)
         return annual_smi / MONTHS_IN_YEAR

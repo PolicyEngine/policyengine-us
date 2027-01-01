@@ -11,6 +11,11 @@ class tx_ceap_vulnerable_household(Variable):
         # 10 TAC 6.2(22)(B) Elderly Person, (46) Person with a Disability,
         # (67) Unqualified Alien and (69) Vulnerable Populations.
         "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-2",
+        "https://web.archive.org/web/2024/https://www.sos.state.tx.us/texreg/archive/November262021/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html",
+        "https://www.law.cornell.edu/uscode/text/42/12102",
+        "https://www.law.cornell.edu/uscode/text/42/423",
+        "https://www.law.cornell.edu/uscode/text/42/1382c",
+        "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/CEAP-FAQ_0.pdf#page=11",
         # 10 TAC 6.309(d): Unqualified Aliens do not confer the status.
         "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-309",
         "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=10",
@@ -24,7 +29,7 @@ class tx_ceap_vulnerable_household(Variable):
         # "A Child at or below the age of five" (10 TAC 6.2(69)) covers
         # every age before the sixth birthday.
         young_child = age < p.young_child_age_threshold
-        disabled = person("is_disabled", period)
+        disabled = any_month(person, period, p.disability_indicators)
         # 10 TAC 6.309(d): the household does not have Vulnerable Population
         # status if the only members with that status are Unqualified Aliens
         # (persons who are not U.S. Citizens, U.S. Nationals or Qualified
