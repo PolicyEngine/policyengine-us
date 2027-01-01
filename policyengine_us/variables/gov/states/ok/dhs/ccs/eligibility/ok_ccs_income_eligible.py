@@ -118,7 +118,8 @@ def _enrollment_before(spm_unit, month):
         if earlier.start >= month.start:
             break
         entered = reported(spm_unit, "ok_ccs_enrolled", earlier)
-        enrolled = where(entered, spm_unit("ok_ccs_enrolled", earlier), enrolled)
+        stored = spm_unit("ok_ccs_enrolled", earlier)
+        enrolled = where(entered, stored, enrolled | stored)
     return enrolled
 
 
@@ -143,7 +144,8 @@ def _follow_records(spm_unit, period, parameters):
         months_since = months_since + 1
         # Only the family's own false entry during an approval shows it left.
         entered = reported(spm_unit, "ok_ccs_enrolled", month)
-        enrolled = where(entered, spm_unit("ok_ccs_enrolled", month), enrolled)
+        stored = spm_unit("ok_ccs_enrolled", month)
+        enrolled = where(entered, stored, enrolled | stored)
         closed = closed | (approved & entered & ~enrolled)
         # A renewal is due 12 months after the last one (OAC 340:40-9-1(b)), so a
         # family recorded in that month renews unless it has its own entry for
