@@ -70,7 +70,12 @@ class mt_taxable_social_security_joint(Variable):
                 )
             )
         subtractions = subtractions + tax_unit("mt_pension_exemption_joint", period)
-        increased_subtractions = subtractions + ald_less_student_loan
+        # One return deducts its losses up to the joint limit, so take back
+        # what the separate columns leave out (mt_loss_ald_reallocation).
+        left_out = tax_unit.sum(
+            person("mt_loss_ald_reallocation", period) * head_or_spouse
+        )
+        increased_subtractions = subtractions + ald_less_student_loan + left_out
         # line 9: line 6 - line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(
             0, income_increased_by_ss_and_interest - increased_subtractions

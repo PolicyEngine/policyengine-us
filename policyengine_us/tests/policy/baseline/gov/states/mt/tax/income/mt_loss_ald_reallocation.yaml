@@ -140,3 +140,331 @@
     mt_regular_income_tax_indiv: [67.60, 4_271]
     # $734 + 6.75% x ($90,000 - $10,180 - $5,420 - $19,800).
     mt_regular_income_tax_joint: 4_419.50
+
+- name: Separate columns follow the Schedule C owner in either spouse order.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+      b: {age: 40, employment_income: 80_000}
+      c: {age: 40, employment_income: 80_000}
+      d: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+  output:
+    filing_status: [JOINT, JOINT]
+    # 2022 Form 2 instructions p. 11: only the owner reports the loss.
+    # 30,000 - 20,000 = 10,000. The other spouse keeps all 80,000.
+    mt_agi_indiv: [10_000, 80_000, 80_000, 10_000]
+    # 10,000 - 2,260 - 2,710 = 5,030. 80,000 - 5,090 - 2,710 = 72,200.
+    mt_taxable_income_indiv: [5_030, 72_200, 72_200, 5_030]
+    mt_income_tax_indiv: [67.60, 4_271, 4_271, 67.60]
+    mt_income_tax_joint: [4_419.50, 4_419.50]
+    mt_files_separately: [true, true]
+    mt_income_tax: [4_338.60, 4_338.60]
+
+- name: Rental income of either spouse leaves the Schedule C loss with its owner.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+      b: {age: 40, employment_income: 80_000, rental_income: 1_200}
+      c: {age: 40, employment_income: 80_000, rental_income: 1_200}
+      d: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+      e: {age: 40, employment_income: 30_000, self_employment_income: -20_000, rental_income: 1_200}
+      f: {age: 40, employment_income: 80_000}
+    tax_units:
+      first: {members: [a, b], mt_tax_unit_itemizes: false}
+      second: {members: [c, d], mt_tax_unit_itemizes: false}
+      third: {members: [e, f], mt_tax_unit_itemizes: false}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      third: {members: [e, f], state_code: MT}
+  output:
+    # 2022 Form 2 instructions p. 11: the loss and the rent each go to their
+    # owner. 30,000 - 20,000 and 80,000 + 1,200, or 30,000 + 1,200 - 20,000.
+    mt_agi_indiv: [10_000, 81_200, 81_200, 10_000, 11_200, 80_000]
+    # Less 2,260 or 5,090 (20% of AGI within these limits) and 2,710 each.
+    mt_taxable_income_indiv: [5_030, 73_400, 73_400, 5_030, 6_230, 72_200]
+    # 33 + 2% x 1,730. 734 + 6.75% x 53,600. 83 + 3% x 430. 734 + 6.75% x 52,400.
+    mt_income_tax_indiv: [67.60, 4_352, 4_352, 67.60, 95.90, 4_271]
+    # 91,200 - 10,180 - 5,420 = 75,600. 734 + 6.75% x 55,800.
+    mt_income_tax_joint: [4_500.50, 4_500.50, 4_500.50]
+    mt_income_tax: [4_419.60, 4_419.60, 4_366.90]
+
+- name: Each other kind of business income leaves the Schedule C loss with its owner.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, self_employment_income: -10_000}
+      b: {age: 40, farm_operations_income: 1_200}
+      c: {age: 40, self_employment_income: -10_000}
+      d: {age: 40, farm_rent_income: 1_200}
+      e: {age: 40, self_employment_income: -10_000}
+      f: {age: 40, estate_income: 1_200}
+      g: {age: 40, self_employment_income: -10_000}
+      h: {age: 40, partnership_s_corp_income: 1_200}
+      i: {age: 40, self_employment_income: -10_000}
+      j: {age: 40}
+    tax_units:
+      farm: {members: [a, b]}
+      farm_rent: {members: [c, d]}
+      trust: {members: [e, f]}
+      partnership: {members: [g, h]}
+      form_4797: {members: [i, j], other_net_gain: 1_200}
+    marital_units:
+      farm: {members: [a, b]}
+      farm_rent: {members: [c, d]}
+      trust: {members: [e, f]}
+      partnership: {members: [g, h]}
+      form_4797: {members: [i, j]}
+    households:
+      farm: {members: [a, b], state_code: MT}
+      farm_rent: {members: [c, d], state_code: MT}
+      trust: {members: [e, f], state_code: MT}
+      partnership: {members: [g, h], state_code: MT}
+      form_4797: {members: [i, j], state_code: MT}
+  output:
+    # The federal deduction is already the owner's 10,000. The equal split
+    # would move 5,000 of it to the other spouse.
+    mt_loss_ald_reallocation: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Beside other business income only a loss up to the single Form 461 limit follows the owner.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, self_employment_income: -269_999, sstb_self_employment_income: -0.99}
+      b: {age: 40, rental_income: 1}
+      c: {age: 40, self_employment_income: -270_000, sstb_self_employment_income: 0}
+      d: {age: 40, rental_income: 1}
+      e: {age: 40, self_employment_income: -270_000, sstb_self_employment_income: -0.01}
+      f: {age: 40, rental_income: 1}
+      g: {age: 40, self_employment_income: -540_000, sstb_self_employment_income: -0.01}
+      h: {age: 40, rental_income: 1}
+    tax_units:
+      below: {members: [a, b]}
+      limit: {members: [c, d]}
+      above: {members: [e, f]}
+      above_joint: {members: [g, h]}
+    marital_units:
+      below: {members: [a, b]}
+      limit: {members: [c, d]}
+      above: {members: [e, f]}
+      above_joint: {members: [g, h]}
+    households:
+      below: {members: [a, b], state_code: MT}
+      limit: {members: [c, d], state_code: MT}
+      above: {members: [e, f], state_code: MT}
+      above_joint: {members: [g, h], state_code: MT}
+  output:
+    # Losses of 269,999.99 and 270,000 are fully allowed. Above that the
+    # model keeps half of the joint deduction in each column: 270,000 / 2 and
+    # 540,000 / 2. The federal float32 totals lose the extra cent.
+    mt_loss_ald_reallocation: [0, 0, 0, 0, 135_000, -135_000, 270_000, -270_000]
+
+- name: Another business loss on the return keeps the equal split of all its losses.
+  period: 2022
+  absolute_error_margin: 0.1
+  input:
+    people:
+      a: {age: 40, self_employment_income: -10_000}
+      b: {age: 40, rental_income: -1_200}
+      c: {age: 40, self_employment_income: -10_000}
+      d: {age: 40}
+      e: {age: 40, self_employment_income: -540_000}
+      f: {age: 40, farm_operations_income: -1_200}
+    tax_units:
+      rent: {members: [a, b]}
+      form_4797: {members: [c, d], other_net_gain: -1_200}
+      joint_limit: {members: [e, f]}
+    marital_units:
+      rent: {members: [a, b]}
+      form_4797: {members: [c, d]}
+      joint_limit: {members: [e, f]}
+    households:
+      rent: {members: [a, b], state_code: MT}
+      form_4797: {members: [c, d], state_code: MT}
+      joint_limit: {members: [e, f], state_code: MT}
+  output:
+    # 10,000 and 1,200 less 5,600 each. 10,600 and 600 less 5,600 each: a
+    # Form 4797 loss counts half for each spouse. The joint limit allows
+    # 540,000 of 541,200, shared 540,000 to 1,200: 538,802.66 and 1,197.34,
+    # less 270,000 each.
+    mt_loss_ald_reallocation: [4_400, -4_400, 5_000, -5_000, 268_802.66, -268_802.66]
+
+- name: A net capital loss beside a Schedule C loss stays with the spouse who had it.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 18_000, self_employment_income: -3_000}
+      b: {age: 40, employment_income: 45_000, long_term_capital_gains: -3_000}
+      c: {age: 40, employment_income: 45_000, long_term_capital_gains: -8_000}
+      d: {age: 40, employment_income: 18_000, self_employment_income: -3_000}
+      e: {age: 40, employment_income: 30_000, self_employment_income: -20_000, long_term_capital_gains: -3_000}
+      f: {age: 40, employment_income: 80_000}
+      g: {age: 40, employment_income: 30_000, self_employment_income: -3_000, long_term_capital_gains: 2_000}
+      h: {age: 40, employment_income: 80_000, long_term_capital_gains: -10_000}
+      i: {age: 40, employment_income: 30_000}
+      j: {age: 40, employment_income: 80_000, long_term_capital_gains: -3_000}
+    tax_units:
+      first: {members: [a, b], mt_tax_unit_itemizes: false}
+      second: {members: [c, d], mt_tax_unit_itemizes: false}
+      same_owner: {members: [e, f], mt_tax_unit_itemizes: false}
+      gain: {members: [g, h], mt_tax_unit_itemizes: false}
+      no_business: {members: [i, j], mt_tax_unit_itemizes: false}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      same_owner: {members: [e, f]}
+      gain: {members: [g, h]}
+      no_business: {members: [i, j]}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      same_owner: {members: [e, f], state_code: MT}
+      gain: {members: [g, h], state_code: MT}
+      no_business: {members: [i, j], state_code: MT}
+  output:
+    # 2022 Form 2 instructions p. 15: if one spouse owned the property, that
+    # spouse reports the 3,000 and the other 0. 18,000 - 3,000, 45,000 - 3,000
+    # and 30,000 - 20,000 - 3,000. In the fourth home 2,000 of the loss only
+    # offsets the other spouse's gain and is halved: 30,000 + 2,000 - 3,000 -
+    # 1,000 and 80,000 - 1,000 - 3,000. Without a business loss each spouse
+    # still takes 1,500.
+    mt_agi_indiv: [15_000, 42_000, 42_000, 15_000, 7_000, 80_000, 28_000, 76_000, 28_500, 78_500]
+    # 15,000 - 3,000 - 2,710 = 9,290: 176 + 4% x 390 = 191.60.
+    # 42,000 - 5,090 - 2,710 = 34,200: 734 + 6.75% x 14,400 = 1,706.
+    # 7,000 - 2,260 - 2,710 = 2,030: 20.30. 72,200: 4,271.
+    # 28,000 and 76,000 less 7,800: 20,200 and 68,200: 761, less the credit
+    # of 2% x 2,000 of gain, and 4,001.
+    # 28,500 - 7,800 = 20,700: 794.75. 70,700: 4,169.75.
+    mt_income_tax_indiv: [191.60, 1_706, 1_706, 191.60, 20.30, 4_271, 721, 4_001, 794.75, 4_169.75]
+    # The third couple files jointly: 87,000 - 10,180 - 5,420 = 71,400 and
+    # 734 + 6.75% x 51,600.
+    mt_income_tax: [1_897.60, 1_897.60, 4_217, 4_722, 4_964.50]
+
+- name: The loss lowers Social Security in its owner's column and, in full, on a joint return.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, employment_income: 24_000, social_security_retirement: 18_000, self_employment_income: -9_000}
+      b: {age: 70, employment_income: 20_000, social_security_retirement: 15_000, rental_income: 3_000}
+      c: {age: 70, employment_income: 200_000, self_employment_income: -300_000}
+      d: {age: 70, employment_income: 120_000, social_security_retirement: 20_000}
+    tax_units:
+      small: {members: [a, b]}
+      above_limit: {members: [c, d]}
+    marital_units:
+      small: {members: [a, b]}
+      above_limit: {members: [c, d]}
+    households:
+      small: {members: [a, b], state_code: MT}
+      above_limit: {members: [c, d], state_code: MT}
+  output:
+    # Form 2, Taxable Social Security Benefits Schedule, in each column:
+    # 9,000 + 24,000 - 9,000 - 16,000 = 8,000: 85% x 2,000 + 3,000 = 4,700.
+    # 7,500 + 23,000 - 16,000 = 14,500: 85% x 8,500 + 3,000 = 10,225.
+    # 10,000 + 120,000 - 16,000: more than 85% of 20,000.
+    mt_taxable_social_security: [4_700, 10_225, 0, 17_000]
+    # On one return: 16,500 + 47,000 - 9,000 - 32,000 = 22,500: 85% x 10,500 +
+    # 6,000 = 14,925. The joint limit allows all 300,000 of the second loss:
+    # 10,000 + 320,000 - 300,000 is less than 32,000.
+    mt_taxable_social_security_joint: [14_925, 0]
+    # 15,000 + 4,700, 23,000 + 10,225, 200,000 - 270,000 and 120,000 + 17,000.
+    mt_agi_indiv: [19_700, 33_225, 0, 137_000]
+    mt_agi_joint: [52_925, 20_000]
+
+- name: A dependent's rental income doesn't change the owner's single Form 461 limit.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 40, self_employment_income: -300_000}
+      spouse: {age: 40}
+      child: {age: 10, rental_income: 1_200}
+    tax_units:
+      family: {members: [owner, spouse, child]}
+    marital_units:
+      couple: {members: [owner, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [owner, spouse, child], state_code: MT}
+  output:
+    # The child's rent is on the child's own return. The single limit allows
+    # 270,000 of 300,000.
+    mt_loss_ald_reallocation: [30_000, 0, 0]
+
+- name: In 2021 a loss within the single limit follows the owner beside partnership income.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 80_000, partnership_s_corp_income: 1_200}
+      b: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+      c: {age: 40, self_employment_income: -262_000, sstb_self_employment_income: 0}
+      d: {age: 40}
+      e: {age: 40, self_employment_income: -262_000, sstb_self_employment_income: -0.01}
+      f: {age: 40}
+    tax_units:
+      first: {members: [a, b], mt_tax_unit_itemizes: false}
+      limit: {members: [c, d], mt_tax_unit_itemizes: false}
+      above: {members: [e, f], mt_tax_unit_itemizes: false}
+    marital_units:
+      first: {members: [a, b]}
+      limit: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: MT}
+      limit: {members: [c, d], state_code: MT}
+      above: {members: [e, f], state_code: MT}
+  output:
+    # 2021 Form 2 instructions p. 10 name the owner. They don't mention Form
+    # 461, so a loss above 262,000 keeps the equal split of 131,000 each.
+    mt_loss_ald_reallocation: [0, 0, 0, 0, 131_000, -131_000]
+    # 80,000 + 1,200 and 30,000 - 20,000.
+    mt_agi_indiv: [81_200, 10_000, 0, 0, 0, 0]
+    # 81,200 - 4,830 - 2,580 = 73,790: 698 + 6.9% x 54,990 = 4,492.31.
+    # 10,000 - 2,140 - 2,580 = 5,280: 31 + 2% x 2,180 = 74.60.
+    mt_income_tax_before_refundable_credits_unit: [4_566.91, 0, 0]
+    # The 2021 income tax rebate is 1,250 for each spouse, but not more than
+    # the tax in that spouse's column: 4,566.91 - 1,250 - 74.60.
+    mt_income_tax: [3_242.31, 0, 0]
+
+- name: In 2023 a loss within the single limit follows the owner beside rental income.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, rental_income: 1_200}
+      spouse: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+    tax_units:
+      couple: {members: [head, spouse], mt_tax_unit_itemizes: false}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    # 2023 Form 2 instructions p. 12: 80,000 + 1,200 and 30,000 - 20,000.
+    mt_agi_indiv: [81_200, 10_000]
+    # 81,200 - 5,540 - 2,960 = 72,700: 802 + 6.75% x 51,100 = 4,251.25.
+    # 10,000 - 2,460 - 2,960 = 4,580: 36 + 2% x 980 = 55.60.
+    mt_income_tax_indiv: [4_251.25, 55.60]
+    mt_income_tax: 4_306.85
