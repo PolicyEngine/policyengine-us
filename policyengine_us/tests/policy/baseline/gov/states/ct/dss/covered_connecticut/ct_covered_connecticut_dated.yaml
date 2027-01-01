@@ -77,3 +77,52 @@
   output:
     # 3 and 6 months at 1,000 each.
     assigned_ct_covered_connecticut: [3_000.0000, 6_000.0000]
+
+# Section 19a-754c(b)(1)(C) covers the 62-year-old only.
+- name: Mixed-age spouses with benchmark and discounted Silver in 2026
+  period: 2026
+  input: &mixed
+    <<: *couples
+    people:
+      a: &older
+        <<: *head
+        age: 67
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        medicare_quarters_of_coverage: 0
+        slcsp_age_curve_amount_person: 7_200
+      b: &younger {age: 62, slcsp_age_curve_amount_person: 4_800}
+      c: *older
+      d: *younger
+    tax_units:
+      first: {<<: *annual, members: [a, b]}
+      second: &discount {<<: *annual, selected_marketplace_plan_benchmark_ratio: 0.8}
+  output: &shares
+    # 4,800 / 12,000 of 12,000 and of 12,000 x 0.8, with no credit.
+    assigned_ct_covered_connecticut: [4_800.0000, 3_840.0000]
+
+- name: Mixed-age spouses with discounted and benchmark Silver in 2026
+  period: 2026
+  input: &reverse
+    <<: *mixed
+    tax_units:
+      first: {<<: *discount, members: [a, b]}
+      second: *annual
+  output: &reverse_shares
+    # 4,800 x 0.8 and 4,800 x 1.
+    assigned_ct_covered_connecticut: [3_840.0000, 4_800.0000]
+
+- name: Mixed-age spouses with benchmark and discounted Silver in 2027
+  period: 2027
+  input: *mixed
+  output: *shares
+
+- name: Mixed-age spouses with discounted and benchmark Silver in 2027
+  period: 2027
+  input: *reverse
+  output: *reverse_shares
+
+- name: Mixed-age spouses before temporary assistance retain the qualifying share
+  period: 2025
+  input: *mixed
+  output: *shares

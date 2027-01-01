@@ -7,6 +7,11 @@ from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium_by_mo
 )
 
 
+def federal_credit_abolished(parameters, period):
+    ab = getattr(parameters(period).gov, "abolitions", None)
+    return ab is not None and "aca_ptc" in ab and bool(ab["aca_ptc"])
+
+
 class ct_covered_connecticut(Variable):
     value_type = float
     entity = TaxUnit
@@ -50,7 +55,8 @@ class ct_covered_connecticut(Variable):
         "A cheaper plan can cost less than the credit, so the model floors "
         "the remaining premium at zero. When only some "
         "members with the credit qualify, the model estimates their share "
-        "using their benchmark premiums. In 2026 and 2027 it keeps the "
+        "using their benchmark premiums. In 2026 and 2027, unless the "
+        "federal credit is abolished, it keeps the "
         "full benchmark residual even if only one spouse qualifies, regardless "
         "of the plan chosen. This is a known "
         "model limitation. The statute gives no such exception. Temporary "
@@ -132,7 +138,7 @@ class ct_covered_connecticut(Variable):
         # Premium Assistance for the other spouse. The statute has no such
         # exception.
         tpa = parameters(period).gov.states.ct.ahct.temporary_premium_assistance
-        if tpa.in_effect:
+        if tpa.in_effect and not federal_credit_abolished(parameters, period):
             return where(some_qualify, residual, plan_residual)
         premium = person("slcsp_age_curve_amount_person", period, options=[ADD])
         credit_premium = tax_unit.sum(premium * has_credit)
