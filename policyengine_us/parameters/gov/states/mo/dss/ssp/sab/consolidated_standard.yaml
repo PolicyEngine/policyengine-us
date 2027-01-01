@@ -1,6 +1,8 @@
 description: Missouri provides this amount as the consolidated standard under the Supplemental Aid to the Blind program.
 values:
   2011-01-01: 510
+  # No 2016 Title II COLA. $792 x 1.003 rounds to IM-95's $794 for 2017.
+  2015-01-01: 792
   2017-01-01: 794
   2018-01-01: 810
   2019-01-01: 833

@@ -1,0 +1,1 @@
+Arkansas School Readiness Assistance now identifies parents from children attending care, including eligible 18-year-olds, and excludes other adults' wages and self-employment income when a resident parent is identified. Missouri Supplemental Aid to the Blind now uses the $792 monthly income standard for 2015 and 2016.
