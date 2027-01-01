@@ -2,7 +2,7 @@
 # Tests overall eligibility combining income, resources, and demographic eligibility
 # Source: 22 M.R.S. Section 3762
 
-- name: Case 1, fully eligible.
+- name: Case 1, a child who lives alone isn't eligible, even if income and resources pass.
   period: 2025-01
   input:
     state_code: ME
@@ -10,7 +10,10 @@
     me_tanf_resources_eligible: true
     age: 8
   output:
-    me_tanf_eligible: true
+    # Rule 118A II E(1): "a child must be living with a specified relative".
+    # The child lives alone. See (k) in me_tanf_minor_living_alone.yaml
+    # for the eligible family with a parent at home.
+    me_tanf_eligible: false
 
 - name: Case 2, income ineligible.
   period: 2025-01

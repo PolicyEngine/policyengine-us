@@ -738,3 +738,134 @@
   output:
     # low_income_tax_tables/single.yaml: $54 at $15,050.
     ar_low_income_tax_joint: 54
+
+# 2026 Low Income Tax Tables, pages 2 and 3:
+# https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=2
+- name: 2026 single filer at the top of the untaxed row
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, ar_agi_joint: 15_082, is_tax_unit_head: true}
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: AR
+  output:
+    # Row $0-$15,082 (page 2).
+    ar_low_income_tax_joint: [0]
+
+- name: 2026 single filer one dollar above the untaxed row
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, ar_agi_joint: 15_083, is_tax_unit_head: true}
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: AR
+  output:
+    # Row $15,083-$15,100 (page 2).
+    ar_low_income_tax_joint: [29]
+
+- name: 2026 head of household with one dependent
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, ar_agi_joint: 22_050, is_tax_unit_head: true}
+      child_1: {age: 5, ar_agi_joint: 0}
+    tax_units:
+      tax_unit:
+        members: [filer, child_1]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [filer, child_1]
+        state_code: AR
+  output:
+    # Row $22,001-$22,100 (page 2).
+    ar_low_income_tax_joint: [126, 0]
+
+- name: 2026 head of household with two dependents
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, ar_agi_joint: 26_050, is_tax_unit_head: true}
+      child_1: {age: 5, ar_agi_joint: 0}
+      child_2: {age: 6, ar_agi_joint: 0}
+    tax_units:
+      tax_unit:
+        members: [filer, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [filer, child_1, child_2]
+        state_code: AR
+  output:
+    # Row $26,001-$26,100 (page 2).
+    ar_low_income_tax_joint: [159, 0, 0]
+
+- name: 2026 surviving spouse with two dependents
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, ar_agi_joint: 26_050, is_tax_unit_head: true}
+      child_1: {age: 5, ar_agi_joint: 0}
+      child_2: {age: 6, ar_agi_joint: 0}
+    tax_units:
+      tax_unit:
+        members: [filer, child_1, child_2]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      household:
+        members: [filer, child_1, child_2]
+        state_code: AR
+  output:
+    # Row $26,001-$26,100 (page 2).
+    ar_low_income_tax_joint: [159, 0, 0]
+
+- name: 2026 joint filers with one dependent
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, ar_agi_joint: 26_050, is_tax_unit_head: true}
+      spouse: {age: 35, ar_agi_joint: 0, is_tax_unit_spouse: true}
+      child_1: {age: 5, ar_agi_joint: 0}
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, child_1]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse, child_1]
+        state_code: AR
+  output:
+    # Row $26,001-$26,100 (page 3).
+    ar_low_income_tax_joint: [143, 0, 0]
+
+- name: 2026 joint filers with two dependents
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, ar_agi_joint: 31_050, is_tax_unit_head: true}
+      spouse: {age: 35, ar_agi_joint: 0, is_tax_unit_spouse: true}
+      child_1: {age: 5, ar_agi_joint: 0}
+      child_2: {age: 6, ar_agi_joint: 0}
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, child_1, child_2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [filer, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # Row $31,001-$31,100 (page 3).
+    ar_low_income_tax_joint: [157, 0, 0, 0]
