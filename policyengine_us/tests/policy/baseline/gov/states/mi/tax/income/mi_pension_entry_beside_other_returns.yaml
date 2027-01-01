@@ -949,3 +949,156 @@
     marital_units: {couple: *partners}
     households: {couple: *joint_home}
   output: *one_gross17
+
+# MCL 206.30(9)(c) replaces the pension deduction with the all-income
+# deduction when the older spouse reaches 67.
+- name: Michigan age threshold - public pension alone at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input: &public66_alone
+    people:
+      retiree: &public66 {age: 66, year_of_retirement: 2012, taxable_public_pension_income: 60_000, retirement_benefits_from_ss_exempt_employment: 60_000}
+    tax_units: {retiree: &retiree_unit {members: [retiree], filing_status: SINGLE}}
+    marital_units: {retiree: &retiree_single {members: [retiree]}}
+    households: {retiree: &retiree_home {members: [retiree], state_code: MI}}
+  output: &pension66
+    # ($60,000 - $35,000 pension deduction - $4,000) x 4.25%.
+    mi_standard_deduction_tier_two: 0.0000
+    mi_subtractions: 35_000.0000
+    mi_income_tax_before_non_refundable_credits: 892.5000
+
+- name: Michigan age threshold - pension and wages alone at 66
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    <<: *public66_alone
+    people: {retiree: &working66 {<<: *public66, employment_income: 10_000}}
+  output: &working_tax
+    # ($60,000 + $10,000 - $35,000 - $4,000) x 4.25%.
+    <<: *pension66
+    mi_income_tax_before_non_refundable_credits: 1_317.5000
+
+- name: Michigan age threshold - before a return with an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      retiree: *public66
+      worker: *working66
+      older: &public67 {<<: *public66, age: 67}
+      senior: &public68 {<<: *public66, age: 68}
+      earner: &wages66 {age: 66, employment_income: 60_000}
+      head: &joint66 {<<: *public66, taxable_public_pension_income: 70_000, retirement_benefits_from_ss_exempt_employment: 70_000}
+      spouse: &younger60 {age: 60}
+      younger: *younger60
+      partner: &joint67 {<<: *joint66, age: 67}
+      pensioner: &neighbor17 {age: 73, taxable_private_pension_income: 3_500}
+    tax_units:
+      retiree: *retiree_unit
+      worker: &working66_unit {members: [worker], filing_status: SINGLE}
+      older: &older_unit {members: [older], filing_status: SINGLE}
+      senior: &senior_unit {members: [senior], filing_status: SINGLE}
+      earner: &earner_unit {members: [earner], filing_status: SINGLE}
+      couple: *joint_unit
+      married: &married_unit {members: [younger, partner], filing_status: JOINT}
+      pensioner: *entered_unit
+    marital_units:
+      retiree: *retiree_single
+      worker: &worker_single {members: [worker]}
+      older: &older_single {members: [older]}
+      senior: &senior_single {members: [senior]}
+      earner: &earner_single {members: [earner]}
+      couple: *partners
+      married: &married_pair {members: [younger, partner]}
+      pensioner: *alone
+    households:
+      retiree: *retiree_home
+      worker: &working66_home {members: [worker], state_code: MI}
+      older: &older_home {members: [older], state_code: MI}
+      senior: &senior_home {members: [senior], state_code: MI}
+      earner: &earner_home {members: [earner], state_code: MI}
+      couple: *joint_home
+      married: &married_home {members: [younger, partner], state_code: MI}
+      pensioner: *entered_home
+  output: &threshold_tax
+    tax_units:
+      retiree: *pension66
+      worker: *working_tax
+      # At 67 and 68 the same $35,000 comes from the standard deduction.
+      older: &standard67 {<<: *pension66, mi_standard_deduction_tier_two: 35_000.0000}
+      senior: *standard67
+      # Wages alone at 66 give ($60,000 - $4,000) x 4.25%.
+      earner: {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 2_380.0000}
+      # One qualifying pension. ($70,000 - $55,000 - 2 x $4,000) x 4.25%.
+      couple: &joint_tax66 {mi_standard_deduction_tier_two: 0.0000, mi_subtractions: 55_000.0000, mi_income_tax_before_non_refundable_credits: 297.5000}
+      married: {<<: *joint_tax66, mi_standard_deduction_tier_two: 55_000.0000}
+      # The entered $3,500 offsets the neighbor's entire pension.
+      pensioner: *no_tax
+
+- name: Michigan age threshold - after a return with an entered deduction
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      pensioner: *neighbor17
+      younger: *younger60
+      partner: *joint67
+      head: *joint66
+      spouse: *younger60
+      earner: *wages66
+      senior: *public68
+      older: *public67
+      worker: *working66
+      retiree: *public66
+    tax_units:
+      pensioner: *entered_unit
+      married: *married_unit
+      couple: *joint_unit
+      earner: *earner_unit
+      senior: *senior_unit
+      older: *older_unit
+      worker: *working66_unit
+      retiree: *retiree_unit
+    marital_units:
+      pensioner: *alone
+      married: *married_pair
+      couple: *partners
+      earner: *earner_single
+      senior: *senior_single
+      older: *older_single
+      worker: *worker_single
+      retiree: *retiree_single
+    households:
+      pensioner: *entered_home
+      married: *married_home
+      couple: *joint_home
+      earner: *earner_home
+      senior: *senior_home
+      older: *older_home
+      worker: *working66_home
+      retiree: *retiree_home
+  output: *threshold_tax
+
+- name: Michigan age threshold - last year below 67 before the other return
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {retiree: *public66, pensioner: *neighbor17}
+    tax_units: {retiree: *retiree_unit, pensioner: *entered_unit}
+    marital_units: {retiree: *retiree_single, pensioner: *alone}
+    households: {retiree: *retiree_home, pensioner: *entered_home}
+  output: &threshold18
+    # ($60,000 - $35,000 - $4,050) x 4.25%. The neighbor deducts all $3,500.
+    tax_units:
+      retiree: {<<: *pension66, mi_income_tax_before_non_refundable_credits: 890.3750}
+      pensioner: *no_tax
+
+- name: Michigan age threshold - last year below 67 after the other return
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: {pensioner: *neighbor17, retiree: *public66}
+    tax_units: {pensioner: *entered_unit, retiree: *retiree_unit}
+    marital_units: {pensioner: *alone, retiree: *retiree_single}
+    households: {pensioner: *entered_home, retiree: *retiree_home}
+  output: *threshold18
