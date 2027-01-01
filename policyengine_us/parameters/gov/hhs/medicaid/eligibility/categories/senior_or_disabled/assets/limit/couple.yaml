@@ -118,9 +118,12 @@ MO:
       rounding:
         type: nearest
         interval: 0.05
-  # Project beyond the last published limit under RSMo 208.010.2(7).
-  # Published increases for 2024–2026 were 3.2%, 2.7% and 2.5%, up to
-  # about 0.2 percentage points below July-to-July CPI-U growth.
+  # RSMo 208.010.2(7) projections run from July 2027 through July 2100.
+  # Use the preceding July-to-July CPI-U change and round this limit
+  # independently to the nearest nickel. From 2027 the July index uses
+  # annual projections. None of these July index values falls.
+  # Core applies the ratio even if it falls below one. If July CPI-U
+  # falls, retain the previous limit explicitly for that adjustment.
   # Replace each projection as soon as Missouri publishes it in Appendix J.
   values:
     # Annual calculations read parameters on January 1, so each July 1 value
