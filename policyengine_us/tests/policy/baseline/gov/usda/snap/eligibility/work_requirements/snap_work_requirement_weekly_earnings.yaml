@@ -1602,3 +1602,173 @@
     is_snap_work_registration_exempt_employed:
       2026-01: [false, false]
       2026-07: [true, false]
+
+- name: Case 61, pay of $200 every Wednesday beside farm profit that doesn't lift it to the threshold, and just does.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 10_400
+        monthly_employment_income: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 1000, 2026-05: 800, 2026-06: 800, 2026-07: 1000, 2026-08: 800, 2026-09: 1000, 2026-10: 800, 2026-11: 800, 2026-12: 1000}
+        farm_operations_income: 120
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 10_400
+        monthly_employment_income: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 1000, 2026-05: 800, 2026-06: 800, 2026-07: 1000, 2026-08: 800, 2026-09: 1000, 2026-10: 800, 2026-11: 800, 2026-12: 1000}
+        farm_operations_income: 910
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      other_farmer_home:
+        members: [other_farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      other_farmer_home:
+        members: [other_farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # April has five Wednesdays, and the 800 of the months beside it is four weeks' pay:
+      # 800 / 4 = 200 a week. 200 + 120 / 52 = 202.3077, and 200 + 910 / 52 = 217.50.
+      2026-04: [false, true]
+      2026-12: [false, true]
+    snap:
+      # 1,000 + 75.83 = 1,075.83. 1,075.83 - 215.17 - 209 = 651.66. 30% is 195.50, rounded up
+      # to 196; 298 - 196 = 102.
+      2026-04: [0, 102]
+
+- name: Case 62, $400 every other Friday, a raise that lasts and one month of much higher pay beside a small farm profit.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 10_400
+        monthly_employment_income: {2026-01: 1200, 2026-02: 800, 2026-03: 800, 2026-04: 800, 2026-05: 800, 2026-06: 800, 2026-07: 1200, 2026-08: 800, 2026-09: 800, 2026-10: 800, 2026-11: 800, 2026-12: 800}
+        farm_operations_income: 120
+      raised_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 10_800
+        monthly_employment_income: {2026-01: 800, 2026-02: 800, 2026-03: 800, 2026-04: 800, 2026-05: 800, 2026-06: 800, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}
+        farm_operations_income: 120
+      busy_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 7_600
+        monthly_employment_income: {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 1000, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        farm_operations_income: 120
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      raised_home:
+        members: [raised_farmer]
+        housing_cost: 0
+      busy_home:
+        members: [busy_farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      raised_home:
+        members: [raised_farmer]
+        state_code: KS
+      busy_home:
+        members: [busy_farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # Three paydays in January and July: 1,200 is half as much again as 800, so 800 / 4 = 200 a
+      # week, and 202.3077 with the farm profit. 800 x 12 / 52 = 184.62 in June for the second.
+      2026-01: [false, false, false]
+      2026-06: [false, false, false]
+      # The second has 1,000 in August too, and the third's 1,000 is more than half as much again
+      # as 600, so the month counts: 1,000 x 12 / 52 + 120 / 52 = 233.0769.
+      2026-07: [false, true, true]
+    snap:
+      # 1,010 - 202 - 209 = 599. 30% is 179.70, rounded up to 180; 298 - 180 = 118.
+      2026-07: [0, 118, 118]
+
+- name: Case 63, $205 every Thursday in a year with 53 of them, and wages whose average exempts without a farm.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 10_865
+        monthly_employment_income: {2026-01: 1025, 2026-02: 820, 2026-03: 820, 2026-04: 1025, 2026-05: 820, 2026-06: 820, 2026-07: 1025, 2026-08: 820, 2026-09: 820, 2026-10: 1025, 2026-11: 820, 2026-12: 1025}
+        farm_operations_income: 600
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 10_865
+        monthly_employment_income: {2026-01: 1025, 2026-02: 820, 2026-03: 820, 2026-04: 1025, 2026-05: 820, 2026-06: 820, 2026-07: 1025, 2026-08: 820, 2026-09: 820, 2026-10: 1025, 2026-11: 820, 2026-12: 1025}
+        farm_operations_income: 650
+      seasonal_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 52
+        snap_abawd_countable_months_used: 3
+        employment_income: 24_450
+        monthly_employment_income: {2026-01: 3200, 2026-02: 3200, 2026-03: 3200, 2026-04: 3200, 2026-05: 3200, 2026-06: 3200, 2026-07: 850, 2026-08: 1000, 2026-09: 850, 2026-10: 850, 2026-11: 850, 2026-12: 850}
+        farm_operations_income: 120
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      other_farmer_home:
+        members: [other_farmer]
+        housing_cost: 0
+      seasonal_farmer_home:
+        members: [seasonal_farmer]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      other_farmer_home:
+        members: [other_farmer]
+        state_code: KS
+      seasonal_farmer_home:
+        members: [seasonal_farmer]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # 53 x 205 / 52 = 208.94 on average, but 820 / 4 = 205 a week. 205 + 600 / 52 = 216.54, and
+      # 205 + 650 / 52 = 217.50. The third's average, 24,450 / 52 = 470.19, exempts without a farm.
+      2026-01: [false, true, true]
+      # November has lower wages than October and December.
+      2026-11: [false, true, false]
+      # The third has 850 in July and September: 1,000 isn't held to 850 / 4 = 212.50.
+      2026-08: [false, false, true]
+    snap:
+      # 1,010 - 202 - 209 = 599. 30% is 179.70, rounded up to 180; 298 - 180 = 118.
+      2026-08: [0, 0, 118]

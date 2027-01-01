@@ -9,6 +9,8 @@ from policyengine_us.variables.gov.usda.snap.income.snap_gross_self_employment_i
 
 # A full month can contain just four weekly or two biweekly paydays.
 FEWEST_WEEKS_PAID = 4
+# A fifth weekly payday adds a quarter to a month's pay, a third biweekly one half.
+MOST_PAY_WITH_EXTRA_PAYDAY = 3 / 2
 
 
 def is_low_pay_month(person, month, limit):
@@ -34,8 +36,9 @@ class is_snap_work_registration_exempt_employed(Variable):
         "A month with lower wages that SNAP counts by month isn't exempt by "
         "the year's average earnings if two conditions hold: "
         "snap_abawd_countable_months_used is entered for the year, and the "
-        "month before or after it has such wages too. People with business "
-        "income or usual hours of at least 80 a month keep the average. "
+        "month before or after it has such wages too. In a month without farm "
+        "profit, people with business income keep the average, and so do people "
+        "with usual hours of at least 80 a month in any month with wages. "
         "Low wages are less than four weeks at the weekly threshold "
         "($870 at $7.25 an hour). "
         "Farm profit adds to these earnings by the month: SNAP's figure for the "
@@ -44,7 +47,11 @@ class is_snap_work_registration_exempt_employed(Variable):
         "(monthly_employment_income) and other self-employment profit count the "
         "same way if the month has no wages or is a low-pay month as above, with "
         "or without business income. In any other month with farm profit, the "
-        "average counts if it is higher. "
+        "average counts if it is higher. If the month's wages and the higher of "
+        "the months beside it differ by half or less, an extra weekly or biweekly "
+        "payday can explain that. Then neither the month nor the average counts "
+        "for more than a quarter of the lower amount a week, unless the average "
+        "exempts the person without farm profit. "
         "Known limitations: averaging misclassifies people near the 30-hour "
         "threshold, and a part-year worker whose annual earnings reach the "
         "minimum wage x 30 hours x 52 weeks is exempt in every month unless "
@@ -123,8 +130,26 @@ class is_snap_work_registration_exempt_employed(Variable):
             + max_(person("sstb_self_employment_income_before_lsr", period), 0)
             + partnership_profit(person, period)
         )
-        in_month = (wages + profit) * MONTHS_IN_YEAR / WEEKS_IN_YEAR
-        average = where(is_low_pay | (wages <= 0), 0, non_farm)
+        profit = profit * MONTHS_IN_YEAR / WEEKS_IN_YEAR
+        # An extra payday in a month, or a 53rd in the year, doesn't raise weekly
+        # pay. The month with the lower wages then holds four weeks' pay. Allow a
+        # dollar for wages entered in whole dollars.
+        pay_beside = np.max(
+            [person("monthly_employment_income", month) for month in beside], axis=0
+        )
+        lower, higher = min_(wages, pay_beside), max_(wages, pay_beside)
+        most_a_week = where(
+            higher <= lower * MOST_PAY_WITH_EXTRA_PAYDAY + 1,
+            lower / FEWEST_WEEKS_PAID,
+            np.inf,
+        )
+        in_month = min_(wages * MONTHS_IN_YEAR / WEEKS_IN_YEAR, most_a_week) + profit
+        average = where(
+            non_farm >= earnings_threshold,
+            non_farm,
+            min_(non_farm, most_a_week + profit),
+        )
+        average = where(is_low_pay | (wages <= 0), 0, average)
         by_month = (farm > 0) & entered
         non_farm = where(by_month, max_(in_month, average), non_farm)
         weekly_earnings = non_farm + farm * MONTHS_IN_YEAR / WEEKS_IN_YEAR
