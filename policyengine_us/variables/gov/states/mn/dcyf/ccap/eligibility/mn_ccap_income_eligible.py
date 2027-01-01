@@ -66,14 +66,8 @@ class mn_ccap_income_eligible(Variable):
         size = spm_unit("spm_unit_size", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         current_smi = smi(size, state, period, parameters)
-        annual_smi = spm_unit("hhs_smi", period.this_year)
-        limit = where(
-            spm_unit("mn_ccap_enrolled", period)
-            & ~spm_unit("mn_ccap_at_redetermination", period),
-            annual_smi * rate,
-            _published_limit(current_smi, rate),
-        )
-        return countable_income <= limit
+        # DHS-6413N updates the 85% continuing limit along with entry and renewal.
+        return countable_income <= _published_limit(current_smi, rate)
 
     def formula_2026_01_01(spm_unit, period, parameters):
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)

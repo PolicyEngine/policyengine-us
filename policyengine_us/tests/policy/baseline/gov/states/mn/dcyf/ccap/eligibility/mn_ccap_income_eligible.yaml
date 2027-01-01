@@ -911,3 +911,48 @@
     # $78,000 exceeds round($115,660 x .67) = $77,492 and the October
     # entry limit. January income equals round($120,958 x .47) = $56,850.
     mn_ccap_income_eligible: {2025-09: false, 2025-10: false, 2026-01: true}
+
+- name: Minnesota families continuing care below, at and above the October 2025 exit limit
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &continuing_care
+    people:
+      a: &worker {age: 35, employment_income: 100_000, weekly_hours_worked_before_lsr: 40}
+      b: &infant {age: 1, mn_ccap_max_rate: {2025-11: 1200, 2025-12: 1200}}
+      c: &toddler {<<: *infant, age: 2}
+      d: {<<: *worker, employment_income: 102_814}
+      e: *infant
+      f: *toddler
+      g: {<<: *worker, employment_income: 102_814.01}
+      h: *infant
+      i: *toddler
+    spm_units:
+      below: &below_exit {members: [a, b, c], mn_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      at: &at_exit {<<: *below_exit, members: [d, e, f]}
+      above: &above_exit {<<: *below_exit, members: [g, h, i]}
+    households:
+      one: {members: [a, b, c], state_code: MN}
+      two: {members: [d, e, f], state_code: MN}
+      three: {members: [g, h, i], state_code: MN}
+  output:
+    # September: 115,659.60 x .85 = 98,310.66. DHS-6413N p. 5:
+    # round(round(143,998 x .84) x .85) = 102,814 from October.
+    mn_ccap_income_eligible:
+      2025-09: [false, false, false]
+      2025-10: [true, true, false]
+    # Protected copay: 24,000 / 12 - 417 x 26 / 12 = 1,096.50.
+    mn_ccap:
+      2025-11: [1096.5000, 1096.5000, 0.0000]
+      2025-12: [1096.5000, 1096.5000, 0.0000]
+
+- name: Minnesota families continuing care above, at and below the October 2025 exit limit
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *continuing_care
+    spm_units: {above: *above_exit, at: *at_exit, below: *below_exit}
+  output:
+    # Above $102,814 aid ends. Otherwise $2,000 - $903.50 per month.
+    mn_ccap:
+      2025-11: [0.0000, 1096.5000, 1096.5000]
+      2025-12: [0.0000, 1096.5000, 1096.5000]
