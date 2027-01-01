@@ -413,3 +413,171 @@
   output:
     tx_ceap_countable_income: [0.0000, 14_000.0000]
     tx_ceap: [1_800.0000, 1_200.0000]
+
+# Keep main's two-person guideline before 2024. In 2018, 14,000 /
+# (12,140 + 4,320) exceeds 75%. Only is_disabled was used then, so
+# severe disability alone gives min(2,200, 3,000 x 6/12) = 1,500.
+- name: CEAP dates - mixed household in 2018
+  period: 2018
+  input: &mixed_wages
+    people: {a: *worker, b: *partner}
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 1_500.0000
+
+# 14,000 / (14,580 + 5,140) = 71%. All bills count, capped at 2,300.
+- name: CEAP dates - mixed household in 2023
+  period: 2023
+  input: *mixed_wages
+  output:
+    tx_ceap: 2_300.0000
+
+# 10 TAC 6.309(c), (e). One qualified member from 2024 gives
+# 14,000 / 15,060 and then 14,000 / 15,650, both above 75%.
+# All 3,000 of bills count up to the respective 2,200 and 1,200 caps.
+- name: CEAP dates - mixed household in 2024
+  period: 2024
+  input: *mixed_wages
+  output:
+    tx_ceap: 2_200.0000
+
+- name: CEAP dates - mixed household in 2025
+  period: 2025
+  input: *mixed_wages
+  output:
+    tx_ceap: 1_200.0000
+
+# 8 USC 1611(a) and 63 FR 41658. Neither adult qualifies, so no bills are paid.
+- name: CEAP dates - two undocumented adults in 2018
+  period: 2018
+  input:
+    people:
+      a: {age: 35, immigration_status: UNDOCUMENTED, employment_income: 14_000}
+      b: *partner
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0.0000
+
+# Main counts the pension. 26,700 < 150% x (13,590 + 4,720) = 27,465
+# but above 75%, so the 3,000 of bills are capped at 2,200.
+- name: CEAP dates - pension and undocumented spouse in 2022
+  period: 2022
+  input: *pension_home
+  output:
+    tx_ceap_eligible: true
+    tx_ceap: 2_200.0000
+
+# 26,700 + 45,000 = 71,700 exceeds both 27,465 and 60% x 85,391 x
+# 0.68. Main has no categorical pension route in 2022, so no payment.
+- name: CEAP dates - pension and wages in 2022
+  period: 2022
+  input: &pension_wages
+    people:
+      a: {<<: *veteran, employment_income: 45_000}
+      b: *partner
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0.0000
+
+# FY 2023 plan §§1.4, 1.6. Pension receipt qualifies the household.
+# 71,700 exceeds 75% of 19,720, so min(3,000, 2,200) = 2,200.
+- name: CEAP dates - pension and wages in 2023
+  period: 2023
+  input: *pension_wages
+  output:
+    tx_ceap_eligible: true
+    tx_ceap: 2_200.0000
+
+# FY 2024 plan §§1.4, 1.9. The pension still qualifies the household.
+# 71,700 - 26,700 = 45,000 exceeds 75% of 15,060, keeping the 2,200 cap.
+- name: CEAP dates - pension and wages in 2024
+  period: 2024
+  input: *pension_wages
+  output:
+    tx_ceap_eligible: true
+    tx_ceap: 2_200.0000
+
+# 8 USC 1641(b)(8) and 10 TAC 6.309(d), (e), (i). At year end the
+# Micronesian resident qualifies. Age 70 allows twelve bills and zero
+# income gives min(3,000, 2,400) = 2,400. The other home has six bills
+# and 14,000 / 15,060 > 75%, giving min(1,500, 2,200) = 1,500.
+- name: CEAP dates - older Micronesian resident alone
+  period: 2024
+  input:
+    people:
+      a: &elder {age: 70, immigration_status: COFA_RESIDENT}
+    tax_units: {a: *ta}
+    spm_units: {a: *sa}
+    households: {a: *ha}
+  output:
+    tx_ceap: 2_400.0000
+
+- name: CEAP dates - older Micronesian resident first
+  period: 2024
+  input:
+    people: {a: *elder, b: *yes}
+    tax_units: {a: *ta, b: *tb}
+    spm_units: {a: *sa, b: *sb}
+    households: {a: *ha, b: *hb}
+  output:
+    tx_ceap: [2_400.0000, 1_500.0000]
+
+- name: CEAP dates - older Micronesian resident last
+  period: 2024
+  input:
+    people: {b: *yes, a: *elder}
+    tax_units: {b: *tb, a: *ta}
+    spm_units: {b: *sb, a: *sa}
+    households: {b: *hb, a: *ha}
+  output:
+    tx_ceap: [1_500.0000, 2_400.0000]
+
+# 10 TAC 6.309(c)-(e), (i). The disabled citizen qualifies by status.
+# 14,000 / 21,640 = 64.7% and twelve bills give min(2,400, 1,500) =
+# 1,500. The unrelated citizen has 14,000 / 15,960 > 75% and six bills,
+# giving min(1,500, 1,200) = 1,200.
+- name: CEAP dates - disabled citizen leaves answer blank beside spouse
+  period: 2026
+  input:
+    people:
+      a: *worker
+      b: &spouse_yes {<<: *citizen, is_citizen_or_legal_immigrant: true}
+    tax_units: {ab: *abt}
+    spm_units: {ab: *abu}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 1_500.0000
+
+- name: CEAP dates - disabled citizen and spouse first
+  period: 2026
+  input:
+    people: {a: *worker, b: *spouse_yes, c: *alone}
+    tax_units:
+      ab: *abt
+      c: &tc {members: [c]}
+    spm_units:
+      ab: *abu
+      c: &sc {members: [c], electricity_expense: 3_000, snap: 0}
+    households:
+      ab: *abh
+      c: &hc {members: [c], state_code: TX}
+  output:
+    tx_ceap: [1_500.0000, 1_200.0000]
+
+- name: CEAP dates - disabled citizen and spouse last
+  period: 2026
+  input:
+    people: {c: *alone, a: *worker, b: *spouse_yes}
+    tax_units: {c: *tc, ab: *abt}
+    spm_units: {c: *sc, ab: *abu}
+    households: {c: *hc, ab: *abh}
+  output:
+    tx_ceap: [1_200.0000, 1_500.0000]
