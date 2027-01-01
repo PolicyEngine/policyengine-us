@@ -1,0 +1,417 @@
+# Anchorage, January 2026. The $1,200 monthly bill exceeds the $1,019 cap.
+# Manual §§4080-2 H, I and J count each business's positive profit separately.
+# Partnership and S corporation amounts count apart unless only their total is entered.
+- name: A minor's practice does not contribute to family earnings
+  period: 2026-01
+  input:
+    people:
+      parent: &adult
+        age: 30
+        immigration_status: CITIZEN
+        weekly_hours_worked: 40
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child: 1_019
+      other: {age: 16, sstb_self_employment_income: 30_000}
+    spm_units: &three_spm
+      unit: &bill
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households: &three_house
+      home: &anchorage
+        members: [parent, child, other]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    ak_ccap_countable_earned_income: 0.0000  # Parent earns zero and the 16-year-old is excluded.
+
+- name: Practice profit incurs a four percent contribution
+  period: 2026-01
+  input: &practice_home
+    people:
+      parent: &practice {<<: *adult, sstb_self_employment_income: 24_000}
+      child: *child
+    spm_units:
+      unit: {<<: *bill, members: [parent, child]}
+    households:
+      home: {<<: *anchorage, members: [parent, child]}
+  output:
+    ak_ccap: 939  # 1,019 - 4% × (24,000 / 12).
+
+- name: Schedule F profit incurs the same contribution
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, farm_operations_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 939  # 1,019 - 4% × 2,000.
+
+- name: Partnership income counts through Schedule K-1
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, partnership_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 939  # 1,019 - 4% × (24,000 / 12).
+
+- name: S corporation income counts through Schedule K-1
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, s_corp_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 939  # 1,019 - 4% × (24,000 / 12).
+
+- name: Practice profit exceeds the two-person limit
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: &high {<<: *adult, sstb_self_employment_income: 90_000}
+      child: *child
+  output:
+    ak_ccap: 0  # 90,000 / 12 = 7,500 > 5,012.
+
+- name: Practice profit exactly at the limit
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, sstb_self_employment_income: 60_144}
+      child: *child
+  output:
+    ak_ccap: 568  # 60,144 / 12 = 5,012. Subtract round(9% × 5,012) = 451 from 1,019.
+
+- name: Practice profit one dollar above the monthly limit
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, sstb_self_employment_income: 60_156}
+      child: *child
+  output:
+    ak_ccap: 0  # 60,156 / 12 = 5,013 > 5,012.
+
+- name: Farm profit added to wages moves the family to six percent
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: &mixed {<<: *adult, employment_income: 24_000, farm_operations_income: 10_000}
+      child: *child
+  output:
+    ak_ccap: 849  # 1,019 - 6% × (34,000 / 12) = 1,019 - 170.
+
+- name: A practice loss cannot reduce wages
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, employment_income: 24_000, sstb_self_employment_income: -12_000}
+      child: *child
+  output:
+    ak_ccap: 939  # 1,019 - 4% × (2,000 + 0).
+
+- name: A farm loss cannot reduce practice profit
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, farm_operations_income: -10_000, sstb_self_employment_income: 34_000}
+      child: *child
+  output:
+    ak_ccap: 849  # 1,019 - 6% × (34,000 / 12 + 0).
+
+- name: Ordinary self-employment still counts once
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: &ordinary {<<: *adult, self_employment_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 939  # 1,019 - 4% × 2,000.
+
+- name: A grandfather filing separately does not contribute his farm profit
+  period: 2026-01
+  input: &extended
+    people:
+      parent: &worker {<<: *adult, employment_income: 24_000}
+      child: *child
+      other: &farmer {<<: *adult, age: 62, farm_operations_income: 60_000}
+    spm_units: *three_spm
+    households: *three_house
+    tax_units:
+      primary: {members: [parent, child]}
+      separate: {members: [other]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [other]}
+      minor: {members: [child]}
+  output:
+    ak_ccap: 939  # Only wages count. 1,019 - 4% × 2,000.
+
+- name: Naming the mother also excludes the grandfather's farm
+  period: 2026-01
+  input:
+    <<: *extended
+    people:
+      parent: &mother {<<: *worker, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1}
+      other: {<<: *farmer, person_id: 3}
+  output:
+    ak_ccap: 939  # 1,019 - 4% × (24,000 / 12).
+
+- name: Grandmother raising a child on her return without a resident parent
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *high, age: 55}
+      child: *child
+  output:
+    ak_ccap: 0  # 90,000 / 12 = 7,500 > 5,012.
+
+- name: An unmarried father's child count identifies him across returns
+  period: 2026-01
+  input:
+    <<: *extended
+    people:
+      parent: *worker
+      child: *child
+      other: {<<: *adult, sstb_self_employment_income: 60_000, own_children_in_household: 1}
+  output:
+    ak_ccap: 0  # (24,000 + 60,000) / 12 = 7,000 > 6,192.
+
+- name: Both parent IDs identify unmarried parents across returns
+  period: 2026-01
+  input:
+    <<: *extended
+    people:
+      parent: *mother
+      child: {<<: *child, person_id: 2, parent_1_id: 1, parent_2_id: 3}
+      other: {<<: *adult, person_id: 3, sstb_self_employment_income: 60_000}
+  output:
+    ak_ccap: 0  # 2,000 + 5,000 = 7,000 > 6,192.
+
+- name: Without IDs or a count the second filer cannot be identified as a parent
+  period: 2026-01
+  input:
+    <<: *extended
+    people:
+      parent: *worker
+      child: *child
+      other: {<<: *adult, sstb_self_employment_income: 60_000}
+  output:
+    ak_ccap: 939  # Only the mother's 2,000 counts. 1,019 - 80.
+
+- name: Practice profit alone still fails the separate activity test
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, sstb_self_employment_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 0  # No hours, wages, ordinary self-employment or study, so no award.
+
+- name: Practice profit before the January 2023 manual
+  period: 2022-12
+  input: *practice_home
+  output:
+    ak_ccap_countable_earned_income: 0.0000  # Neither wages nor ordinary self-employment.
+
+- name: Practice profit from the first month of the manual
+  period: 2023-01
+  input: *practice_home
+  output:
+    ak_ccap_countable_earned_income: 2_000.0000  # 24,000 / 12.
+
+- name: Separate households retain their individual awards together
+  period: 2026-01
+  input: &batch
+    people:
+      a: *practice
+      ac: *child
+      b: *high
+      bc: *child
+      c: *mixed
+      cc: *child
+      d: *ordinary
+      dc: *child
+      e: *worker
+      ec: *child
+      grandfather: *farmer
+    tax_units:
+      ta: &ta {members: [a, ac]}
+      tb: &tb {members: [b, bc]}
+      tc: &tc {members: [c, cc]}
+      td: &td {members: [d, dc]}
+      te: {members: [e, ec]}
+      tg: {members: [grandfather]}
+    families:
+      fa: *ta
+      fb: *tb
+      fc: *tc
+      fd: *td
+      fe: {members: [e, ec, grandfather]}
+    marital_units:
+      ma: {members: [a]}
+      mac: {members: [ac]}
+      mb: {members: [b]}
+      mbc: {members: [bc]}
+      mc: {members: [c]}
+      mcc: {members: [cc]}
+      md: {members: [d]}
+      mdc: {members: [dc]}
+      me: {members: [e]}
+      mec: {members: [ec]}
+      mg: {members: [grandfather]}
+    spm_units:
+      sa: &sa {<<: *bill, members: [a, ac]}
+      sb: &sb {<<: *bill, members: [b, bc]}
+      sc: &sc {<<: *bill, members: [c, cc]}
+      sd: &sd {<<: *bill, members: [d, dc]}
+      se: &se {<<: *bill, members: [e, ec, grandfather]}
+    households:
+      ha: &ha {<<: *anchorage, members: [a, ac]}
+      hb: &hb {<<: *anchorage, members: [b, bc]}
+      hc: &hc {<<: *anchorage, members: [c, cc]}
+      hd: &hd {<<: *anchorage, members: [d, dc]}
+      he: &he {<<: *anchorage, members: [e, ec, grandfather]}
+  output:
+    # Homes 1, 4, 7, 10, 11. Subtract 80, full cap, 170, 80, 80 from 1,019.
+    ak_ccap: [939, 0, 849, 939, 939]
+
+- name: Reversing the households preserves each award
+  period: 2026-01
+  input:
+    <<: *batch
+    people:
+      e: *worker
+      ec: *child
+      grandfather: *farmer
+      d: *ordinary
+      dc: *child
+      c: *mixed
+      cc: *child
+      b: *high
+      bc: *child
+      a: *practice
+      ac: *child
+    spm_units: {se: *se, sd: *sd, sc: *sc, sb: *sb, sa: *sa}
+    households: {he: *he, hd: *hd, hc: *hc, hb: *hb, ha: *ha}
+  output:
+    # Homes 11, 10, 7, 4, 1. Subtract 80, 80, 170, full cap, 80 from 1,019.
+    ak_ccap: [939, 939, 849, 0, 939]
+
+- name: A grandfather whose only counted child is the mother does not contribute his farm profit
+  period: 2026-01
+  input:
+    <<: *extended
+    people:
+      parent: &daughter {<<: *worker, age: 35, person_id: 1, parent_1_id: 3}
+      child: &unlinked {<<: *child, person_id: 2}
+      other: &counted {<<: *farmer, person_id: 3, farm_operations_income: 132_000, own_children_in_household: 1}
+  output:
+    ak_ccap: 939  # The mother names him, so his count is used up. 1,019 - 4% × (24,000 / 12).
+
+- name: A second counted child can be the child in care
+  period: 2026-01
+  input:
+    <<: *extended
+    people:
+      parent: *daughter
+      child: *unlinked
+      other: {<<: *counted, own_children_in_household: 2}
+  output:
+    ak_ccap: 0  # One of his two children has no link. (24,000 + 132,000) / 12 = 13,000 > 6,192.
+
+- name: An S corporation loss does not reduce partnership profit
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: &loss {<<: *adult, partnership_income: 36_000, s_corp_income: -12_000}
+      child: *child
+  output:
+    ak_ccap: 839  # 1,019 - 6% × (36,000 / 12 + 0) = 1,019 - 180.
+
+- name: A partnership loss does not reduce S corporation profit
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: {<<: *adult, partnership_income: -12_000, s_corp_income: 36_000}
+      child: *child
+  output:
+    ak_ccap: 839  # 1,019 - 6% × (0 + 36,000 / 12) = 1,019 - 180.
+
+- name: Partnership and S corporation profits add up
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: &both {<<: *adult, partnership_income: 24_000, s_corp_income: 10_000}
+      child: *child
+  output:
+    ak_ccap: 849  # 1,019 - 6% × (2,000 + 833.33) = 1,019 - 170.
+
+- name: A combined partnership and S corporation entry counts once
+  period: 2026-01
+  input:
+    <<: *practice_home
+    people:
+      parent: &total {<<: *adult, partnership_s_corp_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 939  # 1,019 - 4% × (24,000 / 12).
+
+- name: Another family's combined entry leaves separate amounts counted
+  period: 2026-01
+  input: &pair
+    people:
+      a: *total
+      ac: *child
+      b: *both
+      bc: *child
+      c: *loss
+      cc: *child
+    tax_units: {ta: *ta, tb: *tb, tc: *tc}
+    families: {fa: *ta, fb: *tb, fc: *tc}
+    marital_units:
+      ma: {members: [a]}
+      mac: {members: [ac]}
+      mb: {members: [b]}
+      mbc: {members: [bc]}
+      mc: {members: [c]}
+      mcc: {members: [cc]}
+    spm_units: {sa: *sa, sb: *sb, sc: *sc}
+    households: {ha: *ha, hb: *hb, hc: *hc}
+  output:
+    ak_ccap: [939, 849, 839]  # As alone. 1,019 less 80, 170 and 180.
+
+- name: The combined entry last leaves the same amounts
+  period: 2026-01
+  input:
+    <<: *pair
+    people:
+      c: *loss
+      cc: *child
+      b: *both
+      bc: *child
+      a: *total
+      ac: *child
+    spm_units: {sc: *sc, sb: *sb, sa: *sa}
+    households: {hc: *hc, hb: *hb, ha: *ha}
+  output:
+    ak_ccap: [839, 849, 939]  # As alone. 1,019 less 180, 170 and 80.
