@@ -95,20 +95,42 @@ class md_two_income_subtraction(Variable):
         spouse_loss = loss_ald - head_loss
         # A tax-unit deduction with a person-level counterpart is split by
         # the spouses' own amounts, or equally when neither has one.
+        # Equal shares can reconcile to the return without identifying an
+        # owner. Check the sources of each allowed loss separately.
+        identified = (
+            is_joint
+            & mask
+            & (loss_ald > 0)
+            & (tax_unit("other_net_gain", period) == 0)
+            & (business_part <= tax_unit.sum(own_business))
+            & (capital_part <= tax_unit.sum(own_capital))
+            & (loss_ald == tax_unit("limited_business_loss", period) + capital_part)
+        )
         head_deductions = 0
         spouse_deductions = 0
-        for deduction in sorted(parameters(period).gov.irs.ald.deductions):
+        ald = parameters(period).gov.irs.ald
+        for deduction in sorted(ald.deductions):
             variable = person.entity.get_variable(deduction, check_existence=True)
             if variable.entity.is_person:
+                if deduction in ald.filer_amounts_recorded_on_dependents:
+                    identified &= ~tax_unit.any(
+                        ~filer & (person(deduction, period) != 0)
+                    )
                 amount = filer * person(deduction, period)
                 head_deductions = head_deductions + tax_unit.sum(is_head * amount)
                 spouse_deductions = spouse_deductions + tax_unit.sum(is_spouse * amount)
                 continue
             counterpart = f"{deduction}_person"
             if person.entity.get_variable(counterpart) is None:
+                identified &= tax_unit(deduction, period) == 0
                 continue
             own = filer * person(counterpart, period)
             unit_amount = tax_unit(deduction, period)
+            identified &= np.isclose(tax_unit.sum(own), unit_amount, rtol=0, atol=0.005)
+            if deduction == "loss_ald":
+                identified &= np.isclose(
+                    tax_unit.sum(is_head * own), head_loss, rtol=0, atol=0.005
+                )
             head_part = _head_part(
                 unit_amount, tax_unit.sum(is_head * own), tax_unit.sum(is_spouse * own)
             )
@@ -127,6 +149,7 @@ class md_two_income_subtraction(Variable):
 
         # compute head and spouse MD AGI additions using ad hoc rule
         total_additions = tax_unit("md_total_additions", period)
+        identified &= total_additions == 0
         head_adds = 0.5 * total_additions
         spouse_adds = 0.5 * total_additions
 
@@ -137,16 +160,38 @@ class md_two_income_subtraction(Variable):
         for sub in p.sources:
             if sub == "md_two_income_subtraction":
                 continue
-            if sub in ["md_pension_subtraction", "md_socsec_subtraction"]:
+            if sub in [
+                "md_pension_subtraction",
+                "md_socsec_subtraction",
+                "md_unemployment_subtraction",
+            ]:
                 # person-level subtractions
                 ind_sub = person(sub + "_amount", period)
+                identified &= tax_unit.sum(filer * ind_sub) == tax_unit(sub, period)
                 head_subs += tax_unit.sum(is_head * ind_sub)
                 spouse_subs += tax_unit.sum(is_spouse * ind_sub)
             else:
                 # taxunit-level subtractions
                 unit_sub = tax_unit(sub, period)
+                identified &= unit_sub == 0
                 head_subs += 0.5 * unit_sub
                 spouse_subs += 0.5 * unit_sub
+
+        # Worksheet 13D, line 1. Each signed federal portion already
+        # includes the spouse's allowed loss in above-the-line deductions.
+        if 2021 <= period.start.year <= 2025:
+            own_agi = person("adjusted_gross_income_person", period)
+            head_agi = tax_unit.sum(is_head * own_agi)
+            spouse_agi = tax_unit.sum(is_spouse * own_agi)
+            identified &= np.isclose(head_agi + spouse_agi, us_agi, rtol=0, atol=0.005)
+            identified &= np.isclose(
+                head_deductions + spouse_deductions,
+                tax_unit("above_the_line_deductions", period),
+                rtol=0,
+                atol=0.005,
+            )
+            head_us_agi = where(identified, head_agi, head_us_agi)
+            spouse_us_agi = where(identified, spouse_agi, spouse_us_agi)
 
         # compute MD two-income subtraction
         min_agi_adds_subs = min_(

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
 )
 from policyengine_us.variables.gov.states.wy.dfs.power.income.wy_power_student_earnings_exempt import (
     secondary_pupil,
@@ -30,6 +31,81 @@ def _linked_parents(person, first, second, children):
     return parents
 
 
+def _minor_parent_at_home(person, period, parameters, member):
+    year = period.this_year
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    with_parent = ((first >= 0) & (unit[first] == unit) & member[first]) | (
+        (second >= 0) & (unit[second] == unit) & member[second]
+    )
+    age = person("age_in_month", period)
+    dependent = member & _dependent_child(person, period, parameters, age)
+    linked = _linked_parents(person, first, second, dependent)
+    # A household count alone cannot locate a child across different units.
+    # Require just one other dependent, younger and without conflicting IDs.
+    unlinked = dependent & ~has_parent_ids(person, year)
+    reported = (
+        (person("own_children_in_household", year) > 0)
+        & (person.household.sum(dependent) == 2)
+        & (person.spm_unit.sum(dependent) == 2)
+        & (person.spm_unit.min(where(unlinked, age, np.inf)) < age)
+    )
+    return (
+        member
+        & (age < 18)
+        & with_parent
+        & (linked | reported)
+        & (person("ssi_co_resident_spouse_index", year) < 0)
+        & ~person("wy_power_emancipated", period)
+    )
+
+
+def _budget_grandparent(person, period, parameters):
+    """DFS §1101(B) wage budget, before excluding the resident grandparent."""
+    unit = person.spm_unit
+    possible = unit.nb_persons() == 3
+    if period.start < (2026, 1, 1) or not np.any(possible):
+        return np.zeros(person.count, dtype=bool)
+    year = period.this_year
+    age = person("age_in_month", period)
+    dependent = _dependent_child(person, period, parameters, age)
+    ssi = _receives_ssi(person, period)
+    minor = _minor_parent_at_home(person, period, parameters, ~ssi)
+    first, second = co_resident_parent_indices(person, year)
+    grandparent = _linked_parents(person, first, second, minor)
+    baby = dependent & ~minor
+    competing_claim = grandparent & (
+        dependent
+        | person("is_pregnant", year)
+        | (person("own_children_in_household", year) > 1)
+        | _linked_parents(person, first, second, baby)
+    )
+    separate = (
+        possible
+        & (unit.sum(minor) == 1)
+        & (unit.sum(grandparent) == 1)
+        & (unit.sum(baby) == 1)
+        & (unit.min(where(baby, age, np.inf)) < unit.max(where(minor, age, -1)))
+        & ~unit.any(
+            competing_claim | ssi | (person("ssi_co_resident_spouse_index", year) >= 0)
+        )
+    )
+    candidate = grandparent & separate
+    if not np.any(candidate):
+        return candidate
+    # Preserve §506 where deductions for other income are unconfirmed.
+    return (
+        candidate
+        & (
+            person("tanf_gross_earned_income", period)
+            == person("employment_income_before_lsr", period)
+        )
+        & (person("wy_power_gross_unearned_income", period) == 0)
+        & (person("self_employment_income_before_lsr", period) == 0)
+        & (person("sstb_self_employment_income_before_lsr", period) == 0)
+    )
+
+
 class wy_power_unit_member(Variable):
     value_type = bool
     entity = Person
@@ -39,6 +115,7 @@ class wy_power_unit_member(Variable):
     reference = (
         "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-500-extended-menu/",
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=14",
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-1100-extended-menu/",
     )
 
     documentation = (
@@ -64,6 +141,14 @@ class wy_power_unit_member(Variable):
         "sets missing entries to zero (false). Under §§506–507, an adult "
         "parent and dependent child form their own unit even during secondary "
         "school when both generations are linked and no other claim appears."
+        " From 2026, §1101(B) budgets a minor parent and baby separately "
+        "from one resident grandparent with wages or no income. Only wages "
+        "above the grandparent's disregard and allowance count. Put a "
+        "nonmember partner in a separate SPM unit. For a parent on another "
+        "return, enter their nonzero person_id as the child's parent_1_id "
+        "or parent_2_id. Put spouses in one two-person marital unit. Enter "
+        "is_full_time_student as false for part-time attendance and "
+        "wy_power_student_earnings_exempt as false if no adult provides care."
     )
 
     def formula(person, period, parameters):
@@ -101,7 +186,11 @@ class wy_power_unit_member(Variable):
                 | (person("ssi_co_resident_spouse_index", year) >= 0)
             )
         )
-        return member & ~(grandparent & separate)
+        return (
+            member
+            & ~(grandparent & separate)
+            & ~_budget_grandparent(person, period, parameters)
+        )
 
 
 def _grown_child_with_other_adult(person, period, parameters):
