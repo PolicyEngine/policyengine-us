@@ -1,0 +1,234 @@
+# APA 460-2 A gives each resident a budget. Under 7 AAC 40.300(c)-(d)
+# use the month of receipt. In 2026 the $200 standard less $30 SSI
+# leaves $170, reduced when countable income exceeds $30.
+- name: Both residents earn their annual wages in January
+  period: 2026
+  input: &pair
+    people:
+      a: &worker
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        employment_income: 5820
+        ssi_marital_earned_income: &jan
+          2026-01: 11640
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      b: *worker
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: AK}
+  output:
+    # ($5,820 - $85)/2 > $200. Each gets 11 x $170.
+    ak_ssp: [1870.0000, 1870.0000]
+
+- name: Both residents receive large pensions in January
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: &large
+        <<: &resident {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+        pension_income: 2640
+        ssi_marital_unearned_income: {<<: *jan, 2026-01: 5280}
+      b: *large
+  output:
+    # $2,640 - $20 > $200. Each gets 11 x $170.
+    ak_ssp: [1870.0000, 1870.0000]
+
+- name: Both residents receive smaller pensions in January
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: &small {<<: *resident, pension_income: 1320, ssi_marital_unearned_income: &pension {<<: *jan, 2026-01: 2640}}
+      b: *small
+  output:
+    # $1,320 - $20 > $200. Each gets 11 x $170.
+    ak_ssp: [1870.0000, 1870.0000]
+
+- name: One pension is a cent in January
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: {<<: *resident, pension_income: 0.01, ssi_marital_unearned_income: &unequal {<<: *jan, 2026-01: 2640.01}}
+      b: {<<: *large, ssi_marital_unearned_income: *unequal}
+  output:
+    # $20 excludes the cent. Only the $2,640 recipient loses January.
+    ak_ssp: [2040.0000, 1870.0000]
+
+- name: One resident reports January wages individually
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: &earner {<<: *resident, employment_income: 5820, monthly_employment_income: {<<: *jan, 2026-01: 5820}}
+      b: *resident
+  output:
+    # ($5,820 - $85)/2 > $200. Pay 11 and 12 months at $170.
+    ak_ssp: [1870.0000, 2040.0000]
+
+- name: One resident earns wages through June
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a:
+        <<: *earner
+        monthly_employment_income: {<<: *jan, 2026-01: 970, 2026-02: 970, 2026-03: 970, 2026-04: 970, 2026-05: 970, 2026-06: 970}
+      b: *resident
+  output:
+    # ($970 - $85)/2 > $200. Pay 6 and 12 months at $170.
+    ak_ssp: [1020.0000, 2040.0000]
+
+- name: Earnings rise by ninety dollars a month
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a:
+        <<: *resident
+        employment_income: 7020
+        monthly_employment_income: {2026-01: 90, 2026-02: 180, 2026-03: 270, 2026-04: 360, 2026-05: 450, 2026-06: 540, 2026-07: 630, 2026-08: 720, 2026-09: 810, 2026-10: 900, 2026-11: 990, 2026-12: 1080}
+      b: *resident
+  output:
+    # $200 less ($wages - $85)/2, limited to $0-$170.
+    # $170 + $152.50 + $107.50 + $62.50 + $17.50 = $510. Spouse gets 12 x $170.
+    ak_ssp: [510.0000, 2040.0000]
+
+- name: Individual alternating wages settle a steady combined amount
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a:
+        <<: &combined
+          <<: *resident
+          employment_income: 3000
+          ssi_marital_earned_income: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+        monthly_employment_income: {<<: *jan, 2026-01: 500, 2026-03: 500, 2026-05: 500, 2026-07: 500, 2026-09: 500, 2026-11: 500}
+      b:
+        <<: *combined
+        monthly_employment_income: {<<: *jan, 2026-01: 0, 2026-02: 500, 2026-04: 500, 2026-06: 500, 2026-08: 500, 2026-10: 500, 2026-12: 500}
+  output:
+    # ($500 - $85)/2 > $200. Each gets 6 x $170.
+    ak_ssp: [1020.0000, 1020.0000]
+
+- name: Alternating wages leave a partial payment
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a:
+        <<: *resident
+        employment_income: 1800
+        monthly_employment_income: {<<: *jan, 2026-01: 300, 2026-03: 300, 2026-05: 300, 2026-07: 300, 2026-09: 300, 2026-11: 300}
+      b:
+        <<: *resident
+        employment_income: 1800
+        monthly_employment_income: {<<: *jan, 2026-01: 0, 2026-02: 300, 2026-04: 300, 2026-06: 300, 2026-08: 300, 2026-10: 300, 2026-12: 300}
+  output:
+    # Each gets 6 x ($170 + $200 - ($300 - $85)/2) = $1,575.
+    ak_ssp: [1575.0000, 1575.0000]
+
+- name: Both report January pension without annual amounts
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: &recipient {<<: *resident, ssi_marital_unearned_income: *pension}
+      b: *recipient
+  output:
+    # An equal split gives $1,320 - $20 > $200. Each gets 11 x $170.
+    ak_ssp: [1870.0000, 1870.0000]
+
+- name: Only one reports January pension without annual amounts
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *recipient
+      b: *resident
+  output:
+    # $2,640 - $20 > $200. Only a loses one of 12 payments of $170.
+    ak_ssp: [1870.0000, 2040.0000]
+
+- name: Combined wages alone leave the steady split
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *combined, b: *combined}
+  output:
+    # Each gets 12 x ($200 - ($250 - $85)/2).
+    ak_ssp: [1410.0000, 1410.0000]
+
+- name: Combined pensions alone leave the steady split
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: &steady
+        <<: *resident
+        pension_income: 1440
+        ssi_marital_unearned_income: {2026-01: 240, 2026-02: 240, 2026-03: 240, 2026-04: 240, 2026-05: 240, 2026-06: 240, 2026-07: 240, 2026-08: 240, 2026-09: 240, 2026-10: 240, 2026-11: 240, 2026-12: 240}
+      b: *steady
+  output:
+    # Each gets 12 x ($200 - ($120 - $20)).
+    ak_ssp: [1200.0000, 1200.0000]
+
+- name: Individual wages one cent below the annual total leave the average
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: {<<: *earner, monthly_employment_income: {<<: *jan, 2026-01: 5819.99}}
+      b: *resident
+  output:
+    # Unreconciled pay keeps ($5,820/12 - $85)/2 = $200. Spouse gets 12 x $170.
+    ak_ssp: [0.0000, 2040.0000]
+
+- name: Individual wages one cent above the annual total leave the average
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: {<<: *earner, monthly_employment_income: {<<: *jan, 2026-01: 5820.01}}
+      b: *resident
+  output:
+    # Unreconciled pay keeps ($5,820/12 - $85)/2 = $200. Spouse gets 12 x $170.
+    ak_ssp: [0.0000, 2040.0000]
+
+- name: Unrelated residents before a couple with a joint January pension
+  period: 2026
+  input: &neighbors
+    people: {c: *resident, d: *resident, a: *small, b: *small}
+    marital_units: &pairs
+      other: {members: [c, d]}
+      pair: {members: [a, b]}
+    tax_units: *pairs
+    households:
+      other: {members: [c, d], state_code: AK}
+      home: {members: [a, b], state_code: AK}
+  output:
+    # Only a and b exceed $200 in January. Pay 12 or 11 months at $170.
+    ak_ssp: [2040.0000, 2040.0000, 1870.0000, 1870.0000]
+
+- name: Unrelated residents after a couple with a joint January pension
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {a: *small, b: *small, c: *resident, d: *resident}
+  output:
+    # Only a and b exceed $200 in January. Pay 11 or 12 months at $170.
+    ak_ssp: [1870.0000, 1870.0000, 2040.0000, 2040.0000]
