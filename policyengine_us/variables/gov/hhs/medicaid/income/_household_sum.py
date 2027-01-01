@@ -41,7 +41,7 @@ def medicaid_household_sum(
         medicaid_non_filer_member_sum(person, period, values),
         medicaid_non_filer_fallback_sum(person, period, values, spouse_values),
     )
-    # With parent links, a head's or spouse's co-resident spouse outside the
+    # A head's or spouse's co-resident spouse outside the
     # unit joins the unit's tax household, which its dependents and claimants
     # elsewhere share (42 CFR 435.603(f)(2) and (f)(4)).
     tax_household = (

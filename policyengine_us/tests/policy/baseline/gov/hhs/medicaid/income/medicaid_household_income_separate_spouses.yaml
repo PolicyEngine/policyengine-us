@@ -1,0 +1,121 @@
+- name: Married NJ adults filing separately share income without parent IDs or flags
+  period: 2025
+  input: &couple
+    people: &pair
+      a: &a {age: 37, employment_income: 18_000}
+      b: &b {age: 38, employment_income: 18_000}
+    families: &family
+      married: {members: [a, b], is_married: true}
+    marital_units: &marriage
+      spouses: {members: [a, b]}
+    tax_units: &returns
+      first: &first {members: [a], filing_status: SEPARATE}
+      second: {members: [b], filing_status: SEPARATE}
+    households: &home
+      nj: {members: [a, b], state_code: NJ}
+  output: &shared
+    # 42 CFR 435.603(f)(4), (d)(1): 18,000 + 18,000 = 36,000.
+    # 36,000 / 12 = 3,000 > ceil(21,150 x 1.38 / 12) = 2,433.
+    medicaid_household_size: [2, 2]
+    medicaid_household_income: [36_000.0000, 36_000.0000]
+    is_adult_for_medicaid_fc: [false, false]
+    medicaid: [0.0000, 0.0000]
+
+- name: Only one NJ spouse flags cohabitation on separate returns
+  period: 2025
+  input:
+    <<: *couple
+    tax_units:
+      <<: *returns
+      first: {<<: *first, cohabitating_spouses: true}
+  # Both returns count each spouse once, still 2 x 18,000.
+  output: *shared
+
+- name: Separated NJ filers keep individual incomes when one reports separation
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      <<: *pair
+      b: {<<: *b, is_separated: true}
+  output: &apart
+    # Each alone has 18,000 / 12 = 1,500 <= ceil(15,650 x 1.38 / 12).
+    medicaid_household_size: [1, 1]
+    medicaid_household_income: [18_000.0000, 18_000.0000]
+    is_adult_for_medicaid_fc: [true, true]
+
+- name: NJ spouses listed together who lived apart all year
+  period: 2025
+  input:
+    <<: *couple
+    marital_units:
+      spouses: {members: [a, b], marital_unit_lived_apart: true}
+  # Each keeps only their own 18,000.
+  output: *apart
+
+- name: NJ spouses under non-filer rules count a pregnant partner and one expected child
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      a: {<<: *a, medicaid_uses_non_filer_rules: true}
+      b: {<<: *b, medicaid_uses_non_filer_rules: true, current_pregnancies: 1}
+  output:
+    # NJ counts 2 spouses + 1 expected child, income 2 x 18,000.
+    medicaid_household_pregnancies: [1, 1]
+    medicaid_household_size: [3, 3]
+    medicaid_household_income: [36_000.0000, 36_000.0000]
+
+- name: NJ spouses before an unrelated adult with a parent ID
+  period: 2025
+  input: &last
+    people:
+      <<: *pair
+      c: &linked {age: 40, employment_income: 12_000, parent_1_id: 99}
+    families:
+      <<: *family
+      other: &single {members: [c]}
+    marital_units:
+      <<: *marriage
+      other: *single
+    tax_units:
+      <<: *returns
+      other: *single
+    households:
+      <<: *home
+      other: &other {members: [c], state_code: NJ}
+  output: &last_result
+    # 2 x 18,000 for the couple, 12,000 for the unrelated adult alone.
+    medicaid_household_size: [2, 2, 1]
+    medicaid_household_income: [36_000.0000, 36_000.0000, 12_000.0000]
+    is_adult_for_medicaid_fc: [false, false, true]
+
+- name: NJ spouses after an unrelated adult with a parent ID
+  period: 2025
+  input: &before
+    people: {c: *linked, a: *a, b: *b}
+    families: {<<: [*family, {other: *single}]}
+    marital_units: {<<: [*marriage, {other: *single}]}
+    tax_units: {<<: [*returns, {other: *single}]}
+    households: {<<: [*home, {other: *other}]}
+  output: &first_result
+    # 12,000 alone, then 2 x 18,000 for each spouse.
+    medicaid_household_size: [1, 2, 2]
+    medicaid_household_income: [12_000.0000, 36_000.0000, 36_000.0000]
+    is_adult_for_medicaid_fc: [true, false, false]
+
+- name: NJ spouses before an unrelated adult without parent IDs
+  period: 2025
+  input:
+    <<: *last
+    people: {a: *a, b: *b, c: &alone {age: 40, employment_income: 12_000}}
+  # The absent parent's ID changes neither 36,000 nor 12,000.
+  output: *last_result
+
+- name: NJ spouses after an unrelated adult without parent IDs
+  period: 2025
+  input:
+    <<: *before
+    people: {c: *alone, a: *a, b: *b}
+  # 12,000 alone, then 2 x 18,000.
+  output: *first_result

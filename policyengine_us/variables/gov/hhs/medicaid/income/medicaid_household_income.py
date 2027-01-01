@@ -149,7 +149,7 @@ def calculated_medicaid_household_income(person, period, parameters):
         + person.tax_unit.sum(head_or_spouse * separate_spouse_income),
         tax_household_income,
     )
-    # With parent links, add the co-resident spouse outside the unit whom
+    # Add the co-resident spouse outside the unit whom
     # medicaid_household_size adds to the unit's tax household.
     tax_household_income = tax_household_income + person.tax_unit.sum(
         medicaid_filer_spouse_sum(person, period, member_income)
