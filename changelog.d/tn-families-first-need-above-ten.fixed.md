@@ -1,1 +1,0 @@
-Tennessee Families First now uses the state's published need standards for groups of 11 to 20 people in place of the amount for ten. A parent with ten children and $2,750 in monthly wages now gets $38 a month ($456 a year) in 2026 in place of $0.
