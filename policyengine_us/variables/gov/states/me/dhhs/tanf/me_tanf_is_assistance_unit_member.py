@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    PARENT_AGE_GAP,
+)
 from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     spouse_in_unit,
 )
@@ -55,16 +58,22 @@ class me_tanf_is_assistance_unit_member(Variable):
         # Rule 124A II A(2). A grown child living with a participating
         # parent must still meet the age and school tests to count as a child.
         limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
-        adult = person("age_in_month", period) >= limit.non_student
+        age = person("age_in_month", period)
+        adult = age >= limit.non_student
         # II A(2). A child who ages out during the year can lack parent IDs.
         # Use the same monthly membership for grant size and counted income.
         # Leave ambiguous adults who started the year as adults alone.
         started_minor = each_age_in_month(person, year.first_month) < limit.non_student
         filer = person("is_tax_unit_head_or_spouse", year)
+        # As for minor caretakers, a much younger child with no parent IDs
+        # could be this person's own child. The gap is an inference.
+        has_ids = has_parent_ids(person, year)
+        youngest_unlinked = person.spm_unit.min(where(has_ids, np.inf, age))
         aging_out = (
             started_minor
             & ~filer
-            & ~has_parent_ids(person, year)
+            & ~has_ids
+            & (age - youngest_unlinked < PARENT_AGE_GAP)
             & person.spm_unit.any(member & adult & filer)
         )
         grown = (with_parent | aging_out) & adult
