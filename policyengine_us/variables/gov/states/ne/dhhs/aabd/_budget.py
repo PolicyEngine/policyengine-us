@@ -63,11 +63,35 @@ def liquid_cents(person, year, parameters):
     return source_cents(person, year, sources)
 
 
+def second_parent_by_count(person, year, minor, first, second, named, count):
+    # A minor with two distinct IDs can only be counted by those parents,
+    # even when one or both live elsewhere.
+    id_1 = person("parent_1_id", year)
+    id_2 = person("parent_2_id", year)
+    closed = minor & (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
+    possible = person.household.sum(minor & ~closed).astype(int)
+    for parent in (first, second):
+        np.add.at(possible, parent[closed & (parent >= 0)], 1)
+
+    # Only fill a missing second parent when exactly one other named
+    # adult reports every minor they could parent.
+    candidate = ~minor & named & (count > 0) & (count == possible)
+    known = np.maximum(first, second)
+    open_slot = minor & ~closed & (known >= 0)
+    matches = np.zeros(person.count, dtype=int)
+    inferred = np.full(person.count, -1)
+    for member in household_member_indices(person):
+        match = open_slot & (member >= 0) & (member != known) & candidate[member]
+        matches += match
+        inferred[match] = member[match]
+    return where(matches == 1, inferred, -1)
+
+
 def parental_cents(person, period, parameters):
     federal = person("ssi_resources_deemed_from_ineligible_parent", period)
     first, second = co_resident_parent_indices(person, period.this_year)
     linked = (first >= 0) | (second >= 0)
-    if not np.any(linked & (federal > 0)):
+    if not np.any(linked):
         return cents(federal)
 
     # 469 NAC 2-009.09(E). Only a shared co-resident parent establishes
@@ -78,10 +102,17 @@ def parental_cents(person, period, parameters):
     named = np.zeros(person.count, dtype=bool)
     for parent in (first, second):
         named[parent[minor & (parent >= 0)]] = True
-    unlinked_adult = (
-        ~minor & ~named & (person("own_children_in_household", period.this_year) > 0)
+    count = person("own_children_in_household", period.this_year)
+    inferred = second_parent_by_count(
+        person, period.this_year, minor, first, second, named, count
     )
+    if not np.any((linked & (federal > 0)) | (inferred >= 0)):
+        return cents(federal)
+    unlinked_adult = ~minor & ~named & (count > 0)
     spouse = _ssi_spouse_index(person, period)
+    known = np.maximum(first, second)
+    first = where(inferred >= 0, known, first)
+    second = where(inferred >= 0, inferred, second)
     incomplete = np.zeros(person.count, dtype=bool)
     rows = np.arange(person.count)
     siblings = np.zeros(person.count, dtype=int)
@@ -94,15 +125,17 @@ def parental_cents(person, period, parameters):
         ) | ((second >= 0) & ((second == first[member]) | (second == second[member])))
         siblings += (member >= 0) & (member != rows) & minor[member] & shared
 
-    total, parents, pool = _ssi_parental_resource_pool(
-        person, period, person("ssi_resources_for_deeming", period)
-    )
+    savings = person("ssi_resources_for_deeming", period)
+    total, parents, pool = _ssi_parental_resource_pool(person, period, savings)
     # Nebraska does not specify how to split savings among several
     # blind or disabled minors. Keep SSI's allocation for the entire pool.
     children = minor & person("is_ssi_aged_blind_disabled", period.this_year)
     multiple = np.bincount(pool[children], minlength=person.count)[pool] > 1
     p = parameters(period).gov.states.ne.dhhs.aabd.parental_allowance
-    size = parents + siblings
+    # SSI already includes a resident spouse. For a newly identified pair
+    # the first parent's savings alone may generate no federal excess.
+    add_parent = (inferred >= 0) & (parents == 1)
+    size = parents + add_parent + siblings
     allowance = (
         where(size > 1, p.pair, p.single) + max_(0, size - 2) * p.additional_sibling
     )
@@ -118,7 +151,20 @@ def parental_cents(person, period, parameters):
     divisor = np.rint(federal_excess / where(federal > 0, federal * 100, 1))
     allocated = np.rint(excess / max_(1, divisor))
     apply_allowance = linked & ~incomplete & ~multiple & (federal > 0) & (divisor >= 1)
-    return where(apply_allowance, allocated, cents(federal))
+    result = where(apply_allowance, allocated, cents(federal))
+    if np.any(add_parent):
+        pair_cents = cents(savings[known]) + cents(savings[inferred])
+        use_pair = (
+            add_parent
+            & ~multiple
+            & person("is_ssi_resource_deeming_child", period)
+            & (
+                cents(person("ssi_countable_resources", period))
+                <= limit.individual * 100
+            )
+        )
+        result = where(use_pair, max_(0, pair_cents - allowance * 100), result)
+    return result
 
 
 def resources(person, period, parameters):
