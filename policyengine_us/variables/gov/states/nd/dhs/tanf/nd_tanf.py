@@ -1,4 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_resources_eligible import (
+    entered_amount,
+)
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_income_eligible import (
+    family_budgets,
+)
+from policyengine_us.variables.gov.states.nd.dhs.tanf.income.nd_tanf_unsettled_child_support import (
+    family_unsettled_support,
+)
+from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_court_ordered_support_paid import (
+    deductible_support,
+)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
     stepparent_pays_child_care,
@@ -23,7 +35,7 @@ def _household_is_known(spm_unit, period, parameters):
     is_caretaker = is_caretaker & ~person("nd_tanf_is_outside_household", period)
     # An SSI recipient has no part in a case without a child.
     ssi = person("nd_tanf_receives_ssi", period)
-    caretaker = is_caretaker & (person.spm_unit.any(is_child) | ~ssi)
+    caretaker = is_caretaker & (spm_unit.project(spm_unit.any(is_child)) | ~ssi)
     count = spm_unit.sum(caretaker)
     # Beside a stepparent, who isn't the parent of an eligible child, the other one is
     # the only caretaker in the grant. Somebody on SSI stays out whoever the parents
@@ -44,11 +56,10 @@ def _household_is_known(spm_unit, period, parameters):
     return known & ~spm_unit.any(unapproved)
 
 
-def _support_paid(spm_unit, period, parameters):
+def _support_paid(spm_unit, period, parameters, separate=False):
     # Child or spousal support that a household member pays lowers the income
     # used for the grant, not for the income test (400-19-110-20, step 6).
     person = spm_unit.members
-    paid = add(person, period, ["child_support_expense", "alimony_expense"])
     is_caretaker = person("nd_tanf_is_caretaker", period)
     qualifies = person("is_person_demographic_tanf_eligible", period)
     excluded_family = person("nd_tanf_family_resources_ineligible", period)
@@ -63,19 +74,23 @@ def _support_paid(spm_unit, period, parameters):
         # isn't entered as a secondary school student.
         | (~is_caretaker & ~qualifies)
     )
-    # Each payment needs a court order, and the model has no entry for one. A family
-    # that pays both kinds keeps its grant as it was.
+    # For mixed payments, deduct only amounts explicitly reported as ordered.
     child_support = person("child_support_expense", period.this_year)
     alimony = person("alimony_expense", period.this_year)
     pays_both = spm_unit.any(~excluded_family & (child_support > 0)) & spm_unit.any(
         ~excluded_family & (alimony > 0)
     )
-    deductible = (
-        _household_is_known(spm_unit, period, parameters)
-        & (spm_unit("nd_tanf_unsettled_child_support", period) <= 0)
-        & ~pays_both
-    )
-    return spm_unit.sum(where(left_out, 0, max_(paid, 0))) * deductible
+    mixed = spm_unit.project(pays_both)
+    if separate:
+        # Each family's own budget runs in yearly amounts.
+        yearly = entered_amount(child_support) + entered_amount(alimony)
+        paid = deductible_support(person, period, mixed, yearly)
+        unsettled = family_unsettled_support(spm_unit, period)
+    else:
+        paid = deductible_support(person, period, mixed)
+        unsettled = spm_unit("nd_tanf_unsettled_child_support", period)
+    deductible = _household_is_known(spm_unit, period, parameters) & (unsettled <= 0)
+    return spm_unit.sum(where(left_out, 0, paid)) * deductible
 
 
 def _payment(spm_unit, period, parameters, child_care=0):
@@ -89,9 +104,19 @@ def _payment(spm_unit, period, parameters, child_care=0):
     # Section 43 applies to each family whose standard is included.
     person = spm_unit.members
     heads = person("nd_tanf_is_separate_family_head", period.this_year)
-    excluded = person("nd_tanf_family_resources_ineligible", period)
-    families = max_(spm_unit.sum(heads & ~excluded), 1)
-    return where(payment >= minimum * families, payment, 0)
+    split = spm_unit.sum(heads) > 1
+    combined = where(payment >= minimum, payment, 0)
+    if not np.any(split):
+        return combined
+    # A split requires zero unallocated child care for the whole year.
+    # Apply deductions only after the family passes its own income test.
+    tax = person.tax_unit.reference_entity
+    need, gross, passes = family_budgets(person, period, parameters)
+    paid = tax.project(_support_paid(tax, period, parameters, separate=True))
+    # Rounding first keeps a whole dollar that a sum of cents misses by a trace.
+    grant = np.floor(np.round((need - max_(gross - paid, 0)) / MONTHS_IN_YEAR, 6))
+    separate = spm_unit.sum(where(passes & (grant >= minimum), grant, 0))
+    return where(split, separate, combined)
 
 
 class nd_tanf(Variable):

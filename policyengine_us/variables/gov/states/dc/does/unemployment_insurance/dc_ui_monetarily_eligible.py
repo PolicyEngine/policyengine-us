@@ -1,10 +1,14 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
-    reaches_multiple,
+    reaches_multiple_as_stored,
     ui_wage_record_fits,
     whole_cents,
 )
 from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+from policyengine_us.variables.gov.states.dc.does.unemployment_insurance._wages_left import (
+    most_high_quarter_wages,
+    wages_left,
+)
 
 
 class dc_ui_monetarily_eligible(Variable):
@@ -17,8 +21,10 @@ class dc_ui_monetarily_eligible(Variable):
 
     A claimant who falls short of dc_ui_meets_requalifying_test can lose
     wages under the same section. Every test then uses the wages left, entered
-    in the three inputs whose names end in "after_removal". As the model reads
-    the law, the full record need not meet the tests. A claimant who meets the
+    in the three inputs whose names end in "after_removal". If the highest quarter
+    or the number of quarters is left blank, the model works it out where the other
+    entries settle what the claim pays (infer_wages_left). As the model reads the
+    law, the full record need not meet the tests. A claimant who meets the
     requalifying test keeps the full record, even if it is the one that fails.
 
     A claimant who was paid in the earlier benefit year must also have a cent
@@ -33,9 +39,8 @@ class dc_ui_monetarily_eligible(Variable):
       than in the full record.
     - The total must fall by at least as much as the highest quarter does, and
       by a cent more for each quarter that disappears.
-    The model stores each amount in single precision, and again when it grows
-    into a later year. The checks allow for the most that this can put the
-    amounts off. So a real claim passes, unless incomes fell and some quarters
+    The checks read each amount in single precision and allow for the most that
+    this can put the amounts off. So a real claim passes, unless incomes fell and some quarters
     held only a cent or a few. In exchange, entries that are a cent off can
     pass once the full total is about $16,000 or more, or a little less after
     growth. After growth, they can also pass from about $7,000 if one quarter
@@ -63,20 +68,18 @@ class dc_ui_monetarily_eligible(Variable):
         high = person("dc_ui_high_quarter_wages", period)
         total = person("dc_ui_base_period_wages", period)
         quarters = person("dc_ui_quarters_with_wages", period)
-        high_left = person("dc_ui_high_quarter_wages_after_removal", period)
-        total_left = person("dc_ui_base_period_wages_after_removal", period)
-        quarters_left = person("dc_ui_quarters_with_wages_after_removal", period)
+        # § 51-107(c)(2) excludes high-quarter wages above those necessary
+        # for the maximum WBA when applying the 1.5-times test.
+        most_high_quarter = most_high_quarter_wages(p)
+        total_left, high_left, quarters_left = wages_left(person, period, parameters)
         # The wages that the claim rests on.
         high_used = where(meets_test, high, high_left)
         total_used = where(meets_test, total, total_left)
         quarters_used = where(meets_test, quarters, quarters_left)
-        # § 51-107(c)(2) excludes high-quarter wages above those necessary
-        # for the maximum WBA when applying the 1.5-times test.
-        high_quarter_for_test = min_(high_used, p.wba.max_amount * p.wba.divisor)
-        meets_multiplier_with_tolerance = reaches_multiple(
-            whole_cents(total_used) + p.eligibility.multiplier_tolerance * 100,
+        meets_multiplier_with_tolerance = reaches_multiple_as_stored(
+            total_used + p.eligibility.multiplier_tolerance,
             p.eligibility.base_period_wages_multiplier,
-            whole_cents(high_quarter_for_test),
+            min_(high_used, most_high_quarter),
         )
         wages_left_are_possible = ui_wage_record_fits(
             total_left, high_left, quarters_with_wages=quarters_left

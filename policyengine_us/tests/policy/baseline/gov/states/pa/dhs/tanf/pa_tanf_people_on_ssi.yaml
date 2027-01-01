@@ -1,0 +1,215 @@
+# 55 Pa. Code §§ 183.53 and 171.21. Philadelphia is in county group 2.
+- name: Parent on SSI with two children
+  period: 2026
+  input: &home
+    people: &people
+      parent: &recipient {age: 35, ssi: 9_600}
+      older: &eight {age: 8}
+      younger: &six {age: 6}
+    tax_units: {unit: &three {members: [parent, older, younger]}}
+    spm_units: {unit: *three}
+    households:
+      home:
+        <<: *three
+        state_code: PA
+        county_str: PHILADELPHIA_COUNTY_PA
+  # Two children remain. 12 * 316 = 3,792.
+  output: {tanf: 3_792}
+
+- name: Younger child on SSI
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &adult {age: 35}
+      younger: &ssi_child {age: 6, ssi: 9_600}
+  # Parent and older child remain. 12 * 316 = 3,792.
+  output: {tanf: 3_792}
+
+- name: Younger child reports SSI every month without a payment amount
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: *adult
+      younger:
+        age: 6
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  # Reported receipt excludes the child. 12 * 316 = 3,792.
+  output: {tanf: 3_792}
+
+- name: Parent receives both SSI and Social Security
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &dual {<<: *recipient, social_security: 6_000}
+  # Exclude the parent's 500 a month. 12 * 316 = 3,792.
+  output: {tanf: 3_792}
+
+- name: Parent on SSI earns more than the standard of need
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *recipient, employment_income: 8_400}
+  # Exclude 700 a month before the need test. 12 * 316 = 3,792.
+  output: {tanf: 3_792}
+
+- name: Second parent earns wages while first parent receives SSI
+  period: 2026
+  input:
+    people:
+      <<: *people
+      second: {age: 36, employment_income: 6_000}
+    tax_units: {unit: &four {members: [parent, second, older, younger]}}
+    spm_units: {unit: *four}
+    households:
+      home: {<<: *four, state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+  # 500 - 90 < 587. Grant = 12 * (403 - (500 * 0.5 - 200)) = 4,236.
+  output: {tanf: 4_236}
+
+- name: Only child receives SSI and parent remains eligible
+  period: 2026
+  input: &pair
+    people: {parent: *adult, younger: *ssi_child}
+    tax_units: {unit: &two {members: [parent, younger]}}
+    spm_units: {unit: *two}
+    households:
+      home: {<<: *two, state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+  # Parent alone receives 12 * 205 = 2,460.
+  output: {tanf: 2_460}
+
+- name: Parent and only child both receive SSI
+  period: 2026
+  input:
+    <<: *pair
+    people: {parent: *recipient, younger: *ssi_child}
+  # No members remain. 12 * 0 = 0.
+  output: {tanf: 0}
+
+- name: No SSI and no earnings
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: *adult}
+  # All three count. 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: No SSI and one working parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, employment_income: 6_000}
+  # 12 * (403 - (500 * 0.5 - 200)) = 4,236.
+  output: {tanf: 4_236}
+
+- name: One of six children receives SSI
+  period: 2026
+  input:
+    people: {parent: *adult, a: *eight, b: *ssi_child, c: *six, d: *eight, e: *six, f: *eight}
+    tax_units: {unit: &seven {members: [parent, a, b, c, d, e, f]}}
+    spm_units: {unit: *seven}
+    households:
+      home: {<<: *seven, state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+  # Six remain at the table limit. 12 * 670 = 8,040.
+  output: {tanf: 8_040}
+
+- name: Working parent on SSI before the reimbursement ended
+  period: 2019
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *recipient, employment_income: 1_200}
+  # Exclude both wages and reimbursement. 12 * 316 = 3,792.
+  output: {tanf: 3_792}
+
+- name: Older parent takes up modeled SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 67}}
+  # Two children remain. 12 * 316 = 3,792.
+  output: {tanf: 3_792}
+
+- name: Older parent declines SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 67, takes_up_ssi_if_eligible: false}}
+  # All three count. 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Four unrelated households with different SSI and Social Security receipts
+  period: 2026
+  input: &mixed
+    people:
+      p1: *recipient
+      a1: *eight
+      b1: *six
+      p2: *adult
+      a2: *eight
+      b2: *six
+      p3: *dual
+      a3: *eight
+      b3: *six
+      p4: *recipient
+      b4: *ssi_child
+    tax_units: &units
+      first: &one {members: [p1, a1, b1]}
+      second: &other {members: [p2, a2, b2]}
+      third: &third {members: [p3, a3, b3]}
+      fourth: &fourth {members: [p4, b4]}
+    spm_units: *units
+    households:
+      first: &pa {<<: *one, state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+      second: {<<: *pa, members: [p2, a2, b2]}
+      third: {<<: *pa, members: [p3, a3, b3]}
+      fourth: {<<: *pa, members: [p4, b4]}
+  # Groups of 2, 3, 2 and 0 receive 12 times 316, 403, 316 and 0.
+  output: {tanf: [3_792, 4_836, 3_792, 0]}
+
+- name: Four unrelated households in reverse order
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      p4: *recipient
+      b4: *ssi_child
+      p3: *dual
+      a3: *eight
+      b3: *six
+      p2: *adult
+      a2: *eight
+      b2: *six
+      p1: *recipient
+      a1: *eight
+      b1: *six
+    tax_units: &reverse {first: *fourth, second: *third, third: *other, fourth: *one}
+    spm_units: *reverse
+    households:
+      first: {<<: *pa, members: [p4, b4]}
+      second: {<<: *pa, members: [p3, a3, b3]}
+      third: {<<: *pa, members: [p2, a2, b2]}
+      fourth: *pa
+  # Groups of 0, 2, 3 and 2 receive 12 times 0, 316, 403 and 316.
+  output: {tanf: [0, 3_792, 4_836, 3_792]}

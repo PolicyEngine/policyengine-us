@@ -1,0 +1,133 @@
+# DC CCSP Policy Manual sections 5.1 and 12: a free place neither lends its rate
+# to a brother or sister nor takes one of the two fee places. A pupil's daily
+# rate is $36.74 full time and $18.37 part time. The poverty guideline for three
+# is $27,320, and from 151 to 160 percent the daily fees are $1.85 and $1.92 full
+# time and $0.93 and $0.96 part time.
+- name: After-school care with one free place and one fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: &mother {age: 30, person_id: 1, employment_income: 41280}
+      first: &free
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 15
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: PART_TIME_TRADITIONAL
+        pre_subsidy_childcare_expenses: 0.0
+      second: {<<: *free, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 3480}
+    tax_units:
+      return: &return {members: [mother, first, second]}
+    spm_units:
+      family: &family {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 3480}
+    households:
+      home: &dc {<<: *return, state_code: DC}
+  output:
+    # 180 days x $18.37 = $3,306.60, less 180 x $0.93 = $167.40.
+    dc_ccsp_copay: {2026-01: [13.9500]}
+    dc_child_care_subsidies: [3139.2000]
+
+- name: The bill is a little above the rate of the billed pupil
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &above
+    people:
+      mother: &payer {<<: *mother, employment_income: 42000}
+      first: &pupil {<<: *free, childcare_attending_days_per_month: 10, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      second: &billed {<<: *pupil, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 4639.20}
+    tax_units:
+      return: *return
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4639.20}
+    households:
+      home: *dc
+  output:
+    # 120 x $36.74 = $4,408.80, less 120 x $1.85 = $222.
+    dc_ccsp_copay: {2026-01: [18.5000]}
+    dc_child_care_subsidies: [4186.8000]
+
+- name: The bill is a little below the rate of the billed pupil
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *above
+    people:
+      mother: *payer
+      first: *pupil
+      second: {<<: *billed, pre_subsidy_childcare_expenses: 4400}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4400}
+  output:
+    # Section 12 pays the rate for a lower price too: $4,408.80, less $222.
+    dc_child_care_subsidies: [4186.8000]
+
+- name: A bill on the mother doesn't make the pupils' places free
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *above
+    people:
+      mother: &holder {<<: *payer, pre_subsidy_childcare_expenses: 4408.80}
+      first: *pupil
+      second: &nothing {<<: *billed, pre_subsidy_childcare_expenses: 0.0}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4408.80}
+  output:
+    # Both pupils count: $4,408.80 less 120 x ($1.85 + $1.92) = $3,956.40.
+    dc_ccsp_copay: {2026-01: [37.7000]}
+    dc_child_care_subsidies: [3956.4000]
+
+- name: Three families keep their own fees and limits together
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      m1: *payer
+      a1: *pupil
+      b1: *billed
+      m2: *payer
+      a2: &half {<<: *pupil, pre_subsidy_childcare_expenses: 3000}
+      b2: &half2 {<<: *billed, pre_subsidy_childcare_expenses: 3000}
+      m3: *holder
+      a3: *pupil
+      b3: *nothing
+    tax_units:
+      t1: &t1 {members: [m1, a1, b1]}
+      t2: &t2 {members: [m2, a2, b2]}
+      t3: &t3 {members: [m3, a3, b3]}
+    spm_units:
+      f1: &f1 {<<: *t1, spm_unit_pre_subsidy_childcare_expenses: 4639.20}
+      f2: &f2 {<<: *t2, spm_unit_pre_subsidy_childcare_expenses: 6000}
+      f3: &f3 {<<: *t3, spm_unit_pre_subsidy_childcare_expenses: 4408.80}
+    households:
+      h1: &h1 {<<: *t1, state_code: DC}
+      h2: &h2 {<<: *t2, state_code: DC}
+      h3: &h3 {<<: *t3, state_code: DC}
+  output:
+    # $4,408.80 - $222. 2 x $3,000 - $452.40. $4,408.80 - $452.40.
+    dc_child_care_subsidies: [4186.8000, 5547.6000, 3956.4000]
+
+- name: The same three families in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      m3: *holder
+      a3: *pupil
+      b3: *nothing
+      m2: *payer
+      a2: *half
+      b2: *half2
+      m1: *payer
+      a1: *pupil
+      b1: *billed
+    tax_units: {t3: *t3, t2: *t2, t1: *t1}
+    spm_units: {f3: *f3, f2: *f2, f1: *f1}
+    households: {h3: *h3, h2: *h2, h1: *h1}
+  output:
+    # $4,408.80 - $452.40. 2 x $3,000 - $452.40. $4,408.80 - $222.
+    dc_child_care_subsidies: [3956.4000, 5547.6000, 4186.8000]

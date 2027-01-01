@@ -55,8 +55,9 @@ def case_income(spm_unit, year, parameters):
             + tax("income_tax_before_credits", year)
             - tax("excess_advance_ptc_repayment", year)
         )
+        # Allow 8–17 float32 steps for summation drift ($0.40 at $400,000).
         separate = separate & np.isclose(
-            spm_unit.sum(deductions), total, rtol=0, atol=0.005
+            spm_unit.sum(deductions), total, rtol=1e-6, atol=0.005
         )
         included = applicant | ~spm_unit.project(separate)
         total = where(separate, spm_unit.sum(deductions * included), total)

@@ -1,0 +1,58 @@
+# Main stops on UNKNOWN in either order. The October 2025 licensed group
+# schedule for ages 2-3 gives Milwaukee 9.72 and Adams 8.75 per hour.
+# Part-time caps are 9.72 * 131 = 1273.32 and 8.75 * 131 = 1146.25.
+- name: Part-time Milwaukee then no county
+  period: 2026-01
+  input:
+    people: &part_time
+      a: &child {age: 3, childcare_hours_per_week: 15, wi_shares_provider_type: LICENSED_GROUP}
+      b: *child
+    households: &forward
+      first: {members: [a], state_code: WI, county: MILWAUKEE_COUNTY_WI}
+      second: {members: [b], state_code: WI}
+  output:
+    wi_shares_hourly_max_rate: [9.7200, 8.7500]
+    wi_shares_monthly_max_rate: [1273.3200, 1146.2500]
+
+- name: Part-time no county then Milwaukee
+  period: 2026-01
+  input:
+    people: *part_time
+    households: &reverse
+      first: {members: [a], state_code: WI}
+      second: {members: [b], state_code: WI, county: MILWAUKEE_COUNTY_WI}
+  output:
+    wi_shares_monthly_max_rate: [1146.2500, 1273.3200]
+    wi_shares_hourly_max_rate: [8.7500, 9.7200]
+
+# At 40 hours use the published full-time monthly cells directly.
+- name: Full-time Milwaukee then no county
+  period: 2026-01
+  input:
+    people: &full_time
+      a: &full {<<: *child, childcare_hours_per_week: 40}
+      b: *full
+    households: *forward
+  output:
+    wi_shares_monthly_max_rate: [1478.3700, 1330.5300]
+    wi_shares_hourly_max_rate: [9.7200, 8.7500]
+
+- name: Full-time no county then Milwaukee
+  period: 2026-01
+  input:
+    people: *full_time
+    households: *reverse
+  output:
+    wi_shares_monthly_max_rate: [1330.5300, 1478.3700]
+    wi_shares_hourly_max_rate: [8.7500, 9.7200]
+
+- name: Minnesota county defaults to Adams
+  period: 2026-01
+  input:
+    <<: *child
+    state_code: WI
+    county_str: HENNEPIN_COUNTY_MN
+  output:
+    # Main stops on Hennepin. Use Adams for both caps.
+    wi_shares_hourly_max_rate: 8.7500
+    wi_shares_monthly_max_rate: 1146.2500
