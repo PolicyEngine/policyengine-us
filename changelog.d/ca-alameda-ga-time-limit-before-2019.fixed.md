@@ -1,1 +1,1 @@
-Apply Alameda County's three-month General Assistance limit and case rules from August 2014, including January 2019 in the count. For an adult able to work with no income, annual aid falls from $4,032 in 2015–2018 and $1,344 in 2019 to $1,008 each year.
+Apply Alameda County's three-month General Assistance limit and case rules from August 2014, including January 2019 in the count. For an adult able to work with no income who is on aid from January, annual aid falls from $4,032 in 2015–2018 and $1,344 in 2019 to $1,008 each year.
