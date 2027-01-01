@@ -1,1 +1,0 @@
-From July 2023, Montana TANF counts only the pregnant woman in a home of two adults in the last trimester and deems part of the other adult's income under manuals 201-1 and 603-1. The monthly grant falls from $575 to $425 without income and rises from $200 to $279 with $700 of the other adult's monthly wages.
