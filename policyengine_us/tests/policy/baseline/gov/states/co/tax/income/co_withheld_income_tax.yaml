@@ -51,3 +51,29 @@
     # 1,200,000 - 16,600 = 1,183,400; tax through $1,000,000 is 59,925,
     # plus 183,400 * 0.084 = 15,405.60, for 75,330.60.
     co_withheld_income_tax: 75_330.60
+
+- name: DR 1098 annual wages at each graduated threshold with the single allowance
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO]
+    employment_income: [5_500, 20_000, 30_500, 100_000, 105_500, 505_500, 755_500, 1_005_500, 1_200_000]
+    co_withholding_allowance: [5_500, 5_500, 5_500, 5_500, 5_500, 5_500, 5_500, 5_500, 5_500]
+  output:
+    # Subtract 5,500. Successive full brackets add 925, 3,150, 17,600,
+    # 18,500 and 19,750. The last employee adds 194,500 x 8.4%.
+    co_withheld_income_tax: [0, 536.50, 925, 3_844, 4_075, 21_675, 40_175, 59_925, 76_263]
+
+- name: DR 1098 ignores interest and keeps each employee's allowance separate
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    employment_income: [0, 20_000, 20_000, 20_000, 20_000]
+    taxable_interest_income: [20_000, 10_000, 0, 0, 0]
+    co_withholding_allowance: [5_500, 5_500, 8_500, 11_000, 0]
+  output:
+    # 3.7% of 0, 14,500, 11,500 and 9,000. The last employee has no
+    # election on record and retains the estimate on 20,000 - 16,600.
+    co_withheld_income_tax: [0, 536.50, 425.50, 333, 125.80]
+    state_withheld_income_tax: [0, 536.50, 425.50, 333, 125.80]

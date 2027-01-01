@@ -89,6 +89,7 @@
     dc_gac: 201 # $471 - $269.55 = $201.45, rounded down.
 
 - name: Disabled children at and above the October 2026 GAC resource limit
+  # SSDI of $100 × 12 = $1,200 a year qualifies under 7 CFR 271.2.
   period: 2026-10
   input:
     people:
@@ -98,6 +99,7 @@
       child_at_limit:
         age:
           2026: 10
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -110,6 +112,7 @@
       child_over_limit:
         age:
           2026: 10
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -131,13 +134,14 @@
         state_code:
           2026: DC
   output:
-    # $4,750 meets the limit and pays $504 - $0 = $504.
+    # $4,750 meets the limit and pays $504 - $100 of SSDI = $404.
     # $4,751 exceeds $4,750 by $1 and pays $0.
     dc_gac_resources_eligible: [true, false]
     dc_gac_eligible: [true, false]
-    dc_gac: [504, 0]
+    dc_gac: [404, 0]
 
 - name: Disabled child with $4,501 in savings across the October 2026 increase
+  # SSDI of $100 × 12 = $1,200 a year qualifies under 7 CFR 271.2.
   period: 2026-10
   input:
     people:
@@ -147,6 +151,7 @@
       child:
         age:
           2026: 10
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -163,7 +168,7 @@
           2026: DC
   output:
     # $4,501 exceeds September's $4,500 limit and pays $0.
-    # $4,501 is within October's $4,750 limit and pays $504 - $0 = $504.
+    # $4,501 is within October's $4,750 limit and pays $504 - $100 = $404.
     dc_gac_resources_eligible:
       2026-09: false
       2026-10: true
@@ -172,7 +177,7 @@
       2026-10: true
     dc_gac:
       2026-09: 0
-      2026-10: 504
+      2026-10: 404
 
 - name: The caretaker's savings do not count for General Assistance for Children
   period: 2026-10
@@ -778,3 +783,61 @@
       2026-01: [234, 234, 234]
       2026-02: [504, 504, 234]
       2026-12: [504, 504, 234]
+
+- name: A child's disability pension comes off the grant
+  period: 2026
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 4_800}
+      adult1: {age: 40}
+      child1: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 6_036}
+      adult2: {age: 40}
+      child2: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 6_048}
+      adult3: {age: 40}
+      child3: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 6_060}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+      unit1: {members: [adult1, child1], state_code: DC}
+      unit2: {members: [adult2, child2], state_code: DC}
+      unit3: {members: [adult3, child3], state_code: DC}
+  output:
+    # $504 less $400, $503, $504 or $505 a month.
+    dc_gac: [1_248, 12, 0, 0]
+
+- name: A child's disability pension beside another unrelated child counts only for siblings
+  # Only siblings share a unit (ESA Policy Manual, PDF page 93). In the first home
+  # nothing shows whether the children are siblings. In the second they share a
+  # parent.
+  period: 2026
+  input:
+    people:
+      adult1: {age: 40, person_id: 11}
+      first_child1: {age: 17, person_id: 12, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 4_800}
+      second_child1: {age: 15, person_id: 13, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      adult2: {age: 40, person_id: 21}
+      first_child2: {age: 17, person_id: 22, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 91, disability_benefits: 4_800}
+      second_child2: {age: 15, person_id: 23, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 91}
+    spm_units:
+      unit1: {members: [adult1, first_child1, second_child1]}
+      unit2: {members: [adult2, first_child2, second_child2]}
+    tax_units:
+      unit1: {members: [adult1, first_child1, second_child1]}
+      unit2: {members: [adult2, first_child2, second_child2]}
+    households:
+      unit1: {members: [adult1, first_child1, second_child1], state_code: DC}
+      unit2: {members: [adult2, first_child2, second_child2], state_code: DC}
+  output:
+    # $629 a month for two, and $629 - $400. If the children in the first home aren't
+    # siblings, they should get $104 + $504.
+    dc_gac: [7_548, 2_748]

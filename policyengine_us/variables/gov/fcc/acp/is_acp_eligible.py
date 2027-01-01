@@ -4,6 +4,9 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy i
 )
 
 
+ACP_FREEZE_YEAR = period("2024")
+
+
 class is_acp_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -36,8 +39,21 @@ class is_acp_eligible(Variable):
                 payable.append(month)
         household = spm_unit.household
         is_on_tribal_land = household("is_on_tribal_land", period)
-        non_tribal_lifeline_programs = any_month(
-            spm_unit, period, fcc.lifeline.categorical_eligibility
+        lifeline_programs = fcc.lifeline.categorical_eligibility
+        other_programs = [p for p in lifeline_programs if p != "medicaid_enrolled"]
+        qualifying_medicaid = False
+        if "medicaid_enrolled" in lifeline_programs:
+            # 47 CFR 54.409(a)(2): D.C. Alliance coverage shares the enrollment
+            # flag with Medicaid. Check federal status on the enrolled person.
+            person = spm_unit.members
+            in_dc = person.household("state_code_str", period) == "DC"
+            enrolled = person("medicaid_enrolled", period)
+            federal_status = person(
+                "is_federal_medicaid_immigration_status_eligible", period
+            )
+            qualifying_medicaid = spm_unit.any(enrolled & (~in_dc | federal_status))
+        non_tribal_lifeline_programs = qualifying_medicaid | any_month(
+            spm_unit, period, other_programs
         )
         tribal_lifeline_programs = any_month(
             spm_unit, period, fcc.lifeline.tribal_categorical_eligibility
@@ -49,6 +65,9 @@ class is_acp_eligible(Variable):
         )
 
         programs = fcc.acp.categorical_eligibility
+        check_pell = period == ACP_FREEZE_YEAR and "pell_grant" in programs
+        if check_pell:
+            programs = [p for p in programs if p != "pell_grant"]
         if 0 < len(payable) < len(months):
             # DA 24-23, para. 21 froze enrollment February 8. Receipt has
             # no day, so count a payable month if open on its first day.
@@ -94,9 +113,10 @@ class is_acp_eligible(Variable):
                 categorically_eligible |= (
                     spm_unit("lifeline", period) > 0
                 ) & ~lifeline_categorically_eligible
-            lifeline_categorically_eligible = _received_during_acp(
-                spm_unit, period, receipt_months, fcc.lifeline.categorical_eligibility
-            ) | (
+            non_tribal_lifeline_programs = qualifying_medicaid | _received_during_acp(
+                spm_unit, period, receipt_months, other_programs
+            )
+            lifeline_categorically_eligible = non_tribal_lifeline_programs | (
                 is_on_tribal_land
                 & _received_during_acp(
                     spm_unit,
@@ -108,10 +128,25 @@ class is_acp_eligible(Variable):
         else:
             categorically_eligible = any_month(spm_unit, period, programs)
 
+        if check_pell:
+            categorically_eligible |= _pell_before_freeze(spm_unit, period)
+
         fpg_eligible = spm_unit("fcc_fpg_ratio", period) <= fcc.acp.fpg_limit
         # Annual qualification does not exclude EBB; the payment formula
         # applies the exclusion within funded EBB months.
         return categorically_eligible | fpg_eligible | lifeline_categorically_eligible
+
+
+def _pell_before_freeze(spm_unit, period):
+    # 47 USC 1752(a)(6)(C): the current award year at the February
+    # freeze was 2023–24. Never infer receipt from a computed prior grant.
+    answer = spm_unit("acp_pell_grant_before_freeze", period)
+    receipt = answer.possible_values
+    proxy = spm_unit.any(spm_unit.members("pell_grant", period) > 0)
+    if has_input_for_period(spm_unit.simulation, "pell_grant", period.last_year):
+        # A zero can be padding for another household's input.
+        proxy |= spm_unit.any(spm_unit.members("pell_grant", period.last_year) > 0)
+    return where(answer == receipt.UNREPORTED, proxy, answer == receipt.YES)
 
 
 def _received_during_acp(spm_unit, period, receipt_months, programs):

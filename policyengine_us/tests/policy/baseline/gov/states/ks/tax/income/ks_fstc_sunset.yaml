@@ -98,8 +98,8 @@
         state_code: KS
   output:
     # In 2024, credit is still available
-    # Eligible because parent1 age >= 55
-    # 3 persons * $125 = $375
+    # The 12-year-old dependent qualifies the family.
+    # Two filers and one child give 3 exemptions x $125 = $375.
     ks_fstc_potential: 375
 
 - name: FSTC 2024 - filer and child give two exemptions, $250 before the tax limit

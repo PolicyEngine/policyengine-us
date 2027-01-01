@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     counted_part,
     round_snap_amount,
@@ -7,6 +10,12 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
 )
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_minors_childcare_charge,
+)
+
+# State, yearly variable summed by child_care_subsidies, and monthly payment.
+MONTHLY_CHILD_CARE_AID = (
+    (StateCode.TN, "tn_child_care_subsidies", "tn_ccap"),
+    (StateCode.SC, "sc_child_care_subsidies", "sc_ccap"),
 )
 
 
@@ -21,38 +30,55 @@ def dependent_care_deduction(spm_unit, period, parameters, rounding):
     if (
         not holds_dataset_inputs(simulation)
         and not policy.abolitions.child_care_subsidies
-        and "tn_child_care_subsidies" in policy.hhs.ccdf.child_care_subsidy_programs
     ):
-        in_tennessee = spm_unit.household("state_code", period) == StateCode.TN
-        if in_tennessee.any() and all(
-            simulation._get_recorded_input_array(variable, year) is None
-            for variable in (
-                "childcare_expenses",
-                "child_care_subsidies",
-                "tn_child_care_subsidies",
-            )
-        ):
+        programs = policy.hhs.ccdf.child_care_subsidy_programs
+        for state, yearly_aid, monthly_aid in MONTHLY_CHILD_CARE_AID:
+            if yearly_aid not in programs:
+                continue
+            in_state = spm_unit.household("state_code", period) == state
+            if not in_state.any():
+                continue
+            if any(
+                simulation._get_recorded_input_array(variable, year) is not None
+                for variable in (
+                    "childcare_expenses",
+                    "child_care_subsidies",
+                    yearly_aid,
+                )
+            ):
+                continue
             # Spread the annual bill evenly and deduct the subsidy in the
             # month it pays. Other subsidy amounts keep their usual periods.
             gross = spm_unit.sum(get_minors_childcare_charge(spm_unit.members, period))
             # A reform can change the aggregate without changing the state
             # program. Allocate only the aid that the aggregate pays:
-            # the Tennessee portion follows its monthly schedule and any
+            # the state portion follows its monthly schedule and any
             # remaining subsidy is spread evenly.
             annual = max_(spm_unit("child_care_subsidies", year), 0)
-            tn_annual = min_(max_(spm_unit("tn_child_care_subsidies", year), 0), annual)
-            tn_monthly = spm_unit("tn_ccap", period)
-            tn_total = add(spm_unit, year, ["tn_ccap"])
+            state_annual = min_(max_(spm_unit(yearly_aid, year), 0), annual)
+            monthly = spm_unit(monthly_aid, period)
+            total = add(spm_unit, year, [monthly_aid])
             # If a reform pays without a monthly schedule, spread it evenly.
-            tn_month_share = np.divide(
-                tn_monthly,
-                tn_total,
-                out=np.full_like(tn_monthly, 1 / MONTHS_IN_YEAR),
-                where=tn_total != 0,
+            month_share = np.divide(
+                monthly,
+                total,
+                out=np.full_like(monthly, 1 / MONTHS_IN_YEAR),
+                where=total != 0,
             )
-            other_subsidies = (annual - tn_annual) / MONTHS_IN_YEAR
-            paid = max_(gross - other_subsidies - tn_annual * tn_month_share, 0)
-            childcare = where(in_tennessee, paid, childcare)
+            other_subsidies = (annual - state_annual) / MONTHS_IN_YEAR
+            paid = max_(gross - other_subsidies - state_annual * month_share, 0)
+            # Keep South Carolina's yearly average if the entered payments can't
+            # be placed. A payment above the level bill shows that the bill isn't
+            # level. In a month that only another family entered, the engine
+            # stores $0.
+            placed = in_state
+            if state == StateCode.SC:
+                for month in year.get_subperiods(MONTH):
+                    if has_input_for_period(simulation, monthly_aid, month):
+                        payment = spm_unit(monthly_aid, month)
+                        placed = placed & reported(spm_unit, monthly_aid, month)
+                        placed = placed & (payment <= gross + 0.01)
+            childcare = where(placed, paid, childcare)
     expenses = childcare + spm_unit("care_expenses", period)
     share = spm_unit("snap_expense_counted_share", period)
     counted = counted_part(expenses, share, rounding.amount)
@@ -72,8 +98,12 @@ class snap_dependent_care_deduction(Variable):
         "attend training or education preparatory to employment; we "
         "do not track that condition. When only an annual child care bill "
         "is supplied, the model assumes level bills and assigns effective "
-        "Tennessee subsidies (up to the effective aggregate subsidy) to bills "
-        "in the modeled payment months, or evenly if there is no schedule. "
+        "Tennessee and South Carolina subsidies (up to the effective aggregate "
+        "subsidy) to bills in the modeled payment months, or evenly if there "
+        "is no schedule. A South Carolina family keeps the yearly average if an "
+        "entered payment is above the level monthly bill, apart from rounding to "
+        "the cent, or if only another family in the run entered a payment for a "
+        "month. "
         "See 7 CFR 273.10(d)(1)–(3) for reimbursement, billing and averaging. "
         "The model divides a supplied annual child care deduction over the year."
     )
