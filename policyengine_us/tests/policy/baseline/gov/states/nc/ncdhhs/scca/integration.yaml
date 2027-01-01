@@ -307,3 +307,126 @@
     nc_scca_maximum_payment: 105
     # Monthly expenses 1_000: min(1_000 - 350, 105) = 105.
     nc_scca: 105
+
+- name: Wake County parent earning $54,000 with a three-year-old receives SCCA when enrolled, $0 as applicant (2026).
+  period: 2026
+  input:
+    people:
+      enrolled_parent:
+        age: 30
+        employment_income: 54_000
+      enrolled_child:
+        age: 3
+        is_tax_unit_dependent: true
+      applicant_parent:
+        age: 30
+        employment_income: 54_000
+      applicant_child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      enrolled:
+        members: [enrolled_parent, enrolled_child]
+        nc_scca_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+      applicant:
+        members: [applicant_parent, applicant_child]
+        nc_scca_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      h_enrolled:
+        members: [enrolled_parent, enrolled_child]
+        state_code: NC
+        county_str: WAKE_COUNTY_NC
+      h_applicant:
+        members: [applicant_parent, applicant_child]
+        state_code: NC
+        county_str: WAKE_COUNTY_NC
+  output:
+    # $54,000 / 12 = $4,500/mo exceeds 200% FPL ($3,606.67/mo) but stays below
+    # 85% SMI ($5,269/mo Jan-Sep; $5,443/mo Oct-Dec).
+    # Fee = 10% x $4,500 = $450/mo. Wake preschool rate = $1,256/mo.
+    # Monthly payment = min($1,000, $1,256) - $450 = $550/mo ($6,600/yr).
+    nc_child_care_subsidies: [6_600, 0]
+
+- name: Enrolled Durham family of three covers both preschool and school-age siblings above 133% FPL (2026-01).
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 48_000
+      preschooler:
+        age: 4
+        is_tax_unit_dependent: true
+      schoolchild:
+        age: 7
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, preschooler, schoolchild]
+        nc_scca_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 36_000
+    households:
+      home:
+        members: [parent, preschooler, schoolchild]
+        state_code: NC
+        county_str: DURHAM_COUNTY_NC
+  output:
+    # $48,000 / 12 = $4,000/mo exceeds school-age 133% FPL ($3,027.97) but is below
+    # 85% SMI ($6,508/mo). Both children are covered: Durham preschool ($1,167) +
+    # school-age ($380) = $1,547 minus $400 fee = $1,147/mo.
+    nc_scca_child_eligible: [false, true, true]
+    nc_scca_parent_fee: 400
+    nc_scca_maximum_payment: 1_147
+    nc_scca: 1_147
+
+- name: Enrolled Wake County family earning $64,200 qualifies from October 2026 when the new 85% SMI chart takes effect.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 64_200
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child]
+        nc_scca_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: NC
+        county_str: WAKE_COUNTY_NC
+  output:
+    # $64,200 / 12 = $5,350/mo > $5,269/mo (Jan-Sep 2026), <= $5,443/mo (Oct-Dec 2026).
+    # For Oct-Dec: min($1,000, $1,256) - $535 fee = $465/mo x 3 = $1,395.
+    nc_child_care_subsidies: 1_395
+
+- name: Enrolled family above 85% SMI receives $0 (2026-10).
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 72_000}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        nc_scca_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: NC}
+        county_str: {2026: WAKE_COUNTY_NC}
+  output:
+    # $72,000 / 12 = $6,000/mo > $5,443/mo (Oct 2026 size-2 85% SMI).
+    nc_scca_entry_eligible: false
+    nc_scca: 0

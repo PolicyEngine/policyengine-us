@@ -1,0 +1,28 @@
+description: North Carolina limits continuing Subsidized Child Care Assistance eligibility to families whose gross monthly income does not exceed this share of the state median income.
+
+# 10A NCAC 10 .1002(d)(2) and 10A NCAC 10 .1007(b)(3), (c) keep enrolled families
+# eligible for children of all ages and special-needs statuses while gross monthly
+# income does not exceed 85% of the state median income, both during the 12-month
+# certification period and during the 12-month graduated phase-out following
+# redetermination. The 85% SMI continuing rule took effect June 1, 2016 and was
+# readopted March 1, 2019.
+values:
+  2016-06-01: 0.85
+
+metadata:
+  unit: /1
+  period: year
+  label: North Carolina SCCA continuing income limit as a share of state median income
+  reference:
+    - title: 10A NCAC 10 .1002(d)(2) — Income Eligible Status
+      href: http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2010%20-%20subsidized%20child%20care/10a%20ncac%2010%20.1002.pdf
+    - title: 10A NCAC 10 .1007(b)(3) and (c) — Requirements for Determination and Redetermination of Eligibility
+      href: http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2010%20-%20subsidized%20child%20care/10a%20ncac%2010%20.1007.pdf
+    - title: 45 CFR 98.20(a)(2)(i)
+      href: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(2)(i)
+    - title: North Carolina SCCA Policy Manual, Chapter 7, Section II.A — Income Eligibility (Revised 08/01/2024)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/FINAL-Chapter-7-Family-definition-and-determining-income-eligibility-08-05-24.pdf#page=2
+    - title: North Carolina SCCA Policy Manual, Chapter 11, Section VI.F — Graduated Phase Out (Revised 10/01/2026)
+      href: https://policies.ncdhhs.gov/wp-content/uploads/Chapter-11-BLACK-CN-26-06.pdf#page=32
+    - title: North Carolina CCDF State Plan FFY 2025-2027, Section 2.5.4 — Graduated Phase-Out
+      href: https://ncchildcare.ncdhhs.gov/Portals/0/documents/pdf/A/ACF-118_CCDF_FFY_2025-2027_For_North_Carolina_November_2024.pdf?ver=5Qk3uXFjaCh3xyBqG3faZg%3d%3d#page=43
