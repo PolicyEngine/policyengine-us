@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.hi.dhs.tanf._ssi import receives_ssi
 
 
@@ -28,7 +29,11 @@ class hi_tanf_dependent_care_deduction(Variable):
         is_disabled_adult = is_adult & person("is_disabled", period.this_year)
         # An SSI recipient's care doesn't count: that adult isn't assisted here.
         eligible_care = is_disabled_adult & ~receives_ssi(person, period)
-        annual = person("care_expenses", period.this_year).astype(np.float64)
+        annual = where(
+            has_entry(person, "care_expenses", period),
+            person("care_expenses", period.this_year),
+            person("pre_subsidy_care_expenses", period.this_year),
+        ).astype(np.float64)
         adult_care_expenses = np.floor(np.rint(annual * 100) / 1_200) * eligible_care
 
         # Determine rate based on MAX of adult hours

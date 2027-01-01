@@ -71,12 +71,13 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
         homes = _membership(situation, "households", people)
         pairs = _membership(situation, "marital_units", people)
         partners = list(pairs.values())
-        swept = {
+        swept_indexes = {
             axis.get("index") or 0
             for dimension in axes
             for axis in dimension
             if axis.get("name") in _PAY
         }
+        swept = {name for index, name in enumerate(people) if index in swept_indexes}
 
         changed = {}
         for year in set().union(*years.values()):
@@ -96,8 +97,8 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
             }
             earners = {
                 name
-                for index, (name, person) in enumerate(people.items())
-                if index in swept
+                for name, person in people.items()
+                if name in swept
                 or _has_pay(person, year, default_period, minor=adults[name] is False)
             }
             # Homes of a couple whose head and spouse are both entered.
@@ -171,31 +172,40 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                 # on their return counts as their dependent, like a minor
                 # without pay. Without listed tax units everybody shares one
                 # return, so adults keep their blank.
-                couple = {
-                    name
-                    for name in married
-                    if not _is_parent_of_filer(people[name], year, default_period)
-                }
-                claimed = set()
-                if _couple_files(
+                couple = _filing_couple(
                     members,
                     inputs,
                     adults,
-                    couple,
-                    _entered_statuses(situation, unit, year, default_period),
-                ):
-                    claimed = {
+                    {
                         name
-                        for name in members
-                        if name not in married
-                        and (adults[name] is False or (adults[name] and unit))
-                        and _couple_claims(
-                            people[name],
-                            bool(adults[name]) and name in earners,
-                            year,
-                            default_period,
+                        for name in married
+                        if not _is_parent_of_filer(people[name], year, default_period)
+                    },
+                    _entered_statuses(situation, unit, year, default_period),
+                )
+                claimed = {
+                    name
+                    for name in members
+                    if couple
+                    and name not in married | couple
+                    and (
+                        adults[name] is False
+                        or (
+                            adults[name]
+                            and unit
+                            and _couple_files_instead(
+                                name,
+                                couple,
+                                people,
+                                earners,
+                                swept,
+                                year,
+                                default_period,
+                            )
                         )
-                    }
+                    )
+                    and _couple_claims(people[name], year, default_period)
+                }
                 for name, variable in _missing_roles(
                     members,
                     inputs,
@@ -302,30 +312,89 @@ def _files_jointly(situation, unit, year, default_period):
     return "JOINT" in _entered_statuses(situation, unit, year, default_period)
 
 
-def _couple_files(members, inputs, adults, married, statuses):
-    """Whether entries name two spouses as the filers, so nobody else can be one.
+def _filing_couple(members, inputs, adults, married, statuses):
+    """The two spouses whom entries name as the filers, or nobody.
 
     An entered status other than JOINT says that they don't file together
     (26 USC 6013(a)), and then the entries don't tell who files.
     """
     if statuses - {"JOINT"}:
-        return False
+        return set()
     flagged = {
         flag: {name for name in members if _is_true(inputs[name].get(flag))}
         for flag in (_HEAD, _SPOUSE, _DEPENDENT)
     }
     heads, spouses, dependents = flagged.values()
-    by_flags = (
+    if (
         len(heads) == len(spouses) == 1
         and heads != spouses
         and not (heads | spouses) & dependents
-    )
-    by_marital_unit = (
+    ):
+        return heads | spouses
+    if (
         len(married) == 2
         and all(adults[name] for name in married)
         and not married & dependents
+    ):
+        return set(married)
+    return set()
+
+
+def _couple_files_instead(name, couple, people, earners, swept, year, default_period):
+    """Whether the couple, and not this grown person, files the shared return.
+
+    A joint return has only the spouses' income (26 USC 6013(d)(3)), so the
+    person's pay and payments leave it. The credits test that pay themselves
+    (26 USC 152(d)(1)(B)). An older person, or one with as much pay as the
+    couple, may be the filer and keeps their blank.
+    """
+
+    def value(member, variable, default):
+        return _value_in_year(
+            people[member], variable, year, default_period, default, True
+        )
+
+    def pay(members):
+        if swept & members:
+            return float("nan")
+        return round(sum(_pay(people[m], year, default_period) for m in members), 2)
+
+    def age(member):
+        return _to_age_number(value(member, "age", 40))
+
+    own_age = age(name)
+    younger = own_age is not None and any(
+        other is not None and own_age < other for other in map(age, couple)
     )
-    return by_flags or by_marital_unit
+    if name not in earners:
+        return younger or bool(couple & earners)
+    student = _is_true(value(name, "is_full_time_student", False)) or _is_true(
+        value(name, "is_full_time_college_student", False)
+    )
+    # The ages of 26 USC 152(c)(3). Such a child may have any amount of pay.
+    if younger and own_age < (24 if student else 19):
+        return True
+    # Until 2017, the couple would keep the exemption of a person with too much
+    # income to be a dependent (26 USC 151(d)(5)).
+    return year >= 2018 and younger and pay(couple) > pay({name})
+
+
+def _pay(person, year, default_period):
+    """The pay of the latest entered year up to this one, without losses."""
+    kinds = {}
+    for variable in _PAY:
+        entries = [
+            (start.year if start else year, _to_age_number(value))
+            for start, value in _dated_values(person, variable, default_period)
+            if start is None or start.year <= year
+        ]
+        if any(amount is None for _, amount in entries):
+            return float("nan")
+        latest = max((entered for entered, _ in entries), default=year)
+        amount = sum(amount for entered, amount in entries if entered == latest)
+        kind = variable.removesuffix("_before_lsr")
+        kinds[kind] = max(kinds.get(kind, 0), amount)
+    return sum(kinds.values())
 
 
 def _is_parent_of_filer(person, year, default_period):
@@ -339,29 +408,21 @@ def _is_parent_of_filer(person, year, default_period):
     )
 
 
-def _couple_claims(person, adult_with_pay, year, default_period):
-    """Whether a person on a couple's return counts as their dependent.
+def _couple_claims(person, year, default_period):
+    """Whether no entry says that the couple can't claim the person.
 
     An unrelated person, one whom another return claims (26 USC 152(e)) and one
-    with an entered filer support share of at most half keep their blank. So
-    does an adult with pay past the ages of 26 USC 152(c)(3), because the
-    income limit of 26 USC 152(d)(1)(B) then decides.
+    with an entered filer support share of at most half keep their blank.
     """
 
     def value(variable, default):
         return _value_in_year(person, variable, year, default_period, default, True)
 
-    if (
-        not _is_true(value("is_related_to_head_or_spouse", True))
-        or _is_true(value("claimed_as_dependent_on_another_return", False))
-        or _supports_at_most_half(person, year, default_period)
-    ):
-        return False
-    student = _is_true(value("is_full_time_student", False)) or _is_true(
-        value("is_full_time_college_student", False)
+    return (
+        _is_true(value("is_related_to_head_or_spouse", True))
+        and not _is_true(value("claimed_as_dependent_on_another_return", False))
+        and not _supports_at_most_half(person, year, default_period)
     )
-    age = _to_age_number(value("age", 40))
-    return not adult_with_pay or (age is not None and age < (24 if student else 19))
 
 
 def _ruled_out(person, year, default_period):

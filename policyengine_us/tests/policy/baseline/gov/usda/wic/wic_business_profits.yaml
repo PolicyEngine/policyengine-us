@@ -1,0 +1,231 @@
+# Ohio, January 2026. Round $21,150 x 1.85 = $39,127.50 up to $39,128.
+# Specify no public assistance when testing the direct income route.
+- name: A specified service practice puts the child above the WIC limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, sstb_self_employment_income: 60_000, medicaid_enrolled: false}
+      child: {age: 3, medicaid_enrolled: false}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0, snap: 0}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $60,000 > $39,128, so the child receives no package.
+    wic_countable_income: 60_000.0000
+    meets_wic_income_test: {2026-01: false}
+    wic: {2026-01: [0.0000, 0.0000]}
+
+- name: Farm profit puts the child above the WIC limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, farm_operations_income: 60_000, medicaid_enrolled: false}
+      child: {age: 3, medicaid_enrolled: false}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0, snap: 0}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $60,000 > $39,128, so the child receives no package.
+    wic_countable_income: 60_000.0000
+    meets_wic_income_test: {2026-01: false}
+    wic: {2026-01: [0.0000, 0.0000]}
+
+- name: Farm and practice profits at and just above the rounded WIC limit
+  period: 2026
+  input:
+    people:
+      a: {age: 30, farm_operations_income: 39_128}
+      b: {age: 3}
+      c: {age: 30, farm_operations_income: 39_129}
+      d: {age: 3}
+      e: {age: 30, sstb_self_employment_income: 39_128}
+      f: {age: 3}
+      g: {age: 30, sstb_self_employment_income: 39_129}
+      h: {age: 3}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+    spm_units:
+      one: {members: [a, b], tanf: 0}
+      two: {members: [c, d], tanf: 0}
+      three: {members: [e, f], tanf: 0}
+      four: {members: [g, h], tanf: 0}
+    households:
+      one: {members: [a, b], state_code: OH}
+      two: {members: [c, d], state_code: OH}
+      three: {members: [e, f], state_code: OH}
+      four: {members: [g, h], state_code: OH}
+  output:
+    # $39,128 <= $39,128 < $39,129 for each source.
+    meets_wic_income_test: {2026-01: [true, false, true, false]}
+
+- name: Practice profit combines with wages before the income test
+  period: 2026
+  input:
+    people:
+      a: {age: 30, employment_income: 30_000, sstb_self_employment_income: 9_128}
+      b: {age: 3}
+      c: {age: 30, employment_income: 30_000, sstb_self_employment_income: 9_129}
+      d: {age: 3}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    spm_units:
+      one: {members: [a, b], tanf: 0}
+      two: {members: [c, d], tanf: 0}
+    households:
+      one: {members: [a, b], state_code: OH}
+      two: {members: [c, d], state_code: OH}
+  output:
+    # $30,000 + $9,128 = $39,128. Another dollar exceeds the limit.
+    wic_countable_income: [39_128.0000, 39_129.0000]
+    meets_wic_income_test: {2026-01: [true, false]}
+
+- name: Losses cannot offset wages or a different business profit
+  period: 2026
+  input:
+    people:
+      a: {age: 30, employment_income: 50_000, farm_operations_income: -30_000}
+      b: {age: 3}
+      c: {age: 30, farm_operations_income: 20_000, sstb_self_employment_income: -20_000}
+      d: {age: 3}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    spm_units:
+      one: {members: [a, b], tanf: 0}
+      two: {members: [c, d], tanf: 0}
+    households:
+      one: {members: [a, b], state_code: OH}
+      two: {members: [c, d], state_code: OH}
+  output:
+    # $50,000 + max(-$30,000, 0) > $39,128 > $20,000 + max(-$20,000, 0).
+    wic_countable_income: [50_000.0000, 20_000.0000]
+    meets_wic_income_test: {2026-01: [false, true]}
+
+- name: Ordinary self-employment profit still counts once
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, self_employment_income: 60_000}
+      child: {age: 3}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $60,000 + $0 = $60,000.
+    wic_countable_income: 60_000.0000
+
+- name: Ordinary self-employment loss retains its existing treatment
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 45_000, self_employment_income: -10_000}
+      child: {age: 3}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $45,000 - $10,000 = $35,000.
+    wic_countable_income: 35_000.0000
+
+- name: Farm profit counts in 2010
+  period: 2010
+  input:
+    people:
+      parent: {age: 30, farm_operations_income: 60_000, ssi: 0}
+      child: {age: 3, ssi: 0}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $60,000 farm profit + $0 assistance = $60,000.
+    wic_countable_income: 60_000.0000
+
+- name: Practice profit, ordinary business profit and wages stay in separate homes
+  period: 2026
+  input:
+    people:
+      a: {age: 30, sstb_self_employment_income: 60_000}
+      b: {age: 3}
+      c: {age: 30, self_employment_income: 60_000}
+      d: {age: 3}
+      e: {age: 30, employment_income: 20_000}
+      f: {age: 3}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+    spm_units:
+      one: {members: [a, b], tanf: 0}
+      two: {members: [c, d], tanf: 0}
+      three: {members: [e, f], tanf: 0}
+    households:
+      one: {members: [a, b], state_code: OH}
+      two: {members: [c, d], state_code: OH}
+      three: {members: [e, f], state_code: OH}
+  output:
+    # Each home has one source. Only $20,000 is below $39,128.
+    wic_countable_income: [60_000.0000, 60_000.0000, 20_000.0000]
+    meets_wic_income_test: {2026-01: [false, false, true]}
+
+- name: Wage household first and practice profit last
+  period: 2026
+  input:
+    people:
+      e: {age: 30, employment_income: 20_000}
+      f: {age: 3}
+      c: {age: 30, self_employment_income: 60_000}
+      d: {age: 3}
+      a: {age: 30, sstb_self_employment_income: 60_000}
+      b: {age: 3}
+    tax_units:
+      three: {members: [e, f]}
+      two: {members: [c, d]}
+      one: {members: [a, b]}
+    spm_units:
+      three: {members: [e, f], tanf: 0}
+      two: {members: [c, d], tanf: 0}
+      one: {members: [a, b], tanf: 0}
+    households:
+      three: {members: [e, f], state_code: OH}
+      two: {members: [c, d], state_code: OH}
+      one: {members: [a, b], state_code: OH}
+  output:
+    # $20,000 <= $39,128 < both $60,000 profits.
+    wic_countable_income: [20_000.0000, 60_000.0000, 60_000.0000]
+    meets_wic_income_test: {2026-01: [true, false, false]}
+
+- name: SNAP preserves WIC despite high practice income
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, sstb_self_employment_income: 60_000, medicaid_enrolled: false}
+      child: {age: 3, medicaid_enrolled: false}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0, snap: {2026-01: 200}}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $60,000 > $39,128, but $200 SNAP > $0 qualifies the child.
+    meets_wic_income_test: {2026-01: false}
+    is_wic_eligible: {2026-01: [false, true]}

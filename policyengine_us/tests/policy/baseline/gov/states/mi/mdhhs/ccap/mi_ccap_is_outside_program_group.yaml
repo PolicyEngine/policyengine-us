@@ -1,7 +1,8 @@
 # BEM 205 and 703, RFT 270. Default center and one star unless stated.
 # 40 hours gives 90 per fortnight. Monthly infant payment is 7.15 x 90 x 26 / 12
 # = 1394.25 before a possible 15 x 26 / 12 = 32.50 contribution per child.
-# January to March retain the unit waiver and full group.
+# January to March retain the unit waiver and pooled contributions.
+# BEM 205 limits group membership throughout 2026.
 
 - name: Both parents report two children but only one has links
   period: 2026
@@ -532,12 +533,12 @@
     households:
       home: {members: [parent, student, infant], state_code: MI}
   output:
-    # 4000 > 3606. Jan-Mar pay 3 x (1394.25 - 65).
+    # 4000 exceeds both 3526 and 3606 for two. No months pay.
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap_countable_income: {2026-10: 4000}
     mi_ccap_is_outside_program_group: {2026-10: [false, true, false]}
     mi_ccap: {2026-10: 0}
-    mi_child_care_subsidies: 3987.75
+    mi_child_care_subsidies: 0
 
 - name: Student wages leave the group with the student
   period: 2026
@@ -578,12 +579,12 @@
     households:
       home: {members: [parent, student, infant], state_code: MI}
   output:
-    # 3500 <= 3606. Only Apr-Dec pay 9 x 1361.75.
+    # 3500 <= 3526 and 3606 for two, 12 x 1361.75.
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap_countable_income: {2026-10: 3500}
     mi_ccap_is_outside_program_group: {2026-10: [false, true, false]}
     mi_ccap: {2026-10: 1361.75}
-    mi_child_care_subsidies: 12255.75
+    mi_child_care_subsidies: 16341
 
 - name: Without a link the student could be the mother
   period: 2026
@@ -887,10 +888,10 @@
     households:
       home: {members: [parent, student, infant], state_code: MI}
   output:
-    # 3606 equals the October limit, 1394.25 - 32.50.
+    # 3606 > 3526 but equals the October limit, 3 x 1361.75.
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 1361.75}
-    mi_child_care_subsidies: 8170.5
+    mi_child_care_subsidies: 4085.25
 
 - name: Two person threshold at annual wages of 43272.12
   period: 2026
@@ -931,10 +932,10 @@
     households:
       home: {members: [parent, student, infant], state_code: MI}
   output:
-    # 3606.01 exceeds 3606.
+    # 3606.01 exceeds both 3526 and 3606. No months pay.
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 0}
-    mi_child_care_subsidies: 4085.25
+    mi_child_care_subsidies: 0
 
 - name: Five star care and a linked grandparent
   period: 2026
@@ -1668,8 +1669,7 @@
     households:
       home: {members: [parent, grandmother, brother, infant], state_code: MI}
   output:
-    # 2500 <= 3606 for two, 1394.25 - 32.50. January to March: 5250 <= 5358
-    # for four, the same amount.
+    # 2500 <= 3526 and 3606 for two, 12 x (1394.25 - 32.50).
     mi_ccap_is_outside_program_group: {2026-10: [false, true, true, false]}
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 1361.75}
@@ -1719,7 +1719,7 @@
     households:
       home: {members: [parent, grandmother, brother, infant], state_code: MI}
   output:
-    # 4000 > 3606 for two. January to March: 6000 > 5358 for four.
+    # 4000 exceeds both 3526 and 3606 for two.
     mi_ccap_is_outside_program_group: {2026-10: [false, true, true, false]}
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 0}
@@ -1774,8 +1774,7 @@
     households:
       home: {members: [parent, grandmother, brother, brothers_wife, infant], state_code: MI}
   output:
-    # 2500 <= 3606 for two, 1394.25 - 32.50. January to March: 5250 <= 6276
-    # for five, the same amount.
+    # 2500 <= 3526 and 3606 for two, 12 x (1394.25 - 32.50).
     mi_ccap_is_outside_program_group: {2026-10: [false, true, true, true, false]}
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 1361.75}
@@ -1823,7 +1822,7 @@
       home: {members: [parent, grandmother, grandfather, infant], state_code: MI}
   output:
     # The mother’s IDs name only the grandmother. 2500 <= 3606 for two,
-    # 1394.25 - 32.50. January to March: 5250 <= 5358 for four.
+    # 12 x (1394.25 - 32.50), including January to March at 2500 <= 3526.
     mi_ccap_is_outside_program_group: {2026-10: [false, true, true, false]}
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 1361.75}
@@ -2037,11 +2036,11 @@
       home: {members: [parent, husband, grandmother, infant], state_code: MI}
   output:
     # His marital unit shows him. 4000 <= 4442 and 4554 for three,
-    # 9 x (1394.25 - 32.50). January to March: 7333 > 5358 for four.
+    # 12 x (1394.25 - 32.50).
     mi_ccap_is_outside_program_group: {2026-10: [false, false, true, false]}
     mi_ccap_program_group_size: {2026-10: 3}
     mi_ccap: {2026-10: 1361.75}
-    mi_child_care_subsidies: 12255.75
+    mi_child_care_subsidies: 16341
 
 - name: Without links nobody of 18 leaves beside another adult
   period: 2026
@@ -2144,12 +2143,11 @@
     households:
       home: {members: [parent, husband, student, child], state_code: MI}
   output:
-    # 4000 <= 4442 and 4554 for three, 9 x (955.50 - 32.50).
-    # January to March: 5667 > 5358 for four.
+    # 4000 <= 4442 and 4554 for three, 12 x (955.50 - 32.50).
     mi_ccap_is_outside_program_group: {2026-10: [false, false, true, false]}
     mi_ccap_program_group_size: {2026-10: 3}
     mi_ccap: {2026-10: 923}
-    mi_child_care_subsidies: 8307
+    mi_child_care_subsidies: 11076
 
 - name: Without links somebody of 18 leaves one parent
   period: 2026
@@ -2186,12 +2184,11 @@
     households:
       home: {members: [parent, student, child], state_code: MI}
   output:
-    # 4000 > 3526 and 3606 for two. January to March: 4000 <= 4442
-    # for three, 3 x (955.50 - 32.50).
+    # 4000 > 3526 and 3606 for two. No months pay.
     mi_ccap_is_outside_program_group: {2026-10: [false, true, false]}
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 0}
-    mi_child_care_subsidies: 2769
+    mi_child_care_subsidies: 0
 
 - name: Two households with the same IDs, one with an unnamed grandfather
   period: 2026
@@ -2328,12 +2325,12 @@
     households:
       home: {members: [parent, partner, grandmother, infant, sister], state_code: MI}
   output:
-    # 4000 <= 5358 and 5500 for four, 9 x (1394.25 - 32.50).
-    # January to March: 6500 > 6276 for five.
+    # 4000 <= 5358 and 5500 for four. The sister contributes through March.
+    # 3 x (1394.25 - 65) + 9 x (1394.25 - 32.50).
     mi_ccap_is_outside_program_group: {2026-10: [false, false, true, false, false]}
     mi_ccap_program_group_size: {2026-10: 4}
     mi_ccap: {2026-10: 1361.75}
-    mi_child_care_subsidies: 12255.75
+    mi_child_care_subsidies: 16243.5
 
 - name: A stepfather stays beside his mother and her child in care
   period: 2026
@@ -2450,7 +2447,7 @@
       home: {members: [parent, husband, grandmother, sister, infant, child], state_code: MI}
   output:
     # His mother leaves. 4100 <= 6276 and 6446 for five, above 3138 and 3223:
-    # 1394.25 + 955.50 - 2 x 32.50. January to March: 6100 <= 7192 for six.
+    # 12 x (1394.25 + 955.50 - 2 x 32.50).
     mi_ccap_is_outside_program_group: {2026-10: [false, false, true, false, false, false]}
     mi_ccap_program_group_size: {2026-10: 5}
     mi_ccap: {2026-10: 2284.75}
@@ -2488,12 +2485,11 @@
       home: {members: [parent, grandmother, infant], state_code: MI}
   output:
     # The ages alone pair her with the mother, whose ID shows otherwise.
-    # 2500 <= 3526 and 3606 for two, 9 x (1394.25 - 32.50).
-    # January to March: 5833 > 4442 for three.
+    # 2500 <= 3526 and 3606 for two, 12 x (1394.25 - 32.50).
     mi_ccap_is_outside_program_group: {2026-10: [false, true, false]}
     mi_ccap_program_group_size: {2026-10: 2}
     mi_ccap: {2026-10: 1361.75}
-    mi_child_care_subsidies: 12255.75
+    mi_child_care_subsidies: 16341
 
 - name: Nobody leaves without marital units beside a stepfather on one return
   period: 2026
@@ -2562,14 +2558,14 @@
     households:
       home: {members: [parent, grandmother, brother, infant], state_code: MI}
   output:
-    # 5250 <= 5358 for four, then 2500 <= 3526 and 3606 for two.
+    # Removing both relatives leaves two with 30000 / 12 = 2500 <= 3526 and 3606.
     # RFT 270: (643.50 - 15) x 26 / 12 = 1361.75 for all twelve months.
     mi_ccap_is_outside_program_group:
-      2026-03: [false, false, false, false]
+      2026-03: [false, true, true, false]
       2026-04: [false, true, true, false]
       2026-10: [false, true, true, false]
-    mi_ccap_program_group_size: {2026-03: 4, 2026-04: 2, 2026-10: 2}
-    mi_ccap_countable_income: {2026-03: 5250, 2026-04: 2500, 2026-10: 2500}
+    mi_ccap_program_group_size: {2026-03: 2, 2026-04: 2, 2026-10: 2}
+    mi_ccap_countable_income: {2026-03: 2500, 2026-04: 2500, 2026-10: 2500}
     mi_child_care_subsidies: 16341
 
 - name: An unpaid brother names the grandmother second on the mother’s return
@@ -2596,14 +2592,13 @@
     households:
       home: {members: [parent, grandmother, brother, infant], state_code: MI}
   output:
-    # 6000 > 5358 for four, then 4000 > 3526 and 3606 for two.
-    # Counting the brother would allow nine months at 1361.75.
+    # Removing both relatives leaves two with 48000 / 12 = 4000 > 3526 and 3606.
     mi_ccap_is_outside_program_group:
-      2026-03: [false, false, false, false]
+      2026-03: [false, true, true, false]
       2026-04: [false, true, true, false]
       2026-10: [false, true, true, false]
-    mi_ccap_program_group_size: {2026-03: 4, 2026-04: 2, 2026-10: 2}
-    mi_ccap_countable_income: {2026-03: 6000, 2026-04: 4000, 2026-10: 4000}
+    mi_ccap_program_group_size: {2026-03: 2, 2026-04: 2, 2026-10: 2}
+    mi_ccap_countable_income: {2026-03: 4000, 2026-04: 4000, 2026-10: 4000}
     mi_child_care_subsidies: 0
 
 - name: Two separate spouse reports keep the stepfather only in the reporting household
@@ -2680,12 +2675,13 @@
       home: {members: [parent, husband, grandmother, sister, infant, child], state_code: MI}
       homeB: {members: [parentB, husbandB, grandmotherB, sisterB, infantB, childB], state_code: MI}
   output:
-    # 8600 > 7192 for six. With reports, 6600 > 6276 and 6446 for five.
-    # Without reports, 1600 for four: (643.50 + 441) x 26 / 12 x 9.
+    # With reports only grandmother leaves, 8600 - 2000 = 6600 > 6276 and 6446 for five.
+    # Without reports subtract another 5000, leaving 1600 for four.
+    # No contribution, (643.50 + 441) x 26 / 12 x 12.
     mi_ccap_is_outside_program_group:
-      2026-03: [false, false, false, false, false, false, false, false, false, false, false, false]
+      2026-03: [false, false, true, false, false, false, false, true, true, false, false, false]
       2026-04: [false, false, true, false, false, false, false, true, true, false, false, false]
       2026-10: [false, false, true, false, false, false, false, true, true, false, false, false]
-    mi_ccap_program_group_size: {2026-03: [6, 6], 2026-04: [5, 4], 2026-10: [5, 4]}
-    mi_ccap_countable_income: {2026-03: [8600, 8600], 2026-04: [6600, 1600], 2026-10: [6600, 1600]}
-    mi_child_care_subsidies: [0, 21147.75]
+    mi_ccap_program_group_size: {2026-03: [5, 4], 2026-04: [5, 4], 2026-10: [5, 4]}
+    mi_ccap_countable_income: {2026-03: [6600, 1600], 2026-04: [6600, 1600], 2026-10: [6600, 1600]}
+    mi_child_care_subsidies: [0, 28197]

@@ -398,7 +398,49 @@ _SHARE = "share_of_care_and_support_costs_paid_by_tax_filer"
         ("second", None, {}, {"age": 19}, False, None),
         ("second", None, {}, {"age": 23, "is_full_time_student": True}, False, True),
         ("second", None, {}, {"age": 24, "is_full_time_student": True}, False, None),
-        ("second", None, {}, {"age": 70, "employment_income": 0}, False, True),
+        # A grown person younger than a spouse needs less pay than the couple.
+        ("second", None, {"employment_income": 1000}, {"age": 30}, False, None),
+        ("second", None, {"employment_income": 1000.01}, {"age": 30}, False, True),
+        (
+            "second",
+            None,
+            {"employment_income_before_lsr": {"2024": 1000.01}},
+            {"age": 30},
+            False,
+            True,
+        ),
+        ("second", None, {"employment_income": "many"}, {"age": 30}, False, None),
+        ("second", None, {"employment_income": 9000}, {"age": 44}, False, True),
+        ("second", None, {"employment_income": 9000}, {"age": 45}, False, None),
+        ("second", None, {"employment_income": 9000}, {"age": 30}, True, None),
+        (
+            None,
+            None,
+            {"is_tax_unit_spouse": True, "employment_income": 9000},
+            {"age": 30},
+            False,
+            True,
+        ),
+        # A loss isn't pay, and it can't show that the couple supports anybody.
+        (
+            "second",
+            None,
+            {},
+            {"age": 30, "employment_income": 0, "self_employment_income": -5000},
+            False,
+            None,
+        ),
+        # Without pay, an older person may support a couple without pay.
+        (
+            "second",
+            None,
+            {"employment_income": 9000},
+            {"age": 70, "employment_income": 0},
+            False,
+            True,
+        ),
+        ("second", None, {}, {"age": 70, "employment_income": 0}, False, None),
+        ("second", None, {}, {"age": 44, "employment_income": 0}, False, True),
         (None, "JOINT", {}, {"age": 70, "employment_income": 0}, False, None),
         (
             "second",
@@ -464,7 +506,7 @@ def test_working_teen_with_two_identified_filers(
 @pytest.mark.parametrize("listed", [False, True])
 def test_adult_without_pay_needs_a_listed_tax_unit(listed):
     people = {
-        "first": {"age": 45},
+        "first": {"age": 45, "employment_income": 50000},
         "second": {"age": 43},
         "older": {"age": 70},
         "younger": {"age": 8, "is_tax_unit_dependent": True},

@@ -8,7 +8,8 @@ class md_529_contribution_from_head(Variable):
     documentation = (
         "Enter the annual amount the head contributed for this beneficiary "
         "across all eligible accounts. Report each beneficiary separately. "
-        "These amounts break down the head's own 529 contribution."
+        "These amounts break down the head's own 529 contribution. "
+        "Unlisted gifts count toward one more beneficiary unless you enter a count."
     )
     unit = USD
     definition_period = YEAR
