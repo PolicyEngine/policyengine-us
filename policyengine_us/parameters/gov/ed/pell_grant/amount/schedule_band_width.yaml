@@ -1,0 +1,9 @@
+description: The Department of Education groups costs of attendance and expected family contributions into bands of this width in the full-time Pell Grant payment schedules.
+values:
+  2015-01-01: 100
+metadata:
+  unit: currency-USD
+  label: Pell Grant payment schedule band width
+  reference:
+    - title: 2023-24 Federal Pell Grant Payment Schedule, full-time students
+      href: https://fsapartners.ed.gov/sites/default/files/2023-01/2023-24PaymentSchedule.pdf#page=4

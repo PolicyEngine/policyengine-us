@@ -1,0 +1,150 @@
+# 7 AAC 40.300(c) spreads profit over twelve months. In 2026 the
+# individual standard is $994 + $362. Unearned income leaves $100.
+- name: Net profit entered through November with all wages in December
+  period: 2026
+  input: &net
+    state_code: AK
+    age: 70
+    employment_income: 12_000
+    self_employment_income: 33_360
+    social_security: 1_440
+    ssi_marital_earned_income: &profit
+      2026-01: 2567.33
+      2026-02: 2567.33
+      2026-03: 2567.33
+      2026-04: 2567.33
+      2026-05: 2567.33
+      2026-06: 2567.33
+      2026-07: 2567.33
+      2026-08: 2567.33
+      2026-09: 2567.33
+      2026-10: 2567.33
+      2026-11: 2567.33
+  output:
+    # $2,780 - $212.67 = $2,567.33. ($2,567.33 - $65)/2 + $100
+    # rounds to $1,351. Eleven $5 payments, none on $14,567.33.
+    ak_ssp: 55
+
+- name: Complete net schedule includes December wages
+  period: 2026
+  input:
+    <<: *net
+    ssi_marital_earned_income: {<<: *profit, 2026-12: 14567.33}
+  output:
+    # Same eleven $5 payments with December explicit.
+    ak_ssp: 55
+
+- name: Gross profit through November still receives the deduction
+  period: 2026
+  input:
+    <<: *net
+    ssi_marital_earned_income: {2026-01: 2780, 2026-02: 2780, 2026-03: 2780, 2026-04: 2780, 2026-05: 2780, 2026-06: 2780, 2026-07: 2780, 2026-08: 2780, 2026-09: 2780, 2026-10: 2780, 2026-11: 2780}
+  output:
+    # $2,780 - $212.67 gives the same eleven $5 payments.
+    ak_ssp: 55
+
+- name: Exactly one dollar below gross profit allows whole dollar entries
+  period: 2026
+  input:
+    <<: *net
+    ssi_marital_earned_income: {2026-01: 2779, 2026-02: 2779, 2026-03: 2779, 2026-04: 2779, 2026-05: 2779, 2026-06: 2779, 2026-07: 2779, 2026-08: 2779, 2026-09: 2779, 2026-10: 2779, 2026-11: 2779}
+  output:
+    # ($2,779 - $212.67 - $65)/2 + $100 rounds to $1,351. 11 x $5.
+    ak_ssp: 55
+
+- name: One cent past the dollar allowance identifies net earnings
+  period: 2026
+  input:
+    <<: *net
+    ssi_marital_earned_income: {2026-01: 2778.99, 2026-02: 2778.99, 2026-03: 2778.99, 2026-04: 2778.99, 2026-05: 2778.99, 2026-06: 2778.99, 2026-07: 2778.99, 2026-08: 2778.99, 2026-09: 2778.99, 2026-10: 2778.99, 2026-11: 2778.99}
+  output:
+    # ($2,778.99 - $65)/2 + $100 exceeds $1,356, as does December.
+    ak_ssp: 0
+
+- name: Eleven entries equal to the monthly net average
+  period: 2026
+  input: &average
+    state_code: AK
+    age: 70
+    employment_income: 12_000
+    self_employment_income: 19_212
+    pension_income: 1_440
+    ssi_marital_earned_income: {2026-01: 2478.52, 2026-02: 2478.52, 2026-03: 2478.52, 2026-04: 2478.52, 2026-05: 2478.52, 2026-06: 2478.52, 2026-07: 2478.52, 2026-08: 2478.52, 2026-09: 2478.52, 2026-10: 2478.52, 2026-11: 2478.52}
+  output:
+    # $29,742.28 less 11 x $2,478.52 leaves $2,478.56.
+    # Both give $1,307 after exclusions and rounding. 12 x $49.
+    ak_ssp: 588
+
+- name: January alone equals the monthly net average
+  period: 2026
+  input:
+    <<: *average
+    ssi_marital_earned_income: {2026-01: 2478.52}
+  output:
+    # $27,263.76 / 11 also rounds to $2,478.52. 12 x $49.
+    ak_ssp: 588
+
+- name: Above the gross profit floor a partial schedule can still be gross
+  period: 2026
+  input:
+    <<: *average
+    ssi_marital_earned_income: {2026-07: 1978.53, 2026-08: 1978.53, 2026-09: 1978.53, 2026-10: 1978.53, 2026-11: 1978.53, 2026-12: 1978.53}
+  output:
+    # ($1,978.53 - $122.477 - $65)/2 + $100 rounds to $996. 6 x $360.
+    ak_ssp: 2_160
+
+- name: Wages alone leave six lower months
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    employment_income: 31_212
+    pension_income: 1_440
+    ssi_marital_earned_income: &wages {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101}
+  output:
+    # ($2,101 - $65)/2 + $100 = $1,118. 6 x $238.
+    ak_ssp: 1_428
+
+- name: Net profit beside an unrelated wage earner
+  period: 2026
+  input:
+    people:
+      owner: &owner {age: 70, employment_income: 12000, self_employment_income: 33360, social_security: 1440, ssi_marital_earned_income: *profit}
+      worker: &worker {age: 70, employment_income: 31212, pension_income: 1440, ssi_marital_earned_income: *wages}
+    marital_units: &units {a: {members: [owner]}, b: {members: [worker]}}
+    tax_units: *units
+    households: &homes {a: {members: [owner], state_code: AK}, b: {members: [worker], state_code: AK}}
+  output:
+    # Separate budgets give 11 x $5 and 6 x $238.
+    ak_ssp: [55, 1_428]
+
+- name: Wage earner first leaves the two budgets unchanged
+  period: 2026
+  input:
+    people:
+      worker: *worker
+      owner: *owner
+    marital_units: {b: {members: [worker]}, a: {members: [owner]}}
+    tax_units: {b: {members: [worker]}, a: {members: [owner]}}
+    households: {b: {members: [worker], state_code: AK}, a: {members: [owner], state_code: AK}}
+  output:
+    # 6 x $238 and 11 x $5.
+    ak_ssp: [1_428, 55]
+
+- name: Joint claim with profit and wages on different spouses
+  period: 2026
+  input:
+    people:
+      owner: {age: 70, ssi_claim_is_joint: true, self_employment_income: 33360, pension_income: 7440, ssi_marital_earned_income: *profit}
+      worker: {age: 70, ssi_claim_is_joint: true, employment_income: 12000, ssi_marital_earned_income: *profit}
+    marital_units:
+      couple: {members: [owner, worker]}
+    tax_units:
+      couple: {members: [owner, worker]}
+    households:
+      home: {members: [owner, worker], state_code: AK}
+  output:
+    # Joint net $42,807.96 leaves $14,567.33 for December.
+    # ($2,567.33 - $65)/2 + $600 rounds to $1,851.
+    # 11 x ($1,491 + $528 - $1,851)/2 each.
+    ak_ssp: [924, 924]
