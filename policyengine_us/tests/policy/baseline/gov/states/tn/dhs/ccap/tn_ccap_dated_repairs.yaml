@@ -1,0 +1,59 @@
+# ($21,000 + $48,859.80) / 12 = $5,821.65 = $102,735 * .68 / 12.
+# From Oct 2025 the enrolled limit is 100% SMI. The monthly benefit is
+# $8,400 / 12 - floor(floor($5,821.65 * .05) / 4.3) * 4.3 = $411.90.
+- name: Enrolled farmer at the limit for the last three months of 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &limit
+    people:
+      farmer: &farmer {age: 36, employment_income: 21000, farm_operations_income: 48859.80, weekly_hours_worked_before_lsr: 35}
+      child: &child {age: 4, is_in_k12_school: false, childcare_hours_per_week: 34, tn_ccap_provider_type: CHILD_CARE_CENTER}
+    tax_units:
+      family: &family {members: [farmer, child]}
+    spm_units:
+      family: &bill {members: [farmer, child], tn_ccap_enrolled: true, is_tanf_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 8400}
+    households:
+      family: &home {members: [farmer, child], state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap: 1235.7000  # 3 * $411.90
+
+- name: Enrolled farmer at the limit all year in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: *limit
+  output:
+    tn_ccap: 4942.8000  # 12 * $411.90
+
+- name: Enrolled farmer at the limit followed by one a cent over in October.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      farmer: *farmer
+      child: *child
+      over: &over {<<: *farmer, farm_operations_income: 48859.92}  # $0.12 / 12 extra
+      other: *child
+    tax_units:
+      family: *family
+      second: &second {members: [over, other]}
+    spm_units:
+      family: *bill
+      second: &bill2 {<<: *bill, members: [over, other]}
+    households:
+      family: *home
+      second: &home2 {<<: *home, members: [over, other]}
+  output:
+    tn_ccap:
+      2025-10: [411.9000, 0.0000]
+
+- name: Enrolled farmer a cent over followed by one at the limit.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: {over: *over, other: *child, farmer: *farmer, child: *child}
+    tax_units: {second: *second, family: *family}
+    spm_units: {second: *bill2, family: *bill}
+    households: {second: *home2, family: *home}
+  output:
+    tn_ccap:
+      2025-10: [0.0000, 411.9000]
