@@ -1,0 +1,468 @@
+# 8 USC 1613(b)(2)(C) exempts a spouse without requiring a shared home.
+- name: Active duty in a separate home waives the ADC wait
+  period: 2026
+  absolute_error_margin: 0
+  input: &apart
+    people: &family
+      mother: &resident
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        snap_alien_qualifying_quarters: 0
+      child: &child {age: 3, immigration_status: CITIZEN}
+      husband: &soldier {age: 32, immigration_status: CITIZEN, is_military: true}
+    marital_units: &marriage
+      spouses: {members: [mother, husband]}
+      single: {members: [child]}
+    tax_units: &returns
+      family: {members: [mother, child]}
+      separate: {members: [husband]}
+    spm_units: &units
+      family: {members: [mother, child], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+      separate: {members: [husband]}
+    households: &homes
+      family: {members: [mother, child], state_code: NE}
+      separate: {members: [husband], state_code: NE}
+  output:
+    # Two eligible people, floor($897 x 55%) = $493. No child in his home.
+    ne_adc_immigration_status_eligible: [true, true, true]
+    ne_adc: {2026-01: [493, 0]}
+
+- name: A veteran in a separate home also waives the ADC wait
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      husband: {age: 32, immigration_status: CITIZEN, is_veteran: true}
+  output:
+    # Veteran's spouse plus child, floor($897 x 55%) = $493.
+    ne_adc_immigration_status_eligible: [true, true, true]
+    ne_adc: {2026-01: [493, 0]}
+
+- name: Marriage alone does not waive the ADC wait
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      husband: &civilian {age: 32, immigration_status: CITIZEN}
+  output:
+    # Two years and zero quarters leave only the child, floor($727 x 55%) = $399.
+    ne_adc_immigration_status_eligible: [false, true, true]
+    ne_adc: {2026-01: [399, 0]}
+
+- name: A year apart recorded in one household preserves the exemption
+  period: 2026
+  input: &together
+    people: *family
+    tax_units: *returns
+    spm_units: &shared_unit
+      family: {members: [mother, child, husband], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+    households: &shared_home
+      home: {members: [mother, child, husband], state_code: NE}
+    marital_units:
+      <<: *marriage
+      spouses: {members: [mother, husband], marital_unit_lived_apart: {2026: true}}
+  output:
+    # The marriage still waives the remaining three years.
+    ne_adc_immigration_status_eligible: [true, true, true]
+
+- name: Spouses living together retain the exemption
+  period: 2026
+  input:
+    <<: *together
+    marital_units:
+      <<: *marriage
+      spouses: {members: [mother, husband], marital_unit_lived_apart: {2026: false}}
+  output:
+    # Active duty waives the remaining three years here too.
+    ne_adc_immigration_status_eligible: [true, true, true]
+
+- name: A former husband serving in his own marital unit cannot waive the wait
+  period: 2026
+  input:
+    <<: *apart
+    marital_units: &singles
+      mother_unit: {members: [mother]}
+      child_unit: {members: [child]}
+      former: {members: [husband]}
+  output:
+    # No spouse, two years below five and zero quarters below forty.
+    ne_adc_immigration_status_eligible: [false, true, true]
+
+- name: A negative determination overrides a serving spouse
+  period: 2026
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      mother: &denied {<<: *resident, is_snap_alien_military_connected: false}
+  output:
+    # With service ruled out, three years remain.
+    ne_adc_immigration_status_eligible: [false, true, true]
+
+- name: A positive determination waives the wait directly
+  period: 2026
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      mother: {<<: *resident, is_snap_alien_military_connected: true}
+  output:
+    # The direct exemption waives three years without a spouse lookup.
+    ne_adc_immigration_status_eligible: [true, true, true]
+
+- name: Four years with a serving spouse elsewhere
+  period: 2026
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      mother: {<<: *resident, years_since_us_entry: 4}
+  output:
+    # Service waives the last year.
+    ne_adc_immigration_status_eligible: [true, true, true]
+
+- name: Five years with a serving spouse elsewhere
+  period: 2026
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      mother: {<<: *resident, years_since_us_entry: 5}
+  output:
+    # Five years suffice independently.
+    ne_adc_immigration_status_eligible: [true, true, true]
+
+- name: Thirty-nine quarters with a serving spouse elsewhere
+  period: 2026
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      mother: {<<: *resident, snap_alien_qualifying_quarters: 39}
+  output:
+    # One quarter short, but service waives the wait.
+    ne_adc_immigration_status_eligible: [true, true, true]
+
+- name: Forty quarters with a serving spouse elsewhere
+  period: 2026
+  input:
+    <<: *apart
+    people:
+      <<: *family
+      mother: {<<: *resident, snap_alien_qualifying_quarters: 40}
+  output:
+    # Forty quarters suffice independently.
+    ne_adc_immigration_status_eligible: [true, true, true]
+
+- name: A default marital unit does not establish a marriage
+  period: 2026
+  input:
+    people: *family
+    households: *shared_home
+    spm_units: *shared_unit
+    tax_units: *returns
+  output:
+    # Three people in a default unit establish no spouse, so three years remain.
+    ne_adc_immigration_status_eligible: [false, true, true]
+
+- name: The exemption applies from the first monthly immigration screen and in 2016
+  period: 2016
+  input:
+    people:
+      mother:
+        age: {2015: 29, 2016: 30}
+        immigration_status: {2015: LEGAL_PERMANENT_RESIDENT, 2016: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2015: 1, 2016: 2}
+        snap_alien_qualifying_quarters: {2015: 0, 2016: 0}
+      child: {age: {2015: 2, 2016: 3}, immigration_status: {2015: CITIZEN, 2016: CITIZEN}}
+      husband:
+        age: {2015: 31, 2016: 32}
+        immigration_status: {2015: CITIZEN, 2016: CITIZEN}
+        is_military: {2015: true, 2016: true}
+    marital_units: *marriage
+    tax_units: *returns
+    spm_units:
+      family:
+        members: [mother, child]
+        spm_unit_cash_assets: {2015: 1_000, 2016: 1_000}
+        is_tanf_enrolled: {2015: true, 2016: true}
+      separate: {members: [husband]}
+    households:
+      family: {members: [mother, child], state_code: {2015: NE, 2016: NE}}
+      separate: {members: [husband], state_code: {2015: NE, 2016: NE}}
+  output:
+    # June has no screen. Service keeps both members in July and waives the 2016 wait.
+    ne_adc_immigration_status_eligible: {2016: [true, true, true]}
+    ne_adc_grant_unit_size: {2015-06: [2, 1], 2015-07: [2, 1]}
+
+- name: A dependent child still qualifies through a serving parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, person_id: 1, is_military: true}
+      child: {<<: *resident, age: 3, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: NE}
+    tax_units:
+      family: {members: [parent, child]}
+  output:
+    # The unmarried three-year-old qualifies through the parent despite only two years.
+    ne_adc_immigration_status_eligible: [true, true]
+
+- name: Only the first mother has a serving spouse
+  period: 2026
+  input: &mixed
+    people:
+      mother: *resident
+      child: *child
+      husband: *soldier
+      m2: *resident
+      c2: *child
+      h2: *civilian
+      m3: *resident
+      c3: *child
+      h3: *soldier
+    marital_units:
+      <<: *marriage
+      spouses2: {members: [m2, h2]}
+      child2: {members: [c2]}
+      mother3: {members: [m3]}
+      child3: {members: [c3]}
+      former3: {members: [h3]}
+    tax_units:
+      <<: *returns
+      family2: {members: [m2, c2]}
+      separate2: {members: [h2]}
+      family3: {members: [m3, c3]}
+      separate3: {members: [h3]}
+    spm_units:
+      <<: *units
+      family2: {members: [m2, c2], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+      separate2: {members: [h2]}
+      family3: {members: [m3, c3], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+      separate3: {members: [h3]}
+    households:
+      <<: *homes
+      family2: {members: [m2, c2], state_code: NE}
+      separate2: {members: [h2], state_code: NE}
+      family3: {members: [m3, c3], state_code: NE}
+      separate3: {members: [h3], state_code: NE}
+  output:
+    # Active spouse waives three years. Civilian spouse and former spouse do not.
+    ne_adc_immigration_status_eligible: [true, true, true, false, true, true, false, true, true]
+
+- name: Only the last mother qualifies when the people are in reverse family order
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      m3: *resident
+      c3: *child
+      h3: *soldier
+      m2: *resident
+      c2: *child
+      h2: *civilian
+      mother: *resident
+      child: *child
+      husband: *soldier
+  output:
+    # Both nonqualifying mothers still wait three years, then the exempt spouse.
+    ne_adc_immigration_status_eligible: [false, true, true, false, true, true, true, true, true]
+
+- name: One mother's denial leaves another mother's service exemption intact
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      mother: *resident
+      child: *child
+      husband: *soldier
+      m2: *denied
+      c2: *child
+      h2: *soldier
+      m3: *resident
+      c3: *child
+      h3: *soldier
+  output:
+    # Only the second marriage has a denial. The third mother has no spouse.
+    ne_adc_immigration_status_eligible: [true, true, true, false, true, true, false, true, true]
+
+- name: Another family's marriage answer leaves the veteran at home a spouse
+  period: 2026
+  absolute_error_margin: 0
+  input: &answered
+    people:
+      mother: &answers {<<: *resident, is_ssi_married: true}
+      child: *child
+      husband: *soldier
+      m2: *resident
+      c2: *child
+      h2: &veteran {age: 32, immigration_status: CITIZEN, is_veteran: true}
+    marital_units:
+      <<: *marriage
+      spouses2: {members: [m2, h2]}
+      child2: {members: [c2]}
+    tax_units:
+      <<: *returns
+      family2: {members: [m2, c2, h2]}
+    spm_units:
+      <<: *units
+      family2: {members: [m2, c2, h2], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+    households:
+      <<: *homes
+      family2: {members: [m2, c2, h2], state_code: NE}
+  output:
+    # The first mother answers for herself alone. The second lives with a veteran.
+    # Two people get floor($897 x 55%) = floor($493.35) = $493 a month.
+    # Three people get floor($1,067 x 55%) = floor($586.85) = $586 a month.
+    ne_adc_immigration_status_eligible: [true, true, true, true, true, true]
+    ne_adc: {2026-01: [493, 0, 586]}
+
+- name: The order of the two families does not change the veteran's family
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    <<: *answered
+    people:
+      m2: *resident
+      c2: *child
+      h2: *veteran
+      mother: *answers
+      child: *child
+      husband: *soldier
+  output:
+    # The units keep their order, so the amounts are those of the case above.
+    ne_adc_immigration_status_eligible: [true, true, true, true, true, true]
+    ne_adc: {2026-01: [493, 0, 586]}
+
+- name: A year apart in one home with a benefit unit of his own waives the wait
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people: &veteran_family
+      <<: *family
+      husband: *veteran
+    tax_units: *returns
+    spm_units: *units
+    households: *shared_home
+    marital_units: &year_apart
+      <<: *marriage
+      spouses: {members: [mother, husband], marital_unit_lived_apart: {2026: true}}
+  output:
+    # The veteran's wife and the child, floor($897 x 55%) = floor($493.35) = $493.
+    ne_adc_immigration_status_eligible: [true, true, true]
+    ne_adc: {2026-01: [493, 0]}
+
+- name: A year apart recorded in one benefit unit keeps the amount for two
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people: *veteran_family
+    tax_units: *returns
+    spm_units: *shared_unit
+    households: *shared_home
+    marital_units: *year_apart
+  output:
+    # The unit still counts the husband. He and the child get floor($897 x 55%) = $493,
+    # as much as the mother and the child get by law.
+    ne_adc_immigration_status_eligible: [false, true, true]
+    ne_adc: {2026-01: [493]}
+
+- name: One veteran has a home of his own and another stands in the family's unit
+  period: 2026
+  absolute_error_margin: 0
+  input: &two_veterans
+    people:
+      mother: *resident
+      child: *child
+      husband: *veteran
+      m2: *resident
+      c2: *child
+      h2: *veteran
+    marital_units:
+      <<: *marriage
+      spouses2: {members: [m2, h2], marital_unit_lived_apart: {2026: true}}
+      child2: {members: [c2]}
+    tax_units: &four_returns
+      <<: *returns
+      family2: {members: [m2, c2]}
+      separate2: {members: [h2]}
+    spm_units:
+      <<: *units
+      family2: {members: [m2, c2, h2], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+    households:
+      <<: *homes
+      family2: {members: [m2, c2, h2], state_code: NE}
+  output:
+    # The first mother and child, and the second husband and child, are two people
+    # each: floor($897 x 55%) = $493.
+    ne_adc_immigration_status_eligible: [true, true, true, false, true, true]
+    ne_adc: {2026-01: [493, 0, 493]}
+
+- name: The order of the two veterans' families does not matter
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    <<: *two_veterans
+    people:
+      m2: *resident
+      c2: *child
+      h2: *veteran
+      mother: *resident
+      child: *child
+      husband: *veteran
+  output:
+    # The units keep their order, so the amounts are those of the case above.
+    ne_adc_immigration_status_eligible: [false, true, true, true, true, true]
+    ne_adc: {2026-01: [493, 0, 493]}
+
+- name: Another family's marriage answer leaves the veteran elsewhere a spouse
+  period: 2026
+  absolute_error_margin: 0
+  input: &both_elsewhere
+    people:
+      mother: *answers
+      child: *child
+      husband: *soldier
+      m2: *resident
+      c2: *child
+      h2: *veteran
+    marital_units:
+      <<: *marriage
+      spouses2: {members: [m2, h2]}
+      child2: {members: [c2]}
+    tax_units: *four_returns
+    spm_units:
+      <<: *units
+      family2: {members: [m2, c2], spm_unit_cash_assets: 1_000, is_tanf_enrolled: true}
+      separate2: {members: [h2]}
+    households:
+      <<: *homes
+      family2: {members: [m2, c2], state_code: NE}
+      separate2: {members: [h2], state_code: NE}
+  output:
+    # Both mothers are exempt. Each gets floor($897 x 55%) = $493 with her child.
+    ne_adc_immigration_status_eligible: [true, true, true, true, true, true]
+    ne_adc: {2026-01: [493, 0, 493, 0]}
+
+- name: The order of the two families elsewhere does not matter
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    <<: *both_elsewhere
+    people:
+      m2: *resident
+      c2: *child
+      h2: *veteran
+      mother: *answers
+      child: *child
+      husband: *soldier
+  output:
+    # The units keep their order, so the amounts are those of the case above.
+    ne_adc_immigration_status_eligible: [true, true, true, true, true, true]
+    ne_adc: {2026-01: [493, 0, 493, 0]}

@@ -1,0 +1,346 @@
+# R.I. Gen. Laws §§ 44-33-3(5), (6), (8), (9), 44-33-9 and 44-33-16.
+- name: An owner lives with a roomer on contract.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 2100}
+      b: {age: 40, rent: 9000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25000}
+      u2: {members: [b], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 2100 - 6% x 25000 = 600. The roomer is under 65.
+    ri_property_tax_credit: [600.0000, 0.0000]
+
+- name: Without a separate contract both incomes count.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 2100}
+      b: {age: 40, rent: 9000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25000}
+      u2: {members: [b], ri_property_tax_income: 15000}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 2100 - 6% x 40000 < 0.
+    ri_property_tax_credit: [0.0000, 0.0000]
+
+- name: Tenants on separate contracts cannot pool rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 6000}
+      b: {age: 40, rent: 9000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25000}
+      u2: {members: [b], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 20% x 6000 - 6% x 25000 = -300. The other tenant is under 65.
+    ri_property_tax_credit: [0.0000, 0.0000]
+
+- name: A roomer's income cannot push the owner above the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 2300}
+      b: {age: 40, rent: 6000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 30000}
+      u2: {members: [b], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 45000 exceeds 40220 together. Separately 2300 - 6% x 30000 = 500.
+    ri_property_tax_credit: [500.0000, 0.0000]
+
+- name: A roomer leaves the owner in the one-person bracket.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1500}
+      b: {age: 40, rent: 3000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 15000}
+      u2: {members: [b], ri_property_tax_income: 5000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 1500 - 6% x 15000 = 600.
+    ri_property_tax_credit: [600.0000, 0.0000]
+
+- name: Both tenants on separate contracts claim relief.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 6000}
+      b: {age: 70, rent: 6000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12000, ri_property_tax_credit_rents_on_contract: true}
+      u2: {members: [b], ri_property_tax_income: 12000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # Each gets 20% x 6000 - 5% x 12000 = 600.
+    ri_property_tax_credit: [600.0000, 600.0000]
+
+- name: A tenant and one separately marked tenant both claim relief.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 6000}
+      b: {age: 70, rent: 6000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12000}
+      u2: {members: [b], ri_property_tax_income: 12000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # Each gets 1200 - 5% x 12000 = 600.
+    ri_property_tax_credit: [600.0000, 600.0000]
+
+- name: Electing one contract tenant leaves the other tenant's claim intact.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 6000}
+      b: {age: 70, rent: 6000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12000, ri_property_tax_credit_rents_on_contract: true, ri_property_tax_credit_elected: true}
+      u2: {members: [b], ri_property_tax_income: 12000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # Each gets 1200 - 5% x 12000 = 600.
+    ri_property_tax_credit: [600.0000, 600.0000]
+
+- name: A roomer claims despite the owner's high income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, real_estate_taxes: 4000}
+      b: {age: 70, rent: 6000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 50000}
+      u2: {members: [b], ri_property_tax_income: 12000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # Owner ineligible. Roomer gets 1200 - 5% x 12000 = 600.
+    ri_property_tax_credit: [0.0000, 600.0000]
+
+- name: Two owners share one claim beside a roomer on contract.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1200}
+      b: {age: 70, real_estate_taxes: 1600}
+      c: {age: 40, rent: 9000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12500}
+      u2: {members: [b], ri_property_tax_income: 12500}
+      u3: {members: [c], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b, c], state_code: RI}
+  output:
+    # 1200 + 1600 - 6% x 25000 = 1300, capped at 695.
+    ri_property_tax_credit: [695.0000, 0.0000, 0.0000]
+
+- name: A roomer and owner have separate incomes even when neither claims.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1500}
+      b: {age: 40, rent: 9000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25000}
+      u2: {members: [b], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 1500 - 6% x 25000 = 0. Each household keeps its own income.
+    ri_property_tax_household_income: [25000.0000, 15000.0000]
+    ri_property_tax_credit: [0.0000, 0.0000]
+
+- name: Another member's property tax on another home is excluded.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1700}
+      b: {age: 40, real_estate_taxes: 1800}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12500}
+      u2: {members: [b], ri_property_tax_income: 12500, ri_property_tax_outside_homestead: 1800}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 1700 + (1800 - 1800) - 6% x 25000 = 200.
+    ri_property_tax_credit: [200.0000, 0.0000]
+
+- name: Another member's rent for exempt premises is excluded.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 8500}
+      b: {age: 40, rent: 9000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12500}
+      u2: {members: [b], ri_property_tax_income: 12500, ri_rent_outside_homestead: 9000}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 20% x (8500 + 9000 - 9000) - 6% x 25000 = 200.
+    ri_property_tax_credit: [200.0000, 0.0000]
+
+- name: A public housing tenant pays only exempt rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 4200}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12000, ri_rent_outside_homestead: 4200}
+    households:
+      home: {members: [a], state_code: RI}
+  output:
+    # 20% x (4200 - 4200) - 600 < 0.
+    ri_property_tax_credit: [0.0000]
+
+- name: An owner pays tax on a cottage too.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 3000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 20000, ri_property_tax_outside_homestead: 1600}
+    households:
+      home: {members: [a], state_code: RI}
+  output:
+    # 3000 - 1600 - 6% x 20000 = 200.
+    ri_property_tax_credit: [200.0000]
+
+- name: Cottage tax cannot remove more than the tax paid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 3000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 20000, ri_property_tax_outside_homestead: 3500}
+    households:
+      home: {members: [a], state_code: RI}
+  output:
+    # 3000 - min(3500, 3000) = 0 qualifying tax.
+    ri_property_tax_credit: [0.0000]
+
+- name: Cottage tax and cash aid for the home are each removed once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 3000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 20000, ri_property_tax_outside_homestead: 1000, ri_property_tax_paid_from_assistance: 500}
+    households:
+      home: {members: [a], state_code: RI}
+  output:
+    # 3000 - 1000 - 500 - 6% x 20000 = 300.
+    ri_property_tax_credit: [300.0000]
+
+- name: Paying tax on land elsewhere does not make a renter an owner.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 8500, real_estate_taxes: 1000}
+      b: {age: 40, real_estate_taxes: 1800}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12500, ri_property_tax_outside_homestead: 1000}
+      u2: {members: [b], ri_property_tax_income: 12500}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 1000 - 1000 = 0, so only 20% x 8500 - 1500 = 200.
+    ri_property_tax_credit: [200.0000, 0.0000]
+
+- name: Contract and cottage entries leave a third home unchanged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 2100}
+      b: {age: 40, rent: 9000}
+      c: {age: 70, real_estate_taxes: 3000}
+      d: {age: 70, real_estate_taxes: 2100}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25000}
+      u2: {members: [b], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: true}
+      u3: {members: [c], ri_property_tax_income: 20000, ri_property_tax_outside_homestead: 1600}
+      u4: {members: [d], ri_property_tax_income: 25000}
+    households:
+      shared: {members: [a, b], state_code: RI}
+      cottage: {members: [c], state_code: RI}
+      alone: {members: [d], state_code: RI}
+  output:
+    # Both 2100 - 1500 = 600. Cottage owner gets 3000 - 1600 - 1200 = 200.
+    ri_property_tax_credit: [600.0000, 0.0000, 200.0000, 600.0000]
+
+- name: The same three homes in reverse order keep their amounts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      d: {age: 70, real_estate_taxes: 2100}
+      c: {age: 70, real_estate_taxes: 3000}
+      a: {age: 70, real_estate_taxes: 2100}
+      b: {age: 40, rent: 9000}
+    tax_units:
+      u4: {members: [d], ri_property_tax_income: 25000}
+      u3: {members: [c], ri_property_tax_income: 20000, ri_property_tax_outside_homestead: 1600}
+      u1: {members: [a], ri_property_tax_income: 25000}
+      u2: {members: [b], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: true}
+    households:
+      alone: {members: [d], state_code: RI}
+      cottage: {members: [c], state_code: RI}
+      shared: {members: [a, b], state_code: RI}
+  output:
+    # 2100 - 1500 = 600, 3000 - 1600 - 1200 = 200, 2100 - 1500 = 600.
+    ri_property_tax_credit: [600.0000, 200.0000, 600.0000, 0.0000]
+
+- name: Explicit false and zero entries preserve the shared and single claims.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 2100}
+      b: {age: 40, rent: 9000}
+      c: {age: 70, real_estate_taxes: 3000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25000, ri_property_tax_credit_rents_on_contract: false, ri_property_tax_outside_homestead: 0, ri_rent_outside_homestead: 0}
+      u2: {members: [b], ri_property_tax_income: 15000, ri_property_tax_credit_rents_on_contract: false, ri_property_tax_outside_homestead: 0, ri_rent_outside_homestead: 0}
+      u3: {members: [c], ri_property_tax_income: 20000, ri_property_tax_credit_rents_on_contract: false, ri_property_tax_outside_homestead: 0, ri_rent_outside_homestead: 0}
+    households:
+      shared: {members: [a, b], state_code: RI}
+      alone: {members: [c], state_code: RI}
+  output:
+    # 2100 - 2400 < 0. The other owner gets 3000 - 1200 = 1800 capped at 695.
+    ri_property_tax_credit: [0.0000, 0.0000, 695.0000]

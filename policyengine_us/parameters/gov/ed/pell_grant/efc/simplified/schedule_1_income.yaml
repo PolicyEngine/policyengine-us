@@ -1,0 +1,43 @@
+description: The Department of Education uses the simplified formula for a family without a qualifying benefit only if the filers' tax return has none of these kinds of income.
+values:
+  2015-01-01:
+    - self_employment_income
+    - sstb_self_employment_income
+    - farm_operations_income
+    - rental_income
+    - farm_rent_income
+    - partnership_s_corp_income
+    - estate_income
+    - taxable_alimony_income
+    - salt_refund_income
+    - gambling_winnings
+    - debt_relief
+    - illicit_income
+    - miscellaneous_income
+    # Forms 1040A and 1040EZ had no line for Schedule D. For award year
+    # 2020-21, the return of 2018 had these gains on Schedule 1 line 13.
+    - capital_gains
+  2021-01-01:
+    - self_employment_income
+    - sstb_self_employment_income
+    - farm_operations_income
+    - rental_income
+    - farm_rent_income
+    - partnership_s_corp_income
+    - estate_income
+    - taxable_alimony_income
+    - salt_refund_income
+    - gambling_winnings
+    - debt_relief
+    - illicit_income
+    - miscellaneous_income
+metadata:
+  unit: list
+  label: Income that rules out the EFC simplified formula without a benefit
+  reference:
+    - title: THE EFC FORMULA, 2019–2020 (Form 1040A or 1040EZ)
+      href: https://fsapartners.ed.gov/sites/default/files/attachments/efcformulaguide/1920EFCFormulaGuide.pdf#page=4
+    - title: THE EFC FORMULA, 2021–2022 (Form 1040 without Schedule 1)
+      href: https://fsapartners.ed.gov/sites/default/files/attachments/2020-08/2122EFCFormulaGuide.pdf#page=4
+    - title: THE EFC FORMULA, 2023–2024 (Form 1040 without Schedule 1)
+      href: https://fsapartners.ed.gov/sites/default/files/2022-08/2324EFCFormulaGuide.pdf#page=4

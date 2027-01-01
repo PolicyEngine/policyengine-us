@@ -23,14 +23,23 @@ class ks_ccap_countable_income(Variable):
         # (is_parent, i.e. has their own child in the household — legally
         # responsible for another nuclear-family member), so a teen parent's own
         # wages stay countable. We don't model the high-school-diploma extension
-        # to age 19 at the moment. Unearned income is counted for all members.
+        # to age 19 at the moment. Count unearned income at any age on the case.
         p = parameters(period).gov.states.ks.dcf.ccap.income.countable_income
         person = spm_unit.members
         is_adult = person("age", period.this_year) >= 18
         is_minor_parent = person("is_parent", period.this_year)
         earnings_counted = is_adult | is_minor_parent
         earned_per_person = add(person, period, p.earned)
-        earned_income = spm_unit.sum(earned_per_person * earnings_counted)
+        outside = person("ks_ccap_is_outside_case", period)
+        earned_income = spm_unit.sum(earned_per_person * earnings_counted * ~outside)
+        # Preserve the original source-by-source rounding for intact units.
         unearned_income = add(spm_unit, period, p.unearned)
+        if np.any(outside):
+            included = spm_unit.sum(add(person, period, p.unearned) * ~outside)
+            unearned_income = where(spm_unit.any(outside), included, unearned_income)
         child_support = person("ks_ccap_countable_child_support", period)
-        return earned_income + unearned_income + spm_unit.sum(max_(child_support, 0))
+        return (
+            earned_income
+            + unearned_income
+            + spm_unit.sum(max_(child_support, 0) * ~outside)
+        )
