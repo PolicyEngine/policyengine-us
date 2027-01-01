@@ -55,11 +55,13 @@ class il_tanf_childcare_deduction(Variable):
         bill = il_tanf_monthly_charge(annual_bill)
         has_charge = spm_unit.any(charge > 0)
         paid_directly = spm_unit.any(direct)
-        # Without a younger child or a direct payment, an unassigned
-        # balance can cover older dependents who have no charge.
+        # A child with free care cannot take up the unassigned balance.
+        free_care = il_tanf_free_care(person, period.this_year)
         uncharged_room = spm_unit.sum(older_dependent * (charge == 0) * remaining)
         balance = where(
-            has_charge & ~spm_unit.any(dependent & (age < 13)) & ~paid_directly,
+            has_charge
+            & ~spm_unit.any(dependent & (age < 13) & ~free_care)
+            & ~paid_directly,
             min_(max_(bill - spm_unit.sum(charge), 0), uncharged_room),
             0,
         )
@@ -86,6 +88,12 @@ class il_tanf_childcare_deduction(Variable):
         )
 
 
+def il_tanf_free_care(person, year):
+    return reports_childcare_charge(person, year) & (
+        person("pre_subsidy_childcare_expenses", year) == 0
+    )
+
+
 def il_tanf_family_bill_paid_directly(spm_unit, period):
     """Under 112.143(b)(1), the state usually pays for care under 13.
 
@@ -96,13 +104,14 @@ def il_tanf_family_bill_paid_directly(spm_unit, period):
     year = period.this_year
     dependent = person("is_tax_unit_dependent", period)
     age = person("age_in_month", period)
+    free_care = il_tanf_free_care(person, year)
     special_need = person("is_incapable_of_self_care", year) | person(
         "is_disabled", year
     )
     return (
         (period.start.date >= date(2010, 7, 1))
         & spm_unit("is_tanf_enrolled", period)
-        & spm_unit.any(dependent & (age < 13))
+        & spm_unit.any(dependent & (age < 13) & ~free_care)
         & ~spm_unit.any(dependent & (age >= 13) & special_need)
     )
 
