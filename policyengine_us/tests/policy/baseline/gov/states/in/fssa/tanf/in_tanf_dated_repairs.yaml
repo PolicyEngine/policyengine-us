@@ -96,3 +96,44 @@
       a: {<<: *exempt, state_code: IN}
   output:
     in_tanf: [0.0000, 513.0000]
+
+- name: A niece names two absent parents beside a child living with a parent
+  period: 2026-01
+  input: &care
+    people:
+      aunt: &adult {age: 35, person_id: 1, is_tax_unit_head: true}
+      uncle: &spouse {age: 37, person_id: 2, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 620}
+      niece: {age: 8, parent_1_id: 98, parent_2_id: 99}
+      mother: *adult
+      husband: {<<: *spouse, tanf_gross_earned_income: 600}
+      child: {age: 8, parent_1_id: 1, parent_2_id: 97}
+    marital_units:
+      a: {members: [aunt, uncle]}
+      b: {members: [niece]}
+      c: {members: [mother, husband]}
+      d: {members: [child]}
+    tax_units: &care_units
+      a: &relatives {members: [aunt, uncle, niece]}
+      b: &parents {members: [mother, husband, child]}
+    spm_units: *care_units
+    households:
+      a: {<<: *relatives, state_code: IN}
+      b: {<<: *parents, state_code: IN}
+  output:
+    # FSSA 3450.45.05. $409 - ($620 - $90 - $248) = $127 ($1,524/year).
+    # For the mother's husband, $409 - ($600 - $90 - $248) = $147.
+    in_tanf: [127.0000, 147.0000]
+
+- name: A child living with a parent first, then the niece of a married caretaker
+  period: 2026-01
+  input:
+    <<: *care
+    tax_units: &reverse_care
+      b: *parents
+      a: *relatives
+    spm_units: *reverse_care
+    households:
+      b: {<<: *parents, state_code: IN}
+      a: {<<: *relatives, state_code: IN}
+  output:
+    in_tanf: [147.0000, 127.0000]

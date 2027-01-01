@@ -273,6 +273,16 @@ class in_tanf_unearned_income(Variable):
         youngest = person.spm_unit.min(where(in_unit & free_slot, age, np.inf))
         grown_parent = ~minor & (age >= youngest + PARENT_AGE_GAP)
         has_grown_child = linked_child_count(person, year, grown_parent) > 0
+        # Two absent parents leave no open slot, but FSSA 3450.45.05
+        # still counts the spouse of the sole adult caretaker on the grant.
+        absent = in_unit & ~free_slot & (first < 0) & (second < 0)
+        caretaker = (
+            participating
+            & ~minor
+            & (person.spm_unit.sum(participating & ~minor) == 1)
+            & person.spm_unit.any(absent)
+            & ~person.spm_unit.any(parent)
+        )
         stepparent = (
             outside
             & ~minor
@@ -280,6 +290,7 @@ class in_tanf_unearned_income(Variable):
             & married
             & (
                 (participating & parent)[partner]
+                | caretaker[partner]
                 | (~presumed & (outside & parent)[partner])
                 | (
                     unlinked_couple
