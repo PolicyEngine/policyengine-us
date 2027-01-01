@@ -1,0 +1,13 @@
+description: The District of Columbia pays no monthly benefit below this amount under the Temporary Assistance for Needy Families program.
+values:
+  0000-01-01: 0
+  1999-04-20: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: DC TANF minimum payment
+  reference:
+    - title: Code of the District of Columbia § 4-205.51 - Denial of monthly benefits
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.51
+    - title: DC Economic Security Administration Policy Manual, section 8.5 - Determining benefits level
+      href: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=328

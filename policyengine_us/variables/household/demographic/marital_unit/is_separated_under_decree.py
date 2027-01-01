@@ -21,7 +21,9 @@ class is_separated_under_decree(Variable):
     lived apart all year counts as living at home read this input.
     In the federal EITC test, the part for separate returns reads it only from
     2021, and the part for spouses who head two returns reads it in every
-    year. Filing status reads it only to leave a couple under a decree out of
+    year. Head-of-household eligibility also reads it, so a brother, sister,
+    niece, nephew or grandchild can qualify the filer under IRC 2(b). Filing
+    status reads it only to leave a couple under a decree out of
     files_apart_from_resident_spouse. Other rules do not read it yet.
     """
     definition_period = YEAR
