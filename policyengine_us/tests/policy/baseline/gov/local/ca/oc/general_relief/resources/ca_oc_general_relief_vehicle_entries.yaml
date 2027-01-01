@@ -1,0 +1,223 @@
+# Section 60.4.c leaves out one vehicle with a net value of at most $4,650.
+# Section 60.2.a allows $1,000 of property. The grant for one adult is
+# 12 x 355 = 4,260 a year. A balance entered for 2025 holds until the home's
+# next entry, without an index and whatever another home enters.
+- name: Equity entered for 2025 stays below the vehicle limit
+  period: 2026
+  input:
+    people:
+      a: &adult {age: 30, immigration_status: CITIZEN, ssi: 0}
+    spm_units:
+      a: {members: [a], ca_tanf: 0}
+    households:
+      a: &equity_2025
+        members: [a]
+        in_oc: true
+        household_vehicles_value: {2025: 5_000}
+        household_vehicles_equity: {2025: 4_600}
+  output:
+    # 4,600 is at most 4,650, so the vehicle is left out.
+    ca_oc_general_relief_countable_vehicle_value: 0
+    ca_oc_general_relief: 4_260
+
+- name: A loan entered for 2025 leaves a vehicle above the limit
+  period: 2026
+  input:
+    people:
+      a: *adult
+    spm_units:
+      a: {members: [a], ca_tanf: 0}
+    households:
+      a: &loan_2025
+        members: [a]
+        in_oc: true
+        household_vehicles_value: {2025: 10_000}
+        household_vehicles_debt: {2025: 5_250}
+  output:
+    # 10,000 - 5,250 = 4,750, above 4,650 and above 1,000.
+    ca_oc_general_relief_countable_vehicle_value: 4_750
+    ca_oc_general_relief: 0
+
+- name: A loan entered for 2025 leaves a vehicle at the limit
+  period: 2026
+  input:
+    people:
+      a: *adult
+    spm_units:
+      a: {members: [a], ca_tanf: 0}
+    households:
+      a: {<<: *loan_2025, household_vehicles_debt: {2025: 5_350}}
+  output:
+    # 10,000 - 5,350 = 4,650.
+    ca_oc_general_relief_countable_vehicle_value: 0
+    ca_oc_general_relief: 4_260
+
+- name: A loan paid off by 2026 no longer comes off
+  period: 2026
+  input:
+    people:
+      a: *adult
+    spm_units:
+      a: {members: [a], ca_tanf: 0}
+    households:
+      a:
+        members: [a]
+        in_oc: true
+        household_vehicles_value: {2025: 5_000}
+        household_vehicles_debt: {2025: 1_000, 2026: 0}
+  output:
+    # The home's own zero counts: 5,000 - 0 = 5,000, above 4,650.
+    ca_oc_general_relief_countable_vehicle_value: 5_000
+    ca_oc_general_relief: 0
+
+- name: Homes that enter 2025 beside a home that enters 2026
+  period: 2026
+  input:
+    people:
+      a: *adult
+      b: *adult
+      c: *adult
+      d: *adult
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    spm_units:
+      a: {members: [a], ca_tanf: 0}
+      b: {members: [b], ca_tanf: 0}
+      c:
+        members: [c]
+        ca_tanf: 0
+        ca_oc_general_relief_exempt_vehicle_equity: {2025: 4_600}
+      d:
+        members: [d]
+        ca_tanf: 0
+        ca_oc_general_relief_exempt_vehicle_equity: {2026: 4_650}
+    households:
+      a: *equity_2025
+      b:
+        members: [b]
+        in_oc: true
+        household_vehicles_value: {2025: 5_000}
+        household_vehicles_debt: {2025: 1_000}
+      c:
+        members: [c]
+        in_oc: true
+        household_vehicles_value: {2025: 4_900}
+      d:
+        members: [d]
+        in_oc: true
+        household_vehicles_value: {2026: 7_000}
+        household_vehicles_debt: {2026: 1_000}
+        household_vehicles_equity: {2026: 6_000}
+  output:
+    # a: 4,600 is left out. b: 5,000 - 1,000 = 4,000 is left out.
+    # c: 4,900 - 4,600 = 300. d: 6,000 - 4,650 = 1,350, above 1,000.
+    ca_oc_general_relief_countable_vehicle_value: [0, 0, 300, 1_350]
+    ca_oc_general_relief: [4_260, 4_260, 4_260, 0]
+
+- name: The same homes in reverse order
+  period: 2026
+  input:
+    people:
+      d: *adult
+      c: *adult
+      b: *adult
+      a: *adult
+    tax_units:
+      d: {members: [d]}
+      c: {members: [c]}
+      b: {members: [b]}
+      a: {members: [a]}
+    marital_units:
+      d: {members: [d]}
+      c: {members: [c]}
+      b: {members: [b]}
+      a: {members: [a]}
+    spm_units:
+      d:
+        members: [d]
+        ca_tanf: 0
+        ca_oc_general_relief_exempt_vehicle_equity: {2026: 4_650}
+      c:
+        members: [c]
+        ca_tanf: 0
+        ca_oc_general_relief_exempt_vehicle_equity: {2025: 4_600}
+      b: {members: [b], ca_tanf: 0}
+      a: {members: [a], ca_tanf: 0}
+    households:
+      d:
+        members: [d]
+        in_oc: true
+        household_vehicles_value: {2026: 7_000}
+        household_vehicles_debt: {2026: 1_000}
+        household_vehicles_equity: {2026: 6_000}
+      c:
+        members: [c]
+        in_oc: true
+        household_vehicles_value: {2025: 4_900}
+      b:
+        members: [b]
+        in_oc: true
+        household_vehicles_value: {2025: 5_000}
+        household_vehicles_debt: {2025: 1_000}
+      a: *equity_2025
+  output:
+    ca_oc_general_relief_countable_vehicle_value: [1_350, 300, 0, 0]
+    ca_oc_general_relief: [0, 4_260, 4_260, 4_260]
+
+- name: Default balances entered for this year change nothing
+  period: 2026
+  input:
+    people:
+      a: *adult
+    spm_units:
+      a: {members: [a], ca_tanf: 0, ca_oc_general_relief_exempt_vehicle_equity: -1}
+    households:
+      a:
+        members: [a]
+        in_oc: true
+        household_vehicles_value: 4_650.01
+        household_vehicles_debt: 0
+        household_vehicles_equity: 0
+  output:
+    # As without those entries, 4,650.01 is above 4,650.
+    ca_oc_general_relief_countable_vehicle_value: 4_650.01
+    ca_oc_general_relief: 0
+
+- name: Loans with odd cents that leave the limit and a cent more
+  period: 2026
+  input:
+    people:
+      a: *adult
+      b: *adult
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    spm_units:
+      a: {members: [a], ca_tanf: 0}
+      b: {members: [b], ca_tanf: 0}
+    households:
+      a:
+        members: [a]
+        in_oc: true
+        household_vehicles_value: 9_558.28
+        household_vehicles_debt: 4_908.28
+      b:
+        members: [b]
+        in_oc: true
+        household_vehicles_value: 9_558.28
+        household_vehicles_debt: 4_908.27
+  output:
+    # 9,558.28 - 4,908.28 = 4,650.00 and 9,558.28 - 4,908.27 = 4,650.01.
+    ca_oc_general_relief_countable_vehicle_value: [0, 4_650.01]
+    ca_oc_general_relief: [4_260, 0]

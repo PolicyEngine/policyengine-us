@@ -86,20 +86,26 @@ def support_budget(spm_unit, period, p):
     remaining = max_(need - earned - countable_unearned, 0)
     rate = p.benefit.payment_percentage
     minimum = p.eligibility.average_reduced_need_standard_threshold
-    # First full year after .0408's October 2021 readoption, covered by
-    # the 2022-25 State Plan, Financial Rule 8, and .0601(a).
-    if period.start >= (2022, 1, 1):
+    # Financial Rules 6 and 8 of the October 2016 and 2019 plans.
+    # Start with the first full calendar year of the earlier plan.
+    if period.start >= (2017, 1, 1):
         # Compare before rounding the grant. Rule 6 disregards a share of
         # net earnings, including losses, after the person exclusions.
+        counted = ~(is_child | excluded)
+        net_share = 1 - p.income.earned_income_exclusion_rate
+        gross = add(person, period, p.income.earned)
+        normal = spm_unit.sum(where(counted, gross, 0)) * net_share
+        # Compare each unit at the stored precision. A different total,
+        # including zero, is already net of the earnings exclusion.
         wages = _income_cents(person, period, p.income.earned)
-        earned_cents = spm_unit.sum(where(is_child | excluded, 0, wages))
+        earned_cents = where(
+            earned != normal.astype(earned.dtype),
+            _cents(earned),
+            spm_unit.sum(where(counted, wages, 0)) * net_share,
+        )
         other = _income_cents(person, period, p.income.unearned)
         other_cents = spm_unit.sum(where(excluded, 0, other))
-        balance = (
-            need.astype(np.float64) * 100
-            - other_cents
-            - earned_cents * (1 - p.income.earned_income_exclusion_rate)
-        )
+        balance = need.astype(np.float64) * 100 - other_cents - earned_cents
         before_support = max_(balance, 0) * rate / (100 * MONTHS_IN_YEAR)
         after_support = (
             (max_(balance, 0) - spm_unit.sum(_cents(support)))
