@@ -1002,3 +1002,80 @@
     ga_tanf_assistance_unit_size:
       2026-01: 4
     ga_tanf: 3_960
+
+- name: December earnings check for a parent who last worked in May
+  period: 2026-01
+  input:
+    people:
+      a1: &former_worker {person_id: 1, age: 35, employment_income_before_lsr: {2025: 6000, 2026: 0}}
+      a2: &other_parent {person_id: 2, age: 33}
+      a3: &their_child {person_id: 3, age: 8, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      a: &unit_a {members: [a1, a2, a3]}
+    households:
+      # State the prior year's residence too, so December is tested in Georgia.
+      a: &home_a {members: [a1, a2, a3], state_code: &ga_both_years {2025: GA, 2026: GA}}
+  output:
+    # Section 1319 counts July through January. The $6,000 earned
+    # January through May is outside that window, leaving $0 < $500.
+    ga_tanf: 0
+
+- name: December earnings check with another family's zero entered last
+  period: 2026-01
+  input:
+    people:
+      a1: *former_worker
+      a2: *other_parent
+      a3: *their_child
+      b1: &single_parent {person_id: 4, age: 35, tanf_gross_earned_income: {2025-12: 0}}
+      b2: &single_child {person_id: 5, age: 8}
+    spm_units:
+      a: *unit_a
+      b: &unit_b {members: [b1, b2]}
+    households:
+      a: *home_a
+      b: &home_b {members: [b1, b2], state_code: *ga_both_years}
+  output:
+    # A still has $0 in the window. B gets min($235, $356 - $0).
+    ga_tanf: [0, 235]
+
+- name: December earnings check with another family's zero entered first
+  period: 2026-01
+  input:
+    people:
+      b1: *single_parent
+      b2: *single_child
+      a1: *former_worker
+      a2: *other_parent
+      a3: *their_child
+    spm_units:
+      b: *unit_b
+      a: *unit_a
+    households:
+      b: *home_b
+      a: *home_a
+  output:
+    # Reversing the families preserves B's $235 and A's $0.
+    ga_tanf: [235, 0]
+
+- name: December earnings check one cent below the section 1319 minimum
+  period: 2026-01
+  input:
+    <<: *two_parents
+    people:
+      <<: *parents_and_child
+      person1: {age: 42, person_id: 1, ga_tanf_gross_earned_income: {2025-12: 499.99, 2026-01: 0}}
+  output:
+    # $499.99 + six zero months falls short of $500.
+    ga_tanf: 0
+
+- name: December earnings check one cent above the section 1319 minimum
+  period: 2026-01
+  input:
+    <<: *two_parents
+    people:
+      <<: *parents_and_child
+      person1: {age: 42, person_id: 1, ga_tanf_gross_earned_income: {2025-12: 500.01, 2026-01: 0}}
+  output:
+    # $500.01 qualifies as in case 29. No January income reduces the $280 grant.
+    ga_tanf: 280
