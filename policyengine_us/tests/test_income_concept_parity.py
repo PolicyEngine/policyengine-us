@@ -553,7 +553,19 @@ RULED_READS = {
     "co_state_supplement": {"ssi"},
     # Through support_decisions, which tests the support at each renewal.
     "co_tanf": {"child_support_received"},
-    "ct_tfa": {"child_support_received"},
+    # Only child support is read by name. The rest are names in the table that
+    # the helper for a household's own entries uses to find wages and gains.
+    "ct_tfa": {
+        "child_support_received",
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     "employer_payroll_tax_fixed_employer_cost_change": {
         "employer_federal_unemployment_tax",
         "employer_medicare_tax",
