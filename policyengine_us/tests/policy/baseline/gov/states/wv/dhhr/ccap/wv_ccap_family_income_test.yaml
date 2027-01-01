@@ -1,0 +1,239 @@
+# Appendix A. Tier II care costs min(8,520 / 12, 20 x 38) = $710 monthly.
+- name: a, a dependent teenager's practice earnings are excluded
+  period: 2026
+  input: &teen_home
+    people:
+      parent: &parent {person_id: 1, age: 42, weekly_hours_worked_before_lsr: 40, employment_income: 20_000}
+      child: &child
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+      other: &teen {person_id: 3, age: 17, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 12, sstb_self_employment_income: 28_000}
+    tax_units: &three {unit: {members: [parent, child, other]}}
+    spm_units: *three
+    households: {home: {members: [parent, child, other], state_code: WV}}
+  # §5.2.5.11 leaves $20,000 / 12 for three. (710 - 20 x 2.25) x 12.
+  output: {wv_ccap: 7980.0000}
+
+- name: b, only the parent's wages set the middle fee
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      parent: {<<: *parent, employment_income: 31_600}
+      child: *child
+      other: {<<: *teen, sstb_self_employment_income: 16_200}
+  # $31,600 / 12 for three. (710 - 20 x 4) x 12.
+  output: {wv_ccap: 7560.0000}
+
+- name: c, only the parent's wages set the higher fee
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      parent: {<<: *parent, employment_income: 45_000}
+      child: *child
+      other: {<<: *teen, sstb_self_employment_income: 6_000}
+  # $45,000 / 12 for three. (710 - 20 x 5.50) x 12.
+  output: {wv_ccap: 7200.0000}
+
+- name: d, a grown son's practice belongs to a separate family
+  period: 2026
+  input: &son_home
+    <<: *teen_home
+    people:
+      parent: &mother {<<: *parent, age: 45, employment_income: 30_000}
+      child: &linked {<<: *child, parent_1_id: 1, parent_2_id: 99}
+      other: &son {person_id: 3, age: 22, parent_1_id: 1, weekly_hours_worked_before_lsr: 40, sstb_self_employment_income: 30_000}
+    tax_units: {a: {members: [parent, child]}, b: {members: [other]}}
+  # §5.1.3 leaves $30,000 / 12 for two. (710 - 20 x 7.25) x 12.
+  output: {wv_ccap: 6780.0000}
+
+- name: e, a grown son's wages belong to a separate family
+  period: 2026
+  input:
+    <<: *son_home
+    people: &wages
+      parent: *mother
+      child: *linked
+      other: {<<: *son, sstb_self_employment_income: 0, employment_income: 14_400}
+  # $30,000 / 12 for two. (710 - 20 x 7.25) x 12.
+  output: {wv_ccap: 6780.0000}
+
+- name: f, mother at the two-person limit
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *wages
+      parent: {<<: *mother, employment_income: 37_812}
+  # $37,812 = 12 x 3,151. (710 - 20 x 9.25) x 12.
+  output: {wv_ccap: 6300.0000}
+
+- name: g, mother one cent above the two-person limit
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *wages
+      parent: {<<: *mother, employment_income: 37812.01}
+  # $37,812.01 > 12 x 3,151.
+  output: {wv_ccap: 0.0000}
+
+- name: h, parent at the three-person limit with a working teenager
+  period: 2026
+  input:
+    <<: *teen_home
+    people: &working
+      parent: &at_limit {<<: *parent, age: 40, employment_income: 47_772}
+      child: *child
+      other: {person_id: 3, age: 16, is_tax_unit_dependent: true, employment_income: 6_000}
+  # $47,772 = 12 x 3,981. (710 - 20 x 6) x 12.
+  output: {wv_ccap: 7080.0000}
+
+- name: i, parent one cent above the three-person limit
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      <<: *working
+      parent: {<<: *at_limit, employment_income: 47772.01}
+  # $47,772.01 > 12 x 3,981.
+  output: {wv_ccap: 0.0000}
+
+- name: j, foster parent's wages excluded for foster-only care
+  period: 2026
+  input: &foster_home
+    people:
+      parent: &carer {<<: *mother, age: 35}
+      child: &foster {<<: *child, is_in_foster_care: true}
+    tax_units: &two {unit: {members: [parent, child]}}
+    spm_units: *two
+    households: {home: {members: [parent, child], state_code: WV}}
+  # §§3.2.4.3–4 count $0 for one. (710 - 0) x 12.
+  output: {wv_ccap: 8520.0000}
+
+- name: k, foster parent's practice excluded for foster-only care
+  period: 2026
+  input:
+    <<: *foster_home
+    people:
+      parent: {<<: *carer, employment_income: 0, sstb_self_employment_income: 60_000}
+      child: *foster
+  # $0 for one. (710 - 0) x 12.
+  output: {wv_ccap: 8520.0000}
+
+- name: l, unrelated families keep their own incomes and fees
+  period: 2026
+  input: &mixed
+    people:
+      a1: *parent
+      a2: *child
+      a3: *teen
+      d1: {<<: *mother, person_id: 4}
+      d2: {<<: *linked, person_id: 5, parent_1_id: 4}
+      d3: {<<: *son, person_id: 6, parent_1_id: 4}
+      j1: {<<: *carer, person_id: 7}
+      j2: {<<: *foster, person_id: 8}
+      p1: {<<: *mother, person_id: 9, age: 30}
+      p2: {<<: *child, person_id: 10}
+    tax_units:
+      a: &a {members: [a1, a2, a3]}
+      d: {members: [d1, d2]}
+      son: {members: [d3]}
+      j: &j {members: [j1, j2]}
+      p: &p {members: [p1, p2]}
+    spm_units: {a: *a, d: &d {members: [d1, d2, d3]}, j: *j, p: *p}
+    households:
+      a: &ha {<<: *a, state_code: WV}
+      d: &hd {<<: *d, state_code: WV}
+      j: &hj {<<: *j, state_code: WV}
+      p: &hp {<<: *p, state_code: WV}
+  # Each receives 12 x (710 - 20 x daily fee), fees [2.25, 7.25, 0, 7.25].
+  output: {wv_ccap: [7980.0000, 6780.0000, 8520.0000, 6780.0000]}
+
+- name: l reversed, household order does not change aid
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units: {p: *p, j: *j, d: *d, a: *a}
+    households: {p: *hp, j: *hj, d: *hd, a: *ha}
+  # 12 x (710 - 20 x daily fee), fees [7.25, 0, 7.25, 2.25].
+  output: {wv_ccap: [6780.0000, 8520.0000, 6780.0000, 7980.0000]}
+
+- name: m, restore the poverty guideline for two beside an entered guideline
+  period: 2026-01
+  input: &partial
+    people: &families
+      adult: {person_id: {2026: 1}, age: {2026: 35}}
+      m1: &m1 {person_id: {2026: 2}, age: {2026: 45}, employment_income: {2026: 37_812}}
+      c1: &c1 {person_id: {2026: 3}, age: {2026: 4}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, parent_2_id: {2026: 99}}
+      s1: &s1 {<<: *c1, person_id: {2026: 4}, age: {2026: 22}}
+      m2: &m2 {<<: *m1, person_id: {2026: 5}, employment_income: {2026: 39_000}}
+      c2: {<<: *c1, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      s2: {<<: *s1, person_id: {2026: 7}, parent_1_id: {2026: 5}}
+    tax_units:
+      single: &single {members: [adult]}
+      first: &first {members: [m1, c1, s1]}
+      second: &second {members: [m2, c2, s2]}
+    spm_units:
+      single: {<<: *single, spm_unit_size: {2026: 2}, wv_ccap_fpg: 2_000, wv_ccap_countable_income: 3_700}
+      first: &first_three {<<: *first, spm_unit_size: {2026: 3}}
+      second: &second_three {<<: *second, spm_unit_size: {2026: 3}}
+    households:
+      single: {<<: *single, state_code: {2026: WV}}
+      first: {<<: *first, state_code: {2026: WV}}
+      second: {<<: *second, state_code: {2026: WV}}
+  # 1.85 x 2,000 = 3,700. For two, 37,812 / 12 = 3,151 < 39,000 / 12.
+  output: {wv_ccap_income_eligible: [true, true, false]}
+
+- name: n, restore median income for two beside an entered median
+  period: 2026-01
+  input: &continuing
+    <<: *partial
+    people:
+      <<: *families
+      m1: {<<: *m1, employment_income: {2026: 52_404}}
+      m2: {<<: *m2, employment_income: {2026: 54_000}}
+    spm_units:
+      single: {<<: *single, spm_unit_size: {2026: 2}, wv_ccap_enrolled: true, wv_ccap_smi: 5_000, wv_ccap_countable_income: 4_250}
+      first: {<<: *first_three, wv_ccap_enrolled: true}
+      second: {<<: *second_three, wv_ccap_enrolled: true}
+  # 0.85 x 5,000 = 4,250. For two, 52,404 / 12 = 4,367 < 54,000 / 12.
+  output: {wv_ccap_income_eligible: [true, true, false]}
+
+- name: Two people one cent below the intake limit
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *wages
+      parent: {<<: *mother, employment_income: 37811.99}
+  # $37,811.99 < 12 x 3,151. (710 - 20 x 9.25) x 12.
+  output: {wv_ccap: 6300.0000}
+
+- name: Three people one cent below the intake limit
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      <<: *working
+      parent: {<<: *at_limit, employment_income: 47771.99}
+  # $47,771.99 < 12 x 3,981. (710 - 20 x 6) x 12.
+  output: {wv_ccap: 7080.0000}
+
+- name: Enrolled families one cent either side of the restored limit
+  period: 2026-01
+  input:
+    <<: *continuing
+    people:
+      <<: *families
+      m1: {<<: *m1, employment_income: {2026: 52403.99}}
+      m2: {<<: *m2, employment_income: {2026: 52404.01}}
+  # 0.85 x 5,000 = 4,250. 52,403.99 < 12 x 4,367 < 52,404.01.
+  output: {wv_ccap_income_eligible: [true, true, false]}

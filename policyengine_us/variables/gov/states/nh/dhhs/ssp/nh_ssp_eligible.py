@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_ssp_couple import (
     nh_ssp_spouse,
     spouse_value,
@@ -22,7 +25,9 @@ class nh_ssp_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ssp
         age = person("age", period.this_year)
-        aged = age >= parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        aged = (
+            age >= parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        ) & ssi_age_reached(person, period, parameters)
         blind = person("is_blind", period.this_year)
         disabled = (age >= p.disabled_minimum_age) & person(
             "nh_ssp_disability_eligible", period.this_year
@@ -42,6 +47,8 @@ class nh_ssp_eligible(Variable):
         resources = resources + essential * max_(
             essential_resources, spouse_value(essential_resources, spouse)
         )
+        # Totals are stored as float32, so compare whole cents with the limit.
+        resources = round_to_cents(resources)
         # He-W 616.02(a): qualified aliens under 8 USC 1641(b) are eligible once
         # the waiting period since entry has elapsed, which also covers entry
         # before August 22, 1996. AAM 305.11 exempts the listed statuses, as

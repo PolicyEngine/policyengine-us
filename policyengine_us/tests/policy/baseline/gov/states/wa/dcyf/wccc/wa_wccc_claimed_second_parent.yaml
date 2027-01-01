@@ -1,0 +1,657 @@
+# Adams County center rate = $53.18 x 23 = $1,223.14, above the $12,000 / 12 bill.
+# Three-person SMI = $139,313 x 0.84 = $117,022.92. At 30.8% the copay is $65.
+- name: Claimed adult parent has no activity
+  period: 2026-01
+  input: &home
+    people: &people
+      worker: &worker {age: 35, person_id: 1, employment_income: 36_000, tax_unit_role_input: HEAD}
+      parent: &parent {age: 34, person_id: 2, tax_unit_role_input: DEPENDENT}
+      child: &child {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+    tax_units:
+      unit: {members: &members [worker, parent, child]}
+    spm_units:
+      unit: &spm {members: *members, spm_unit_pre_subsidy_childcare_expenses: 12_000, spm_unit_assets: 0, snap: 0}
+    households:
+      unit: &house {members: *members, state_code: WA, county_str: ADAMS_COUNTY_WA}
+  # Both parents are named. One is available for care, so no subsidy.
+  output: &denied {wa_wccc_eligible: false, wa_wccc: 0.0000}
+
+- name: Reversing the parent IDs still identifies the available parent
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_1_id: 2, parent_2_id: 1}
+  # Same available parent, so $0.
+  output: *denied
+
+- name: Claimed parent earns wages
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 5_000}}
+  # $41,000 / $117,022.92 = 35.0%, so $1,000 - $65 = $935.
+  output: &paid {wa_wccc_eligible: true, wa_wccc: 935.0000}
+
+- name: Claimed parent operates a business at a loss
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, self_employment_income: -1_000}}
+  # A loss indicates work and leaves the same copay tier. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent works without reported pay
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, weekly_hours_worked_before_lsr: 20}}
+  # Hours show work. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent studies full time
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_full_time_student: true}}
+  # Study preserves $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent attends college full time
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_full_time_college_student: true}}
+  # Full-time college preserves $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent attends college part time
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_part_time_college_student: true}}
+  # Part-time college preserves $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent attends K-12 school
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_in_k12_school: true}}
+  # A parent in high school owes no copayment at any age (RCW 43.216.814(1),
+  # (3)(c)), so the whole $1,000 is paid.
+  output: {wa_wccc_eligible: true, wa_wccc: 1000.0000}
+
+- name: Claimed parent attends secondary school
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_in_secondary_school: true}}
+  # Secondary school preserves $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent has a disability
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_disabled: true}}
+  # Disability preserves $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent has a permanent and total disability
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_permanently_and_totally_disabled: true}}
+  # Disability preserves $1,000 - $65 = $935.
+  output: *paid
+
+- name: Only the working parent is named
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &one {age: 4, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+  # No identified pair. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Only the dependent parent is named
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {age: 4, person_id: 3, parent_2_id: 2, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+  # No identified pair. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Child counts without parent IDs
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, own_children_in_household: 1}
+      parent: {<<: *parent, own_children_in_household: 1}
+      child: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+  # Counts cannot identify a shared child. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent is 17
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, age: 17, is_in_k12_school: false}}
+  # Minor parent is outside this test. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent is 18
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, age: 18, is_in_k12_school: false}}
+  # Adult parent is available for care, so $0.
+  output: *denied
+
+- name: Each parent files separately
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, tax_unit_role_input: HEAD}}
+    tax_units:
+      first: {members: [worker, child]}
+      second: {members: [parent]}
+  # Second filer fails the existing activity test, so $0.
+  output: *denied
+
+- name: Second parent is a spouse
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, tax_unit_role_input: SPOUSE}}
+  # Spouse fails the existing activity test, so $0.
+  output: *denied
+
+- name: Only the claimed parent works
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      worker: {age: 35, person_id: 1, tax_unit_role_input: HEAD}
+      parent: {<<: *parent, employment_income: 36_000}
+      child: *child
+  # Filer fails the existing activity test, so $0.
+  output: *denied
+
+- name: Grandmother claims her daughter and grandchild
+  period: 2026-01
+  input:
+    <<: *home
+    people: &grand
+      worker: {<<: *worker, age: 58}
+      parent: {<<: *parent, age: 25}
+      child: {<<: *one, parent_1_id: 2}
+  # Only the daughter is named. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Grandmother claims both parents and grandchild
+  period: 2026-01
+  input:
+    people:
+      <<: *grand
+      fourth: {age: 26, person_id: 4, tax_unit_role_input: DEPENDENT}
+      child: {<<: *child, parent_1_id: 2, parent_2_id: 4}
+    tax_units: &four_tax
+      unit: {members: &four [worker, parent, child, fourth]}
+    spm_units: &four_spm
+      unit: {<<: *spm, members: *four}
+    households: &four_house
+      unit: {<<: *house, members: *four}
+  # Neither parent files. $36,000 / $139,313 = 25.8%, so $1,000 - $65 = $935.
+  output: *paid
+
+- name: Only the older child names both parents
+  period: 2026-01
+  input:
+    people:
+      <<: *people
+      child: *one
+      fourth: {age: 14, person_id: 4, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units: *four_tax
+    spm_units: *four_spm
+    households: *four_house
+  # The 14-year-old is outside care. At 25.8%, $1,000 - $65 = $935.
+  output: *paid
+
+- name: Homeless family retains the grace period
+  period: 2026-01
+  input:
+    <<: *home
+    households:
+      unit: {<<: *house, is_homeless: true}
+  # No copay. $1,000 - $0 = $1,000.
+  output: {wa_wccc_eligible: true, wa_wccc: 1000.0000}
+
+- name: April includes days before the two-parent rule took effect
+  period: 2019-04
+  # Date annual facts explicitly because neither test month starts the year.
+  input: &home_2019
+    <<: *home
+    people:
+      worker:
+        age: {2019: 35}
+        person_id: {2019: 1}
+        employment_income: {2019: 36_000}
+        tax_unit_role_input: {2019: HEAD}
+      parent:
+        age: {2019: 34}
+        person_id: {2019: 2}
+        tax_unit_role_input: {2019: DEPENDENT}
+      child:
+        age: {2019: 4}
+        person_id: {2019: 3}
+        parent_1_id: {2019: 1}
+        parent_2_id: {2019: 2}
+        tax_unit_role_input: {2019: DEPENDENT}
+        wa_wccc_provider_type: CENTER
+    spm_units:
+      unit:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 12_000}
+        spm_unit_assets: {2019: 0}
+        snap: 0
+    households:
+      unit: {members: *members, state_code: {2019: WA}, county_str: {2019: ADAMS_COUNTY_WA}}
+  # April 26 falls mid-month, so the working filer still qualifies.
+  output: {wa_wccc_eligible: true}
+
+- name: May is the first whole month under the two-parent rule
+  period: 2019-05
+  input: *home_2019
+  # The available adult parent now prevents eligibility.
+  output: {wa_wccc_eligible: false}
+
+- name: A single parent's student entry leaves the other families independent
+  period: 2026-01
+  input:
+    people: &mixed
+      <<: *people
+      earner: {<<: *worker, person_id: 4}
+      student: {<<: *parent, person_id: 5, is_full_time_college_student: true}
+      preschooler: {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      single: {age: 30, person_id: 7, employment_income: 30_000, tax_unit_role_input: HEAD, is_full_time_student: true, is_parent: true}
+      youngest: {<<: *one, person_id: 8, parent_1_id: 7}
+    tax_units:
+      a: &a {members: *members}
+      b: &b {members: &college [earner, student, preschooler]}
+      c: &c {members: &single [single, youngest]}
+    spm_units:
+      a: *spm
+      b: &college_spm {<<: *spm, members: *college}
+      c: &single_spm {<<: *spm, members: *single}
+    households:
+      a: *house
+      b: &college_house {<<: *house, members: *college}
+      c: &single_house {<<: *house, members: *single}
+  # Available parent gets $0. At 30.8% and 31.7%, each student gets $1,000 - $65.
+  output: {wa_wccc: [0.0000, 935.0000, 935.0000]}
+
+- name: Reversing family order preserves each student's eligibility
+  period: 2026-01
+  input:
+    people: *mixed
+    tax_units: {c: *c, b: *b, a: *a}
+    spm_units: {c: *single_spm, b: *college_spm, a: *spm}
+    households: {c: *single_house, b: *college_house, a: *house}
+  # Each student gets $1,000 - $65. The available parent still gets $0.
+  output: {wa_wccc: [935.0000, 935.0000, 0.0000]}
+
+- name: Claimed parent operates a farm
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, farm_operations_income: 900}}
+  # Farm work counts separately. $36,900 / $117,022.92 = 31.5%, so $1,000 - $65.
+  output: *paid
+
+- name: Claimed parent operates a farm at a loss
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, farm_operations_income: -1_000}}
+  # A loss still shows work. Income is at least 29.9% of SMI, so $1,000 - $65.
+  output: *paid
+
+- name: Claimed parent works in a partnership
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, partnership_income: 1_000, partnership_self_employment_net_earnings: 1_000}
+  # The self-employment portion shows work. $37,000 stays in the $65 tier.
+  output: *paid
+
+- name: Claimed parent reports work last week
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, hours_worked_last_week: 38}}
+  # Last week's hours show work even without wages.
+  output: *paid
+
+- name: Claimed parent reports monthly hours
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, monthly_hours_worked: 170}}
+  # Monthly hours also show work without wages.
+  output: *paid
+
+- name: Claimed parent reports SNAP work program hours
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, weekly_snap_work_program_hours: 20}}
+  # Program hours indicate participation even without earnings.
+  output: *paid
+
+- name: Claimed parent participates in a work program this month
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_in_work_program: true}}
+  # The monthly entry shows training without reported hours.
+  output: *paid
+
+- name: Claimed parent attends a four-year college
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, four_year_college_student: true}}
+  # College enrollment shows study without a separate full-time entry.
+  output: *paid
+
+- name: Claimed parent attends a technical institution
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, technical_institution_student: true}}
+  # Technical education can also be approved study.
+  output: *paid
+
+- name: Claimed parent is a SNAP work incentive student
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_work_incentive_student: true}}
+  # The work incentive entry identifies a student.
+  output: *paid
+
+- name: Claimed parent cannot care for themselves
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_incapable_of_self_care: true}}
+  # Incapacity indicates the parent cannot provide care.
+  output: *paid
+
+- name: Family reports meeting the activity test
+  period: 2026-01
+  input: &reported_home
+    <<: *home
+    spm_units:
+      unit: &reported_spm {<<: *spm, meets_ccdf_activity_test: true}
+  # The family can report approved activity without individual hours.
+  output: *paid
+
+- name: Family activity report does not qualify an idle filer
+  period: 2026-01
+  input:
+    <<: *reported_home
+    people:
+      worker: {age: 35, person_id: 1, tax_unit_role_input: HEAD}
+      parent: {<<: *parent, employment_income: 36_000}
+      child: *child
+  # The filer must still pass the separate activity test.
+  output: *denied
+
+- name: Family reports activity in the first whole month of the rule
+  period: 2019-05
+  input:
+    <<: *home_2019
+    spm_units:
+      unit:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 12_000}
+        spm_unit_assets: {2019: 0}
+        snap: 0
+        meets_ccdf_activity_test: {2019: true}
+  # The annual activity report applies in May.
+  output: {wa_wccc_eligible: true}
+
+- name: Reported activity and incapacity affect only their own families
+  period: 2026-01
+  input:
+    people: &three_homes
+      <<: *people
+      filer_b: {<<: *worker, person_id: 4}
+      parent_b: {<<: *parent, person_id: 5}
+      child_b: {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      filer_c: {<<: *worker, person_id: 7}
+      parent_c: {<<: *parent, person_id: 8, is_incapable_of_self_care: true}
+      child_c: {<<: *child, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units:
+      a: *a
+      b: &report_tax {members: &report_members [filer_b, parent_b, child_b]}
+      c: &care_tax {members: &care_members [filer_c, parent_c, child_c]}
+    spm_units:
+      a: *spm
+      b: &report_unit {<<: *reported_spm, members: *report_members}
+      c: &care_unit {<<: *spm, members: *care_members}
+    households:
+      a: *house
+      b: &report_house {<<: *house, members: *report_members}
+      c: &care_house {<<: *house, members: *care_members}
+  # Only the first parent is available. Each other family gets $1,000 - $65.
+  output: {wa_wccc: [0.0000, 935.0000, 935.0000]}
+
+- name: Reversing the three families preserves activity and incapacity results
+  period: 2026-01
+  input:
+    people: *three_homes
+    tax_units: {c: *care_tax, b: *report_tax, a: *a}
+    spm_units: {c: *care_unit, b: *report_unit, a: *spm}
+    households: {c: *care_house, b: *report_house, a: *house}
+  # The same two families get $1,000 - $65. The last parent is available.
+  output: {wa_wccc: [935.0000, 935.0000, 0.0000]}
+
+- name: Claimed parent takes part in a SNAP work program
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_work_program_participant: true}}
+  # WAC 110-15-0045(1)(c) names SNAP employment and training. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent takes part in SNAP workfare
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_workfare_participant: true}}
+  # Workfare is work assigned under SNAP. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent has one hour of a Medicaid work program
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, medicaid_community_engagement_work_program_hours: 1}}
+  # Any hour above zero shows the program. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent was placed in school by an employment program
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_employment_training_student: true}}
+  # The placement shows approved study. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent has only the combined training student entry
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_employment_training_or_work_incentive_student: true}}
+  # It stands for either kind of placement. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent has federal work-study without wages entered
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_federal_work_study_participant: true}}
+  # WAC 110-15-0003 counts paid work-study as employment. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent worked one week
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, weeks_worked: 1}}
+  # Any week above zero shows work. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent is self-employed without an amount
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_self_employed: true}}
+  # WAC 110-15-0045(1)(b) names self-employment. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Claimed parent has a severe disability
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_severely_disabled: true}}
+  # WAC 110-15-0020(2) excuses a parent who can't give care. $1,000 - $65 = $935.
+  output: *paid
+
+- name: Zeros and false entries for everybody leave the claimed parent available
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      worker: &blank
+        <<: *worker
+        weeks_worked: 0
+        medicaid_community_engagement_work_program_hours: 0
+        is_self_employed: false
+        is_federal_work_study_participant: false
+        is_snap_employment_training_student: false
+        is_snap_workfare_participant: false
+        is_severely_disabled: false
+        is_in_work_program: {"2026": false}
+        is_snap_work_program_participant: {"2026": false}
+      parent: {<<: *blank, age: 34, person_id: 2, employment_income: 0, tax_unit_role_input: DEPENDENT}
+      child: {<<: *child, weeks_worked: 0, is_in_work_program: {"2026": false}, is_severely_disabled: false}
+  # A website may fill in every blank this way. Nothing shows an activity, so $0.
+  output: *denied
+
+- name: The filer's work doesn't stand for the claimed parent
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, worker: {<<: *worker, weeks_worked: 52, is_self_employed: true, is_in_work_program: true}}
+  # The claimed parent is still available, so $0.
+  output: *denied
+
+# A year with $36,000 and a $12,000 bill: 9 x ($1,000 - $65) + 3 x ($1,000 - $104)
+# = $8,415 + $2,688 = $11,103. From October 2026 the median is $146,816 x 0.84 =
+# $123,325.44, and $36,000 is 29.2% of it, above 25%, so the copay is $104.
+- name: A work program entered for one month keeps the year's aid beside another family
+  period: 2026
+  input:
+    people:
+      worker_a: &worker_a {<<: *worker}
+      parent_a: &parent_a {<<: *parent, is_in_work_program: {2026-01: true}}
+      child_a: &child_a {<<: *child}
+      worker_b: &worker_b {<<: *worker, person_id: 4}
+      parent_b: &parent_b {<<: *parent, person_id: 5, is_in_work_program: {2026-02: true}}
+      child_b: &child_b {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      worker_c: &worker_c {<<: *worker, person_id: 7}
+      parent_c: &parent_c {<<: *parent, person_id: 8}
+      child_c: &child_c {<<: *child, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units:
+      a: &tax_a {members: &in_a [worker_a, parent_a, child_a]}
+      b: &tax_b {members: &in_b [worker_b, parent_b, child_b]}
+      c: &tax_c {members: &in_c [worker_c, parent_c, child_c]}
+    spm_units:
+      a: &spm_a {<<: *spm, members: *in_a}
+      b: &spm_b {<<: *spm, members: *in_b}
+      c: &spm_c {<<: *spm, members: *in_c}
+    households:
+      a: &house_a {<<: *house, members: *in_a}
+      b: &house_b {<<: *house, members: *in_b}
+      c: &house_c {<<: *house, members: *in_c}
+  # WAC 110-15-0020(2) asks at application and reapplication. The February entry
+  # of the second family doesn't end the first one's aid. The third has none.
+  output: {wa_wccc: [11_103.0000, 11_103.0000, 0.0000]}
+
+- name: The same three families in the other order
+  period: 2026
+  input:
+    people:
+      worker_c: *worker_c
+      parent_c: *parent_c
+      child_c: *child_c
+      worker_b: *worker_b
+      parent_b: *parent_b
+      child_b: *child_b
+      worker_a: *worker_a
+      parent_a: *parent_a
+      child_a: *child_a
+    tax_units: {c: *tax_c, b: *tax_b, a: *tax_a}
+    spm_units: {c: *spm_c, b: *spm_b, a: *spm_a}
+    households: {c: *house_c, b: *house_b, a: *house_a}
+  # The same amounts, $0 and 2 x $11,103.
+  output: {wa_wccc: [0.0000, 11_103.0000, 11_103.0000]}
+
+- name: A work program that ends in June keeps the aid for the year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, employment_income: 32_000}
+      parent: {<<: *parent, is_in_work_program: {2026-01: true, 2026-07: false}}
+    spm_units:
+      unit: {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+  # $7,200 / 12 = $600 a month. $32,000 is 27.3% of $117,022.92 and 25.9% of
+  # $123,325.44. 9 x ($600 - $65) + 3 x ($600 - $104) = $4,815 + $1,488 = $6,303.
+  output: {wa_wccc: 6_303.0000}
+
+- name: A SNAP work program in January and work-study each keep the year's aid
+  period: 2026
+  input:
+    people:
+      worker_a: {<<: *worker, employment_income: 33_000}
+      parent_a: {<<: *parent, is_snap_work_program_participant: {2026-01: true}}
+      child_a: *child_a
+      worker_b: {<<: *worker_b, employment_income: 33_000}
+      parent_b: {<<: *parent, person_id: 5, is_federal_work_study_participant: true}
+      child_b: *child_b
+      worker_c: {<<: *worker_c, employment_income: 33_000}
+      parent_c: *parent_c
+      child_c: *child_c
+    tax_units: {a: *tax_a, b: *tax_b, c: *tax_c}
+    spm_units:
+      a: {<<: *spm_a, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+      b: {<<: *spm_b, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+      c: {<<: *spm_c, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households: {a: *house_a, b: *house_b, c: *house_c}
+  # $10,800 / 12 = $900 a month. $33,000 is 28.2% and 26.8% of the two medians.
+  # 9 x ($900 - $65) + 3 x ($900 - $104) = $7,515 + $2,388 = $9,903.
+  output: {wa_wccc: [9_903.0000, 9_903.0000, 0.0000]}

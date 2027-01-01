@@ -1038,7 +1038,7 @@
     # 3 × $21,640 = $64,920. Renewal uses 85% × 68% × $198,211 = $114,565.958.
     dc_ccsp_income_eligible: {2026-01: [true, false, true, false]}
 
-- name: The 151 percent fee step with and without an excluded pension
+- name: Incomes around 151 percent pay the fee of the row above 150 percent
   period: 2026
   absolute_error_margin: 0.02
   input:
@@ -1089,8 +1089,9 @@
       home5: {members: [mother5, baby5, older5, grandma5], state_code: DC}
       home6: {members: [mother6, baby6, older6, grandma6], state_code: DC}
   output:
-    # 120 × ($98.65 + $63), less 120 × ($1.85 + $1.92) from 151% of $27,320.
-    dc_child_care_subsidies: [19398, 18945.6, 18945.6, 19398, 18945.6, 18945.6]
+    # Even $41,253.19 exceeds 150% of $27,320 ($40,980), excluding pensions.
+    # 120 × ($98.65 + $63) − 120 × ($1.85 + $1.92) = $19,398 − $452.40.
+    dc_child_care_subsidies: [18945.6, 18945.6, 18945.6, 18945.6, 18945.6, 18945.6]
 
 - name: Free, omitted, negative zero and paid pupil places beside an excluded pension
   period: 2026
@@ -1143,3 +1144,69 @@
   output:
     # Only the pupil qualifies. Cap 120 × $36.74 at the reported charge or the pooled $3,000.
     dc_child_care_subsidies: [0, 3000, 3000, 500]
+
+- name: A separate filer's caregiver answer settles the teen waiver until age 20
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      # For each age, a noncaregiver then a working parent. The last
+      # filer leaves the question open beside the six entered answers.
+      worker1: &adult35 {age: {2026: 35}, age_in_month: 35, person_id: {2026: 1}, employment_income: {2026: 130_000}, dc_ccsp_caregiver: true}
+      child1: &attending {age: {2026: 1}, age_in_month: 1, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_tax_unit_dependent: {2026: true}, childcare_attending_days_per_month: {2026: 10}, dc_ccsp_caregiver: false}
+      filer1: {age: {2026: 19}, age_in_month: 19.5, person_id: {2026: 3}, dc_ccsp_caregiver: false}
+      worker2: *adult35
+      child2: *attending
+      filer2: {age: {2026: 19}, age_in_month: 19.5, person_id: {2026: 3}, employment_income: {2026: 24_000}, dc_ccsp_caregiver: true}
+      worker3: *adult35
+      child3: *attending
+      filer3: {age: {2026: 19}, age_in_month: 19, person_id: {2026: 3}, dc_ccsp_caregiver: {2026: false}}
+      worker4: *adult35
+      child4: *attending
+      filer4: {age: {2026: 19}, age_in_month: 19, person_id: {2026: 3}, employment_income: {2026: 24_000}, dc_ccsp_caregiver: true}
+      worker5: *adult35
+      child5: *attending
+      filer5: {age: {2026: 20}, age_in_month: 20, person_id: {2026: 3}, dc_ccsp_caregiver: false}
+      worker6: *adult35
+      child6: *attending
+      filer6: {age: {2026: 20}, age_in_month: 20, person_id: {2026: 3}, employment_income: {2026: 24_000}, dc_ccsp_caregiver: true}
+      worker7: *adult35
+      child7: *attending
+      filer7: {age: {2026: 19}, age_in_month: 19.5, person_id: {2026: 3}}
+    tax_units:
+      parent1: {members: [worker1, child1]}
+      separate1: {members: [filer1]}
+      parent2: {members: [worker2, child2]}
+      separate2: {members: [filer2]}
+      parent3: {members: [worker3, child3]}
+      separate3: {members: [filer3]}
+      parent4: {members: [worker4, child4]}
+      separate4: {members: [filer4]}
+      parent5: {members: [worker5, child5]}
+      separate5: {members: [filer5]}
+      parent6: {members: [worker6, child6]}
+      separate6: {members: [filer6]}
+      parent7: {members: [worker7, child7]}
+      separate7: {members: [filer7]}
+    spm_units:
+      family1: {members: [worker1, child1, filer1], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+      family2: {members: [worker2, child2, filer2], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+      family3: {members: [worker3, child3, filer3], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+      family4: {members: [worker4, child4, filer4], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+      family5: {members: [worker5, child5, filer5], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+      family6: {members: [worker6, child6, filer6], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+      family7: {members: [worker7, child7, filer7], spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}}
+    households:
+      home1: {members: [worker1, child1, filer1], state_code: {2026: DC}}
+      home2: {members: [worker2, child2, filer2], state_code: {2026: DC}}
+      home3: {members: [worker3, child3, filer3], state_code: {2026: DC}}
+      home4: {members: [worker4, child4, filer4], state_code: {2026: DC}}
+      home5: {members: [worker5, child5, filer5], state_code: {2026: DC}}
+      home6: {members: [worker6, child6, filer6], state_code: {2026: DC}}
+      home7: {members: [worker7, child7, filer7], state_code: {2026: DC}}
+  output:
+    # Manual §2.4.2.5 covers parents through age 19. Without a waiver,
+    # $130,000 exceeds even the three-person limit of 3 × $27,320 = $81,960.
+    # Ten days × $98.65 = $986.50 per month, or $11,838 annualized.
+    dc_ccsp_income_test_waived: [false, true, false, true, false, false, true]
+    dc_ccsp: [0, 986.50, 0, 986.50, 0, 0, 986.50]
