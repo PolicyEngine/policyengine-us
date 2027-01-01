@@ -185,3 +185,61 @@
   input: *early_first
   output:
     ok_tanf: [1044.0000, 87.0000]
+
+# OAC 340:10-3-33. The sibling gets the $120 expense at 25 hours:
+# 12 x ($292 - ($500 - $120)/2) = $1,224. The minor parent gets $240:
+# 12 x ($225 - ($500 - $240)/2) = $1,140 in a two-person case.
+- name: Seventeen-year-old filing separately with no children and a preschool sibling
+  period: 2026
+  input: &siblings
+    people:
+      a: &older {age: 43}
+      b: &teen {age: 17, tax_unit_role_input: HEAD, own_children_in_household: 0, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25}
+      e: &three {age: 3}
+    spm_units: {one: *abe}
+    tax_units: {one: &ae {members: [a, e]}, separate: &b {members: [b]}}
+    households: {one: *home_abe}
+  output:
+    ok_tanf: 1224.0000
+
+- name: Seventeen-year-old parent with a preschool child
+  period: 2026
+  input:
+    people: {c: &young_parent {<<: *teen, own_children_in_household: 1}, d: &dependent {age: 3, tax_unit_role_input: DEPENDENT}}
+    spm_units: {two: *cd}
+    tax_units: {two: *cd}
+    households: {two: *home_cd}
+  output:
+    ok_tanf: 1140.0000
+
+- name: Minor sibling beside a minor parent
+  period: 2026
+  input:
+    people: {a: *older, b: *teen, e: *three, c: *young_parent, d: *dependent}
+    spm_units: {one: *abe, two: *cd}
+    tax_units: {one: *ae, separate: *b, two: *cd}
+    households: {one: *home_abe, two: *home_cd}
+  output:
+    ok_tanf: [1224.0000, 1140.0000]
+
+- name: Minor parent beside a minor sibling
+  period: 2026
+  input:
+    people: {c: *young_parent, d: *dependent, a: *older, b: *teen, e: *three}
+    spm_units: {two: *cd, one: *abe}
+    tax_units: {two: *cd, one: *ae, separate: *b}
+    households: {two: *home_cd, one: *home_abe}
+  output:
+    ok_tanf: [1140.0000, 1224.0000]
+
+- name: Minor filer with parenthood unknown keeps the caretaker assumption
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      a: *older
+      b: {age: 17, tax_unit_role_input: HEAD, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25}
+      e: *three
+  output:
+    # 12 x ($292 - ($500 - $240)/2) = $1,944.
+    ok_tanf: 1944.0000
