@@ -1,0 +1,1 @@
+Colorado now taxes taxable net gains from the sale or exchange of a main home at 4.4% from 2027. Enter the portion of long-term gains left after the federal home sale exclusion in `capital_gains_on_principal_residence`.
