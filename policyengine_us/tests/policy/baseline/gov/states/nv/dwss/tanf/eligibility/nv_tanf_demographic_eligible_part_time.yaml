@@ -1,0 +1,69 @@
+- name: A parent with only a part-time secondary pupil of 18
+  period: 2026-10
+  input:
+    people:
+      parent: &parent {age: {2026: 40}, person_id: {2026: 1}}
+      pupil: &part
+        age: {2026: 18}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+    spm_units:
+      a: &unit_a {members: [parent, pupil]}
+    households:
+      a: &home_a {members: [parent, pupil], state_code: {2026: NV}}
+  output:
+    # State plan D requires full-time attendance at 18. No qualifying child or pregnancy.
+    nv_tanf_demographic_eligible: false
+    nv_tanf: 0
+
+- name: A parent with only a full-time secondary pupil of 18
+  period: 2026-10
+  input:
+    people:
+      parent: *parent
+      pupil: {<<: *part, is_full_time_student: {2026: true}}
+    spm_units: {a: *unit_a}
+    households: {a: *home_a}
+  output:
+    # C-140.1 for two people less zero income = $320.
+    nv_tanf: 320
+
+- name: A parent with an 18-year-old secondary pupil and no attendance intensity entered
+  period: 2026-10
+  input:
+    people:
+      adult: &adult {age: {2026: 40}, person_id: {2026: 3}}
+      student: &blank
+        age: {2026: 18}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 3}
+        is_in_secondary_school: {2026: true}
+    spm_units:
+      b: &unit_b {members: [adult, student]}
+    households:
+      b: &home_b {members: [adult, student], state_code: {2026: NV}}
+  output:
+    # Presume full time for a blank. $320 - $0 = $320.
+    nv_tanf: 320
+
+- name: A part-time pupil of 18 beside a pupil of 18 with full-time status omitted
+  period: 2026-10
+  input:
+    people: {parent: *parent, pupil: *part, adult: *adult, student: *blank}
+    spm_units: {a: *unit_a, b: *unit_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    # Only the first family reports part time. The second keeps $320 - $0.
+    nv_tanf: [0, 320]
+
+- name: A pupil of 18 with full-time status omitted beside a part-time pupil of 18
+  period: 2026-10
+  input:
+    people: {adult: *adult, student: *blank, parent: *parent, pupil: *part}
+    spm_units: {b: *unit_b, a: *unit_a}
+    households: {b: *home_b, a: *home_a}
+  output:
+    # The first family keeps $320 - $0. The second has no qualifying child.
+    nv_tanf: [320, 0]

@@ -1,0 +1,1 @@
+Nevada TANF now excludes 18-year-old pupils reported as attending school part time from the qualifying child test. A parent with only that child, no qualifying pregnancy and no income or assets previously received $320 a month ($3,840 over 12 months) instead of $0.

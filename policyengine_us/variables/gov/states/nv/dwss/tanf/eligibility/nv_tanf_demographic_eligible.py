@@ -1,4 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+
+
+def part_time_pupil_at_18(person, period, parameters):
+    # State plan D: only a reported no overrides presumed full-time attendance.
+    year = period.this_year
+    limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    age = person("age", year)
+    return (
+        (age >= limits.non_student)
+        & (age < limits.student)
+        & (person("is_in_secondary_school", year) | person("is_in_k12_school", year))
+        & reported(person, "is_full_time_student", year)
+        & ~person("is_full_time_student", year)
+    )
 
 
 class nv_tanf_demographic_eligible(Variable):
@@ -16,6 +31,7 @@ class nv_tanf_demographic_eligible(Variable):
     reference = (
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=5",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=6",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=12",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=13",
     )
     defined_for = StateCode.NV
@@ -27,9 +43,10 @@ class nv_tanf_demographic_eligible(Variable):
         p = parameters(period).gov
         person = spm_unit.members
         year = period.this_year
-        # A-323: a high school pupil of 18 is a child, by either school entry.
+        # A-323 accepts either school entry for a full-time pupil.
+        part_time = part_time_pupil_at_18(person, period, parameters)
         secondary = person("is_in_secondary_school", year)
-        student = secondary | person("is_in_k12_school", year)
+        student = (secondary | person("is_in_k12_school", year)) & ~part_time
         age_limit = p.hhs.tanf.cash.eligibility.age_limit
         child = person("age", year) < where(
             student, age_limit.student, age_limit.non_student
@@ -40,5 +57,5 @@ class nv_tanf_demographic_eligible(Variable):
         first_month = p.states.nv.dwss.tanf.eligibility.pregnancy_month
         too_early = pregnant & (month < first_month)
         qualifies = child | (pregnant & ~too_early)
-        only_early_pregnancy = spm_unit.any(too_early) & ~spm_unit.any(qualifies)
-        return spm_unit("is_demographic_tanf_eligible", period) & ~only_early_pregnancy
+        excluded_only = spm_unit.any(too_early | part_time) & ~spm_unit.any(qualifies)
+        return spm_unit("is_demographic_tanf_eligible", period) & ~excluded_only
