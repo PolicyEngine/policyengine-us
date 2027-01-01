@@ -1,1 +1,0 @@
-WIC counts farm profit and profit from a specified service business from 2009, and Head Start and Early Head Start count both from 2021. An Ohio parent earning $90,000 from a practice with a four-year-old child and no categorical eligibility no longer qualifies for the child's WIC food package or a Head Start place worth about $14,500 a year before inflation adjustments.
