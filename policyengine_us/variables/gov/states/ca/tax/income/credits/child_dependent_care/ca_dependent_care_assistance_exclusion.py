@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.income.person.dependent_care_employer_benefits import (
     form_2441_part_iii_line_15,
 )
+from policyengine_us.variables.gov.states.ca.tax.income.credits.child_dependent_care.ca_federal_cdcc import (
+    ca_cdcc_filing_status_eligible,
+)
 
 
 class ca_dependent_care_assistance_exclusion(Variable):
@@ -36,13 +39,11 @@ class ca_dependent_care_assistance_exclusion(Variable):
         # FTB 3506 Part IV lines 13-26 repeat Form 2441 Part III, except that
         # line 22 keeps California's own $5,000 ($2,500) cap: California did
         # not adopt the 2021 federal cap of $10,500 ($5,250).
-        filing_status = tax_unit("filing_status", period)
-        # A separate filer who is not considered married under IRC section
-        # 21(e)(4) enters $5,000 (FTB 3506 instructions, line 20). For a
-        # separate filer, cdcc_filing_status_eligible is that test.
+        filing_status = tax_unit("ca_filing_status", period)
+        # IRC 129(a)(2)(C) applies the same 21(e)(4) exception to line 22.
         separate = filing_status == filing_status.possible_values.SEPARATE
-        treated_as_unmarried = separate & tax_unit(
-            "cdcc_filing_status_eligible", period
+        treated_as_unmarried = separate & ca_cdcc_filing_status_eligible(
+            tax_unit, period
         )
         dollar_cap = where(
             treated_as_unmarried,
