@@ -1,0 +1,109 @@
+- name: A dependent partner counts only with a common child when both parents are known
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: 30
+        person_id: 1
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+      partner: &partner
+        age: 28
+        person_id: 2
+        is_tax_unit_dependent: true
+        is_unmarried_partner_of_household_head: true
+      child: &child
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 99
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nh_ccap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 13_000
+      other_parent: *parent
+      # Both parents of a shared child need an activity (He-C 6910.07(j)).
+      co_parent: {<<: *partner, weekly_hours_worked_before_lsr: 40}
+      shared: {<<: *child, parent_2_id: 2}
+      third_parent: *parent
+      possible_parent: *partner
+      unknown: {<<: *child, parent_1_id: 0, parent_2_id: 0}
+      fourth_parent: *parent
+      grown: {age: 19, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      younger: *child
+    tax_units: &units
+      a: {members: [parent, partner, child]}
+      b: {members: [other_parent, co_parent, shared]}
+      c: {members: [third_parent, possible_parent, unknown]}
+      d: {members: [fourth_parent, grown, younger]}
+    spm_units: *units
+    households:
+      a: {members: [parent, partner, child], state_code: NH}
+      b: {members: [other_parent, co_parent, shared], state_code: NH}
+      c: {members: [third_parent, possible_parent, unknown], state_code: NH}
+      d: {members: [fourth_parent, grown, younger], state_code: NH}
+  output:
+    # He-C 6910.07(j) and 6910.18. Two people pay 2,500 * .07 / 4.33,
+    # three pay $5. The annual award is (182.90 - weekly share) * 52.
+    nh_ccap_assistance_group_member: [true, false, true, true, true, true, true, true, true, true, true, true]
+    nh_ccap: [7_409.18, 9_250.80, 9_250.80, 9_250.80]
+
+- name: A separately filing partner contributes neither wages nor a zero-hour workweek
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      partner: {<<: *partner, is_tax_unit_dependent: false, employment_income: 3_600}
+      child: *child
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: NH}
+  output:
+    # Only the parent's 40 hours and $30,000 / 12 count.
+    nh_ccap_countable_income: 2_500
+    nh_ccap_cost_share: 40.415704
+    nh_ccap_activity_eligible: true
+    nh_ccap_authorized_activity_hours: 40
+
+- name: The two-person income limit applies even with supplied income and summer care
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 30_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      partner:
+        age: {2026: 28}
+        person_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_unmarried_partner_of_household_head: {2026: true}
+      child:
+        age: {2026: 9}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 13_000}
+        nh_ccap_provider_type: LICENSED_CENTER
+        nh_ccap_service_level: FULL_TIME
+    tax_units:
+      family: {members: [parent, partner, child]}
+    spm_units:
+      family: {members: [parent, partner, child], nh_ccap_countable_income: 7_500}
+    households:
+      home: {members: [parent, partner, child], state_code: {2026: NH}}
+  output:
+    # $7,500 * 12 = $90,000 exceeds the two-person 85% SMI limit.
+    nh_ccap_income_eligible: false
+    nh_ccap_payment_rate: [0, 0, 236.25]

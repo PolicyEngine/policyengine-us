@@ -1,0 +1,410 @@
+- name: Georgia family bill alone
+  # No work activity, so $12,000 less $0 CAPS = $12,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &inactive {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child: {age: 3}
+    tax_units:
+      home: &pair {members: [parent, child]}
+    spm_units:
+      home: &bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: &georgia {members: [parent, child], state_code: GA}
+  output:
+    childcare_expenses: 12_000.0000
+
+- name: Georgia family bill beside another family's listed charge
+  # Neither parent works. Each pays the full bill, $12,000 and $6,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &two_families
+      parent: *inactive
+      child: {age: 3}
+      other_parent: *inactive
+      other_child: &listed {age: 3, pre_subsidy_childcare_expenses: 6_000}
+    tax_units: &two_tax_units
+      home: *pair
+      other: &other_pair {members: [other_parent, other_child]}
+    spm_units: &two_bills
+      home: *bill
+      other: *other_pair
+    households: &two_households
+      home: *georgia
+      other: &other_ga {members: [other_parent, other_child], state_code: GA}
+  output:
+    childcare_expenses: [12_000.0000, 6_000.0000]
+
+- name: Georgia listed charge first
+  # Reversing the families reverses their unsubsidized bills, $6,000 then $12,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: *inactive
+      other_child: *listed
+      parent: *inactive
+      child: {age: 3}
+    tax_units:
+      other: *other_pair
+      home: *pair
+    spm_units:
+      other: *other_pair
+      home: *bill
+    households:
+      other: *other_ga
+      home: *georgia
+  output:
+    childcare_expenses: [6_000.0000, 12_000.0000]
+
+- name: Georgia negative zero means an omitted charge
+  # The child takes the full $12,000 share. The other family pays its listed $6,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *inactive
+      child: {age: 3, pre_subsidy_childcare_expenses: -0.0}
+      other_parent: *inactive
+      other_child: *listed
+    tax_units: *two_tax_units
+    spm_units: *two_bills
+    households: *two_households
+  output:
+    childcare_expenses: [12_000.0000, 6_000.0000]
+
+- name: Georgia working parent with a 14-year-old alone
+  # Too old for CAPS. 7 CFR 273.9(d)(4) allows $6,000 / 12 = $500.
+  # Net = $2,000 - $400 - $500 - ($209 or $217) = $891 or $883.
+  # 7 CFR 273.10(e)(2)(ii) rounds 30% up to $268 or $265.
+  # SNAP = 9 x ($546 - $268) + 3 x ($562 - $265) = $3,393.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &worker {age: 35, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 14}
+    tax_units:
+      home: *pair
+    spm_units:
+      home: &teen_bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      home: *georgia
+  output:
+    childcare_expenses: 6_000.0000
+    snap_dependent_care_deduction: {2026-06: 500.0000}
+    snap: 3_393
+
+- name: Georgia working parent's SNAP beside another family's listed charge
+  # Each pays $6,000 / 12 = $500 monthly. After the $500 deduction,
+  # $2,000 - $400 - $500 - ($209 or $217) leaves $891 or $883.
+  # SNAP = 9 x ($546 - ceil(0.30 x $891)) + 3 x ($562 - ceil(0.30 x $883))
+  # = $3,393. With no income the other family gets 9 x $546 + 3 x $562 = $6,600.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: {age: 14}
+      other_parent: *inactive
+      other_child: *listed
+    tax_units: *two_tax_units
+    spm_units:
+      home: *teen_bill
+      other: *other_pair
+    households: *two_households
+  output:
+    childcare_expenses: [6_000.0000, 6_000.0000]
+    snap_dependent_care_deduction: {2026-06: [500.0000, 500.0000]}
+    snap: [3_393, 6_600]
+
+- name: Georgia enrolled toddler alone in zone 3
+  # Weekly fee = floor($36,000 x 7% / 52) = $48.
+  # CAPS = 52 x ($125 - $48) = $4,004. Family pays $12,000 - $4,004 = $7,996.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &enrolled_parent {age: 35, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 2}
+    tax_units:
+      home: *pair
+    spm_units:
+      home: &enrolled
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        ga_caps_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: *georgia
+  output:
+    ga_caps: 4_004.0000
+    childcare_expenses: 7_996.0000
+
+- name: Georgia enrolled toddler beside another family's listed charge
+  # CAPS = 52 x ($125 - floor($36,000 x 7% / 52)) = $4,004.
+  # Expenses = $12,000 - $4,004 = $7,996 and $6,000 - $0 = $6,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *enrolled_parent
+      child: {age: 2}
+      other_parent: *inactive
+      other_child: *listed
+    tax_units: *two_tax_units
+    spm_units:
+      home: *enrolled
+      other: *other_pair
+    households: *two_households
+  output:
+    ga_caps: [4_004.0000, 0.0000]
+    childcare_expenses: [7_996.0000, 6_000.0000]
+
+- name: Georgia family reports a free place for the older child
+  # The younger child takes $12,000 and the older child $0, totaling $12,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *inactive
+      child: {age: 3}
+      sibling: &free {age: 5, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      home: &three {members: [parent, child, sibling]}
+    spm_units:
+      home: &siblings_bill {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: &siblings_ga {members: [parent, child, sibling], state_code: GA}
+  output:
+    childcare_expenses: 12_000.0000
+
+- name: Georgia free place beside another family's listed charge
+  # One paying child takes $12,000 / 1. The other family still pays $6,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *inactive
+      child: {age: 3}
+      sibling: *free
+      other_parent: *inactive
+      other_child: *listed
+    tax_units:
+      home: *three
+      other: *other_pair
+    spm_units:
+      home: *siblings_bill
+      other: *other_pair
+    households:
+      home: *siblings_ga
+      other: *other_ga
+  output:
+    childcare_expenses: [12_000.0000, 6_000.0000]
+
+- name: Georgia both places reported free
+  # $0 + $0 = $0. No child can take a share of the family bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *inactive
+      child: {age: 3, pre_subsidy_childcare_expenses: 0}
+      sibling: *free
+    tax_units:
+      home: *three
+    spm_units:
+      home: *siblings_bill
+    households:
+      home: *siblings_ga
+  output:
+    childcare_expenses: 0.0000
+
+- name: Georgia positive charge with an unlisted sibling
+  # The positive charge selects itemization. Only $9,000 + $0 is documented by child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *inactive
+      child: {age: 3, pre_subsidy_childcare_expenses: 9_000}
+      sibling: {age: 5}
+    tax_units:
+      home: *three
+    spm_units:
+      home: *siblings_bill
+    households:
+      home: *siblings_ga
+  output:
+    childcare_expenses: 9_000.0000
+
+- name: Georgia disabled 18-year-old with no minor in the family
+  # No minor receives a share, so the existing result stays $0 alongside $6,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45}
+      child: {age: 18, is_disabled: true}
+      other_parent: *inactive
+      other_child: *listed
+    tax_units: *two_tax_units
+    spm_units: *two_bills
+    households: *two_households
+  output:
+    childcare_expenses: [0.0000, 6_000.0000]
+
+- name: Ohio bill beside a Georgia family's listed charge
+  # Ohio still sums omitted charges to $0. Georgia counts its listed $6,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *two_families
+    tax_units: *two_tax_units
+    spm_units: *two_bills
+    households:
+      home: {members: [parent, child], state_code: OH}
+      other: *other_ga
+  output:
+    childcare_expenses: [0.0000, 6_000.0000]
+
+- name: Georgia free place for the only child young enough for the care credits
+  # 26 USC 21(b)(1)(A) covers children under 13. The 4-year-old's care is free
+  # and the $3,600 pays for the 15-year-old, so $0 counts for either credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &teen_pays
+      parent: &earner {age: 35, employment_income: 60_000, weekly_hours_worked_before_lsr: 40}
+      child: &free_four {age: 4, pre_subsidy_childcare_expenses: 0}
+      sibling: &teenager {age: 15}
+    tax_units:
+      home: *three
+    spm_units:
+      home: &small_bill {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      home: *siblings_ga
+  output:
+    childcare_expenses: 3_600.0000
+    cdcc_qualifying_childcare_expenses: 0.0000
+    cdcc: 0.0000
+    ga_cdcc: 0.0000
+
+- name: Georgia free place for the teenager and a paid place for the 4-year-old
+  # The $3,600 pays for the 4-year-old. The limit for one child is $3,000 and the
+  # rate at $60,000 is 35%, so $3,000 x 0.35 = $1,050. Georgia adds 50%, $525.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *earner
+      child: {age: 4}
+      sibling: {<<: *teenager, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      home: *three
+    spm_units:
+      home: *small_bill
+    households:
+      home: *siblings_ga
+  output:
+    childcare_expenses: 3_600.0000
+    cdcc_qualifying_childcare_expenses: 3_600.0000
+    cdcc: 1_050.0000
+    ga_cdcc: 525.0000
+
+- name: Georgia free place for the 4-year-old beside a paid child who turned 13
+  # Care before the 13th birthday counts, and the entries don't say when it was.
+  # So the whole $3,600 can be for a qualifying child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *earner
+      child: *free_four
+      sibling: {age: 13}
+    tax_units:
+      home: *three
+    spm_units:
+      home: *small_bill
+    households:
+      home: *siblings_ga
+  output:
+    cdcc_qualifying_childcare_expenses: 3_600.0000
+
+- name: Georgia free place for the 4-year-old beside a paid child of 14
+  # A 14-year-old was 13 or older all year, so $0 of the $3,600 counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *earner
+      child: *free_four
+      sibling: {age: 14}
+    tax_units:
+      home: *three
+    spm_units:
+      home: *small_bill
+    households:
+      home: *siblings_ga
+  output:
+    cdcc_qualifying_childcare_expenses: 0.0000
+
+- name: Georgia free place in the first home leaves the second home's credit
+  # First home as above, $0. The second pays $3,600 for a 4-year-old, all of it
+  # for a qualifying child, and gets $3,000 x 0.35 = $1,050.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *teen_pays
+      other_parent: *earner
+      other_child: {age: 4}
+    tax_units:
+      home: *three
+      other: *other_pair
+    spm_units:
+      home: *small_bill
+      other: &other_bill {members: [other_parent, other_child], spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      home: *siblings_ga
+      other: *other_ga
+  output:
+    cdcc_qualifying_childcare_expenses: [0.0000, 3_600.0000]
+    cdcc: [0.0000, 1_050.0000]
+
+- name: Georgia free place in the second home leaves the first home's credit
+  # The same homes in the other order, $1,050 and $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: *earner
+      other_child: {age: 4}
+      parent: *earner
+      child: *free_four
+      sibling: *teenager
+    tax_units:
+      other: *other_pair
+      home: *three
+    spm_units:
+      other: *other_bill
+      home: *small_bill
+    households:
+      other: *other_ga
+      home: *siblings_ga
+  output:
+    cdcc_qualifying_childcare_expenses: [3_600.0000, 0.0000]
+    cdcc: [1_050.0000, 0.0000]

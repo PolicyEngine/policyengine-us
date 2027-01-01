@@ -1190,3 +1190,155 @@
     # 5 x ($696 - $388) + 7 x ($696 - $250) = $4,662.
     # Only the second family's June net income reaches $251.
     ca_tanf: [4_662, 4_661]
+
+- name: Only the parent earns wages beside a grown child or grandparent.
+  period: 2020
+  input:
+    people:
+      mother1: {age: 40, person_id: 1, employment_income: 12_023.88}
+      adult1: {age: 21, person_id: 2, parent_1_id: 1}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother2: {age: 40, person_id: 1, employment_income: 12_023.88, parent_1_id: 2}
+      adult2: {age: 58, person_id: 2}
+      child2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    spm_units:
+      grown_child: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      grandparent: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+    tax_units:
+      mother1: {members: [mother1, child1]}
+      adult1: {members: [adult1]}
+      mother2: {members: [mother2, child2]}
+      adult2: {members: [adult2]}
+    marital_units:
+      mother1: {members: [mother1]}
+      adult1: {members: [adult1]}
+      child1: {members: [child1]}
+      mother2: {members: [mother2]}
+      adult2: {members: [adult2]}
+      child2: {members: [child2]}
+    households:
+      grown_child: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandparent: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-315.316 and .34. At $1,001.99 monthly, drop cents after
+    # subtracting $225 then $500 and halving. Region 1 pays
+    # 5 x ($696 - $388) + 7 x ($696 - $250). The limit is 12 x $1,172.
+    ca_tanf_is_assistance_unit_member: [true, false, true, true, false, true]
+    ca_tanf_assistance_unit_size: [2, 2]
+    ca_tanf_has_other_adult: [false, false]
+    ca_tanf_income_limit: [14_064, 14_064]
+    ca_tanf: [4_662, 4_662]
+
+- name: A grown child earns all the wages outside the unit.
+  period: 2022
+  input:
+    people:
+      mother1: {age: 40, person_id: 1}
+      adult1: {age: 21, person_id: 2, parent_1_id: 1, employment_income: 9_600}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    spm_units:
+      grown_child: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+    tax_units:
+      mother1: {members: [mother1, child1]}
+      adult1: {members: [adult1]}
+    marital_units:
+      mother1: {members: [mother1]}
+      adult1: {members: [adult1]}
+      child1: {members: [child1]}
+    households:
+      grown_child: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3 leaves two members. Region 1 pays 9 x $733 + 3 x $895.
+    ca_tanf_is_assistance_unit_member: [true, false, true]
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_has_other_adult: false
+    ca_tanf_countable_income_applicant: 0
+    ca_tanf_countable_income_recipient: 0
+    ca_tanf: 9_282
+
+- name: Linked relatives and a separate family without parent links.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 40, person_id: 1}
+      adult1: {age: 21, person_id: 2, parent_1_id: 1}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother2: {age: 40, person_id: 1, parent_1_id: 2}
+      adult2: {age: 58, person_id: 2}
+      child2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother3: {age: 40, person_id: 1}
+      adult3: {age: 58, person_id: 2}
+      child3: {age: 8, person_id: 3}
+    spm_units:
+      grown_child: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      grandparent: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+      unknown: {members: [mother3, adult3, child3], is_tanf_enrolled: true}
+    tax_units:
+      mother1: {members: [mother1, child1]}
+      adult1: {members: [adult1]}
+      mother2: {members: [mother2, child2]}
+      adult2: {members: [adult2]}
+      mother3: {members: [mother3, child3]}
+      adult3: {members: [adult3]}
+    marital_units:
+      mother1: {members: [mother1]}
+      adult1: {members: [adult1]}
+      child1: {members: [child1]}
+      mother2: {members: [mother2]}
+      adult2: {members: [adult2]}
+      child2: {members: [child2]}
+      mother3: {members: [mother3]}
+      adult3: {members: [adult3]}
+      child3: {members: [child3]}
+    households:
+      grown_child: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandparent: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unknown: {members: [mother3, adult3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Region 1 pays 9 x $930 + 3 x $947. Without links keep 12 x $1,175.
+    ca_tanf_is_assistance_unit_member: [true, false, true, true, false, true, true, true, true]
+    ca_tanf_assistance_unit_size: [2, 2, 3]
+    ca_tanf_has_other_adult: [false, false, true]
+    ca_tanf: [11_211, 11_211, 14_100]
+
+- name: CA annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67, child_support_received: 12_000}
+      child1: {age: 12, child_support_for_beneficiary: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: CA}
+  output:
+    # CalWORKs omits child support. $809 × 9 + $824 × 3 = $9,753.
+    ca_tanf: 9_753
+
+- name: CA annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67}
+      child1: {age: 12, child_support_received: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: CA}
+  output:
+    # CalWORKs omits child support. $809 × 9 + $824 × 3 = $9,753.
+    ca_tanf: 9_753

@@ -9,6 +9,7 @@ Above-the-line deductions are deductions made from gross income to arrive at adj
 | [86](https://uscode.house.gov/us/usc/t26/s86/) | Social security |
 | [135](https://uscode.house.gov/us/usc/t26/s135/) | Tuition fees |
 | [137](https://uscode.house.gov/us/usc/t26/s137/) | Adoption expenses |
+| [172](https://uscode.house.gov/us/usc/t26/s172/) | Net operating losses carried into the year (Schedule 1, line 8a) |
 | [199](https://www.law.cornell.edu/uscode/text/26/199) | Domestic production activities (repealed) |
 | [219](https://uscode.house.gov/us/usc/t26/s219/) | Retirement savings |
 | [221](https://uscode.house.gov/us/usc/t26/s221/) | Education/student loan interest |

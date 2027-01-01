@@ -6,11 +6,11 @@ brackets:
     amount:
       2009-02-09: 0  # PART_TIME
   - threshold:
-      2009-02-09: 25.0001  # Above 25 hours
+      2009-02-09: 25  # Above 25 hours
     amount:
       2009-02-09: 1  # FULL_TIME
   - threshold:
-      2009-02-09: 50.0001  # Above 50 hours
+      2009-02-09: 50  # Above 50 hours
     amount:
       2009-02-09: 2  # EXTENDED_CARE
 

@@ -1,0 +1,189 @@
+- name: S corporation wages and a spouse with business income
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &base
+    people:
+      a: &shareholder
+        age: 45
+        employment_income: 76_000
+        self_employed_health_insurance_plan_business: S_CORPORATION
+      b: &earner {age: 43, employment_income: 4_500, self_employment_income: 4_000}
+    tax_units:
+      unit: &health {members: [a, b], self_employed_health_insurance_ald: 3_000}
+    marital_units:
+      couple: &couple {members: [a, b]}
+    households:
+      home: &home {members: [a, b], state_code: MS}
+  output:
+    # Two possible owners split 3,000. (76,000 - 1,500 - 12,000 - 4,600 - 10,000) * .05.
+    ms_self_employed_health_insurance_adjustment: [1500.0000, 1500.0000]
+    ms_income_tax_before_credits_unit: 2395.0000
+
+- name: S corporation plan at the 2025 rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *base
+  output:
+    # (76,000 - 3,000 / 2 - 26,600) * .044.
+    ms_self_employed_health_insurance_adjustment: [1500.0000, 1500.0000]
+    ms_income_tax_before_credits_unit: 2107.6000
+
+- name: Neither spouse names the insurance business
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: &worker {age: 45, employment_income: 76_000}
+      b: *earner
+  output:
+    # Only b earns from a business and takes 3,000. (76,000 - 26,600) * .05.
+    ms_self_employed_health_insurance_adjustment: [0.0000, 3000.0000]
+    ms_income_tax_before_credits_unit: 2470.0000
+
+- name: The sole earner names Schedule C for insurance
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *worker
+      b: {<<: *earner, self_employed_health_insurance_plan_business: SCHEDULE_C}
+  output:
+    # Both clues point to b for all 3,000. (76,000 - 26,600) * .05.
+    ms_self_employed_health_insurance_adjustment: [0.0000, 3000.0000]
+    ms_income_tax_before_credits_unit: 2470.0000
+
+- name: Head names a partnership for retirement
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &pension
+    <<: *base
+    people:
+      a: {<<: *worker, self_employed_pension_plan_business: PARTNERSHIP}
+      b: *earner
+    tax_units:
+      unit: {members: [a, b], self_employed_pension_contribution_ald: 3_000}
+  output:
+    # The named business and b's earnings give two possible owners, 3,000 / 2 each.
+    ms_self_employed_retirement_adjustment: [1500.0000, 1500.0000]
+
+- name: ALL leaves the retirement plan business unspecified
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *pension
+    people:
+      a: {<<: *worker, self_employed_pension_plan_business: ALL}
+      b: *earner
+  output:
+    # One possible owner, b takes 3,000 / 1.
+    ms_self_employed_retirement_adjustment: [0.0000, 3000.0000]
+
+- name: Named partnership survives offsetting S corporation losses for both plans
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a:
+        <<: *worker
+        partnership_income: 24_000
+        s_corp_income: -24_000
+        self_employed_health_insurance_plan_business: PARTNERSHIP
+        self_employed_pension_plan_business: PARTNERSHIP
+      b: *earner
+    tax_units:
+      unit: {<<: *health, self_employed_pension_contribution_ald: 3_000}
+  output:
+    # 24,000 - 24,000 = 0, but each plan still has two possible owners, 3,000 / 2.
+    ms_self_employed_health_insurance_adjustment: [1500.0000, 1500.0000]
+    ms_self_employed_retirement_adjustment: [1500.0000, 1500.0000]
+
+- name: Shareholder's own insurance amount settles ownership
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: {<<: *shareholder, self_employed_health_insurance_ald_person: 3_000}
+      b: *earner
+    tax_units:
+      unit: *couple
+  output:
+    # The head takes all 3,000 under IRC 162(l)(2)(A). (76,000 - 3,000 - 26,600) * .05.
+    ms_self_employed_health_insurance_adjustment: [3000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 2320.0000
+
+- name: Single Schedule C owner
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        self_employment_income: 80_000
+        self_employed_health_insurance_plan_business: SCHEDULE_C
+    tax_units:
+      unit: {members: [a], self_employed_health_insurance_ald: 3_000}
+    marital_units:
+      single: {members: [a]}
+    households:
+      home: {members: [a], state_code: MS}
+  output:
+    # One filer takes 3,000 / 1.
+    ms_self_employed_health_insurance_adjustment: [3000.0000]
+
+- name: Named Mississippi plan followed by unnamed Mississippi and Alabama returns
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *shareholder
+      b: *earner
+      c: *worker
+      d: *earner
+      e: *shareholder
+      f: *earner
+    tax_units:
+      named: *health
+      plain: &plain {<<: *health, members: [c, d]}
+      other: &other {<<: *health, members: [e, f]}
+    marital_units:
+      ab: *couple
+      cd: &cd {members: [c, d]}
+      ef: &ef {members: [e, f]}
+    households:
+      first: *home
+      second: &second {members: [c, d], state_code: MS}
+      third: &third {members: [e, f], state_code: AL}
+  output:
+    # First couple splits 3,000 / 2, d takes 3,000, Alabama gets zero.
+    ms_self_employed_health_insurance_adjustment: [1500.0000, 1500.0000, 0.0000, 3000.0000, 0.0000, 0.0000]
+
+- name: Alabama followed by unnamed and named Mississippi returns
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      e: *shareholder
+      f: *earner
+      c: *worker
+      d: *earner
+      a: *shareholder
+      b: *earner
+    tax_units:
+      other: *other
+      plain: *plain
+      named: *health
+    marital_units:
+      ef: *ef
+      cd: *cd
+      ab: *couple
+    households:
+      third: *third
+      second: *second
+      first: *home
+  output:
+    # Alabama gets zero, d takes 3,000, last couple splits 3,000 / 2.
+    ms_self_employed_health_insurance_adjustment: [0.0000, 0.0000, 0.0000, 3000.0000, 1500.0000, 1500.0000]

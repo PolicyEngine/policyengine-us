@@ -12,7 +12,8 @@ class or_retirement_credit_disallowed_losses(Variable):
         "adjusted gross income in computing household income: in each of four "
         "categories (property dispositions, farms, trades or businesses, and "
         "rents and royalties), the taxpayer's and spouse's net loss as "
-        "deducted in adjusted gross income, to the extent it exceeds $1,000."
+        "deducted in adjusted gross income, to the extent it exceeds $1,000. "
+        "Subparagraph (v) adds back the entire net operating loss deduction."
     )
     reference = (
         # ORS 316.157(2)(c)(B), 2023 edition, PDF pages 25-26.
@@ -66,4 +67,5 @@ class or_retirement_credit_disallowed_losses(Variable):
         # 4797 losses only up to the section 461(l) limit. The excess business
         # loss was never deducted, so it is not added back.
         excess_business_loss = tax_unit("excess_business_loss", period)
-        return max_(0, disallowed_losses - excess_business_loss)
+        carryforward = tax_unit("net_operating_loss_deduction", period)
+        return max_(0, disallowed_losses - excess_business_loss) + carryforward

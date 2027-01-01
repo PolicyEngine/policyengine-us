@@ -3319,7 +3319,7 @@
     # .27 x 33,400 = 9,018, and 9,018 / 806 = 11 weeks. 8 paid weeks x 806 = 6,448.
     ut_ui: 6_448
 
-- name: Returning claimant in 2025, earlier amount left out, tested on the new amount
+- name: Returning claimant in 2025, earlier amount left out, tested on 2024's maximum
   period: 2025
   input:
     state_code: [UT, UT]
@@ -3327,10 +3327,100 @@
     ut_ui_base_period_wages: [34_800, 34_800]
     ut_ui_quarters_with_wages: [2, 2]
     unemployment_insurance_received_in_prior_benefit_year: [true, true]
-    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_835.99, 4_836]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_475.99, 4_476]
     weeks_unemployed: [10, 10]
   output:
-    # Runs before 2026 pay up to 806 and ask for 6 x 806 = 4,836. The maximums from
-    # 2015 to 2025 change neither.
+    # The most an earlier claim could pay a week is 2024's $746: 6 x 746 = 4,476. The new
+    # claim pays up to $777: 9 x 777 = 6,993.
     ut_ui_meets_requalifying_test: [false, true]
-    ut_ui: [0, 7_254]
+    ut_ui: [0, 6_993]
+
+- name: A repeat claim from November 2025 is tested the same in 2025 and in 2026
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: {2025: 22_000, 2026: 22_000}
+        ut_ui_base_period_wages: {2025: 35_000, 2026: 35_000}
+        ut_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 4_476, 2026: 4_476}
+        # November 2, 2025 is day 306 of 2025 and 60 days before 2026.
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+      a_cent_short:
+        ut_ui_high_quarter_wages: {2025: 22_000, 2026: 22_000}
+        ut_ui_base_period_wages: {2025: 35_000, 2026: 35_000}
+        ut_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 4_475.99, 2026: 4_475.99}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    households:
+      household:
+        members: [claimant, a_cent_short]
+        state_code: {2025: UT, 2026: UT}
+  output:
+    # The claim before this one began in 2024 or earlier, at $746 or less: 6 x 746 = 4,476.
+    ut_ui_meets_requalifying_test: {2025: [true, false], 2026: [true, false]}
+    # 22,000 / 26 - 5 = 841, above 2025's $777.
+    ut_ui_weekly_benefit_amount: {2025: [777, 777], 2026: [777, 777]}
+
+- name: Two claims in one calendar year, January 1 and December 31, 2023
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    people:
+      amount_left_out:
+        ut_ui_high_quarter_wages: {2023: 20_000, 2024: 20_000}
+        ut_ui_base_period_wages: {2023: 30_000, 2024: 30_000}
+        ut_ui_quarters_with_wages: {2023: 2, 2024: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2023: true, 2024: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2023: 0, 2024: 0}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2023: 4_271.99, 2024: 4_271.99}
+        # December 31 is day 365 of 2023 and a day before 2024.
+        unemployment_insurance_benefit_year_start_day: {2023: 365, 2024: -1}
+      amount_entered:
+        ut_ui_high_quarter_wages: {2023: 20_000, 2024: 20_000}
+        ut_ui_base_period_wages: {2023: 30_000, 2024: 30_000}
+        ut_ui_quarters_with_wages: {2023: 2, 2024: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2023: true, 2024: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2023: 712, 2024: 712}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2023: 4_271.99, 2024: 4_271.99}
+        # December 31 is day 365 of 2023 and a day before 2024.
+        unemployment_insurance_benefit_year_start_day: {2023: 365, 2024: -1}
+      enough_pay:
+        ut_ui_high_quarter_wages: {2023: 20_000, 2024: 20_000}
+        ut_ui_base_period_wages: {2023: 30_000, 2024: 30_000}
+        ut_ui_quarters_with_wages: {2023: 2, 2024: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2023: true, 2024: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2023: 0, 2024: 0}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2023: 4_272, 2024: 4_272}
+        # December 31 is day 365 of 2023 and a day before 2024.
+        unemployment_insurance_benefit_year_start_day: {2023: 365, 2024: -1}
+    households:
+      household:
+        members: [amount_left_out, amount_entered, enough_pay]
+        state_code: {2023: UT, 2024: UT}
+  output:
+    # Both days were Sundays, 52 weeks apart. So the earlier claim can have had 2023's
+    # maximum too: 6 x 712 = 4,272, not 6 x 661 = 3,966.
+    ut_ui_meets_requalifying_test: {2023: [false, false, true], 2024: [false, false, true]}
+    # 20,000 / 26 = 769 without the fraction, less 5 = 764.
+    ut_ui_weekly_benefit_amount: {2023: [712, 712, 712], 2024: [712, 712, 712]}
+
+- name: A repeat claim from December 28, 2014, in 2015
+  period: 2015
+  absolute_error_margin: 0
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [22_100, 22_100]
+    ut_ui_base_period_wages: [36_000, 36_000]
+    ut_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [2_874, 2_873.99]
+    unemployment_insurance_benefit_year_start_day: [-4, -4]
+  output:
+    # The claim before it began on December 29, 2013 or earlier, at $479 or less: 6 x 479 =
+    # 2,874.
+    ut_ui_meets_requalifying_test: [true, false]
+    ut_ui_weekly_benefit_amount: [487, 487]

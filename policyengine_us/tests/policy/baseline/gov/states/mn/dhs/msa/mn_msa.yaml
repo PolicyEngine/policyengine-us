@@ -143,7 +143,7 @@
     # $1,090 - ($1,029 - $20) = $81. The shared standard of $778.67 is below $1,009.
     mn_msa: [81, 81, 0, 111, 81]
 
-- name: Parental income that ends SSI leaves a homeless blind child on the living-alone standard
+- name: A homeless blind child keeps SSI and the living-alone standard whatever the parent earns
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -171,8 +171,10 @@
       second: {members: [housed_parent, housed_child], state_code: MN}
       third: {members: [guardian_parent, ward], state_code: MN, is_homeless: true}
   output:
-    # SSI still deems income. $1,055 - $994 = $61, plus $57 and $50.70 for the ward.
-    mn_msa: [732, 0, 2_024.40]
+    # Without a residence no parent's income counts (POMS SI 01310.140 B.1.b), so
+    # each homeless child gets $994 of SSI: $1,055 - ($994 - $20) = $81 a month.
+    # The ward also gets $57 for the payee and 5% of $994, $49.70, for the guardian.
+    mn_msa: [972, 0, 2_252.40]
 
 - name: Annual false entries keep a shared couple on the ordinary standard
   period: 2026
@@ -362,3 +364,38 @@
     mn_msa:
       2024-03: 81
       2024-04: 0
+
+- name: A homeless blind child whose own income ends SSI lives with others
+  # Combined Manual 0020.21 gives the standard for living alone for "being
+  # homeless" to somebody who "receives SSI with Federal Living Arrangement A".
+  # Somebody who "does NOT receive SSI solely due to excess income, and lives
+  # with others" gets the standard for living with others.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_with_wages {age: 40, employment_income: 49_212, own_children_in_household: 1}
+      # $1,014 a month of Social Security ends SSI.
+      without_ssi: {age: 10, is_blind: true, social_security_survivors: 12_168}
+      parent_2: *parent_with_wages
+      # $1,013 a month leaves the last $1 of SSI.
+      with_last_dollar: {age: 10, is_blind: true, social_security_survivors: 12_156}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      without_ssi: {members: [without_ssi]}
+      parent_2: {members: [parent_2]}
+      with_last_dollar: {members: [with_last_dollar]}
+    tax_units: &homeless_families
+      first: {members: [parent_1, without_ssi]}
+      second: {members: [parent_2, with_last_dollar]}
+    spm_units: *homeless_families
+    households:
+      first: {members: [parent_1, without_ssi], state_code: MN, is_homeless: true}
+      second: {members: [parent_2, with_last_dollar], state_code: MN, is_homeless: true}
+  output:
+    # $994 - ($1,014 - $20) and $994 - ($1,013 - $20). No parent's income counts.
+    ssi: [0, 0, 0, 1]
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_ALONE]
+    # Without SSI: $1,014 - $20 = $994 is above $755.33.
+    # With $1 of SSI: $1,055 - ($994 - $20) = $81.
+    mn_msa_person: [0, 0, 0, 81]
