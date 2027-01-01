@@ -1,3 +1,10 @@
+## [2.305.8] - 2027-01-01
+
+### Fixed
+
+- Vermont child care assistance now checks both resident spouses for a service need when they share a return without tax roles. This includes a dependent under 18 without parent IDs when the spouses are the only adults in the home and nobody there is entered as a parent or primary caretaker. For one infant in full-time licensed center care in 2026, aid falls from $25,740 to $0 if one spouse has no reported need. Enter `meets_ccdf_activity_test` for a family with an approved activity such as job search or training, `is_full_time_college_student` for full-time study, or `is_disabled` for disability. Set `vt_ccfap_primary_caretaker_status` to `NOT_PRIMARY_CARETAKER` for a spouse who is not a primary caretaker.
+
+
 ## [2.305.7] - 2027-01-01
 
 ### Fixed
