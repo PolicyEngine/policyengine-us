@@ -60,7 +60,9 @@ def net_529_contributions(tax_unit, period):
     total = tax_unit("investment_in_529_plan", period)
     # A total below the sum of the personal payments can't include them all:
     # it leaves the dependents' out, or only another home entered a total.
-    includes_dependents = total > tax_unit.sum(payments) - 0.5
+    total_cents = np.rint(total.astype(np.float64) * 100)
+    payment_cents = np.rint(tax_unit.sum(payments.astype(np.float64)) * 100)
+    includes_dependents = total_cents >= payment_cents
     own = where(
         includes_dependents,
         total - tax_unit.sum(payments * dependent),

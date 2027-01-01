@@ -355,3 +355,41 @@
   output:
     # Neither filer paid anything, so both credits are zero.
     mn_529_contribution_credit: [0.0000, 0.0000]
+
+- name: Minnesota families reporting one cent less, a separate student payment, or an exact total
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &cent_returns
+    people:
+      p: *parent
+      s: &nine_hundred {<<: *payer, investment_in_529_plan_indv: 900}
+      q: {<<: *parent, investment_in_529_plan_indv: 900}
+      t: {<<: *payer, investment_in_529_plan_indv: 0.49}
+      r: *parent
+      u: *nine_hundred
+    tax_units:
+      short: &short_total {members: [p, s], investment_in_529_plan: 899.99}
+      separate: &separate_total {members: [q, t], investment_in_529_plan: 900}
+      exact: &exact_total {members: [r, u], investment_in_529_plan: 900}
+    spm_units:
+      a: {members: [p, s]}
+      b: {members: [q, t]}
+      c: {members: [r, u]}
+    households:
+      a: {members: [p, s], state_code: MN}
+      b: {members: [q, t], state_code: MN}
+      c: {members: [r, u], state_code: MN}
+  output:
+    # M1529 line 1 excludes the student only from a total including both payments.
+    # (61,000 - 23,000 - 5,300) x .0535 - .50 x [899.99, 900, 900 - 900].
+    mn_income_tax_before_refundable_credits: [1299.4550, 1299.4500, 1749.4500]
+
+- name: Minnesota families reporting an exact total, a separate student payment, or one cent less
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *cent_returns
+    tax_units: {exact: *exact_total, separate: *separate_total, short: *short_total}
+  output:
+    # 1,749.45 - .50 x [0, 900, 899.99].
+    mn_income_tax_before_refundable_credits: [1749.4500, 1299.4500, 1299.4550]
