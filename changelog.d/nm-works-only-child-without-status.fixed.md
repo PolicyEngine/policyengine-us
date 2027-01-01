@@ -1,0 +1,1 @@
+From July 2024, New Mexico Works requires a dependent child whose own immigration status qualifies or a qualifying pregnancy. In 2026, a citizen parent with no income, no qualifying pregnancy and one undocumented child receives $0 instead of $5,268 a year.

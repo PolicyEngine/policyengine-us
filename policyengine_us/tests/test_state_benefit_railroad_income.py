@@ -477,12 +477,6 @@ GA_TANF = (
     "1318). These lists reached main after this pull request's last review "
     "round, so a follow-up adds railroad benefits to them."
 )
-IA_FIP = (
-    "Employees' Manual 4-E, page 29, counts railroad retirement as unearned "
-    "income: what the person receives, plus the Medicare premium. This list "
-    "reached main after this pull request's reviews, so a follow-up adds railroad "
-    "benefits to it. PolicyEngine/policyengine-us#13199 tracks it."
-)
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
 _STATE_CODE = "variables/gov/states/"
@@ -513,7 +507,6 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/incapacity/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
-    _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
     _STATE_CODE + "il/dhs/tanf/income/unearned/il_tanf_gross_unearned_income.py": (
         "The parameter list counts railroad_benefits. The file names Social "
         "Security only to add up the parts of a hidden total."

@@ -1575,3 +1575,228 @@
       child: *shared_five
   output:
     il_tanf: [0.0000, 7446.0000]
+
+# 20 CFR 416.1121(a) counts disability benefits: 994 - (900 + 150 - 20) < 0.
+# No SSI, and 900 > 631.
+- name: Mixed totals with a disability benefit that exhausts SSI before the entered totals
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &ssdi_parent
+        <<: *filer
+        age: 35
+        meets_ssi_disability_criteria: true
+        military_retirement_pay_survivors: 10800
+        social_security_disability_reported: 1800
+      child: *five
+      other: &three_totals {<<: *both_totals, social_security: 6000}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+- name: Mixed totals with a disability benefit that exhausts SSI after the entered totals
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *three_totals, filer: *ssdi_parent, child: *five}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+- name: Mixed totals with a disability benefit beside an entered disability benefit
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: *ssdi_parent
+      child: *five
+      other: {<<: *other_ssi, social_security_disability: 2400}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+# 994 - (800 + 150 - 20) = 64 SSI. Child only, 9 x 342 + 3 x 350 = 4,128.
+- name: Mixed totals with a disability benefit that leaves positive SSI
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: {<<: *ssdi_parent, military_retirement_pay_survivors: 9600}
+      child: *five
+      other: *three_totals
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+# 20 CFR 416.1802(b)(1): 1,491 - (800 + 410 + 410 - 20) < 0. No SSI, and
+# 1,620 > 797.
+- name: Mixed totals with two pensions that exhaust a couple's SSI before the entered totals
+  period: 2026
+  input: &ssi_couple
+    people:
+      filer: &ssi_husband
+        age: 34
+        person_id: 1
+        immigration_status: CITIZEN
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        military_retirement_pay: 9600
+        taxable_private_pension_income: 4920
+      partner: &ssi_wife
+        age: 32
+        person_id: 2
+        immigration_status: CITIZEN
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        taxable_private_pension_income: 4920
+      child: &couples_child {<<: *child, age: 5}
+      other: *both_totals
+    marital_units: &couple_and_others
+      couple: {members: [filer, partner]}
+      child: {members: [child]}
+      other: *alone
+    tax_units: {first: *return, second: *alone}
+    spm_units: {first: *unit, second: *alone}
+    households: {first: *house, second: *alone_house}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+- name: Mixed totals with two pensions that exhaust a couple's SSI after the entered totals
+  period: 2026
+  input:
+    people:
+      other: *both_totals
+      filer: *ssi_husband
+      partner: *ssi_wife
+      child: *couples_child
+    marital_units: *couple_and_others
+    tax_units: {first: *alone, second: *return}
+    spm_units: {first: *alone, second: *unit}
+    households: {first: *alone_house, second: *house}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+# 1,491 - (800 + 300 + 300 - 20) = 111 SSI for the couple. Child only, 4,128.
+- name: Mixed totals with two pensions that leave a couple positive SSI
+  period: 2026
+  input:
+    <<: *ssi_couple
+    people:
+      filer: {<<: *ssi_husband, taxable_private_pension_income: 3600}
+      partner: {<<: *ssi_wife, taxable_private_pension_income: 3600}
+      child: *couples_child
+      other: *both_totals
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+# 20 CFR 416.1205(c): 5,000 is above the 2,000 limit, so no SSI. The case
+# keeps both people, 9 x 617 + 3 x 631 = 7,446.
+- name: Mixed totals with savings above the SSI limit before the entered resources
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &saver
+        <<: *filer
+        age: 35
+        meets_ssi_disability_criteria: true
+        bank_account_assets: 5000
+      child: *five
+      other: &resource_total {<<: *other_ssi, ssi_countable_resources: 500}
+  output:
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Mixed totals with savings above the SSI limit after the entered resources
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *resource_total, filer: *saver, child: *five}
+  output:
+    il_tanf: [0.0000, 7446.0000]
+
+# Nobody in this home has savings, so 994 SSI. Child only, 4,128.
+- name: Mixed totals without savings beside the entered resources
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: {<<: *filer, age: 35, meets_ssi_disability_criteria: true}
+      child: *five
+      other: *resource_total
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+# 994 - (300 - 20) = 714 SSI, and 1,000 is below the 2,000 limit. The SSI
+# filer and the pension stay out. The claimed parent and the child get
+# 9 x 617 + 3 x 631 = 7,446.
+- name: Mixed totals with savings below the SSI limit before the entered resources
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: &small_saver
+        <<: *filer
+        age: 35
+        meets_ssi_disability_criteria: true
+        taxable_private_pension_income: 3600
+        bank_account_assets: 1000
+      partner: *claimed_partner
+      child: *shared_five
+      other: &pension_and_resources {<<: *resource_total, pension_income: 7200}
+  output:
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Mixed totals with savings below the SSI limit after the entered resources
+  period: 2026
+  input:
+    <<: *family_last
+    people:
+      other: *pension_and_resources
+      filer: *small_saver
+      partner: *claimed_partner
+      child: *shared_five
+  output:
+    il_tanf: [0.0000, 7446.0000]
+
+# 1,200 - 20 > 994. No SSI, and 1,200 > 631.
+- name: Mixed totals with a pension beside entered SSI unearned income
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer:
+        <<: *filer
+        age: 35
+        meets_ssi_disability_criteria: true
+        taxable_private_pension_income: 14400
+      child: *five
+      other: {<<: *other_ssi, ssi_unearned_income: 1200}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+# 994 - (300 - 20) = 714 SSI, so the filer leaves the case with the
+# disability benefit. The claimed parent and the child get 7,446.
+- name: Mixed totals with a filer on SSI and a claimed parent before the entered totals
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: &ssdi_filer
+        <<: *filer
+        age: 35
+        meets_ssi_disability_criteria: true
+        social_security_disability_reported: 3600
+      partner: *claimed_partner
+      child: *shared_five
+      other: *three_totals
+  output:
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Mixed totals with a filer on SSI and a claimed parent after the entered totals
+  period: 2026
+  input:
+    <<: *family_last
+    people:
+      other: *three_totals
+      filer: *ssdi_filer
+      partner: *claimed_partner
+      child: *shared_five
+  output:
+    il_tanf: [0.0000, 7446.0000]
