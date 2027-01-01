@@ -181,8 +181,12 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     # adult on SSI is a payee even below the imputed grandparent age gap.
     parent_1, parent_2 = co_resident_parent_indices(person, period)
     absent = complete & (parent_1 < 0) & (parent_2 < 0)
-    all_absent = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~absent)
-    relative |= all_absent & nv_tanf_on_ssi(person, period)
+    has_child = person.spm_unit.any(child)
+    all_absent = has_child & ~person.spm_unit.any(child & ~absent)
+    # A-332(1): a sole adult on SSI reporting no own children can be the
+    # payee at any age gap. A parent identified below still takes precedence.
+    sole_caregiver = has_child & (person.spm_unit.sum(~child) == 1) & no_children
+    relative |= (all_absent | sole_caregiver) & nv_tanf_on_ssi(person, period)
     relative &= ~child & ~identified_parent
     other_parents = ~person.spm_unit.any(
         child & ~complete

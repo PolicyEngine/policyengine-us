@@ -1335,3 +1335,92 @@
   output:
     # A-630.1 and C-140: $418 x (0, 9, 9, 9, 12, 12, 0) eligible months.
     nv_tanf: [0, 3762, 3762, 3762, 5016, 5016, 0]
+
+- name: A sole SSI caregiver reports zero own children beside a parent
+  keywords: [ssi_own_count]
+  period: 2026
+  input:
+    people:
+      aunt: &no_own {age: 39, receives_ssi: true, nv_tanf_is_assistance_unit_member: false, own_children_in_household: 0}
+      niece: &four_years {age: 4}
+      parent: &one_own {<<: *no_own, own_children_in_household: 1}
+      son: *four_years
+    spm_units:
+      a: &aunt_case {members: [aunt, niece]}
+      b: &parent_case {members: [parent, son]}
+    households:
+      a: &aunt_house {<<: *aunt_case, state_code: NV}
+      b: &parent_house {<<: *parent_case, state_code: NV}
+  output:
+    # A-332(1) and C-140: 12 x $418 with a relative, 12 x $254 with a parent on SSI.
+    nv_tanf: [5016.0000, 3048.0000]
+
+- name: A parent beside a sole SSI caregiver in reverse order
+  keywords: [ssi_own_count]
+  period: 2026
+  input:
+    people: {parent: *one_own, son: *four_years, aunt: *no_own, niece: *four_years}
+    spm_units: {b: *parent_case, a: *aunt_case}
+    households: {b: *parent_house, a: *aunt_house}
+  output:
+    # A-332(1) and C-140: 12 x $254 with a parent, 12 x $418 with a relative.
+    nv_tanf: [3048.0000, 5016.0000]
+
+- name: A sole SSI caregiver reports zero own children with two or three children in care
+  keywords: [ssi_own_count]
+  period: 2026
+  input:
+    people:
+      aunt2: *no_own
+      a: *four_years
+      b: &five_years {age: 5}
+      aunt3: *no_own
+      c: *four_years
+      d: *five_years
+      e: {age: 6}
+    spm_units:
+      two: &two_in_care {members: [aunt2, a, b]}
+      three: &three_in_care {members: [aunt3, c, d, e]}
+    households:
+      two: {<<: *two_in_care, state_code: NV}
+      three: {<<: *three_in_care, state_code: NV}
+  output:
+    # A-332(1) and C-140: 12 x $478 for two children and 12 x $538 for three.
+    nv_tanf: [5736.0000, 6456.0000]
+
+- name: Missing own child counts keep the age fallback and a named parent overrides zero
+  keywords: [ssi_own_count]
+  period: 2026
+  input:
+    people:
+      unknown: &blank_count {age: 39, receives_ssi: true, nv_tanf_is_assistance_unit_member: false}
+      a: *four_years
+      younger: {<<: *blank_count, age: 49}
+      b: *five_years
+      exact: {<<: *blank_count, age: 50}
+      c: *five_years
+      older: {<<: *blank_count, age: 51}
+      d: *five_years
+      aunt: *no_own
+      dad: {age: 35, person_id: 91}
+      e: {age: 4, parent_1_id: 91}
+      mom: {<<: *no_own, person_id: 92}
+      f: {age: 4, parent_2_id: 92}
+    spm_units:
+      a: &gap35_case {members: [unknown, a]}
+      b: &gap44_case {members: [younger, b]}
+      c: &gap45_case {members: [exact, c]}
+      d: &gap46_case {members: [older, d]}
+      e: &named_dad {members: [aunt, dad, e]}
+      f: &named_mom {members: [mom, f]}
+    households:
+      a: {<<: *gap35_case, state_code: NV}
+      b: {<<: *gap44_case, state_code: NV}
+      c: {<<: *gap45_case, state_code: NV}
+      d: {<<: *gap46_case, state_code: NV}
+      e: {<<: *named_dad, state_code: NV}
+      f: {<<: *named_mom, state_code: NV}
+  output:
+    # A-332 and C-140: 12 x $254 for a child alone, $418 monthly with a
+    # presumed relative (gaps 45 and 46), or $320 monthly with a father in the case.
+    nv_tanf: [3048.0000, 3048.0000, 5016.0000, 5016.0000, 3840.0000, 3048.0000]
