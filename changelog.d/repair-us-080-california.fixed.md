@@ -1,3 +1,0 @@
-California Medi-Cal now deducts the health insurance premiums of dependents under 21 from the income of an aged or disabled applicant with an individual budget. With a $24,000 pension and a $3,600 premium for a child, countable income in 2026 is $20,160 instead of $23,760.
-California no longer pays the nonmedical out-of-home care supplement to SSI recipients who live with an ineligible spouse. A recipient of 70 without other income gets a state supplement of $2,879.28 instead of $7,584.84 in 2026.
-California's cash aid for immigrants now counts the in-kind support of a spouse at home when only California records the other spouse's medical placement. With full support that spouse gets $10,831.28 instead of $14,807.28 in 2026.

@@ -1,3 +1,29 @@
+## [2.306.25] - 2027-01-01
+
+### Fixed
+
+- D.C.’s child care subsidy now excludes a grandmother or aunt and her own child from a toddler’s family when parent IDs show whose child that is, the applicant doesn't claim the child, and the relative isn't a parent of another child or dependent in the toddler's family. A mother earning $26,000 who lives with her toddler, her mother earning $90,000 and her 15-year-old brother can receive $11,838 a year instead of $0. A blank second parent ID now adds only adults who could be that parent and their family members.
+- Indiana child care vouchers now use the applicant family for income, size and
+  activity checks. In 2024 a mother living with her own mother can receive up to
+  $21,632 more. Excluding a grown son without wages can reduce the voucher by
+  $1,515.80. Counting a nonworking parent on the other parent's return can
+  reduce it by $21,632 when that parent has no other qualifying activity.
+  Parent IDs and marital units identify applicants. A count in
+  `own_children_in_household` above the number of children whose IDs name the
+  adult keeps that adult in the family but doesn't ask a dependent for an
+  activity.
+  An unnamed unmarried father at least 16 years older than the mother can be
+  mistaken for a grandfather, overstating the voucher by $21,632 in the example.
+  Enter his person ID as the child's `parent_1_id` or `parent_2_id` to include him.
+
+  Indiana HIP POWER Account contributions now apply only to eligible adults who
+  take up Medicaid and only for the months of collection, two of them in 2020.
+  In 2020 this reduces a $240 annual charge to $40 and a $180 charge to $30.
+- California Medi-Cal now deducts the health insurance premiums of dependents under 21 from the income of an aged or disabled applicant with an individual budget. With a $24,000 pension and a $3,600 premium for a child, countable income in 2026 is $20,160 instead of $23,760.
+  California no longer pays the nonmedical out-of-home care supplement to SSI recipients who live with an ineligible spouse. A recipient of 70 without other income gets a state supplement of $2,879.28 instead of $7,584.84 in 2026.
+  California's cash aid for immigrants now counts the in-kind support of a spouse at home when only California records the other spouse's medical placement. With full support that spouse gets $10,831.28 instead of $14,807.28 in 2026.
+
+
 ## [2.306.24] - 2027-01-01
 
 ### Fixed
