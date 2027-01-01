@@ -1,5 +1,19 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.mn.dcyf.ccap.mn_ccap_family_member import (
+    family_size,
+)
+
+
+def _annual_smi(spm_unit, year, parameters):
+    # Keep the annual SMI input for families whose size has not changed.
+    size = family_size(spm_unit, year)
+    state = spm_unit.household("state_code_str", year)
+    return where(
+        size == spm_unit("spm_unit_size", year),
+        spm_unit("hhs_smi", year),
+        smi(size, state, year, parameters),
+    )
 
 
 def _whole_dollars(amount):
@@ -50,7 +64,7 @@ class mn_ccap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
-        annual_smi = spm_unit("hhs_smi", period.this_year)
+        annual_smi = _annual_smi(spm_unit, period.this_year, parameters)
         rate = _smi_rate(spm_unit, period, parameters)
         limit = annual_smi * rate
         if period.start.year == 2025:
@@ -63,10 +77,10 @@ class mn_ccap_income_eligible(Variable):
     def formula_2025_10_01(spm_unit, period, parameters):
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
         rate = _smi_rate(spm_unit, period, parameters)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = family_size(spm_unit, period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         current_smi = smi(size, state, period, parameters)
-        annual_smi = spm_unit("hhs_smi", period.this_year)
+        annual_smi = _annual_smi(spm_unit, period.this_year, parameters)
         limit = where(
             spm_unit("mn_ccap_enrolled", period)
             & ~spm_unit("mn_ccap_at_redetermination", period),
@@ -77,13 +91,13 @@ class mn_ccap_income_eligible(Variable):
 
     def formula_2026_01_01(spm_unit, period, parameters):
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
-        annual_smi = spm_unit("hhs_smi", period.this_year)
+        annual_smi = _annual_smi(spm_unit, period.this_year, parameters)
         rate = _smi_rate(spm_unit, period, parameters)
         return countable_income <= _published_limit(annual_smi, rate)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = family_size(spm_unit, period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         current_smi = smi(size, state, period, parameters)
         rate = _smi_rate(spm_unit, period, parameters)

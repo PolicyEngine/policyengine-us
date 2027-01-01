@@ -12,4 +12,9 @@ class mn_ccap_gross_unearned_income(Variable):
         "https://www.revisor.mn.gov/statutes/cite/256P.06",
         "https://www.revisor.mn.gov/rules/3400.0170/",
     )
-    adds = "gov.states.mn.dcyf.ccap.income.countable_income.unearned"
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.mn.dcyf.ccap.income.countable_income
+        person = spm_unit.members
+        member = person("mn_ccap_family_member", period)
+        return spm_unit.sum(add(person, period, p.unearned) * member)
