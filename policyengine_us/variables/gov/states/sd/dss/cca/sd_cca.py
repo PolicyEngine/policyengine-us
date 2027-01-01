@@ -48,7 +48,11 @@ def regular_ceiling(person, period, p):
     hours = max_(person("childcare_hours_per_week", period.this_year), 0)
     if p.uses_weekly_rates:
         weekly_rate = person("sd_cca_weekly_rate", period)
-        return weekly_rate.astype(np.float64) * (hours > 0) * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+        return (
+            weekly_rate.astype(np.float64)
+            * (hours > 0)
+            * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+        )
     if not p.hourly.available:
         return person.filled_array(0)
     # Section 8 rounds weekly need up after converting to monthly hours.
@@ -78,7 +82,12 @@ def limited_time_ceiling(person, period, p, service):
         default=p.weekly.licensed_center[region].SCHOOL_AGE.LIMITED_TIME,
     )
     approved = person("sd_cca_special_needs_rate_approved", period)
-    return rate * where(approved, p.special_needs_multiplier, 1) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    return (
+        rate
+        * where(approved, p.special_needs_multiplier, 1)
+        * WEEKS_IN_YEAR
+        / MONTHS_IN_YEAR
+    )
 
 
 class sd_cca(Variable):
@@ -123,7 +132,9 @@ class sd_cca(Variable):
         charges = stored_cents(person("after_school_expenses", year))
         after_school = max_(charges, 0) / (100 * MONTHS_IN_YEAR)
         no_hours = person("childcare_hours_per_week", year) <= 0
-        limit = where(no_hours, limited_time_ceiling(person, period, p, service), ceiling)
+        limit = where(
+            no_hours, limited_time_ceiling(person, period, p, service), ceiling
+        )
         covered = min_(after_school, limit) * school_age * is_eligible_child
         actual_expenses = actual_expenses + spm_unit.sum(covered)
         # Entered hours already count toward the family ceiling. Only the
