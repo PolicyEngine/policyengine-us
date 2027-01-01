@@ -13,5 +13,5 @@ class ut_fep_assistance_unit_size(Variable):
     defined_for = StateCode.UT
 
     def formula(spm_unit, period, parameters):
-        excluded = spm_unit.members("ut_fep_left_out_for_ssi", period)
+        excluded = spm_unit.members("ut_fep_excluded", period)
         return max_(spm_unit("spm_unit_size", period) - spm_unit.sum(excluded), 0)

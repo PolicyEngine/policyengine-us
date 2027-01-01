@@ -1,0 +1,143 @@
+# R986-200-205(1) and DWS Table 1. Each adult lives outside the
+# parent's marriage unless the marital unit explicitly pairs them.
+- name: Parent and child with an unrelated adult without earnings
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      a: {age: 32, person_id: 2, own_children_in_household: 0}
+      c: {age: 6, person_id: 3, parent_1_id: 1}
+    tax_units:
+      f: {members: [p, c]}
+      other: {members: [a]}
+    spm_units:
+      f: {members: [p, a, c]}
+    households:
+      h: {members: [p, a, c], state_code: UT}
+  output:
+    ut_fep: 6372.0000  # 12 * 531
+
+- name: Parent and child with an unrelated adult earning 24000
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      a: {age: 32, person_id: 2, own_children_in_household: 0, employment_income: 24000}
+      c: {age: 6, person_id: 3, parent_1_id: 1}
+    tax_units:
+      f: {members: [p, c]}
+      other: {members: [a]}
+    spm_units:
+      f: {members: [p, a, c]}
+    households:
+      h: {members: [p, a, c], state_code: UT}
+  output:
+    ut_fep: 6372.0000  # 12 * 531, all 24000 outside the case
+
+- name: Nonparents with and without wages followed by a possible second parent
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      a: {age: 32, person_id: 2, own_children_in_household: 0}
+      c: {age: 6, person_id: 3, parent_1_id: 1}
+      q: {age: 35, person_id: 1}
+      b: {age: 32, person_id: 2, own_children_in_household: 0, employment_income: 24000}
+      d: {age: 6, person_id: 3, parent_1_id: 1}
+      r: {age: 35, person_id: 1}
+      x: {age: 32, person_id: 2}
+      e: {age: 6, person_id: 3, parent_1_id: 1}
+    tax_units:
+      f: {members: [p, c]}
+      a: {members: [a]}
+      g: {members: [q, d]}
+      b: {members: [b]}
+      h: {members: [r, e]}
+      x: {members: [x]}
+    spm_units:
+      f: {members: [p, a, c]}
+      g: {members: [q, b, d]}
+      h: {members: [r, x, e]}
+    households:
+      f: {members: [p, a, c], state_code: UT}
+      g: {members: [q, b, d], state_code: UT}
+      h: {members: [r, x, e], state_code: UT}
+  output:
+    ut_fep: [6372.0000, 6372.0000, 7944.0000]  # 12 * [531, 531, 662]
+
+- name: Possible second parent followed by nonparents with and without wages
+  period: 2026
+  input:
+    people:
+      r: {age: 35, person_id: 1}
+      x: {age: 32, person_id: 2}
+      e: {age: 6, person_id: 3, parent_1_id: 1}
+      q: {age: 35, person_id: 1}
+      b: {age: 32, person_id: 2, own_children_in_household: 0, employment_income: 24000}
+      d: {age: 6, person_id: 3, parent_1_id: 1}
+      p: {age: 35, person_id: 1}
+      a: {age: 32, person_id: 2, own_children_in_household: 0}
+      c: {age: 6, person_id: 3, parent_1_id: 1}
+    tax_units:
+      h: {members: [r, e]}
+      x: {members: [x]}
+      g: {members: [q, d]}
+      b: {members: [b]}
+      f: {members: [p, c]}
+      a: {members: [a]}
+    spm_units:
+      h: {members: [r, x, e]}
+      g: {members: [q, b, d]}
+      f: {members: [p, a, c]}
+    households:
+      h: {members: [r, x, e], state_code: UT}
+      g: {members: [q, b, d], state_code: UT}
+      f: {members: [p, a, c], state_code: UT}
+  output:
+    ut_fep: [7944.0000, 6372.0000, 6372.0000]  # 12 * [662, 531, 531]
+
+- name: Counts identify a nonparent but preserve a stepparent and a relative raising a child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1}
+      other: {age: 32, own_children_in_household: 0, social_security: 2400}
+      child: {age: 6}
+      married: {age: 35, own_children_in_household: 1}
+      spouse: {age: 32, own_children_in_household: 0}
+      stepchild: {age: 6}
+      aunt: {age: 35, own_children_in_household: 0}
+      niece: {age: 6}
+    tax_units:
+      f: {members: [parent, child]}
+      other: {members: [other]}
+      g: {members: [married, spouse, stepchild]}
+      h: {members: [aunt, niece]}
+    spm_units:
+      f: {members: [parent, other, child]}
+      g: {members: [married, spouse, stepchild]}
+      h: {members: [aunt, niece]}
+    households:
+      f: {members: [parent, other, child], state_code: UT}
+      g: {members: [married, spouse, stepchild], state_code: UT}
+      h: {members: [aunt, niece], state_code: UT}
+  output:
+    ut_fep: [6372.0000, 7944.0000, 6372.0000]  # 12 * [531, 662, 531], excluding 2400
+
+- name: Two named parents and their child live with a third adult
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      q: {age: 34, person_id: 2}
+      c: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      other: {age: 32, person_id: 4}
+    tax_units:
+      f: {members: [p, q, c]}
+      other: {members: [other]}
+    spm_units:
+      f: {members: [p, q, c, other]}
+    households:
+      f: {members: [p, q, c, other], state_code: UT}
+  output:
+    ut_fep: 7944.0000  # 12 * 662 for the three family members

@@ -1,0 +1,1 @@
+Utah Family Employment Program benefits now exclude adults and their income when family records show they are neither a child's parent nor a parent's spouse. In 2026, a parent and child with no income receive $6,372 a year whether an unrelated adult earns $24,000 or nothing.
