@@ -55,17 +55,6 @@ class in_military_retirement_deduction_person(Variable):
 
         surviving_spouse = person("is_surviving_spouse", period)
         military_retirement = retirement_pay + survivor_pay * surviving_spouse
-        # Schedule 2, line 7 gives service pay first use of each filer's cap.
-        if p.shared_cap_min_age:
-            cap = (
-                parameters(period)
-                .gov.states["in"]
-                .tax.income.deductions.military_service.max
-            )
-            service = person("military_service_income", period)
-            remaining = max_(0, cap - max_(0, service))
-            eligible = head_or_spouse & (person("age", period) >= p.shared_cap_min_age)
-            return min_(military_retirement, remaining) * eligible
         excess = max_(0, military_retirement - p.base)
         person_deduction = min_(military_retirement, p.base) + p.excess_rate * excess
         if p.shares_service_limit:
@@ -85,7 +74,9 @@ class in_military_retirement_deduction_person(Variable):
             age = where(entered, period.start.year - birth_year, person("age", period))
             # Fill only missing ages, newest reported birth year first.
             missing = ~(entered | reported(person, "age", period))
-            years = person.get_holder("birth_year").get_known_periods()
+            years = person.get_holder("birth_year").get_input_periods(
+                person.simulation.branch_name
+            )
             for prior in sorted(years, reverse=True):
                 if prior.start.year >= period.start.year:
                     continue
