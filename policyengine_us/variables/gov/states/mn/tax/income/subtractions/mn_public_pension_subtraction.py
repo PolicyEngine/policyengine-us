@@ -8,8 +8,9 @@ class mn_public_pension_subtraction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.taxformfinder.org/forms/2021/2021-minnesota-form-m1m.pdf",
-        "https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m-22.pdf",
+        "https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.34",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1qpen-25.pdf#page=2",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1qpen-26.pdf#page=2",
     )
     defined_for = StateCode.MN
 
@@ -17,13 +18,13 @@ class mn_public_pension_subtraction(Variable):
         # Only pension payments included in federal AGI qualify, which
         # excludes dependents' income; dependents report it on their own
         # return.
-        taxable_public_pension_income = tax_unit_non_dep_sum(
-            "taxable_public_pension_income", tax_unit, period
+        qualified_pension_income = tax_unit_non_dep_sum(
+            "mn_qualified_public_pension_income", tax_unit, period
         )
         p = parameters(period).gov.states.mn.tax.income.subtractions.pension_income
         filing_status = tax_unit("filing_status", period)
         cap = p.cap[filing_status]
-        capped_pension_income = min_(taxable_public_pension_income, cap)
+        capped_pension_income = min_(qualified_pension_income, cap)
         agi = tax_unit("adjusted_gross_income", period)
         agi_threshold = p.reduction.start[filing_status]
         excess = max_(0, agi - agi_threshold)

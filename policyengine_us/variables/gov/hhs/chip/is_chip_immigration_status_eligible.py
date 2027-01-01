@@ -41,8 +41,11 @@ class is_chip_immigration_status_eligible(Variable):
         child_eligible_regardless_of_status = age < regardless.child_age_limit[state]
         # Some states cover undocumented children in CHIP alone. These
         # children pass the Medicaid immigration test only through the
-        # pregnancy term.
-        undocumented = status == status.possible_values.UNDOCUMENTED
+        # pregnancy term. Asylum applicants without lawful presence follow the
+        # same rules.
+        undocumented = (status == status.possible_values.UNDOCUMENTED) | person(
+            "is_asylum_applicant_without_lawful_presence", period
+        )
         undocumented_child = (
             undocumented
             & p.chip.undocumented.child[state].astype(bool)

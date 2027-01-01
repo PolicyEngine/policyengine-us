@@ -1,0 +1,156 @@
+# "For Wisconsin, you must use your 2021 earned income to compute your federal
+# earned income tax credit" (2021 Form 1 instructions, page 26). The state pays
+# 4% for one child, 11% for two and 34% for three or more. No rule for 2020 is
+# confirmed, so that year keeps the federal credit.
+- name: 2021 Wisconsin takes 2021 earnings although the federal credit takes those of 2019
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1: {age: 40, employment_income: {2019: 16_643, 2021: 0}}
+      spouse_1: {age: 39}
+      child_1a: {age: 5, is_tax_unit_dependent: true}
+      child_1b: {age: 7, is_tax_unit_dependent: true}
+      child_1c: {age: 9, is_tax_unit_dependent: true}
+      head_2: {age: 40, employment_income: {2019: 11_000, 2021: 1_750}}
+      spouse_2: {age: 39}
+      child_2: {age: 5, is_tax_unit_dependent: true}
+      head_3: {age: 40, employment_income: {2019: 15_000, 2021: 10_000}}
+      spouse_3: {age: 39}
+      child_3a: {age: 5, is_tax_unit_dependent: true}
+      child_3b: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1, child_1a, child_1b, child_1c], takes_up_eitc: true}
+      unit_2: {members: [head_2, spouse_2, child_2], takes_up_eitc: true}
+      unit_3: {members: [head_3, spouse_3, child_3a, child_3b], takes_up_eitc: true}
+    marital_units:
+      couple_1: {members: [head_1, spouse_1]}
+      couple_2: {members: [head_2, spouse_2]}
+      couple_3: {members: [head_3, spouse_3]}
+    households:
+      home_1: {members: [head_1, spouse_1, child_1a, child_1b, child_1c], state_code: WI}
+      home_2: {members: [head_2, spouse_2, child_2], state_code: WI}
+      home_3: {members: [head_3, spouse_3, child_3a, child_3b], state_code: WI}
+  output:
+    # The federal choice of 2019 earnings gives all three the maximum:
+    # 45% x 16,643 > 6,728, 34% x 11,000 > 3,618, 40% x 15,000 > 5,980.
+    eitc: [6_728, 3_618, 5_980]
+    # 34% of 0, 4% of 34% x 1,750 = 595, and 11% of 40% x 10,000 = 4,000.
+    wi_earned_income_credit: [0, 23.80, 440]
+
+- name: 2021 Wisconsin families without 2019 earnings do not move
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1: {age: 40}
+      spouse_1: {age: 39}
+      child_1a: {age: 5, is_tax_unit_dependent: true}
+      child_1b: {age: 7, is_tax_unit_dependent: true}
+      child_1c: {age: 9, is_tax_unit_dependent: true}
+      head_2: {age: 40, employment_income: 1_750}
+      spouse_2: {age: 39}
+      child_2: {age: 5, is_tax_unit_dependent: true}
+      head_3: {age: 40, employment_income: 10_000}
+      spouse_3: {age: 39}
+      child_3a: {age: 5, is_tax_unit_dependent: true}
+      child_3b: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1, child_1a, child_1b, child_1c], takes_up_eitc: true}
+      unit_2: {members: [head_2, spouse_2, child_2], takes_up_eitc: true}
+      unit_3: {members: [head_3, spouse_3, child_3a, child_3b], takes_up_eitc: true}
+    marital_units:
+      couple_1: {members: [head_1, spouse_1]}
+      couple_2: {members: [head_2, spouse_2]}
+      couple_3: {members: [head_3, spouse_3]}
+    households:
+      home_1: {members: [head_1, spouse_1, child_1a, child_1b, child_1c], state_code: WI}
+      home_2: {members: [head_2, spouse_2, child_2], state_code: WI}
+      home_3: {members: [head_3, spouse_3, child_3a, child_3b], state_code: WI}
+  output:
+    eitc: [0, 595, 4_000]
+    wi_earned_income_credit: [0, 23.80, 440]
+
+- name: 2021 one Wisconsin family's 2019 earnings do not change another family's credit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1: {age: 40, employment_income: {2019: 11_000, 2021: 1_750}}
+      spouse_1: {age: 39}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      parent_2: {age: 40, employment_income: 10_000}
+      child_2a: {age: 5, is_tax_unit_dependent: true}
+      child_2b: {age: 7, is_tax_unit_dependent: true}
+      parent_3: {age: 40, employment_income: {2019: 15_000, 2021: 10_000}}
+      child_3a: {age: 5, is_tax_unit_dependent: true}
+      child_3b: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1, child_1], takes_up_eitc: true}
+      unit_2: {members: [parent_2, child_2a, child_2b], takes_up_eitc: true}
+      unit_3: {members: [parent_3, child_3a, child_3b], takes_up_eitc: false}
+    marital_units:
+      couple_1: {members: [head_1, spouse_1]}
+    households:
+      home_1: {members: [head_1, spouse_1, child_1], state_code: WI}
+      home_2: {members: [parent_2, child_2a, child_2b], state_code: WI}
+      home_3: {members: [parent_3, child_3a, child_3b], state_code: WI}
+  output:
+    # The third family doesn't claim the federal credit.
+    eitc: [3_618, 4_000, 0]
+    wi_earned_income_credit: [23.80, 440, 0]
+
+- name: 2021 Wisconsin credit limited by other income is the same with either year's earnings
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: {2019: 15_000, 2021: 10_800}, taxable_private_pension_income: 20_000}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child], takes_up_eitc: true}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # 3,618 - 15.98% x (30,800 - 19,520) = 1,815.456, x 4%.
+    eitc: 1_815.456
+    wi_earned_income_credit: 72.61824
+
+- name: 2022 Wisconsin and the federal credit both take 2022 earnings
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: {2019: 15_000, 2022: 10_000}}
+      spouse: {age: 39}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      child_2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], takes_up_eitc: true}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: WI}
+  output:
+    # 40% x 10,000 = 4,000, x 11%.
+    eitc: 4_000
+    wi_earned_income_credit: 440
+
+- name: 2020 Wisconsin keeps following the federal credit
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: {2019: 11_000, 2020: 1_750}}
+      spouse: {age: 39}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [head, spouse, child], takes_up_eitc: true}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse, child], state_code: WI}
+  output:
+    # The maximum for one child in 2020, x 4%.
+    eitc: 3_584
+    wi_earned_income_credit: 143.36

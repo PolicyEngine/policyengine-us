@@ -1,0 +1,17 @@
+description: Montana uses this indicator to determine whether the department's sliding fee scale, rather than the rule's text, sets how income is compared with the limit under the Best Beginnings Child Care Scholarship program.
+# ARM 37.80.202(1) and (2) admit income "below" each share of the guideline. From July
+# 1, 2023, the model follows the statute and the department's scale, which prints each
+# limit to the nearest dollar and includes a family at that income.
+values:
+  2015-01-01: false
+  2023-07-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Montana CCAP sliding fee scale in effect
+  reference:
+    - title: Best Beginnings Child Care Sliding Fee Scale (document header "Effective 07-01-2025"; URL filename says 2023)
+      href: https://dphhs.mt.gov/assets/ecfsd/childcare/policymanual/SlidingFeeScale07012023.pdf#page=1
+    - title: Mont. Admin. R. 37.80.202(1)-(2)
+      href: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.80.202

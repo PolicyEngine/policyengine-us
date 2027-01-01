@@ -214,11 +214,11 @@
         members: [person1]
         state_code: MS
   output:
-    # An incomplete entry: a paid benefit year has a WBA. 8 x 0 = 0 must not pass
-    # every claimant.
-    ms_ui_meets_requalifying_test: false
-    ms_ui_monetarily_eligible: false
-    ms_ui: 0
+    # Without the prior amount, 100000 >= 8 x 235 = 1880.
+    # Benefit = 900 (9 x 100).
+    ms_ui_meets_requalifying_test: true
+    ms_ui_monetarily_eligible: true
+    ms_ui: 900
 
 - name: Case 9, pay entered only as pay from any work does not count.
   period: 2026
@@ -1328,13 +1328,15 @@
   output:
     # Each person repeats the claimant of the case named beside them, with
     # the earlier year marked in both inputs. The result is the same.
+    # Without the prior amount, 100000 >= 8 x 235 = 1880.
+    # Benefit = 900 (9 x 100).
     ms_ui_meets_requalifying_test:
       - true # Case 1
       - false # Case 2
       - false # Case 3
       - true # Case 4
       - false # Case 5
-      - false # Case 8
+      - true # Case 8
       - false # Case 9
       - true # Case 10
       - true # Case 11
@@ -1350,7 +1352,7 @@
       - false # Case 3
       - true # Case 4
       - false # Case 5
-      - false # Case 8
+      - true # Case 8
       - false # Case 9
       - true # Case 10
       - false # Case 11
@@ -1366,7 +1368,7 @@
       - 0 # Case 3
       - 2_115 # Case 4
       - 0 # Case 5
-      - 0 # Case 8
+      - 900 # Case 8
       - 0 # Case 9
       - 270 # Case 10
       - 0 # Case 11
@@ -1936,8 +1938,8 @@
     #   < 40 x 100, and 1 quarter < 2. For person 6, 779.99 / 26 is cut to 29, below the
     #   minimum of 30, so the WBA is 0.
     # - 9 claims no week and 10 only the unpaid waiting week, so neither is paid.
-    # - 11 to 13 are incomplete entries. With no prior amount, they fail whatever else
-    #   is entered.
+    # - 11 to 13 are incomplete entries. With no prior amount, their insured wages fall short
+    #   of 8 x 235 = 1,880.
     ms_ui_meets_requalifying_test:
       - true
       - false
@@ -2936,3 +2938,19 @@
       - 0
       - 0
       - 0
+
+- name: Missing prior weekly amount at the highest possible threshold in 2026
+  period: 2026
+  input:
+    state_code: [MS, MS, MS]
+    ms_ui_high_quarter_wages: [4160, 4160, 4160]
+    ms_ui_base_period_wages: [12480, 12480, 12480]
+    ms_ui_quarters_with_wages: [3, 3, 3]
+    weeks_unemployed: [10, 10, 10]
+    unemployment_insurance_received_in_prior_benefit_year: [true, true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [1879.99, 1880, 2100]
+  output:
+    # 8 x 235 = 1880. The claim year maximum does not raise the test.
+    ms_ui_meets_requalifying_test: [false, true, true]
+    # 9 x 160 = 1440.
+    ms_ui: [0, 1440, 1440]

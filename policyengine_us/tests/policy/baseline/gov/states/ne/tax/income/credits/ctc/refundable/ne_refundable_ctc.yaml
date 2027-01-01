@@ -309,3 +309,379 @@
   output:
     ne_refundable_ctc_total_household_income: 75_000
     ne_refundable_ctc: 2_000
+
+- name: Subsidy covers the entire bill and a sibling attends for free
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 60000}
+      mother: {age: 17, person_id: 2, parent_1_id: 1, employment_income: 13200}
+      baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        pre_subsidy_childcare_expenses: 6000
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+      child:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 0
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      grandparent: {members: [grandparent, mother, baby, child]}
+    spm_units:
+      unit: {members: [grandparent, mother, baby, child]}
+    households:
+      home:
+        members: [grandparent, mother, baby, child]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 4000, ne_child_care_subsidies: 6000}
+
+- name: No provider for the four year old in any month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 60000}
+      mother: {age: 17, person_id: 2, parent_1_id: 1, employment_income: 13200}
+      baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        pre_subsidy_childcare_expenses: 6000
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+      child:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 0
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+        ne_child_care_subsidy_provider_type:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+          2026-08: NONE
+          2026-09: NONE
+          2026-10: NONE
+          2026-11: NONE
+          2026-12: NONE
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      grandparent: {members: [grandparent, mother, baby, child]}
+    spm_units:
+      unit: {members: [grandparent, mother, baby, child]}
+    households:
+      home:
+        members: [grandparent, mother, baby, child]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 2000}
+
+- name: No attendance for the four year old
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 60000}
+      mother: {age: 17, person_id: 2, parent_1_id: 1, employment_income: 13200}
+      baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        pre_subsidy_childcare_expenses: 6000
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+      child:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 0
+        childcare_attending_days_per_month: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      grandparent: {members: [grandparent, mother, baby, child]}
+    spm_units:
+      unit: {members: [grandparent, mother, baby, child]}
+    households:
+      home:
+        members: [grandparent, mother, baby, child]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 2000}
+
+- name: Minor parent pays nothing after subsidy
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 55200}
+      mother: {age: 17, person_id: 2, parent_1_id: 1, employment_income: 14400}
+      baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        pre_subsidy_childcare_expenses: 1200
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+    tax_units:
+      grandparent: {members: [grandparent, mother, baby]}
+    spm_units:
+      unit: {members: [grandparent, mother, baby]}
+    households:
+      home:
+        members: [grandparent, mother, baby]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 2000, ne_child_care_subsidies: 1200}
+
+- name: Cash aid waives the entire family fee
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 26400}
+      baby:
+        age: 3
+        person_id: 2
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 6000
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      parent: {members: [parent]}
+      baby: {members: [baby]}
+    tax_units:
+      parent: {members: [parent, baby]}
+    spm_units:
+      unit:
+        members: [parent, baby]
+        receives_tanf:
+          2024-01: true
+          2024-02: true
+          2024-03: true
+          2024-04: true
+          2024-05: true
+          2024-06: true
+          2024-07: true
+          2024-08: true
+          2024-09: true
+          2024-10: true
+          2024-11: true
+          2024-12: true
+    households:
+      home:
+        members: [parent, baby]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 2000, ne_child_care_subsidies: 6000}
+
+- name: Family pays a fee and keeps the credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 26400}
+      baby:
+        age: 3
+        person_id: 2
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 6000
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      parent: {members: [parent]}
+      baby: {members: [baby]}
+    tax_units:
+      parent: {members: [parent, baby]}
+    spm_units:
+      unit: {members: [parent, baby]}
+    households:
+      home:
+        members: [parent, baby]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 2000, ne_child_care_subsidies: 4152}
+
+- name: Above poverty without care
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 26400}
+      baby:
+        age: 3
+        person_id: 2
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 0
+        childcare_attending_days_per_month: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      parent: {members: [parent]}
+      baby: {members: [baby]}
+    tax_units:
+      parent: {members: [parent, baby]}
+    spm_units:
+      unit: {members: [parent, baby]}
+    households:
+      home:
+        members: [parent, baby]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 0}
+
+- name: Only ages wages and a bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 30000}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {state_code: NE, members: [parent, baby]}
+  output: {ne_child_care_subsidies: 3900, ne_refundable_ctc: 2000}
+
+- name: Fully subsidized care before the credit starts
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 26400}
+      baby:
+        age: 3
+        person_id: 2
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 6000
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+    marital_units:
+      parent: {members: [parent]}
+      baby: {members: [baby]}
+    tax_units:
+      parent: {members: [parent, baby]}
+    spm_units:
+      unit:
+        members: [parent, baby]
+        receives_tanf:
+          2023-01: true
+          2023-02: true
+          2023-03: true
+          2023-04: true
+          2023-05: true
+          2023-06: true
+          2023-07: true
+          2023-08: true
+          2023-09: true
+          2023-10: true
+          2023-11: true
+          2023-12: true
+    households:
+      home:
+        members: [parent, baby]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 0}
+
+- name: The older child attends only in January
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 60000}
+      mother: {age: 17, person_id: 2, parent_1_id: 1, employment_income: 13200}
+      baby:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        pre_subsidy_childcare_expenses: 6000
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+      child:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 0
+        childcare_attending_days_per_month: 20
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        childcare_hours_per_week: 40
+        ne_child_care_subsidy_provider_type:
+          2026-01: CENTER
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+          2026-08: NONE
+          2026-09: NONE
+          2026-10: NONE
+          2026-11: NONE
+          2026-12: NONE
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      grandparent: {members: [grandparent, mother, baby, child]}
+    spm_units:
+      unit: {members: [grandparent, mother, baby, child]}
+    households:
+      home:
+        members: [grandparent, mother, baby, child]
+        state_code: NE
+        county_str: DOUGLAS_COUNTY_NE
+  output: {ne_refundable_ctc: 4000}

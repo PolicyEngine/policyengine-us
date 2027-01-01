@@ -60,10 +60,9 @@
         members: [person1, person2, person3]
         state_code: IL
   output:
-    # 322.75 * 2 (Jan / Feb)
-    # 358 * 7 (Mar - Sep) (IED FPG adjusted in Mar)
-    # 333 * 3 (Oct - Dec) (Payment level adjusted in October)
-    il_tanf_initial_employment_deduction_person: [4_147, 0, 0]
+    # Jan-Feb: 2 x $322.75. Mar-Sep: 7 x (50% of $26,650 - 35% of $25,820) / 12.
+    # Oct-Dec: MR 25.39 sets $334 x 3. Annual total $4,148.83.
+    il_tanf_initial_employment_deduction_person: [4_149, 0, 0]
 
 - name: 2024 january test
   period: 2024-01
@@ -166,6 +165,67 @@
     households:
       household: {members: [worker, farmer, child], state_code: {2026: IL}}
   output:
-    # The three-person guideline is $27,320 / 12 = $2,276.67 a month. Half of it
-    # less the 35% payment level is 15% = $341.50, for the worker only.
-    il_tanf_initial_employment_deduction_person: [341.50, 0, 0]
+    # WAG 25-03-02 (3): the three-person deduction is $342, for the worker only.
+    il_tanf_initial_employment_deduction_person: [342, 0, 0]
+
+- name: Excluded spouse uses a one-person IED
+  period: 2026-10
+  input: &ied_household
+    people: &ied_people
+      excluded_spouse: &excluded_spouse
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 9600}
+        il_tanf_payment_eligible_parent: {2026-10: false}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_spouse: {2026: true}
+      parent: &applicant
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 9600}
+        il_tanf_payment_eligible_parent: {2026-10: true}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_spouse: {2026: false}
+      child1: &ied_child
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+      child2: *ied_child
+      child3: *ied_child
+      child4: *ied_child
+    households:
+      hh:
+        members: [excluded_spouse, parent, child1, child2, child3, child4]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [excluded_spouse, parent, child1, child2, child3, child4]
+    spm_units:
+      spm:
+        members: [excluded_spouse, parent, child1, child2, child3, child4]
+  output:
+    # WAG 08-01-02-b and MR 26.25: The excluded spouse has IED size one ($199).
+    # The applicant and four children have IED size five ($484).
+    # Both deductions are less than the respective $800 monthly wages.
+    il_tanf_initial_employment_deduction_person: [199, 484, 0, 0, 0, 0]
+
+- name: Excluded spouse uses a one-person IED when filing as tax-unit head
+  period: 2026-10
+  input:
+    <<: *ied_household
+    people:
+      <<: *ied_people
+      excluded_spouse:
+        <<: *excluded_spouse
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_spouse: {2026: false}
+      parent:
+        <<: *applicant
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_spouse: {2026: true}
+  output:
+    # MR 26.25: min($800, $199) and min($800, $484), independent of tax roles.
+    il_tanf_initial_employment_deduction_person: [199, 484, 0, 0, 0, 0]

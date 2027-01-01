@@ -40,7 +40,10 @@ class nm_estimated_medical_expenses_paid(Variable):
         deducted = cents(
             person("self_employed_health_insurance_ald_long_term_care_part", period)
         )
-        dependent = person("is_tax_unit_dependent", period)
+        # Core stores false for a dependent whose flag is left blank beside a
+        # return that enters is_tax_unit_dependent. So count every member who
+        # isn't a filer, as the federal subtotal does for their care.
+        dependent = ~filer
         dependent_paid = cents(
             person.tax_unit("tax_unit_dependent_paid_other_medical_expenses", period)
         )

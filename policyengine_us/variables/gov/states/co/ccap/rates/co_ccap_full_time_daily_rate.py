@@ -1,11 +1,71 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_provider_type import (
     COCCAPProviderType,
 )
-from policyengine_us.tools.geography.county_helpers import county_has_state_suffix
 from policyengine_us.variables.household.demographic.geographic.county.county_str import (
     household_county_str,
 )
+
+
+def rate_county(person, period):
+    year = period.this_year
+    county = household_county_str(person.household, year)
+    # Core can supply UTF-8 bytes alongside strings in an object array.
+    county = np.array(
+        [c.decode("utf-8") if isinstance(c, bytes) else c for c in county]
+    )
+    # When another home enters county, Core fills omitted rows with UNKNOWN.
+    # Preserve the usual first-county default for those homes only. An
+    # explicit UNKNOWN still takes Denver's rates.
+    if not np.isin(county, ["", "UNKNOWN"]).any():
+        return county
+    simulation = person.simulation
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    homes = situation.get("households", {})
+    household = simulation.populations["household"]
+    if (
+        homes
+        and household.count % len(homes) == 0
+        and has_input_for_period(simulation, "county", year)
+    ):
+        omitted = []
+        for home in homes.values():
+            entry = home.get("county", {})
+            omitted.append(
+                isinstance(entry, dict)
+                and year.start.year not in entry
+                and str(year) not in entry
+            )
+        blank = household.project(np.tile(omitted, household.count // len(homes)))
+        if has_input_for_period(simulation, "county_str", year):
+            blank &= person.household("county_str", year) == ""
+        county = where(
+            blank
+            & np.isin(county, ["", "UNKNOWN"])
+            & (person.household("county_fips", year) == ""),
+            "ADAMS_COUNTY_CO",
+            county,
+        )
+    return county
+
+
+def reports_adams(person, year):
+    # A calculated county or county_str can name Adams solely because
+    # it comes first in Colorado. Check the input arrays row by row.
+    household = person.household
+    simulation = person.simulation
+    reported = household("county_fips", year) == "08001"
+    if has_input_for_period(simulation, "county", year):
+        reported |= household("county", year).decode_to_str() == "ADAMS_COUNTY_CO"
+    if has_input_for_period(simulation, "county_str", year):
+        name = household("county_str", year)
+        reported |= (name == "ADAMS_COUNTY_CO") | (name == b"ADAMS_COUNTY_CO")
+    return reported
 
 
 class co_ccap_full_time_daily_rate(Variable):
@@ -26,17 +86,11 @@ class co_ccap_full_time_daily_rate(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.co.ccap.rates
-        county = household_county_str(person.household, period.this_year)
-        # A county outside Colorado, or UNKNOWN, reads Denver's rates, as
-        # co_ccap_fpg_eligible does. A household that reports neither a
-        # county nor a county FIPS code gets Adams County, which county's
-        # formula assigns as Colorado's first county, unless another
-        # household in the simulation supplies `county`; then it gets
-        # UNKNOWN, and so Denver's rates. The tables list Colorado's 64
-        # counties only, so any other county would fail the lookup; the state
-        # suffix in each county's name picks out the ones they hold.
-        in_colorado = county_has_state_suffix(county, "CO")
-        county = np.where(in_colorado, county, "DENVER_COUNTY_CO")
+        # Keep the household county default. Unknown names, including ones
+        # ending in _CO, take Denver rates across all three provider tables.
+        county = rate_county(person, period)
+        counties = list(p.licensed_center.SCHOOL_AGE.TIER_1_2)
+        county = np.where(np.isin(county, counties), county, "DENVER_COUNTY_CO")
         tier = person("co_ccap_quality_tier", period)
         center = p.licensed_center[person("co_ccap_center_age_band", period)][tier][
             county

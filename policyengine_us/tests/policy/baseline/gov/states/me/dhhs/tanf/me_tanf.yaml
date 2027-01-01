@@ -60,8 +60,36 @@
     me_tanf_standard_of_need: 489
     me_tanf_maximum_benefit: 425
   output:
-    # min($425, $489 - $488.5) = min($425, $0.5) = $0.5
-    me_tanf: 0.5
+    # Rule 120A, Chapter IV G(5)-(6): floor(min($425, $489 - $488.50)) = $0.
+    me_tanf: 0
+
+- name: A pregnancy-only applicant receives the one-person grant.
+  period: 2025-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2025-04-01"
+      other_adult: {age: 30}
+      parent:
+        age: 30
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2025-04-01"
+      child: {age: 8}
+    spm_units:
+      pregnancy_only: {members: [applicant, other_adult]}
+      family_with_child: {members: [parent, child]}
+    households:
+      pregnancy_only: {members: [applicant, other_adult], state_code: ME}
+      family_with_child: {members: [parent, child], state_code: ME}
+  output:
+    # Both due dates are 90 days away. Only the first unit uses the one-person schedule.
+    me_tanf_eligible: [true, true]
+    me_tanf_standard_of_need: [489, 769]
+    me_tanf_maximum_benefit: [425, 669]
+    # At zero income: min($489, $425) = $425 and min($769, $669) = $669.
+    me_tanf: [425, 669]
 
 - name: Case 6, a family of three with no countable income gets the October 2025 maximum.
   period: 2025-10
@@ -88,3 +116,842 @@
     # https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
     # min($943, $1,078 - $500) = min($943, $578) = $578
     me_tanf: 578
+
+- name: A family keeps the grant for a pupil of 18 with the school entry alone.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      pupil: {age: 18, is_in_secondary_school: true}
+      other_parent: {age: 45}
+      other_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      family: {members: [parent, pupil]}
+      other_family: {members: [other_parent, other_pupil]}
+    households:
+      family: {members: [parent, pupil], state_code: ME}
+      other_family: {members: [other_parent, other_pupil], state_code: ME}
+  output:
+    # Two people without income: 9 * $686 + 3 * $705 = $8,289. The other family's
+    # entry of full-time attendance doesn't change the first family's result.
+    me_tanf: [8_289, 8_289]
+
+- name: A year of pregnancy with a due date, a receipt date or the month of pregnancy.
+  period: 2026
+  input:
+    people:
+      due_date:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2026-04-01"
+      receipt_date:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2026-04-02"
+      month:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 7, 2026-02: 8, 2026-03: 9, 2026-04: 0}
+    spm_units:
+      due_date: {members: [due_date]}
+      receipt_date:
+        members: [receipt_date]
+        me_tanf_benefit_receipt_date: {2026-01: "2026-01-02"}
+      month: {members: [month]}
+    households:
+      due_date: {members: [due_date], state_code: ME}
+      receipt_date: {members: [receipt_date], state_code: ME}
+      month: {members: [month], state_code: ME}
+  output:
+    # A due date entered for the year counts in each month: January 1 is 90 days
+    # before April 1, and April 1 is 0 days before it. 4 * $436 = $1,744.
+    # January 2 is 90 days before April 2. From February on, the first of the month
+    # counts, so May 1 is after the due date. 4 * $436 = $1,744.
+    # Months 7, 8 and 9: 3 * $436 = $1,308.
+    me_tanf: [1_744, 1_744, 1_308]
+
+- name: A due date entered for January alone counts for the later months.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}
+  output:
+    # January 1 is 90 days before April 1, and April 1 is 0 days before it. 4 * $436 = $1,744.
+    me_tanf: 1_744
+
+- name: A month of pregnancy entered for January alone goes on through the ninth.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-01: 7}
+  output:
+    # Month 7 in January, 8 in February and 9 in March. 3 * $436 = $1,308.
+    me_tanf: 1_308
+
+- name: An entry for January alone counts the same beside homes that enter every month.
+  period: 2026
+  input:
+    people:
+      date_for_january:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}
+      late_date_for_january:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date: {2026-01: "2026-11-12"}
+      month_for_january:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 7}
+      date_for_each_month:
+        age: 32
+        is_pregnant: true
+        me_tanf_expected_delivery_date:
+          {
+            2026-01: "2026-09-05", 2026-02: "2026-09-05", 2026-03: "2026-09-05",
+            2026-04: "2026-09-05", 2026-05: "2026-09-05", 2026-06: "2026-09-05",
+            2026-07: "2026-09-05", 2026-08: "2026-09-05", 2026-09: "2026-09-05",
+            2026-10: "2026-09-05", 2026-11: "2026-09-05", 2026-12: "2026-09-05"
+          }
+      month_for_each_month:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month:
+          {
+            2026-01: 1, 2026-02: 2, 2026-03: 3,
+            2026-04: 4, 2026-05: 5, 2026-06: 6,
+            2026-07: 7, 2026-08: 8, 2026-09: 9,
+            2026-10: 0, 2026-11: 0, 2026-12: 0
+          }
+    spm_units:
+      date_for_january: {members: [date_for_january]}
+      late_date_for_january: {members: [late_date_for_january]}
+      month_for_january: {members: [month_for_january]}
+      date_for_each_month: {members: [date_for_each_month]}
+      month_for_each_month: {members: [month_for_each_month]}
+    households:
+      date_for_january: {members: [date_for_january], state_code: ME}
+      late_date_for_january: {members: [late_date_for_january], state_code: ME}
+      month_for_january: {members: [month_for_january], state_code: ME}
+      date_for_each_month: {members: [date_for_each_month], state_code: ME}
+      month_for_each_month: {members: [month_for_each_month], state_code: ME}
+  output:
+    # The entries for January alone count as if there were no other home. April 1 is at
+    # most 90 days after the first of January to April: 4 * $436 = $1,744. November 12:
+    # September, October and November, $436 + 2 * $448 = $1,332. Months 7, 8 and 9:
+    # 3 * $436 = $1,308. September 5: July, August and September, $1,308. Months 7, 8
+    # and 9 are the same three months.
+    me_tanf: [1_744, 1_332, 1_308, 1_308, 1_308]
+
+- name: Months of pregnancy entered for one month, for each month and for the year.
+  period: 2026
+  input:
+    people:
+      fifth_in_january: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-01: 5}}
+      tenth_in_january: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-01: 10}}
+      eighth_in_december: {age: 32, is_pregnant: true, current_pregnancy_month: {2025-12: 8}}
+      seventh_for_the_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 7}}
+      ninth_twice:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month:
+          {
+            2026-01: 8, 2026-02: 9, 2026-03: 9,
+            2026-04: 0, 2026-05: 0, 2026-06: 0,
+            2026-07: 0, 2026-08: 0, 2026-09: 0,
+            2026-10: 0, 2026-11: 0, 2026-12: 0
+          }
+      seventh_to_tenth:
+        age: 32
+        is_pregnant: true
+        current_pregnancy_month:
+          {
+            2026-01: 7, 2026-02: 8, 2026-03: 9,
+            2026-04: 10, 2026-05: 0, 2026-06: 0,
+            2026-07: 0, 2026-08: 0, 2026-09: 0,
+            2026-10: 0, 2026-11: 0, 2026-12: 0
+          }
+    spm_units:
+      fifth_in_january: {members: [fifth_in_january]}
+      tenth_in_january: {members: [tenth_in_january]}
+      eighth_in_december: {members: [eighth_in_december]}
+      seventh_for_the_year: {members: [seventh_for_the_year]}
+      ninth_twice: {members: [ninth_twice]}
+      seventh_to_tenth: {members: [seventh_to_tenth]}
+    households:
+      fifth_in_january: {members: [fifth_in_january], state_code: ME}
+      tenth_in_january: {members: [tenth_in_january], state_code: ME}
+      eighth_in_december: {members: [eighth_in_december], state_code: ME}
+      seventh_for_the_year: {members: [seventh_for_the_year], state_code: ME}
+      ninth_twice: {members: [ninth_twice], state_code: ME}
+      seventh_to_tenth: {members: [seventh_to_tenth], state_code: ME}
+  output:
+    # Month 5 in January reaches 7 to 9 in March, April and May: 3 * $436 = $1,308.
+    # Month 10 counts in January, where it is entered: $436.
+    # Month 8 in December 2025 is 9 in January: $436.
+    # One entry of 7 for the year reads as 7 in January, 8 and 9: 3 * $436 = $1,308.
+    # Months 8, 9 and 9 read as 8 and 9, because the second 9 can't be told from a
+    # carried one: 2 * $436 = $872.
+    # Months 7, 8, 9 and 10 entered each: 4 * $436 = $1,744.
+    me_tanf: [1_308, 436, 436, 1_308, 872, 1_744]
+
+- name: A month of pregnancy entered for February alone.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-02: 6}
+  output:
+    # Month 6 in February, then 7, 8 and 9 in March, April and May. 3 * $436 = $1,308.
+    me_tanf: 1_308
+
+- name: Another home's month of pregnancy for the year changes nobody else's grant.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 7}}
+    tax_units:
+      february_0: {members: [february]}
+      year_0: {members: [year]}
+    spm_units:
+      february: {members: [february]}
+      year: {members: [year]}
+    households:
+      february: {members: [february], state_code: ME}
+      year: {members: [year], state_code: ME}
+  output:
+    # Months 7, 8 and 9 are March to May for the first home, as alone, and January to March
+    # for the second: 3 * $436 = $1,308 each.
+    me_tanf: [1_308, 1_308]
+
+- name: Another home's month of pregnancy changes nothing if that home comes first.
+  period: 2026
+  input:
+    people:
+      year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 7}}
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+    tax_units:
+      year_0: {members: [year]}
+      february_0: {members: [february]}
+    spm_units:
+      year: {members: [year]}
+      february: {members: [february]}
+    households:
+      year: {members: [year], state_code: ME}
+      february: {members: [february], state_code: ME}
+  output:
+    # The same two homes in the other order, and the same three months each: $1,308.
+    me_tanf: [1_308, 1_308]
+
+- name: Another home's month of pregnancy for January alone changes nobody else's grant.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      january: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-01: 7}}
+    tax_units:
+      february_0: {members: [february]}
+      january_0: {members: [january]}
+    spm_units:
+      february: {members: [february]}
+      january: {members: [january]}
+    households:
+      february: {members: [february], state_code: ME}
+      january: {members: [january], state_code: ME}
+  output:
+    # March to May for the first home, as alone, and January to March for the second.
+    me_tanf: [1_308, 1_308]
+
+- name: Another home's month of pregnancy for March alone changes nobody else's grant.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      march: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-03: 7}}
+    tax_units:
+      february_0: {members: [february]}
+      march_0: {members: [march]}
+    spm_units:
+      february: {members: [february]}
+      march: {members: [march]}
+    households:
+      february: {members: [february], state_code: ME}
+      march: {members: [march], state_code: ME}
+  output:
+    # March to May for both homes: 3 * $436 = $1,308.
+    me_tanf: [1_308, 1_308]
+
+- name: A partner's month of pregnancy of 0 for the year changes nothing.
+  period: 2026
+  input:
+    people:
+      february: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6}}
+      partner: {age: 32, is_pregnant: false, current_pregnancy_month: {2026: 0}}
+    tax_units:
+      couple_0: {members: [february]}
+      couple_1: {members: [partner]}
+    spm_units:
+      couple: {members: [february, partner]}
+    households:
+      couple: {members: [february, partner], state_code: ME}
+  output:
+    # The grant is for one person: 3 * $436 = $1,308.
+    me_tanf: 1_308
+
+- name: The same month of pregnancy entered twice reads as one entry.
+  period: 2026
+  input:
+    people:
+      ninth_once: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 9}}
+      ninth_twice: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 9, 2026-03: 9}}
+      first_for_the_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 1}}
+      third_in_april: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-04: 3}}
+    tax_units:
+      ninth_once_0: {members: [ninth_once]}
+      ninth_twice_0: {members: [ninth_twice]}
+      first_for_the_year_0: {members: [first_for_the_year]}
+      third_in_april_0: {members: [third_in_april]}
+    spm_units:
+      ninth_once: {members: [ninth_once]}
+      ninth_twice: {members: [ninth_twice]}
+      first_for_the_year: {members: [first_for_the_year]}
+      third_in_april: {members: [third_in_april]}
+    households:
+      ninth_once: {members: [ninth_once], state_code: ME}
+      ninth_twice: {members: [ninth_twice], state_code: ME}
+      first_for_the_year: {members: [first_for_the_year], state_code: ME}
+      third_in_april: {members: [third_in_april], state_code: ME}
+  output:
+    # Once a home enters the year, core fills the others' later months with their last
+    # entry. So a second 9 can't be told from a carried one, and both count February alone.
+    # Month 1 in January reaches 7 to 9 in July to September: 3 * $436 = $1,308. Month 3 in
+    # April reaches them in August to October: 2 * $436 + $448 = $1,320.
+    me_tanf: [436, 436, 1_308, 1_320]
+
+- name: Months of pregnancy that repeat, end or start again.
+  period: 2026
+  input:
+    people:
+      sixth_twice: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-02: 6, 2026-03: 6, 2026-04: 7, 2026-05: 8, 2026-06: 9}}
+      tenth_for_the_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 10}}
+      seventh_each_year: {age: 32, is_pregnant: true, current_pregnancy_month: {2025: 7, 2026: 7}}
+    tax_units:
+      sixth_twice_0: {members: [sixth_twice]}
+      tenth_for_the_year_0: {members: [tenth_for_the_year]}
+      seventh_each_year_0: {members: [seventh_each_year]}
+    spm_units:
+      sixth_twice: {members: [sixth_twice]}
+      tenth_for_the_year: {members: [tenth_for_the_year]}
+      seventh_each_year: {members: [seventh_each_year]}
+    households:
+      sixth_twice: {members: [sixth_twice], state_code: ME}
+      tenth_for_the_year: {members: [tenth_for_the_year], state_code: ME}
+      seventh_each_year: {members: [seventh_each_year], state_code: ME}
+  output:
+    # Month 7 is entered for April, so March stays in the sixth: April to June, 3 * $436.
+    # Month 10 for the year reads as 10 in January: $436.
+    # An entry for 2026 is new, although 2025 has the same: January to March, 3 * $436.
+    me_tanf: [1_308, 436, 1_308]
+
+- name: Case 8, one adult and two children when the October 2025 amounts start.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+      older_child:
+        age: 8
+        is_tax_unit_dependent: true
+        social_security: 12_480  # $1,040/month (YEAR variable)
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, older_child, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, older_child, younger_child]
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code: ME
+  output:
+    # Rule 125A, PDF page 2, size 3
+    me_tanf_standard_of_need: {2025-09: 1_030, 2025-10: 1_052}
+    me_tanf_maximum_benefit: {2025-09: 895, 2025-10: 917}
+    # September: $1,040 > $1,030. October: min($917, $1,052 - $1,040) = $12
+    me_tanf_income_eligible: {2025-09: false, 2025-10: true}
+    me_tanf: {2025-09: 0, 2025-10: 12}
+
+- name: Case 9, one adult and two children when the October 2026 amounts start.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+      older_child:
+        age: 8
+        is_tax_unit_dependent: true
+        social_security: 12_480  # $1,040/month (YEAR variable)
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, older_child, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, older_child, younger_child]
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code: ME
+  output:
+    # Rule 125A, PDF page 2, then Rule 127A, PDF page 4, size 3
+    me_tanf_standard_of_need: {2026-09: 1_052, 2026-10: 1_078}
+    me_tanf_maximum_benefit: {2026-09: 917, 2026-10: 943}
+    # September: min($917, $1,052 - $1,040) = $12
+    # October: min($943, $1,078 - $1,040) = $38
+    me_tanf: {2026-09: 12, 2026-10: 38}
+
+- name: Case 10, the income of a caretaker on SSI does not reduce the child's grant.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+        social_security: 4_800  # $400/month (YEAR variable)
+        employment_income_before_lsr: 6_000  # $500/month (YEAR variable)
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: 1}
+    me_tanf_child_only: {2026-10: true}
+    # Chapter IV, Section E(4) counts the income of people in the assistance
+    # group. The child has none.
+    me_tanf_countable_income: {2026-10: 0}
+    # Rule 127A, PDF page 4, child only, size 1: min($267, $303 - $0) = $267
+    me_tanf_standard_of_need: {2026-10: 303}
+    me_tanf_maximum_benefit: {2026-10: 267}
+    me_tanf: {2026-10: 267}
+
+- name: Case 11, child support paid to a caretaker on SSI reduces the child's grant.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+        child_support_received: 3_600  # $300/month (YEAR variable)
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # Child support is the child's income: $300 - $50 = $250
+    me_tanf_countable_income: {2026-10: 250}
+    # min($267, $303 - $250) = $53
+    me_tanf: {2026-10: 53}
+
+- name: Case 12, a child's own income above the child-only standard of need.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        social_security: 4_200  # $350/month (YEAR variable)
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # $350 > $303
+    me_tanf_countable_income: {2026-10: 350}
+    me_tanf_income_eligible: {2026-10: false}
+    me_tanf: {2026-10: 0}
+
+- name: Case 13, a child on SSI leaves the unit and the parent keeps the adult-included amounts.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+      child_on_ssi:
+        age: 8
+        is_tax_unit_dependent: true
+        receives_ssi: {2026-10: true}
+        social_security: 4_800  # $400/month (YEAR variable)
+      younger_child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child_on_ssi, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, child_on_ssi, younger_child]
+    households:
+      household:
+        members: [parent, child_on_ssi, younger_child]
+        state_code: ME
+  output:
+    me_tanf_assistance_unit_size: {2026-10: 2}
+    me_tanf_child_only: {2026-10: false}
+    me_tanf_countable_income: {2026-10: 0}
+    # Rule 127A, PDF page 4, adult included, size 2: min($705, $805 - $0) = $705
+    me_tanf_standard_of_need: {2026-10: 805}
+    me_tanf_maximum_benefit: {2026-10: 705}
+    me_tanf: {2026-10: 705}
+
+- name: Case 14, child-only amounts on both sides of October 2020.
+  period: 2020
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2020-09: true, 2020-10: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # Child only, size 1: Rule 118A, PDF page 128, then Rule 121A, PDF page 2
+    me_tanf_standard_of_need: {2020-09: 209, 2020-10: 212}
+    me_tanf_maximum_benefit: {2020-09: 173, 2020-10: 176}
+    me_tanf: {2020-09: 173, 2020-10: 176}
+
+- name: Case 15, no grant when everyone receives SSI.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        receives_ssi: {2026-10: true}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        receives_ssi: {2026-10: true}
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # Two people minus two exclusions leaves zero need, cap and grant.
+    me_tanf_assistance_unit_size: {2026-10: 0}
+    me_tanf_standard_of_need: {2026-10: 0}
+    me_tanf_maximum_benefit: {2026-10: 0}
+    me_tanf: {2026-10: 0}
+
+- name: Case 16, an expressly supplied child-only unit in January 2015.
+  period: 2015
+  input:
+    people:
+      caretaker:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        me_tanf_is_assistance_unit_member: {2015-01: false}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        me_tanf_is_assistance_unit_member: {2015-01: true}
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+        # Before October 2019 the chart and membership must be supplied.
+        me_tanf_child_only: {2015-01: true}
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: ME
+  output:
+    # State Plan effective January 1, 2015, PDF page 24, adult not included,
+    # size 1: min($138, $174 - $0) = $138
+    me_tanf_standard_of_need: {2015-01: 174}
+    me_tanf_maximum_benefit: {2015-01: 138}
+    me_tanf: {2015-01: 138}
+
+- name: Pregnancy estimate and date priority for worker.
+  period: 2026
+  input:
+    people:
+      worker_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15"}, current_pregnancy_month: {2026-10: 7, 2026-11: 8, 2026-12: 9}}
+    spm_units:
+      worker: {members: [worker_adult]}
+    households:
+      worker: {members: [worker_adult], state_code: ME}
+  output:
+    # An entered due date goes before the month of pregnancy, last year's date too.
+    # With only the months, October to December would pay
+    # 3 × min($448, $512 − ($13,296 / 12 − $108) × 50%) = $36.
+    me_tanf: [0]
+
+- name: Pregnancy estimate and date priority for sixth.
+  period: 2026
+  input:
+    people:
+      sixth_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-01: "2025-03-01"}, current_pregnancy_month: {2026-02: 6}}
+    spm_units:
+      sixth: {members: [sixth_adult]}
+    households:
+      sixth: {members: [sixth_adult], state_code: ME}
+  output:
+    # Last year's date goes before the month. With only the month, months 7–9
+    # in March through May would pay 3 × $436 = $1,308.
+    me_tanf: [0]
+
+- name: Pregnancy estimate and date priority for seventh.
+  period: 2026
+  input:
+    people:
+      seventh_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-12: "2025-12-31"}, current_pregnancy_month: {2026-09: 7}}
+    spm_units:
+      seventh: {members: [seventh_adult]}
+    households:
+      seventh: {members: [seventh_adult], state_code: ME}
+  output:
+    # Last year's date goes before the month. With only the month, September
+    # through November would pay $436 + 2 × $448 = $1,332.
+    me_tanf: [0]
+
+- name: Pregnancy estimate and date priority for missing.
+  period: 2026
+  input:
+    people:
+      missing_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296}
+    spm_units:
+      missing: {members: [missing_adult]}
+    households:
+      missing: {members: [missing_adult], state_code: ME}
+  output:
+    # Without either entry there is no estimate.
+    me_tanf: [0]
+
+- name: Pregnancy estimate and date priority for past.
+  period: 2026
+  input:
+    people:
+      past_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15"}}
+    spm_units:
+      past: {members: [past_adult]}
+    households:
+      past: {members: [past_adult], state_code: ME}
+  output:
+    # A past date alone cannot renew eligibility.
+    me_tanf: [0]
+
+- name: Pregnancy estimate and date priority for december.
+  period: 2026
+  input:
+    people:
+      december_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15", 2026-01: "2026-12-01"}}
+    spm_units:
+      december: {members: [december_adult]}
+    households:
+      december: {members: [december_adult], state_code: ME}
+  output:
+    # September 1 is 91 days early. October through December pay 3 × $12.
+    me_tanf: [36]
+
+- name: Pregnancy estimate and date priority for april.
+  period: 2026
+  input:
+    people:
+      april_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}}
+    spm_units:
+      april: {members: [april_adult]}
+    households:
+      april: {members: [april_adult], state_code: ME}
+  output:
+    # January 1 through April 1 are within 90 days, 4 × $436.
+    me_tanf: [1744]
+
+- name: Pregnancy estimate and date priority for late.
+  period: 2026
+  input:
+    people:
+      late_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-02"}}
+    spm_units:
+      late: {members: [late_adult]}
+    households:
+      late: {members: [late_adult], state_code: ME}
+  output:
+    # January 1 is 91 days early, leaving 3 × $436.
+    me_tanf: [1308]
+
+- name: Pregnancy estimate and date priority for receipt.
+  period: 2026
+  input:
+    people:
+      receipt_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-02"}}
+    spm_units:
+      receipt: {members: [receipt_adult], me_tanf_benefit_receipt_date: {2026-01: "2026-01-02"}}
+    households:
+      receipt: {members: [receipt_adult], state_code: ME}
+  output:
+    # January 2 is 90 days before April 2, giving 4 × $436.
+    me_tanf: [1744]
+
+- name: Other homes entering every month preserve sparse reports in forward order.
+  period: 2026
+  input:
+    people:
+      worker_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15"}, current_pregnancy_month: {2026-10: 7, 2026-11: 8, 2026-12: 9}}
+      sixth_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-01: "2025-03-01"}, current_pregnancy_month: {2026-02: 6}}
+      seventh_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-12: "2025-12-31"}, current_pregnancy_month: {2026-09: 7}}
+      missing_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296}
+      past_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15"}}
+      december_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15", 2026-01: "2026-12-01"}}
+      april_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}}
+      late_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-02"}}
+      receipt_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-02"}}
+      monthly_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01", 2026-02: "2026-04-01", 2026-03: "2026-04-01", 2026-04: "2026-04-01", 2026-05: "2026-04-01", 2026-06: "2026-04-01", 2026-07: "2026-04-01", 2026-08: "2026-04-01", 2026-09: "2026-04-01", 2026-10: "2026-04-01", 2026-11: "2026-04-01", 2026-12: "2026-04-01"}}
+      defaults_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2026-01: "0001-01-01"}, current_pregnancy_month: {2026: 0}}
+      repeat_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-01-01", 2026-11: "2026-01-01"}, current_pregnancy_month: {2026-10: 7}}
+      same_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, current_pregnancy_month: {2026-05: 10}}
+    spm_units:
+      worker: {members: [worker_adult]}
+      sixth: {members: [sixth_adult]}
+      seventh: {members: [seventh_adult]}
+      missing: {members: [missing_adult]}
+      past: {members: [past_adult]}
+      december: {members: [december_adult]}
+      april: {members: [april_adult]}
+      late: {members: [late_adult]}
+      receipt: {members: [receipt_adult], me_tanf_benefit_receipt_date: {2026-01: "2026-01-02"}}
+      monthly: {members: [monthly_adult]}
+      defaults: {members: [defaults_adult]}
+      repeat: {members: [repeat_adult]}
+      same: {members: [same_adult]}
+    households:
+      worker: {members: [worker_adult], state_code: ME}
+      sixth: {members: [sixth_adult], state_code: ME}
+      seventh: {members: [seventh_adult], state_code: ME}
+      missing: {members: [missing_adult], state_code: ME}
+      past: {members: [past_adult], state_code: ME}
+      december: {members: [december_adult], state_code: ME}
+      april: {members: [april_adult], state_code: ME}
+      late: {members: [late_adult], state_code: ME}
+      receipt: {members: [receipt_adult], state_code: ME}
+      monthly: {members: [monthly_adult], state_code: ME}
+      defaults: {members: [defaults_adult], state_code: ME}
+      repeat: {members: [repeat_adult], state_code: ME}
+      same: {members: [same_adult], state_code: ME}
+  output:
+    # An entered date goes before the month of pregnancy. Three dates of last year pay
+    # nothing, and January’s date pays January alone, $436. Defaults establish nothing.
+    me_tanf: [0, 0, 0, 0, 0, 36, 1744, 1308, 1744, 1744, 0, 436, 1744]
+
+- name: Other homes entering every month preserve sparse reports in reverse order.
+  period: 2026
+  input:
+    people:
+      same_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, current_pregnancy_month: {2026-05: 10}}
+      repeat_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-01-01", 2026-11: "2026-01-01"}, current_pregnancy_month: {2026-10: 7}}
+      defaults_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2026-01: "0001-01-01"}, current_pregnancy_month: {2026: 0}}
+      monthly_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01", 2026-02: "2026-04-01", 2026-03: "2026-04-01", 2026-04: "2026-04-01", 2026-05: "2026-04-01", 2026-06: "2026-04-01", 2026-07: "2026-04-01", 2026-08: "2026-04-01", 2026-09: "2026-04-01", 2026-10: "2026-04-01", 2026-11: "2026-04-01", 2026-12: "2026-04-01"}}
+      receipt_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-02"}}
+      late_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-02"}}
+      april_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}}
+      december_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15", 2026-01: "2026-12-01"}}
+      past_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15"}}
+      missing_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296}
+      seventh_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-12: "2025-12-31"}, current_pregnancy_month: {2026-09: 7}}
+      sixth_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-01: "2025-03-01"}, current_pregnancy_month: {2026-02: 6}}
+      worker_adult: {age: 32, is_pregnant: true, employment_income_before_lsr: 13296, me_tanf_expected_delivery_date: {2025-01: "2025-03-15"}, current_pregnancy_month: {2026-10: 7, 2026-11: 8, 2026-12: 9}}
+    spm_units:
+      same: {members: [same_adult]}
+      repeat: {members: [repeat_adult]}
+      defaults: {members: [defaults_adult]}
+      monthly: {members: [monthly_adult]}
+      receipt: {members: [receipt_adult], me_tanf_benefit_receipt_date: {2026-01: "2026-01-02"}}
+      late: {members: [late_adult]}
+      april: {members: [april_adult]}
+      december: {members: [december_adult]}
+      past: {members: [past_adult]}
+      missing: {members: [missing_adult]}
+      seventh: {members: [seventh_adult]}
+      sixth: {members: [sixth_adult]}
+      worker: {members: [worker_adult]}
+    households:
+      same: {members: [same_adult], state_code: ME}
+      repeat: {members: [repeat_adult], state_code: ME}
+      defaults: {members: [defaults_adult], state_code: ME}
+      monthly: {members: [monthly_adult], state_code: ME}
+      receipt: {members: [receipt_adult], state_code: ME}
+      late: {members: [late_adult], state_code: ME}
+      april: {members: [april_adult], state_code: ME}
+      december: {members: [december_adult], state_code: ME}
+      past: {members: [past_adult], state_code: ME}
+      missing: {members: [missing_adult], state_code: ME}
+      seventh: {members: [seventh_adult], state_code: ME}
+      sixth: {members: [sixth_adult], state_code: ME}
+      worker: {members: [worker_adult], state_code: ME}
+  output:
+    # An entered date goes before the month of pregnancy. Three dates of last year pay
+    # nothing, and January’s date pays January alone, $436. Defaults establish nothing.
+    me_tanf: [1744, 436, 0, 1744, 1744, 1308, 1744, 36, 0, 0, 0, 0, 0]

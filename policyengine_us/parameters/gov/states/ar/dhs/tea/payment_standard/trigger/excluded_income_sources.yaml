@@ -3,6 +3,7 @@ description: Arkansas excludes these income sources from gross income when compa
 values:
   1997-07-01:
     - child_support_received
+    - ar_tea_child_support_through_ssi_parent
 
 metadata:
   unit: list

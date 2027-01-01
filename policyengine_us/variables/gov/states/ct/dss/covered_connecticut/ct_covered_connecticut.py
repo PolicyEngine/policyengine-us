@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium_by_month import (
+    premium_input,
+)
 
 
 class ct_covered_connecticut(Variable):
@@ -11,6 +14,8 @@ class ct_covered_connecticut(Variable):
     reference = (
         "https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=22",
         "https://www.cga.ct.gov/2021/act/pa/pdf/2021PA-00002-R00SB-01202SS1-PA.pdf#page=24",
+        # C.G.S. 19a-754c, 2023 revision, the text for 2023 through 2025.
+        "https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c",
         # PDF pages 706-709 (and 155-157): Public Act 26-68, Sec. 462,
         # re-enacting C.G.S. 19a-754c. Subsection (b)(1) on page 706 (fully
         # subsidized premium coverage), (c) on page 708 (dental and
@@ -24,18 +29,31 @@ class ct_covered_connecticut(Variable):
         # result.
         "https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00068-R00SB-00001-PA.PDF#page=706",
         "https://portal.ct.gov/dss/health-and-home-care/covered-connecticut-program",
+        # Who gets Temporary Premium Assistance in 2026 and 2027.
+        "https://help.accesshealthct.com/en_US/premium-assistance",
     )
     documentation = (
-        "Covered Connecticut pays the enrollee's residual benchmark silver-plan "
-        "premium after the federal advance premium tax credit, driving the net "
-        "premium to $0 for eligible enrollees at or below 175% of the federal "
-        "poverty line. The premium tax credit's benchmark second-lowest-cost "
-        "silver plan premium for the coverage family (aca_ptc_slcsp) proxies "
-        "the benchmark plan and is annualized from its monthly definition; it "
-        "leaves out an enrollee who is not eligible for the federal subsidies "
-        "because they can be claimed on another return. The subsidy is additive on top of the federal APTC and is "
-        "capped implicitly at the benchmark premium because the federal APTC "
-        "never exceeds it, so the residual is never negative. The program also "
+        "Covered Connecticut pays what the federal advance premium tax credit "
+        "leaves of the chosen Silver plan's premium for eligible enrollees at "
+        "or below 175% of the federal poverty line. The model multiplies the "
+        "coverage family's annualized benchmark premium (aca_ptc_slcsp) by "
+        "selected_marketplace_plan_benchmark_ratio. The benchmark leaves out "
+        "an enrollee who is not eligible for the federal subsidies because "
+        "they can be claimed on another return. Without a ratio entry, without "
+        "take-up or for a bronze plan, the model uses the benchmark premium. "
+        "Reported months of family Medicaid come off. So do months entered at "
+        "$0 in monthly_selected_marketplace_plan_premium_proxy, but only for a "
+        "plan with its own ratio. "
+        "A cheaper plan can cost less than the credit, so the model floors "
+        "the remaining premium at zero. When only some "
+        "members with the credit qualify, the model estimates their share "
+        "using their benchmark premiums. In 2026 and 2027 it keeps the "
+        "full benchmark residual even if only one spouse qualifies, regardless "
+        "of the plan chosen. This is a known "
+        "model limitation. The statute gives no such exception. Temporary "
+        "Premium Assistance would cover nearly all of the other members' "
+        "share, but the model excludes the whole tax unit if anyone qualifies "
+        "for Covered Connecticut. The program also "
         "pays cost-sharing subsidies, which are not modeled here. It has "
         "provided dental and non-emergency medical transportation services; "
         "from January 1, 2027, C.G.S. 19a-754c(c), as amended by Public Act "
@@ -44,7 +62,9 @@ class ct_covered_connecticut(Variable):
         "benefits and subsidies are not counted as income for Connecticut "
         "personal income tax purposes (C.G.S. 19a-754c(e), formerly Public Act "
         "21-2, Section 16(d)), so they are not added to Connecticut adjusted "
-        "gross income."
+        "gross income. Covered Connecticut pays nothing on a reported "
+        "refund-only joint return because enrollees must use the full "
+        "advance credit and reconcile it on their return."
     )
 
     def formula(tax_unit, period, parameters):
@@ -58,6 +78,63 @@ class ct_covered_connecticut(Variable):
         slcsp_annual = add(tax_unit, period, ["aca_ptc_slcsp"])
         aca_ptc = tax_unit("aca_ptc", period)
         # Residual benchmark premium after the federal APTC. The max_(0, ...)
-        # floor is defensive and redundant in the baseline, where aca_ptc never
-        # exceeds the benchmark slcsp, but is retained for robustness.
-        return max_(0, slcsp_annual - aca_ptc)
+        # floor is defensive and redundant only for the benchmark in the
+        # baseline, where aca_ptc never exceeds the benchmark slcsp. A
+        # refund-only joint return turns the credit down, so nothing is
+        # paid for the benchmark or for the chosen plan.
+        status = tax_unit("filing_status", period)
+        joint = status == status.possible_values.JOINT
+        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
+        residual = where(refund_only, 0, max_(0, slcsp_annual - aca_ptc))
+        # C.G.S. 19a-754c(b)(1) fully subsidizes the silver plan in which the
+        # members are enrolled. P.A. 22-118, Sec. 252, replaced "the benchmark
+        # qualified health plan" with "a qualified health plan". The ratio is
+        # the chosen plan's price over the benchmark. Without take-up or
+        # with a bronze plan the benchmark stays.
+        plan = tax_unit("selected_marketplace_plan_category", period)
+        chosen_silver = (plan == plan.possible_values.SILVER) & tax_unit(
+            "effective_takes_up_aca", period
+        )
+        price_ratio = where(
+            chosen_silver,
+            tax_unit("selected_marketplace_plan_benchmark_ratio", period),
+            1,
+        )
+        # Aid follows the months of coverage. Months of family Medicaid have no
+        # dates, so a month already entered at $0 doesn't come off twice. The
+        # benchmark estimate ignores the entered months, a known limitation.
+        monthly_premium = "monthly_selected_marketplace_plan_premium_proxy"
+        entered = np.stack(
+            [
+                premium_input(tax_unit, monthly_premium, month)
+                for month in period.get_subperiods(MONTH)
+            ]
+        )
+        covered = min_(
+            where(price_ratio == 1, 1, (entered != 0).mean(axis=0)),
+            tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
+        )
+        plan_residual = where(
+            refund_only, 0, max_(0, slcsp_annual * price_ratio - aca_ptc) * covered
+        )
+        person = tax_unit.members
+        has_credit = person("is_aca_ptc_eligible", period)
+        qualifies = person("ct_covered_connecticut_eligible_person", period)
+        some_qualify = tax_unit.any(qualifies) & tax_unit.any(has_credit & ~qualifies)
+        # Known model limitation in 2026 and 2027. The full residual stays
+        # when only one spouse qualifies. The model blocks similar Temporary
+        # Premium Assistance for the other spouse. The statute has no such
+        # exception.
+        tpa = parameters(period).gov.states.ct.ahct.temporary_premium_assistance
+        if tpa.in_effect:
+            return where(some_qualify, residual, plan_residual)
+        premium = person("slcsp_age_curve_amount_person", period, options=[ADD])
+        credit_premium = tax_unit.sum(premium * has_credit)
+        qualifying_premium = tax_unit.sum(premium * qualifies)
+        share = np.divide(
+            qualifying_premium,
+            credit_premium,
+            out=np.ones_like(credit_premium),
+            where=some_qualify & (credit_premium > 0),
+        )
+        return plan_residual * share

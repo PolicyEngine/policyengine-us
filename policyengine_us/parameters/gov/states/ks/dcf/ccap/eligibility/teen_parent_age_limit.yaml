@@ -1,0 +1,13 @@
+description: Kansas asks no work hours of a parent under this age who attends high school under the Child Care Assistance Program.
+values:
+  2021-07-01: 20
+
+metadata:
+  unit: year
+  period: year
+  label: Kansas CCAP teen parent age limit
+  reference:
+    - title: KEESM 2835 — Teen Parent, Education and Training (July 2021)
+      href: https://content.dcf.ks.gov/ees/KEESM/Robo07-21/Robo_07_01_21/keesm2835.htm
+    - title: KEESM 2835 — Teen Parent, Education and Training
+      href: https://content.dcf.ks.gov/ees/keesm/Current/keesm2835.htm

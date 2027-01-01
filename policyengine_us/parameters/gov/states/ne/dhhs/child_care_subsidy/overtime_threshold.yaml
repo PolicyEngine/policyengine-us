@@ -1,0 +1,13 @@
+description: Nebraska pays overtime for in-home care beyond this many hours per week under the Child Care Subsidy program.
+values:
+  2024-01-01: 40
+
+metadata:
+  unit: hour
+  period: week
+  label: Nebraska Child Care Subsidy in-home overtime threshold
+  reference:
+    - title: Nebraska DHHS Title 392 Guidance, 392 NAC 4-002.04(A)
+      href: https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=11
+    - title: 29 U.S.C. § 207(a) and (l)
+      href: https://www.law.cornell.edu/uscode/text/29/207

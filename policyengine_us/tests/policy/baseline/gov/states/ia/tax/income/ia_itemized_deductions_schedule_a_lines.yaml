@@ -1,0 +1,283 @@
+# Iowa Schedule A, lines 1 to 8, for years before Iowa adopted the federal
+# itemized deductions in 2023:
+# 2018 https://revenue.iowa.gov/media/2298/download?inline=#page=1
+# 2019 https://revenue.iowa.gov/media/2490/download?inline=#page=1
+# Line 2 takes 10% of federal AGI through 2019 and 7.5% from 2020. Line 4b
+# starts in 2018. Line 6 holds personal property taxes.
+
+- name: 2018 Iowa takes its 10% medical floor and the federal sales tax
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 38, employment_income: 98_000, other_medical_expenses: 31_000, charitable_cash_donations: 12_000, real_estate_taxes: 6_000}
+    households:
+      home: {members: [filer], state_code: IA}
+    tax_units:
+      return:
+        members: [filer]
+        state_withheld_income_tax: 0
+        local_income_tax: 0
+        state_sales_tax: 1_800
+        local_sales_tax: 0
+  output:
+    # Federal: 31,000 - 7.5% x 98,000 = 23,650.
+    medical_expense_deduction: 23_650
+    # Line 3: 31,000 - 10% x 98,000 = 21,200.
+    ia_medical_expense_deduction: 21_200
+    # Lines 3, 4b, 5 and 14: 21,200 + 1,800 + 6,000 + 12,000.
+    ia_itemized_deductions_pre_limitation: 41_000
+
+- name: 2019 Iowa still takes its 10% medical floor
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 38, employment_income: 98_000, other_medical_expenses: 31_000, charitable_cash_donations: 12_000, real_estate_taxes: 6_000}
+    households:
+      home: {members: [filer], state_code: IA}
+    tax_units:
+      return:
+        members: [filer]
+        state_withheld_income_tax: 0
+        local_income_tax: 0
+        state_sales_tax: 1_800
+        local_sales_tax: 0
+  output:
+    # As in 2018: 21,200 + 1,800 + 6,000 + 12,000.
+    ia_itemized_deductions_pre_limitation: 41_000
+
+- name: 2020 Iowa takes the 7.5% medical floor
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 38, employment_income: 98_000, other_medical_expenses: 31_000, charitable_cash_donations: 12_000, real_estate_taxes: 6_000}
+    households:
+      home: {members: [filer], state_code: IA}
+    tax_units:
+      return:
+        members: [filer]
+        state_withheld_income_tax: 0
+        local_income_tax: 0
+        state_sales_tax: 1_800
+        local_sales_tax: 0
+  output:
+    # Line 3: 31,000 - 7.5% x 98,000 = 23,650.
+    ia_medical_expense_deduction: 23_650
+    # 23,650 + 1,800 + 6,000 + 12,000.
+    ia_itemized_deductions_pre_limitation: 43_450
+
+- name: 2017 Iowa allows no sales tax and takes its 10% medical floor
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 38, employment_income: 100_000, other_medical_expenses: 15_000, charitable_cash_donations: 19_000}
+    households:
+      home: {members: [filer], state_code: IA}
+    tax_units:
+      return:
+        members: [filer]
+        state_and_local_tax_election: SALES_TAX
+        state_withheld_income_tax: 1_000
+        local_income_tax: 0
+        state_sales_tax: 2_500
+        local_sales_tax: 0
+  output:
+    tax_unit_itemizes: true
+    # Line 3: 15,000 - 10,000 = 5,000. Line 14: 19,000. The 2017 instructions
+    # give no deduction for the 2,500 of sales tax.
+    ia_itemized_deductions_pre_limitation: 24_000
+
+- name: 2018 IA 104 line 4 takes Iowa's medical deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    filing_status: JOINT
+    adjusted_gross_income: 400_000
+    itemized_medical_expenses: 50_000
+    real_estate_taxes: 8_000
+    deductible_mortgage_interest: 14_000
+    charitable_deduction: 6_000
+    ia_withheld_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+  output:
+    # Schedule A line 3: 50,000 - 10% x 400,000 = 10,000 (federal: 20,000).
+    ia_medical_expense_deduction: 10_000
+    # Line 26 before the limitation: 10,000 + 8,000 + 14,000 + 6,000.
+    ia_itemized_deductions_pre_limitation: 38_000
+    # IA 104 line 4: 10,000; line 5: 28,000; line 6: 22,400; line 10: 3% x
+    # (400,000 - 320,000) = 2,400; line 11: 2,400.
+    ia_itemized_deductions_reduction: 2_400
+    ia_itemized_deductions_unit: 35_600
+
+- name: 2018 IA 104 treats a federal standard-deduction filer as if they had itemized
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    adjusted_gross_income: 300_000
+    charitable_deduction: 6_000
+    state_withheld_income_tax: 5_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+  output:
+    # Federal itemized deductions of 11,000 are below the 12,000 standard
+    # deduction. 701 IAC 41.11(1): such filers "must complete the worksheet
+    # (Form 41-104) as if they had itemized deductions on their federal
+    # returns", so line 2 is 5,000.
+    tax_unit_itemizes: false
+    # Lines 3 and 5: 11,000. Line 10: 3% x (300,000 - 266,700) = 999. Line 12:
+    # 10,001. Line 18: 10,001 / 11,000 = 90.9%. Line 20: 4,545. Line 21:
+    # 10,001 - 4,545.
+    ia_itemized_deductions_unit: 5_456
+
+- name: 2021 Iowa deducts personal property taxes on line 6
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    real_estate_taxes: 8_000
+    personal_property_taxes: 1_500
+    deductible_mortgage_interest: 14_000
+    charitable_deduction: 6_000
+    ia_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+  output:
+    # Lines 5, 6, 9a and 14: 8,000 + 1,500 + 14,000 + 6,000.
+    ia_itemized_deductions_pre_limitation: 29_500
+
+# At $100,000 AGI, $8,000 above the federal floor implies $15,500 of bills.
+# Iowa allows $15,500 - $10,000 = $5,500 through 2019. The $2,500 floor
+# difference disappears in 2020. Test both sides of the cutoff to the cent.
+
+- name: 2018 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2018 Iowa with a $8,000 federal deduction and $2,000 of reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+    itemized_medical_expenses: 2_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2018 Iowa with a $8,000 federal deduction and $15,500 of reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+    itemized_medical_expenses: 15_500
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2018 Iowa with the federal deduction calculated from $15,500 of bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    itemized_medical_expenses: 15_500
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2017 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2019 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2020 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 8_000
+
+- name: 2018 Iowa with a $2,499.99 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 2_499.99
+  output:
+    medical_expense_deduction: 2_499.99
+    ia_medical_expense_deduction: 0
+
+- name: 2018 Iowa with a $2,500 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 2_500
+  output:
+    medical_expense_deduction: 2_500
+    ia_medical_expense_deduction: 0
+
+- name: 2018 Iowa with a $2,500.01 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 2_500.01
+  output:
+    medical_expense_deduction: 2_500.01
+    ia_medical_expense_deduction: 0.01

@@ -377,3 +377,116 @@
   output:
     ne_liheap_cooling_eligible: true
     ne_liheap_cooling: 335
+
+# $6,000 of strike pay on top of $10,000 of retirement income moves the first household from
+# Tier 1 ($700) to Tier 3: 16,000 / 15,960 = 100.3%, which pays $525. The same income in an
+# apartment pays $300.
+- name: Case 17, strike pay counts for the FY2027 cooling payment.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [70, 70]
+    social_security_retirement: [10_000, 10_000]
+    strike_benefits: [6_000, 6_000]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    ne_liheap_dwelling_type: [SINGLE_FAMILY, MULTI_FAMILY]
+    has_cooling_expense: [true, true]
+  output:
+    ne_liheap_gross_income: [16_000, 16_000]
+    ne_liheap_cooling: [525, 300]
+
+# The payer is unknown, so the pilot payments do not enter gross income.
+# All three households have $14,000 / $15,960 = 87.7%.
+- name: Case 18, guaranteed income of unknown origin leaves cooling in tier two.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [70, 70, 70]
+    social_security_retirement: [14_000, 14_000, 14_000]
+    gi_cash_assistance: [9_939.99, 9_940, 9_940.01]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    has_cooling_expense: [true, true, true]
+  output:
+    ne_liheap_gross_income: [14_000, 14_000, 14_000]
+    ne_liheap_cooling_eligible: [true, true, true]
+    ne_liheap_cooling: [595, 595, 595]
+
+- name: Case 19, paid ADC covers the young child in the grant month only.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE, NE]
+    age: [5, 5, 6, 5, 5]
+    ne_liheap_gross_income: [120, 120, 120, 120, 120]
+    ne_liheap_earned_income: [0, 0, 0, 0, 0]
+    has_cooling_expense: [true, true, true, true, true]
+    tanf: [120, 120, 120, 120, 120]
+    ne_adc:
+      2027-01: [120, 120, 120, 120, 120]
+      2027-02: [0, 0, 0, 0, 0]
+      2027-03: [0, 0, 0, 0, 0]
+      2027-04: [0, 0, 0, 0, 0]
+      2027-05: [0, 0, 0, 0, 0]
+      2027-06: [0, 0, 0, 0, 0]
+      2027-07: [0, 0, 0, 0, 0]
+      2027-08: [0, 0, 0, 0, 0]
+      2027-09: [0, 0, 0, 0, 0]
+      2027-10: [0, 0, 0, 0, 0]
+      2027-11: [0, 0, 0, 0, 0]
+      2027-12: [0, 0, 0, 0, 0]
+    ne_adc_unit_member:
+      2027-01: [true, false, true, true, true]
+      2027-02: [true, true, true, true, true]
+    ne_adc_paid_recipient:
+      2027-01: [-1, -1, -1, 0, 1]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, UNDOCUMENTED]
+    takes_up_tanf_if_eligible: [false, false, false, false, false]
+  output:
+    # $120 is in tier one. February membership cannot qualify January,
+    # six is too old, and neither excluded child can qualify the unit.
+    ne_liheap_cooling: [700, 0, 0, 0, 0]
+
+- name: Case 20, a paid grant for an older child and a withheld grant for a younger child.
+  period: 2027
+  input:
+    people:
+      young:
+        age: 5
+        ne_adc_unit_member: {2027-01: true}
+        ne_adc_paid_recipient: {2027-01: 0}
+      older:
+        age: 9
+        ne_adc_paid_recipient: {2027-01: 1}
+      other:
+        age: 5
+        ne_adc_unit_member: {2027-01: true}
+    spm_units:
+      first:
+        members: [young, older]
+        ne_adc_has_unissued_grant: {2027-01: true}
+        tanf: 120
+        has_cooling_expense: true
+        ne_liheap_gross_income: 120
+        ne_liheap_earned_income: 0
+      second:
+        members: [other]
+        tanf: 120
+        has_cooling_expense: true
+        ne_liheap_gross_income: 120
+        ne_liheap_earned_income: 0
+    households:
+      first:
+        members: [young, older]
+        state_code: NE
+      second:
+        members: [other]
+        state_code: NE
+  output:
+    # Both are below 70% of poverty. Withholding counts independently
+    # and the other family's omitted recipient status uses membership.
+    ne_liheap_cooling: [700, 700]

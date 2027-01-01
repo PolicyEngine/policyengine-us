@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.tax.payroll.paid_leave.ma_paid_leave_taxable_wages import (
+    ma_paid_leave_amounts,
+)
 
 
 class ma_employer_paid_leave_contribution(Variable):
@@ -8,8 +11,8 @@ class ma_employer_paid_leave_contribution(Variable):
     documentation = (
         "Employer-side Massachusetts Paid Family and Medical Leave "
         "contribution: the part of each contribution the employer may not "
-        "deduct, for employers with 25 or more covered individuals (employer "
-        "headcount is the proxy), plus the part of the permitted employee "
+        "deduct, for employers with 25 or more covered individuals (use "
+        "headcount only when the covered count is -1), plus the permitted employee "
         "share the employer does not deduct, which it must still remit "
         "(458 CMR 2.05(5))."
     )
@@ -23,16 +26,8 @@ class ma_employer_paid_leave_contribution(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ma.tax.payroll.paid_leave
-        liable = person("employer_headcount", period) >= p.employer_headcount_threshold
-        employer_rate = p.family_rate * (
-            1 - p.family_employee_share
-        ) + p.medical_rate * (1 - p.medical_employee_share)
-        employee_rate = (
-            p.family_rate * p.family_employee_share
-            + p.medical_rate * p.medical_employee_share
+        permitted, mandatory = ma_paid_leave_amounts(person, period, parameters)
+        deducted = person("state_payroll_premium_deduction_share", period).astype(
+            np.float64
         )
-        taxable_wages = person("ma_paid_leave_taxable_wages", period)
-        employer_share = where(liable, employer_rate * taxable_wages, 0)
-        undeducted = 1 - person("state_payroll_premium_deduction_share", period)
-        return employer_share + undeducted * employee_rate * taxable_wages
+        return mandatory + (1 - deducted) * permitted

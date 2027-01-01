@@ -1,0 +1,1070 @@
+# Two spouses who are both dependents and live with their parents. One parent
+# claims each of them on a return of their own. Nobody's parent ids are entered
+# unless a case says so.
+#
+# 42 CFR 435.603(f)(2): a dependent's household is that of the parent who
+# claims them, unless they live with both parents, who don't file jointly
+# ((f)(2)(ii)). The spouse's parent isn't their parent. (f)(4): spouses who
+# live together are in each other's household.
+#
+# In 2025, wages of $15,727 and $11,113 with $451 of interest are $27,291, a
+# dollar above the couple's joint deduction of $27,290 ($26,840 + $450), so
+# both must file and their income counts (26 U.S.C. 6012(f)(2)).
+
+- name: Each spouse has their own parent's household and the other spouse, not the other's parent.
+  # Parent A: $28,000 + $15,727 = $43,727. A: that and B's $11,564 = $55,291.
+  # B: $36,000 + $27,291 = $63,291. Parent B: $36,000 + $11,564 = $47,564.
+  period: 2025
+  input: &one_parent_each
+    people: &counts
+      parent_a: &parent_a {age: 46, employment_income: 28_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      a: &a {age: 18, employment_income: 15_727, tax_unit_role_input: DEPENDENT}
+      b: &b {age: 18, employment_income: 11_113, taxable_interest_income: 451, tax_unit_role_input: DEPENDENT}
+      parent_b: &parent_b {age: 48, employment_income: 36_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+    tax_units: &two_returns
+      return_a: {members: [parent_a, a]}
+      return_b: {members: [parent_b, b]}
+    marital_units: &couple_of_dependents
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      parent_b_alone: {members: [parent_b]}
+    families:
+      family: &all_four {members: [parent_a, a, b, parent_b]}
+    spm_units:
+      spm_unit: *all_four
+    households:
+      household: {<<: *all_four, state_code: OH}
+  output: &by_law
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, false, false]
+    medicaid_uses_non_filer_rules: [false, false, false, false]
+    medicaid_household_size: [2, 3, 3, 2]
+    chip_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [43_727, 55_291, 63_291, 47_564]
+
+- name: The same home with both parents named.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: {<<: *parent_a, person_id: 1}
+      a: {<<: *a, person_id: 2, parent_1_id: 1}
+      b: {<<: *b, person_id: 3, parent_1_id: 4}
+      parent_b: {<<: *parent_b, person_id: 4}
+  output: *by_law
+
+- name: The same home with one parent named.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: {<<: *parent_a, person_id: 1}
+      a: {<<: *a, person_id: 2, parent_1_id: 1}
+      b: {<<: *b, person_id: 3}
+      parent_b: {<<: *parent_b, person_id: 4}
+  output: *by_law
+
+- name: The same home without parent ids or child counts.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people: &nothing_entered
+      parent_a: {age: 46, employment_income: 28_000, tax_unit_role_input: HEAD}
+      a: *a
+      b: *b
+      parent_b: {age: 48, employment_income: 36_000, tax_unit_role_input: HEAD}
+  output: *by_law
+
+- name: The same home with the default value entered for everybody.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: {age: 46, employment_income: 28_000, tax_unit_role_input: HEAD, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      a: {<<: *a, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      b: {<<: *b, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      parent_b: {age: 48, employment_income: 36_000, tax_unit_role_input: HEAD, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+  output: *by_law
+
+- name: Spouses who need not file count in each other's household without income.
+  # With $450 of interest their $27,290 isn't above the joint deduction.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: *parent_a
+      a: *a
+      b: {age: 18, employment_income: 11_113, taxable_interest_income: 450, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+  output:
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [28_000, 28_000, 36_000, 36_000]
+
+- name: Spouses of 20 who need not file count in each other's household without income.
+  # 42 CFR 435.603(d)(2)(i): the income of somebody in a parent's household who
+  # need not file isn't included in anybody's household income, at any age.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: *parent_a
+      a: {age: 20, tax_unit_role_input: DEPENDENT}
+      b: {age: 20, employment_income: 4_000, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+  output:
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [28_000, 28_000, 36_000, 36_000]
+
+- name: The same spouses of 20 without parent ids or child counts.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: {age: 46, employment_income: 28_000, tax_unit_role_input: HEAD}
+      a: {age: 20, tax_unit_role_input: DEPENDENT}
+      b: {age: 20, employment_income: 4_000, tax_unit_role_input: DEPENDENT}
+      parent_b: {age: 48, employment_income: 36_000, tax_unit_role_input: HEAD}
+  output:
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, true, false]
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [28_000, 28_000, 36_000, 36_000]
+
+- name: The income of a spouse of 20 counts if the parent on whose return they are doesn't file.
+  # Then nobody claims A, so A is in nobody's household as a dependent.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: {<<: *parent_a, employment_income: 0}
+      a: {age: 20, employment_income: 9_305, tax_unit_role_input: DEPENDENT}
+      b: {age: 20, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+    tax_units:
+      return_a: {members: [parent_a, a], tax_unit_is_filer: false}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: true}
+  output:
+    medicaid_household_income_member: [0, 9_305, 0, 36_000]
+
+- name: Both spouses in Ohio are eligible for Medicaid with one parent each.
+  # A: $55,291 / $26,650 (2025 guideline for three) = 207.5%. B: $47,291 /
+  # $26,650 = 177.5%. Ohio covers 18-year-olds up to 211%. All four incomes
+  # over the guideline for four would be 234.2%.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: *parent_a
+      a: *a
+      b: *b
+      parent_b: {<<: *parent_b, employment_income: 20_000}
+  output:
+    medicaid_household_income: [43_727, 55_291, 47_291, 31_564]
+    is_medicaid_eligible: [false, true, true, false]
+
+- name: A sibling on the same return has the parent's household, without the in-laws.
+  period: 2025
+  input:
+    people:
+      parent_a: {<<: *parent_a, own_children_in_household: 2}
+      a: *a
+      sibling: {age: 10, tax_unit_role_input: DEPENDENT}
+      b: *b
+      parent_b: *parent_b
+    tax_units:
+      return_a: {members: [parent_a, a, sibling]}
+      return_b: {members: [parent_b, b]}
+    marital_units:
+      <<: *couple_of_dependents
+      sibling_alone: {members: [sibling]}
+    families:
+      family: &with_sibling {members: [parent_a, a, sibling, b, parent_b]}
+    households:
+      household: {<<: *with_sibling, state_code: OH}
+  output:
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, false, false, false]
+    medicaid_household_size: [3, 4, 3, 3, 2]
+    medicaid_household_income: [43_727, 55_291, 43_727, 63_291, 47_564]
+
+- name: Parents who file jointly on one side.
+  # B: $36,000 + $20,000 + $27,291 = $83,291.
+  period: 2025
+  input:
+    people: &three_parents
+      parent_a: *parent_a
+      a: *a
+      b: *b
+      mother_b: *parent_b
+      father_b: {age: 50, employment_income: 20_000, own_children_in_household: 1, tax_unit_role_input: SPOUSE}
+    tax_units:
+      return_a: {members: [parent_a, a]}
+      return_b: {members: [mother_b, father_b, b]}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      parents_b: {members: [mother_b, father_b]}
+    families:
+      family: &all_five {members: [parent_a, a, b, mother_b, father_b]}
+    households:
+      household: {<<: *all_five, state_code: OH}
+  output:
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, false, false, false]
+    medicaid_household_size: [2, 3, 4, 3, 3]
+    medicaid_household_income: [43_727, 55_291, 83_291, 67_564, 67_564]
+
+- name: Without parent ids, a third parent at home could be either spouse's.
+  # Father B has a return and a child count of his own. Nothing says whether his
+  # child is A or B, so each spouse counts him with the parent who claims them.
+  # A: $28,000 + $20,000 + $27,291 = $75,291. B: $83,291.
+  period: 2025
+  input: &third_return
+    people:
+      <<: *three_parents
+      father_b: &father_b {age: 50, employment_income: 20_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+    tax_units:
+      return_a: {members: [parent_a, a]}
+      return_b: {members: [mother_b, b]}
+      return_father_b: {members: [father_b]}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      mother_b_alone: {members: [mother_b]}
+      father_b_alone: {members: [father_b]}
+    families:
+      family: *all_five
+    households:
+      household: {<<: *all_five, state_code: OH}
+  output:
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, true, true, false, false]
+    medicaid_household_size: [2, 4, 4, 2, 1]
+    medicaid_household_income: [43_727, 75_291, 83_291, 47_564, 20_000]
+
+- name: The same home when B names both of their unmarried parents.
+  # B has the exception of (f)(2)(ii): B, A and B's parents. A has parent A's
+  # household and B.
+  period: 2025
+  input:
+    <<: *third_return
+    people:
+      parent_a: {<<: *parent_a, person_id: 1}
+      a: {<<: *a, person_id: 2}
+      b: {<<: *b, person_id: 3, parent_1_id: 4, parent_2_id: 5}
+      mother_b: {<<: *parent_b, person_id: 4}
+      father_b: {<<: *father_b, person_id: 5}
+  output:
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, true, false, false]
+    medicaid_household_size: [2, 3, 4, 2, 1]
+    medicaid_household_income: [43_727, 55_291, 83_291, 47_564, 20_000]
+
+- name: An unmarried child of 18 with both parents at home keeps the exception.
+  period: 2025
+  input:
+    people:
+      parent_a: *parent_a
+      child: {age: 18, employment_income: 5_000, tax_unit_role_input: DEPENDENT}
+      parent_b: *parent_b
+    tax_units:
+      return_a: {members: [parent_a, child]}
+      return_b: {members: [parent_b]}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      child_alone: {members: [child]}
+      parent_b_alone: {members: [parent_b]}
+    families:
+      family: &all_three {members: [parent_a, child, parent_b]}
+    households:
+      household: {<<: *all_three, state_code: OH}
+  output:
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, true, false]
+    medicaid_household_size: [2, 3, 1]
+    medicaid_household_income: [28_000, 64_000, 36_000]
+
+- name: Three generations, the spouses' baby on the return of A's parent.
+  # Only the baby's parents are named. The baby's household is the baby, A and
+  # B under (f)(2)(i) and (f)(3). A's is parent A, A, the baby and B.
+  period: 2025
+  input:
+    people: &with_baby
+      parent_a: {<<: *parent_a, person_id: 1}
+      a: {<<: *a, person_id: 2}
+      baby: {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 4, tax_unit_role_input: DEPENDENT}
+      b: {<<: *b, person_id: 4}
+      parent_b: {<<: *parent_b, person_id: 5}
+    tax_units:
+      return_a: {members: [parent_a, a, baby]}
+      return_b: {members: [parent_b, b]}
+    marital_units:
+      <<: *couple_of_dependents
+      baby_alone: {members: [baby]}
+    families:
+      family: &three_generations {members: [parent_a, a, baby, b, parent_b]}
+    households:
+      household: {<<: *three_generations, state_code: OH}
+  output:
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, false, false, false]
+    medicaid_household_size: [3, 4, 3, 3, 2]
+    medicaid_household_income: [43_727, 55_291, 27_291, 63_291, 47_564]
+
+- name: Three generations with both of B's unmarried parents at home and named.
+  # B's household is B, A, the baby and B's two parents, without A's parent.
+  period: 2025
+  input:
+    people:
+      <<: *with_baby
+      b: {<<: *b, person_id: 4, parent_1_id: 5, parent_2_id: 6}
+      father_b: {age: 50, person_id: 6, employment_income: 20_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+    tax_units:
+      return_a: {members: [parent_a, a, baby]}
+      return_b: {members: [parent_b, b]}
+      return_father_b: {members: [father_b]}
+    marital_units:
+      <<: *couple_of_dependents
+      baby_alone: {members: [baby]}
+      father_b_alone: {members: [father_b]}
+    families:
+      family: &all_six {members: [parent_a, a, baby, b, parent_b, father_b]}
+    households:
+      household: {<<: *all_six, state_code: OH}
+  output:
+    medicaid_tax_dependent_exception_living_with_both_parents: [false, false, false, true, false, false]
+    medicaid_household_size: [3, 4, 3, 5, 2, 1]
+    medicaid_household_income: [43_727, 55_291, 27_291, 83_291, 47_564, 20_000]
+
+- name: A parent who doesn't file counts their own child, not the child's spouse.
+  # Parent B's household under (f)(3) is parent B and B: $11,564.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: *parent_a
+      a: *a
+      b: *b
+      parent_b: {<<: *parent_b, employment_income: 0}
+    tax_units:
+      return_a: {members: [parent_a, a], tax_unit_is_filer: true}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: false}
+  output:
+    medicaid_uses_non_filer_rules: [false, false, false, true]
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [43_727, 55_291, 27_291, 11_564]
+
+- name: California counts a pregnant spouse's expected child in both spouses' households.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: *parent_a
+      a: *a
+      b: {<<: *b, current_pregnancies: 1}
+      parent_b: *parent_b
+    households:
+      household: {<<: *all_four, state_code: CA}
+  output:
+    medicaid_household_size: [2, 4, 4, 3]
+    medicaid_household_income: [43_727, 55_291, 63_291, 47_564]
+
+- name: Two families in one run, of which only the second names parents.
+  # The second family is an unmarried child of 10 whose ids name both parents.
+  period: 2025
+  input:
+    people:
+      <<: *nothing_entered
+      mother: {age: 40, person_id: 5, employment_income: 28_000, tax_unit_role_input: HEAD}
+      child: {age: 10, person_id: 6, parent_1_id: 5, parent_2_id: 7, tax_unit_role_input: DEPENDENT}
+      father: {age: 41, person_id: 7, employment_income: 36_000, tax_unit_role_input: HEAD}
+    tax_units:
+      <<: *two_returns
+      return_mother: {members: [mother, child]}
+      return_father: {members: [father]}
+    marital_units:
+      <<: *couple_of_dependents
+      mother_alone: {members: [mother]}
+      child_alone: {members: [child]}
+      father_alone: {members: [father]}
+    families:
+      family: *all_four
+      second_family: &second {members: [mother, child, father]}
+    spm_units:
+      spm_unit: *all_four
+      second_spm_unit: *second
+    households:
+      household: {<<: *all_four, state_code: OH}
+      second_household: {<<: *second, state_code: OH}
+  output:
+    medicaid_household_size: [2, 3, 3, 2, 2, 3, 1]
+    medicaid_household_income: [43_727, 55_291, 63_291, 47_564, 28_000, 64_000, 36_000]
+
+- name: "Ids of the first spouse's parents: the filer they name isn't the second spouse's parent."
+  # A's unmarried parents are both at home. One claims A, and the other claims
+  # the child-in-law B, whose household is under (f)(2)(i) and (f)(3): B and A.
+  # A has the exception of (f)(2)(ii): all four, $28,000 + $36,000 + $27,291.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: {<<: *parent_a, person_id: 1}
+      a: {<<: *a, person_id: 2, parent_1_id: 1, parent_2_id: 4}
+      b: {<<: *b, person_id: 3}
+      parent_b: {<<: *parent_b, person_id: 4}
+  output:
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, false, false]
+    medicaid_household_size: [2, 4, 2, 2]
+    medicaid_household_income: [43_727, 91_291, 27_291, 47_564]
+
+- name: "The same home with spouses of 22: each parent's household has only the spouse they claim."
+  # B's interest exceeds $1,350, so B must file and the $1,500 counts.
+  # First parent: $21,131. A: $21,131 + $1,500. B: $1,500. Second: $14,447 + $1,500.
+  # Both parents file, although neither must.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: {age: 51, person_id: 1, employment_income: 21_131, tax_unit_role_input: HEAD}
+      a: {age: 22, person_id: 2, parent_1_id: 1, parent_2_id: 4, tax_unit_role_input: DEPENDENT}
+      b: {age: 22, person_id: 3, taxable_interest_income: 1_500, tax_unit_role_input: DEPENDENT}
+      parent_b: {age: 46, person_id: 4, employment_income: 14_447, tax_unit_role_input: HEAD}
+    tax_units:
+      return_a: {members: [parent_a, a], tax_unit_is_filer: true}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: true}
+  output:
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, false, false]
+    medicaid_household_size: [2, 3, 2, 2]
+    medicaid_household_income: [21_131, 22_631, 1_500, 15_947]
+
+- name: "An aunt who claims a spouse of 20: a child count of the other claimant shows she isn't the parent."
+  # B's household is B and A, with B's $4,000, which counts although B need not
+  # file: B isn't in a parent's household. It doesn't count for the aunt
+  # ((d)(2)(ii)). A's is parent A, A and B: $28,000 + $4,000.
+  period: 2025
+  input:
+    <<: *one_parent_each
+    people:
+      parent_a: &parent_of_20 {age: 46, employment_income: 28_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      a: &a_20 {age: 20, tax_unit_role_input: DEPENDENT}
+      b: &b_20 {age: 20, employment_income: 4_000, tax_unit_role_input: DEPENDENT}
+      aunt: {age: 45, employment_income: 40_000, tax_unit_role_input: HEAD}
+    tax_units: &aunts_return
+      return_a: {members: [parent_a, a]}
+      return_b: {members: [aunt, b]}
+    marital_units: &aunt_alone
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      aunt_alone: {members: [aunt]}
+    families:
+      family: &with_aunt {members: [parent_a, a, b, aunt]}
+    spm_units:
+      spm_unit: *with_aunt
+    households:
+      household: {<<: *with_aunt, state_code: OH}
+  output: &without_the_aunt
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, false, false]
+    medicaid_household_size: [2, 3, 2, 2]
+    medicaid_household_income: [28_000, 32_000, 4_000, 40_000]
+
+- name: "The same home with the default value entered for everybody else: the aunt's 0 is an answer."
+  period: 2025
+  input:
+    people:
+      parent_a: {<<: *parent_of_20, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      a: {<<: *a_20, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      b: {<<: *b_20, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      aunt: {age: 45, employment_income: 40_000, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false, tax_unit_role_input: HEAD}
+    tax_units: *aunts_return
+    marital_units: *aunt_alone
+    families:
+      family: *with_aunt
+    spm_units:
+      spm_unit: *with_aunt
+    households:
+      household: {<<: *with_aunt, state_code: OH}
+  output: *without_the_aunt
+
+- name: "Without any child count: the dependent's own id for a parent elsewhere shows the aunt isn't the parent."
+  period: 2025
+  input: &nobody_counts
+    people:
+      parent_a: &filer_a {age: 46, person_id: 1, employment_income: 28_000, tax_unit_role_input: HEAD}
+      a: &a_with_id {<<: *a_20, person_id: 2}
+      b: {<<: *b_20, person_id: 3, parent_1_id: 9}
+      aunt: {age: 45, person_id: 4, employment_income: 40_000, tax_unit_role_input: HEAD}
+    tax_units: *aunts_return
+    marital_units: *aunt_alone
+    families:
+      family: *with_aunt
+    spm_units:
+      spm_unit: *with_aunt
+    households:
+      household: {<<: *with_aunt, state_code: OH}
+  output: *without_the_aunt
+
+- name: "Nothing entered about parents: a claimant 11 years older isn't presumed to be the parent."
+  period: 2025
+  input:
+    <<: *nobody_counts
+    people:
+      parent_a: *filer_a
+      a: *a_with_id
+      b: &b_with_id {<<: *b_20, person_id: 3}
+      aunt: {age: 31, person_id: 4, employment_income: 40_000, tax_unit_role_input: HEAD}
+  output: *without_the_aunt
+
+- name: "Nothing entered about parents: a claimant 12 years older is presumed to be the parent."
+  # Neither spouse must file, and both are in a parent's household, so their
+  # income counts for nobody ((d)(2)(i)).
+  period: 2025
+  input:
+    <<: *nobody_counts
+    people:
+      parent_a: *filer_a
+      a: *a_with_id
+      b: *b_with_id
+      aunt: {age: 32, person_id: 4, employment_income: 40_000, tax_unit_role_input: HEAD}
+  output:
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, true, false]
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [28_000, 28_000, 40_000, 40_000]
+
+- name: "2014, with the person's income and filing duty entered: the income counts, and nothing asks who files."
+  period: 2014
+  input:
+    people:
+      person: {age: 32, person_id: 1, tax_unit_role_input: HEAD, medicaid_magi_person: 2_100, medicaid_person_is_required_to_file: false}
+    tax_units:
+      return: {members: [person]}
+    households:
+      household: {members: [person], state_code: OH}
+  output:
+    medicaid_household_income_member: [2_100]
+
+- name: "2014, a parent and a dependent of 20 with the same entries: both incomes count, as before."
+  period: 2014
+  input:
+    people:
+      parent: {age: 46, tax_unit_role_input: HEAD, medicaid_magi_person: 28_000, medicaid_person_is_required_to_file: true}
+      child: {age: 20, tax_unit_role_input: DEPENDENT, medicaid_magi_person: 2_100, medicaid_person_is_required_to_file: false}
+    tax_units:
+      return: {members: [parent, child]}
+    marital_units:
+      parent_alone: {members: [parent]}
+      child_alone: {members: [child]}
+    households:
+      household: {members: [parent, child], state_code: OH}
+  output:
+    medicaid_household_income_member: [28_000, 2_100]
+
+- name: "Nothing entered about parents: a claimant who doesn't file claims nobody, so a spouse of 20 has only their own spouse."
+  # A's household under 42 CFR 435.603(f)(3) is A and B: $9,305 + $0. B's is
+  # parent B, B and A: $36,000 + $9,305. A's income counts, since no parent
+  # claims A. B is on a parent's return and need not file.
+  period: 2025
+  input: &one_does_not_file
+    <<: *one_parent_each
+    people: &no_return_for_a
+      parent_a: {age: 46, tax_unit_role_input: HEAD}
+      a: &a_earns {age: 20, employment_income: 9_305, tax_unit_role_input: DEPENDENT}
+      b: &b_earns_nothing {age: 20, tax_unit_role_input: DEPENDENT}
+      parent_b: {age: 48, employment_income: 36_000, tax_unit_role_input: HEAD}
+    tax_units: &only_b_files
+      return_a: {members: [parent_a, a], tax_unit_is_filer: false}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: true}
+  output: &nobody_claims_a
+    medicaid_claimed_by_parent_in_tax_unit: [false, false, true, false]
+    medicaid_uses_non_filer_rules: [true, true, false, false]
+    medicaid_household_size: [1, 2, 3, 2]
+    medicaid_household_income: [0, 9_305, 45_305, 36_000]
+
+- name: The same home with a child count of 1 for both parents.
+  period: 2025
+  input:
+    <<: *one_does_not_file
+    people:
+      parent_a: {age: 46, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      a: *a_earns
+      b: *b_earns_nothing
+      parent_b: *parent_b
+  output: *nobody_claims_a
+
+- name: The same home with both parents named.
+  period: 2025
+  input:
+    <<: *one_does_not_file
+    people:
+      parent_a: {age: 46, person_id: 1, tax_unit_role_input: HEAD}
+      a: {<<: *a_earns, person_id: 2, parent_1_id: 1}
+      b: {<<: *b_earns_nothing, person_id: 3, parent_1_id: 4}
+      parent_b: {age: 48, person_id: 4, employment_income: 36_000, tax_unit_role_input: HEAD}
+  output: *nobody_claims_a
+
+- name: The same home with the default value entered for everybody who left something out.
+  period: 2025
+  input:
+    <<: *one_does_not_file
+    people:
+      parent_a: {age: 46, tax_unit_role_input: HEAD, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      a: {<<: *a_earns, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      b: {<<: *b_earns_nothing, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+      parent_b: {age: 48, employment_income: 36_000, tax_unit_role_input: HEAD, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_separated: false}
+    tax_units:
+      return_a: {members: [parent_a, a], tax_unit_is_filer: false, medicaid_applicant_expects_to_file: false}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: true, medicaid_applicant_expects_to_file: false}
+  output: *nobody_claims_a
+
+- name: The same home if the parent told Medicaid that they will file.
+  # Then the parent claims A, who need not file, so A's income counts nowhere.
+  period: 2025
+  input:
+    <<: *one_does_not_file
+    tax_units:
+      return_a: {members: [parent_a, a], tax_unit_is_filer: false, medicaid_applicant_expects_to_file: true}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: true, medicaid_applicant_expects_to_file: false}
+  output:
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, true, false]
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [0, 0, 36_000, 36_000]
+
+- name: The same home with a spouse of 18, whose parent is in the household whether they file or not.
+  period: 2025
+  input:
+    <<: *one_does_not_file
+    people:
+      <<: *no_return_for_a
+      a: {age: 18, employment_income: 9_305, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_claimed_by_parent_in_tax_unit: [false, true, true, false]
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_household_income: [0, 0, 36_000, 36_000]
+
+- name: "Two families in one run: whether a claimant files in one doesn't change the other."
+  period: 2025
+  input:
+    people:
+      <<: *no_return_for_a
+      other_parent_a: {age: 46, employment_income: 28_000, tax_unit_role_input: HEAD}
+      other_a: *b_earns_nothing
+      other_b: *b_20
+      other_parent_b: {age: 48, employment_income: 36_000, tax_unit_role_input: HEAD}
+    tax_units:
+      <<: *only_b_files
+      other_return_a: {members: [other_parent_a, other_a], tax_unit_is_filer: true}
+      other_return_b: {members: [other_parent_b, other_b], tax_unit_is_filer: true}
+    marital_units:
+      <<: *couple_of_dependents
+      other_parent_a_alone: {members: [other_parent_a]}
+      other_couple: {members: [other_a, other_b]}
+      other_parent_b_alone: {members: [other_parent_b]}
+    families:
+      family: *all_four
+      other_family: &other_four {members: [other_parent_a, other_a, other_b, other_parent_b]}
+    spm_units:
+      spm_unit: *all_four
+      other_spm_unit: *other_four
+    households:
+      household: {<<: *all_four, state_code: OH}
+      other_household: {<<: *other_four, state_code: OH}
+  output:
+    medicaid_claimed_by_parent_in_tax_unit: [false, false, true, false, false, true, true, false]
+    medicaid_household_size: [1, 2, 3, 2, 2, 3, 3, 2]
+    medicaid_household_income: [0, 9_305, 45_305, 36_000, 28_000, 28_000, 36_000, 36_000]
+
+- name: Another couple answering false does not change the first couple's filing test or household.
+  # The first couple still exceeds the joint deduction by $1. Each
+  # spouse adds $27,291 to just their own parent's pay.
+  period: 2025
+  input:
+    people:
+      <<: *counts
+      other_parent_a: {<<: *parent_a, employment_income: 40_000}
+      other_a: {age: 19, employment_income: 17_000, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      other_b: {age: 19, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      other_parent_b: {<<: *parent_b, employment_income: 40_000}
+    tax_units:
+      <<: *two_returns
+      other_return_a: {members: [other_parent_a, other_a]}
+      other_return_b: {members: [other_parent_b, other_b]}
+    marital_units:
+      <<: *couple_of_dependents
+      other_parent_a_alone: {members: [other_parent_a]}
+      other_couple: {members: [other_a, other_b]}
+      other_parent_b_alone: {members: [other_parent_b]}
+    families: &both_families
+      family: *all_four
+      other_family: *other_four
+    spm_units: *both_families
+    households:
+      household: {<<: *all_four, state_code: OH}
+      other_household: {<<: *other_four, state_code: OH}
+  output:
+    people:
+      parent_a: {medicaid_household_income: 43_727}
+      a: {medicaid_household_income: 55_291}
+      b: {medicaid_household_income: 63_291}
+      parent_b: {medicaid_household_income: 47_564}
+
+- name: Ohio still counts the adult sibling on the married child's return.
+  # Under 19 A keeps the parent's tax household plus B, including the
+  # sibling's $17,000. The non-filer rule in (f)(3) would omit the sibling.
+  period: 2025
+  input: &older_sibling
+    people: &sibling_people
+      parent_a: &zero_parent {age: 49, tax_unit_role_input: HEAD}
+      a: &young_a {age: 18, tax_unit_role_input: DEPENDENT}
+      b: &young_b {age: 18, tax_unit_role_input: DEPENDENT}
+      parent_b: &other_parent {age: 46, employment_income: 60_000, tax_unit_role_input: HEAD}
+      sibling: &older {age: 22, is_full_time_student: true, employment_income: 17_000, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return_a: {members: [parent_a, a, sibling], tax_unit_is_filer: false}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: true}
+    marital_units:
+      <<: *couple_of_dependents
+      single: {members: [sibling]}
+    families:
+      family: &five_people {members: [parent_a, a, b, parent_b, sibling]}
+    spm_units:
+      unit: *five_people
+    households:
+      household: {<<: *five_people, state_code: OH}
+  output: &with_adult_sibling
+    people:
+      a: {medicaid_claimed_by_parent_in_tax_unit: true, medicaid_household_size: 4, medicaid_household_income: 17_000}
+
+- name: Ohio still counts the adult sibling when both spouses name their parents.
+  # The same four people include $17,000 that (f)(3) would leave out.
+  period: 2025
+  input:
+    <<: *older_sibling
+    people:
+      parent_a: {<<: *zero_parent, person_id: 1}
+      a: {<<: *young_a, person_id: 2, parent_1_id: 1}
+      b: {<<: *young_b, person_id: 3, parent_1_id: 4}
+      parent_b: {<<: *other_parent, person_id: 4}
+      sibling: {<<: *older, person_id: 5, parent_1_id: 1}
+  output: *with_adult_sibling
+
+- name: Ohio's younger sibling is the only child left for both parents.
+  # Each names one of two children. Both parents and both siblings count
+  # under (f)(3), $28,000 + $60,000 + $15,727 + $11,113 + $451.
+  period: 2026
+  input: &shared_child
+    <<: *older_sibling
+    people: &shared_people
+      parent_a: {<<: *parent_a, person_id: 1, own_children_in_household: 2}
+      a: {<<: *a, person_id: 2, parent_1_id: 1, parent_2_id: 98}
+      b: {<<: *b, person_id: 3, parent_1_id: 4, parent_2_id: 99}
+      parent_b: &q {<<: *other_parent, person_id: 4, own_children_in_household: 2}
+      sibling: {age: 10, person_id: 5, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return_a: {members: [parent_a, a, sibling]}
+      return_b: {members: [parent_b, b]}
+  output:
+    people:
+      sibling: {medicaid_household_size: 5, medicaid_household_income: 115_291, medicaid: 0}
+
+- name: Ohio's second parent reports only the married child.
+  # The younger child's tax household has $28,000 + $15,727.
+  period: 2026
+  input:
+    <<: *shared_child
+    people:
+      <<: *shared_people
+      parent_b: {<<: *q, own_children_in_household: 1}
+  output:
+    people:
+      sibling: {medicaid_household_size: 3, medicaid_household_income: 43_727}
+
+- name: California retains the child exemption when the spouse has no parent IDs.
+  absolute_error_margin: 0.01
+  period: 2025
+  input: &aunt_home
+    <<: *one_parent_each
+    people: &aunt_people
+      parent_a: {<<: *parent_a, employment_income: 29_600, person_id: 1}
+      a: {age: 20, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      b: &niece {age: 18, person_id: 3, employment_income: 11_471, tax_unit_role_input: DEPENDENT}
+      parent_b: {age: 45, person_id: 4, tax_unit_role_input: HEAD}
+    tax_units:
+      return_a: {members: [parent_a, a], tax_unit_is_filer: true}
+      return_b: {members: [parent_b, b], tax_unit_is_filer: false}
+    households:
+      household: {<<: *all_four, state_code: CA}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 29_600, is_medicaid_eligible: true, medicaid: 9_081.44}
+
+- name: California counts earnings with two named absent parents.
+  # Without parental membership (d)(2)(i) leaves $29,600 + $11,471.
+  period: 2025
+  input:
+    <<: *aunt_home
+    people:
+      <<: *aunt_people
+      b: {<<: *niece, parent_1_id: 999, parent_2_id: 998}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 41_071, medicaid: 0}
+
+- name: New York cannot establish parental residence from a claim alone.
+  absolute_error_margin: 0.01
+  # NY 13 OHIP/ADM-03 III.B.1(g), $31,539 + $907 + $1,300 + $1,500.
+  period: 2023
+  # Without a named resident parent A cannot use the 155% pathway.
+  input: &ny_claim
+    <<: *one_parent_each
+    people:
+      parent_a: &ny_p {age: 54, employment_income: 31_539, tax_unit_role_input: HEAD}
+      a: &ny_a {age: 20, employment_income: 907, tax_unit_role_input: DEPENDENT}
+      b: &ny_b {age: 22, employment_income: 1_300, taxable_interest_income: 1_500, tax_unit_role_input: DEPENDENT}
+      parent_b: &ny_q {age: 42, employment_income: 28_643, tax_unit_role_input: HEAD}
+    households: &ny_home
+      household: {<<: *all_four, state_code: NY}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 35_246, is_young_adult_for_medicaid_nfc: false, is_medicaid_eligible: false, medicaid: 0}
+
+- name: New York counts a full-time student aged 20 with a non-filing parent.
+  # S10 NY-13-0055-MM3 p. 6. $33,500 / $26,650 is below 155%.
+  period: 2025
+  input: &student_home
+    <<: *one_parent_each
+    households: *ny_home
+    people: &student_people
+      parent_a: &resident {<<: *zero_parent, person_id: 1}
+      a: &student {age: 20, person_id: 2, parent_1_id: 1, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      b: &partner {age: 22, person_id: 3, parent_1_id: 4, is_full_time_student: true, employment_income: 33_500, tax_unit_role_input: DEPENDENT}
+      parent_b: {<<: *other_parent, person_id: 4, employment_income: 43_000}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 33_500, is_medicaid_eligible: true}
+
+- name: NY household with a full-time student aged 18.
+  period: 2025
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      a: {<<: *student, age: 18}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 33_500}
+
+- name: NY household with a full-time student aged 19.
+  period: 2025
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      a: {<<: *student, age: 19}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 33_500}
+
+- name: NY household with a full-time student aged 21.
+  period: 2025
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      a: {<<: *student, age: 21}
+  output:
+    people:
+      a: {medicaid_household_size: 2, medicaid_household_income: 33_500}
+
+- name: NY household with a 20-year-old outside full-time study.
+  period: 2025
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      a: {<<: *student, is_full_time_student: false}
+  output:
+    people:
+      a: {medicaid_household_size: 2, medicaid_household_income: 33_500}
+
+- name: OH household with a full-time student aged 18.
+  period: 2025
+  input:
+    <<: *student_home
+    households: {household: {<<: *all_four, state_code: OH}}
+    people:
+      <<: *student_people
+      a: {<<: *student, age: 18}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 33_500}
+
+- name: OH household with a full-time student aged 19.
+  period: 2025
+  input:
+    <<: *student_home
+    households: {household: {<<: *all_four, state_code: OH}}
+    people:
+      <<: *student_people
+      a: {<<: *student, age: 19}
+  output:
+    people:
+      a: {medicaid_household_size: 2, medicaid_household_income: 33_500}
+
+- name: OH household with a full-time student aged 20.
+  period: 2025
+  input:
+    <<: *student_home
+    households: {household: {<<: *all_four, state_code: OH}}
+    people:
+      <<: *student_people
+      a: {<<: *student, age: 20}
+  output:
+    people:
+      a: {medicaid_household_size: 2, medicaid_household_income: 33_500}
+
+- name: OH household with a full-time student aged 21.
+  period: 2025
+  input:
+    <<: *student_home
+    households: {household: {<<: *all_four, state_code: OH}}
+    people:
+      <<: *student_people
+      a: {<<: *student, age: 21}
+  output:
+    people:
+      a: {medicaid_household_size: 2, medicaid_household_income: 33_500}
+
+- name: OH household with a 20-year-old outside full-time study.
+  period: 2025
+  input:
+    <<: *student_home
+    households: {household: {<<: *all_four, state_code: OH}}
+    people:
+      <<: *student_people
+      a: {<<: *student, is_full_time_student: false}
+  output:
+    people:
+      a: {medicaid_household_size: 2, medicaid_household_income: 33_500}
+
+- name: Ohio voluntary filing left blank for a dependent past child age.
+  # $29,909 earned + $451 interest exceeds the joint dependent deduction
+  # by $1. $30,360 / $21,150 exceeds 138%. Without other child coverage
+  # the parent also fails the separate adult-group test in 435.119(c).
+  period: 2025
+  input: &voluntary
+    <<: *student_home
+    households: {household: {<<: *all_four, state_code: OH}}
+    people:
+      <<: *student_people
+      parent_a: {<<: *resident, taxable_interest_income: 2_400}
+      a: {<<: *student, is_full_time_student: false}
+      b: {<<: *partner, age: 21, employment_income: 29_909, taxable_interest_income: 451}
+  output: &unfiled
+    people:
+      parent_a: {medicaid: 0}
+      a: {medicaid_household_size: 2, medicaid_household_income: 30_360, medicaid: 0}
+
+- name: Ohio explicit false leaves the same non-filer household.
+  period: 2025
+  input:
+    <<: *voluntary
+    tax_units:
+      <<: *two_returns
+      return_a: {members: [parent_a, a], medicaid_applicant_expects_to_file: false}
+  output: *unfiled
+
+- name: Ohio reported filing adds the parent's interest and the parent.
+  absolute_error_margin: 0.01
+  # $32,760 / $26,650 is below 138%. A's coverage satisfies 435.119(c).
+  period: 2025
+  input:
+    <<: *voluntary
+    tax_units:
+      <<: *two_returns
+      return_a: {members: [parent_a, a], medicaid_applicant_expects_to_file: true}
+  output:
+    people:
+      parent_a: {is_medicaid_eligible: true, medicaid: 7_620.93}
+      a: {medicaid_household_size: 3, medicaid_household_income: 32_760, is_medicaid_eligible: true, medicaid: 9_320.31}
+
+- name: New York and Ohio students in unrelated homes keep their own rules.
+  period: 2025
+  input:
+    people:
+      p: {<<: *resident, person_id: 11}
+      x: {<<: *student, person_id: 12, parent_1_id: 11}
+      y: {<<: *partner, person_id: 13, parent_1_id: 14}
+      q: {<<: *other_parent, person_id: 14}
+      r: {<<: *resident, person_id: 21, own_children_in_household: 0}
+      u: {<<: *student, person_id: 22, parent_1_id: 21, parent_2_id: 0}
+      w: {<<: *partner, person_id: 23, parent_1_id: 24}
+      z: {<<: *other_parent, person_id: 24}
+    tax_units:
+      px: {members: [p, x]}
+      qy: {members: [q, y]}
+      ru: {members: [r, u], medicaid_applicant_expects_to_file: false}
+      zw: {members: [z, w]}
+    marital_units:
+      p: {members: [p]}
+      q: {members: [q]}
+      r: {members: [r]}
+      z: {members: [z]}
+      xy: {members: [x, y]}
+      uw: {members: [u, w]}
+    families: &two_student_families
+      east: &east {members: [p, x, y, q]}
+      west: &west {members: [r, u, w, z]}
+    spm_units: *two_student_families
+    households:
+      east: {<<: *east, state_code: NY}
+      west: {<<: *west, state_code: OH}
+  output:
+    people:
+      x: {medicaid_household_size: 3, medicaid_household_income: 33_500}
+      u: {medicaid_household_size: 2, medicaid_household_income: 33_500}
+
+- name: Two younger children could account for Ohio's remaining place.
+  # No unique link to Q. Each stays on P's return at $28,000 + $15,727.
+  period: 2026
+  input:
+    people:
+      <<: *shared_people
+      parent_a: {<<: *parent_a, person_id: 1, own_children_in_household: 3}
+      another: {age: 8, person_id: 6, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return_a: {members: [parent_a, a, sibling, another]}
+      return_b: {members: [parent_b, b]}
+    marital_units:
+      <<: *couple_of_dependents
+      single: {members: [sibling]}
+      younger: {members: [another]}
+    families:
+      family: &six_members {members: [parent_a, a, b, parent_b, sibling, another]}
+    spm_units:
+      unit: *six_members
+    households:
+      household: {<<: *six_members, state_code: OH}
+  output:
+    people:
+      sibling: {medicaid_household_size: 4, medicaid_household_income: 43_727}
+      another: {medicaid_household_size: 4, medicaid_household_income: 43_727}
+
+- name: Ohio still counts the adult sibling with an absent parent ID.
+  # Four people plus one expected child. The non-filer rule would omit
+  # the sibling's $17,000 from $2,400 + $17,000.
+  period: 2025
+  input:
+    <<: *older_sibling
+    people:
+      <<: *sibling_people
+      parent_a: {<<: *zero_parent, taxable_interest_income: 2_400, current_pregnancies: 1}
+      sibling: {<<: *older, parent_1_id: 999}
+  output:
+    people:
+      a: {medicaid_household_size: 5, medicaid_household_pregnancies: 1, medicaid_household_income: 19_400}
+
+- name: New York confirms a resident parent when each spouse names their parent.
+  # NY 13 OHIP/ADM-03 III.B.1(g). The same $35,246 is below 155% for three.
+  absolute_error_margin: 0.01
+  period: 2023
+  input:
+    <<: *ny_claim
+    people:
+      parent_a: {<<: *ny_p, person_id: 1}
+      a: {<<: *ny_a, person_id: 2, parent_1_id: 1}
+      b: {<<: *ny_b, person_id: 3, parent_1_id: 4}
+      parent_b: {<<: *ny_q, person_id: 4}
+  output:
+    people:
+      a: {medicaid_household_size: 3, medicaid_household_income: 35_246, is_young_adult_for_medicaid_nfc: true, is_medicaid_eligible: true, medicaid: 7_886.31}

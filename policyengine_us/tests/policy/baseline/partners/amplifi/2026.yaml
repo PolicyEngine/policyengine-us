@@ -412,9 +412,9 @@
         # MPP 44-315.34 rounds net nonexempt income down to a whole dollar.
         # $8,840 / 12 = $736.67. ($736.67 - $600) x 50% = $68.33, so $68.
         # ($1,175 - $68) x 12 = $13,284.
-        ca_tanf: 13284.0
+        ca_tanf: 13347.0  # Region 1: $21 a month more from October 2026 (ACL 26-66)
         ca_tanf_eligible: true
-        snap: 4134.0
+        snap: 4116.0  # $338 for 9 months, $358 from October 2026
         is_snap_eligible: true
         lifeline: 228.0
         is_lifeline_eligible: true
@@ -434,11 +434,11 @@
         premium_tax_credit: 0.0
         eitc: 3536.0
         eitc_eligible: true
-        ca_eitc: 3005.6
+        ca_eitc: 3001
         ca_eitc_eligible: true
         ctc: 4400.0
         refundable_ctc: 951.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. $8,840 < $28,357, so no reduction.
         aca_ptc: 0.0
         ca_renter_credit: 120.0
         cdcc: 0.0

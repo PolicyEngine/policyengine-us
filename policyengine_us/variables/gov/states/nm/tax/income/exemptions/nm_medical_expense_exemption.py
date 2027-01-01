@@ -1,9 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income.exemptions._cents import cents
 
-# Amounts a caller can supply for the return as a whole.
-RETURN_LEVEL_EXPENSES = [
-    "itemized_medical_expenses",
+# Parts of the return's expenses that a caller can supply without the subtotal.
+RETURN_LEVEL_PARTS = [
     "itemized_medical_expenses_applied_exclusion",
     "itemized_medical_expenses_long_term_care_premiums",
 ]
@@ -69,28 +68,31 @@ class nm_medical_expense_exemption(Variable):
         paid = cents(2 * estimated) / 2
         # NMSA 7-2-5.9(B)(4)(d) includes qualified long-term care insurance
         # without the age limits in IRC 213(d)(10). Restore only the excess,
-        # sharing a dependent's premiums just as in the federal estimate.
+        # sharing the premiums of every other member as
+        # nm_estimated_medical_expenses_paid does.
         excess = max_(
             cents(person("long_term_health_insurance_premiums", period))
             - cents(person("eligible_long_term_care_premiums", period)),
             0,
         )
-        dependent_excess = tax_unit.sum(
-            person("is_tax_unit_dependent", period) * excess
-        )
+        dependent_excess = tax_unit.sum(~filer * excess)
         paid += filer * (
             excess + tax_unit.project(dependent_excess / max_(tax_unit.sum(filer), 1))
         )
         explained = np.round(tax_unit.sum(paid))
-        total = explained
-        if any(
-            has_input_for_period(simulation, name, period)
-            for name in RETURN_LEVEL_EXPENSES
-        ):
-            # Restore the premiums that the federal subtotal leaves out.
-            total = cents(tax_unit("itemized_medical_expenses", period)) + cents(
-                tax_unit("itemized_medical_expenses_applied_exclusion", period)
-            )
+        # A supplied subtotal counts even at zero. If only a part of it is
+        # supplied, Core stores zero for each return that leaves the part
+        # blank beside a return that enters it. So a zero part doesn't replace
+        # what the filers' own inputs explain.
+        supplied = has_input_for_period(simulation, "itemized_medical_expenses", period)
+        for name in RETURN_LEVEL_PARTS:
+            if has_input_for_period(simulation, name, period):
+                supplied = supplied | (tax_unit(name, period) != 0)
+        # Restore the premiums that the federal subtotal leaves out.
+        return_level = cents(tax_unit("itemized_medical_expenses", period)) + cents(
+            tax_unit("itemized_medical_expenses_applied_exclusion", period)
+        )
+        total = where(supplied, return_level, explained)
         # Nobody knows who paid a supplied total's balance: count it for one
         # filer whom it qualifies.
         balance = max_(total - explained, 0)
@@ -108,8 +110,8 @@ class nm_medical_expense_exemption(Variable):
         from_inputs = min_(
             tax_unit.sum(qualifies) + tax_unit.any(qualifies_with_balance & ~qualifies),
             # Each exemption needs its own expenses, a cent or more above the
-            # threshold.
-            np.floor(total / (threshold + 1)),
+            # threshold. A negative total gives none.
+            np.floor(max_(total, 0) / (threshold + 1)),
         )
 
         # Only reports for this tax year establish who paid the expenses.

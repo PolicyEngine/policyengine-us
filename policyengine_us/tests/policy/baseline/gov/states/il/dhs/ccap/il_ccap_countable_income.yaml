@@ -78,3 +78,697 @@
     state_code: IL
   output:
     il_ccap_countable_income: 1_000
+
+- name: Illinois counts a retiree's military pension and exempts a widow's federal survivor annuity.
+  period: 2026-01
+  input:
+    people:
+      widow:
+        age: 35
+        employment_income: 24_000
+        military_retirement_pay_survivors: 9_600
+      first_child:
+        age: 4
+      retiree:
+        age: 45
+        employment_income: 24_000
+        military_retirement_pay: 9_600
+      second_child:
+        age: 4
+    tax_units:
+      first:
+        members: [widow, first_child]
+      second:
+        members: [retiree, second_child]
+    spm_units:
+      first:
+        members: [widow, first_child]
+      second:
+        members: [retiree, second_child]
+    households:
+      first:
+        members: [widow, first_child]
+        state_code: IL
+      second:
+        members: [retiree, second_child]
+        state_code: IL
+  output:
+    # 01.02.03(27) excludes survivor benefits, 01.02.02(5) counts pensions.
+    # 24,000 / 12 = 2,000 and (24,000 + 9,600) / 12 = 2,800.
+    il_ccap_countable_income: [2_000, 2_800]
+
+- name: A grandfather filing separately has no countable pension.
+  period: 2026-11
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+      grandfather:
+        age: {2026: 45}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [grandfather]
+    spm_units:
+      family:
+        members: [mother, child, grandfather]
+    households:
+      home:
+        members: [mother, child, grandfather]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 2_000
+
+- name: A grandfather's wages still count but his pension does not.
+  period: 2026-07
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+      grandfather:
+        age: {2026: 45}
+        is_full_time_student: {2026: true}
+        employment_income: {2026: 6_000}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [grandfather]
+    spm_units:
+      family:
+        members: [mother, child, grandfather]
+    households:
+      home:
+        members: [mother, child, grandfather]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 2_500
+
+- name: The mother's parent link does not make her father the infant's parent.
+  period: 2026-11
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 3}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      grandfather:
+        age: {2026: 45}
+        person_id: {2026: 3}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [grandfather]
+    spm_units:
+      family:
+        members: [mother, child, grandfather]
+    households:
+      home:
+        members: [mother, child, grandfather]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 2_000
+
+- name: A separately filing father linked to the infant has a countable pension.
+  period: 2026-11
+  input:
+    people:
+      mother:
+        age: {2026: 25}
+        employment_income: {2026: 24_000}
+        person_id: {2026: 1}
+      child:
+        age: {2026: 0}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 3}
+      father:
+        age: {2026: 45}
+        person_id: {2026: 3}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 24_000}
+    tax_units:
+      claimant:
+        members: [mother, child]
+      separate:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, child, father]
+    households:
+      home:
+        members: [mother, child, father]
+        state_code: {2026: IL}
+  output:
+    il_ccap_countable_income: 4_000
+
+- name: Grandfather claims a child whose named parent files separately.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 2}
+      grandfather:
+        age: {2026: 56}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_2_id: {2026: 1}
+    tax_units:
+      separate:
+        members: [parent]
+      claimant:
+        members: [grandfather, child]
+    spm_units:
+      family:
+        members: [parent, grandfather, child]
+    households:
+      home:
+        members: [parent, grandfather, child]
+        state_code: {2026: IL}
+  output:
+    # Only the parent counts: $18,000 / 12 = $1,500.
+    il_ccap_countable_income: 1_500
+
+- name: Grandfather claims a child with no parent IDs.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      grandfather:
+        age: {2026: 56}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 36_000}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      separate:
+        members: [parent]
+      claimant:
+        members: [grandfather, child]
+    spm_units:
+      family:
+        members: [parent, grandfather, child]
+    households:
+      home:
+        members: [parent, grandfather, child]
+        state_code: {2026: IL}
+  output:
+    # No resident parent identified: ($18,000 + $36,000) / 12 = $4,500.
+    il_ccap_countable_income: 4_500
+
+- name: Grandfather claims a child whose parent ID resolves outside the home.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 2}
+      grandfather:
+        age: {2026: 56}
+        is_full_time_student: {2026: true}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+      child:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_2_id: {2026: 99}
+    tax_units:
+      separate:
+        members: [parent]
+      claimant:
+        members: [grandfather, child]
+    spm_units:
+      family:
+        members: [parent, grandfather, child]
+    households:
+      home:
+        members: [parent, grandfather, child]
+        state_code: {2026: IL}
+  output:
+    # No resident parent identified: ($18,000 + $36,000) / 12 = $4,500.
+    il_ccap_countable_income: 4_500
+
+- name: The named father's wife receives retired pay on their joint return.
+  period: 2026-11
+  input:
+    people:
+      father:
+        age: {2026: 50}
+        person_id: {2026: 1}
+        employment_income: {2026: 18_000}
+      wife:
+        age: {2026: 48}
+        person_id: {2026: 2}
+        military_retirement_pay: {2026: 36_000}
+      child:
+        age: {2026: 3}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      joint:
+        members: [father, wife, child]
+    spm_units:
+      family:
+        members: [father, wife, child]
+    households:
+      home:
+        members: [father, wife, child]
+        state_code: {2026: IL}
+  output:
+    # Wages plus spouse pay: ($18,000 + $36,000) / 12 = $4,500.
+    il_ccap_countable_income: 4_500
+
+- name: A grandfather claims a teen mother and her baby.
+  period: 2026-11
+  input:
+    people:
+      grandfather:
+        age: {2026: 56}
+        person_id: {2026: 1}
+        military_retirement_pay: {2026: 36_000}
+      mother:
+        age: {2026: 16}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+      baby:
+        age: {2026: 0}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      claimant:
+        members: [grandfather, mother, baby]
+    spm_units:
+      family:
+        members: [grandfather, mother, baby]
+    households:
+      home:
+        members: [grandfather, mother, baby]
+        state_code: {2026: IL}
+  output:
+    # Only the mother is the baby's parent: $0 + $0 of grandfather's $36,000 = $0.
+    il_ccap_countable_income: 0
+
+- name: The other parent counts by their own child count or the marriage to the named parent.
+  period: 2026-11
+  input:
+    people:
+      mother_count:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        person_id: {2026: 1}
+      father_count:
+        age: {2026: 40}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      child_count:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+      mother_absent:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        person_id: {2026: 1}
+      father_absent:
+        age: {2026: 40}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 1}
+      child_absent:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 99}
+      mother_married:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        person_id: {2026: 1}
+      father_married:
+        age: {2026: 40}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+      child_married:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+      mother_blank:
+        age: {2026: 27}
+        employment_income: {2026: 18_000}
+        person_id: {2026: 1}
+      father_blank:
+        age: {2026: 40}
+        military_retirement_pay: {2026: 36_000}
+        person_id: {2026: 2}
+      child_blank:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+    marital_units:
+      mother_count: {members: [mother_count]}
+      father_count: {members: [father_count]}
+      child_count: {members: [child_count]}
+      mother_absent: {members: [mother_absent]}
+      father_absent: {members: [father_absent]}
+      child_absent: {members: [child_absent]}
+      couple_married: {members: [mother_married, father_married]}
+      child_married: {members: [child_married]}
+      mother_blank: {members: [mother_blank]}
+      father_blank: {members: [father_blank]}
+      child_blank: {members: [child_blank]}
+    tax_units:
+      separate_count: {members: [mother_count]}
+      claimant_count: {members: [father_count, child_count]}
+      separate_absent: {members: [mother_absent]}
+      claimant_absent: {members: [father_absent, child_absent]}
+      separate_married: {members: [mother_married]}
+      claimant_married: {members: [father_married, child_married]}
+      separate_blank: {members: [mother_blank]}
+      claimant_blank: {members: [father_blank, child_blank]}
+    spm_units:
+      family_count: {members: [mother_count, father_count, child_count]}
+      family_absent: {members: [mother_absent, father_absent, child_absent]}
+      family_married: {members: [mother_married, father_married, child_married]}
+      family_blank: {members: [mother_blank, father_blank, child_blank]}
+    households:
+      home_count: {members: [mother_count, father_count, child_count], state_code: {2026: IL}}
+      home_absent: {members: [mother_absent, father_absent, child_absent], state_code: {2026: IL}}
+      home_married: {members: [mother_married, father_married, child_married], state_code: {2026: IL}}
+      home_blank: {members: [mother_blank, father_blank, child_blank], state_code: {2026: IL}}
+  output:
+    # The child's id names the mother: $18,000 / 12 = $1,500. The father counts with his own
+    # child count or as her husband: ($18,000 + $36,000) / 12 = $4,500. In the second home the
+    # child's other parent lives elsewhere. In the last one nothing says that he is a parent.
+    il_ccap_countable_income: [4_500, 1_500, 4_500, 1_500]
+
+- name: The father reported one child last year.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 40}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2025: 1}}
+      parent0: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child0: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+    tax_units:
+      parent0: {members: [parent0]}
+      claimant0: {members: [claimant0, child0]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: 4500
+
+- name: The child named a separate filer last year.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}}
+      parent0: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child0: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2025: 1}}
+    tax_units:
+      parent0: {members: [parent0]}
+      claimant0: {members: [claimant0, child0]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: 1500
+
+- name: An earlier count and link survive newer entries in another home.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 40}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2025: 1}}
+      parent0: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child0: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      claimant1: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}}
+      parent1: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child1: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2025: 1}}
+      claimant2: {age: {2026: 40}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}}
+      parent2: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child2: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+    tax_units:
+      parent0: {members: [parent0]}
+      claimant0: {members: [claimant0, child0]}
+      parent1: {members: [parent1]}
+      claimant1: {members: [claimant1, child1]}
+      parent2: {members: [parent2]}
+      claimant2: {members: [claimant2, child2]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+      unit1: {members: [claimant1, parent1, child1]}
+      unit2: {members: [claimant2, parent2, child2]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [claimant1, parent1, child1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home2: {members: [claimant2, parent2, child2], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: [4500, 1500, 4500]
+
+- name: Earlier entries survive in reverse order.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 40}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}}
+      parent0: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child0: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      claimant1: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}}
+      parent1: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child1: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2025: 1}}
+      claimant2: {age: {2026: 40}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2025: 1}}
+      parent2: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child2: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+    tax_units:
+      parent0: {members: [parent0]}
+      claimant0: {members: [claimant0, child0]}
+      parent1: {members: [parent1]}
+      claimant1: {members: [claimant1, child1]}
+      parent2: {members: [parent2]}
+      claimant2: {members: [claimant2, child2]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+      unit1: {members: [claimant1, parent1, child1]}
+      unit2: {members: [claimant2, parent2, child2]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [claimant1, parent1, child1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home2: {members: [claimant2, parent2, child2], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: [4500, 1500, 4500]
+
+- name: A replacement link names the claimant this year.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}}
+      parent0: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child0: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2025: 1, 2026: 2}}
+    tax_units:
+      parent0: {members: [parent0]}
+      claimant0: {members: [claimant0, child0]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: 4500
+
+- name: The daughter uses the only count, an ambiguous claimant keeps the fallback, and a spouse counts.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}}
+      parent0: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}, parent_1_id: {2026: 2}}
+      child0: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      claimant1: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}}
+      parent1: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child1: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      claimant2: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}}
+      parent2: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child2: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+    marital_units:
+      parent2: {members: [parent2, claimant2]}
+      child2: {members: [child2]}
+    tax_units:
+      parent0: {members: [parent0]}
+      claimant0: {members: [claimant0, child0]}
+      parent1: {members: [parent1]}
+      claimant1: {members: [claimant1, child1]}
+      parent2: {members: [parent2]}
+      claimant2: {members: [claimant2, child2]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+      unit1: {members: [claimant1, parent1, child1]}
+      unit2: {members: [claimant2, parent2, child2]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [claimant1, parent1, child1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home2: {members: [claimant2, parent2, child2], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: [1500, 4500, 4500]
+
+- name: An outside claimant and aunt versus a responsible guardian.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}, il_ccap_family_role: {2026: OUTSIDE}}
+      parent0: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child0: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      claimant1: {age: {2026: 40}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}, il_ccap_family_role: {2026: OUTSIDE}}
+      parent1: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child1: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      cousin1: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}, il_ccap_family_role: {2026: OUTSIDE}}
+      claimant2: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}, il_ccap_family_role: {2026: RESPONSIBLE}}
+      parent2: {age: {2026: 27}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 18000}}
+      child2: {age: {2026: 3}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+    tax_units:
+      parent0: {members: [parent0]}
+      claimant0: {members: [claimant0, child0]}
+      parent1: {members: [parent1]}
+      claimant1: {members: [claimant1, child1, cousin1]}
+      parent2: {members: [parent2]}
+      claimant2: {members: [claimant2, child2]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+      unit1: {members: [claimant1, parent1, child1, cousin1]}
+      unit2: {members: [claimant2, parent2, child2]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [claimant1, parent1, child1, cousin1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home2: {members: [claimant2, parent2, child2], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: [1500, 1500, 4500]
+
+- name: Teen applicants count $9,000 of wages and pay the minimum.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 12000}, own_children_in_household: {2026: 1}}
+      parent0: {age: {2026: 17}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 9000}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, parent_1_id: {2026: 2}}
+      child0: {age: {2026: 1}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      claimant1: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 12000}, own_children_in_household: {2026: 1}, il_ccap_family_role: {2026: OUTSIDE}}
+      parent1: {age: {2026: 17}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 9000}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}}
+      child1: {age: {2026: 1}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+    tax_units:
+      claimant0: {members: [claimant0, parent0, child0]}
+      claimant1: {members: [claimant1, parent1, child1]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+      unit1: {members: [claimant1, parent1, child1]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [claimant1, parent1, child1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: [750, 750]
+    il_ccap_copay: [1, 1]
+
+- name: An outside answer removes the ambiguous $36,000 pension.
+  period: 2026-07
+  input:
+    people:
+      claimant0: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}}
+      parent0: {age: {2026: 16}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 0}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}}
+      child0: {age: {2026: 1}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+      claimant1: {age: {2026: 56}, person_id: {2025: 2, 2026: 2}, military_retirement_pay: {2026: 36000}, own_children_in_household: {2026: 1}, il_ccap_family_role: {2026: OUTSIDE}}
+      parent1: {age: {2026: 16}, person_id: {2025: 1, 2026: 1}, employment_income: {2026: 0}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}}
+      child1: {age: {2026: 1}, person_id: {2025: 3, 2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}}
+    tax_units:
+      claimant0: {members: [claimant0, parent0, child0]}
+      claimant1: {members: [claimant1, parent1, child1]}
+    spm_units:
+      unit0: {members: [claimant0, parent0, child0]}
+      unit1: {members: [claimant1, parent1, child1]}
+    households:
+      home0: {members: [claimant0, parent0, child0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [claimant1, parent1, child1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: [3000, 0]
+
+- name: Only the outside sibling loses $18,000 of wages.
+  period: 2026-07
+  input:
+    people:
+      parent0: {age: {2026: 35}, person_id: {2026: 1}, employment_income: {2026: 21600}, military_retirement_pay: {2026: 16800}}
+      child0: {age: {2026: 3}, parent_1_id: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+      sibling0: {age: {2026: 20}, employment_income: {2026: 18000}}
+      parent1: {age: {2026: 35}, person_id: {2026: 1}, employment_income: {2026: 21600}, military_retirement_pay: {2026: 16800}}
+      child1: {age: {2026: 3}, parent_1_id: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+      sibling1: {age: {2026: 20}, employment_income: {2026: 18000}, il_ccap_family_role: {2026: OUTSIDE}}
+    tax_units:
+      parent0: {members: [parent0, child0]}
+      sibling0: {members: [sibling0]}
+      parent1: {members: [parent1, child1]}
+      sibling1: {members: [sibling1]}
+    spm_units:
+      unit0: {members: [parent0, child0, sibling0]}
+      unit1: {members: [parent1, child1, sibling1]}
+    households:
+      home0: {members: [parent0, child0, sibling0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [parent1, child1, sibling1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    il_ccap_countable_income: [4700, 3200]
+
+- name: Default roles and zero links preserve the claimant fallback and exempt sibling wages.
+  period: 2026-07
+  input:
+    people:
+      claimant: {age: {2026: 56}, military_retirement_pay: {2026: 36000}, il_ccap_family_role: {2026: NOT_STATED}, person_id: {2026: 0}, own_children_in_household: {2026: 0}}
+      parent: {age: {2026: 27}, employment_income: {2026: 18000}, il_ccap_family_role: {2026: NOT_STATED}, person_id: {2026: 0}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, il_ccap_family_role: {2026: NOT_STATED}}
+      sibling: {age: {2026: 17}, employment_income: {2026: 9000}, is_tax_unit_dependent: {2026: true}, il_ccap_family_role: {2026: NOT_STATED}}
+    tax_units:
+      claimant: {members: [claimant, child, sibling]}
+      separate: {members: [parent]}
+    spm_units:
+      family: {members: [claimant, parent, child, sibling]}
+    households:
+      home: {members: [claimant, parent, child, sibling], state_code: {2026: IL}}
+  output:
+    # ($36,000 + $18,000) / 12. The sibling is not applying for a child.
+    il_ccap_countable_income: 4500

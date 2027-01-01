@@ -943,3 +943,47 @@
   output:
     is_optional_senior_or_disabled_asset_eligible: [false, false]
     is_optional_senior_or_disabled_for_medicaid: [false, false]
+
+- name: Ohio Medicaid at $2,000 without SSI or RSS in 2026
+  period: 2026
+  input:
+    state_code: OH
+    age: 70
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2_000
+  output:
+    # With $0 income, $2,000 <= $2,000 passes.
+    is_optional_senior_or_disabled_for_medicaid: true
+
+- name: Ohio Medicaid at $2,000.01 without SSI or RSS in 2026
+  period: 2026
+  input:
+    state_code: OH
+    age: 70
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2_000.01
+  output:
+    # $2,000.01 - $2,000 = $0.01 over the limit.
+    is_optional_senior_or_disabled_for_medicaid: false
+
+- name: Ohio Medicaid at $2,000 without SSI or RSS in 2016
+  period: 2016
+  input:
+    state_code: OH
+    age: 70
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2_000
+  output:
+    # On January 1 the strict test still applies. $2,000 < $2,000 is false.
+    is_optional_senior_or_disabled_for_medicaid: false
+
+- name: Ohio Medicaid at $2,000 without SSI or RSS in 2017
+  period: 2017
+  input:
+    state_code: OH
+    age: 70
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2_000
+  output:
+    # The August 2016 change first applies on January 1, 2017. $2,000 <= $2,000.
+    is_optional_senior_or_disabled_for_medicaid: true

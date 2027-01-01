@@ -1,0 +1,73 @@
+- name: Case 1, support paid reduces an applicant's test and payment income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 10_400}
+        child_support_expense: {2026: 1_200}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $10,400 / 52 = $200 a week, or $800 (COMAR 07.03.03.13 B(2)(d)).
+    # Test: $800 * 80% - $100 of support = $540, below the $612 standard.
+    md_tca_countable_income: 540
+    # Payment: $800 * 60% - $100 of support = $380 (E(3)(b) and (d)).
+    md_tca_payment_countable_income: 380
+    # $612 - $380.
+    md_tca: 232
+
+- name: Case 2, support paid reduces a recipient's payment income once.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 10_400}
+        child_support_expense: {2026: 1_200}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $800 * 60% - $100 of support = $380 in the test and the payment.
+    md_tca_countable_income: 380
+    md_tca_payment_countable_income: 380
+    md_tca: 232
+
+- name: Case 3, support paid doesn't count before December 2022.
+  period: 2022-11
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        employment_income_before_lsr: {2022: 10_400}
+        child_support_expense: {2022: 1_200}
+      child:
+        age: {2022: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2022: MD}
+  output:
+    # $800 * 60%.
+    md_tca_countable_income: 480
+    md_tca_payment_countable_income: 480

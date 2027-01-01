@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.id.dhw.iccp.eligibility.id_iccp_family_size import (
+    iccp_guideline,
+)
 from policyengine_us.variables.gov.states.id.dhw.iccp.id_iccp_time_category import (
     IDICCPTimeCategory,
 )
@@ -19,7 +22,7 @@ class id_iccp_copay_per_child(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.id.dhw.iccp.copay
         income = person.spm_unit("id_iccp_countable_income", period)
-        family_size = person.spm_unit("spm_unit_size", period.this_year)
+        family_size = person.spm_unit("id_iccp_family_size", period)
         additional_members = max_(family_size - p.max_family_size, 0)
         adjusted_income = max_(
             income - additional_members * p.additional_member_income, 0
@@ -77,7 +80,15 @@ class id_iccp_copay_per_child(Variable):
         # families below 100% FPG; the 503 sub-condition limiting it to TAFI
         # families in non-employment activities is not tracked at the moment.
         tafi = person.spm_unit("is_tanf_enrolled", period)
-        fpg = person.spm_unit("spm_unit_fpg", period)
+        # This test reads the current year's guideline, while the income limits
+        # read the guideline year of the department's posted table (id_iccp_fpg).
+        fpg = iccp_guideline(
+            person.spm_unit,
+            family_size,
+            person.household("state_group_str", period.this_year),
+            period,
+            parameters,
+        )
         below_tafi_fpl = income < fpg * p.tafi_exemption_fpl_rate
         tafi_exempt = tafi & below_tafi_fpl
         # IDAPA 16.06.12.503 exempts guardians of foster children at the family

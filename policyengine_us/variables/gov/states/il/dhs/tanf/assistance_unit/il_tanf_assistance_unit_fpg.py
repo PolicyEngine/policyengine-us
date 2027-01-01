@@ -5,6 +5,7 @@ class il_tanf_assistance_unit_fpg(Variable):
     value_type = float
     entity = SPMUnit
     label = "Illinois TANF assistance unit's federal poverty guideline"
+    unit = USD
     definition_period = MONTH
     defined_for = StateCode.IL
 
@@ -13,15 +14,10 @@ class il_tanf_assistance_unit_fpg(Variable):
         return il_tanf_monthly_fpg(spm_unit, period, parameters, n)
 
 
-def il_tanf_monthly_fpg(spm_unit, period, parameters, unit_size):
-    state_group = spm_unit.household("state_group_str", period)
-    year = period.start.year
-    month = period.start.month
-    if month >= 10:
-        instant_str = f"{year}-10-01"
-    else:
-        instant_str = f"{year - 1}-10-01"
-    p_fpg = parameters(instant_str).gov.hhs.fpg
+def il_tanf_monthly_fpg(population, period, parameters, unit_size, update_month=10):
+    state_group = population.household("state_group_str", period)
+    year = period.start.year - (period.start.month < update_month)
+    p_fpg = parameters(f"{year}-{update_month:02}-01").gov.hhs.fpg
     p1 = p_fpg.first_person[state_group]
     pn = p_fpg.additional_person[state_group]
     return (p1 + pn * (unit_size - 1)) / MONTHS_IN_YEAR

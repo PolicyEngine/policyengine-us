@@ -1,0 +1,110 @@
+# A subsidy leaves $3,500 split 2:1. The first return can still count
+# at most its two $500 charges. The other return has a $3,000 federal cap.
+- name: Two returns with unequal bills
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 500}
+      older: {age: 7, pre_subsidy_childcare_expenses: 500}
+      other: {age: 36, employment_income: 45000}
+      child: {age: 4, pre_subsidy_childcare_expenses: 3500}
+    families:
+      first: {members: [parent, younger, older]}
+      second: {members: [other, child]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+      second: {members: [other, child], nj_eitc: 0}
+    spm_units:
+      home: {members: [parent, younger, older, other, child], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older, other, child], state_code: NJ}
+  output:
+    tax_unit_childcare_expenses: [1000, 3500]
+    cdcc_qualifying_childcare_expenses: [1000, 3500]
+    cdcc: [290, 600]
+    nj_income_tax: [107, 553.75]
+
+- name: Subsidy leaves the allocation uncertain
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 27000, real_estate_taxes: 5000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 500}
+      older: {age: 7, pre_subsidy_childcare_expenses: 500}
+      other: {age: 36, employment_income: 45000}
+      child: {age: 4, pre_subsidy_childcare_expenses: 3500}
+    families:
+      first: {members: [parent, younger, older]}
+      second: {members: [other, child]}
+    tax_units:
+      first: {members: [parent, younger, older], nj_eitc: 0}
+      second: {members: [other, child], nj_eitc: 0}
+    spm_units:
+      home:
+        members: [parent, younger, older, other, child]
+        child_care_subsidies: 1000
+    households:
+      home: {members: [parent, younger, older, other, child], state_code: NJ}
+  output:
+    tax_unit_childcare_expenses: [2333.33, 1166.67]
+    cdcc_qualifying_childcare_expenses: [1000, 1166.67]
+    cdcc: [290, 233.33]
+    nj_income_tax: [107, 627.08]
+
+- name: Only one Texas family itemizes
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+      other: {age: 36, employment_income: 45000}
+      child: {age: 4}
+    families:
+      first: {members: [parent, younger, older]}
+      second: {members: [other, child]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+      second: {members: [other, child]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+      other:
+        members: [other, child]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+      other: {members: [other, child], state_code: TX}
+  output:
+    cdcc_qualifying_childcare_expenses: [1000, 3000]
+    cdcc: [200, 600]
+    state_income_tax: [0, 0]
+
+# One child per return splits $3,000 equally into two $1,500 shares.
+# Each return gets 20% x $1,500 = $300.
+- name: One parent pays in a home with two returns
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 5}
+      second: {age: 36, employment_income: 60000}
+      child: {age: 4}
+    families:
+      first: {members: [parent, younger]}
+      other: {members: [second, child]}
+    tax_units:
+      first: {members: [parent, younger]}
+      other: {members: [second, child]}
+    spm_units:
+      first: {members: [parent, younger, second, child], child_care_subsidies: 0}
+    households:
+      first: {members: [parent, younger, second, child], state_code: FL}
+  output:
+    tax_unit_childcare_expenses: [1500, 1500]
+    cdcc: [300, 300]

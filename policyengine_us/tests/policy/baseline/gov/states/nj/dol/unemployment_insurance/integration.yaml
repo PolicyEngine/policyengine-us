@@ -186,7 +186,7 @@
       claimant:
         # 15 < 20, but 15,500 >= 15,500.
         nj_ui_monetarily_eligible: true
-        # 15,500 / 15 = 1,033.33; 0.6 x 1,033.33 = 620.
+        # Apply 60% before rounding down: 15,500 x 0.6 / 15 = 620 exactly.
         nj_ui_weekly_benefit_amount: 620
         # 15 x 620 = 9,300.
         nj_ui_maximum_benefit_amount: 9_300

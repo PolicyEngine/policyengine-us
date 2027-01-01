@@ -1,0 +1,85 @@
+# OAR 414-175-0075(8) limits the hours that may be paid. A provider who bills by the
+# hour is paid only for those hours. A flat monthly fee covers them all, up to the
+# rate limit of 414-175-0050(2)(a).
+- name: An hourly bill of $5 for 125 hours with 80 authorized hours
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        or_erdc_eligible_child: true
+        or_erdc_filing_group_member: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_care_hours: 80
+        or_erdc_monthly_billed_hours: 125
+        or_erdc_monthly_billed_charge: 625
+        or_erdc_provider_bills_by_hour: true
+    spm_units:
+      family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 80 x 1.25 = 100 hours. 100 x $5 - $10 = $490.
+    or_erdc: 490
+
+- name: The same amount as a flat fee
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        or_erdc_eligible_child: true
+        or_erdc_filing_group_member: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_care_hours: 80
+        or_erdc_monthly_billed_hours: 125
+        or_erdc_monthly_billed_charge: 625
+    spm_units:
+      family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 100 hours x $11 is the limit. $625 - $10 = $615.
+    or_erdc: 615
+
+- name: An hourly bill within the payable hours
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        or_erdc_eligible_child: true
+        or_erdc_filing_group_member: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_care_hours: 80
+        or_erdc_monthly_billed_hours: 100
+        or_erdc_monthly_billed_charge: 500
+        or_erdc_provider_bills_by_hour: true
+    spm_units:
+      family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 100 x $5 - $10 = $490.
+    or_erdc: 490
+
+- name: An hourly bill above the rate limit
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        or_erdc_eligible_child: true
+        or_erdc_filing_group_member: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_care_hours: 80
+        or_erdc_monthly_billed_hours: 125
+        or_erdc_monthly_billed_charge: 1500
+        or_erdc_provider_bills_by_hour: true
+    spm_units:
+      family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 100 of 125 hours: $1,200. The limit is 100 x $11 = $1,100.
+    or_erdc: 1_090

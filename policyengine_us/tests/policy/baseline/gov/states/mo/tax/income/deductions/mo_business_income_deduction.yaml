@@ -70,7 +70,10 @@
         members: [head, spouse]
         state_code: MO
   output:
-    mo_business_income_deduction: 18_587.04
+    # Line 17 uses Schedule C profit before the $7,064.775 federal
+    # half-SE-tax adjustment. The spouse's $20,000 loss floors at zero.
+    # 20% x ($100,000 + $0) = $20,000.
+    mo_business_income_deduction: 20_000
 
 - name: A dependent's business income is on the dependent's own return
   period: 2025
@@ -95,3 +98,341 @@
   output:
     # 20% of the spouses' 50,000.
     mo_business_income_deduction: 10_000
+
+- name: Missouri uses Schedule C profit before the federal QBI tip exclusion
+  period: 2025
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 300
+    tip_income: 100
+    treasury_tipped_occupation_code: 802
+  output:
+    # Federal QBI = 300 - 100. Missouri's deduction = 300 x 20% = 60.
+    qualified_business_income: 200
+    mo_business_income_deduction: 60
+
+- name: Missouri uses sole proprietor profit before the federal half-SE-tax deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 5_000
+  output:
+    # Half SE tax = 5,000 x 92.35% x 15.3% / 2 = 353.24.
+    qualified_business_income: 4_646.76
+    # Line 17 = 20% x 5,000, before the federal adjustment.
+    mo_business_income_deduction: 1_000
+
+- name: Missouri selects schedule amounts or QBI separately for unrelated filers
+  period: 2025
+  input:
+    people:
+      proprietor:
+        age: 40
+        self_employment_income: -2_000
+        sstb_self_employment_income: 5_000
+        qualified_business_income: 0
+      other:
+        age: 40
+        qualified_business_income: 9_900
+        qbi_tip_income_exclusion: 100
+    tax_units:
+      first:
+        members: [proprietor]
+      second:
+        members: [other]
+    households:
+      first:
+        members: [proprietor]
+        state_code: MO
+      second:
+        members: [other]
+        state_code: MO
+  output:
+    # 20% x (5,000 - 2,000) and 20% x (9,900 + 100).
+    mo_business_income_deduction: [600, 2_000]
+
+- name: Schedule E rent and estate income do not trigger a QBI fallback for either household
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      landlord:
+        age: 35
+        employment_income: 80_000
+        rental_income: 10_000
+      beneficiary:
+        age: 35
+        employment_income: 80_000
+        estate_income: 10_000
+    tax_units:
+      first:
+        members: [landlord]
+      second:
+        members: [beneficiary]
+    households:
+      first:
+        members: [landlord]
+        state_code: MO
+      second:
+        members: [beneficiary]
+        state_code: MO
+  output:
+    # MO-A line 17 includes only Part II of Schedule E. The federal
+    # tax deductions differ because only the rent qualifies for QBI.
+    mo_business_income_deduction: [0, 0]
+    mo_income_tax_before_credits: [3_237.60, 3_234.50]
+
+- name: Only the S corporation profit qualifies alongside rent
+  period: 2025
+  input:
+    state_code: MO
+    s_corp_income: 10_000
+    rental_income: 30_000
+  output:
+    mo_business_income_deduction: 2_000
+
+- name: A Schedule F loss leaves Schedule C and S corporation profit intact
+  period: 2025
+  input:
+    state_code: MO
+    self_employment_income: 10_000
+    s_corp_income: 5_000
+    farm_operations_income: -3_000
+  output:
+    mo_business_income_deduction: 3_000
+
+- name: A Schedule C loss leaves S corporation income intact
+  period: 2025
+  input:
+    state_code: MO
+    self_employment_income: -10_000
+    s_corp_income: 10_000
+  output:
+    mo_business_income_deduction: 2_000
+
+- name: A Schedule E Part II loss offsets Schedule C profit
+  period: 2025
+  input:
+    state_code: MO
+    self_employment_income: 10_000
+    s_corp_income: -4_000
+  output:
+    mo_business_income_deduction: 1_200
+
+- name: A larger Schedule E Part II loss floors the worksheet total at zero
+  period: 2025
+  input:
+    state_code: MO
+    self_employment_income: 4_000
+    s_corp_income: -10_000
+  output:
+    mo_business_income_deduction: 0
+
+- name: The 2022 worksheet excludes Schedule F profit even when it produces federal QBI
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: MO
+    employment_income: 80_000
+    farm_operations_income: 10_000
+  output:
+    mo_business_income_deduction: 0
+    mo_income_tax_before_credits: 3_766.93
+
+- name: The 2023 worksheet adds Schedule F profit
+  period: 2023
+  input:
+    age: 35
+    state_code: MO
+    employment_income: 80_000
+    farm_operations_income: 10_000
+  output:
+    mo_business_income_deduction: 2_000
+
+- name: Form 4835 loss cannot offset Schedule F profit
+  period: 2023
+  input:
+    state_code: MO
+    farm_operations_income: 10_000
+    farm_rent_income: -3_000
+  output:
+    mo_business_income_deduction: 2_000
+
+- name: Form 4835 profit blocks the fallback but earns no deduction in 2022
+  period: 2022
+  input:
+    state_code: MO
+    farm_rent_income: 10_000
+    qualified_business_income: 10_000
+  output:
+    mo_business_income_deduction: 0
+
+- name: Form 4835 profit qualifies independently of a Schedule F loss in 2023
+  period: 2023
+  input:
+    state_code: MO
+    farm_operations_income: -3_000
+    farm_rent_income: 10_000
+  output:
+    mo_business_income_deduction: 2_000
+
+- name: Schedule C profit at zero and a cent either side with a dollar of partnership income
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      loss:
+        self_employment_income: -0.01
+        partnership_income: 1
+      zero:
+        self_employment_income: 0
+        partnership_income: 1
+      profit:
+        self_employment_income: 0.01
+        partnership_income: 1
+    tax_units:
+      first:
+        members: [loss]
+      second:
+        members: [zero]
+      third:
+        members: [profit]
+    households:
+      first:
+        members: [loss]
+        state_code: MO
+      second:
+        members: [zero]
+        state_code: MO
+      third:
+        members: [profit]
+        state_code: MO
+  output:
+    mo_business_income_deduction: [0.20, 0.20, 0.202]
+
+- name: Missouri line 17 applies ten percent to 2021 Schedule C profit
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # 10% x 100,000 = 10,000.
+    mo_business_income_deduction: 10_000.0000
+
+- name: Missouri line 17 applies ten percent to 2020 Schedule C profit
+  period: 2020
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # 10% x 100,000 = 10,000.
+    mo_business_income_deduction: 10_000.0000
+
+- name: Missouri line 17 applies fifteen percent to 2022 Schedule C profit
+  period: 2022
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # 15% x 100,000 = 15,000.
+    mo_business_income_deduction: 15_000.0000
+
+- name: Missouri line 17 nets an S corporation loss against Schedule C profit
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 10_000
+    s_corp_income: -4_000
+  output:
+    # 10% x (10,000 - 4,000) = 600.
+    mo_business_income_deduction: 600.0000
+
+- name: Missouri line 17 uses qualified business income when no schedule is entered
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    qualified_business_income: 10_000
+  output:
+    # 10% x 10,000 of presumed eligible profit = 1,000.
+    mo_business_income_deduction: 1_000.0000
+
+- name: Missouri line 17 excludes Schedule F profit in 2021
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    farm_operations_income: 10_000
+  output:
+    # The worksheet omits Schedule F, leaving 10% x 0 = 0.
+    mo_business_income_deduction: 0.0000
+
+- name: Missouri line 17 excludes ordinary rent in 2021
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    rental_income: 10_000
+  output:
+    # Only Schedule E Part II counts, leaving 10% x 0 = 0.
+    mo_business_income_deduction: 0.0000
+
+- name: Missouri line 17 keeps Schedule C profit separate from another household's rent
+  period: 2021
+  input:
+    people:
+      owner:
+        age: 40
+        self_employment_income: 100_000
+      landlord:
+        age: 40
+        rental_income: 10_000
+    tax_units:
+      first:
+        members: [owner]
+      second:
+        members: [landlord]
+    households:
+      first:
+        members: [owner]
+        state_code: MO
+      second:
+        members: [landlord]
+        state_code: MO
+  output:
+    # 10% x [100,000, 0] because ordinary rent is excluded.
+    mo_business_income_deduction: [10_000.0000, 0.0000]
+
+- name: Missouri line 17 excludes rent when the landlord comes first
+  period: 2021
+  input:
+    people:
+      landlord:
+        age: 40
+        rental_income: 10_000
+      owner:
+        age: 40
+        self_employment_income: 100_000
+    tax_units:
+      first:
+        members: [landlord]
+      second:
+        members: [owner]
+    households:
+      first:
+        members: [landlord]
+        state_code: MO
+      second:
+        members: [owner]
+        state_code: MO
+  output:
+    # 10% x [0, 100,000] because only the second filer has profit.
+    mo_business_income_deduction: [0.0000, 10_000.0000]

@@ -1,0 +1,233 @@
+- name: One working spouse and no deemed earnings
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      spouse: {age: 33}
+      child: {age: 4}
+    tax_units:
+      family:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8_400
+    households:
+      home: {members: [parent, spouse, child], state_code: AZ}
+  output:
+    # Zero earnings limit gives a $0 federal base and $0 credit. Arizona keeps $0.
+    cdcc: 0.0000
+    az_dependent_care_expense_subtraction: 0.0000
+
+- name: One cent of wages for the second spouse
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      spouse: {age: 33, employment_income: 0.01}
+      child: {age: 4}
+    tax_units:
+      family:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8_400
+    households:
+      home: {members: [parent, spouse, child], state_code: AZ}
+  output:
+    # 35% x $0.01 = $0.0035. Arizona subtracts $8,400 - $0.0035.
+    cdcc: 0.0035
+    az_dependent_care_expense_subtraction: 8_399.9965
+
+- name: Lower wages limit only the federal credit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      spouse: {age: 33, employment_income: 1_261}
+      child: {age: 4}
+    tax_units:
+      family:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8_400
+    households:
+      home: {members: [parent, spouse, child], state_code: AZ}
+  output:
+    # 35% x $1,261 = $441.35. Arizona subtracts $8,400 - $441.35.
+    cdcc: 441.3500
+    az_dependent_care_expense_subtraction: 7_958.6500
+
+- name: One cent of self-employment loss for the second spouse
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      spouse: {age: 33, self_employment_income: -0.01}
+      child: {age: 4}
+    tax_units:
+      family:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8_400
+    households:
+      home: {members: [parent, spouse, child], state_code: AZ}
+  output:
+    # A loss gives no earnings. Federal base $0 - credit $0 = $0.
+    cdcc: 0.0000
+    az_dependent_care_expense_subtraction: 0.0000
+
+- name: Full-time student spouse has deemed earnings
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      spouse: {age: 33, is_full_time_student: true}
+      child: {age: 4}
+    tax_units:
+      family:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8_400
+    households:
+      home: {members: [parent, spouse, child], state_code: AZ}
+  output:
+    # IRC 21(d)(2) allows 35% x $3,000 = $1,050. $8,400 - $1,050 = $7,350.
+    cdcc: 1_050.0000
+    az_dependent_care_expense_subtraction: 7_350.0000
+
+- name: Care for a spouse incapable of self-care with no child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      spouse: {age: 33, is_incapable_of_self_care: true, care_expenses: 8_400}
+    tax_units:
+      family: {members: [parent, spouse], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse], state_code: AZ}
+  output:
+    # IRC 21(d)(2) deemed earnings give 35% x $3,000. $8,400 - $1,050 = $7,350.
+    cdcc: 1_050.0000
+    az_dependent_care_expense_subtraction: 7_350.0000
+
+- name: Interest alone gives a single parent no earnings
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, taxable_interest_income: 30_000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [parent, child], tax_unit_childcare_expenses: 8_400}
+    households:
+      home: {members: [parent, child], state_code: AZ}
+  output:
+    # Interest gives a $0 earnings limit. Federal base $0 - credit $0 = $0.
+    cdcc: 0.0000
+    az_dependent_care_expense_subtraction: 0.0000
+
+- name: Two working spouses alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      spouse: {age: 33, employment_income: 28_000}
+      child: {age: 4}
+    tax_units:
+      family:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8_400
+    households:
+      home: {members: [parent, spouse, child], state_code: AZ}
+  output:
+    # 35% x $3,000 = $1,050. $8,400 - $1,050 = $7,350.
+    cdcc: 1_050.0000
+    az_dependent_care_expense_subtraction: 7_350.0000
+
+- name: One-earner couple followed by two earners
+  period: 2026
+  input:
+    people:
+      p1: {age: 35, employment_income: 64_000}
+      s1: {age: 33}
+      c1: {age: 4}
+      p2: {age: 35, employment_income: 64_000}
+      s2: {age: 33, employment_income: 28_000}
+      c2: {age: 4}
+    tax_units:
+      a: {members: [p1, s1, c1], filing_status: JOINT, tax_unit_childcare_expenses: 8_400}
+      b: {members: [p2, s2, c2], filing_status: JOINT, tax_unit_childcare_expenses: 8_400}
+    households:
+      first: {members: [p1, s1, c1], state_code: AZ}
+      second: {members: [p2, s2, c2], state_code: AZ}
+  output:
+    # A keeps $0 - $0. B subtracts $8,400 - 35% x $3,000 = $7,350.
+    cdcc: [0.0000, 1_050.0000]
+    az_dependent_care_expense_subtraction: [0.0000, 7_350.0000]
+
+- name: Two earners followed by a one-earner couple
+  period: 2026
+  input:
+    people:
+      p1: {age: 35, employment_income: 64_000}
+      s1: {age: 33, employment_income: 28_000}
+      c1: {age: 4}
+      p2: {age: 35, employment_income: 64_000}
+      s2: {age: 33}
+      c2: {age: 4}
+    tax_units:
+      a: {members: [p1, s1, c1], filing_status: JOINT, tax_unit_childcare_expenses: 8_400}
+      b: {members: [p2, s2, c2], filing_status: JOINT, tax_unit_childcare_expenses: 8_400}
+    households:
+      first: {members: [p1, s1, c1], state_code: AZ}
+      second: {members: [p2, s2, c2], state_code: AZ}
+  output:
+    # A subtracts $8,400 - 35% x $3,000 = $7,350. B keeps $0 - $0.
+    cdcc: [1_050.0000, 0.0000]
+    az_dependent_care_expense_subtraction: [7_350.0000, 0.0000]
+
+- name: Only the federal expense base below the cap is entered
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [parent, child], cdcc_relevant_expenses: 2_500}
+    households:
+      home: {members: [parent, child], state_code: AZ}
+  output:
+    # 35% x $2,500 = $875. $2,500 - $875 = $1,625.
+    cdcc: 875.0000
+    az_dependent_care_expense_subtraction: 1_625.0000
+
+- name: Only the federal expense base at the cap is entered
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [parent, child], cdcc_relevant_expenses: 3_000}
+    households:
+      home: {members: [parent, child], state_code: AZ}
+  output:
+    # 35% x $3,000 = $1,050. $3,000 - $1,050 = $1,950.
+    cdcc: 1_050.0000
+    az_dependent_care_expense_subtraction: 1_950.0000
+
+- name: Paid care exceeds the entered federal base
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 64_000}
+      child: {age: 4}
+    tax_units:
+      family:
+        members: [parent, child]
+        cdcc_relevant_expenses: 3_000
+        tax_unit_childcare_expenses: 9_000
+    households:
+      home: {members: [parent, child], state_code: AZ}
+  output:
+    # 35% x $3,000 = $1,050. $9,000 - $1,050 = $7,950.
+    cdcc: 1_050.0000
+    az_dependent_care_expense_subtraction: 7_950.0000

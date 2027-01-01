@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import worksheet_step
 
 
 class pell_grant_dependent_contribution(Variable):
@@ -21,8 +22,12 @@ class pell_grant_dependent_contribution(Variable):
         # The floor applies to the contribution from income only
         # (20 U.S.C. 1087oo(g)(1), Formula A line 30).
         income_contribution = max_(
-            (income - allowances) * p.income_assessment_rate,
+            worksheet_step(
+                person, period, (income - allowances) * p.income_assessment_rate
+            ),
             p.min_income_contribution,
         )
-        adjusted_assets = assets * p.asset_assessment_rate * ~simplified
+        adjusted_assets = worksheet_step(
+            person, period, assets * p.asset_assessment_rate * ~simplified
+        )
         return income_contribution + adjusted_assets

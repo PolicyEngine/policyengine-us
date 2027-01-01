@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
+from importlib import import_module
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+
+annual_countable_cents = import_module(
+    "policyengine_us.variables.gov.states.or.delc.erdc.income.or_erdc_countable_income"
+).annual_countable_cents
 
 
 class or_erdc_income_eligible(Variable):
@@ -18,8 +23,7 @@ class or_erdc_income_eligible(Variable):
         expanded_child_welfare = spm_unit(
             "or_erdc_expanded_child_welfare_eligible", period
         )
-        countable_income = spm_unit("or_erdc_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("or_erdc_filing_group_size", period)
         capped_size = clip(size, 2, p.max_group_size)
         state_group = spm_unit.household("state_group_str", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
@@ -31,7 +35,11 @@ class or_erdc_income_eligible(Variable):
             fpg(capped_size, state_group, limit_date, parameters) / MONTHS_IN_YEAR
         )
         monthly_smi = smi(capped_size, state, limit_date, parameters) / MONTHS_IN_YEAR
-        enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
+        person = spm_unit.members
+        enrolled = spm_unit.any(
+            person("or_erdc_filing_group_member", period)
+            & person("is_enrolled_in_ccdf", period.this_year)
+        )
         initial_limit = np.ceil(monthly_fpg * p.income.fpl_rate.initial)
         ongoing_limit = max_(
             np.ceil(monthly_fpg * p.income.fpl_rate.ongoing),
@@ -42,6 +50,10 @@ class or_erdc_income_eligible(Variable):
         )
         published_limit = np.asarray(published_limits)[capped_size - 2]
         ongoing_limit = where(published_limit > 0, published_limit, ongoing_limit)
-        return expanded_child_welfare | (
-            countable_income < where(enrolled, ongoing_limit, initial_limit)
-        )
+        limit = where(enrolled, ongoing_limit, initial_limit)
+        if period.start < (2026, 3, 1):
+            return expanded_child_welfare | (
+                spm_unit("or_erdc_countable_income", period) < limit
+            )
+        income = annual_countable_cents(spm_unit, period, p.income.countable_income)
+        return expanded_child_welfare | (income < limit * MONTHS_IN_YEAR * 100)

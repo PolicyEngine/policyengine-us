@@ -2,17 +2,18 @@
   period: 2025
   input:
     fcc_fpg_ratio: 1.35
-    state_code: CA  # Any non-Texas state
+    state_code: CA  # Also eligible under the California schedule
   output:
     is_lifeline_income_eligible: true
 
-- name: Above federal 135% but below Texas 150% in non-Texas state - not eligible
+- name: California at 140 percent qualifies under the state limit
   period: 2025
   input:
     fcc_fpg_ratio: 1.4
     state_code: CA
   output:
-    is_lifeline_income_eligible: false
+    # 1.4 x $15,650 = $21,910, below the $23,400 one-person limit through May 2025.
+    is_lifeline_income_eligible: true
 
 - name: Above federal 135% but below Texas 150% in Texas - eligible
   period: 2025
@@ -59,7 +60,7 @@
     # $15,650, and 135% of it is $21,127.50.
     is_lifeline_income_eligible: true
 
-- name: Incomes with cents that add to a cent above 135% FPG - not eligible
+- name: California one cent above 135% FPG qualifies under the state limit
   period: 2025
   input:
     age: 40
@@ -70,4 +71,312 @@
   output:
     # 20,745.96 + 45.30 + 336.25 = 21,127.51. The 2025 guideline for one person is
     # $15,650, and 135% of it is $21,127.50.
+    # $21,127.51 is below the $23,400 one-person limit through May 2025.
+    is_lifeline_income_eligible: true
+
+- name: Inferred dependent puts income one cent below the Lifeline limit
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 17, employment_income: 3_552.49}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 1.35 x (15,650 + 5,500) = 28,552.50. Wages total 28,552.49.
+    is_lifeline_income_eligible: true
+
+- name: Inferred dependent puts income at the Lifeline limit
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 17, employment_income: 3_552.50}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 1.35 x (15,650 + 5,500) = 28,552.50. Wages total 28,552.50.
+    fcc_fpg_ratio: 1.35
+    adjusted_gross_income: 25_000
+    is_lifeline_income_eligible: true
+
+- name: Inferred dependent puts income one cent above the Lifeline limit
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 17, employment_income: 3_552.51}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 1.35 x (15,650 + 5,500) = 28,552.50. Wages total 28,552.51.
     is_lifeline_income_eligible: false
+
+- name: Untaxed Social Security leaves the family at the limit
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 28_552.50}
+      child: {age: 12, social_security: 12_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # IRC 86(c) excludes these benefits since 12,000 / 2 < 25,000.
+    # 28,552.50 / 21,150 = 1.35.
+    fcc_fpg_ratio: 1.35
+    is_lifeline_income_eligible: true
+
+- name: Two families straddling the Lifeline limit in one simulation
+  period: 2025
+  input:
+    people:
+      p1: {age: 45, employment_income: 25_000}
+      c1: {age: 17, employment_income: 3_552.50}
+      p2: {age: 45, employment_income: 25_000}
+      c2: {age: 17, employment_income: 3_552.51}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+    spm_units:
+      s1: {members: [p1, c1]}
+      s2: {members: [p2, c2]}
+    households:
+      h1: {members: [p1, c1], state_code: NV}
+      h2: {members: [p2, c2], state_code: NV}
+  output:
+    # 28,552.50 = 1.35 x 21,150. The second family earns one cent more.
+    is_lifeline_income_eligible: [true, false]
+
+- name: Texas counts a dependent's wages around its 150 percent limit
+  period: 2025
+  input:
+    people:
+      p1: {age: 45, employment_income: 30_000}
+      c1: {age: 17, employment_income: 1_724.99}
+      p2: {age: 45, employment_income: 30_000}
+      c2: {age: 17, employment_income: 1_725}
+      p3: {age: 45, employment_income: 30_000}
+      c3: {age: 17, employment_income: 1_725.01}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+      t3: {members: [p3, c3]}
+    spm_units:
+      s1: {members: [p1, c1]}
+      s2: {members: [p2, c2]}
+      s3: {members: [p3, c3]}
+    households:
+      h1: {members: [p1, c1], state_code: TX}
+      h2: {members: [p2, c2], state_code: TX}
+      h3: {members: [p3, c3], state_code: TX}
+  output:
+    # 1.5 x 21,150 = 31,725. Only the last family exceeds it.
+    is_lifeline_income_eligible: [true, true, false]
+
+- name: Wyoming at 140 percent exceeds the federal limit
+  period: 2025
+  input:
+    fcc_fpg_ratio: 1.4
+    state_code: WY
+  output:
+    is_lifeline_income_eligible: false
+
+- name: Wyoming one cent above the federal limit of $21,127.50
+  period: 2025
+  input:
+    age: 40
+    employment_income: 20_745.96
+    taxable_interest_income: 45.30
+    dividend_income: 336.25
+    state_code: WY
+  output:
+    is_lifeline_income_eligible: false
+
+# 135% of $21,150 is $28,552.50. California covers $29,100 all year
+# and $32,000 for June through December at $19 per month.
+
+- name: Dependent wages bring income to $29,100 in California and Wyoming
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, employment_income: 27000, medicaid_enrolled: false, ssi: 0}
+      d0: {age: 25, is_tax_unit_dependent: true, employment_income: 2100, medicaid_enrolled: false, ssi: 0}
+      p1: {age: 45, employment_income: 27000, medicaid_enrolled: false, ssi: 0}
+      d1: {age: 25, is_tax_unit_dependent: true, employment_income: 2100, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0, d0]}
+      t1: {members: [p1, d1]}
+    spm_units:
+      s0: {members: [p0, d0], phone_cost: 600, snap: 0}
+      s1: {members: [p1, d1], phone_cost: 600, snap: 0}
+    households:
+      h0: {members: [p0, d0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1, d1], state_code: WY, is_on_tribal_land: false}
+  output:
+    is_lifeline_income_eligible: [true, false]
+    lifeline: [228, 0]
+
+- name: Wyoming and California at $32,000 after counting dependent wages
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d0: {age: 25, is_tax_unit_dependent: true, employment_income: 4000, medicaid_enrolled: false, ssi: 0}
+      p1: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d1: {age: 25, is_tax_unit_dependent: true, employment_income: 4000, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0, d0]}
+      t1: {members: [p1, d1]}
+    spm_units:
+      s0: {members: [p0, d0], phone_cost: 600, snap: 0}
+      s1: {members: [p1, d1], phone_cost: 600, snap: 0}
+    households:
+      h0: {members: [p0, d0], state_code: WY, is_on_tribal_land: false}
+      h1: {members: [p1, d1], state_code: CA, is_on_tribal_land: false}
+  output:
+    is_lifeline_income_eligible: [false, true]
+    lifeline: [0, 133]
+
+# At each ceiling test one cent below, exactly at, and one cent above.
+# The last household receives $1,200 annual SNAP ($100 each month).
+
+- name: California January and June ceilings and full-year SNAP
+  period: 2025
+  input:
+    people:
+      p0: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d0: {age: 25, is_tax_unit_dependent: true, employment_income: 3699.99, medicaid_enrolled: false, ssi: 0}
+      p1: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d1: {age: 25, is_tax_unit_dependent: true, employment_income: 3700, medicaid_enrolled: false, ssi: 0}
+      p2: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d2: {age: 25, is_tax_unit_dependent: true, employment_income: 3700.01, medicaid_enrolled: false, ssi: 0}
+      p3: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d3: {age: 25, is_tax_unit_dependent: true, employment_income: 4599.99, medicaid_enrolled: false, ssi: 0}
+      p4: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d4: {age: 25, is_tax_unit_dependent: true, employment_income: 4600, medicaid_enrolled: false, ssi: 0}
+      p5: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d5: {age: 25, is_tax_unit_dependent: true, employment_income: 4600.01, medicaid_enrolled: false, ssi: 0}
+      p6: {age: 45, employment_income: 28000, medicaid_enrolled: false, ssi: 0}
+      d6: {age: 25, is_tax_unit_dependent: true, employment_income: 4600.01, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t0: {members: [p0, d0]}
+      t1: {members: [p1, d1]}
+      t2: {members: [p2, d2]}
+      t3: {members: [p3, d3]}
+      t4: {members: [p4, d4]}
+      t5: {members: [p5, d5]}
+      t6: {members: [p6, d6]}
+    spm_units:
+      s0: {members: [p0, d0], phone_cost: 600, snap: 0}
+      s1: {members: [p1, d1], phone_cost: 600, snap: 0}
+      s2: {members: [p2, d2], phone_cost: 600, snap: 0}
+      s3: {members: [p3, d3], phone_cost: 600, snap: 0}
+      s4: {members: [p4, d4], phone_cost: 600, snap: 0}
+      s5: {members: [p5, d5], phone_cost: 600, snap: 0}
+      s6: {members: [p6, d6], phone_cost: 600, snap: 1200}
+    households:
+      h0: {members: [p0, d0], state_code: CA, is_on_tribal_land: false}
+      h1: {members: [p1, d1], state_code: CA, is_on_tribal_land: false}
+      h2: {members: [p2, d2], state_code: CA, is_on_tribal_land: false}
+      h3: {members: [p3, d3], state_code: CA, is_on_tribal_land: false}
+      h4: {members: [p4, d4], state_code: CA, is_on_tribal_land: false}
+      h5: {members: [p5, d5], state_code: CA, is_on_tribal_land: false}
+      h6: {members: [p6, d6], state_code: CA, is_on_tribal_land: false}
+  output:
+    is_lifeline_income_eligible: [true, true, true, true, true, false, false]
+    lifeline: [228, 228, 133, 133, 133, 0, 228]
+
+- name: Entered ratio applies only to its own California family
+  period: 2025
+  input:
+    people:
+      a: {age: 45, employment_income: 21_910, medicaid_enrolled: false, ssi: 0}
+      b: {age: 45, employment_income: 24_000, medicaid_enrolled: false, ssi: 0}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+    spm_units:
+      s1: {members: [a], fcc_fpg_ratio: 1.4, snap: 0, phone_cost: 600}
+      s2: {members: [b], snap: 0, phone_cost: 600}
+    households:
+      h1: {members: [a], state_code: CA}
+      h2: {members: [b], state_code: CA}
+  output:
+    # 1.4 x $15,650 = $21,910. At $24,000 only June's $24,200 limit is met.
+    lifeline: [228, 133]
+
+- name: No California income expansion before the supported schedules
+  period: 2024
+  input:
+    state_code: CA
+    fcc_fpg_ratio: 1.4
+  output:
+    is_lifeline_income_eligible: false
+
+- name: State-only eligibility on rural Tribal land pays no federal supplement
+  period: 2025
+  input:
+    state_code: CA
+    age: 45
+    employment_income: 24_000
+    is_on_tribal_land: true
+    is_rural: true
+    snap: 0
+    ssi: 0
+    medicaid_enrolled: false
+    head_start: false
+    fdpir: 0
+    tanf: 0
+    phone_cost: 600
+  output:
+    lifeline: 133
+
+- name: Explicit eligibility preserves the full California award
+  period: 2025
+  input:
+    state_code: CA
+    employment_income: 32_000
+    is_lifeline_eligible: true
+    phone_cost: 600
+  output:
+    lifeline: 228
+
+- name: California counts separate income sources at the three and four person limits
+  period: 2025
+  input:
+    people:
+      a: {age: 45, employment_income: 40_000.01, taxable_interest_income: 1_099.99}
+      b: {age: 25}
+      c: {age: 20}
+      d: {age: 45, employment_income: 49_000.01, taxable_interest_income: 600}
+      e: {age: 25}
+      f: {age: 20}
+      g: {age: 18}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f, g]}
+    spm_units:
+      s1: {members: [a, b, c]}
+      s2: {members: [d, e, f, g]}
+    households:
+      h1: {members: [a, b, c], state_code: CA}
+      h2: {members: [d, e, f, g], state_code: CA}
+  output:
+    # $41,100 exactly and $49,600.01, one cent over.
+    is_lifeline_income_eligible: [true, false]

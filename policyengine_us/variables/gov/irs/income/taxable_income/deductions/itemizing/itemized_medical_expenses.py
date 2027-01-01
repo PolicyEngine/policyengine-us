@@ -1,19 +1,6 @@
 from policyengine_us.model_api import *
 
 
-class tax_unit_dependent_paid_other_medical_expenses(Variable):
-    value_type = float
-    entity = TaxUnit
-    label = "Other medical expenses paid by tax unit dependents"
-    unit = USD
-    definition_period = YEAR
-    reference = "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec213.htm"
-    documentation = (
-        "Part of the tax unit's other_medical_expenses paid by dependents. "
-        "Record the full expense on the patient and this amount once per return."
-    )
-
-
 class itemized_medical_expenses(Variable):
     value_type = float
     entity = TaxUnit
@@ -24,7 +11,8 @@ class itemized_medical_expenses(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec213.htm",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVI-sec162.htm",
         "https://www.ecfr.gov/current/title-26/section-1.213-1#p-1.213-1(a)(1)",
-        "https://www.irs.gov/instructions/i1040sca",
+        # PDF pages 1-2.
+        "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=1",
         "https://www.irs.gov/pub/irs-prior/i1040sca--2022.pdf#page=2",
         # CPS ASEC wording of the premium and medical care questions, PDF
         # pages 2-3.
@@ -45,9 +33,9 @@ class itemized_medical_expenses(Variable):
         "filers' deducted premiums up to their premium pool. Long-term care "
         "premiums are recorded on the insured person and included net of "
         "deducted premiums. Other medical expenses are recorded on the "
-        "person cared for. The calculation subtracts "
-        "tax_unit_dependent_paid_other_medical_expenses from those costs, "
-        "down to zero. A supplied value "
+        "person cared for. The estimate treats that amount as filer-paid "
+        "except for the portion reported in "
+        "tax_unit_dependent_paid_other_medical_expenses. A supplied value "
         "bypasses this formula and is used as given. By default it is taken as "
         "medical costs paid before any self-employed exclusion "
         "(itemized_medical_expenses_applied_exclusion is 0). If it is a Schedule "
@@ -61,11 +49,15 @@ class itemized_medical_expenses(Variable):
         "itemized_medical_expenses_long_term_care_premiums. Federal Schedule A "
         "and New Mexico use the supplied subtotal as given; New Mexico's "
         "medical care expense deduction then takes off what a federal "
-        "itemizer deducted. New Mexico's "
+        "itemizer deducted. At an adjusted gross income of zero or less, that "
+        "deduction counts no more than the filers' own other_medical_expenses, "
+        "even beside a supplied subtotal. New Mexico's "
         "senior credit also restores the supplied exclusion, and so does its "
-        "senior exemption, which tests each filer's own payments and counts for "
+        "senior exemption, which tests each filer's own payments. It counts for "
         "one filer any balance of the supplied total that the person-level "
-        "inputs don't explain. North Dakota, "
+        "inputs don't explain, unless a filer reports "
+        "nm_qualifying_medical_expenses_paid for the year; a report decides "
+        "for that filer, and the rest counts for the other. North Dakota, "
         "New Jersey and Montana's 2017–2023 joint deduction instead retain "
         "the legacy state adjustments by default, treating a supplied "
         "subtotal as including dependent-paid health premiums. Set "
@@ -95,10 +87,17 @@ class itemized_medical_expenses(Variable):
         long_term_care_premiums = tax_unit(
             "itemized_medical_expenses_long_term_care_premiums", period
         )
-        # IRC 213(a) includes only bills the filers paid.
-        other_expenses = max_(
-            add(tax_unit, period, ["other_medical_expenses"])
-            - tax_unit("tax_unit_dependent_paid_other_medical_expenses", period),
-            0,
+        # Patient totals include bills paid by other household members.
+        # Remove payments identified as coming from tax-unit dependents.
+        other_expenses = add(tax_unit, period, ["other_medical_expenses"])
+        dependent_paid_expenses = tax_unit(
+            "tax_unit_dependent_paid_other_medical_expenses", period
         )
-        return premiums - excluded_premiums + long_term_care_premiums + other_expenses
+        # Without recorded bills there is nothing to take off.
+        filer_paid_other_expenses = max_(other_expenses - dependent_paid_expenses, 0)
+        return (
+            premiums
+            - excluded_premiums
+            + long_term_care_premiums
+            + filer_paid_other_expenses
+        )

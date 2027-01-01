@@ -10,11 +10,12 @@ that starts on or after the change, such as the year from July
 (``year:2029-07``), from that period's start.
 
 With the switch off, the retirement base checks stored data-year inputs
-only when the branch holds at least one.
+only when the branch holds a value of one that isn't the input's default.
 """
 
 from functools import cache
 
+import numpy as np
 from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import period as to_period
 
@@ -87,8 +88,13 @@ def switch_ever_on(simulation):
 
 def stores_data_year_input(simulation):
     """Whether this branch reads an input of any data-year variable, for any
-    period."""
-    return any(
-        simulation.get_holder(name).get_input_periods(simulation.branch_name)
-        for name in DATA_YEAR_INPUTS
-    )
+    period, that holds a value other than the variable's default, which is what
+    policyengine.org's API stores for a blank entry."""
+    branch_name = simulation.branch_name
+    for name in DATA_YEAR_INPUTS:
+        holder = simulation.get_holder(name)
+        for period in holder.get_input_periods(branch_name):
+            stored = np.asarray(holder.get_array(period, branch_name))
+            if np.any(stored != holder.variable.default_value):
+                return True
+    return False

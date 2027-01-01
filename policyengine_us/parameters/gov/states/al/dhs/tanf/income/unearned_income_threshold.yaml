@@ -1,0 +1,11 @@
+description: Alabama excludes positive monthly unearned income below this amount from each source for each person under Family Assistance.
+values:
+  # First supported example, not the date of enactment.
+  2021-01-01: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alabama TANF individual unearned income exclusion threshold per source
+  reference:
+    - title: Alabama DHR Public Assistance Payment Manual §§3225 and 3230(G)(5)
+      href: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf

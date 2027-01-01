@@ -31,9 +31,6 @@ KNOWN = {
         ("ks_tanf_is_assistance_unit_member", "receives_ssi"),
         ("nc_tanf_ssi_recipient", "receives_ssi"),
     },
-    "A mistake: the law counts prison in any part of the calendar year": {
-        ("ok_stc_exemptions", "is_incarcerated"),
-    },
     "Nobody has checked which month the source asks about": {
         ("ca_calworks_child_care_eligible", "receives_tanf"),
         (
@@ -61,7 +58,6 @@ KNOWN = {
         ("nm_cdcc_eligible", "receives_tanf"),
         ("pa_ccw_eligible_child", "is_in_foster_care"),
         ("receives_medicaid_long_term_care_services", "is_in_medicaid_facility"),
-        ("tx_ceap_eligible", "is_snap_eligible"),
     },
 }
 

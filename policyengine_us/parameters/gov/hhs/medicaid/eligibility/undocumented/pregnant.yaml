@@ -198,10 +198,11 @@ CT:
   # postpartum year is not modeled.
   2021-01-01: false
 DC:
-  # undocumented_immigrant.yaml reads true for every age in the District, and
-  # from October 1, 2025 pregnancy is also covered through the CHIP
-  # unborn-child option (gov.hhs.chip.fcep.income_limit), so this flag stays
-  # false.
+  # undocumented_immigrant.yaml covers every age through September 30, 2027.
+  # From October 1, 2027 child_age_limit.yaml covers residents under 21.
+  # From 2028 pregnant residents aged 21 or older qualify through CHIP's
+  # unborn-child option (gov.hhs.chip.fcep.income_limit, 324% of the
+  # poverty level since October 1, 2025).
   2021-01-01: false
 DE:
   # No state-funded coverage found. Delaware Social Services Manual 14330.1

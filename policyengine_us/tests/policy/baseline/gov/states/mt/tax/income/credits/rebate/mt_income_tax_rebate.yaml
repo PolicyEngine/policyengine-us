@@ -563,3 +563,411 @@
     mt_income_tax_rebate: 0
     # 959.51 - 0 = 959.51.
     mt_income_tax: 959.51
+
+- name: Separate marital units give the parent one rebate with qualifying military pay
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+        mt_qualifying_military_pay_share: 1
+      partner:
+        age: 32
+      child:
+        age: 4
+    marital_units:
+      parent_unit: {members: [parent]}
+      partner_unit: {members: [partner]}
+      child_unit: {members: [child]}
+    tax_units:
+      return: {members: [parent, partner, child]}
+    households:
+      home:
+        members: [parent, partner, child]
+        state_code: MT
+  output:
+    # 84,000 - 24,000 - 9,660 - 3 x 2,580 = 42,600. Line 20 = 698 + 6.9% x 23,800.
+    mt_income_tax_before_refundable_credits_unit: 2_340.20
+    # The head alone gets min(1,250, full line 20).
+    mt_income_tax_rebate: [1_250, 0, 0]
+    mt_income_tax: 1_090.20
+
+- name: Separate marital units give the parent one rebate without the military subtraction
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+      partner:
+        age: 32
+      child:
+        age: 4
+    marital_units:
+      parent_unit: {members: [parent]}
+      partner_unit: {members: [partner]}
+      child_unit: {members: [child]}
+    tax_units:
+      return: {members: [parent, partner, child]}
+    households:
+      home:
+        members: [parent, partner, child]
+        state_code: MT
+  output:
+    # 84,000 - 9,660 - 3 x 2,580 = 66,600. Line 20 = 698 + 6.9% x 47,800.
+    mt_income_tax_before_refundable_credits_unit: 3_996.20
+    # The head alone gets min(1,250, full line 20).
+    mt_income_tax_rebate: [1_250, 0, 0]
+    mt_income_tax: 2_746.20
+
+- name: Supplied head and dependent roles give the parent one rebate
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+        mt_qualifying_military_pay_share: 1
+        tax_unit_role_input: HEAD
+      partner:
+        age: 32
+        tax_unit_role_input: DEPENDENT
+      child:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+    marital_units:
+      parent_unit: {members: [parent]}
+      partner_unit: {members: [partner]}
+      child_unit: {members: [child]}
+    tax_units:
+      return: {members: [parent, partner, child]}
+    households:
+      home:
+        members: [parent, partner, child]
+        state_code: MT
+  output:
+    # 84,000 - 24,000 - 9,660 - 3 x 2,580 = 42,600. Line 20 = 698 + 6.9% x 23,800.
+    mt_income_tax_before_refundable_credits_unit: 2_340.20
+    # The head alone gets min(1,250, full line 20).
+    mt_income_tax_rebate: [1_250, 0, 0]
+    mt_income_tax: 1_090.20
+
+- name: Married adults share the joint rebate with qualifying military pay
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+        mt_qualifying_military_pay_share: 1
+      partner:
+        age: 32
+      child:
+        age: 4
+    marital_units:
+      couple: {members: [parent, partner]}
+      child_unit: {members: [child]}
+    tax_units:
+      return: {members: [parent, partner, child]}
+    households:
+      home:
+        members: [parent, partner, child]
+        state_code: MT
+  output:
+    # 84,000 - 24,000 - 9,660 - 3 x 2,580 = 42,600. Line 20 = 698 + 6.9% x 23,800.
+    mt_income_tax_before_refundable_credits_unit: 2_340.20
+    # Each spouse gets min(1,250, 2,340.20 / 2).
+    mt_income_tax_rebate: [1_170.10, 1_170.10, 0]
+    mt_income_tax: 0
+
+- name: Omitted marital units retain the inferred joint rebate
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+        mt_qualifying_military_pay_share: 1
+      partner:
+        age: 32
+      child:
+        age: 4
+    tax_units:
+      return: {members: [parent, partner, child]}
+    households:
+      home:
+        members: [parent, partner, child]
+        state_code: MT
+  output:
+    # 84,000 - 24,000 - 9,660 - 3 x 2,580 = 42,600. Line 20 = 698 + 6.9% x 23,800.
+    mt_income_tax_before_refundable_credits_unit: 2_340.20
+    # Each spouse gets min(1,250, 2,340.20 / 2).
+    mt_income_tax_rebate: [1_170.10, 1_170.10, 0]
+    mt_income_tax: 0
+
+- name: Only the return with both adults explicitly in singleton units gets one rebate
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 32}
+      c: {age: 35}
+      d: {age: 32}
+    marital_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    tax_units:
+      known:
+        members: [a, b]
+        mt_income_tax_before_refundable_credits_joint: 2_340.20
+        mt_files_separately: false
+      incomplete:
+        members: [c, d]
+        mt_income_tax_before_refundable_credits_joint: 2_340.20
+        mt_files_separately: false
+    households:
+      home1: {members: [a, b], state_code: MT}
+      home2: {members: [c, d], state_code: MT}
+  output:
+    # Federal roles stay paired. Only the second return splits line 20.
+    is_tax_unit_spouse: [false, true, false, true]
+    mt_income_tax_rebate: [1_250, 0, 1_170.10, 1_170.10]
+
+- name: Direct joint filing overrides singleton marital units
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 32}
+    marital_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units:
+      joint:
+        members: [a, b]
+        filing_status: JOINT
+        mt_files_separately: false
+        mt_income_tax_before_refundable_credits_joint: 2_340.20
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    mt_income_tax_rebate: [1_170.10, 1_170.10]
+
+- name: Single filers receive the lesser of entered line 20 and $1,250 to the cent
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 35}
+    tax_units:
+      below:
+        members: [a]
+        mt_income_tax_before_refundable_credits_unit: 1_249.99
+      at:
+        members: [b]
+        mt_income_tax_before_refundable_credits_unit: 1_250
+      above:
+        members: [c]
+        mt_income_tax_before_refundable_credits_unit: 1_250.01
+    households:
+      home1: {members: [a], state_code: MT}
+      home2: {members: [b], state_code: MT}
+      home3: {members: [c], state_code: MT}
+  output:
+    mt_income_tax_rebate: [1_249.99, 1_250, 1_250]
+
+- name: Only a supplied 2021 marriage preserves both rebates when status is omitted across singleton units
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spm_earner: {age: 35, employment_income: 90_000}
+      spm_adult: {age: 32}
+      family_earner: {age: 35, employment_income: 90_000}
+      family_adult: {age: 32}
+      unknown_earner: {age: 35, employment_income: 90_000}
+      unknown_adult: {age: 32}
+      unmarried_earner: {age: 35, employment_income: 90_000}
+      unmarried_adult: {age: 32}
+      later_earner: {age: 35, employment_income: 90_000}
+      later_adult: {age: 32}
+    marital_units:
+      spm_first: {members: [spm_earner]}
+      spm_second: {members: [spm_adult]}
+      family_first: {members: [family_earner]}
+      family_second: {members: [family_adult]}
+      unknown_first: {members: [unknown_earner]}
+      unknown_second: {members: [unknown_adult]}
+      unmarried_first: {members: [unmarried_earner]}
+      unmarried_second: {members: [unmarried_adult]}
+      later_first: {members: [later_earner]}
+      later_second: {members: [later_adult]}
+    families:
+      spm: {members: [spm_earner, spm_adult]}
+      family: {members: [family_earner, family_adult], is_married: true}
+      unknown: {members: [unknown_earner, unknown_adult]}
+      unmarried: {members: [unmarried_earner, unmarried_adult], is_married: false}
+      later: {members: [later_earner, later_adult]}
+    spm_units:
+      spm: {members: [spm_earner, spm_adult], spm_unit_is_married: true}
+      family: {members: [family_earner, family_adult]}
+      unknown: {members: [unknown_earner, unknown_adult]}
+      unmarried: {members: [unmarried_earner, unmarried_adult], spm_unit_is_married: false}
+      later: {members: [later_earner, later_adult], spm_unit_is_married: {2022: true}}
+    tax_units:
+      spm: {members: [spm_earner, spm_adult]}
+      family: {members: [family_earner, family_adult]}
+      unknown: {members: [unknown_earner, unknown_adult]}
+      unmarried: {members: [unmarried_earner, unmarried_adult]}
+      later: {members: [later_earner, later_adult]}
+    households:
+      spm: {members: [spm_earner, spm_adult], state_code: MT}
+      family: {members: [family_earner, family_adult], state_code: MT}
+      unknown: {members: [unknown_earner, unknown_adult], state_code: MT}
+      unmarried: {members: [unmarried_earner, unmarried_adult], state_code: MT}
+      later: {members: [later_earner, later_adult], state_code: MT}
+  output:
+    # 90,000 - 9,660 - 2 x 2,580 = 75,180. Form 2 line 20 = 6.9% x 75,180 - 599.20.
+    mt_income_tax_before_refundable_credits_unit: [4_588.22, 4_588.22, 4_588.22, 4_588.22, 4_588.22]
+    # Half of line 20 exceeds 1,250. Two caps leave 2,088.22 and one leaves 3,338.22.
+    mt_income_tax_rebate: [1_250, 1_250, 1_250, 1_250, 1_250, 0, 1_250, 0, 1_250, 0]
+    mt_income_tax: [2_088.22, 2_088.22, 3_338.22, 3_338.22, 3_338.22]
+
+# Form 2 line 20 = (84,000 - 24,000 - 9,660 - 3 x 2,580) x 6.9% - 599.20
+# = 2,340.20. One rebate leaves 1,090.20 regardless of other returns.
+- name: Scalar marital memberships give the parent one rebate with qualifying military pay
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+        mt_qualifying_military_pay_share: 1
+      partner: {age: 32}
+      child: {age: 4}
+    marital_units:
+      parent_unit: {members: parent}
+      partner_unit: {members: partner}
+      child_unit: {members: child}
+    tax_units:
+      return: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: MT}
+  output:
+    mt_income_tax_before_refundable_credits_unit: 2_340.20
+    mt_income_tax_rebate: [1_250, 0, 0]
+    mt_income_tax: 1_090.20
+
+- name: A later return with a named singleton preserves the parent's rebate
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+        mt_qualifying_military_pay_share: 1
+      partner: {age: 32}
+      child: {age: 4}
+      alex: {age: 42}
+    marital_units:
+      parent_unit: {members: [parent]}
+      partner_unit: {members: [partner]}
+      child_unit: {members: [child]}
+    tax_units:
+      return: {members: [parent, partner, child]}
+      alone: {members: alex}
+    households:
+      home: {members: [parent, partner, child], state_code: MT}
+      other: {members: [alex], state_code: MT}
+  output:
+    mt_income_tax_before_refundable_credits_unit: [2_340.20, 0]
+    mt_income_tax_rebate: [1_250, 0, 0, 0]
+    mt_income_tax: [1_090.20, 0]
+
+- name: A preceding singleton, an empty return and married neighbors leave the parent's rebate unchanged
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alex: {age: 42}
+      parent:
+        age: 35
+        employment_income: 84_000
+        military_service_income: 24_000
+        mt_qualifying_military_pay_share: 1
+      partner: {age: 32}
+      child: {age: 4}
+      earner: {age: 35, employment_income: 90_000}
+      spouse: {age: 32}
+    marital_units:
+      parent_unit: {members: parent}
+      partner_unit: {members: partner}
+      child_unit: {members: child}
+      earner_unit: {members: earner}
+      spouse_unit: {members: spouse}
+    families:
+      other: {members: alex}
+      parents: {members: [parent, partner, child]}
+      couple: {members: [earner, spouse]}
+    spm_units:
+      other: {members: alex}
+      parents: {members: [parent, partner, child]}
+      couple: {members: [earner, spouse], spm_unit_is_married: true}
+    tax_units:
+      alone: {members: alex}
+      empty: {}
+      return: {members: [parent, partner, child]}
+      joint: {members: [earner, spouse]}
+    households:
+      other: {members: [alex], state_code: MT}
+      home: {members: [parent, partner, child], state_code: MT}
+      couple: {members: [earner, spouse], state_code: MT}
+  output:
+    mt_income_tax_before_refundable_credits_unit: [0, 0, 2_340.20, 4_588.22]
+    mt_income_tax_rebate: [0, 1_250, 0, 0, 1_250, 1_250]
+    mt_income_tax: [0, 0, 1_090.20, 2_088.22]
+
+- name: Supplied joint status preserves both rebates for the $90,000 return
+  # Keep this status input separate so Core infers status for the other returns.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      joint_earner: {age: 35, employment_income: 90_000}
+      joint_adult: {age: 32}
+    marital_units:
+      joint_first: {members: [joint_earner]}
+      joint_second: {members: [joint_adult]}
+    families:
+      joint: {members: [joint_earner, joint_adult]}
+    spm_units:
+      joint: {members: [joint_earner, joint_adult]}
+    tax_units:
+      joint: {members: [joint_earner, joint_adult], filing_status: JOINT}
+    households:
+      joint: {members: [joint_earner, joint_adult], state_code: MT}
+  output:
+    # Same line 20 as the married couple above, less two $1,250 rebates.
+    mt_income_tax_before_refundable_credits_unit: 4_588.22
+    mt_income_tax_rebate: [1_250, 1_250]
+    mt_income_tax: 2_088.22
