@@ -199,3 +199,187 @@
   output:
     # $5,000 + max(-$3,000, $0) = $5,000 > $2,000.
     sd_tanf_resources_eligible: false
+
+- name: A grandparent's savings do not disqualify the grandchild
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 69
+        social_security: 14_400
+        is_grandparent_raising_grandchild: true
+        bank_account_assets: 5_000
+      child:
+        age: 9
+        parent_1_id: 81
+        parent_2_id: 82
+    households:
+      home: {members: [grandparent, child], state_code: SD}
+  output:
+    # Only the child is a member. $0 <= $2,000, so 6 x $389 + 6 x $414.
+    sd_tanf: 4_818
+
+- name: Only identified no-parent units deduct a nonmember's accounts
+  period: 2026-07
+  input:
+    people:
+      grandparent:
+        age: {2026: 69}
+        is_grandparent_raising_grandchild: {2026: true}
+        bank_account_assets: {2026: 2_000}
+      grandchild:
+        age: {2026: 9}
+      mother:
+        age: {2026: 32}
+        person_id: {2026: 21}
+        bank_account_assets: {2026: 5_000}
+      child:
+        age: {2026: 9}
+        parent_1_id: {2026: 21}
+      adult:
+        age: {2026: 40}
+        bank_account_assets: {2026: 5_000}
+      other_child:
+        age: {2026: 9}
+    spm_units:
+      first: {members: [grandparent, grandchild]}
+      second: {members: [mother, child]}
+      third: {members: [adult, other_child]}
+    households:
+      a: {members: [grandparent, grandchild], state_code: {2026: SD}}
+      b: {members: [mother, child], state_code: {2026: SD}}
+      c: {members: [adult, other_child], state_code: {2026: SD}}
+  output:
+    # $2,000 - $2,000 = $0. Parent and unknown relationships retain $5,000.
+    sd_tanf_resources_eligible: [true, false, false]
+
+- name: Child savings count to the cent after excluding caretaker securities
+  period: 2026-07
+  input:
+    people:
+      first_adult:
+        age: {2026: 69}
+        stock_assets: {2026: 3_182}
+        bond_assets: {2026: 100}
+      first_child:
+        age: {2026: 9}
+        parent_1_id: {2026: 81}
+        parent_2_id: {2026: 82}
+        bank_account_assets: {2026: 2_000}
+      second_adult:
+        age: {2026: 69}
+        stock_assets: {2026: 3_182}
+        bond_assets: {2026: 100}
+      second_child:
+        age: {2026: 9}
+        parent_1_id: {2026: 83}
+        parent_2_id: {2026: 84}
+        bank_account_assets: {2026: 2_000.01}
+    spm_units:
+      first: {members: [first_adult, first_child]}
+      second: {members: [second_adult, second_child]}
+    households:
+      a: {members: [first_adult, first_child], state_code: {2026: SD}}
+      b: {members: [second_adult, second_child], state_code: {2026: SD}}
+  output:
+    # Deduct $3,182 + $100 from each total. Only $2,000.01 exceeds $2,000.
+    sd_tanf_resources_eligible: [true, false]
+
+- name: Reported equity adds to child cash and unassigned cash still counts
+  period: 2026-07
+  input:
+    people:
+      first_adult:
+        age: {2026: 69}
+        is_grandparent_raising_grandchild: {2026: true}
+        bank_account_assets: {2026: 3_000}
+      first_child:
+        age: {2026: 9}
+        bank_account_assets: {2026: 1_500}
+      second_adult:
+        age: {2026: 69}
+        is_grandparent_raising_grandchild: {2026: true}
+        bank_account_assets: {2026: 3_000}
+      second_child:
+        age: {2026: 9}
+        bank_account_assets: {2026: 1_500}
+      third_adult:
+        age: {2026: 69}
+        is_grandparent_raising_grandchild: {2026: true}
+      third_child:
+        age: {2026: 9}
+    spm_units:
+      first:
+        members: [first_adult, first_child]
+        sd_tanf_reported_real_estate_equity: 500
+      second:
+        members: [second_adult, second_child]
+        spm_unit_cash_assets: {2026: 4_500.01}
+        sd_tanf_reported_real_estate_equity: 500
+      third:
+        members: [third_adult, third_child]
+        spm_unit_cash_assets: {2026: 5_000}
+    households:
+      a: {members: [first_adult, first_child], state_code: {2026: SD}}
+      b: {members: [second_adult, second_child], state_code: {2026: SD}}
+      c: {members: [third_adult, third_child], state_code: {2026: SD}}
+  output:
+    # $1,500 + $500 = $2,000. $4,500.01 - $3,000 + $500 = $2,000.01.
+    # Without identified accounts the entire $5,000 counts.
+    sd_tanf_resources_eligible: [true, false, false]
+
+- name: A grandparent who may be the other child's parent keeps the savings counted
+  period: 2026-07
+  input:
+    people:
+      # The first also reports a child of their own, whose ids leave a parent open.
+      first: &raises
+        age: {2026: 48}
+        person_id: {2026: 1}
+        is_grandparent_raising_grandchild: {2026: true}
+        own_children_in_household: {2026: 1}
+        bank_account_assets: {2026: 5_000}
+      first_child: &open
+        age: {2026: 12}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 81}
+      first_grandchild: &settled
+        age: {2026: 5}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 82}
+        parent_2_id: {2026: 83}
+      # The same entries without a child of their own.
+      second:
+        <<: *raises
+        own_children_in_household: {2026: 0}
+      second_child: *open
+      second_grandchild: *settled
+      # One child only, which is the grandchild.
+      third: *raises
+      third_grandchild: *open
+      # Both grandchildren name two absent parents. The own child is 20.
+      fourth: *raises
+      fourth_uncle: {age: {2026: 20}, person_id: {2026: 2}}
+      fourth_grandchild: *settled
+      fourth_sibling: {<<: *settled, person_id: {2026: 4}}
+      # The own child of 20 names the grandparent and lives in a unit of his own.
+      fifth: *raises
+      fifth_uncle: {age: {2026: 20}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      fifth_grandchild: *open
+      fifth_sibling: *settled
+    spm_units:
+      first: {members: [first, first_child, first_grandchild]}
+      second: {members: [second, second_child, second_grandchild]}
+      third: {members: [third, third_grandchild]}
+      fourth: {members: [fourth, fourth_uncle, fourth_grandchild, fourth_sibling]}
+      fifth: {members: [fifth, fifth_grandchild, fifth_sibling]}
+      uncle: {members: [fifth_uncle]}
+    households:
+      first: {members: [first, first_child, first_grandchild], state_code: {2026: SD}}
+      second: {members: [second, second_child, second_grandchild], state_code: {2026: SD}}
+      third: {members: [third, third_grandchild], state_code: {2026: SD}}
+      fourth: {members: [fourth, fourth_uncle, fourth_grandchild, fourth_sibling], state_code: {2026: SD}}
+      fifth: {members: [fifth, fifth_grandchild, fifth_sibling, fifth_uncle], state_code: {2026: SD}}
+  output:
+    # $5,000 > $2,000 for the first. The other savings belong to nonmembers, $0.
+    sd_tanf_resources_eligible: [false, true, true, true, true, true]

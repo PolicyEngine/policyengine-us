@@ -1,0 +1,311 @@
+- name: A grandmother's savings count for SNAP beside the grandchildren's grant
+  period: 2026-01
+  input:
+    people:
+      grandmother:
+        age: 59
+        is_grandparent_raising_grandchild: true
+        bank_account_assets: 5_100
+      older:
+        age: 9
+      younger:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [grandmother, older, younger]
+    households:
+      household:
+        members: [grandmother, older, younger]
+        state_code: SD
+  output:
+    # ARSD 67:10:01:05(5): the unit is the two children, $456 a month.
+    sd_tanf: 456
+    # 7 CFR 273.8(e)(17) leaves out the savings of recipients only.
+    # The grandmother gets no cash aid: $5,100 > $3,000.
+    is_snap_resource_excluded_person: [false, true, true]
+    snap_countable_resources: 5_100
+    meets_snap_asset_test: false
+
+- name: SNAP's savings limit on either side of a cent beside a child's grant
+  period: 2026-01
+  input:
+    people:
+      first_aunt:
+        age: 40
+        bank_account_assets: 3_000
+      first_child:
+        age: 9
+        parent_1_id: 81
+        parent_2_id: 82
+      second_aunt:
+        age: 40
+        bank_account_assets: 3_000.01
+      second_child:
+        age: 9
+        parent_1_id: 83
+        parent_2_id: 84
+    spm_units:
+      first:
+        members: [first_aunt, first_child]
+      second:
+        members: [second_aunt, second_child]
+    households:
+      a:
+        members: [first_aunt, first_child]
+        state_code: SD
+      b:
+        members: [second_aunt, second_child]
+        state_code: SD
+  output:
+    # Child only, $389 a month each.
+    sd_tanf: [389, 389]
+    # $3,000 is the limit without an elderly or disabled member.
+    snap_countable_resources: [3_000, 3_000.01]
+    meets_snap_asset_test: [true, false]
+
+- name: A mother in the South Dakota unit keeps her savings out of SNAP's test
+  period: 2026-01
+  input:
+    people:
+      mother:
+        age: 32
+        person_id: 21
+        bank_account_assets: 1_500
+      child:
+        age: 9
+        parent_1_id: 21
+    spm_units:
+      spm_unit:
+        members: [mother, child]
+    households:
+      household:
+        members: [mother, child]
+        state_code: SD
+  output:
+    # Both are in the unit. $1,500 is below the $2,000 TANF limit.
+    is_snap_resource_excluded_person: [true, true]
+    snap_countable_resources: 0
+
+- name: A grandmother with SSI keeps her savings out of SNAP's test
+  period: 2026-01
+  input:
+    people:
+      grandmother:
+        age: 68
+        is_grandparent_raising_grandchild: true
+        receives_ssi: true
+        bank_account_assets: 1_900
+      child:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [grandmother, child]
+    households:
+      household:
+        members: [grandmother, child]
+        state_code: SD
+  output:
+    # 7 CFR 273.8(e)(17) names SSI recipients too.
+    is_snap_resource_excluded_person: [true, true]
+    snap_countable_resources: 0
+
+- name: A reported South Dakota grant without a listed member covers everybody
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 5_100
+    spm_units:
+      spm_unit:
+        members: [adult]
+        receives_tanf: true
+    households:
+      household:
+        members: [adult]
+        state_code: SD
+  output:
+    sd_tanf_is_assistance_unit_member: [false]
+    is_snap_resource_excluded_person: [true]
+    snap_countable_resources: 0
+
+- name: South Dakota first, beside a Texas home with a reported grant
+  period: 2026-01
+  input:
+    people:
+      grandmother: &grandmother
+        age: 59
+        is_grandparent_raising_grandchild: true
+        bank_account_assets: 5_100
+      grandchild: &child
+        age: 9
+      mother: &mother
+        age: 32
+        bank_account_assets: 5_100
+      child: *child
+    spm_units:
+      sd: &sd_unit
+        members: [grandmother, grandchild]
+        receives_tanf: true
+      tx: &tx_unit
+        members: [mother, child]
+        receives_tanf: true
+    households:
+      sd: &sd_home
+        members: [grandmother, grandchild]
+        state_code: SD
+      tx: &tx_home
+        members: [mother, child]
+        state_code: TX
+  output:
+    # Only South Dakota lists who is in its unit here.
+    is_snap_resource_excluded_person: [false, true, true, true]
+    snap_countable_resources: [5_100, 0]
+
+- name: Texas first, beside the same South Dakota home
+  period: 2026-01
+  input:
+    people:
+      mother: *mother
+      child: *child
+      grandmother: *grandmother
+      grandchild: *child
+    spm_units:
+      tx: *tx_unit
+      sd: *sd_unit
+    households:
+      tx: *tx_home
+      sd: *sd_home
+  output:
+    is_snap_resource_excluded_person: [true, true, false, true]
+    snap_countable_resources: [0, 5_100]
+
+- name: A mother who also raises a grandchild keeps her savings out of SNAP's test
+  period: 2026-01
+  input:
+    people:
+      mother: &both
+        age: 48
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 1
+        bank_account_assets: 1_500
+      own_child:
+        age: 12
+      her_grandchild:
+        age: 5
+      grandmother:
+        <<: *both
+        own_children_in_household: 0
+      older:
+        age: 12
+      younger:
+        age: 5
+    spm_units:
+      first:
+        members: [mother, own_child, her_grandchild]
+        receives_tanf: true
+      second:
+        members: [grandmother, older, younger]
+        receives_tanf: true
+    households:
+      a:
+        members: [mother, own_child, her_grandchild]
+        state_code: SD
+      b:
+        members: [grandmother, older, younger]
+        state_code: SD
+  output:
+    # ARSD 67:10:01:04(2): a parent belongs to the unit, so the mother gets cash
+    # aid. The second one reports no child of her own, and her $1,500 count.
+    is_snap_resource_excluded_person: [true, true, true, false, true, true]
+    snap_countable_resources: [0, 1_500]
+
+- name: A grandmother with calculated SSI beside a home that enters SSI
+  period: 2026-01
+  input:
+    people:
+      grandmother: &on_ssi
+        age: 68
+        is_grandparent_raising_grandchild: true
+        bank_account_assets: 1_900
+      aunt: &aunt
+        age: 40
+        bank_account_assets: 2_700
+      grandchild: &absent
+        age: 9
+        parent_1_id: 81
+        parent_2_id: 82
+      other: &enters
+        age: 40
+        ssi: 0
+    marital_units:
+      first: &first_alone {members: [grandmother]}
+      second: &second_alone {members: [aunt]}
+      third: &third_alone {members: [grandchild]}
+      fourth: &fourth_alone {members: [other]}
+    tax_units:
+      family: &family {members: [grandmother, grandchild]}
+      aunt: &her_own {members: [aunt]}
+      other: *fourth_alone
+    spm_units:
+      sd: &sd_three
+        members: [grandmother, aunt, grandchild]
+        receives_tanf: true
+      other: &other_unit
+        members: [other]
+    households:
+      sd: &sd_three_home
+        members: [grandmother, aunt, grandchild]
+        state_code: SD
+      other: &other_home
+        members: [other]
+        state_code: TX
+  output:
+    # $0 entered next door says nothing about the grandmother's SSI. Only the
+    # aunt's $2,700 count, below the $4,500 for a home with somebody over 60.
+    is_snap_resource_excluded_person: [true, false, true, false]
+    snap_countable_resources: [2_700, 0]
+    meets_snap_asset_test: [true, true]
+
+- name: The home that enters SSI first, beside the same grandmother
+  period: 2026-01
+  input:
+    people:
+      other: *enters
+      grandmother: *on_ssi
+      aunt: *aunt
+      grandchild: *absent
+    marital_units: {fourth: *fourth_alone, first: *first_alone, second: *second_alone, third: *third_alone}
+    tax_units: {other: *fourth_alone, family: *family, aunt: *her_own}
+    spm_units:
+      other: *other_unit
+      sd: *sd_three
+    households:
+      other: *other_home
+      sd: *sd_three_home
+  output:
+    is_snap_resource_excluded_person: [false, true, false, true]
+    snap_countable_resources: [0, 2_700]
+    meets_snap_asset_test: [true, true]
+
+- name: The same grandmother who enters that she gets no SSI
+  period: 2026-01
+  input:
+    people:
+      grandmother:
+        <<: *on_ssi
+        ssi: 0
+      aunt: *aunt
+      grandchild: *absent
+    marital_units: {first: *first_alone, second: *second_alone, third: *third_alone}
+    tax_units: {family: *family, aunt: *her_own}
+    spm_units:
+      sd: *sd_three
+    households:
+      sd: *sd_three_home
+  output:
+    # An entered $0 counts: $1,900 + $2,700 = $4,600 > $4,500.
+    is_snap_resource_excluded_person: [false, false, true]
+    snap_countable_resources: 4_600
+    meets_snap_asset_test: false

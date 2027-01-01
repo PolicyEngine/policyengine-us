@@ -1,0 +1,1 @@
+South Dakota TANF no longer counts a caretaker's own bank accounts, stocks and bonds against the children's $2,000 limit when the entries settle that no parent of the children lives in the home. SNAP's savings test in South Dakota now counts the savings of people outside the TANF assistance unit who don't receive SSI, when the entries show who is in the unit.

@@ -9,6 +9,12 @@ from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month i
     tanf_cash_this_month,
     tea_unit_is_known,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.sd.dss.tanf.sd_tanf_parent_of_dependent_child import (
+    grandparent_may_be_parent,
+)
 
 
 class is_snap_resource_excluded_person(Variable):
@@ -39,6 +45,23 @@ class is_snap_resource_excluded_person(Variable):
         unit_receives_tanf = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
+        # South Dakota's grant covers its assistance unit alone (ARSD 67:10:01:05),
+        # so the savings of a caretaker outside it count. A unit without any
+        # listed member says nothing, and a grandparent may also be a parent in it.
+        south_dakota = person.household("state_code_str", period) == "SD"
+        if south_dakota.any():
+            member = person("sd_tanf_is_assistance_unit_member", period)
+            unclear = ~spm_unit.any(member) | grandparent_may_be_parent(
+                spm_unit, period
+            )
+            # Once another home enters ssi, Core stores 0 for a blank here. The
+            # blank keeps its calculated answer.
+            calculated_ssi = (
+                ~reported(person, "ssi", period)
+                & person("takes_up_ssi_if_eligible", period.this_year)
+                & (person("ssi_if_takes_up", period) > 0)
+            )
+            unit_receives_tanf &= ~south_dakota | member | unclear | calculated_ssi
         # 7 CFR 273.2(j) counts grants withheld below the minimum.
         unit_receives_tanf |= spm_unit("tanf_grant_withheld", period)
         # Under 468 NAC 3-006, a withheld ADC grant covers only the
