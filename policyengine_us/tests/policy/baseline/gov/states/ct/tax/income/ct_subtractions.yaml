@@ -200,3 +200,225 @@
     ct_funeral_honor_guard_subtraction: 600
     ct_subtractions: 4_600
     ct_agi: 45_400
+
+- name: Connecticut subtracts the taxable part of military disability retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 12_000
+    ct_subtractions: 12_000
+    ct_agi: 0
+
+- name: Connecticut doesn't subtract disability benefits from another plan
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    ct_subtractions: 10_000
+    ct_agi: 20_000
+
+- name: A dependent's military disability pay isn't subtracted from the filer's Connecticut income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+      dependent:
+        is_tax_unit_dependent: true
+        age: 20
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+    households:
+      household:
+        members: [head, dependent]
+        state_code: CT
+  output:
+    ct_subtractions: 0
+
+# Without disability_benefits the pay isn't in federal income either.
+- name: Connecticut subtracts nothing for a military part entered without the total
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 50_000
+    ct_subtractions: 0
+    ct_agi: 50_000
+
+- name: Connecticut counts regular and disability military retired pay once each
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+        military_retirement_pay: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 72_000
+    ct_subtractions: 22_000
+    ct_agi: 50_000
+
+- name: Connecticut treats a blank total the same beside a household that enters it
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      blank_total:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+      entered_total:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit_1:
+        members: [blank_total]
+      tax_unit_2:
+        members: [entered_total]
+    households:
+      household_1:
+        members: [blank_total]
+        state_code: CT
+      household_2:
+        members: [entered_total]
+        state_code: CT
+  output:
+    adjusted_gross_income: [50_000, 80_000]
+    ct_subtractions: [0, 10_000]
+    ct_agi: [50_000, 70_000]
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income still holds the filer's wages only.
+- name: Connecticut subtracts nothing for a dependent parent of a filer under 18
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        disability_benefits: 3_000
+        disability_benefits_from_military_plan: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: CT
+  output:
+    adjusted_gross_income: 50_000
+    ct_subtractions: 0
+
+- name: Connecticut's subtraction doesn't cover Public Health Service and NOAA disability retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    ct_subtractions: 0
+    ct_agi: 60_000
+
+- name: Connecticut subtracts nothing when a reform ends the federal tax on disability benefits
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income]
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 50_000
+    ct_subtractions: 0
+    ct_agi: 50_000

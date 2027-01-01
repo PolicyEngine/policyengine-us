@@ -1,0 +1,38 @@
+- name: Military disability pay counts as armed forces pay unless marked otherwise
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+  output:
+    taxable_disability_benefits_from_armed_forces: 12_000
+
+- name: Public Health Service or NOAA disability pay isn't armed forces pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+        military_retirement_pay_is_armed_forces: false
+  output:
+    taxable_disability_benefits_from_armed_forces: 0
+    taxable_disability_benefits_from_military_plan: 12_000
+
+- name: Marking other disability pay as not from the armed forces changes nothing
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 0
+        military_retirement_pay_is_armed_forces: false
+  output:
+    taxable_disability_benefits_from_armed_forces: 0
+    taxable_disability_benefits_from_military_plan: 0
