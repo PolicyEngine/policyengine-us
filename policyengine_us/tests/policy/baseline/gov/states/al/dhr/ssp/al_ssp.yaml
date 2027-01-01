@@ -1839,3 +1839,70 @@
       2026-03: [60, 0]
       2026-04: [0, 0]
       "2026": [180, 180]  # 3 x $60 each.
+
+- name: March member whose spouse alone receives shelter
+  period: 2026
+  keywords: [al_ssp_dated]
+  input: &spouse_shelter
+    people:
+      member: &march_member
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8400
+      spouse: &helped_spouse
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+    marital_units: &march_unit
+      a: &march_pair {members: [member, spouse]}
+    tax_units: *march_unit
+    households:
+      a: &march_home {members: [member, spouse], state_code: AL}
+  output:
+    # DHR 12125(A)(2)(f) excludes the spouse's shelter. $557 = $497 + $60,
+    # so nothing is deemed. $700 - $20 < $994, leaving 12 x $60.
+    al_ssp: [720.0000, 0.0000]
+
+- name: March member with spouse-only shelter beside a member receiving shelter
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      member: *march_member
+      spouse: *helped_spouse
+      helped: &helped_member
+        <<: *march_member
+        ssi_receives_outside_shelter_support: true
+      partner: *helped_spouse
+    marital_units: &march_units
+      a: *march_pair
+      b: &helped_pair {members: [helped, partner]}
+    tax_units: *march_units
+    households:
+      a: *march_home
+      b: &helped_home {members: [helped, partner], state_code: AL}
+  output:
+    # The second member has $700 + $994/3 + $20 - $20 - $994 = $37.33
+    # excess, leaving 12 x ($60 - $37). The first keeps 12 x $60.
+    al_ssp: [720.0000, 0.0000, 276.0000, 0.0000]
+
+- name: March member receiving shelter first and spouse-only shelter second
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      helped: *helped_member
+      partner: *helped_spouse
+      member: *march_member
+      spouse: *helped_spouse
+    marital_units: &reversed_march_units
+      b: *helped_pair
+      a: *march_pair
+    tax_units: *reversed_march_units
+    households:
+      b: *helped_home
+      a: *march_home
+  output:
+    # Same budgets in reverse order, 12 x $23 and 12 x $60.
+    al_ssp: [276.0000, 0.0000, 720.0000, 0.0000]

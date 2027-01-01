@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applies import (
+    ssi_own_support_counts,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -32,6 +35,15 @@ def _in_kind_support(person, period, parameters):
         np.float64(p.amount.individual) * p.income.ism.pmv_fbr_fraction
         + p.income.exclusions.general
     )
+    # Federal SSI shares support between spouses. Remove only support
+    # attributed to the member solely through the other spouse.
+    if np.any(sole_member) and not has_input_for_period(
+        person.simulation, "ssi_in_kind_support_and_maintenance_monthly", period
+    ):
+        own = ssi_own_support_counts(person, period, parameters)
+        spouse = _ssi_spouse_index(person, period)
+        spouse_only = (spouse >= 0) & ~own & own[np.maximum(spouse, 0)]
+        in_kind = where(sole_member & spouse_only, 0, in_kind)
     return where(sole_member, min_(in_kind, cap), in_kind)
 
 
