@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     household_member_indices,
 )
 
@@ -18,8 +19,8 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
         "Parent IDs can identify ancestors of either spouse across returns. "
         "A flagged parent's children can account for all other residents "
         "except their own parents. A flag with no resolved filer link keeps its "
-        "household-wide exclusion for other returns. A partial link alone "
-        "cannot distinguish siblings from unrelated filers."
+        "household-wide exclusion for other returns. Without a child count "
+        "or claimant parent ID, retain the flagged parent's exclusion."
     )
 
     def formula(tax_unit, period, parameters):
@@ -82,12 +83,26 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
                     for slot in parents:
                         ancestors.append(where(inferred, slot[member], -1))
         linked = np.isin(rows, np.concatenate([a[filer] for a in ancestors]))
+        # Another filer's link alone cannot distinguish siblings from
+        # unrelated filers. Keep the original exclusion until a count or
+        # claimant ID supplies more information.
+        partial = parent_flag & np.isin(
+            rows, np.concatenate([slot[filer] for slot in parents])
+        )
+        ambiguous = partial & ~reported(person, "own_children_in_household", period)
+        no_parent_id = ~has_parent_ids(person, period)
         units = tax_unit.members_entity_id
         total = np.zeros(person.count)
         for member in household_member_indices(person):
             related = np.zeros(person.count, dtype=bool)
             for ancestor in ancestors:
                 related = related | (ancestor == member)
+            related = related | (
+                ambiguous[member]
+                & no_parent_id
+                & (parents[0][member] != rows)
+                & (parents[1][member] != rows)
+            )
             related = related | (couple & person.marital_unit.any(related))
             related = person.tax_unit.any(filer & related)
             same_unit = units == units[member]
