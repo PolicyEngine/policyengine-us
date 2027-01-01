@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
     outside_family,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 def countable_sources(person, period, parameters, outside):
@@ -10,7 +13,11 @@ def countable_sources(person, period, parameters, outside):
     year = period.this_year
     minor_child = (
         ~person("is_adult", year)
-        & ~person("is_parent", year)
+        & ~(
+            person("is_parent", year)
+            | (person("own_children_in_household", year) > 0)
+            | (linked_child_count(person, year) > 0)
+        )
         & ~person("is_tax_unit_head_or_spouse", year)
     )
     earnings = (

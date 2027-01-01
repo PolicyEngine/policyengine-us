@@ -752,3 +752,74 @@
     wa_wccc_copay_waived: [true, true, true, false, true]
     wa_wccc_eligible: [true, true, true, false, true]
     wa_wccc: [1000.0000, 1000.0000, 1000.0000, 0.0000, 1000.0000]
+
+# RCW 43.216.814(3)(b) protects the student's co-parent even when
+# her sister's child in care prevents a waiver for the whole home.
+- name: A claimed high school mother's sister pays for center care
+  keywords: [claimed_parent_isolation]
+  period: 2026
+  input: &sisters_home
+    people: &sisters
+      worker: {<<: *worker, age: 55, employment_income: 30_000}
+      parent: {<<: *parent, age: 19, parent_1_id: 1, is_in_k12_school: true}
+      fourth: {<<: *father, age: 23}
+      child: {age: 2, person_id: 3, parent_1_id: 2, parent_2_id: 4, tax_unit_role_input: DEPENDENT}
+      sister: {<<: *worker, age: 30, person_id: 5, parent_1_id: 1, employment_income: 33_000}
+      cousin: {<<: *child, age: 2, person_id: 6, parent_1_id: 5, parent_2_id: 0}
+    tax_units: &sister_returns
+      <<: *four_tax
+      sister: {members: [sister, cousin]}
+    spm_units:
+      unit: &sister_unit {<<: *spm, members: &six [worker, parent, fourth, child, sister, cousin], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      unit: &sister_house {members: *six, state_code: WA, county_str: KING_COUNTY_WA}
+  output: {wa_wccc_eligible: true}
+
+- name: The sisters live beside an unrelated adult
+  keywords: [claimed_parent_isolation]
+  period: 2026
+  input:
+    people: &with_neighbor {<<: *sisters, neighbor: &neighbor {age: 40, person_id: 9}}
+    tax_units: &with_return {<<: *sister_returns, other: &other {members: [neighbor]}}
+    spm_units: {unit: *sister_unit, other: *other}
+    households: {unit: *sister_house, other: &other_house {<<: *house, members: [neighbor]}}
+  output: {wa_wccc_eligible: [true, false]}
+
+- name: The unrelated adult comes before the sisters
+  keywords: [claimed_parent_isolation]
+  period: 2026
+  input:
+    people: *with_neighbor
+    tax_units: *with_return
+    spm_units: {other: *other, unit: *sister_unit}
+    households: {other: *other_house, unit: *sister_house}
+  output: {wa_wccc_eligible: [false, true]}
+
+# The neighbor's waiver cannot change the age limit. At 21 the full
+# $12,000 / 12 bill is covered. At 22 the idle father rules out aid.
+- name: A neighbor reports a copay waiver beside equivalency students aged 21 and 22
+  keywords: [claimed_parent_isolation]
+  period: 2026-01
+  input:
+    people: &students
+      <<: *three_generations
+      parent: *pupil
+      gran22: {<<: *worker, age: 58, person_id: 5}
+      mother22: {<<: *pupil, age: 22, person_id: 6}
+      child22: {<<: *child, person_id: 7, parent_1_id: 8, parent_2_id: 6}
+      father22: {<<: *father, person_id: 8}
+      neighbor: *neighbor
+    tax_units: &student_returns {<<: *four_tax, older: {members: *older}, other: *other}
+    spm_units: {unit: *at_limit, older: *too_old, other: &waived {<<: *other, wa_wccc_copay_waived: true}}
+    households: {unit: &student_house {<<: *house, members: *four}, older: &older_house {<<: *house, members: *older}, other: *other_house}
+  output: {wa_wccc: [1000.0000, 0.0000, 0.0000]}
+
+- name: The neighbor reports the waiver first
+  keywords: [claimed_parent_isolation]
+  period: 2026-01
+  input:
+    people: *students
+    tax_units: *student_returns
+    spm_units: {other: *waived, older: *too_old, unit: *at_limit}
+    households: {other: *other_house, older: *older_house, unit: *student_house}
+  output: {wa_wccc: [0.0000, 0.0000, 1000.0000]}

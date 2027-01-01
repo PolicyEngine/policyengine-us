@@ -310,3 +310,39 @@
   output:
     # $3,000 for two is under 20% of the median income, so no copay. 12 × 600.
     wa_child_care_subsidies: 7_200.0000
+
+- name: A claimed teen mother's earnings count when she lives with her disabled mother
+  keywords: [claimed_parent_isolation]
+  period: 2026
+  input:
+    people: &teen_home
+      grandma: &disabled_gran {person_id: 3, age: 45, is_disabled: true, social_security: 12_000, tax_unit_role_input: HEAD}
+      mother: &teen_mother {person_id: 1, age: 17, is_in_k12_school: false, employment_income: 20_000, parent_1_id: 3, tax_unit_role_input: DEPENDENT}
+      child: &teen_child {<<: *child, tax_unit_role_input: DEPENDENT}
+    tax_units: {a: &teen_return {members: &teen_members [grandma, mother, child]}}
+    spm_units: {a: &teen_unit {<<: *family, members: *teen_members}}
+    households: {a: &teen_king {<<: *king, members: *teen_members}}
+  # WAC 110-15-0070(1)(k). The mother is a parent. $12,000 + $20,000
+  # is 27.3% then 25.9% of SMI for three. 9 × (600 - 65) + 3 × (600 - 104).
+  output: {wa_wccc: 6_303.0000}
+
+- name: An unrelated parent's answer leaves the teen mother's earnings in income
+  keywords: [claimed_parent_isolation]
+  period: 2026
+  input:
+    people: {<<: *teen_home, neighbor: &neighbor {person_id: 4, age: 40, is_parent: true}}
+    tax_units: {a: *teen_return, b: &neighbor_return {members: [neighbor]}}
+    spm_units: {a: *teen_unit, b: *neighbor_return}
+    households: {a: *teen_king, b: &neighbor_home {<<: *king, members: [neighbor]}}
+  # Same 9 × 535 + 3 × 496. The neighbor has no child in care.
+  output: {wa_wccc: [6_303.0000, 0.0000]}
+
+- name: The unrelated parent answers first
+  keywords: [claimed_parent_isolation]
+  period: 2026
+  input:
+    people: {neighbor: *neighbor, grandma: *disabled_gran, mother: *teen_mother, child: *teen_child}
+    tax_units: {b: *neighbor_return, a: *teen_return}
+    spm_units: {b: *neighbor_return, a: *teen_unit}
+    households: {b: *neighbor_home, a: *teen_king}
+  output: {wa_wccc: [0.0000, 6_303.0000]}

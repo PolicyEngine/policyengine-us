@@ -22,7 +22,7 @@ def _has_approved_hours(person, period):
     return (hours > 0) | ((hours < 0) & some_month)
 
 
-def _has_idle_second_parent(spm_unit, period):
+def _has_idle_second_parent(spm_unit, period, parameters):
     """Whether an eligible child names a claimed parent without any activity.
 
     wa_wccc_activity_eligible asks the filer and spouse of each return. Both
@@ -40,7 +40,10 @@ def _has_idle_second_parent(spm_unit, period):
     # RCW 43.216.814(3) bars asking whether the student's co-parent
     # can provide care. Check the links for each child separately.
     student = person("wa_wccc_high_school_parent", period)
-    waived_student = student & person.spm_unit("wa_wccc_copay_waived", period)
+    waived_student = (
+        student
+        & parameters(period).gov.states.wa.dcyf.wccc.copay.equivalency_waiver_applies
+    )
     needs_activity = np.zeros(person.count, dtype=bool)
     for own, other in ((first, second), (second, first)):
         local = child & (own >= 0) & (units[own] == units)
@@ -146,6 +149,8 @@ class wa_wccc_eligible(Variable):
         # applies it to whole months. Homeless families stay as they are:
         # WAC 110-15-0005(1)(c) names 110-15-0023 as another way in.
         if (period.start.year, period.start.month) >= (2019, 5):
-            idle = _has_idle_second_parent(spm_unit, period) & ~is_hgp_eligible
+            idle = (
+                _has_idle_second_parent(spm_unit, period, parameters) & ~is_hgp_eligible
+            )
             activity_eligible = activity_eligible & ~idle
         return has_eligible_child & activity_eligible & (standard_path | hgp_path)
