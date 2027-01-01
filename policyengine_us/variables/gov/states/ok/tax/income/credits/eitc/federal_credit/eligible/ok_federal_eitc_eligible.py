@@ -51,9 +51,44 @@ class ok_federal_eitc_eligible(Variable):
             parameters,
             separate_filer_eligible=eitc.eligibility.separate_filer,
         )
-        marital_eligible &= ~tax_unit(
+        from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+            reported,
+        )
+
+        # In 2020 IRC 32(d) incorporated all of 7703, including the parent
+        # living apart rule in 7703(b). Apply the default per return.
+        person = tax_unit.members
+        status = tax_unit("filing_status", period)
+        head_of_household = status == status.possible_values.HEAD_OF_HOUSEHOLD
+        apart = "eitc_spouses_lived_apart_last_six_months"
+        lived_apart = where(
+            reported(tax_unit, apart, period),
+            tax_unit(apart, period),
+            tax_unit.any(
+                person("is_tax_unit_head_or_spouse", period)
+                & person("is_separated", period)
+            ),
+        )
+        # An adult child can count. The inputs cannot distinguish a younger
+        # sibling or niece from a child. Under 152(e) the other parent may
+        # claim the child, so rely on filing status if no dependent is listed.
+        dependent = person("is_tax_unit_dependent", period)
+        possible_child = tax_unit.any(
+            dependent
+            & (person("age", period) < person.tax_unit("age_head", period))
+            & person("is_related_to_head_or_spouse", period)
+            & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
+            & ~person("is_parent_or_grandparent_of_filer_or_spouse", period)
+        )
+        considered_unmarried = (
+            head_of_household
+            & lived_apart
+            & (~tax_unit.any(dependent) | possible_child)
+        )
+        spouse_on_other_return = tax_unit(
             "eitc_childless_filer_with_spouse_on_another_return", period
         )
+        marital_eligible &= ~spouse_on_other_return | considered_unmarried
         # IRC 32(c)(1)(E) and 32(m), part of the 2020 law: the filer and any
         # spouse need a social security number valid for the EITC.
         filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)

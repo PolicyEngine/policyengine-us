@@ -1,0 +1,214 @@
+# Form 511-EIC and 2020 IRC 32(d), 7703(b). A dependent adult son can
+# establish unmarried status without qualifying for the EITC child rate.
+# $8,000 is below $8,790. 5% of min($8,000 x 7.65%, $538) = $26.90.
+- name: Dependent son aged 26 at home
+  period: 2026
+  input: &home
+    people: &people
+      parent: &parent {age: 40, employment_income: 8_000}
+      spouse: &spouse {age: 38}
+      dependent: &adult {age: 26, is_tax_unit_dependent: true}
+    tax_units: &returns
+      first: &first
+        members: [parent, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_spouses_lived_apart_last_six_months: true
+      second: &second {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: &couple {members: [parent, spouse]}
+    households:
+      home: &house {members: [parent, spouse, dependent], state_code: OK}
+  output: &credit
+    ok_eitc: [26.9000, 0.0000]
+
+- name: Adult son in the phase-in range
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, employment_income: 4_000}
+  output:
+    # $4,000 x 7.65% x 5%.
+    ok_eitc: [15.3000, 0.0000]
+
+- name: Explicit false overrides separation
+  period: 2026
+  input:
+    <<: *home
+    people: &separated
+      <<: *people
+      parent: {<<: *parent, is_separated: true}
+    tax_units:
+      <<: *returns
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: false}
+  output: &zero
+    ok_eitc: [0.0000, 0.0000]
+
+- name: Separation implies six months apart without an entry
+  period: 2026
+  input:
+    <<: *home
+    people: *separated
+    tax_units:
+      <<: *returns
+      first: &implicit {members: [parent, dependent], filing_status: HEAD_OF_HOUSEHOLD}
+  output: *credit
+
+- name: Inferred separation before another family's explicit entry
+  period: 2026
+  input: &mixed
+    people:
+      <<: *separated
+      other_parent: {<<: *parent, is_separated: false}
+      other_spouse: *spouse
+      other_dependent: *adult
+    tax_units:
+      first: *implicit
+      second: *second
+      third: &third {<<: *first, members: [other_parent, other_dependent]}
+      fourth: &fourth {members: [other_spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: *couple
+      other_couple: {members: [other_parent, other_spouse]}
+    households:
+      home: *house
+      other_home: {members: [other_parent, other_spouse, other_dependent], state_code: OK}
+  output: &both
+    ok_eitc: [26.9000, 0.0000, 26.9000, 0.0000]
+
+- name: Inferred separation after another family's explicit entry
+  period: 2026
+  input:
+    <<: *mixed
+    tax_units:
+      third: *third
+      fourth: *fourth
+      first: *implicit
+      second: *second
+  output: *both
+
+- name: Dependent mother alone cannot establish unmarried status
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      dependent: {<<: *adult, age: 70, is_parent_of_filer_or_spouse: true}
+  output: *zero
+
+- name: Son lives elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      dependent: {<<: *adult, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+  output: *zero
+
+- name: Other parent may claim the child under IRC 152(e)
+  period: 2026
+  input: &alone
+    <<: *home
+    people: {parent: *parent, spouse: *spouse}
+    tax_units:
+      <<: *returns
+      first: &solo {<<: *first, members: [parent]}
+    households:
+      home: {members: [parent, spouse], state_code: OK}
+  output: *credit
+
+- name: Eight-year-old qualifying child retains the one-child rate
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      dependent: {<<: *adult, age: 8}
+  output:
+    # $8,000 x 34% x 5%.
+    ok_eitc: [136.0000, 0.0000]
+
+- name: Separate filer without dependents
+  period: 2026
+  input:
+    <<: *alone
+    tax_units:
+      <<: *returns
+      first: {<<: *solo, filing_status: SEPARATE}
+  output: *zero
+
+- name: Single filer without dependents
+  period: 2026
+  input:
+    <<: *alone
+    tax_units:
+      <<: *returns
+      first: {<<: *solo, filing_status: SINGLE}
+  output: *zero
+
+- name: Filing status inferred for both spouses
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      first: {members: [parent, dependent], eitc_spouses_lived_apart_last_six_months: true}
+      second: {members: [spouse]}
+  output:
+    tax_units:
+      first:
+        filing_status: HEAD_OF_HOUSEHOLD
+        ok_eitc: 26.9000
+      second:
+        ok_eitc: 0.0000
+
+- name: First year Oklahoma returns to 2020 rules
+  period: 2022
+  input: *home
+  output: *credit
+
+- name: Federal 2020 rules already include IRC 7703(b)
+  period: 2020
+  input: *home
+  output:
+    ok_federal_eitc: [538.0000, 0.0000]
+
+- name: Current federal rules in 2021 require a qualifying child here
+  period: 2021
+  input: *home
+  output:
+    ok_federal_eitc: [0.0000, 0.0000]
+
+- name: Spouses in distinct marital units
+  period: 2026
+  input:
+    <<: *home
+    marital_units:
+      one: {members: [parent]}
+      two: {members: [spouse]}
+  output: *credit
+
+# A younger brother or niece and an adult son have identical inputs.
+# IRC 152(f)(1) excludes the brother and niece. SEPARATE gives the legal $0.
+- name: Brother or niece entered like the adult son receives the same modeled credit
+  period: 2026
+  input: *home
+  output: *credit
+
+- name: Brother or niece with the correct separate filing status
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      <<: *returns
+      first: {<<: *first, filing_status: SEPARATE}
+  output: *zero
+
+- name: Adult son at home but spouses did not live apart for six months
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      <<: *returns
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: false}
+  output: *zero
