@@ -9,11 +9,15 @@ class md_529_contribution_from_spouse(Variable):
         "On a joint return, enter the annual amount the spouse contributed "
         "for this beneficiary across all eligible accounts. Report each "
         "beneficiary separately. These amounts break down the spouse's "
-        "own 529 contribution. Unlisted gifts count toward one more "
-        "beneficiary unless you enter a count. "
-        "With a joint total and only one spouse's total, the model assigns "
-        "the balance to the other spouse unless you enter that spouse's "
-        "beneficiary count to specify how many beneficiaries to use."
+        "own 529 contribution. "
+        "The result is exact if every gift of both spouses is listed. "
+        "Otherwise the model estimates. Unlisted gifts of a spouse count "
+        "toward one more beneficiary. With a joint total and only one "
+        "spouse's total, the balance belongs to the other spouse, and "
+        "without a list it counts toward as many beneficiaries as the "
+        "return lists. A count of beneficiaries on either spouse replaces "
+        "this estimate, but can give too much if one gift is above $2,500 "
+        "and another is below."
     )
     unit = USD
     definition_period = YEAR
