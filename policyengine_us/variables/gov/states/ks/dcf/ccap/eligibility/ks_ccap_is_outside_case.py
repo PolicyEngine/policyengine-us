@@ -4,6 +4,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
+    possible_parent,
 )
 
 # Imputation assumptions, not statutory age limits. Use the same gap for
@@ -79,9 +80,18 @@ class ks_ccap_is_outside_case(Variable):
         # head's partner is an applicant, the other one belongs to the case too.
         partner = person("is_unmarried_partner_of_household_head", year)
         head = person("is_household_head", year)
+        # 4410 keeps a child's own parent in the family, whoever the caretaker
+        # is. If a younger adult may be the parent of a child who names none,
+        # the head's partner doesn't settle the family and nobody is left out.
+        own_parent = (
+            ~(child | applicant | partner)
+            & possible_parent(person, year)
+            & (age < unit.max(where(applicant, age, -1)))
+        )
+        settled = ~(unit.any(own_parent) & unit.any(unlinked))
         applicant |= ~child & (
             (head & unit.any(applicant & partner))
-            | (partner & unit.any(applicant & head))
+            | (partner & unit.any(applicant & head) & settled)
         )
 
         # Siblings may share an absent parent. Compare the IDs themselves.

@@ -405,3 +405,73 @@
     households: {first: *house2, second: *three_house}
   # $750 less $60 for two and $82 for three.
   output: *reverse_result
+
+# KEESM 4410 keeps the baby's parent in the family, whoever the caretaker is.
+- name: Home 15, grandmother and her partner beside the possible mother
+  period: 2026
+  input: &possible_mother
+    <<: *home
+    people: &possible_people
+      grandmother: {<<: *worker, age: 47, person_id: 1, is_household_head: true}
+      partner: {<<: *worker, age: 47, person_id: 2, is_unmarried_partner_of_household_head: true}
+      daughter: &daughter {age: 22, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, is_parent: true, weekly_hours_worked_before_lsr: 10, employment_income_before_lsr: 4_680}
+      baby: &nameless {<<: *baby, person_id: 4}
+    tax_units: {first: &claimed_by_her {members: [grandmother, daughter, baby]}, second: &alone {members: [partner]}}
+    spm_units: {first: &unit4 {<<: *unit, members: &home4 [grandmother, partner, daughter, baby]}}
+    households: {first: &house4 {<<: *house, members: *home4}}
+  output:
+    # All four count, $52,680 / 12. Her 10 hours fall short of 20.
+    ks_ccap_family_size: {2026-05: 4}
+    ks_ccap_countable_income: {2026-05: 4_390.0000}
+    ks_ccap: {2026-05: 0.0000}
+
+- name: Home 15, the possible mother works 20 hours
+  period: 2026
+  input:
+    <<: *possible_mother
+    people:
+      <<: *possible_people
+      daughter: {<<: *daughter, weekly_hours_worked_before_lsr: 20, employment_income_before_lsr: 9_360}
+  # $57,360 / 12 = $4,780 for four. F-1 takes $140 of the $750 bill.
+  output: {ks_ccap_family_size: {2026-05: 4}, ks_ccap: {2026-05: 610.0000}}
+
+- name: Home 15, the baby names the grandmother as the parent
+  period: 2026
+  input:
+    <<: *possible_mother
+    people: {<<: *possible_people, baby: {<<: *nameless, parent_1_id: 1}}
+  # The grown daughter is outside. $48,000 / 12 = $4,000 for three, $750 - $116.
+  output: {ks_ccap_family_size: {2026-05: 3}, ks_ccap: {2026-05: 634.0000}}
+
+- name: Home 15, both parents and a grandmother say that they are parents
+  period: 2026
+  input:
+    <<: *possible_mother
+    people:
+      grandmother: {<<: *high, age: 58, is_parent: true}
+      partner: {<<: *worker, age: 28, is_parent: true, is_unmarried_partner_of_household_head: true}
+      daughter: {<<: *worker, is_parent: true, is_household_head: true}
+      baby: *baby
+    tax_units: {first: {members: [daughter, baby]}, second: *alone, third: {members: [grandmother]}}
+  # The couple and the baby count. $48,000 / 12 = $4,000 for three, $750 - $116.
+  output: {ks_ccap_family_size: {2026-05: 3}, ks_ccap: {2026-05: 634.0000}}
+
+- name: Home 15, beside another family
+  period: 2026
+  input: &beside_another
+    people: {<<: *possible_people, second_parent: {<<: *low, is_parent: true}, second_baby: *baby}
+    tax_units: {first: *claimed_by_her, second: *alone, third: *second}
+    spm_units: {first: *unit4, second: *unit2}
+    households: {first: *house4, second: *house2}
+  # No aid for the first. $750 less $60 for the second.
+  output: {ks_ccap: {2026-05: [0.0000, 690.0000]}}
+
+- name: Home 15, beside another family in reverse order
+  period: 2026
+  input:
+    <<: *beside_another
+    tax_units: {first: *second, second: *claimed_by_her, third: *alone}
+    spm_units: {first: *unit2, second: *unit4}
+    households: {first: *house2, second: *house4}
+  # $750 less $60 for the first. No aid for the second.
+  output: {ks_ccap: {2026-05: [690.0000, 0.0000]}}
