@@ -212,15 +212,45 @@ def counted_people(person, period):
     return where(person.spm_unit.any(separate), separate, member)
 
 
+def countable_support_receipts(person, period):
+    """Remove support held for SSI recipients before sharing exclusions."""
+    year = period.this_year
+    receipts = person("child_support_received", year).astype(np.float64)
+    held = person("child_support_for_beneficiary", year).astype(np.float64)
+    if not np.any(held > 0):
+        return receipts / 12
+
+    # 106 CMR 704.250(A) excludes the beneficiary's income even if a
+    # co-resident collects it. Without an ID require a single possible payee.
+    beneficiary = (held > 0) & receives_ssi_or_supplement(person, period)
+    holder = person("child_support_holder_id", year)
+    ids = person("person_id", year)
+    rows = np.arange(person.count)
+    payee = np.full(person.count, -1)
+    matches = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.household):
+        match = (
+            beneficiary
+            & (member >= 0)
+            & (member != rows)
+            & (receipts[member] > 0)
+            & ((holder == 0) | (holder == ids[member]))
+        )
+        matches += match
+        payee[match] = member[match]
+    unique = matches == 1
+    excluded = np.bincount(payee[unique], weights=held[unique], minlength=person.count)
+    return max_(receipts - excluded, 0) / 12
+
+
 def eaedc_unearned_income(person, period, parameters, *, in_unit, total=None):
     """106 CMR 704.210(B) and 704.240(A)(3)(a), for EAEDC only."""
     unearned = person("ma_tcap_gross_unearned_income", period)
     compensation = person("workers_compensation", period)
     other = unearned + compensation
+    support = countable_support_receipts(person, period)
     if not in_unit:
-        return other + person("child_support_received", period)
-    annual_support = person("child_support_received", period.this_year)
-    support = annual_support.astype(np.float64) / 12
+        return other + support
     # 704.250(GG): apply each child's exclusion to their own support first.
     # Only support reported by adults can use the remaining exclusions.
     p = parameters(period).gov.states.ma.dta.tcap

@@ -10,6 +10,28 @@ from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc.income.ma_eaedc_stan
 )
 
 
+class child_support_for_beneficiary(Variable):
+    value_type = float
+    entity = Person
+    label = "Child support held by another person for this beneficiary"
+    documentation = (
+        "Annual amount included in a co-resident's child_support_received. "
+        "Name the holder if ambiguous. Parent links alone never move money. "
+        "Monthly payments use the same share as annual receipts."
+    )
+    unit = USD
+    definition_period = YEAR
+    uprating = "gov.bls.cpi.cpi_u"
+
+
+class child_support_holder_id(Variable):
+    value_type = int
+    entity = Person
+    label = "Person ID of the co-resident holding this beneficiary's support"
+    documentation = "Enter on the beneficiary. Zero leaves the holder unspecified."
+    definition_period = YEAR
+
+
 class ma_eaedc_net_income(Variable):
     value_type = float
     entity = SPMUnit

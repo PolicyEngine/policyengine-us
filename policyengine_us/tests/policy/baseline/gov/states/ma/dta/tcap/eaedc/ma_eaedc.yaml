@@ -1362,3 +1362,103 @@
     # $2,000 - 10% × ($6,175.80 - 2 × $700) = $1,522.42.
     ma_scb_eaedc: 6175.8000
     ma_senior_circuit_breaker: 1522.4200
+
+- name: Support held for an adult on SSI and for one of two wards
+  keywords: [eaedc_held_support]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &holder26 {age: 70, person_id: 1, ssi_countable_resources: 5000, child_support_received: 4800}
+      b: &beneficiary26
+        age: 25
+        person_id: 2
+        is_disabled: true
+        is_tax_unit_dependent: true
+        is_ssi_eligible: true
+        ssi: 2400
+        child_support_holder_id: 1
+        child_support_for_beneficiary: 4800
+      c: &guardian_holder {<<: *holder26, age: 40, rent: 12000}
+      d: &ssi_ward {<<: [*ward26, *beneficiary26]}
+      e: &other_ward {<<: *ward26, person_id: 3}
+    tax_units: &holder_units
+      elder: &elder_unit {members: [a, b]}
+      guardian: &ward_unit {members: [c, d, e]}
+    spm_units: *holder_units
+    households:
+      elder: &elder_home {<<: *elder_unit, state_code: MA}
+      guardian: &ward_home {<<: *ward_unit, state_code: MA}
+  output:
+    # 106 CMR 704.250(A) excludes all $4,800 / 12 before 704.250(GG).
+    # Arrangement A pays 12 x $441.10 and 12 x $573.90 (one ward counts).
+    ma_eaedc: [5293.2000, 6886.8000]
+
+- name: Support for the SSI ward first with the same holder ID in both homes
+  keywords: [eaedc_held_support]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *guardian_holder
+      d: *ssi_ward
+      e: *other_ward
+      a: *holder26
+      b: *beneficiary26
+    tax_units: &holders_reversed {guardian: *ward_unit, elder: *elder_unit}
+    spm_units: *holders_reversed
+    households: {guardian: *ward_home, elder: *elder_home}
+  output:
+    # With no countable support, 12 x $573.90 and 12 x $441.10.
+    ma_eaedc: [6886.8000, 5293.2000]
+
+- name: Remaining support below, at and above the other ward's exclusion
+  keywords: [eaedc_held_support]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &remaining_people
+      a: {<<: *guardian_holder, child_support_received: 5399.88}
+      b: *ssi_ward
+      c: *other_ward
+      d: {<<: *guardian_holder, child_support_received: 5400}
+      e: *ssi_ward
+      f: *other_ward
+      g: {<<: *guardian_holder, child_support_received: 5400.12}
+      h: *ssi_ward
+      i: *other_ward
+    tax_units: &remaining_units
+      below: &below_unit {members: [a, b, c]}
+      exact: &exact_unit {members: [d, e, f]}
+      above: &above_unit {members: [g, h, i]}
+    spm_units: *remaining_units
+    households:
+      below: &below_home {<<: *below_unit, state_code: MA}
+      exact: &exact_home {<<: *exact_unit, state_code: MA}
+      above: &above_home {<<: *above_unit, state_code: MA}
+  output:
+    # After $400 for the SSI ward, $49.99, $50 and $50.01 remain.
+    # 704.250(GG) leaves 12 x $573.90 twice and 12 x ($573.90 - $0.01).
+    ma_eaedc: [6886.8000, 6886.8000, 6886.6800]
+
+- name: Remaining support with the above-limit guardian first
+  keywords: [eaedc_held_support]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      g: {<<: *guardian_holder, child_support_received: 5400.12}
+      h: *ssi_ward
+      i: *other_ward
+      d: {<<: *guardian_holder, child_support_received: 5400}
+      e: *ssi_ward
+      f: *other_ward
+      a: {<<: *guardian_holder, child_support_received: 5399.88}
+      b: *ssi_ward
+      c: *other_ward
+    tax_units: &reversed_remaining {above: *above_unit, exact: *exact_unit, below: *below_unit}
+    spm_units: *reversed_remaining
+    households: {above: *above_home, exact: *exact_home, below: *below_home}
+  output:
+    # Only the first exceeds $400 + $50, so 12 x $573.89 then 12 x $573.90.
+    ma_eaedc: [6886.6800, 6886.8000, 6886.8000]
