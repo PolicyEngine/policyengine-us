@@ -5,6 +5,27 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
+def _first_day_birthday_at_18(person, period):
+    """SSI age is attained the day before the birthday (20 CFR 416.120(c)(4))."""
+    year = period.this_year
+    matches = (person("social_security_birth_day", year) == 1) & (
+        person("social_security_birth_month", year) == period.start.month
+    )
+    if not np.any(matches):
+        return matches
+    # A yearly age filling a missing monthly entry cannot confirm the birthday.
+    # When another person supplies the month, omitted rows have monthly_age 0.
+    matches &= person("monthly_age", period) == 18
+    if not has_input_for_period(person.simulation, "monthly_age", period):
+        return person.filled_array(False)
+    for month in year.get_subperiods(MONTH):
+        if month.start >= period.start or not np.any(matches):
+            break
+        if has_input_for_period(person.simulation, "monthly_age", month):
+            matches &= person("monthly_age", month) < 18
+    return matches
+
+
 def _child_by_month(person, period):
     """Under 18 this month, or reaching 18 in it, by the entered ages.
 
@@ -23,7 +44,7 @@ def _child_by_month(person, period):
     for month in year.get_subperiods(MONTH):
         if month.start >= period.last_month.start:
             under_18 |= person("age_in_month", month) < 18
-    return child | (yearly_18 & under_18)
+    return child | (yearly_18 & under_18 & ~_first_day_birthday_at_18(person, period))
 
 
 def _aged_18_in_an_earlier_month(person, period):
@@ -37,7 +58,13 @@ def _aged_18_in_an_earlier_month(person, period):
     while month.start.year == period.start.year:
         earlier |= person("age_in_month", month) >= 18
         month = month.last_month
-    return person("is_child", period.this_year) & earlier
+    return person("is_child", period.this_year) & (
+        earlier
+        | (
+            (person("age", period.this_year) == 17)
+            & _first_day_birthday_at_18(person, period)
+        )
+    )
 
 
 class is_ssi_resource_deeming_child(Variable):

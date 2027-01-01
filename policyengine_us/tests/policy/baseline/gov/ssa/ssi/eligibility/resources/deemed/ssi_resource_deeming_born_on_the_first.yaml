@@ -1,0 +1,221 @@
+# 20 CFR 416.120(c)(4), 416.1202(b)(1), 416.1165 and 416.1205.
+# https://www.ssa.gov/oact/cola/SSIamts.html
+# $4,500 less the $2,000 parent allowance leaves $2,500, above $2,000.
+- name: June 1 birthday reaches 18 on May 31
+  period: 2026
+  input: &home
+    people:
+      parent: &parent {age: 43, person_id: 1, ssi_countable_resources: 4_500}
+      child: &first
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        is_full_time_student: false
+        ssi_countable_resources: 0
+        social_security_birth_month: 6
+        social_security_birth_day: 1
+        monthly_age: &ages
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      adult: {members: [parent]}
+      youth: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: NM}
+  output: &seven
+    ssi: [0.0000, 6_958.0000]  # June through December, 7 x $994.
+    is_ssi_resource_deeming_child:
+      2026-05: [false, true]
+      2026-06: [false, false]
+      2026-07: [false, false]
+
+- name: Savings first acquired in June fall outside the deeming months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        ssi_resources_for_deeming:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 4_500
+          2026-07: 4_500
+          2026-08: 4_500
+          2026-09: 4_500
+          2026-10: 4_500
+          2026-11: 4_500
+          2026-12: 4_500
+      child: *first
+  output: &full
+    ssi: [0.0000, 11_928.0000]  # 12 x $994.
+
+- name: June 1 birthday with yearly age 17
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *first, age: 17}
+  output: *seven
+
+- name: December 1 birthday reaches 18 on November 30
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        <<: *first
+        social_security_birth_month: 12
+        monthly_age:
+          <<: *ages
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+  output:
+    ssi: [0.0000, 994.0000]  # December only.
+
+- name: June 2 birthday reaches 18 in June
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: &second {<<: *first, social_security_birth_day: 2}
+  output: &six
+    ssi: [0.0000, 5_964.0000]  # July through December, 6 x $994.
+
+- name: First day without a birth month
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *first, social_security_birth_month: 0}
+  output: *six
+
+- name: Both birth fields unknown
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *first, social_security_birth_month: 0, social_security_birth_day: 0}
+  output: *six
+
+- name: September birth month conflicts with June ages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *first, social_security_birth_month: 9}
+  output: *six
+
+- name: January 1 birthday reaches 18 in the previous year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        <<: *first
+        social_security_birth_month: 1
+        monthly_age:
+          <<: *ages
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+  output: *full
+
+- name: June 1 household beside June 2 household
+  period: 2026
+  input: &pair
+    people:
+      parent: *parent
+      child: *first
+      other_parent: &other_parent {<<: *parent, person_id: 3}
+      other_child: &other_child {<<: *second, person_id: 4, parent_1_id: 3}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [other_parent, other_child]}
+    families:
+      one: {members: [parent, child]}
+      two: {members: [other_parent, other_child]}
+    marital_units:
+      adult: {members: [parent]}
+      youth: {members: [child]}
+      other_adult: {members: [other_parent]}
+      other_youth: {members: [other_child]}
+    households:
+      one: {members: [parent, child], state_code: NM}
+      two: {members: [other_parent, other_child], state_code: NM}
+  output:
+    ssi: [0.0000, 6_958.0000, 0.0000, 5_964.0000]
+
+- name: June 2 household beside June 1 household
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: *second
+      other_parent: *other_parent
+      other_child: {<<: *first, person_id: 4, parent_1_id: 3}
+  output:
+    ssi: [0.0000, 5_964.0000, 0.0000, 6_958.0000]
+
+- name: Yearly age 18 filling a missing June does not confirm June 1
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        <<: *first
+        monthly_age: &early {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17}
+  output: *six
+
+- name: June birthday without an entered day
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *first, social_security_birth_day: 0}
+  output: *six
+
+- name: One child's June entry cannot confirm the other child's birthday
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: {<<: *first, monthly_age: *early}
+      other_parent: *other_parent
+      other_child: {<<: *first, person_id: 4, parent_1_id: 3}
+  output:
+    ssi: [0.0000, 5_964.0000, 0.0000, 6_958.0000]
