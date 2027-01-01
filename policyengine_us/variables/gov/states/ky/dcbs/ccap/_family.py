@@ -237,10 +237,26 @@ def parents(person, period, role, child):
     names_one = open_child & has_parent_ids(person, year)
     claimant = tax.any(names_one) & ~tax.any(identified)
     separate = ~tax.any(child) & (family_count(person, period, identified) < 2)
+    # A grown sibling could still be a different child's parent. Exclude
+    # the filer's whole return only if every child with a missing parent
+    # ID shares the same parent with the filer.
+    first, second = co_resident_parent_indices(person, year)
+    open_links = linked_child_count(person, year, open_child)
+    shared = np.maximum(
+        np.where(first >= 0, open_links[first], 0),
+        np.where(second >= 0, open_links[second], 0),
+    )
+    # Before June 2019 income includes the sibling's pay and the work test
+    # counts tax heads and spouses, so keep the sibling in the family size.
+    from_june_2019 = (period.start.year, period.start.month) >= (2019, 6)
+    sibling = (
+        from_june_2019 & (shared > 0) & (shared == person.household.sum(open_child))
+    )
     possible = (
         (role == 0)
         & filer
         & (claimant | separate)
+        & ~tax.any(filer & sibling)
         & ~claims_parent
         & blank
         # A blank filer cannot rely on a spouse who declined this month.

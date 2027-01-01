@@ -15,6 +15,6 @@ class vt_ccfap_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.vt.dcf.ccfap.income
         countable_income = spm_unit("vt_ccfap_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        fpg = spm_unit("vt_ccfap_family_fpg", period)
         income_limit = fpg * p.fpl_limit
         return countable_income <= income_limit
