@@ -239,12 +239,13 @@
   output:
     # AU size = 3 (parent + 2 children)
     # AU FPG (Oct-lagged = 2024): (15_060 + 5_380*2) / 12 = 2_151.67
-    # Payment = 0.35 * 2_151.67 = 753.08
+    # Initial screen = 0.35 * 2_151.67 = 753.08
     il_tanf_assistance_unit_size: 3
     il_tanf_assistance_unit_fpg: 2_151.67
     il_tanf_payment_level_for_initial_eligibility: 753.08
-    il_tanf_payment_level_for_grant_calculation: 753.08
-    il_tanf: 753.08
+    # WAG 25-06-02, October 2024, size 3: $753 - $0 = $753.
+    il_tanf_payment_level_for_grant_calculation: 753
+    il_tanf: 753
 
 # ===================================================================
 # 4. ZERO INCOME - full payment level
@@ -278,11 +279,11 @@
         state_code: IL
   output:
     # AU FPG size 2 (Oct-lagged 2024): (15_060 + 5_380) / 12 = 1_703.33
-    # Payment = 0.35 * 1_703.33 = 596.17
+    # WAG 25-06-02, October 2024, size 2: $596.
     # Countable income = 0
-    # Benefit = 596.17 - 0 = 596.17
+    # Benefit = 596 - 0 = 596
     il_tanf_countable_income_for_grant_calculation: 0
-    il_tanf: 596.17
+    il_tanf: 596
 
 # ===================================================================
 # 5. NEGATIVE INCOME - benefit capped at payment level
@@ -316,10 +317,10 @@
         state_code: IL
   output:
     # AU FPG size 2: (15_060 + 5_380) / 12 = 1_703.33
-    # Payment = 0.35 * 1_703.33 = 596.17
+    # WAG 25-06-02, October 2024, size 2: $596.
     # Countable earned income is max_(..., 0) = 0
-    # Benefit = max(596.17 - 0, 0) = 596.17 (not 5M+)
-    il_tanf: 596.17
+    # Benefit = max(596 - 0, 0) = 596 (not 5M+)
+    il_tanf: 596
 
 # ===================================================================
 # 6. FAMILY SIZE BOUNDARIES (using direct input)
@@ -443,9 +444,9 @@
   output:
     # FPG era (2018-10-01+), 30% FPG rate
     # AU FPG (Oct-lagged = 2018): (12_140 + 4_320*2) / 12 = 1_731.67
-    # Payment = 0.30 * 1_731.67 = 519.50
-    il_tanf_payment_level_for_grant_calculation: 519.50
-    il_tanf: 519.50
+    # WAG 25-06-02, October 2018, size 3: $520 - $0 = $520.
+    il_tanf_payment_level_for_grant_calculation: 520
+    il_tanf: 520
 
 # ===================================================================
 # 8. EID RATE TRANSITION (2/3 vs 3/4)

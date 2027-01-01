@@ -1,7 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
 
 
-def _eligible_before_custody(person, period):
+def _eligible_before_custody(person, period, parameters):
     # Per IDHS Policy Manual PM 11-01-00, a person must either:
     # 1. Receive SSI, OR
     # 2. Be ineligible for SSI due to income (but meet all other SSI requirements)
@@ -16,6 +19,15 @@ def _eligible_before_custody(person, period):
     # immigration rules. The separate cash status test also checks whether
     # the person receives SSI or income rules it out.
     ssi_status_eligible = person("is_ssi_eligible", period)
+
+    # PM 11-01-00: waiting for the first payment is not an income denial.
+    waiting = ssi_payment_deferred(person, period, parameters)
+    if np.any(waiting):
+        receives = (person("ssi", period) > 0) | person("receives_ssi", period)
+        denied_for_income = person("uncapped_ssi", period) <= 0
+        ssi_status_eligible = ssi_status_eligible & (
+            ~waiting | receives | denied_for_income
+        )
 
     # IL AABD has additional qualified noncitizen categories beyond SSI
     # (e.g., abuse victims, trafficking victims, military families per
@@ -42,10 +54,10 @@ class il_aabd_non_financial_eligible_person(Variable):
     defined_for = StateCode.IL
 
     def formula(person, period, parameters):
-        return _eligible_before_custody(person, period)
+        return _eligible_before_custody(person, period, parameters)
 
     def formula_1988_05_13(person, period, parameters):
-        eligible = _eligible_before_custody(person, period) & ~person(
+        eligible = _eligible_before_custody(person, period, parameters) & ~person(
             "il_aabd_incarcerated_full_month", period
         )
         status = person.spm_unit("il_aabd_institutional_status", period)

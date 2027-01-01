@@ -1,0 +1,298 @@
+# Dallas, two children. SMI = 112,239 × 0.84 / 12 = 7,856.73.
+# r = 2,500 / 7,856.73. Monthly fee F = 2,500 ×
+# (0.02 + (r - 0.01) × (0.0693 - 0.02) / 0.74 + 0.015 × r) = 113.264161…
+- name: Annual homelessness alone gives no waiver from January 2027.
+  period: 2027
+  input: &base
+    people: &people
+      parent: &parent {age: 30, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      child: &child {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      sibling: &sibling {<<: *child, age: 6}
+    spm_units:
+      unit: &unit
+        members: [parent, child, sibling]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: &home
+        members: [parent, child, sibling]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: true
+  output:
+    # January = 500 - F. Annual aid = 6,000 - 12F.
+    tx_ccs: {2027-01: 386.7358, 2027: 4_640.8301}
+
+- name: December 2026 still uses annual homelessness despite a false entry.
+  period: 2026
+  input:
+    <<: *base
+    spm_units:
+      unit: {<<: *unit, tx_ccs_homeless_fee_waived: {2026-01: false}}
+  output:
+    # No fee, so 6,000 / 12 in December and the full bill for the year.
+    tx_ccs: {2026-12: 500.0000, 2026: 6_000.0000}
+
+- name: The 2021 Dallas scale still waives the fee despite a false entry.
+  period: 2021
+  input:
+    <<: *base
+    spm_units:
+      unit: {<<: *unit, tx_ccs_homeless_fee_waived: {2021-01: false}}
+  output:
+    # Section 809.19(a)(3) waives 173 + 76 each month, leaving 12 × 500.
+    tx_ccs: 6_000.0000
+
+- name: A January enrollment has three free months before fees resume.
+  period: 2027
+  input:
+    <<: *base
+    spm_units:
+      unit: &initial
+        <<: *unit
+        tx_ccs_homeless_fee_waived: &winter
+          2027-01: true
+          2027-02: true
+          2027-03: true
+  output:
+    # March = 500, April = 500 - F. Annual aid = 6,000 - 9F.
+    tx_ccs: {2027-03: 500.0000, 2027-04: 386.7358, 2027: 4_980.6225}
+
+- name: A September 2026 determination protects eight months in 2027.
+  period: 2027
+  input:
+    <<: *base
+    spm_units:
+      unit: &protected
+        <<: *unit
+        tx_ccs_homeless_fee_waived: &through_august
+          <<: *winter
+          2027-04: true
+          2027-05: true
+          2027-06: true
+          2027-07: true
+          2027-08: true
+  output:
+    # Section 809.19(a)(2)(B) keeps the fee at zero through August. 6,000 - 4F.
+    tx_ccs: 5_546.9434
+
+- name: The protected fee continues after housing status is omitted.
+  period: 2027
+  input:
+    <<: *base
+    spm_units: {unit: *protected}
+    households: &blank
+      home: {members: [parent, child, sibling], state_code: TX, tx_ccs_workforce_board_region: DALLAS_COUNTY}
+  output:
+    # The same September redetermination gives 6,000 - 4F.
+    tx_ccs: 5_546.9434
+
+- name: No homelessness reported.
+  period: 2027
+  input:
+    <<: *base
+    households:
+      home: &housed {<<: *home, is_homeless: false}
+  output:
+    # All months charged, 6,000 - 12F.
+    tx_ccs: 4_640.8301
+
+- name: Housing status omitted without a waiver.
+  period: 2027
+  input:
+    <<: *base
+    households: *blank
+  output:
+    # All months charged, 6,000 - 12F.
+    tx_ccs: 4_640.8301
+
+- name: One child and annual homelessness alone.
+  period: 2027
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 24_000}
+      child: *child
+    spm_units:
+      unit: &pair {<<: *unit, members: [parent, child], spm_unit_size: 2}
+    households:
+      home: &pair_home {<<: *home, members: [parent, child]}
+  output:
+    # r = 2,000 / (112,239 × 0.68 / 12). Fee = 2,000 ×
+    # (0.02 + (r - 0.01) × 0.0493 / 0.74). Aid = 6,000 - 12 × 80.566575…
+    tx_ccs: 5_033.2011
+
+- name: A disabled parent below the scale pays zero without a waiver.
+  period: 2027
+  input:
+    people:
+      parent: &disabled {age: 30, employment_income: 480, weekly_hours_worked_before_lsr: 1, is_disabled: true}
+      child: *child
+    spm_units: {unit: *pair}
+    households: {home: *pair_home}
+  output:
+    # 480 / 12 < 1% × 6,360.21, so 6,000 - 12 × 0.
+    tx_ccs: 6_000.0000
+
+- name: Only the first family enters a temporary waiver.
+  period: 2027
+  input:
+    people: &group
+      <<: *people
+      p2: *parent
+      c2: *child
+      s2: *sibling
+      p3: *parent
+      c3: *child
+      s3: *sibling
+      p4: *disabled
+      c4: *child
+    spm_units:
+      first: *initial
+      second: &second {<<: *unit, members: [p2, c2, s2]}
+      third: &third {<<: *unit, members: [p3, c3, s3]}
+      fourth: &fourth {<<: *pair, members: [p4, c4]}
+    households:
+      a: *home
+      b: &b {<<: *home, members: [p2, c2, s2]}
+      c: &c {<<: *housed, members: [p3, c3, s3]}
+      d: &d {<<: *pair_home, members: [p4, c4]}
+  output:
+    # Subtract 9F, 12F, 12F and zero from each 6,000 bill.
+    tx_ccs: [4_980.6225, 4_640.8301, 4_640.8301, 6_000.0000]
+
+- name: Reversing family order leaves each fee unchanged.
+  period: 2027
+  input:
+    people: *group
+    spm_units:
+      fourth: *fourth
+      third: *third
+      second: *second
+      first: *initial
+    households:
+      d: *d
+      c: *c
+      b: *b
+      a: *home
+  output:
+    # Subtract zero, 12F, 12F and 9F from each 6,000 bill.
+    tx_ccs: [6_000.0000, 4_640.8301, 4_640.8301, 4_980.6225]
+
+- name: Fees resume in April and September for two different families.
+  period: 2027
+  input:
+    people: &two_families
+      <<: *people
+      p2: *parent
+      c2: *child
+      s2: *sibling
+    spm_units:
+      first: *initial
+      second: &extended {<<: *second, tx_ccs_homeless_fee_waived: *through_august}
+    households:
+      a: *home
+      b: *b
+  output:
+    # Three and eight free months leave 6,000 - 9F and 6,000 - 4F.
+    tx_ccs: [4_980.6225, 5_546.9434]
+
+- name: Fees resume in September and April when the two families are reversed.
+  period: 2027
+  input:
+    people: *two_families
+    spm_units:
+      second: *extended
+      first: *initial
+    households:
+      b: *b
+      a: *home
+  output:
+    # Eight and three free months leave 6,000 - 4F and 6,000 - 9F.
+    tx_ccs: [5_546.9434, 4_980.6225]
+
+- name: All care falls within the first 90 days and the whole bill is free.
+  period: 2027
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 1_500
+        tx_ccs_homeless_fee_waived: &all_year
+          <<: *through_august
+          2027-09: true
+          2027-10: true
+          2027-11: true
+          2027-12: true
+  output:
+    # The annual bill is spread over all months. 12 × (1,500 / 12 - 0).
+    tx_ccs: 1_500.0000
+
+- name: Care from January to April with three free months owes one fee.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 2_000
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+          2027-04: false
+  output:
+    # January to March are free and May to December have no care, so all but
+    # April are entered as true. 12 × 2,000 / 12 - F.
+    tx_ccs: 1_886.7358
+
+- name: Care from January to June with three free months owes three fees.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+          2027-04: false
+          2027-05: false
+          2027-06: false
+  output:
+    # 12 × 3,000 / 12 - 3F.
+    tx_ccs: 2_660.2075
+
+- name: Care from January to July with three free months owes four fees.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 3_500
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+          2027-04: false
+          2027-05: false
+          2027-06: false
+          2027-07: false
+  output:
+    # 12 × 3,500 / 12 - 4F.
+    tx_ccs: 3_046.9434
+
+- name: SNAP E&T child care all year owes no fee.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tx_ccs_homeless_fee_waived:
+          <<: *all_year
+  output:
+    # Section 809.19(a)(3) exempts the family, so 6,000 - 0.
+    tx_ccs: 6_000.0000

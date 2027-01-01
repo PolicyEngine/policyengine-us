@@ -83,6 +83,75 @@ values:
     - dc_power
     # New York Safety Net Assistance is public assistance under § 159(1)(a).
     - ny_safety_net_assistance_for_benefits
+  2025-01-01:
+    - medicaid
+    - chip
+    - snap
+    - housing_assistance
+    - ssi
+    - tanf
+    - free_school_meals
+    - reduced_price_school_meals
+    - spm_unit_energy_subsidy
+    - general_assistance
+    - part_d_lis
+    - wic
+    - msp_cost
+    - al_ssp
+    - ak_ssp
+    - ca_state_supplement
+    - ca_capi
+    - co_state_supplement
+    - ct_ssp
+    - de_ssp
+    - dc_ossp
+    - fl_oss
+    - ga_ssp
+    - hi_oss
+    - id_aabd
+    - in_ssp
+    - ia_ssa
+    - ks_sspp
+    - ky_ssp
+    - la_oss
+    - me_ssp
+    - md_paa
+    - ma_state_supplement
+    - mi_ssp
+    - mn_msa
+    - mo_ssp
+    - mt_ssp
+    - ne_aabd
+    - nv_oss
+    - nh_ssp
+    - nj_ssp
+    - nm_ssi_state_supplement
+    - ny_ssp
+    - nc_sa
+    - oh_rss
+    - ok_ssp
+    - or_ssp
+    - pa_ssp
+    - ri_ssp
+    - sc_ssi_state_supplement
+    - sd_ssp
+    - tx_ssi_state_supplement
+    - ut_ssp
+    - vt_aabd
+    - va_ag
+    - wa_ssp
+    - wi_ssp
+    - wy_ssp
+    - co_oap
+    - ma_eaedc
+    - wa_sfa
+    - wa_rca
+    - dc_gac
+    - dc_power
+    - ny_safety_net_assistance_for_benefits
+    - ca_sf_caap
+    - ca_scc_general_assistance
+    - ca_smc_general_assistance
 
 metadata:
   unit: list

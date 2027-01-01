@@ -1,0 +1,54 @@
+- name: A blank provider type is priced as a licensed center
+  # The urban center rate for an infant is 66.35 for a full day, 66.35 × 2 = 132.70.
+  # The urban family home rate is 42.00 for a full day, 42.00 × 2 = 84.00.
+  # Another family's entry leaves the blank one at the center rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c1: {age: 0, ne_child_care_subsidy_age_group: INFANT, ne_child_care_subsidy_provider_eligible: true, childcare_attending_days_per_month: 2, ne_child_care_subsidy_quality_tier: BASE, ne_child_care_subsidy_rate_unit: FULL_DAY, ne_child_care_subsidy_provider_type: CENTER}
+      c2: {age: 0, ne_child_care_subsidy_age_group: INFANT, ne_child_care_subsidy_provider_eligible: true, childcare_attending_days_per_month: 2, ne_child_care_subsidy_quality_tier: BASE, ne_child_care_subsidy_rate_unit: FULL_DAY}
+      c3: {age: 0, ne_child_care_subsidy_age_group: INFANT, ne_child_care_subsidy_provider_eligible: true, childcare_attending_days_per_month: 2, ne_child_care_subsidy_quality_tier: BASE, ne_child_care_subsidy_rate_unit: FULL_DAY, ne_child_care_subsidy_provider_type: NOT_STATED}
+      c4: {age: 0, ne_child_care_subsidy_age_group: INFANT, ne_child_care_subsidy_provider_eligible: true, childcare_attending_days_per_month: 2, ne_child_care_subsidy_quality_tier: BASE, ne_child_care_subsidy_rate_unit: FULL_DAY, ne_child_care_subsidy_provider_type: HOME_I_II}
+      c5: {age: 0, ne_child_care_subsidy_age_group: INFANT, ne_child_care_subsidy_provider_eligible: true, childcare_attending_days_per_month: 2, ne_child_care_subsidy_quality_tier: BASE, ne_child_care_subsidy_rate_unit: FULL_DAY, ne_child_care_subsidy_provider_type: NONE}
+    tax_units:
+      t1: {members: [c1]}
+      t2: {members: [c2]}
+      t3: {members: [c3]}
+      t4: {members: [c4]}
+      t5: {members: [c5]}
+    spm_units:
+      s1: {members: [c1]}
+      s2: {members: [c2]}
+      s3: {members: [c3]}
+      s4: {members: [c4]}
+      s5: {members: [c5]}
+    households:
+      h1: {members: [c1], state_code: NE, ne_child_care_subsidy_location: URBAN}
+      h2: {members: [c2], state_code: NE, ne_child_care_subsidy_location: URBAN}
+      h3: {members: [c3], state_code: NE, ne_child_care_subsidy_location: URBAN}
+      h4: {members: [c4], state_code: NE, ne_child_care_subsidy_location: URBAN}
+      h5: {members: [c5], state_code: NE, ne_child_care_subsidy_location: URBAN}
+  output:
+    ne_child_care_subsidy_maximum_provider_rate: [132.70, 132.70, 132.70, 84.00, 0.00]
+
+- name: Special needs raise the rate for a blank provider type
+  # The urban center rate for a preschooler is 55.00 for a full day.
+  # 55.00 × 2 × 1.25 = 137.50 with either entry.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c1: {age: 4, ne_child_care_subsidy_age_group: PRESCHOOL, ne_child_care_subsidy_provider_eligible: true, childcare_attending_days_per_month: 2, ne_child_care_subsidy_quality_tier: BASE, ne_child_care_subsidy_rate_unit: FULL_DAY, ne_dhhs_has_special_needs: true, ne_child_care_subsidy_provider_type: CENTER}
+      c2: {age: 4, ne_child_care_subsidy_age_group: PRESCHOOL, ne_child_care_subsidy_provider_eligible: true, childcare_attending_days_per_month: 2, ne_child_care_subsidy_quality_tier: BASE, ne_child_care_subsidy_rate_unit: FULL_DAY, ne_dhhs_has_special_needs: true}
+    tax_units:
+      t1: {members: [c1]}
+      t2: {members: [c2]}
+    spm_units:
+      s1: {members: [c1]}
+      s2: {members: [c2]}
+    households:
+      h1: {members: [c1], state_code: NE, ne_child_care_subsidy_location: URBAN}
+      h2: {members: [c2], state_code: NE, ne_child_care_subsidy_location: URBAN}
+  output:
+    ne_child_care_subsidy_maximum_provider_rate: [137.50, 137.50]
