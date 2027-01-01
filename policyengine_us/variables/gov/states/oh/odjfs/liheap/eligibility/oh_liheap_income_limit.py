@@ -1,6 +1,46 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import liheap_smi_limit
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def receives_by_may(spm_unit, period):
+    """Whether receipt in the season puts the unit under 42 U.S.C. 8624(b)(2)(A).
+
+    The 2022-2023 Guidelines (E-1, page 5) run the program to May 31, so SNAP and
+    SSI count from January to May. TANF and the pension are yearly entries.
+    8624(i) leaves out SSI that is reduced in a medical facility or by one third
+    in another person's household, and a child's SSI beside a parent. A child
+    with a blank parent ID is assumed to live with a parent.
+    """
+    person = spm_unit.members
+    first, second = co_resident_parent_indices(person, period)
+    one_blank = (person("parent_1_id", period) == 0) | (
+        person("parent_2_id", period) == 0
+    )
+    # Another household's is_child input can mask the age test for this child.
+    with_parent = (person("age", period) < 18) & (
+        one_blank | (first >= 0) | (second >= 0)
+    )
+    receives = (spm_unit("tanf", period) > 0) | spm_unit.any(
+        person("receives_veterans_pension", period)
+    )
+    for number in range(5):
+        month = period.first_month.offset(number, "month")
+        living = person("ssi_federal_living_arrangement", month)
+        # An explicit arrangement elsewhere can leave this person with the
+        # default OWN_HOUSEHOLD despite evidence of a reduced rate.
+        reduced = person("ssi_medical_facility_rate_applies", month) | (
+            person("ssi_lives_in_another_persons_household", month)
+            & person("ssi_receives_shelter_from_others_in_household", month)
+            & person("ssi_others_pay_all_meals", month)
+        )
+        own_household = (living == living.possible_values.OWN_HOUSEHOLD) & ~reduced
+        ssi = (person("ssi", month) > 0) & own_household & ~with_parent
+        receives = receives | spm_unit.any(ssi) | (spm_unit("snap", month) > 0)
+    return receives
 
 
 class oh_liheap_income_limit(Variable):
@@ -11,7 +51,9 @@ class oh_liheap_income_limit(Variable):
     label = "Ohio HEAP annual income limit"
     defined_for = StateCode.OH
     reference = (
+        "https://www.law.cornell.edu/uscode/text/42/8624#b_2",
         "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
+        "https://www.law.cornell.edu/uscode/text/42/8624#i",
         "https://irp.cdn-website.com/aa88b0b1/files/uploaded/2022-24%20ATTACHMENT%202022-2023%20EAP%20Guidelines%20%281%29.pdf#page=7",
         "https://clevelandohio.gov/sites/clevelandohio/files/aging/2024-2025_HEAP_application_B_W_1.pdf#page=1",
         "https://www.clevelandohio.gov/sites/clevelandohio/files/aging/Home%20repair%20Applications/2025-2026_HEAP_application_B_W.pdf#page=1",
@@ -49,7 +91,12 @@ class oh_liheap_income_limit(Variable):
                 size, state, federal.smi_limit, period, parameters
             )
             ceiling = max_(guideline * federal.fpg_limit, smi_limit)
-            return where(size > 0, min_(fpg_limit, ceiling), 0)
+            # 42 U.S.C. 8624(b)(2)(A): the ceiling of (B) doesn't bind a
+            # household in which somebody receives SSI, TANF, SNAP or a
+            # needs-based veterans' pension.
+            receives = receives_by_may(spm_unit, period)
+            limit = where(receives, fpg_limit, min_(fpg_limit, ceiling))
+            return where(size > 0, limit, 0)
         # Larger units use 60% of SMI for the federal fiscal year that starts in
         # the program season (smi_year_lag of zero): printed in the 2026-27
         # Guidelines and inferred from the federal cap for 2024-25 and 2025-26.

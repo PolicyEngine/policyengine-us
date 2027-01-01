@@ -1,0 +1,3 @@
+In 2023 and 2024, Ohio energy aid keeps the state's printed income limit for households of eight or more that receive SNAP or SSI between January and May, TANF or a needs-based veterans' pension. An eight-person household on SNAP with a member aged 60 and propane heat in Franklin County gets $931 instead of $0 at $77,541 in 2023 and $632 instead of $0 at $82,887 in 2024.
+
+SSI for a child who lives with a parent doesn't count, and neither does SSI reduced for a medical stay or by one third in another person's home. A child's SSI counts only if both parent IDs are entered and neither parent lives in the home.
