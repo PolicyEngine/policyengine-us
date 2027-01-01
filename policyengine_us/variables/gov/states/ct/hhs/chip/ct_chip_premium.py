@@ -10,14 +10,24 @@ class ct_chip_premium(Variable):
         "Annual Connecticut HUSKY B (separate CHIP) premium paid by the tax "
         "unit. Band 1 families (below 254% FPL) pay no premium; Band 2 "
         "families pay a per-child monthly premium capped at the family "
-        "maximum, annualized."
+        "maximum, annualized. "
+        "American Indian and Alaska Native children owe no premium under 42 CFR 457.535."
     )
     definition_period = YEAR
     defined_for = StateCode.CT
-    reference = "https://portal.ct.gov/-/media/hh/pdf/husky-health-monthly-income-chart-march-1-2025.pdf"
+    reference = (
+        "https://portal.ct.gov/-/media/hh/pdf/husky-health-monthly-income-chart-march-1-2025.pdf",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
+    )
 
     def formula(tax_unit, period, parameters):
-        n_chip_children = add(tax_unit, period, ["is_chip_eligible_child"])
+        person = tax_unit.members
+        # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
+        # children, whatever the family's income.
+        charged_child = person("is_chip_eligible_child", period) & ~person(
+            "is_american_indian_or_alaska_native_for_chip", period
+        )
+        n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.ct.hhs.chip.premium
         per_child = p.per_child.calc(income_level)

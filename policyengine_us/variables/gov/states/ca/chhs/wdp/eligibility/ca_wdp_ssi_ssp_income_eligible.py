@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility._ca_wdp_annual_spousal_deeming import (
-    ca_wdp_income_tests,
+from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility.ca_wdp_passed_income_tests import (
+    stored_ca_wdp_income_tests,
 )
 
 
@@ -11,7 +11,12 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
     definition_period = YEAR
     documentation = (
         "Both income tests must pass together in more than six months. "
-        "With monthly pay, counting starts in the first paid month. "
+        "Counting starts with the first payment. If a later month has pay, "
+        "January is stored as zero and monthly entries leave more than $0.50 "
+        "of annual wages unaccounted for, the rest goes to the one missing "
+        "month. It goes to January if January itself or several months are "
+        "missing or January was set in Python code after the household was "
+        "built. Enter every month to settle this. "
         "Under 19, passing both tests carries through the rest of the year "
         "or through the month of the 19th birthday. "
         "Whether this person passes a first-pass SSI/SSP income screen for "
@@ -52,5 +57,5 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        _, passes_ssi_ssp = ca_wdp_income_tests(person, period, parameters)
+        _, passes_ssi_ssp = stored_ca_wdp_income_tests(person, period, parameters)
         return passes_ssi_ssp

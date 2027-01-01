@@ -15,6 +15,7 @@ class ga_liheap_eligible(Variable):
         # PDF pages 5, 8-9, 30, 43
         "https://liheapch.acf.gov/docs/2026/state-plans/GA_Plan_2026.pdf#page=5",
         "https://liheapch.acf.gov/docs/2025/state-plans/GA_Plan_2025.pdf#page=43",
+        "https://liheapch.acf.gov/docs/2027/state-plans/GA_Plan_2027.pdf#page=8",
         # PDF pages 3-4, 50, 56-57, 75, 82, 89
         "https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=3",
         # PAMMS chapter 100, export dated 2026-10-16.
@@ -37,7 +38,8 @@ class ga_liheap_eligible(Variable):
         # FY2026 plan item 2.3 (page 8) answers No to additional or differing
         # eligibility policies for subsidized renters and renters with utilities in
         # rent, while the manual applies energy-burden rules to both (pages 4, 57,
-        # 82 and 89); this follows the manual.
+        # 82 and 89); this follows the manual. FY2027 plan item 2.3 (page 8) states
+        # the same energy-burden rules for both.
         energy_burden = (
             spm_unit("has_heating_expense", period)
             | (heating_expense > 0)

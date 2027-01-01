@@ -14,8 +14,8 @@ class ut_fep_gross_income_eligible(Variable):
 
     def formula_2008_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ut.dwf.fep
-        size = spm_unit("spm_unit_size", period)
-        size_capped = min_(size, p.payment_standard.max_unit_size)
+        size = spm_unit("ut_fep_assistance_unit_size", period)
+        size_capped = min_(max_(size, 1), p.payment_standard.max_unit_size)
         snb = p.standard_needs_budget.amount[size_capped]
         gross_income_limit = snb * p.income.gross_income_limit.rate
 
@@ -23,4 +23,4 @@ class ut_fep_gross_income_eligible(Variable):
         gross_income = spm_unit("ut_fep_gross_income", period)
         gross_cents = np.rint(gross_income.astype(np.float64) * 100)
         limit_cents = np.rint(gross_income_limit.astype(np.float64) * 100)
-        return gross_cents <= limit_cents
+        return (size > 0) & (gross_cents <= limit_cents)

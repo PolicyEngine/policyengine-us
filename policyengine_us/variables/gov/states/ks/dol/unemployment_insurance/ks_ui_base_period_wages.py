@@ -59,6 +59,8 @@ class ks_ui_base_period_wages(Variable):
     """
 
     value_type = float
+    # Keeps every cent: single precision loses some above $131,072.
+    dtype = np.float64
     entity = Person
     label = "Kansas UI base-period wages"
     unit = USD

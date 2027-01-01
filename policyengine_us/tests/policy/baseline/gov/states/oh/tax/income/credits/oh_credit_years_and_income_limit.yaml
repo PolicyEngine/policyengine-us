@@ -1,0 +1,165 @@
+# R.C. 5747.75 first appears in the list of R.C. 5747.98 in the text of
+# September 30, 2021. The texts of March 27 and December 29, 2020 lack it.
+- name: Private school tuition earns no credit before 2021, so adoption takes the tax
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 43_500
+      child:
+        age: 10
+        adopted_this_year: true
+        unreimbursed_adoption_expenses: 1_800
+        non_public_school_tuition: 490
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        oh_income_tax_before_non_refundable_credits: 738.88
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # Tuition cap for 2020 = 0. Adoption = min(1,800, 738.88) = 738.88.
+    oh_eitc_potential: 0
+    oh_exemption_credit: 0
+    oh_non_public_school_credits: 0
+    oh_adoption_credit: 1_800
+    oh_non_refundable_credits: 738.88
+    oh_income_tax: 0
+
+- name: Private school tuition alone leaves the 2020 tax unchanged
+  absolute_error_margin: 0.01
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 43_500
+      child:
+        age: 10
+        non_public_school_tuition: 490
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        oh_income_tax_before_non_refundable_credits: 738.88
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # No credit: 738.88 - 0 = 738.88.
+    oh_non_public_school_credits: 0
+    oh_non_refundable_credits: 0
+    oh_income_tax: 738.88
+
+- name: Private school tuition earns the credit from 2021
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 43_500
+      child:
+        age: 10
+        non_public_school_tuition: 490
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        oh_income_tax_before_non_refundable_credits: 738.88
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # AGI below 50,000: min(490, 500) = 490. Tax = 738.88 - 490 = 248.88.
+    oh_non_public_school_credits: 490
+    oh_non_refundable_credits: 490
+    oh_income_tax: 248.88
+
+# R.C. 5747.022: the $20 credit requires modified AGI less exemptions "less than
+# thirty thousand dollars". Exemptions for 2025 are 3 x 2,400 = 7,200.
+- name: Income of exactly $30,000 after exemptions earns no exemption credit
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 37_200
+      child1:
+        age: 8
+      child2:
+        age: 6
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: OH
+  output:
+    # 37,200 - 7,200 = 30,000. Tax = 342 + 2.75% x (30,000 - 26,050) = 450.625.
+    # EITC potential = 30% x (7,152 - 21.06% x (37,200 - 23,350)) = 1,270.557.
+    oh_exemption_credit_potential: 0
+    oh_income_tax_before_non_refundable_credits: 450.625
+    oh_exemption_credit: 0
+    oh_eitc: 450.625
+    oh_income_tax: 0
+
+- name: Income one dollar below $30,000 after exemptions earns the exemption credit
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 37_199
+      child1:
+        age: 8
+      child2:
+        age: 6
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: OH
+  output:
+    # 37,199 - 7,200 = 29,999. Tax = 342 + 2.75% x 3,949 = 450.5975.
+    # Exemption credit = 3 x 20 = 60. EITC = 450.5975 - 60 = 390.5975.
+    oh_exemption_credit_potential: 60
+    oh_income_tax_before_non_refundable_credits: 450.5975
+    oh_exemption_credit: 60
+    oh_eitc: 390.5975
+    oh_income_tax: 0
+
+- name: Income one dollar above $30,000 after exemptions earns no exemption credit
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 37_201
+      child1:
+        age: 8
+      child2:
+        age: 6
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: OH
+  output:
+    # 37,201 - 7,200 = 30,001. Tax = 342 + 2.75% x 3,951 = 450.6525.
+    oh_exemption_credit_potential: 0
+    oh_income_tax_before_non_refundable_credits: 450.6525
+    oh_eitc: 450.6525
+    oh_income_tax: 0
