@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ri_property_tax_income(Variable):
@@ -25,4 +26,21 @@ class ri_property_tax_income(Variable):
         # Federal AGI has no loss to add back when a reform repeals the loss
         # deduction.
         sources = without_repealed_deductions(parameters, period, p.income_sources)
-        return add(tax_unit, period, sources)
+        income = add(tax_unit, period, sources)
+        # AGI and tax_exempt_social_security together count the full benefit.
+        # A total entered on another row can suppress the component sum
+        # (policyengine-core#810). Restore only the difference for blank rows.
+        person = tax_unit.members
+        direct = reported(person, "social_security", period)
+        if "tax_exempt_social_security" in sources and direct.any():
+            components = [
+                "social_security_dependents",
+                "social_security_disability",
+                "social_security_retirement",
+                "social_security_survivors",
+            ]
+            difference = add(person, period, components) - person(
+                "social_security", period
+            )
+            income = income + tax_unit.sum(where(direct, 0, difference))
+        return income

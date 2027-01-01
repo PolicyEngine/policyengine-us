@@ -19,7 +19,8 @@ class ri_property_tax_credit_eligible(Variable):
         "under R.I. Gen. Laws 44-33-3(2) even without is_disabled. "
         "If the amount is omitted or repayments offset it, enter cumulative "
         "months_receiving_social_security_disability for the prior year and "
-        "claim year. An increase establishes receipt. is_disabled alone "
+        "claim year. An increase establishes receipt, as do positive months "
+        "with entitlement starting in the claim year. is_disabled alone "
         "is insufficient."
     )
 
@@ -29,19 +30,41 @@ class ri_property_tax_credit_eligible(Variable):
         candidate = person("ri_property_tax_qualifying_filer", period)
         taxes = person("real_estate_taxes", period)
         rent = person("rent", period)
-        # Joint filers share rent. Property tax identifies individual owners.
+        # A dependent can pay rent for the home leased by the claimant.
         # With no costs, preserve the eligibility test alone (no credit is due).
-        filer = person("is_tax_unit_head_or_spouse", period)
-        rents = tax_unit.sum(rent * filer) > max_(
+        rents = tax_unit.sum(rent) > max_(
             tax_unit("ri_rent_outside_homestead", period), 0
         )
         no_costs = ~tax_unit.any((taxes > 0) | (rent > 0))
-        owner = tax_unit.any(candidate & (taxes > 0))
+        owner = tax_unit("ri_property_tax_qualifying_owner", period)
         has_candidate = owner | (tax_unit.any(candidate) & (rents | no_costs))
         household_income = tax_unit("ri_property_tax_household_income", period)
         income_threshold = p.rate.one_person.thresholds[-1]
         # Test each return before comparing positive claims within a household.
         return has_candidate & (household_income <= income_threshold)
+
+
+class ri_property_tax_qualifying_owner(Variable):
+    value_type = bool
+    entity = TaxUnit
+    label = "Qualifying Rhode Island filer with homestead property tax"
+    definition_period = YEAR
+    reference = "https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-3.htm"
+    defined_for = StateCode.RI
+
+    def formula(tax_unit, period, parameters):
+        # Section 44-33-3(1), (8). Either co-owner can pay the bill.
+        # Assume shared ownership unless the filer reports a zero home share.
+        person = tax_unit.members
+        share = "medicaid_ltss_home_ownership_share"
+        stated = np.logical_or.reduce(
+            [reported(person, share, m) for m in period.get_subperiods(MONTH)]
+        )
+        owns = ~stated | (add(person, period, [share]) > 0)
+        qualifying = person("ri_property_tax_qualifying_filer", period)
+        outside = tax_unit("ri_property_tax_outside_homestead", period)
+        taxes = tax_unit.sum(person("real_estate_taxes", period))
+        return tax_unit.any(qualifying & owns) & (taxes > max_(outside, 0))
 
 
 class ri_property_tax_qualifying_filer(Variable):
@@ -67,15 +90,19 @@ class ri_property_tax_qualifying_filer(Variable):
         # security disability benefit."
         disability_benefit = person("social_security_disability", period) > 0
         # A cumulative count alone could describe benefits that have ended.
-        # Require both observations on this person's record, including an
-        # explicit prior zero, since blank rows also have a stored zero.
+        # A claim-year entitlement establishes a starting count of zero.
+        # Otherwise require both observations, since blanks also store zero.
         months = "months_receiving_social_security_disability"
         prior = period.last_year
-        observed = reported(person, months, prior) & reported(person, months, period)
+        observed = reported(person, months, period)
         if observed.any():
-            disability_benefit |= observed & (
-                person(months, period) > person(months, prior)
+            current = person(months, period)
+            start = person("social_security_disability_entitlement_year", period)
+            first_year = (start == period.start.year) & (current > 0)
+            increase = reported(person, months, prior) & (
+                current > person(months, prior)
             )
+            disability_benefit |= observed & (first_year | increase)
         # A disabled widow's or a disabled grown child's benefit is entered as
         # another kind, and a total can be entered without its kind. Whether SSI
         # counts isn't settled, so a disabled person on SSI stays a claimant.
