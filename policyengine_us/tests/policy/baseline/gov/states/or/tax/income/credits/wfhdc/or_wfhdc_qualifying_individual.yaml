@@ -161,3 +161,11 @@
   # Same 73% and 55% of 12,000 in reverse order.
   output:
     or_working_family_household_and_dependent_care_credit: [8_760.0000, 6_600.0000]
+
+- name: Adult care with a visiting thirteen-year-old before the 2025 residence change
+  period: 2024
+  input: *adult_home
+  # Preserve the previous three-person row 8 and teen column, 60% x 12,000.
+  output:
+    or_wfhdc_household_size: 3
+    or_working_family_household_and_dependent_care_credit: 7_200.0000
