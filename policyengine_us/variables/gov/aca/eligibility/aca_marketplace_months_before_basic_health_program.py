@@ -3,6 +3,9 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.aca.eligibility.is_aca_marketplace_enrollee import (
     annual_marketplace_enrollment,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def marketplace_window(tax_unit, year):
@@ -65,7 +68,15 @@ class aca_marketplace_months_before_basic_health_program(Variable):
             return none
         enrolled, eligible = annual_marketplace_enrollment(person, period, parameters)
         continuing = person.tax_unit.any(enrolled)
-        other = add(person, period, [source for source in sources if source != bhp])
+        flag = "has_qualifying_non_marketplace_health_coverage_at_interview"
+        others = [source for source in sources if source != bhp]
+        if flag in sources:
+            # Once one home enters the flag, Core stores false for everybody
+            # else. Read the kinds of coverage that it sums as well.
+            others = others + list(
+                parameters(period).gov.aca.qualifying_non_marketplace_health_coverage
+            )
+        other = add(person, period, others)
         qualifies = (
             partial
             & eligible
@@ -73,10 +84,23 @@ class aca_marketplace_months_before_basic_health_program(Variable):
             & ~person("aca_advance_ptc_paid_on_eligible_estimate", period)
             & (other == 0)
         )
-        # Without dates, all family Medicaid months could come first.
-        medicaid = where(
-            person("medicaid_part_year_family_coverage", period),
-            person("medicaid_transitional_coverage_months", period),
-            0,
-        )
-        return where(qualifies, max_(0, MONTHS_IN_YEAR - months - medicaid), 0)
+        # A home that left out an answer that another home enters reads as "no"
+        # here. It keeps the earlier result.
+        for source in [*sources, "offered_aca_disqualifying_esi"]:
+            if source not in (bhp, flag) and has_input_for_period(
+                person.simulation, source, period
+            ):
+                answered = person.household.any(reported(person, source, period))
+                qualifies = qualifies & answered
+        # Without dates, all family Medicaid months could come first. Once one
+        # home enters the share, Core stores zero for everybody else, so their
+        # reported months are read too.
+        share = "medicaid_transitional_coverage_fraction"
+        medicaid = np.rint(person(share, period) * MONTHS_IN_YEAR)
+        if has_input_for_period(person.simulation, share, period):
+            medicaid = max_(
+                medicaid, person("medicaid_transitional_coverage_months", period)
+            )
+        medicaid = medicaid * person("takes_up_medicaid_if_eligible", period)
+        before = max_(0, MONTHS_IN_YEAR - months - medicaid)
+        return where(qualifies, before, 0).astype(int)

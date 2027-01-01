@@ -32,9 +32,10 @@ def credit_before_expansion(tax_unit, period, annual, supplied, count, last):
         else:
             amount = max_(0, tax_unit("aca_ptc_slcsp", month) - contribution)
         # Missing rows (-1) do not cap the available credit.
-        if has_input_for_period(sim, premium, month):
-            price = tax_unit(premium, month)
-            amount = where(price >= 0, min_(price, amount), amount)
+        for name in (premium, "monthly_enrolled_coverage_family_premium"):
+            if has_input_for_period(sim, name, month):
+                price = tax_unit(name, month)
+                amount = where(price >= 0, min_(price, amount), amount)
         credit += where(covered, amount, 0)
     return credit
 

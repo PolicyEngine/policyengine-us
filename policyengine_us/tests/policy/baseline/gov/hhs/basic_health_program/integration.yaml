@@ -2393,3 +2393,139 @@
         <<: *single
         monthly_selected_marketplace_plan_premium_proxy: {<<: *zero_prices, 2024-01: -1, 2024-03: 0.01}
   output: {aca_ptc_for_marketplace_months: 509.4100, used_aca_ptc: 0.0100}
+
+# Another home's entry of a calculated answer stores "no" for everybody else.
+# It never gives months to somebody who has other coverage.
+- name: NY April expansion worker with TRICARE beside an entered interview flag
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: {<<: *worker, has_tricare_health_coverage_at_interview: true}
+      other: {<<: *worker, has_qualifying_non_marketplace_health_coverage_at_interview: false}
+  output: &second_only {aca_ptc_for_marketplace_months: [0.0000, 1528.2000], used_aca_ptc: [0.0000, 1528.2000]}
+
+- name: NY April expansion worker with TRICARE after an entered interview flag
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: {<<: *worker, has_qualifying_non_marketplace_health_coverage_at_interview: false}
+      other: {<<: *worker, has_tricare_health_coverage_at_interview: true}
+  output: *blocked
+
+- name: NY April expansion worker with Medicare beside an entered Medicare answer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: &disabled {<<: *worker, age: 40, employment_income: 0, social_security_disability: 33000, months_receiving_social_security_disability: 36}
+      other: &not_medicare {<<: *worker, is_medicare_eligible: false}
+  output: *second_only
+
+- name: NY April expansion worker with Medicare after an entered Medicare answer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {worker: *not_medicare, other: *disabled}
+  output: *blocked
+
+- name: NY April expansion worker with a job offer beside an entered answer about offers
+  # $1,200 is under 8.39% of $33,000, so the offer bars the credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      worker: &offer {<<: *worker, offered_esi: true, esi_self_only_required_contribution: 1200}
+      other: &no_offer {<<: *worker, offered_aca_disqualifying_esi: false}
+  output: *second_only
+
+- name: NY April expansion worker with a job offer after an entered answer about offers
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {worker: *no_offer, other: *offer}
+  output: *blocked
+
+- name: NY April expansion couple in which one spouse enters job coverage
+  # The home gave the answer, so the other spouse keeps three months.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people: {a: {<<: *a, is_aca_eshi_eligible: true}, b: *b}
+  output: *one_adult
+
+- name: NY April expansion parent with three Medicaid months beside an entered share
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *with_parent
+    people: {<<: *p3, worker: &no_share {<<: *worker, medicaid_transitional_coverage_fraction: 0}}
+  output: *blocked
+
+- name: NY April expansion parent with three Medicaid months after an entered share
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *with_parent
+    people:
+      worker: *no_share
+      parent: {<<: *parent, medicaid_transitional_coverage_months: 3}
+      child: *child
+  output: *blocked
+
+- name: NY April expansion parent with a share of three twelfths
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: {parent: {<<: *parent, medicaid_transitional_coverage_fraction: 0.25}, child: *child}
+  output: *none
+
+- name: NY April expansion parent with a share of two twelfths
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_home
+    people: {parent: {<<: *parent, medicaid_transitional_coverage_fraction: 0.1667}, child: *child}
+  output: {aca_ptc_for_marketplace_months: 476.0000, used_aca_ptc: 476.0000}
+
+# 26 CFR 1.36B-3(d)(1)(i): a month's credit is at most the family's premiums.
+- name: NY April expansion with zero family premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, monthly_enrolled_coverage_family_premium: *zero_prices}}
+  output: *none
+
+- name: NY April expansion with a family premium in March alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, monthly_enrolled_coverage_family_premium: *march}}
+  output: {aca_ptc_for_marketplace_months: 509.4000, used_aca_ptc: 509.4000}
+
+- name: NY April expansion with the mark of a missing family premium for the year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    tax_units: {single: {<<: *single, monthly_enrolled_coverage_family_premium: {2024: -1}}}
+  output: *three
+
+- name: NY April expansion worker beside zero family premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *prices
+    tax_units: {single: *single, other: {<<: *other, monthly_enrolled_coverage_family_premium: *zero_prices}}
+  output: *blocked
