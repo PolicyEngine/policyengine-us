@@ -2,16 +2,18 @@
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 def ms_wd_annual_fpg(person, period, parameters):
-    p = parameters(period).gov.hhs.fpg
     group = person.household("state_group_str", period)
-    additional = person.marital_unit.nb_persons() - 1
-    return (
-        p.first_person[group].astype(np.float64)
-        + additional * p.additional_person[group]
-    )
+    size = person.marital_unit.nb_persons()
+    annual = fpg(size, group, period, parameters).astype(np.float64)
+    if has_input_for_period(person.simulation, "ms_wd_fpg", period):
+        # An input for another household leaves the default zero here.
+        monthly = person("ms_wd_fpg", period).astype(np.float64)
+        return where(monthly > 0, monthly * MONTHS_IN_YEAR, annual)
+    return annual
 
 
 def _annual_income(person, period, gross_variable, sources):
