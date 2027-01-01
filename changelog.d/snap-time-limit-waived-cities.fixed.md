@@ -1,1 +1,0 @@
-Apply SNAP time limit waivers to households that select Bay City, Detroit, Eastpointe, Flint, Jackson, or Saginaw in Michigan or Camden in New Jersey, including when counting months used before January.

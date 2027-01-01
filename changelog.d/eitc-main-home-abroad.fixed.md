@@ -1,1 +1,0 @@
-Exclude filers in Palau or reporting a main home abroad for at least half the year from the federal earned income credit, with or without children. Preserve the military exception for filers and spouses. This removes up to $664 in 2026 for a childless filer and the full credit for families with children.

@@ -1,3 +1,13 @@
+## [2.306.21] - 2027-01-01
+
+### Fixed
+
+- Exclude filers in Palau or reporting a main home abroad for at least half the year from the federal earned income credit, with or without children. Preserve the military exception for filers and spouses. This removes up to $664 in 2026 for a childless filer and the full credit for families with children.
+- Apply SNAP time limit waivers to households that select Bay City, Detroit, Eastpointe, Flint, Jackson, or Saginaw in Michigan or Camden in New Jersey, including when counting months used before January.
+- Iowa's sliding fees for child care, and its Exit fees for special needs care, now follow the income charts of those years from July 2022 through June 2024, so a parent of two earning $32,000 with one child in care for $7,200 a year gets $6,121 in 2023 instead of $6,186. From July 2022 through June 2023, the weekly work requirement was 28 hours, so with 30 hours of work a week and $25,000 the same family gets $3,548 in 2023 instead of $0. A new entry, `ia_cca_employment_pay_frequency`, says how often a person's wages are paid, because Iowa counts four weekly or two biweekly paychecks as a month's wages. A parent of two who works 40 hours for $550 a week and has one child in care for $7,200 a year gets $7,148 in 2025 with this entry and $6,771 without it. Without the entry, wages count as weekly pay from July 2022 through June 2024 and as a twelfth of the year's wages in other months. Families paid once or twice a month need the entry for those two years: the parent with $32,000 then gets $5,731 in 2023.
+- South Dakota Child Care Assistance now lets families report, from August 2026, continued care for a child who turns 13 during certification. It counts until renewal or the end of the year in which the child turns 13, whichever comes first.
+
+
 ## [2.306.20] - 2027-01-01
 
 ### Fixed
