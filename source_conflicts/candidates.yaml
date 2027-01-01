@@ -12,6 +12,32 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us:qualified-tips-sstb-transition
+  program: federal-income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does a taxpayer in a listed tipped occupation qualify for the tip deduction when the business is a specified service trade or business during the IRS transition?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 224(d)(2)(B) and the paragraph following (d)(2)(C)
+    url: https://www.law.cornell.edu/uscode/text/26/224#d_2_B
+  - kind: guidance
+    citation: IRS Notice 2025-69, Part III.A.1 and III.A.2, pp. 15–16 and 18
+    url: https://www.irs.gov/pub/irs-drop/n-25-69.pdf#page=15
+  readings:
+    statute: The trade or business in which the person receives the tips must be outside the specified service trade or business definition. For an employee the employer's business governs.
+    other: For IRS enforcement and administration, treat employees and non-employees in a listed occupation as receiving tips outside a specified service trade or business until January 1 of the first calendar year following publication of final regulations on this specific determination and associated reporting.
+  example: A single filer with a valid SSN and $5,000 of tips from a listed occupation in a specified service trade or business has a $0 deduction under the statutory exclusion, or $5,000 under the IRS transition if all other requirements are met and modified AGI is $100,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/tip_income/tip_income_deduction_occupation_requirement_met.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11145
+  state: ruled
+  note: The model applies the statutory exclusion by default. A study may explicitly enable the administrative transition for a covered period. Treasury Decision 10044 reserved the applicable paragraph and did not end the transition.
 - id: us-sc:oss-net-income-limit-equality
   program: optional-state-supplementation
   years:
@@ -4253,6 +4279,108 @@ candidates:
   note: PE-US applies the regulation's definition, which section 31-234 incorporates, and does not add the guide's
     unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The official regulation text gives "Effective
     October 31, 1967"; the years start with the guide version checked in December 2026.
+- id: us-dc:additional-deductions-standard-deduction-filers
+  program: income-tax
+  years:
+    from: 2026
+    to: 2028
+    type: tax
+  question: Do the additional deductions in D.C. Code 47-1803.04(e), which from 2026 include the federal deductions
+    for qualified tips, qualified overtime, personal car loan interest and the enhanced senior deduction (through 2028
+    under current federal law), reach a filer who takes the standard deduction, or only one who itemizes? And does an
+    itemizer take them inside the itemized deductions that subsection (c)(2) reduces by 5% of DC adjusted gross income
+    above $200,000 ($100,000 married filing separately), or before DC adjusted gross income and outside that reduction?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 47-1803.04(a)(1), (b), (c)(2) and (e), added by D.C. Law 26-189, sec. 7112(e)
+    url: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(e)
+  - kind: instructions
+    citation: 2025 D-40 booklet, Standard Deduction (PDF p. 13) and Schedule I Calculation B lines 8, 9 and 15
+      (PDF p. 64)
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=64
+  - kind: guidance
+    citation: CFO fiscal impact statement, Fiscal Year 2027 Budget Support Act of 2026, Subtitle VII(I), PDF pp.105-106
+    url: https://app.cfo.dc.gov/services/fiscal_impact/pdf/spring09/FIS%20Fiscal%20Year%202027%20Budget%20Support%20Act%20of%202026.pdf#page=105
+  readings:
+    statute: Subsection (e) allows its deductions "in computing net income of any individual", and (b) bars other
+      additions to the standard deduction "except as otherwise provided in this chapter". Standard-deduction filers
+      deduct the allowed amounts alongside the standard deduction. For itemizers, (a)(1) puts the (e) deductions
+      inside itemized deductions, (c)(2)(A) reduces "the amount of the itemized deductions otherwise allowable", and
+      (c)(2)(B)(ii) leaves out only the medical, investment interest, and casualty, theft and wagering loss
+      deductions, so itemizers include the allowed amounts in the nonexempt itemized pool before the reduction.
+    other: Subsection (a)(1) allows "either the standard deduction or itemized deductions (including the additional
+      deductions set forth in subsection (e) of this section, if applicable)", which, read alone, attaches them to
+      itemized deductions only.
+    instructions: The 2025 D-40 booklet subtracts the (e)(1) teacher deductions and the (e)(2) qualified opportunity
+      fund deduction on Schedule I, Calculation B, lines 8, 9 and 15, whose total goes to D-40 line 14 as a
+      subtraction from federal adjusted gross income. Placed there, the four new deductions would lower DC adjusted
+      gross income for every filer and stay outside the itemized deductions that subsection (c)(2) reduces.
+  example: A married couple aged 67 and 65 with $45,000 of military retired pay and $30,000 of Social Security in 2026
+    has DC AGI of $45,000 and a $33,300 standard deduction. With the two $6,000 senior deductions their DC tax is $0;
+    limited to itemizers, they get no senior deduction and owe $502. A single filer in 2026 with $250,000 of wages, a
+    $15,000 tips deduction, $1,000 of real estate taxes and $18,000 of DC income tax withheld itemizes on the federal
+    return, so on the DC return too. DC allows no income tax deduction, so the filer owes $18,502.50 with the tips
+    deduction inside the reduction (1,000 + 15,000 - 5% of 50,000 = $13,500 of deductions) and $18,375 with it on
+    Schedule I (DC AGI of $235,000, whose $1,750 reduction leaves none of the $1,000).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/tax/income/deductions/additional/sources.yaml
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_additional_deductions.py
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_deduction_joint.py
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_itemized_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10806
+  state: ruled
+  note: On who gets the deductions, both readings come from the statute. PolicyEngine-US takes (e)'s operative words,
+    "any individual", with the canon of one meaning per section. OTR's 2025 D-40 booklet quotes § 47-1803.04(b) and
+    lists the (e)(1) and (e)(2) deductions as Schedule I subtractions available regardless of itemization. The fiscal
+    impact statement describes the four new deductions as available to "District taxpayers" and lists no separate
+    revenue for them against a February baseline that "did not assume any decoupling from OBBBA provisions". On where
+    an itemizer takes them, PolicyEngine-US follows the text of (a)(1) and (c)(2) over the Schedule I placement,
+    because the statute comes first and the agency breaks only true ties. It deducts the four amounts in computing DC
+    taxable income and uses DC adjusted gross income before those amounts for the reduction. If OTR puts the new
+    deductions on Schedule I, the filer with DC tax withholding in the example keeps the full $15,000 tips
+    deduction, including the $1,500 that the model's reduction absorbs. A second $250,000 filer with $20,000
+    of deductible mortgage interest and $1,000 of real estate taxes already keeps the full $15,000 in the model.
+    The $2,500 reduction is smaller than that filer's other deductions. Schedule I would lower DC adjusted gross
+    income to $235,000 and the reduction to $1,750 for both filers. The act, booklet and fiscal impact statement
+    passages are captured under source_conflicts/sources/us-dc/.
+- id: us-dc:basic-standard-deduction-2026-amount
+  program: income-tax
+  years:
+    from: 2026
+    to: 2026
+    type: tax
+  question: Which basic standard deduction amounts apply in 2026 under the District's new cost-of-living rule?
+  sources:
+  - kind: statute
+    citation: D.C. Law 26-189, sec. 7112(b), adding D.C. Code § 47-1801.04(3A)
+    url: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(b)
+  - kind: statute
+    citation: D.C. Code § 47-1801.04(11), cost-of-living adjustment
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04#(11)
+  - kind: form
+    citation: 2026 D-40ES booklet, Worksheet to Estimate DC Tax Payments, line 2b (PDF p. 10)
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2026_D40ES_Book_wLinks04012026.pdf#page=10
+  readings:
+    statute: Section 47-1801.04(3A)(B) sets the 2026 base year to 2025. The preceding calendar year in
+      § 47-1801.04(11)(A) is also 2025, so the adjustment is zero and the $15,000, $22,500 and $30,000 amounts
+      in § 47-1801.04(3A)(A)(ii) apply.
+    other: The estimated-payment worksheet directs filers to use the federal amounts of $16,100, $24,150 and
+      $32,200, including $32,200 for joint filers.
+  example: A married couple filing jointly in 2026 has a $30,000 basic standard deduction under the statute and
+    a $32,200 basic amount under the estimated-payment worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/tax/income/deductions/standard/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10806
+  state: ruled
+  note: The March 2026 booklet predates the October 2, 2026 effective date of D.C. Law 26-189. Section 7113
+    applies the subtitle as of January 1, 2025, except as otherwise provided. The act, D.C. Code and D-40ES
+    passages are captured under source_conflicts/sources/us-dc/.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:
@@ -4524,6 +4652,119 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: When a claimant with an earlier D.C. unemployment benefit year has not received ten times that year's weekly benefit amount for covered work since it began, does the new claim fail outright, or does it only lose the wages received between the end of the earlier base period and the start of that year?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-101(6) and (8), base period and benefit year
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-101
+  - kind: guidance
+    citation: DOES, Claimant's Rights and Responsibilities, January 2020, Wage Requirements, PDF page 4
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4
+  - kind: guidance
+    citation: DOES, older claimant booklet (cover title 2011), PDF page 6
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/UI%20Book_1.pdf#page=6
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals read it in 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals described it in 726 A.2d 678 (D.C. 1999), No. 97-AA-964
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1404374.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), D.C. row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: The claim only loses those wages. "Wages received by an individual in the period intervening between the end of his last base period and the beginning of his last benefit year shall not be available for benefit purposes in a subsequent benefit year unless he has, subsequent to the commencement of such last benefit year, performed services for which he received wages for employment as defined in this subchapter, in an amount equal to at least 10 times the weekly benefit amount for which he qualifies in such last benefit year." The subject of the sentence is the wages. If the wages left still meet the wage tests of § 51-107(c)(1), the claim is a "valid claim" under § 51-101(8) and is paid on them.
+    other: 'The claim fails outright. The January 2020 booklet says: "The following additional wage requirements must be met in cases where you are filing back-to-back initial claims", and then "Between the date you filed your first claim and the date you filed your second claim, you must have been paid wages equal to at least ten (10) times the weekly benefit amount of the first claim you filed." The older booklet says the same, but with "requirement" in the singular. The court decisions upheld refusals of a second year of benefits and also speak of a requirement for that year.'
+  example: 'A claimant filed a D.C. claim on Monday, February 3, 2025 that set up a benefit year from Sunday, February 2, with a weekly benefit amount of $444, and files again on Monday, February 9, 2026. All pay is for covered D.C. work done in the quarter in which it was received: $9,000 in October to December 2024, $1,000 in January 2025 before February 2, $2,200 in April to June 2025, $2,000 in July to September 2025, and nothing else up to the new filing. The base period is October 2024 to September 2025. The claimant has received $4,200 for work since February 2, 2025, below 10 × $444 = $4,440. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $10,000 received before February 2, 2025 is lost. The $4,200 left, in two quarters, is at least 1.5 × $2,200 = $3,300. $2,200 / 26, rounded down, is $84, so the claimant gets 9 × $84 = $756. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: unreviewed
+  note: The statute's words name the wages that are lost, and the statute-first rule would prefer them to the booklets, which say that their statements "do not have the effect of law or regulation". The entry stays unreviewed because the 2009 decision speaks both ways and its reasoning went further. It says that wages "cannot be included in the calculation" unless services were performed, and also that the claimant "did not satisfy the statutory requirements to qualify for a second benefit year". That claimant had been paid in the first year, had done no work since, and had $81,844.40 of severance from the job lost before it. The opinion describes the hearing judge's ruling as about "the severance pay respondent received during his first benefit year", and also says that he did not "receive wages after his first benefit year began". Pay received after that year began is not among the wages that the sentence takes away. So if the severance was wages, the court's reasoning went further than the sentence's own words. The 1999 decision was about whether the agency was bound by not telling the claimant of the rule. She conceded that she had not met it. Neither decision says what happens to a claimant with some covered pay below ten times. The federal table lists 10 for D.C. under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR". Its column for insured work is blank for D.C., though the statute has asked for covered work since September 24, 1993 (D.C. Law 10-15 § 104(b)(2)). Case 33 of dc_ui_meets_requalifying_test.yaml is the example. With $240 more in July to September 2025 the claimant meets the test, keeps every wage and gets 9 × $346 = $3,114. Both decisions were read on FindLaw.
+- id: us-dc:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: Can a claimant who was paid in an earlier D.C. unemployment benefit year, has done no covered work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2), as the D.C. Court of Appeals read it in 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
+    url: https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: regulation
+    citation: 7 DCMR 321.8(a), vacation and sick-leave pay that employers report as wages
+    url: https://dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=7-3
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: D.C.'s sentence does not say. It asks for covered work since the earlier year began only as the price of keeping the wages received between the end of the earlier base period and the start of that year. Pay received later for older work is not among those wages, and the sentence does not say whether a claim can rest on it alone. 26 U.S.C. 3304(a)(7) makes approval of the state's law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.
+    other: 'No. The D.C. Court of Appeals refused a claimant who had been paid and had done no work since the first year began, because "he did not return to new covered employment and earn ten times his weekly benefit amount from that new employment". The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year."'
+  example: 'A worker files a D.C. claim on Monday, February 3, 2025 that sets up a benefit year from Sunday, February 2, with a weekly benefit amount of $300, and is paid benefits in it. The worker files again on Monday, February 9, 2026 and has done no work of any kind since the earlier year began. Commissions for covered D.C. work done before it were received as follows: $5,000 in October to December 2024, $6,000 on February 14, 2025 and $4,000 in April 2025. The base period is October 2024 to September 2025. The worker has received nothing for work since February 2, 2025, below 10 × $300 = $3,000, so the $5,000 is lost. The $10,000 left, in two quarters, is at least 1.5 × $6,000 = $9,000, and $6,000 / 26, rounded down, is $230. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If D.C.''s sentence is read alone, the worker gets 9 × $230 = $2,070, below the $5,980 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of covered pay is enough, for work from the Sunday that began the earlier year, received by the day of the new filing. The cent is the model''s own bar. The 2009 decision speaks of ten times the weekly benefit amount, so it supports refusing a claimant with no work since and gives no support for paying one with some pay below ten times. The code reads covered pay only, because that is the work D.C.''s sentence names; federal law leaves the kind and amount of work to the state. Work means services performed. 7 DCMR 321.8 has employers report vacation and sick-leave pay as wages, which bears on the base period and the ten times, not on whether the claimant worked. The Department''s letter says: "Disability benefit payments, vacation pay, separation pay or back pay may not be used to satisfy the ''work'' requirement because, although such pay may be considered remuneration, it is not payable for services performed". One input feeds the ten times and this condition, so the notes on dc_ui tell a paid claimant who has performed no services for pay since the earlier year began to enter zero, even if vacation pay, severance, back pay or a late commission came in. That claimant gets nothing, which is the model''s choice. No D.C. source that we opened says whether leave pay shows work. For a claimant who has done some work since, the notes count vacation and sick-leave pay toward the ten times. A claimant whose earlier year paid nothing is not asked. The court''s reasoning does not depend on payment, so extending the condition to that claimant would be defensible; it is not settled. The Department''s letter gives an expiration date of March 31, 1994, and its page on this rule still cites it. Case 7 of dc_ui_meets_requalifying_test.yaml has this worker: an earlier year that paid nothing gives $2,070, a paid one gives nothing, and a cent of covered pay since gives $2,070. The decision was read on FindLaw.'
+- id: us-dc:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2017
+    type: calendar
+  question: Do the ten times the earlier weekly benefit amount that D.C. looks for in a later unemployment benefit year count from the Sunday that began the earlier year or from the day the earlier claim was filed?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 51-107(c)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-107
+  - kind: statute
+    citation: D.C. Code § 51-101(6) and (8), base period and benefit year
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/51-101
+  - kind: guidance
+    citation: DOES, Claimant's Rights and Responsibilities, January 2020, Wage Requirements, PDF page 4
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4
+  - kind: guidance
+    citation: DOES, older claimant booklet (cover title 2011), PDF page 6
+    url: https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/UI%20Book_1.pdf#page=6
+  readings:
+    statute: From the Sunday. The claimant must have performed the services "subsequent to the commencement of such last benefit year", and § 51-101(8) starts a benefit year on "the first day of the first week with respect to which the individual first files a valid claim for benefits", up to six days before the filing.
+    other: From the filing. Both booklets count wages "[b]etween the date you filed your first claim and the date you filed your second claim".
+  example: 'A worker files a D.C. claim on Friday, February 7, 2025 that sets up a benefit year from Sunday, February 2, with a weekly benefit amount of $300, and files again on Monday, February 9, 2026. All pay is for covered D.C. work done in the quarter in which it was received: $6,000 in October to December 2024; $200 for February 3 to 6, 2025, received by February 6; $1,500 in April to June 2025; $1,400 in July to September 2025; and nothing else up to the new filing. The base period is October 2024 to September 2025, with $9,100 in four quarters. The test asks for 10 × $300 = $3,000. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the Sunday, $3,100 counts, so the worker keeps every wage and gets 9 × $230 = $2,070. From the filing, $2,900 counts and the worker falls short. Without the $6,000, the highest quarter of $1,500 gives $57 a week, or 9 × $57 = $513. If falling short ends the claim, as the booklets put it, the worker gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui.py
+    - policyengine_us/variables/gov/states/dc/does/unemployment_insurance/dc_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13000
+  state: ruled
+  note: The statute-first rule settles this. The wages are an input, and the notes on dc_ui tell users to count from the Sunday. Case 32 of dc_ui_meets_requalifying_test.yaml is the example. The two booklets stop counting at the day of the second filing. The statute gives no last day; stopping there too is the model's choice.
 - id: us-dc:gac-higher-resource-limit-fy2027
   program: gac
   years:
@@ -5370,11 +5611,157 @@ candidates:
     equals the per-person rule. The $1 may be a rounding effect, since each web amount is the earlier standard times
     1.2, rounded down, and $69 times 1.2 is $82.80. An earlier version of
     https://github.com/PolicyEngine/policyengine-us/pull/11425 proposed the web table's amount. Excerpts of both documents are in source_conflicts/sources/us-de/.
+- id: us-de:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: When a claimant with an earlier Delaware unemployment benefit year has not been paid 10 times the new weekly benefit amount in new employment since filing the earlier claim, does the new claim fail outright, or does it only lose the wages paid between the end of the earlier base period and that filing?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315(6)a. and b., base-period wages required, and earlier wages in a later benefit year
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 19 Del. C. § 3313(o) and (t), maximum benefit and weekly benefit amount
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 53 Del. Laws c. 158, § 5, approved August 9, 1961, which added the rule
+    url: https://legis.delaware.gov/SessionLaws/Chapter?id=30134
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  - kind: guidance
+    citation: The same handbook, on its own legal force, PDF page 6
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=6
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, Claimant FAQs, "How long can I continue to collect benefits?"
+    url: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Delaware row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: The claim only loses those wages. "Wages paid to an individual prior to the date on which the individual filed a valid claim for benefits, but not paid until after the base period for such claim, may be considered as wages in a subsequent base period, relating to a new benefit year, only if" the claimant has since "become newly employed" and "been paid wages in such new employment equal to not less than 10 times the individual's new weekly benefit amount". Wages paid on or after that filing stay. If the wages left are at least $720 and 36 times the lower weekly benefit amount they give, or within $180 of that, the claimant still has a claim, paid on those wages.
+    other: 'The claim fails outright. The handbook says: "Benefits cannot be paid in a second benefit year unless you have had new employment and earned at least ten times your new weekly benefit amount since the beginning of your preceding benefit year and otherwise fully qualify for a claim." The FAQs also describe a plain test of 10 times, without the earlier wages. The federal table lists 10 for Delaware under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR", and is silent on what happens to a claimant who falls short.'
+  example: 'A claimant filed a Delaware claim on Wednesday, February 5, 2025 that set up a benefit year on the regular base period, October 2023 to September 2024, and files again on Tuesday, February 10, 2026. The new base period is October 2024 to September 2025. All pay is from covered Delaware jobs: $13,000 in October to December 2024, $5,000 in January 2025, $5,060 of severance on February 14, 2025, and $1,000 in July 2025 from a job that began that month and ended with it. Nothing else was paid after September 2024. The two highest quarters are $13,000 and $10,060, so the weekly benefit amount is held to $450. The claimant has been paid $1,000 in new employment, below 10 × $450 = $4,500, and that is also work since the earlier year began. The claimant is then out of work for 10 weeks with no earnings. Under the statute the $18,000 is taken away. The $6,060 left gives $6,060 / 46 = $131 a week and is at least 36 × $131 = $4,716, so the claimant gets 10 × $131 = $1,310, below the $3,030 maximum. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_unreduced_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and the handbook and FAQs are guidance. The handbook says that it "should not be considered to have the force of law". "Ruled" covers only that question. We found no regulation, court decision or board decision that adopts the handbook''s version, and we do not know what the Division does with a claimant who has enough other wages. The statute does not settle a second question, whether the 10 times uses the weekly amount before or after the wages come out. The code tests against the amount with all wages in. The example does not turn on it: $1,000 is also below 10 × $131 = $1,310. Case 35 of de_ui_meets_requalifying_test.yaml is the example. The years start with the handbook we read; the code applies the rule from 2004, the model''s first year.'
+- id: us-de:ui-requalifying-new-employment
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: Does pay from a part-time job that never stopped count toward the 10 times the new weekly benefit amount that Delaware looks for in a later unemployment benefit year?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315(6)b.
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, Claimant FAQs, "How long can I continue to collect benefits?"
+    url: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+  readings:
+    statute: It does not count. The claimant must have "become newly employed" after the date of the earlier filing, and only wages paid "in such new employment" count. A claimant who already held the job on that date did not become newly employed in it. The handbook also asks for "new employment".
+    other: 'It counts, if the FAQs'' answer is read as the whole rule: "If you have been employed during the current benefit year and earned at least 10 times the weekly benefit amount for which you would be eligible during the new benefit year." It does not mention a new job.'
+  example: 'A claimant filed a Delaware claim on Wednesday, February 5, 2025 that set up a benefit year on the regular base period, October 2023 to September 2024, and files again on Tuesday, February 10, 2026. A full-time and a part-time job, both covered, together paid $13,000 in October to December 2024 and $5,000 from January 1 to February 4, 2025, when the full-time job ended. The part-time job pays $200 every Friday until it ends on February 6, 2026: $1,600 from February 7 to the end of March 2025, $2,600 in each of the next two quarters and $3,800 after September, $10,600 in all. There is no other work after September 2024. The base period, October 2024 to September 2025, holds $24,800, with $13,000 and $6,600 in the two highest quarters, so the weekly benefit amount is $19,600 / 46 = $426 and the test is $4,260. The claimant is then out of work for 10 weeks with no earnings. If the part-time pay counts, the claimant gets 10 × $426 = $4,260. If it does not, the $18,000 is taken away. The $6,800 left, with $2,600 in each of the two highest quarters, gives $113 a week, or $1,130.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: unreviewed
+  note: The wages are an input, and de_ui tells users to leave out a job that never stopped. That is the better reading of the statute's words, not an express rule. The law does not settle a return to the old employer after the job had ended, which the model counts, or a recall from a layoff that never ended the job, which it does not. Case 36 of de_ui_meets_requalifying_test.yaml enters the example both ways.
+- id: us-de:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2020
+    type: calendar
+  question: Do the wages that Delaware looks for in a later unemployment benefit year, 10 times the new weekly benefit amount, count from the day after the earlier claim was filed or from the start of the earlier benefit year?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315(6)b.
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 19 Del. C. § 3302(5), benefit year
+    url: https://delcode.delaware.gov/title19/c033/sc01/index.html
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, Claimant FAQs, "How long can I continue to collect benefits?"
+    url: https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-8 (chapter PDF page 8), Delaware row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=8
+  readings:
+    statute: 'From the day after the filing. The claimant must have been newly employed and paid "subsequent to the date on which the individual filed such earlier valid claim". Section 3302(5) starts the benefit year on "the first day of the first week with respect to which the individual first files a valid claim", which can be six days before the filing. The federal table agrees: it lists 10 for Delaware under "Subsequent to Date of Last Valid Claim".'
+    other: From the start of the benefit year. The handbook asks for work "since the beginning of your preceding benefit year", and the FAQs for work "during the current benefit year".
+  example: 'A worker files a Delaware claim on Friday, February 7, 2025 that sets up a benefit year, which began on Sunday, February 2, on the regular base period, October 2023 to September 2024, and files again on Tuesday, February 10, 2026. All pay is from covered Delaware jobs: $6,000 in October to December 2024; $2,600 in January 2025; $600 on February 6, 2025 for a job that ran from February 3 to 6; and $1,500 in July to September 2025 from another new job. Nothing else was paid after September 2024. The base period is October 2024 to September 2025. The two highest quarters are $6,000 and $3,200, so the weekly benefit amount is $9,200 / 46 = $200 and the test is $2,000. The worker is then out of work for 10 weeks with no earnings. From the day after the filing, $1,500 counts and the worker falls short. The $9,200 paid before February 7 is taken away, and the $1,500 left gives $32 a week, or $320, below the $750 maximum. From the start of the benefit year, $2,100 counts and the worker gets 10 × $200 = $2,000.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: unreviewed
+  note: The wages are an input. The notes on de_ui tell users to count from the day after the filing, as the statute says; the handbook and FAQs are guidance and may only be summarizing. No one has reviewed the choice. Regulation 1202 makes a claim "effective as of the Sunday immediately preceding the date of filing" (19 DE Admin. Code 1202 § 6.1.1), and we do not know which date the Division uses. Case 37 of de_ui_meets_requalifying_test.yaml enters the example both ways.
+- id: us-de:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2004
+    type: calendar
+  question: Can a claimant who was paid in an earlier Delaware unemployment benefit year, has done no work since that year began, and still has enough base-period wages from severance paid after the earlier filing, be paid in a new benefit year?
+  sources:
+  - kind: statute
+    citation: 19 Del. C. § 3315, opening words and (6)a. and b.
+    url: https://delcode.delaware.gov/title19/c033/sc02/index.html
+  - kind: statute
+    citation: 19 Del. C. §§ 3302(27), wages, and 3305, conformity to the Social Security Act
+    url: https://delcode.delaware.gov/title19/c033/sc01/index.html
+  - kind: statute
+    citation: 26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  - kind: guidance
+    citation: Delaware Division of Unemployment Insurance, UI Claimant Handbook (April 2020), benefits after the benefit year ends, PDF page 17
+    url: https://laborfiles.delaware.gov/main/dui/handbook/UI%20Claimant%20Handbook.pdf#page=17
+  readings:
+    statute: Delaware's law does not ask for the work. Section 3315(6)b. takes away only wages paid between the end of the earlier base period and the earlier filing. We found nothing in §§ 3313 to 3329 that refuses a claimant whose claim rests on other wages. 26 U.S.C. 3304(a)(7) makes approval of the state's law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." So severance for a job that ended before is not enough, and nothing is paid. The handbook''s test of 10 times would also refuse this claimant.'
+  example: 'A worker files a Delaware claim on Wednesday, February 5, 2025 that sets up a benefit year, which began on Sunday, February 2, on the regular base period, October 2023 to September 2024, and is paid benefits in it. The worker files again on Tuesday, February 10, 2026 and has done no work of any kind since February 2, 2025. The old job, covered by Delaware''s law, paid $9,000 in October to December 2024 and $9,200 of severance on February 14, 2025. The base period is October 2024 to September 2025. The two quarters give $18,200 / 46 = $395 a week. Nothing was paid in new employment, below 10 × $395 = $3,950, so the $9,000 is lost. The severance was paid after the filing and stays: $9,200 / 46 = $200 a week, and $9,200 is at least 36 × $200 = $7,200. The worker is then out of work for 10 weeks with no earnings. If Delaware''s clause is read alone, the worker gets 10 × $200 = $2,000, below the $4,600 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/de/dol/unemployment_insurance/de_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13001
+  state: unreviewed
+  note: The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, covered or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. Delaware sets them only as the price of using the earlier wages, so asking for 10 times as a condition for every paid claimant, as the handbook does, would refuse claims that the statute pays. Section 3305 says that the chapter conforms to the Social Security Act; it states a purpose and refuses no one. The program letter gives an expiration date of March 31, 1994, and the Department's page on this rule still cites it. Case 8 of de_ui_meets_requalifying_test.yaml is the example, for a year that paid benefits and for one that did not.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is a Florida household whose energy costs are wholly included in unsubsidized rent, with no obligation of its own,
     eligible for LIHEAP?
@@ -5442,8 +5829,44 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10740
   state: unreviewed
   note: PE-US follows the October 2025 matrix (base_amount.yaml, fl_liheap.py) for heating and for the cooling route PR
-    10740 adds, which can pay $350, below the printed $400 minimum. The draft FFY2027 plan, section 2.6, estimates a $200
-    minimum and a $700 maximum, matching it.
+    10740 adds, which can pay $350, below the printed $400 minimum. FY2027 is us-fl:liheap-fy2027-payment-range.
+- id: us-fl:liheap-fy2027-payment-range
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Does Florida's FY2027 Home Energy benefit follow the payment matrix, up to $950 with $250 for a member age 60
+    or older, or the FY2027 state plan, which estimates a $900 maximum and lists $100 for an older adult under cooling?
+  sources:
+  - kind: plan
+    citation: "FY2027 LIHEAP State Plan items 2.4 and 2.6 (heating), 3.4 and 3.6 (cooling) #page 9,12"
+    url: https://liheapch.acf.gov/docs/2027/state-plans/FL_Plan_2027.pdf#page=9
+  - kind: form
+    citation: FFY 2027 LIHEAP payment matrix, effective October 1, 2026
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
+  - kind: form
+    citation: The same matrix, posted for cooling
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Cooling_2027.pdf
+  - kind: manual
+    citation: Florida LIHEAP manual Part 200 Q.4, p.9
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/FL_PolicyManual_2023.pdf#page=9
+  readings:
+    statute: No statute is supplied; the manual requires the current matrix, which pays a $350 base and $600 of
+      additions, "up to $950", for heating and for cooling.
+    other: Plan items 2.6 and 3.6 estimate a $900 maximum. Item 2.4 lists the matrix's additions, which reach $950 with
+      the $350 base, but item 3.4 keeps the FY2026 $100 for an older adult.
+  example: A 70-year-old with $24,852 of Social Security and no heating, who pays a $1,873 electricity bill for cooling,
+    receives $500 under the matrix and $350 under plan item 3.4.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/fl/commerce/liheap/payment/supplement.yaml
+    - policyengine_us/variables/gov/states/fl/commerce/liheap/fl_liheap.py
+    prs: []
+  state: open
+  note: PE-US follows the matrix for both seasons and applies no $900 cap. The plan copy on FloridaCommerce's website, a
+    PDF saved November 4, 2026, still lists the FY2026 additions and a $700 maximum.
 - id: us-fl:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -5484,7 +5907,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is Florida LIHEAP's heating income limit 60% of state median income (with 150% of the poverty guideline
     from size 9 under manual part 900.01D and the FY2025 plan and matrix), or 150% of the poverty guideline for every
@@ -5527,7 +5950,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9969
   state: unreviewed
   note: PE-US follows part 900.01D and the FY2025 matrix in FY2025, and the FY2026 plan and matrix from FY2026, since
-    the manual says to follow the current benefit matrix (page 9) (fl_liheap_income_limit.py, fpg_rate.yaml).
+    the manual says to follow the current benefit matrix (page 9) (fl_liheap_income_limit.py, fpg_rate.yaml). The
+    FY2027 plan (item 2.1, page 8) and matrix also set 60% of SMI for every size.
 - id: us-fl:liheap-large-household-contract-limit
   program: liheap
   years:
@@ -5558,7 +5982,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does Florida LIHEAP exclude all minors' income, as the current application and portal FAQ do, or count
     the income of 16- and 17-year-olds who do not attend school full time, as manual part 1200.01D does?
@@ -5624,7 +6048,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9969
   state: unreviewed
-  note: 'PE-US uses 60% of SMI for size 13, within the federal ceiling, for the limit and the payment bands (fl_liheap_income_limit.py). Distinguish the federal maximum from Florida''s chosen limit and verify the apparently erroneous row.'
+  note: 'PE-US uses 60% of SMI for size 13, within the federal ceiling, for the limit and the payment bands (fl_liheap_income_limit.py). Distinguish the federal maximum from Florida''s chosen limit and verify the apparently erroneous row. The FY2027 matrix prints 60% of SMI at size 13 ($99,255).'
 - id: us-fl:ui-base-period-wage-ratio-equality
   program: unemployment-insurance
   years:
@@ -5774,7 +6198,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does Georgia LIHEAP pay the FY2026 matrix cooling amounts ($500 at Level I, $400 at Level II, with no senior
     maximum), although the PAMMS LIHEAP chapter sets benefits of $350 to $400 and gives seniors 60 and older the $400
@@ -5811,7 +6235,7 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-13 by the project lead; the ruling record is https://github.com/PolicyEngine/policyengine-us/pull/10746#issuecomment-6863978318. The FY2026 matrix and plan
     item 16.1 control the cooling amounts over the PAMMS chapter (effective October 2020) and the January 2022 manual.
-    FY2027 has no posted matrix, so the FY2026 amounts carry forward.'
+    The FY2027 matrix prints the same amounts.'
 - id: us-ga:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -5846,7 +6270,8 @@ candidates:
   note: 'PE-US follows the statute: income below 110% of the prior year''s poverty guideline, rounded to cents,
     qualifies even above the 60% SMI limit. The comment says the limit and the printed matrices fall below that
     floor from size 16 in FY2025 and FY2026 and that Georgia''s plans assure the floor (ga_liheap_income_eligible.py, gov/hhs/liheap/fpg_floor.yaml,
-    eligibility/fpg_year_lag.yaml, ga_liheap_income_limit.py).'
+    eligibility/fpg_year_lag.yaml, ga_liheap_income_limit.py). In FY2027 every printed limit is above the floor,
+    which binds from size 17.'
 - id: us-ga:liheap-lawful-noncitizen-household-members
   program: liheap
   years:
@@ -6072,7 +6497,8 @@ candidates:
   note: 'PE-US follows the manual: every household needs an energy burden, which a subsidized renter with heat in
     rent shows through a heating bill or a direct electric bill, and the comment records that FY2026 plan item 2.3
     answers No to differing policies for subsidized renters (ga_liheap_eligible.py, eligibility/_ga_liheap_housing.py).
-    Verify that the plan addresses the same circumstances.'
+    Verify that the plan addresses the same circumstances. FY2027 plan item 2.3 (page 8) states the manual''s rule, so
+    the two agree from FY2027.'
 - id: us-ga:ui-new-employer-rate-2023
   program: unemployment-insurance
   years:
@@ -7582,14 +8008,15 @@ candidates:
     regulation: The parent is "employed an average of 32 or more hours per week (28 hours per week if the family includes a special needs child) during the month". So 28 hours are enough for every child in that family. Page 33 of the manual says the same.
   example: In January 2027 a teen parent works 30 hours a week and earns $1,000 a month. Her baby is in basic care for $600 a month and her disabled child is at home. Under the statute she gets nothing. Under the regulation she gets $600.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
-    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_minor_parent_is_known.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_minor_parent_benefit.py
+    - policyengine_us/variables/gov/states/ia/hhs/cca/ia_cca_covers_basic_care.py
     - policyengine_us/variables/gov/states/ia/hhs/cca/eligibility/ia_cca_activity_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13274
-  state: unreviewed
-  note: The adults' application follows the regulation. If the two sources differ for a minor parent's own application, the model keeps one application for the whole household, as it did before that application was added.
+  state: ruled
+  note: Iowa Code 237A.13(1)(c) expressly sets hours by the care each child needs. The broader family exception in the regulation contradicts that distinction. Manual 13-G page 27 example 7 also applies the statute.
 - id: us-ia:alternate-tax-claimed-spouse
   program: income-tax
   years:
@@ -8572,14 +8999,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/exceptional_amount.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/earned.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/unearned.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/matrix.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/band_starts.yaml
     - policyengine_us/variables/gov/states/il/hfs/hbwd/il_hbwd_premium.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10372
   state: ruled
-  note: 'Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
+  note: 'PE-US now reads all 441 premiums from the regulation in every month, including the 79 in this cell. The
+    following records the ruling and the original implementation in PR 10372.
+    Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
     https://github.com/PolicyEngine/policyengine-us/pull/10372#issuecomment-6451385205. Under "Regulations are law" the
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the
     HFS chart and the HFS 3792 brochure does not override it. From April 2022 PE-US applies the printed 79 at
@@ -9541,6 +9969,116 @@ candidates:
     prs: []
   state: unreviewed
   note: PolicyEngine follows the federal rule for these statuses, against the words of the state statute and the manual. For the other ineligible immigration statuses, such as undocumented people, battered noncitizens and trafficking survivors, it counts all of the income from April 2026, which 7 CFR 273.11(c)(3)(i) allows. Permanent residents in the five-year wait may fall outside the statute, because subsection (a) lists permanent residence among the criteria that allow SNAP, and the wait comes from 8 U.S.C. 1612. The manual names no exception for them. Manual 3440.95.00 still counts "A pro-rata share of dependent care expenses" paid by or billed to an ineligible alien, while 3445.50.00 counts all of the member's expenses; PolicyEngine follows 3445.50.00 where it counts all of the income. Captures of the texts are source_conflicts/sources/us-in/sea-1-2026-p4-5.txt and source_conflicts/sources/us-in/snap-tanf-manual-3400-2026-12-p30-p31-p35.txt.
+- id: us-in:ccdf-part-time-voucher-copay-order
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+    note: Part-time vouchers restarted on October 12, 2025.
+  question: Does a part-time voucher pay half of the reimbursement rate before the copay, or half of what is left after it?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 4, 2026, pages 36, 37 and 44
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, October 2026, pages 13 and 14
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=13
+  - kind: guidance
+    citation: Indiana OECOSL, Pay by Enrollment Reminders and Voucher Updates, October 2025, page 3
+    url: https://www.in.gov/dA/1880c0b8ba/October2025WebinarPBE.pdf#page=3
+  readings:
+    policy-manual: Providers receive half of the authorized subsidy, and the subsidy is the rate less the copay.
+    webinar: The voucher is reimbursed for half of the full-time rate. The provider manual says this once, and half of the full-time subsidy twice.
+  example: An infant in a Marion County licensed center in 2026 has a rate of $1,781 a month. With a $100 copay and a part-time voucher, the subsidy is $840.50 under the policy manual and $790.50 if the copay comes off half of the rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/in_ccdf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: No statute sets the amount. The model follows the policy manual, which defines the subsidy. A family's copay comes off the youngest child's rate first, then the next youngest's (Provider Manual, page 14).
+- id: us-in:ccdf-fewer-than-two-days-of-care
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Policy Manual effective October 4, 2026.
+  question: Can a family that needs care on fewer than two days a week have a voucher?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 4, 2026, page 36
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, October 2026, pages 11 to 13
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=11
+  readings:
+    policy-manual: If the family doesn't request at least two days of care, no voucher is authorized.
+    provider-manual: A part-time voucher can't be authorized for fewer than two days, but every family is eligible for a full-time voucher whatever its schedule. Full-time care means at least three days a week.
+  example: An infant in a Marion County licensed center one day a week in November 2026 has a ceiling of $1,781 a month on a full-time voucher, and nothing if no voucher is authorized.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/rates/in_ccdf_has_part_time_voucher.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The model doesn't read days of care. It assumes a full-time voucher unless a part-time one is entered.
+- id: us-in:ccdf-kindergarten-group-at-six
+  program: child-care-assistance
+  years:
+    from: 2024
+    to: 2026
+    type: calendar
+    note: From January 29, 2024 through October 3, 2026. Both manuals effective in October 2026 use the narrower group.
+  question: Did a child of six who was in school have the kindergarten or the school-age reimbursement rate?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 14, 2024, page 38
+    url: https://web.archive.org/web/20260119175332/https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=38
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, February 2025, page 12
+    url: https://web.archive.org/web/20250527224734/https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=12
+  readings:
+    policy-manual: The kindergarten group holds "a child enrolled in half-day kindergarten or a child six (6) years of age regardless of whether they are attending kindergarten". The edition effective January 29, 2024, page 37, has the same words.
+    provider-manual: The kindergarten group holds "a child enrolled in half-day kindergarten or a child six (6) years of age, but has not started school". The school-age group includes "children attending all-day kindergarten".
+  example: A child of six in school at a Marion County licensed center in January 2026 has a ceiling of $745.33 a month at the kindergarten rate and $234 at the school-age rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/rates/in_ccdf_age_group.py
+    - policyengine_us/parameters/gov/states/in/fssa/ccdf/age_group/kindergarten_ends_at_school_start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The model follows the Policy Manual, because it tells the eligibility offices which age group to select "based on date of birth and school participation". From October 4, 2026 its page 41 reads "a child that turns six (6) years of age and has not started school yet", as the Provider Manual does on page 15.
+- id: us-in:ccdf-benton-level-3-toddler-rate
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+    note: Rates effective October 5, 2025.
+  question: What is the weekly ceiling for a toddler in a Benton County licensed center at Paths to QUALITY level 3?
+  sources:
+  - kind: guidance
+    citation: Indiana OECOSL reimbursement schedule and county classification, pages 1 and 2
+    url: https://www.in.gov/fssa/carefinder/files/6399-Indiana-3-Region-Classification_v3.pdf#page=1
+  - kind: guidance
+    citation: Indiana OECOSL, Provider reimbursements, Benton County
+    url: https://www.in.gov/fssa/carefinder/provider-reimbursements/
+  readings:
+    schedule: $315 for toddlers in every rural county, Benton included. The 2025 final report, page 3, has the same amount.
+    web-page: $389 for Benton County, the amount in the infant column. The page shows $315 for the other 38 rural counties.
+  example: A child of two in a Benton County level 3 licensed center in January 2026 has a ceiling of $1,365 a month under the schedule and $1,685.67 on the web page.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/in/fssa/ccdf/rates/full_time_by_region.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11318
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The web page repeats the infant amount in the toddler column, which looks like a copying error.
 - id: us-ks:2021-2023-exemptions-dependent-filer
   program: income-tax
   years:
@@ -11798,6 +12336,69 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 921 KAR 3:030 Section 6(6) confers ECE through the information sheet with no income condition of its own, and the TANF State Plan limits the sheet by gross income only. The Volume II net sentences (MS 3160, MS 3175, MS 5200 and MS 5800) are manual text on households the regulation has already made ECE, so PolicyEngine applies no net test at any date."
+- id: us-ky:ccap-child-social-security
+  program: child-care-assistance
+  years:
+    from: 2019
+    type: calendar
+    note: The modeled caregiver income rule applies from June 2019.
+  question: Does a child's own Social Security count toward the Kentucky child care assistance income limit?
+  sources:
+  - kind: regulation
+    citation: 922 KAR 2:160 Section 8(2)
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7
+  - kind: manual
+    citation: Kentucky Operations Manual, Volume 8, MS 3545 (PDF page 73)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=73
+  readings:
+    statute: The regulation counts income received by "the applicant and the responsible adult".
+    other: The manual also counts "a child's own Social Security".
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/dcbs/ccap/ky_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11105
+  state: ruled
+  note: The regulation controls whose income counts. A child who receives benefits solely as a dependent is outside that group.
+- id: us-ky:ccap-eight-person-intake-limit
+  program: child-care-assistance
+  years:
+    from: 2022
+    to: 2022
+    type: calendar
+    note: Applications from January through June 2022.
+  question: Is Kentucky's child care assistance income limit for a new eight-person applicant family in early 2022
+    200% of the 2021 poverty guideline, as the regulation sets it, or the lower amount in the agency's table?
+  sources:
+  - kind: regulation
+    citation: Former 922 KAR 2:160 Section 8(1)(a), limits from January 1, 2022 (shown as deleted text in the later
+      filing)
+    url: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/
+  - kind: guidance
+    citation: Kentucky DCBS 2022 HB 7 CCAP Data Report, Table 2 (PDF page 2)
+    url: https://apps.legislature.ky.gov/CommitteeDocuments/7/20742/09%2028%202022%20-%20DCBS%202022%20HB%207%20CCAP%20Data%20Report.pdf#page=2
+  - kind: guidance
+    citation: HHS 2021 poverty guidelines, 48 contiguous states (PDF page 2)
+    url: https://www.govinfo.gov/content/pkg/FR-2021-02-01/pdf/2021-01969.pdf#page=2
+  readings:
+    statute: No statute is supplied. The regulation limits a new applicant to 200% of the poverty guideline. The 2021
+      guideline is $12,880 for one person plus $4,540 for each other person, so eight people have a limit of
+      2 x ($12,880 + 7 x $4,540) / 12, or $7,443 a month.
+    other: Table 2 prints $7,410 a month for eight people.
+  example: In June 2022 a new eight-person applicant family with $7,420 a month passes the income test under the
+    regulation and fails it under the table.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ky/dcbs/ccap/income/initial_fpg_rate.yaml
+    - policyengine_us/variables/gov/states/ky/dcbs/ccap/eligibility/ky_ccap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11105
+  state: ruled
+  note: Follows the regulation under the rules in CONTRIBUTING.md. The table's $7,410 is 200% of $44,460 a year, $200
+    below the guideline of $44,660, and no source explains the difference. Table 2's $3,660 for three people matches
+    the regulation. The limit applies only to new applicants; renewals used the state median income limit.
 - id: us-ky:snap-ineligible-noncitizen-income
   program: snap
   years:
@@ -15352,6 +15953,77 @@ candidates:
     Follows the statute under CONTRIBUTING.md's statute-first principle. The
     2020 M1MT line 4 included the M1NC line 6 add-back of that year, so the
     department has carried M1NC adjustments into the AMT before.
+- id: us-mn:amt-regular-tax-after-credits
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: >-
+    Does Minnesota's alternative minimum tax compare the tentative minimum tax
+    with the regular tax after the nonrefundable credits, or with the tax from
+    the table before them?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subds. 1 and 2(d)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(d) (2014 edition)
+    url: https://www.revisor.mn.gov/statutes/2014/cite/290.091
+  - kind: form
+    citation: 2026 Schedule M1MT, final draft of October 1, 2026, lines 27-29
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1mt-26.pdf#page=1
+  readings:
+    statute: >-
+      The minimum tax is the excess of the tentative minimum tax over the
+      regular tax, which is "reduced by the sum of the nonrefundable credits
+      allowed under this chapter".
+    other: >-
+      Line 28 takes the tax from the table (line 10 of Form M1), and the
+      credits come off after the minimum tax.
+  example: >-
+    In 2026 a couple with wages of $100,000 and $50,000 and 11 children has a
+    tax of $3,448.65 from the table, a marriage credit of $159.65 and a
+    tentative minimum tax of $3,545.78. The tax is $3,545.78 under the statute
+    and $3,386.13 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt.py
+    prs: []
+  state: unreviewed
+- id: us-mn:student-loan-earned-income
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: >-
+    Do taxable pensions and Social Security benefits count as earned income
+    for Minnesota's student loan credit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0682, subd. 1(c)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0682#stat.290.0682.1
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subd. 1(b)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675#stat.290.0675.1
+  - kind: form
+    citation: 2026 Schedule M1SLC, line 6
+    url: null
+  readings:
+    statute: >-
+      Earned income has the meaning of the marriage credit, which includes
+      taxable pensions and Social Security benefits.
+    other: Line 6 takes wages and self-employment income only.
+  example: >-
+    A surviving spouse of 62 with a taxable private pension of $47,000 pays
+    $6,000 on a loan of $15,000 for their own education in 2026. The credit is
+    $500 under the statute and $0 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/student_loan/mn_student_loan_credit_person.py
+    prs: []
+  state: unreviewed
 - id: us-mo:ccs-chart-guideline-year-2026
   program: child-care-assistance
   years:
@@ -21193,6 +21865,34 @@ candidates:
   state: unreviewed
   note: 'PE-US pays the $360 minimum in SFY2026, matching Section 803 V, both plans and the SFY2027 manual. Code not
     yet on main: gov.states.nv.dwss.liheap.payment.minimum, nv_liheap.'
+- id: us-ny:chplus-free-coverage-limit
+  program: chip
+  years:
+    from: 2022
+    type: calendar
+  question: Does a New York family with income above 222 and below 223 percent of the poverty level owe a Child Health Plus premium?
+  sources:
+  - kind: statute
+    citation: N.Y. Public Health Law 2510(9)(e)(i) and (ii)
+    url: https://www.nysenate.gov/legislation/laws/PBH/2510
+  - kind: guidance
+    citation: NY State of Health, 2026 Income Levels for Medicaid, Child Health Plus and Essential Plan
+    url: https://info.nystateofhealth.ny.gov/sites/default/files/2026%20Income%20Levels_for%20Medicaid,%20CHPlus%20&%20EP.pdf
+  - kind: agency-practice
+    citation: New York State Department of Health, Child Health Plus, Eligibility and Cost, revised February 2026
+    url: https://www.health.ny.gov/health_care/child_health_plus/eligibility_and_cost.htm
+  readings:
+    statute: From October 1, 2022 no payment is required for children "whose family household income is less than two hundred twenty-three percent of the non-farm federal poverty level".
+    other: The chart lists "Free CHPlus" at "< 222% FPL" and the "$15 Premium" at ">222% to 250% FPL". The Department's table ends free insurance for a family of four at $6,105 a month, which is 222 percent.
+  example: In 2026 a couple with two school-age children and $73,400 in wages is at 222.4 percent. The statute charges nothing. The chart charges $30 a month, or $360 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/per_child.yaml
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/family_cap.yaml
+    prs: []
+  state: ruled
+  note: PolicyEngine follows the statute. The two limits are $330 of yearly income apart for a family of four in 2026.
 - id: us-ny:child-care-credit-self-employment-earned-income
   program: income-tax
   years:
@@ -28890,7 +29590,7 @@ candidates:
   program: liheap
   years:
     from: 2026
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does every eligible Washington household receive the plan's $250 minimum regular heating benefit, or
     does the award follow the worksheet's share of the annual heat cost?
@@ -28919,7 +29619,8 @@ candidates:
   note: PE-US applies the plan minimum and maximum, then caps the award at the reported annual heating cost, as chosen
     on 2026-10-06; no Washington source states the cap. A household whose heat is included in rent, with a known fuel
     and no reported cost, now receives the $250 minimum with no cost cap, because the surrogate heat cost schedule
-    is not published.
+    is not published. The FY2027 plan (section 2.6, page 10) keeps the $250 minimum, and the FY2027 benefit matrix
+    workbook prints no minimum.
 - id: us-wa:liheap-plan-agency-income-items
   program: liheap
   years:
@@ -31830,18 +32531,18 @@ candidates:
     from: 2018
     to: 2025
     type: tax
-  question: Is a married dependent whose spouse can also be claimed tested on the couple's combined gross income, or alone?
+  question: Is a married dependent tested on the couple's combined gross income and shared home, or alone, whether or not the spouse can also be claimed?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 6012(f)(2)(A)
+    citation: 26 U.S.C. 6012(f)(2)(A)-(B)
     url: https://www.law.cornell.edu/uscode/text/26/6012#f
   - kind: guidance
     citation: IRS Publication 501 (2025), Table 2 (Chart B of the Form 1040 instructions)
     url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4
   readings:
-    statute: Section 6012(f)(2)(A) compares the gross income of both spouses with the standard deduction of their joint return. It has no separate limit for one spouse's earned income.
+    statute: Section 6012(f)(2)(A)-(B) requires a shared home at year end and combined gross income no greater than the joint deduction. It has no separate limit for one spouse's earned income.
     other: Table 2 tests each married dependent alone. For 2025 a dependent under 65 who isn't blind must file with earned income above $15,750, or with gross income above the larger of $1,350 and earned income (up to $15,300) plus $450.
-  example: In 2025 one spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. If one has $16,000 of wages and the other no income, neither must file under the statute ($16,000 is below $16,450), and the first must under Table 2.
+  example: In 2025 one claimed spouse has $3,200 of wages and the other $451 of interest. Under the statute both must file ($3,651 is above $3,650), and under Table 2 neither. Conversely, a dependent earning $20,000 who lives with an unclaimed spouse with no income and no separate return need not file under the statute ($20,000 is below $20,450) but must under Table 2 ($20,000 exceeds $15,750).
   pe_us:
     follows: statute
     code:
@@ -32090,6 +32791,47 @@ candidates:
     (b)(1)(C)(ii)(II), which is for a parent who "is not a single parent". Under the repository's rule that the
     administering agency breaks such ties, the model follows the guide and counts filers who receive the credit and
     do not file jointly.
+- id: us:pell-grant-award-above-remaining-cost
+  program: pell-grant
+  years:
+    from: 2015
+    to: 2023
+    type: program
+    note: A period is the award year that starts in it. The Student Aid Index replaced the expected family contribution from 2024-25.
+  question: Does a Pell Grant stop at the cost of attendance less the expected family contribution when the payment
+    schedule's $100 rows and columns give more?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(b)(3) and (b)(4), 2018 edition
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title20/html/USCODE-2018-title20-chap28-subchapIV-partA-subpart1-sec1070a.htm
+  - kind: regulation
+    citation: 34 CFR 690.62, July 1, 2022 edition
+    url: https://www.govinfo.gov/content/pkg/CFR-2022-title34-vol4/pdf/CFR-2022-title34-vol4-sec690-62.pdf
+  - kind: guidance
+    citation: GEN-23-02, 2023-2024 Federal Pell Grant Payment Schedule, full-time table (PDF pages 4-5)
+    url: https://fsapartners.ed.gov/sites/default/files/2023-01/2023-24PaymentSchedule.pdf#page=4
+  - kind: manual
+    citation: 2023-2024 Federal Student Aid Handbook, Volume 7, Chapter 2
+    url: https://fsapartners.ed.gov/knowledge-center/fsa-handbook/2023-2024/vol7/ch2-calculating-pell-grants
+  readings:
+    statute: Section 1070a(b)(3) reduces the grant until the grant and the expected family contribution together do not
+      exceed the cost of attendance. Section 1070a(b)(4) then allows no grant below the minimum for the academic year.
+    other: The schedule takes the middle of each $100 row of costs and of each $100 column of contributions, and the
+      handbook says that the Scheduled Award is always taken from the schedule. A cell can exceed the remaining cost
+      by up to $100.
+  example: In 2023-24 a student with a cost of attendance of $4,000 and an expected family contribution of 3,300 has
+    $700 of remaining cost, below the $750 minimum, so the statute gives no grant. The schedule's cell gives $800.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/pell_grant.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11057
+  state: unreviewed
+  note: 34 CFR 690.62 says that the award is based upon the schedules and does not lift the statute's limit, so the model
+    takes the scheduled award and then applies the limit. The two readings differ only for costs less than $50 above
+    the year's maximum grant or below it. The model tests the published minimum, which is at most $40.50 above ten
+    percent of the maximum.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:
@@ -33283,6 +34025,43 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10630
   state: ruled
   note: "Keeps the regulation's order. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10630#issuecomment-6840530008"
+- id: us:ssi-sga-self-employment-loss
+  program: ssi
+  years:
+    from: 1975
+    type: calendar
+  question: In the SSI substantial gainful activity test, does a self-employment loss reduce the wages of a person
+    who has both wages and a business?
+  sources:
+  - kind: regulation
+    citation: 20 CFR 416.971 to 416.975
+    url: https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-I
+  - kind: regulation
+    citation: 20 CFR 404.1081(c)
+    url: https://www.ssa.gov/OP_Home/cfr20/404/404-1081.htm
+  - kind: manual
+    citation: POMS DI 10505.015 D.3
+    url: https://secure.ssa.gov/poms.nsf/lnx/0410505015
+  - kind: manual
+    citation: POMS DI 10510.012 B
+    url: https://secure.ssa.gov/poms.nsf/lnx/0410510012
+  readings:
+    statute: No statute or regulation settles it. One reading sums wages and net self-employment earnings, so a
+      business loss reduces wages.
+    other: 'POMS DI 10505.015 D.3: "When an individual has wages and has a loss from self-employment, do not use the
+      loss to reduce total earnings." Losses still net between businesses (20 CFR 404.1081(c), POMS DI 10510.012 B).'
+  example: With $21,600 of 2026 wages ($1,800 a month) and a $6,000 farm loss, SGA earnings stay $1,800 a month,
+    above the $1,690 SGA amount, so the person is engaged in SGA; netting the loss would leave $1,300 and no SGA.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_engaged_in_sga.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: 'The regulations do not settle the question, so the administering agency''s reading governs. SGA earnings are
+    wages plus the net of the business earned-income sources floored at zero; ssi_earned_income keeps the signed
+    amount for SSI payment income. Code not yet on main: the floor in ssi_engaged_in_sga.py.'
 - id: us:ssi-spousal-deeming-child-scope
   program: ssi
   years:
@@ -33742,12 +34521,15 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13235
   state: open
-  note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
-    only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
-    true is entered in tip_income_deduction_occupation_requirement_met, which also uses the relief. For an excluded
-    employer, enter tipped_employer_is_sstb as true. Then only tips from the worker's own businesses count.
-    For mixed employers enter the excluded portion in sstb_employer_tip_income, and on a joint return true in
-    tipped_employer_is_sstb for one spouse identifies the other's employer as allowed unless both enter true.
+  note: Under 26 USC 224(d)(2)(B), the employer's business matters. For a listed worker with specified service
+    profit, include all tips in tip_income and enter the worker's own business tips in self_employment_tip_income,
+    zero if all came from jobs. For an unknown employer the model assumes eligibility only in the 11 occupations
+    in employee_occupation_groups.yaml. Even outside those codes, enter tips from specified service employers
+    in sstb_employer_tip_income, zero for none. The default of -1 means unknown. Only excluded job tips come off.
+    An amount says nothing about the other spouse's job. On a joint return, setting tipped_employer_is_sstb
+    to true for only one filer treats the other job as eligible. Mark both true if both jobs are excluded.
+    Separately, setting tip_income_deduction_occupation_requirement_met to true claims Notice 2025-69 transition
+    relief for a listed occupation and overrides the employer entries.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:
@@ -34113,6 +34895,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
   state: ruled
   note: PolicyEngine follows FNS, 51 from September 2023, 53 from October 2023, 55 from October 2024 and 65 under HR1. It keeps 55 until each state adopts HR1, in California through May 2026. The statute's word over allows both readings. Congress used it again in 2023 and 2025 while FNS published or older for the same words, and the committee report on the House bill of 2025 describes the change as 64, up from 54. Where the text leaves a tie, the agency that runs the program decides.
+- id: us-sd:cca-phase-out-copay
+  program: ccdf
+  years:
+    from: 2024
+    type: calendar
+  question: Does the ordinary fee scale apply without a ceiling during graduated phase-out?
+  sources:
+  - kind: manual
+    citation: South Dakota BEES CCA Policy Manual, section 3.1.3
+    url: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf
+  - kind: plan
+    citation: South Dakota FFY 2025–2027 CCDF State Plan, initial plan, section 3.1.1(a), page 43
+    url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/2025-2027_State_Plan_original.pdf#page=43
+  - kind: plan
+    citation: South Dakota FFY 2025–2027 CCDF State Plan, Amendment 4, section 3.1.1(a), page 43
+    url: https://dss.sd.gov/docs/childcare/state_plan/2025-2027/Amendment_4.pdf#page=43
+  readings:
+    statute: The manual leaves the fee calculation unchanged during phase-out.
+    other: The state plan expressly requires a fee below 2% of gross income throughout the twelve months.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/sd/dss/cca/copay/sd_cca_copay.py
+    prs: []
+  state: ruled
+  note: From October 2024 the model keeps the ordinary scale and applies the plan's ceiling in every phase-out month.
 - id: us-sd:cca-initial-income-limit-equality
   program: ccdf
   years:
@@ -34792,6 +35600,33 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11368
   state: open
+- id: us-mn:mfip-housing-grant-child-only-cases
+  program: mfip
+  years:
+    from: 2015
+    type: calendar
+    note: The housing assistance grant started on July 1, 2015.
+  question: Does a family get the MFIP housing assistance grant if only its children are in the MFIP unit, because its only parent gets SSI or is undocumented?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes section 142G.32, subdivision 1(a)(2), with section 142G.01, subdivision 8
+    url: https://www.revisor.mn.gov/statutes/cite/142G.32#stat.142G.32.1
+  - kind: manual
+    citation: Minnesota Combined Manual 0013.03.09, MFIP housing assistance grant, issue date 07/2026, PDF page 373
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-086994.pdf#page=373
+  - kind: agency-practice
+    citation: Minnesota DHS, MFIP and DWP characteristics of cases and people, December 2017 (DHS-4219T), PDF page 11
+    url: https://www.lrl.mn.gov/docs/2020/other/200398.pdf#page=11
+  readings:
+    statute: A child-only case, a unit that "does not include a caregiver, but only includes a minor child", gets no grant.
+    other: The manual excludes only units of relative caregivers who aren't in the grant themselves. The state's report says that 58 percent of child-only cases get the grant.
+  example: In October 2026 a parent on SSI with one child and no other income gets no housing assistance grant under the statute, and $120 a month under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/housing_assistance_grant/mn_mfip_housing_assistance_grant_eligible.py
+    prs: []
+  state: unreviewed
 - id: us-wi:school-property-credit-lookup-tables
   program: school-property-tax-credit
   years:
@@ -34888,6 +35723,61 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11065
   state: ruled
   note: PolicyEngine applies the statute-first principle. The readings divide the same total between the two programs when a household's discount is equal under both, so they differ in each program's reported amount and not in what the household receives. On who is protected, the model follows the guidance. The statute names a household that "qualified" before the effective date, and DA 21-1524, paragraph 14, requires that it was also enrolled with a provider by the cutoff. A household that qualified and had not enrolled gets the Affordable Connectivity Program from January, which is up to $20 a month less for January and February 2022 off Tribal lands.
+- id: us:ssi-nese-tax-paid
+  program: ssi
+  years:
+    from: 1990
+    type: calendar
+  question: Does the employer-equivalent deduction from net self-employment earnings depend on whether a person paid self-employment Social Security tax?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. §§ 411(a)(11) and 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: SSA POMS SI 00820.210 A.3
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+  readings:
+    statute: Apply the deduction to positive net business profit regardless of whether self-employment tax was paid. The separate tax floor does not define net earnings under Title XVI.
+    other: Apply the deduction only if Social Security tax is paid.
+  example: Annual farm profit of $300 is $277.05 of net self-employment earnings under the statute and $300 under the POMS condition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_earned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: The SI 00820.210 A.3 excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
+
+- id: us:ssi-nese-payroll-tax-holiday
+  program: ssi
+  years:
+    from: 2011
+    to: 2012
+    type: calendar
+  question: Which deduction rate applies to positive business profit during the payroll tax holiday?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. § 411(a)(11)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: statute
+    citation: Pub. L. 111-312 § 601, as amended, note to 26 U.S.C. § 1401
+    url: https://www.govinfo.gov/content/pkg/USCODE-2012-title26/html/USCODE-2012-title26-subtitleA-chap2-sec1401.htm
+  - kind: manual
+    citation: SSA POMS SI 00820.210 A.3
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+  readings:
+    statute: Half the reduced 13.3 percent self-employment tax rate is 6.65 percent in 2011 and 2012.
+    other: SI 00820.210 A.3 specifies a 7.65 percent deduction.
+  example: For $1,000 of profit subject to self-employment tax, net earnings are $933.50 under the statute and $923.50 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/ssa/ssi/income/historical_nese_deduction_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: The manual excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
 
 - id: us-co:dac-inclusive-income-limit
   program: disability_assistance_credit
@@ -36928,6 +37818,105 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11760
   state: ruled
   note: Federal statute-first rule applies. The 2026 CPI-indexed federal maximum MMMNA ($4,066.50) governs from January 1, 2026.
+- id: us-sd:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'When a claimant with an earlier South Dakota unemployment benefit year has not earned four times the new weekly benefit amount in insured work since that year was set up, does the new claim fail outright, or does it only lose the wages earned with base period employers between the end of the earlier base period and the earlier filing?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: statute
+    citation: 'SDCL § 61-6-58(1), who has exhausted regular benefits, for extended benefits'
+    url: https://sdlegislature.gov/api/Statutes/61-6-58.html
+  - kind: statute
+    citation: 'SDCL §§ 61-6-2, 61-6-4 and 61-6-8, weekly benefit amount, minimum wages and maximum benefit'
+    url: https://sdlegislature.gov/api/Statutes/61-6-4.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-4, printed page 3-9 (chapter PDF page 9), South Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=9
+  - kind: manual
+    citation: 'South Dakota Department of Labor and Regulation, Reemployment Assistance Claimant Handbook, revised January 2026, glossary (PDF page 22)'
+    url: https://dlr.sd.gov/ra/publications/ra-claimant-handbook.pdf#page=22
+  readings:
+    statute: 'The claim only loses those wages. They "are not available for benefit purposes in a subsequent benefit year unless, in addition thereto, the individual has earned wages in insured employment, since the establishment of the individual''s previous benefit year, in an amount equivalent to at least four times the individual''s current weekly benefit amount". Wages earned after the earlier filing stay. If the wages left meet the $728 and 20-times tests with the lower weekly benefit amount they give, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-sd:ui-requalifying-work-since-paid-year).'
+    other: 'The claim fails outright. No South Dakota source we opened says so of every claimant who falls short. The section on extended benefits speaks of a claimant this way: "having established a new benefit year that includes the week, the individual is precluded from receiving regular benefits by reason of the provision in § 61-6-36", which can describe one whose wages left do not qualify. The federal table lists 4 for South Dakota under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short.'
+  example: 'A claimant filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, with a base period of October 2023 to September 2024. All work is covered South Dakota work, paid in the quarter in which it is done, for one employer, who also paid the claimant in that base period: $10,400 in October to December 2024, $9,600 from January 1 to March 24, 2025, $780 in April to June 2025, $620 in July to September 2025, and nothing after. The claimant files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $10,400 give a weekly benefit amount of $400. The claimant has earned $1,400 since the earlier filing, below 4 × $400 = $1,600. The claimant is then out of work for 20 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $20,000 is taken away. The $780 left as the highest quarter is at least $728 and gives $30 a week, and the $620 beside it is at least 20 × $30 = $600. So 19 × $30 = $570 stops at the maximum of $1,400 / 3, rounded down to $466. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that every claimant who falls short is refused. "Ruled" covers only that question. The code works out the weekly benefit amount, the $728 and 20-times tests and the maximum benefit from the wages left, which users enter. The statute does not settle a second question, whether the "current weekly benefit amount" is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages come out first, the test in the example is 4 × $30 = $120, the claimant meets it, keeps all the wages and gets $400 a week, up to $7,133. The handbook says: "After a Benefit Year ends, you are eligible to file a new claim." If page 22 is read as the whole rule, no wages are lost and the example also pays $7,133. We found no page of the department that states the rule and no decision that applies it. The second claimant of Case 3 of sd_ui_meets_requalifying_test.yaml is the example.'
+- id: us-sd:ui-requalifying-base-period-employers
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'Section 61-6-36 takes wages earned "with base period employers" away from a South Dakota claimant who falls short in a later unemployment benefit year. Are those the employers in the earlier claim''s base period or in the new claim''s?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: regulation
+    citation: 'ARSD 47:06:04:05, which uses "base period employer" for the claim being filed'
+    url: https://sdlegislature.gov/api/Rules/47:06:04:05.html
+  readings:
+    statute: 'The earlier claim''s, as the model reads it. "The base period" later in the same sentence is the earlier one, because its end begins the time in which wages are lost, and that time ends when the earlier claim was filed. If the new claim''s employers were meant, the words would leave nobody out: any employer whose pay from that time is in the new base period is by that fact one of the new claim''s base period employers. The section does not say which it means.'
+    other: 'The new claim''s, so wages from any employer in that time are lost. The section''s last sentence says that its purpose is "to prevent any individual from receiving benefits in more than one benefit year as the result of one separation from work". On the first reading, a claimant hired after the earlier base period ended can use the job whose loss led to the first claim for a second one. A state rule on concurrent employment uses "base period employer" for employers in the base period of the claim being filed.'
+  example: 'A claimant filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, with a base period of October 2023 to September 2024. Employer A paid the claimant in that base period and employer B did not. All work is covered South Dakota work, paid in the quarter in which it is done: A paid $10,400 and B $800 in October to December 2024, A paid $7,000 and B $2,600 from January 1 to March 24, 2025, and the claimant earned $780 in April to June 2025, $620 in July to September 2025 and nothing after. The claimant files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $11,200 give a weekly benefit amount of $430, and $1,400 earned since the earlier filing is below 4 × $430 = $1,720. The claimant is then out of work for 11 weeks with no earnings, one of them the unpaid waiting week. If only A''s $17,400 is lost, $800, $2,600, $780 and $620 are left. $2,600 gives $100 a week, the other $2,200 is at least 20 × $100 = $2,000, and the claimant gets 10 × $100 = $1,000, below the $1,600 maximum. If B''s $3,400 is lost too, $780 and $620 are left. $780 gives $30, $620 is at least $600, and the claimant gets 10 × $30 = $300, below the $466 maximum.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: unreviewed
+  note: 'Not settled. The wages left are an input, and the notes on sd_ui tell users to take out only pay from employers who also paid the claimant in the earlier claim''s base period. They also say what to enter on the other reading. We found no decision and no page of the department on the point. The second claimant of Case 11 of sd_ui_meets_requalifying_test.yaml is the example.'
+- id: us-sd:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: 'Can a claimant who was paid in an earlier South Dakota unemployment benefit year, has done no work since that year began, and still has enough base-period wages that § 61-6-36 does not take away, be paid in a new benefit year?'
+  sources:
+  - kind: statute
+    citation: 'SDCL § 61-6-36'
+    url: https://sdlegislature.gov/api/Statutes/61-6-36.html
+  - kind: statute
+    citation: 'SDCL § 61-6-58(1), which says that § 61-6-36 meets the requirement of 26 U.S.C. 3304(a)(7)'
+    url: https://sdlegislature.gov/api/Statutes/61-6-58.html
+  - kind: statute
+    citation: '26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)'
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General'
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3'
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'The operative words do not say. They take away only wages earned with base period employers up to the earlier filing, and do not say whether a paid claimant whose claim rests on other wages must have worked since. But the section''s last sentence says that its purpose is "to prevent any individual from receiving benefits in more than one benefit year as the result of one separation from work", and § 61-6-58(1) says that the section "meets the requirement of section 3304 (a)(7) of the Federal Unemployment Tax Act". That section makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." So nothing is paid.'
+  example: 'A worker was laid off by employer A in September 2024 and hired by employer B on October 1, 2024. B paid $10,400 in October to December 2024 and $9,600 from January 1 to March 21, 2025, all for covered South Dakota work paid in the quarter in which it was done, and laid the worker off on Friday, March 21, the last day of any work. The worker filed a South Dakota claim on Monday, March 24, 2025 that set up a benefit year, which began on Sunday, March 23, and was paid benefits in it. Its base period, October 2023 to September 2024, holds wages from A and none from B. The worker has done no work of any kind from that Sunday on, the day of the earlier filing included, and files again on Monday, March 23, 2026. The new base period is October 2024 to September 2025. High-quarter wages of $10,400 give a weekly benefit amount of $400. The worker has earned nothing since the earlier filing, below 4 × $400 = $1,600, so wages earned from the earlier claim''s base period employers up to that filing are lost, but there are none. The $9,600 outside the highest quarter is at least 20 × $400 = $8,000. The worker is then out of work for 11 weeks with no earnings, one of them the unpaid waiting week. If the section''s operative words are read alone, the worker gets 10 × $400 = $4,000, below the $6,666 maximum. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/sd/dlr/unemployment_insurance/sd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13003
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be covered, to state law. South Dakota sets them only in the four-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. No section we found asks for the work outright or says that the whole title must be read to conform to federal law; § 61-6-64 says so for extended benefits only. The example rests on reading "base period employers" as the earlier claim''s (us-sd:ui-requalifying-base-period-employers). On the other reading B''s wages are lost too, and the worker gets nothing either way. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The ninth and seventeenth claimants of Case 13 of sd_ui_meets_requalifying_test.yaml are the example. The first has the same wages and an earlier year that paid nothing, and gets $4,000.'
 - id: us-ms:medicaid-ltss-onset-month-csra-cap
   program: medicaid-ltss
   years:
@@ -41192,7 +42181,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12187
   state: ruled
   note: Follows the statute under the statute-first rule (2026-10-19), reading "taxpayer" in subsection (b) to exclude
-    the spouse, as items 2, 4 and 6 do.
+    the spouse, as items 2, 4 and 6 do. The couple chooses who is listed first, so a veteran on either side gives a
+    joint return its one exemption.
 - id: us-nj:anchor-homeowner-property-tax-year
   program: property-tax-credit
   years:
@@ -42569,6 +43559,111 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test at any date."
+- id: us-nd:ui-requalifying-removes-earlier-wages
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'When a claimant with an earlier North Dakota unemployment benefit year has not earned ten times the new weekly benefit amount since filing the earlier claim, does the new claim fail outright, or does it only lose the wages earned between the end of the earlier base period and that filing?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-05, weeks of benefits by the ratio of base-period to highest-quarter wages (PDF page 9)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=9
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4, printed page 3-8 (chapter PDF page 8), North Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  - kind: guidance
+    citation: 'Job Service North Dakota, Glossary of Unemployment Insurance Terms, Double-Dip Claim'
+    url: https://www.jobsnd.com/unemployment-individuals/glossary-unemployment-insurance-terms
+  readings:
+    statute: 'The claim only loses those wages. The wage credits "earned during the period commencing with the end of the prior base period and ending on the date on which the individual filed a valid claim are not available for benefit purposes in a subsequent benefit year unless" the claimant has "subsequently earned wages for insured work in an amount equal to at least ten times the individual''s current weekly benefit amount". Wages earned after that filing stay. If the wages left are in at least two quarters, are at least 1.5 times the highest of them and give at least $43 a week, the claimant still has a claim, paid on those wages. A claimant who was paid in the earlier year must also have worked since it began, as the model reads federal law (us-nd:ui-requalifying-work-since-paid-year).'
+    other: 'The claim fails outright. No source we opened says it. The federal table lists 10 for North Dakota under "WAGES NEEDED TO ESTABLISH NEW BENEFIT YEAR" and is silent on what happens to a claimant who falls short. The state''s glossary defines a double-dip claim as a second benefit year "established without earning 10 times the weekly benefit amount", so it treats such a year as established, and does not mention the lost wages.'
+  example: 'A claimant filed a valid North Dakota claim on Tuesday, February 4, 2025 that set up a benefit year, and files again on Monday, February 2, 2026. All work is insured North Dakota work, paid in the quarter in which it is done: $15,000 in October to December 2024, $7,500 in January 2025, $1,500 in April to June 2025, $1,500 in July to September 2025, and nothing else. The base period is October 2024 to September 2025. The two highest quarters and half the third are $23,250, and 1/65 of that gives a weekly benefit amount of $357. The $25,500 is at least 1.5 × $15,000 = $22,500. The claimant has earned $3,000 since February 4, 2025, below 10 × $357 = $3,570. That is also work since the earlier year began. The claimant is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. Under the statute the $22,500 earned by February 4, 2025 is taken away. The $3,000 left, in two quarters, gives $46 a week and is at least 1.5 × $1,500 = $2,250, so the claimant gets 9 × $46 = $414, below the maximum of 12 × $46 = $552. If the claim fails outright, the claimant gets nothing.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_meets_requalifying_test.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_max_weeks.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
+  state: ruled
+  note: 'The statute-first rule settles this: the words name the wages that are lost, and no source we opened says that the whole claim fails. "Ruled" covers only that question. The code works out the weekly benefit amount, the three wage tests, the weeks and the maximum benefit from the wages left, which users enter. The statute does not settle whether the "current weekly benefit amount" in the test is the amount before or after the wages come out. The code tests against the amount with all wages in and pays the amount without the lost ones. If the wages came out first, the test in the example would be 10 × $46 = $460, the claimant would meet it, keep all the wages and get 9 × $357 = $3,213. The fourth claimant of Case 3 of nd_ui_meets_requalifying_test.yaml is the example. The clause is about a different ten times from the cap on wages from a family firm in the next sentence of § 52-06-04(2).'
+- id: us-nd:ui-requalifying-wages-start
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'Do the wages that North Dakota looks for in a later unemployment benefit year, ten times the new weekly benefit amount, count from the day after the earlier claim was filed or from the separation from the job lost before it?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-01-01(3) and (6), base period and benefit year (PDF page 1)'
+    url: https://ndlegis.gov/cencode/t52c01.pdf#page=1
+  - kind: guidance
+    citation: 'Job Service North Dakota, Glossary of Unemployment Insurance Terms, Double-Dip Claim'
+    url: https://www.jobsnd.com/unemployment-individuals/glossary-unemployment-insurance-terms
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2021, Table 3-4, printed page 3-8 (chapter PDF page 8), North Dakota row'
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2021/monetary.pdf#page=8
+  readings:
+    statute: 'From the day after the filing. The earlier wages are those earned up to "the date on which the individual filed a valid claim", and the claimant must have "subsequently earned" the ten times. The federal table agrees: it lists North Dakota in the column "Subsequent to Date of Last Valid Claim".'
+    other: 'From the separation. The state''s glossary defines a double-dip claim as "[a] second benefit year established without earning 10 times the weekly benefit amount of the second benefit year following the separation from employment within the first claim."'
+  example: 'A worker is laid off from the main job on Friday, February 14, 2025, keeps an insured part-time job, and files a valid North Dakota claim on Tuesday, March 11, 2025 that sets up a benefit year. The worker files again on Monday, March 9, 2026. The base period is October 2024 to September 2025. All work is insured North Dakota work, paid in the quarter in which it is done: $15,000 in October to December 2024; $6,900 from January 1 to February 14, 2025; $600 from the part-time job from February 15 to March 11, 2025; $1,500 in April to June 2025; $1,500 in July to September 2025; and nothing else. Quarters of $15,000, $7,500, $1,500 and $1,500 give a weekly benefit amount of $357, and the test asks for 10 × $357 = $3,570. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. From the day after the filing, $3,000 counts and the worker falls short. The $22,500 earned by March 11, 2025 is lost, and the $3,000 left pays 9 × $46 = $414. From the separation, $3,600 counts and the worker gets 9 × $357 = $3,213.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_meets_requalifying_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
+  state: ruled
+  note: 'The wages are an input. The notes on nd_ui tell users to count work from the day after the filing. Case 26 of nd_ui_meets_requalifying_test.yaml is this example. Under the statute the $600 is itself among the wages that can be lost. The two readings give the same result for a worker with no insured pay between the layoff and the filing.'
+- id: us-nd:ui-requalifying-work-since-paid-year
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: 'Can a claimant who was paid in an earlier North Dakota unemployment benefit year, has done no work since that year began, and still has enough base-period wages from late pay for older work, be paid in a new benefit year?'
+  sources:
+  - kind: statute
+    citation: 'N.D.C.C. § 52-06-04(1) and (2), weekly benefit amount, qualifying wages and the wages of a later benefit year (PDF pages 7 and 8)'
+    url: https://ndlegis.gov/cencode/t52c06.pdf#page=8
+  - kind: statute
+    citation: 'N.D.C.C. § 52-01-01(31), wages, with back pay and pay at irregular intervals (PDF page 12)'
+    url: https://ndlegis.gov/cencode/t52c01.pdf#page=12
+  - kind: statute
+    citation: 'N.D.C.C. § 52-07.1-03(3)(c), on who has exhausted regular benefits for extended benefits (PDF page 1)'
+    url: https://ndlegis.gov/api/cencode/t52c07-1.pdf#page=1
+  - kind: statute
+    citation: '26 U.S.C. 3304(a)(7) and (c), approval of state laws (2024 edition, PDF pages 2 and 3)'
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleC-chap23-sec3304.pdf#page=2
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Unemployment Insurance Program Letter 18-92, March 4, 1992, Interpretive Position, In General'
+    url: https://www.dol.gov/sites/dolgov/files/ETA/advisories/UIPL/1992/uipl_1892.html
+  - kind: guidance
+    citation: 'U.S. Department of Labor, Conformity Requirements for State UC Laws, Double Dip, questions 1 to 3'
+    url: https://oui.doleta.gov/unemploy/pdf/uilaws_doubledip.pdf
+  readings:
+    statute: 'North Dakota''s clause does not say. It takes away only wages earned between the end of the earlier base period and the earlier filing, unless the claimant has since earned ten times the new weekly benefit amount. It does not say whether a paid claimant whose claim rests on other wages must have worked since. Section 52-07.1-03(3)(c), on extended benefits, describes "a state law provision which requires that an individual who has received benefits during a benefit year must have had work since the beginning of such year in order to qualify for benefits in the individual''s next benefit year", but imposes none. 26 U.S.C. 3304(a)(7) makes approval of the state''s law depend on its requiring that "an individual who has received compensation during his benefit year is required to have had work since the beginning of such year in order to qualify for compensation in his next benefit year". It tells the state what its law must ask, and does not itself refuse a claimant.'
+    other: 'No. The U.S. Department of Labor says of a claimant who was paid in the earlier year: "Such an individual must perform services for remuneration after the beginning of the first benefit year as a condition of receiving compensation in a second benefit year." It adds that "[r]emuneration received after the beginning of a benefit year for service performed prior to that year may not be used to meet the requalifying requirement." So late pay for older work is not enough, and nothing is paid.'
+  example: 'A worker files a valid North Dakota claim on Tuesday, February 4, 2025 that sets up a benefit year, which begins on Sunday, February 2, and is paid benefits in it. The worker files again on Monday, February 2, 2026. The base period is October 2024 to September 2025. The worker has done no work of any kind since September 2024. Commissions for that insured North Dakota work were paid in October 2024, $15,000, and in January 2025, $7,500. 1/65 of the $22,500 gives a weekly benefit amount of $346. The worker has earned nothing since February 4, 2025, below 10 × $346 = $3,460, so the wages earned from October 1, 2024 to February 4, 2025 are lost, but there are none. The $22,500, in two quarters, is exactly 1.5 × $15,000. The worker is then out of work for 10 weeks with no earnings, one of them the unpaid waiting week. If North Dakota''s clause is read alone, the worker gets 9 × $346 = $3,114, below the maximum of 12 × $346 = $4,152. If work since the earlier year began is required, the worker gets nothing.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/nd/jsnd/unemployment_insurance/nd_ui.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13002
+  state: unreviewed
+  note: 'The code asks for the work, and pays nothing in the example. A cent of pay for any work is enough, insured or not, from the Sunday that began the earlier year to the day of the new filing. A claimant whose earlier year paid nothing is not asked. Federal law leaves the amount of work, and whether it must be insured, to state law. North Dakota sets them only in the ten-times clause, which decides whether the earlier wages are lost. For a claimant whose wages left do not depend on that clause, the model asks only for some paid work of any kind. That is the model''s choice. The Department says that back pay, vacation pay, separation pay and disability pay are not work. No section we read, in N.D.C.C. chapters 52-01 to 52-07.1, states the work condition, and none says that the whole law must be read to conform to federal law. We did not read chapters 52-08 onward. The example counts the commissions as earned when the work was done, which the statute does not settle. If they were earned when paid, both would be lost and the worker would get nothing under either reading. The example also leaves the commissions in the quarters in which they were paid. N.D.C.C. § 52-01-01(31) says that, to decide insured status, pay at irregular intervals "must be allocated to weeks or quarters in accordance with regulations", and we found none. If the commissions were allocated to the quarters worked, none would count in this base period when the state decides whether the wages are enough, and the worker would get nothing under either reading. The program letter gives an expiration date of March 31, 1994. The Department''s page on this rule still cites it. The first claimant of Case 17 of nd_ui_meets_requalifying_test.yaml is the example, marked three ways: $3,114 for a year that paid nothing and $0 for one that paid.'
 - id: us-co:pension-subtraction-under-55-cap
   program: income-tax
   years:
@@ -44611,3 +45706,35 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-pr:eitc-phase-out-income
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the credit phase out with adjusted gross income or earned gross income?
+  sources:
+  - kind: statute
+    citation: Puerto Rico Internal Revenue Code § 1052.01(a)(5) and (i)
+    url: https://docs.pr.gov/files/OCIF/LEYES-REGLAMENTOS-CARTAS-CIRCULARES/Leyes-delegan-Facultad-OCIF/Ley%20N%C3%BAm.%201-2011%20-%20C%C3%B3digo%20de%20Rentas%20Internas%20para%20un%20Nuevo%20Puerto%20Rico.pdf#page=296
+  - kind: instructions
+    citation: Hacienda Circular Letter 22-02, example 6
+    url: https://hacienda.pr.gov/sites/default/files/publicaciones/2022/01/cc_ri_22-02_credito_por_trabajo_anos_contributivos_2021_en_adelante_signed_27-enero-2022.pdf#page=8
+  - kind: instructions
+    citation: Hacienda Bulletin 23-01, pages 2–3
+    url: https://hacienda.pr.gov/sites/default/files/publicaciones/2023/02/bi_ri_23-01_-credito_por_trabajo-_ajuste_por_inflacion_signed_11-feb-2.pdf#page=2
+  - kind: instructions
+    citation: Schedule CT Individual, 2021, Part II
+    url: https://hacienda.pr.gov/sites/default/files/documentos/schedule_ct_rev._dic_13_21_informative_0.pdf#page=1
+  - kind: instructions
+    citation: Schedule CT Individual, 2023, Part II
+    url: https://hacienda.pr.gov/sites/default/files/schedule_ct_rev._jul_5_23_informative_-_instructions.pdf#page=1
+  readings:
+    statute: Section 1052.01(a)(5) reduces the credit using adjusted gross income.
+    other: Subsection (i) describes the limits as earned gross income limits and Treasury applies them to earned gross income.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/territories/pr/tax/income/credits/earned_income/pr_earned_income_credit.py
+    prs: []
+  state: unreviewed
+  note: In 2025 a single 45-year-old with no children, $18,000 of wages and $3,000 of interest gets $1,794 under Schedule CT or $1,513.50 using adjusted gross income.

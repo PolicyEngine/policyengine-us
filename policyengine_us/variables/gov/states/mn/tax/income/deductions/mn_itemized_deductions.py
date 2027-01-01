@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.tax_unit.mortgage_interest_structure import (
+    mortgage_interest_within_caps,
+)
 
 
 class mn_itemized_deductions(Variable):
@@ -21,8 +24,10 @@ class mn_itemized_deductions(Variable):
         # instructions (every expense allowed as an other miscellaneous one)
         # PDF pages 1, 8-9
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1",
-        # 2018 Schedule M1SA, Worksheet for Line 28, steps 12-17
-        "https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=8",
+        # 2018 Schedule M1SA, mortgage interest and Worksheet for Line 28
+        # PDF pages 4, 8
+        "https://www.revisor.mn.gov/statutes/2019/cite/290.993",
+        "https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=4",
     )
     defined_for = StateCode.MN
 
@@ -43,6 +48,15 @@ class mn_itemized_deductions(Variable):
         if disallowed_interest:
             itm_deds_less_salt = itm_deds_less_salt - add(
                 tax_unit, period, disallowed_interest
+            )
+        if period.start.year == 2018:
+            # Section 290.993 retains the pre-TCJA limit for interest and points.
+            federal_interest = tax_unit("deductible_mortgage_interest_tax_unit", period)
+            state_interest = mortgage_interest_within_caps(
+                tax_unit, period, parameters, exclude_post_tcja_cap=True
+            )
+            itm_deds_less_salt = itm_deds_less_salt + (
+                state_interest - federal_interest
             )
         property_taxes = tax_unit("mn_property_tax_deduction", period)
         charity_adjustment = tax_unit("mn_charitable_deduction", period) - tax_unit(

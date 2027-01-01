@@ -4,6 +4,27 @@ from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month i
 )
 
 
+def subsidy_by_month(tax_unit, period):
+    """Each month's subsidy under the 2027 Program Design, before take-up."""
+    income = max_(tax_unit("aca_magi", period), 0)
+    ca_pct = tax_unit("ca_premium_subsidy_applicable_percentage", period)
+    months = period.get_subperiods(MONTH)
+    monthly_contribution = ca_pct * income / len(months)
+
+    benchmark = np.stack([tax_unit("aca_ptc_slcsp", month) for month in months])
+    enrolled = np.stack(
+        [
+            tax_unit("aca_ptc_coverage_family_premium_by_month", month)
+            for month in months
+        ]
+    )
+    federal_credit = applied_aca_ptc_by_month(tax_unit, period)
+
+    # The Final 2027 Program Design (a) and (b) cap and floor each month.
+    state_assistance = min_(enrolled, max_(0, benchmark - monthly_contribution))
+    return max_(0, state_assistance - federal_credit)
+
+
 class ca_premium_subsidy(Variable):
     value_type = float
     entity = TaxUnit
@@ -49,20 +70,4 @@ class ca_premium_subsidy(Variable):
         return max_(0, slcsp - aca_ptc - ca_pct * income)
 
     def formula_2027(tax_unit, period, parameters):
-        income = max_(tax_unit("aca_magi", period), 0)
-        ca_pct = tax_unit("ca_premium_subsidy_applicable_percentage", period)
-        months = period.get_subperiods(MONTH)
-        monthly_contribution = ca_pct * income / len(months)
-
-        benchmark = np.stack([tax_unit("aca_ptc_slcsp", month) for month in months])
-        enrolled = np.stack(
-            [
-                tax_unit("aca_ptc_coverage_family_premium_by_month", month)
-                for month in months
-            ]
-        )
-        federal_credit = applied_aca_ptc_by_month(tax_unit, period)
-
-        # The Final 2027 Program Design (a) and (b) cap and floor each month.
-        state_assistance = min_(enrolled, max_(0, benchmark - monthly_contribution))
-        return max_(0, state_assistance - federal_credit).sum(axis=0)
+        return subsidy_by_month(tax_unit, period).sum(axis=0)

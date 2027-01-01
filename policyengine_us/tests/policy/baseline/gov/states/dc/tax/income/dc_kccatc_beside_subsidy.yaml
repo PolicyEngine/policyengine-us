@@ -214,3 +214,75 @@
   output:
     child_care_subsidies: [0.0000, 11838.0000]
     dc_kccatc: [1225.0000, 0.0000]
+
+# The infant's place is subsidized and the three-year-old's isn't. Only the second
+# place earns a credit, and the credit is no more than the filer paid (§ 47-1806.15).
+- name: One child of each kind with $600 left to pay for each place
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &each_kind
+    <<: *siblings
+    people:
+      parent: *worker
+      child: &billed {<<: *infant, pre_subsidy_childcare_expenses: 12_438}
+      sibling: &private {age: 3, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 600}
+    spm_units: {unit: &each_unit {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 13_038}}
+  # The family's bill is $12,438 + $600. The $12,438 - 120 x $98.65 = $600 left for
+  # the infant earns nothing. ($600 + $600) / 2 is the bill for the private place.
+  output: {child_care_subsidies: 11838.0000, dc_kccatc: 600.0000}
+
+- name: One child of each kind and the filer paid $800 of the $1,200
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *each_kind
+    tax_units: {unit: &paid_800 {members: [parent, child, sibling], tax_unit_childcare_expenses: 800}}
+  # Half of the filer's $800 is for the private place.
+  output: {child_care_subsidies: 11838.0000, dc_kccatc: 400.0000}
+
+- name: One child of each kind and the filer paid nothing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *each_kind
+    tax_units: {unit: {<<: *paid_800, tax_unit_childcare_expenses: 0}}
+  # A dependent paid both bills.
+  output: {child_care_subsidies: 11838.0000, dc_kccatc: 0.0000}
+
+- name: The same children without a subsidy and the filer paid $800
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *each_kind
+    tax_units: {unit: *paid_800}
+    spm_units: {unit: {<<: *each_unit, child_care_subsidies: 0}}
+  # Both places are private. $800 is below $12,438 + $600 and below 2 x $1,225.
+  output: {child_care_subsidies: 0.0000, dc_kccatc: 800.0000}
+
+- name: One child of each kind beside a family with two private places
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &each_pair
+    people: {p1: *worker, c1: *billed, s1: *private, p2: *worker, c2: *billed, s2: *private}
+    tax_units:
+      t1: {members: [p1, c1, s1], tax_unit_childcare_expenses: 800}
+      t2: {members: [p2, c2, s2], tax_unit_childcare_expenses: 800}
+    spm_units:
+      u1: {members: [p1, c1, s1], spm_unit_pre_subsidy_childcare_expenses: 13_038, child_care_subsidies: 11_838}
+      u2: {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 13_038, child_care_subsidies: 0}
+    households:
+      h1: {members: [p1, c1, s1], state_code: DC}
+      h2: {members: [p2, c2, s2], state_code: DC}
+  # $800 / 2 for the one private place, and min($13,038, $800) for the two.
+  output: {dc_kccatc: [400.0000, 800.0000]}
+
+- name: The same two families in the other order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *each_pair
+    spm_units:
+      u1: {members: [p1, c1, s1], spm_unit_pre_subsidy_childcare_expenses: 13_038, child_care_subsidies: 0}
+      u2: {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 13_038, child_care_subsidies: 11_838}
+  # As above.
+  output: {dc_kccatc: [800.0000, 400.0000]}
