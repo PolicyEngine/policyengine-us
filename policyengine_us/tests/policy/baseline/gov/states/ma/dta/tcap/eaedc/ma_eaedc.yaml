@@ -1462,3 +1462,98 @@
   output:
     # Only the first exceeds $400 + $50, so 12 x $573.89 then 12 x $573.90.
     ma_eaedc: [6886.6800, 6886.8000, 6886.8000]
+
+- name: One named parent with missing, zero or conclusive own child counts
+  keywords: [eaedc_second_parent]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &filer26 {age: 40, person_id: 1, rent: 12000}
+      b: &claimed26 {<<: *claimed_parent, age: 68, person_id: 2}
+      c: &child26 {age: 9, person_id: 3, parent_1_id: 1, social_security_survivors: 7200}
+      d: *filer26
+      e: &zero26 {<<: *claimed26, own_children_in_household: 0}
+      f: *child26
+      g: *filer26
+      h: *claimed26
+      i: &both26 {<<: *child26, parent_2_id: 2}
+      j: *filer26
+      k: *claimed26
+      l: &away26 {<<: *child26, parent_2_id: 4}
+      m: &daughter26 {<<: *filer26, parent_1_id: 2}
+      n: *claimed26
+      o: *child26
+      p: &younger26 {<<: *filer26, age: 62, own_children_in_household: 1}
+      q: &older26 {<<: *claimed26, own_children_in_household: 1}
+      r: *child26
+    tax_units: &link_units
+      missing: &missing26 {members: [a, b, c]}
+      zero: &none26 {members: [d, e, f]}
+      named: &named26 {members: [g, h, i]}
+      absent: &absent26 {members: [j, k, l]}
+      grandparent: &grand26 {members: [m, n, o]}
+      counts: &counts26 {members: [p, q, r]}
+    spm_units: *link_units
+    households:
+      missing: &missing_home {<<: *missing26, state_code: MA}
+      zero: &zero_home {<<: *none26, state_code: MA}
+      named: &named_home {<<: *named26, state_code: MA}
+      absent: &absent_home {<<: *absent26, state_code: MA}
+      grandparent: &grand_home {<<: *grand26, state_code: MA}
+      counts: &counts_home {<<: *counts26, state_code: MA}
+  output:
+    # Missing own_children_in_household keeps main's result unless parent_2_id
+    # or the filer's parent link rules the adult out. At 62 and 68 each
+    # adult's one child can only be the nine-year-old. Under c. 117A §3
+    # parents get no EAEDC and TAFDC pays 12 x ($901 - $7,200/12) + $500.
+    # With a zero, another second parent or a known grandparent, the model
+    # pays 11 x $441.10 and September TAFDC of $901 - $600 + $500.
+    ma_eaedc: [0.0000, 4852.1000, 0.0000, 4852.1000, 4852.1000, 0.0000]
+    ma_tafdc: [4112.0000, 801.0000, 4112.0000, 801.0000, 801.0000, 4112.0000]
+
+- name: Two reporting parents first and a missing count last
+  keywords: [eaedc_second_parent]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p: *younger26
+      q: *older26
+      r: *child26
+      m: *daughter26
+      n: *claimed26
+      o: *child26
+      j: *filer26
+      k: *claimed26
+      l: *away26
+      g: *filer26
+      h: *claimed26
+      i: *both26
+      d: *filer26
+      e: *zero26
+      f: *child26
+      a: *filer26
+      b: *claimed26
+      c: *child26
+    tax_units: &link_reversed
+      counts: *counts26
+      grandparent: *grand26
+      absent: *absent26
+      named: *named26
+      zero: *none26
+      missing: *missing26
+    spm_units: *link_reversed
+    households:
+      counts: *counts_home
+      grandparent: *grand_home
+      absent: *absent_home
+      named: *named_home
+      zero: *zero_home
+      missing: *missing_home
+  output:
+    # Main's fallback for the last home applies until own_children_in_household
+    # or parent_2_id settles it. Parents get 12 x $301 + $500 TAFDC.
+    # Otherwise 11 x $441.10 EAEDC and $301 + $500 September TAFDC.
+    ma_eaedc: [0.0000, 4852.1000, 4852.1000, 0.0000, 4852.1000, 0.0000]
+    ma_tafdc: [4112.0000, 801.0000, 801.0000, 4112.0000, 801.0000, 4112.0000]

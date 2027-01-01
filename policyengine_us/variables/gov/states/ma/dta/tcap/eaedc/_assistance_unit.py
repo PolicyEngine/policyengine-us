@@ -6,6 +6,7 @@ an ID only separates people whose amounts are equal.
 """
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -128,6 +129,42 @@ def reports_unlinked_child(person, period, unlinked_child):
     return (own > 0) & (own >= possible) & (age - youngest >= PARENT_AGE_GAP)
 
 
+def possible_second_parent(person, period, children):
+    """Resolve a single parent link without assigning other homes' answers."""
+    year = period.this_year
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    partial = children & ((first != 0) ^ (second != 0))
+    result = np.zeros(person.count, dtype=bool)
+    if not np.any(partial):
+        return result
+
+    one, two = co_resident_parent_indices(person, period)
+    named = max_(one, two)
+    own = person("own_children_in_household", year)
+    missing = ~reported(person, "own_children_in_household", year)
+    claimed = person("is_tax_unit_dependent", year) & missing
+    tax = person.tax_unit.reference_entity.members_entity_id
+    units = person.spm_unit.reference_entity.members_entity_id
+    rows = np.arange(person.count)
+    # When both adults report children, the second adult's count must
+    # cover every possible child, including the one with a missing link.
+    covers_all = reports_unlinked_child(person, period, partial)
+    for child in group_member_indices(person.household):
+        parent = named[child]
+        grandparent = (parent >= 0) & ((one[parent] == rows) | (two[parent] == rows))
+        both_report = (parent >= 0) & (own[parent] > 0) & covers_all
+        result |= (
+            (child >= 0)
+            & partial[child]
+            & (units == units[child])
+            & (rows != child)
+            & ~grandparent
+            & ((claimed & (tax == tax[child])) | both_report)
+        )
+    return result
+
+
 def tafdc_comes_first(person, period):
     """Whether a person is a parent whose family can get TAFDC.
 
@@ -138,8 +175,8 @@ def tafdc_comes_first(person, period):
 
     106 CMR 704.305(A)(1)(b) puts "the parent of the dependent child living in
     the same household as the dependent child" in the TAFDC unit, whoever
-    claims the child. Use the child's reported parents when available. Only
-    for a child without links do we infer parents from tax and marital roles.
+    claims the child. A single link can leave a second parent unnamed.
+    For children with no links, use the tax head and spouse and their spouses.
     Unmarried parents who file separately count if each reports the child
     in own_children_in_household.
     """
@@ -151,10 +188,12 @@ def tafdc_comes_first(person, period):
         head_or_spouse
         | ((spouse >= 0) & head_or_spouse[max_(spouse, 0)])
         | parents_named_by(person, period, tafdc_child)
+        | possible_second_parent(person, period, tafdc_child)
         | reports_unlinked_child(person, period, unlinked_child)
     )
     # Compare whole cents, as the grant does.
-    tafdc_cents = np.rint(person.spm_unit("ma_tafdc_if_claimed", period) * 100)
+    tafdc = person.spm_unit("ma_tafdc_if_claimed", period).astype(np.float64)
+    tafdc_cents = np.rint(tafdc * 100)
     report = person("ma_eaedc_reported_assistance_unit_membership", period)
     included = report == report.possible_values.INCLUDED
     # When a teen parent has their own TAFDC unit, the teen parent's parents
