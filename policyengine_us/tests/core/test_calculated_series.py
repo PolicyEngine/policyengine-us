@@ -120,6 +120,42 @@ def test_index_reform_reaches_tax_brackets_and_inputs(changes, way):
         assert not moved(policy, CALIFORNIA_BRACKET, 2027)
 
 
+C_CPI_U = "gov.bls.cpi.c_cpi_u"
+OREGON_CTC_INDEX = "gov.states.or.tax.income.credits.ctc.cpi"
+MONTANA_TUITION_INDEX = "gov.states.mt.tax.income.subtractions.tuition.cpi"
+
+
+def _values_by_year(parameters, path, years):
+    node = parameters.get_child(path)
+    return {year: node(f"{year}-01-01") for year in years}
+
+
+def test_a_price_index_reform_is_not_an_observation():
+    """The monthly series hold BLS observations, then CBO's projections on
+    February 1. A reform's value on another day is not an observation, so the
+    indexes of the years before it keep their values.
+
+    C-CPI-U set to its own value for January 2030 alone changes nothing, and
+    CPI-U raised from January 2030 leaves Oregon's and Montana's indexes for
+    2028, which read CPI-U before 2030, as they are.
+    """
+    years = range(2025, 2101)
+    own_value = system.parameters.get_child(C_CPI_U)("2030-01-01")
+    same_value = system.derive_reform_system(
+        {C_CPI_U: {"2030-01-01.2030-01-31": own_value}}
+    )
+    assert _values_by_year(same_value.parameters, IRS_INDEX, years) == (
+        _values_by_year(system.parameters, IRS_INDEX, years)
+    )
+    higher = 1.2 * system.parameters.get_child(CPI_U)("2030-01-01")
+    raised = system.derive_reform_system({CPI_U: {"2030-01-01.2100-12-31": higher}})
+    for path in (OREGON_CTC_INDEX, MONTANA_TUITION_INDEX):
+        before = range(2025, 2030)
+        assert _values_by_year(raised.parameters, path, before) == (
+            _values_by_year(system.parameters, path, before)
+        ), path
+
+
 class AddsAnAmountThatGrowsPerPerson(Reform):
     """Adds an amount that grows with employment income per person.
 
