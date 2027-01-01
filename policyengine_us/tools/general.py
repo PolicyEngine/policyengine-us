@@ -506,6 +506,8 @@ def earliest_input_year_by_household(simulation):
     stored = set()
     set_later = []
     for name, branch, period in _visible_inputs(simulation):
+        if period.start is None:
+            continue
         stored.add((name, period.start.year))
         later = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
         if (branch, period) in later:
@@ -532,16 +534,30 @@ def earliest_input_year_by_household(simulation):
     first = np.full(households.count // cells, np.inf)
     for row, name, values in inputs:
         for start, _ in _dated_values({name: values}, name, default):
-            own = {(name, start.year), (renamed.get(name, name), start.year)}
-            for stored_name, year in own & stored:
-                population = simulation.get_holder(stored_name).population
-                members = (
-                    row
-                    if population.entity.is_person
-                    else population.members_entity_id[:people] == row
+            # Without a default period, an undated entry applies in every
+            # year stored under the original or renamed input.
+            years = (
+                [start.year]
+                if start is not None
+                else sorted(
+                    {
+                        year
+                        for stored_name, year in stored
+                        if stored_name in (name, renamed.get(name, name))
+                    }
                 )
-                home = household_of[members]
-                first[home] = np.minimum(first[home], year)
+            )
+            for input_year in years:
+                own = {(name, input_year), (renamed.get(name, name), input_year)}
+                for stored_name, year in own & stored:
+                    population = simulation.get_holder(stored_name).population
+                    members = (
+                        row
+                        if population.entity.is_person
+                        else population.members_entity_id[:people] == row
+                    )
+                    home = household_of[members]
+                    first[home] = np.minimum(first[home], year)
 
     first = np.minimum(first, min(set_later, default=np.inf))
     return np.tile(first, cells)[households.members_entity_id]

@@ -734,3 +734,50 @@ def test_income_before_the_model_starts_belongs_to_its_own_household(reverse):
         rtol=0,
         atol=0.02,
     )
+
+
+@pytest.mark.parametrize(
+    "first",
+    [{"employment_income": 130_000}, {"taxable_interest_income": {2024: 125_000}}],
+    ids=["both-undated", "one-dated"],
+)
+def test_income_without_default_period_matches_solo(first):
+    people = {"first": first, "second": {"employment_income": 250_000}}
+
+    def results(names):
+        sim = Simulation(
+            tax_benefit_system=SYSTEM,
+            situation={
+                "people": {name: {"age": {2026: 70}, **people[name]} for name in names},
+                "tax_units": {name: {"members": [name]} for name in names},
+                "households": {name: {"members": [name]} for name in names},
+            },
+        )
+        # US supplies 2026 during construction. Exercise the stored records
+        # without either default available to the lookback calculation.
+        sim.default_input_period = None
+        sim._ltss_builder_default_period = None
+        return history_results(sim)
+
+    solo = np.vstack([results([name]) for name in people])
+    together = results(people)
+    np.testing.assert_array_equal(together, solo)
+    # CMS 2026 single schedule. $130,000 and $250,000 deflated to 2024
+    # fall in tiers one and four. $125,000 entered for 2024 is tier one.
+    # 12 * (202.90 + 81.20 + 14.50) and 12 * (202.90 + 446.30 + 83.30).
+    np.testing.assert_array_equal(
+        together[:, 1:].sum(axis=1).round(2), [3_583.2000, 8_790.0000]
+    )
+
+
+def test_all_time_entry_does_not_start_income_history():
+    sim = senior(
+        {
+            "is_household_head": True,
+            "age": {2026: 70},
+            "employment_income": {2024: 125_000},
+        }
+    )
+    assert earliest_input_year(sim) == 2024
+    # CMS 2026 single tier one. 12 * (202.90 + 81.20 + 14.50).
+    assert history_results(sim)[0, 1:].sum().round(2) == 3_583.2000
