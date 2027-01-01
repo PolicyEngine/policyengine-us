@@ -1,1 +1,0 @@
-Calculate California's 2026 premium subsidy for each coverage month and cap it at the family's plan premium less federal assistance. A family earning $31,725 with a $600 benchmark and only two months on that plan receives $221.55 for the year instead of $1,329.28.

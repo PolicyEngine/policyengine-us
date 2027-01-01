@@ -1,1 +1,0 @@
-Corrected free school meals for private pupils with public-school siblings in California and Colorado, and free breakfasts in Arkansas, Delaware and South Carolina. Private pupils keep any free or reduced-price meals they qualify for separately.
