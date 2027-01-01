@@ -577,3 +577,16 @@
   output:
     tx_tanf_outside_adult: {2016-01: [false, false, true]}
     tx_tanf_eligible_parent: {2016-01: [true, false, false]}
+
+- name: A grandmother who counts her grown daughter as an own child is outside.
+  period: 2026
+  input:
+    <<: *grand
+    people:
+      <<: *grand_people
+      parent: {age: 25, employment_income: 3_000, own_children_in_household: 1}
+      adult: {age: 45, employment_income: 12_000, own_children_in_household: 1}
+  output:
+    # Her count is the parent, not the child of 5. 4×(331 - 13) + 5×(331 - 130)
+    # + 3×(336 - 130).
+    tx_regular_tanf: 2895

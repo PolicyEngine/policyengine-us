@@ -67,11 +67,11 @@
       home: {members: [a, b, child], state_code: TX}
   output:
     eitc_childless_filer_with_spouse_on_another_return: [false, true]
-    eitc_marital_eligible: [true, false]
-    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
-    # Existing parent result pending the filing status repair.
-    # $4,427 - 15.98% × ($30,000 - $23,890) = $3,450.6220.
-    eitc: [3450.6220, 0.0000]
+    # IRC 2(b)(1) and 7703(b)(3): the parent shares the home with the spouse, so
+    # files separately. IRC 32(d)(2) has no exception for spouses living together.
+    eitc_marital_eligible: [false, false]
+    filing_status: [SEPARATE, SINGLE]
+    eitc: [0.0000, 0.0000]
 
 - <<: *base
   name: Unmarried adults each keep the maximum

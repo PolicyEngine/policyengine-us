@@ -99,6 +99,23 @@ def _has_caretaker_of_ssi_children(spm_unit, period, parameters, child, on_ssi):
         ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
     )
     support = add(person, period, ["child_support_received"])
+    p = parameters(period).gov
+    if not p.states.la.dcfs.fitap.income.exclude_ssi_recipient_income:
+        # Before B-620-49, count the excluded adult's unrestricted income
+        # under LAC 67:III.1229(A)(27). Support is already counted above.
+        restricted = {
+            "social_security",
+            "veterans_benefits",
+            "child_support_received",
+        }
+        sources = [
+            source
+            for source in p.hhs.tanf.cash.income.sources.unearned
+            if source not in restricted
+        ]
+        support = support + add(
+            person, period, ["la_fitap_earned_income_after_disregard", *sources]
+        )
     size = max_(spm_unit.sum(counted), 1).astype(int)
     limit = _flat_grant_for_size(size, period, parameters)
     meets_income_limit = spm_unit.sum(where(counted, income, support)) <= limit

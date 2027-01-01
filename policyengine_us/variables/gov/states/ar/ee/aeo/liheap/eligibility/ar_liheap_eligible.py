@@ -38,4 +38,5 @@ class ar_liheap_eligible(Variable):
             & (income <= income_limit)
             & (fuel != fuel.possible_values.NONE)
             & heating_responsibility
+            & ~spm_unit("ar_liheap_utility_bill_covered", period)
         )

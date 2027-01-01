@@ -77,7 +77,9 @@
     dc_tanf_countable_income: 700
     dc_tanf_standard_payment: 521 * 9 + 545 * 3  # 6324
     dc_tanf_eligible: true
-    dc_tanf: 5_624  # (521*9 + 545*3) - 700 = 6324 - 700 = 5624
+    # 4-208.04 rounds down to the dollar: 521 - 58.33 = 462.67 and 545 - 58.33 = 486.67
+    # a month, so 462 * 9 + 486 * 3 = 5_616.
+    dc_tanf: 5_616
 
 - name: Case 4, applicant income ineligible for the program.
   period: 2023
@@ -452,7 +454,8 @@
   output:
     # Nobody works. The first two units are the child alone: $504.
     # The third loses 6% of the two-person payment: 629 * 0.94 = 591.26.
-    dc_tanf: [504, 504, 591.26, 0]
+    # The fourth applies, and 4-205.19b(a)(2) asks an applicant for no hours: $629.
+    dc_tanf: [504, 504, 591.26, 629]
 
 - name: Case 18, the hours of a parent on SSI do not meet the work rule for the other parent.
   period: 2026-09
@@ -525,8 +528,9 @@
     # D.C. Code 4-205.19g exempts a single custodial parent of a child under 12
     # months. The first couple could be grandparents. Without counts or
     # ids the full two-person payment of $629 remains. In the last two families both
-    # parents are in the unit and nobody works: 803 * 0.94 = 754.82 and $0.
-    dc_tanf: [629, 629, 754.82, 0]
+    # parents are in the unit and nobody works: 803 * 0.94 = 754.82 for the enrolled
+    # one, and $803 for the applicant, whom 4-205.19b(a)(2) asks for no hours.
+    dc_tanf: [629, 629, 754.82, 803]
 
 - name: Case 20, 30 hours of work are enough when the other adult gets SSI.
   period: 2026-09
@@ -556,9 +560,9 @@
       home_2: {members: [parent_2, parent_on_ssi_2, child_2], state_code: {2026: DC}}
       home_3: {members: [parent_3, other_parent_3, child_3], state_code: {2026: DC}}
   output:
-    # Two people are in each of the first two units: 629 - (400 - 160) = 389. Two
-    # parents in one unit need 35 hours together.
-    dc_tanf: [389, 389, 0]
+    # Two people are in each of the first two units: 629 - (400 - 160) = 389. The two
+    # parents in the last unit apply and need no hours: 803 - (400 - 160) = 563.
+    dc_tanf: [389, 389, 563]
 
 - name: Case 21, the wages of another adult count against the smaller payment only if a parent has them.
   period: 2026-09
@@ -1200,8 +1204,9 @@
     # The only child's $260 is excluded. Unallocated $950 leaves $800 after
     # the disregard, more than $751. Assigned to the eligible child it exceeds
     # $471 too. Assigned to the child on SSI it leaves $471. At $150 nothing
-    # counts. A cent above it leaves $751 - $0.01 = $750.99.
-    dc_tanf: [471, 0, 0, 471, 471, 750.99]
+    # counts. A cent above it leaves $751 - $0.01 = $750.99, which 4-208.04
+    # rounds down to $750.
+    dc_tanf: [471, 0, 0, 471, 471, 750]
 
 - name: Case 36, the children share $600 only when each share is entered.
   period: 2025-09
@@ -2893,8 +2898,8 @@
     households:
       home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
   output:
-    # (629 - (594.01 - 90 - 504)) * 12.
-    dc_tanf: 7547.88
+    # 629 - (594.01 - 90 - 504) = 628.99, rounded down to 628 (4-208.04), * 12.
+    dc_tanf: 7536
 
 - name: Case 90, One cent above the wage allowance beside another family.
   period: 2026
@@ -2916,9 +2921,9 @@
       home: {members: [parent, spouse, kid0], state_code: {2026: DC}}
       other_home: {members: [neighbor, dependent], state_code: {2026: DC}}
   output:
-    # (629 - (594.01 - 90 - 504)) * 12.
+    # 629 - (594.01 - 90 - 504) = 628.99, rounded down to 628 (4-208.04), * 12.
     # The other family keeps 629 * 12 after the $160 wage disregard.
-    dc_tanf: [7547.88, 7548]
+    dc_tanf: [7536, 7548]
 
 - name: Case 91, disability income of $130.99 a month.
   period: 2027-09
@@ -4190,7 +4195,8 @@
     households:
       home: {members: [recipient, child, second], state_code: {2026: DC}}
   output:
-    dc_tanf: 6047.88
+    # 504 - (719.01 - 90 - 629) = 503.99, rounded down to 503 (4-208.04), * 12.
+    dc_tanf: 6036
 
 - name: Case 150, Parent and second child on SSI with $719.01 monthly wages, counts, beside a parent reporting parenthood.
   period: 2026
@@ -4212,7 +4218,8 @@
       home: {members: [recipient, child, second], state_code: {2026: DC}}
       nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
   output:
-    dc_tanf: [6047.88, 7548]
+    # 504 - (719.01 - 90 - 629) = 503.99, rounded down to 503 (4-208.04), * 12.
+    dc_tanf: [6036, 7548]
 
 - name: Case 151, Parent and second child on SSI with $1100 monthly wages, counts.
   period: 2026

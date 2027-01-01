@@ -126,6 +126,9 @@ def other_adults(person, period, parameters):
         too_young = (years_older < PARENT_AGE_GAP) | (
             young & (youngest[member] - age >= CO_PARENT_AGE_GAP) & (own_children <= 0)
         )
+        # own_children_in_household also counts grown children. So a count shows that
+        # a young adult is a parent, but not that an older one is: a grandparent
+        # counts the child's parent there.
         grandparent = (
             (age - oldest[member] >= GRANDPARENT_AGE_GAP) & older_filer & ~partner
         )
