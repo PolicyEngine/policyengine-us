@@ -68,15 +68,10 @@ def _rule(parameter):
     return rule.to_dict() if isinstance(rule, UpratingRule) else None
 
 
-def _only_shown_from_parent(parameter):
-    """Whether ``parameter`` carries its parent's uprating block only for
-    display. The state median incomes' folder states growth without
-    ``propagate_metadata_to_children``, so core grows none of its amounts
-    from it, though the build copies its metadata to them."""
-    parent = get_parameter(PARAMETERS, parameter.name.rsplit(".", 1)[0])
-    return parent.metadata.get("uprating") == parameter.metadata.get(
-        "uprating"
-    ) and not parent.metadata.get("propagate_metadata_to_children", False)
+# The state median incomes grow from their 2027 amounts with adjusted gross
+# income per person, which no statute sets; these tests are about amounts a
+# statute indexes from a base year.
+STATE_MEDIAN_INCOMES = "gov.hhs.smi.amount."
 
 
 def _base_mode_parameters():
@@ -85,7 +80,7 @@ def _base_mode_parameters():
         for parameter in PARAMETERS.get_descendants()
         if isinstance(parameter, Parameter)
         and isinstance((_rule(parameter) or {}).get("grow_from"), dict)
-        and not _only_shown_from_parent(parameter)
+        and not parameter.name.startswith(STATE_MEDIAN_INCOMES)
     ]
 
 
