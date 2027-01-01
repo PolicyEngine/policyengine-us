@@ -1,0 +1,1 @@
+From October 2017, a child receiving Louisiana's Kinship Care Subsidy cannot qualify a family for FITAP or allow a caretaker to qualify alone when all children receive SSI. Enter `la_fitap_receives_kinship_care_subsidy` on the child.
