@@ -37,6 +37,13 @@ class has_snap_qualifying_energy_assistance(Variable):
         "full year of entries, so a missing month counts as false there, and a member "
         "who can't get SNAP because of immigration status changes nothing "
         "(full_year_entries_required)."
+        " Every other state with a heating and cooling allowance reads this entry "
+        "from October 2021. As in Georgia, a missing month counts as false and no "
+        "full year of entries is needed. Enter true for the month of a payment of "
+        "more than $20 a year and the next 12 months. A payment in March 2025 "
+        "counts through March 2026. From August 2025, a true entry in these other "
+        "states gives the allowance only to a household with an elderly or disabled "
+        "member, even before its next recertification."
     )
     definition_period = MONTH
     reference = (

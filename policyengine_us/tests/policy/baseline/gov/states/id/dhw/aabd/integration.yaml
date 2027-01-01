@@ -190,6 +190,6 @@
         state_code: ID
   output:
     id_aabd_eligible: [true, false]
-    # Person1: individual, countable $380/mo
+    # Person1: individual, $380/mo countable for SSI
     # Need: $967 + $33 - ($400 + $587 - $20) = $33.
     id_aabd: [33, 0]
