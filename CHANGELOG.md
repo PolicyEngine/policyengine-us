@@ -1,3 +1,10 @@
+## [2.305.3] - 2027-01-01
+
+### Changed
+
+- Record the sources for one Louisiana rule from 2021 to 2024. A filer keeps the $1,000 exemption for each federal dependent, before any adoption adjustment, if the person who could claim the filer need not file and files only to get back withheld or estimated tax. The statute leaves this open, and the state's instructions and tax tables allow it. For example, a single filer with one child has $4,500 for themself and $1,000 for the child, $5,500 in all. The sources don't settle joint returns. No result changes.
+
+
 ## [2.305.2] - 2027-01-01
 
 ### Fixed
