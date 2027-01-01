@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    monthly_qualification,
+)
 
 
 def dependent_child(members, period, parameters):
@@ -33,3 +36,14 @@ def qualifying_pregnancy(members, period, parameters):
         month = where(repeated & (earlier == entry), 0, month)
     first = parameters(period).gov.states.ne.dhhs.adc.eligibility.first_pregnancy_month
     return members("is_pregnant", period.this_year) & (month >= first) & (month <= term)
+
+
+def outside_unborn_unit(person, period, parameters):
+    """People outside a grant unit whose only dependent child is unborn."""
+    member = person("ne_adc_unit_member", period)
+    qualified = monthly_qualification(person, period, parameters, grant=True)
+    pregnant = member & qualified & qualifying_pregnancy(person, period, parameters)
+    child = member & dependent_child(person, period, parameters)
+    only_unborn = person.spm_unit.any(pregnant) & ~person.spm_unit.any(child)
+    # 468 NAC 2-007.01 includes the pregnant person and spouse.
+    return only_unborn & ~person.marital_unit.any(pregnant)

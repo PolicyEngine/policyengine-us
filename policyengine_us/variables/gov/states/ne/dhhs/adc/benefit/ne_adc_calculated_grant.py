@@ -17,10 +17,10 @@ class ne_adc_calculated_grant(Variable):
     defined_for = "ne_adc_eligible"
 
     def formula(spm_unit, period, parameters):
-        return _grant_after_unearned_income(spm_unit, period)
+        return _grant_after_unearned_income(spm_unit, period, parameters)
 
     def formula_2015_07_01(spm_unit, period, parameters):
-        grant = _grant_after_unearned_income(spm_unit, period)
+        grant = _grant_after_unearned_income(spm_unit, period, parameters)
         need_standard = spm_unit("ne_adc_need_standard", period)
         nearest_dollar = np.rint(grant)
         # Subtracting budget amounts can leave an exact dollar just below
@@ -45,7 +45,7 @@ class ne_adc_calculated_grant(Variable):
         return where(~child_on_ssi & (support > np.floor(grant)), 0, grant)
 
 
-def _grant_after_unearned_income(spm_unit, period):
+def _grant_after_unearned_income(spm_unit, period, parameters):
     maximum_benefit = spm_unit("ne_adc_maximum_benefit", period)
-    unearned = _unit_unearned_income(spm_unit, period)
+    unearned = _unit_unearned_income(spm_unit, period, parameters)
     return min_(max_(maximum_benefit - unearned, 0), maximum_benefit)

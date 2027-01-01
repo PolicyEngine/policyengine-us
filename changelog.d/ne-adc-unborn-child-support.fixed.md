@@ -2,4 +2,6 @@ Nebraska Aid to Dependent Children now counts the unborn child in pregnancy mont
 
 An SSI parent whose child support exceeds the grant can receive up to $4,788 less in the 2026 one-child example. A grandmother raising a grandchild receives $3,600 less when her spouse on SSI has a $300 monthly pension. A grandchild living alone with an undocumented nonparent grandparent who has that pension receives $3,600 more.
 
-In these examples, SNAP rises when the grant falls and falls when the grant rises.
+In July and August 2015, before the 2015 law took effect, the maximum was $222 for one person and $71 for each additional person, so a parent and child receive $293 a month instead of $366.
+
+Where the grant changes by more than the SNAP deductions absorb, SNAP moves the other way.

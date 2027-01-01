@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility._pregnancy import (
+    outside_unborn_unit,
+)
 from policyengine_us.variables.gov.states.ne.dhhs.adc.income.ne_adc_gross_earned_income import (
     nonparent_grandparent,
 )
@@ -19,10 +22,10 @@ class ne_adc_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         earned = spm_unit("ne_adc_countable_earned_income", period)
-        return earned + _unit_unearned_income(spm_unit, period)
+        return earned + _unit_unearned_income(spm_unit, period, parameters)
 
 
-def _unit_unearned_income(spm_unit, period):
+def _unit_unearned_income(spm_unit, period, parameters):
     person = spm_unit.members
     income = person("tanf_gross_unearned_income", period)
     # 468 NAC 2-007.01 and 2-007.10, first full month after August 29, 2022.
@@ -47,4 +50,6 @@ def _unit_unearned_income(spm_unit, period):
             & nonparent_grandparent(person, period)
         )
         income = where((receives_ssi & ~spouse) | excluded_relative, 0, income)
+    if period.start >= (2015, 7, 1):
+        income = where(outside_unborn_unit(person, period, parameters), 0, income)
     return spm_unit.sum(income)

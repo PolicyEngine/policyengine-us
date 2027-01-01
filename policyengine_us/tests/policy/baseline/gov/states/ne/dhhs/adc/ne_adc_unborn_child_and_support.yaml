@@ -334,3 +334,162 @@
   output:
     # Four months at $493 for two and $586 for three.
     ne_adc: [1972, 2344]
+
+- name: Closing repair excludes the parents' earnings from an adult daughter's grant
+  period: 2026
+  input:
+    people:
+      father: {age: 52, person_id: 1, immigration_status: CITIZEN, employment_income: 13_776}
+      mother: {age: 50, person_id: 2, immigration_status: CITIZEN}
+      daughter:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: *months
+    tax_units: &generations
+      parents: {members: [father, mother]}
+      adult: {members: [daughter]}
+    marital_units: *generations
+    spm_units:
+      unit: {members: [father, mother, daughter]}
+    households:
+      home: {members: [father, mother, daughter], state_code: NE}
+  output:
+    # 468 NAC 2-007.01 includes just the daughter and unborn child.
+    # September through December pay 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1_972
+
+- name: Closing repair excludes an unmarried partner's earnings on a separate return
+  period: 2026
+  input:
+    people:
+      woman: &expecting {age: 30, immigration_status: CITIZEN, is_pregnant: true, current_pregnancy_month: *months}
+      man: {age: 32, immigration_status: CITIZEN, employment_income: 12_000}
+    tax_units: *separate
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # 468 NAC 2-007.01 excludes the partner. Four months × floor($897 × 55%).
+    ne_adc: 1_972
+
+- name: Closing repair excludes an unmarried partner's pension on a separate return
+  period: 2026
+  input:
+    people:
+      woman: *expecting
+      man: {age: 32, immigration_status: CITIZEN, social_security: 3_600}
+    tax_units: *separate
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # No $300 monthly deduction under 2-007.01. Four months × floor($897 × 55%).
+    ne_adc_countable_income: {2026-09: 0.0000}
+    ne_adc: 1_972
+
+- name: Closing repair applies the two-person maximum in July and August only
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &two_people
+    people:
+      parent: &adult2015 {age: {2015: 35}, immigration_status: {2015: CITIZEN}}
+      child: &child2015 {age: {2015: 10}, immigration_status: {2015: CITIZEN}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2015: NE}}
+  output:
+    # June retains $667 × 55%. Form 468-000-322 gives $222 + $71.
+    # September starts LB607 and pays floor($667 × 55%).
+    ne_adc: {2015-06: 366.8500, 2015-07: 293, 2015-08: 293, 2015-09: 366}
+
+- name: Closing repair caps an August family of four at the scheduled amount
+  period: 2015-08
+  input:
+    people:
+      parent: *adult2015
+      first: *child2015
+      second: {age: {2015: 8}, immigration_status: {2015: CITIZEN}}
+      third: {age: {2015: 6}, immigration_status: {2015: CITIZEN}}
+    spm_units:
+      unit: {members: [parent, first, second, third]}
+    households:
+      home: {members: [parent, first, second, third], state_code: {2015: NE}}
+  output:
+    # Form 468-000-322 gives $222 + 3 × $71.
+    ne_adc: 435
+
+- name: Closing repair caps a July applicant after the 20 percent disregard
+  period: 2015-07
+  input: &applicant
+    <<: *two_people
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 4_800}}
+      child: *child2015
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: {2015-07: false}}
+  output:
+    # $667 − $400 × 80% = $347 exceeds $222 + $71.
+    ne_adc: 293
+
+- name: Closing repair pays the July maximum when the gap equals it
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_610}}
+      child: *child2015
+  output:
+    # $667 − $467.50 × 80% = $293.
+    ne_adc: 293
+
+- name: Closing repair pays the smaller gap one dollar above the monthly wage threshold
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_622}}
+      child: *child2015
+  output:
+    # $667 − $468.50 × 80% = $292.20, rounded down.
+    ne_adc: 292
+
+- name: Closing repair caps the gap one dollar below the monthly wage threshold
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_598}}
+      child: *child2015
+  output:
+    # $667 − $466.50 × 80% = $293.80, capped at $293.
+    ne_adc: 293
+
+- name: Closing repair caps a gap one cent above the July maximum
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_609.85}}
+      child: *child2015
+  output:
+    # $667 − $5,609.85 / 12 × 80% = $293.01.
+    ne_adc_maximum_benefit: 293.0000
+    ne_adc: 293
+
+- name: Closing repair pays the gap one cent below the July maximum
+  period: 2015-07
+  absolute_error_margin: 0.001
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_610.15}}
+      child: *child2015
+  output:
+    # $667 − $5,610.15 / 12 × 80% = $292.99, rounded down.
+    ne_adc_maximum_benefit: 292.9900
+    ne_adc: 292
