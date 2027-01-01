@@ -59,6 +59,9 @@ EXPECTED = {
     "disability_benefits": EMPLOYMENT,
     "tax_exempt_disability_benefits": EMPLOYMENT,
     "disability_benefits_before_minimum_retirement_age": EMPLOYMENT,
+    "disability_benefits_from_federal_plan": EMPLOYMENT,
+    "disability_benefits_from_state_or_local_plan": EMPLOYMENT,
+    "disability_benefits_from_military_plan": EMPLOYMENT,
     "self_employed_pension_contributions_desired": SELF_EMPLOYMENT,
     "self_employment_income_without_material_participation": SELF_EMPLOYMENT,
     # Components of capital gains.

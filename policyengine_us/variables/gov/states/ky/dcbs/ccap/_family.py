@@ -177,13 +177,21 @@ def parents(person, period, role, child):
     # that adult is unsettled. Their income and place in the family count. The
     # work test looks at whether their hours matter. An adult at least 12 years
     # younger than the filer counts as the filer's child, see above.
+    # A child with a blank parent ID can name at most one caregiver. A parent
+    # linked only to another child does not fill a place for this child.
+    settled = known & ~younger
+    first, second = co_resident_parent_indices(person, year)
+    named = ((first >= 0) & settled[first]) | ((second >= 0) & settled[second])
+    declared = tax.sum(settled & ~linked)
+    open_place = child & available & (declared + named < 2)
     unsettled = (
         candidate
         & local_child
         & ~known
         & ~younger
         & (tax.sum(filer) == 1)
-        & tax.any(known & ~younger)
+        & tax.any(settled)
+        & tax.any(open_place)
     )
 
     # An unmarried co-parent may file separately. Only use an unexplained

@@ -659,6 +659,19 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    # The credit follows New York's and Vermont's family tiers. Their helper asks
+    # who entered a child classification, and it knows wages and gains by two
+    # names for other rules. None of these is read here or added to the credit.
+    "used_aca_ptc": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     "ut_fep": {"ssi", "ssi_if_takes_up"},
     "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
     # Washington's grants are a payment standard less countable income. ssi only

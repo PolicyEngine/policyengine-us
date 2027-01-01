@@ -23,7 +23,9 @@ class ssi_in_public_institution_full_month(Variable):
     For jail or prison, also supply is_incarcerated for state programs.
     This entry records only reported full months. An answer for a single
     month stands, also a false one. The SSI exclusion also
-    infers a full month from custody in that month and both adjacent months,
-    or from custody throughout the calendar year if no full month is
-    entered for that year.
+    infers full months from is_incarcerated: each month between the first and
+    the last of six or more months in a row with custody, or the whole calendar
+    year if it has custody in all twelve months and no full month is entered.
+    Three to five months in a row can also be several short stays, so enter
+    their full months here.
     """

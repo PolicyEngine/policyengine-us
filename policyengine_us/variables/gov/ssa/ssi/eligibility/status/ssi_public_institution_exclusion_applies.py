@@ -29,8 +29,20 @@ class ssi_public_institution_exclusion_applies(Variable):
             > 0
         )
         full_year = full_year & ~entered_full
-        between_months = person("is_incarcerated", period.offset(-1, "month")) & person(
-            "is_incarcerated", period.offset(1, "month")
+        # One stay and several short ones can give the same entries. Among people with
+        # SSI, one stay is at least five times as common only from six months in a row
+        # on, so only then does each month between the first and the last count as full
+        # (estimated from the jail stays and returns in Morrissey, NCJ 214169, table 5).
+        custody = {
+            i: person("is_incarcerated", period.offset(i, "month"))
+            for i in range(-4, 5)
+        }
+        between_months = np.any(
+            [
+                np.all([custody[i] for i in range(first, first + 6)], axis=0)
+                for first in range(-4, 0)
+            ],
+            axis=0,
         )
         # A person's own answer for this month stands, also a false one. A false for the
         # whole year counts as a blank.

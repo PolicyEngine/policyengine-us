@@ -147,7 +147,8 @@
       2026-12: 994
       2026: 1_988 # 2 x $994
 
-- name: December and February establish full custody in January across years.
+# December 1 to February 10 and two short stays give the same three entries.
+- name: Three months across the turn of the year leave January payable.
   period: 2026
   input:
     state_code: AZ
@@ -155,10 +156,48 @@
     is_incarcerated: {2025-12: true, 2026-01: true, 2026-02: true}
   output:
     ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-12: 994
+      2026: 11_928 # 12 x $994
+
+- name: September to February establish full custody in January across years.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      2025-09: true
+      2025-10: true
+      2025-11: true
+      2025-12: true
+      2026-01: true
+      2026-02: true
+  output:
+    ssi:
       2026-01: 0
       2026-02: 994
       2026-12: 994
       2026: 10_934 # 11 x $994
+
+- name: December to May establish full custody from January to April.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      2025-12: true
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+  output:
+    ssi:
+      2026-01: 0
+      2026-04: 0
+      2026-05: 994
+      2026: 7_952 # 8 x $994
 
 - name: The medical rate still applies during reported custody.
   period: 2026-01
