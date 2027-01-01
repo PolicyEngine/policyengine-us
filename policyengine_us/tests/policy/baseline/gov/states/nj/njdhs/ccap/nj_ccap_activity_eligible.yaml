@@ -131,3 +131,19 @@
   output:
     # No head/spouse in the unit -> must not vacuously pass the test
     nj_ccap_activity_eligible: false
+
+- name: NJ repair, enrolled worker with 22 hours across the FFY 2025 boundary.
+  period: 2024
+  input:
+    state_code: NJ
+    age: 35
+    is_tax_unit_head_or_spouse: true
+    weekly_hours_worked_before_lsr: 22
+    is_full_time_student: false
+    nj_ccap_enrolled: true
+  output:
+    # 22 < 25 through September, then 22 >= 20 under section 2.2.2(d).
+    nj_ccap_activity_eligible:
+      2024-06: false
+      2024-09: false
+      2024-10: true
