@@ -366,3 +366,32 @@
   output:
     nm_ccap_countable_income: {2024-01: [1800.0000, 15216.6667]}
     nm_child_care_subsidies: [8400.0000, 0.0000]
+
+- name: Case 19, a separately filing grown child and a low-income parent living with a grandparent.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: &earner {<<: *unlinked, age: 45, employment_income: 90_000}
+      c: *child
+      g: &grown {<<: *adult, age: 20, parent_1_id: 1, employment_income: 161_000}
+      p0: &middle {<<: *parent, age: 45}
+      c0: *child
+      g0: *adult
+  # 8.9.3.11.C: 90,000 exceeds 4 x 20,440 for two, so no subsidy.
+  # With a grandparent, 24,000 is below 4 x 25,820. Pay min(700, 12,000 / 12).
+  output:
+    nm_ccap_income_eligible: {2024-01: [false, true]}
+    nm_ccap: {2024-01: [0.0000, 700.0000]}
+
+- name: Case 20, a grandparent precedes the separately filing grown child.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: {p: *middle, c: *child, g: *adult, p0: *earner, c0: *child, g0: *grown}
+  # 24,000 < 103,280 and 90,000 > 81,760. Only the first family gets 700.
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, false]}
+    nm_ccap: {2024-01: [700.0000, 0.0000]}

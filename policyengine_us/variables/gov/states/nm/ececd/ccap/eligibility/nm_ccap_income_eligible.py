@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.nm.ececd.ccap.nm_ccap_countable_income import (
+    people_who_count,
+)
 
 
 class nm_ccap_income_eligible(Variable):
@@ -32,9 +36,14 @@ class nm_ccap_income_eligible(Variable):
         # LFC brief). fpl_limit.initial / .continuation carry those operative
         # values by date, so this formula uses whichever ceiling was in force.
         countable_income = spm_unit("nm_ccap_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        # 8.9.3.11.C: exclude independent adults outside the CCAP family.
+        size = spm_unit.sum(
+            people_who_count(spm_unit.members, period, for_family_size=True)
+        )
+        state_group = spm_unit.household("state_group_str", period.this_year)
+        guideline = fpg(size, state_group, period.this_year, parameters) / 12
         enrolled = spm_unit("nm_ccap_enrolled", period)
-        income_limit = fpg * where(
+        income_limit = guideline * where(
             enrolled, p.fpl_limit.continuation, p.fpl_limit.initial
         )
         fpl_eligible = countable_income <= income_limit

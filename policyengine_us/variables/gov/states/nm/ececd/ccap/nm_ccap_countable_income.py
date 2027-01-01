@@ -11,7 +11,7 @@ def _same_unit(person, index):
     return where((index >= 0) & (unit_id[index] == unit_id), index, -1)
 
 
-def people_who_count(person, period):
+def people_who_count(person, period, *, for_family_size=False):
     """Count parents, stepparents and guardians under 8.9.3.11.C(1) and (3).
 
     Keep a filer who could be a second parent of any eligible child.
@@ -57,6 +57,18 @@ def people_who_count(person, period):
         & ~person("is_grandparent_raising_grandchild", year)
         & ~may_be_parent
     )
+    if for_family_size:
+        # A non-guardian grandparent counts toward family size even
+        # though their income is excluded. Follow both parent slots.
+        grandparent = np.zeros(person.count, dtype=bool)
+        for index in (first, second):
+            grandparent[index[parent & (index >= 0)]] = True
+        return (
+            ~outside
+            | couple.any(grandparent)
+            | ~person("is_adult", year)
+            | person("is_tax_unit_dependent", year)
+        )
     # A dependent parent can be on the excluded grandparent's return.
     return (filer & ~outside) | (parent & unit.any(outside))
 
