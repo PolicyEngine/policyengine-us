@@ -115,6 +115,8 @@ class co_ccap_child_activity_eligible(Variable):
         )
         beyond_box_14 = max_(profit_share - max_(box_14, 0), 0)
         earnings = earnings + where(partner & (business_hours < 0), beyond_box_14, 0)
+        # Nonpassive profit also leaves the split of hours with a job unknown.
+        business = business | (profit_share > 0)
         weeks = min_(person("weeks_worked", year), WEEKS_IN_YEAR)
         weeks = where(job & business, 0, weeks)
         annual_hours = weekly_hours * weeks

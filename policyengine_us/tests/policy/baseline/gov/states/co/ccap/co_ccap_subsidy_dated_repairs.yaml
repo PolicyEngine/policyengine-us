@@ -34,3 +34,38 @@
     people: {<<: *six, a: *able, d: *excused}
   # Only the second claimant is excused for all 12 x $700.
   output: {co_ccap_subsidy: [0.0000, 8400.0000]}
+
+- name: Wage earner with nonpassive partnership profit and combined hours
+  period: 2026-01
+  input: &job
+    people:
+      a: &worker {age: 30, employment_income: 12_000, partnership_income: 9_600, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      c: *child
+    spm_units: {one: &small {members: [a, c], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    tax_units: &return {one: {members: [a, c]}}
+    households: {one: &pair {<<: *denver, members: [a, c]}}
+  # 3.111(G): hours cannot be assigned to wages alone. Income = $21,600 / 12.
+  # $600 - floor($18 + 14% x ($1,800 - $1,762.50)) = $577.
+  output: {co_ccap_subsidy: 577.0000}
+
+- name: Wage earners with nonpassive profit first and passive profit second
+  period: 2026-01
+  input: &jobs
+    people: &workers
+      a: *worker
+      c: *child
+      d: &passive {<<: *worker, passive_partnership_s_corp_income: 9_600}
+      f: *child
+    spm_units: {one: *small, two: {<<: *small, members: [d, f]}}
+    tax_units: {<<: *return, two: {members: [d, f]}}
+    households: {one: *pair, two: {<<: *pair, members: [d, f]}}
+  # Passive profit leaves $12,000 below 40 x 52 x $7.25 = $15,080.
+  output: {co_ccap_subsidy: [577.0000, 0.0000]}
+
+- name: Wage earners with passive profit first and nonpassive profit second
+  period: 2026-01
+  input:
+    <<: *jobs
+    people: {<<: *workers, a: *passive, d: *worker}
+  # Only the second worker qualifies for $600 - $23.
+  output: {co_ccap_subsidy: [0.0000, 577.0000]}
