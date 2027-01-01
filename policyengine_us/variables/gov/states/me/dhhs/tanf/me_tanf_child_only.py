@@ -43,7 +43,7 @@ class me_tanf_child_only(Variable):
         if np.any(supplied) and not np.all(supplied):
             # A partial input fills the remaining rows with False in Core.
             inferred = me_tanf_minor_maintains_home.formula(person, year, parameters)
-            maintains = where(supplied, maintains, inferred)
+            maintains = where(person.household.any(supplied), maintains, inferred)
         minor_caretaker = person("is_tax_unit_head_or_spouse", year) | maintains
         return (
             spm_unit.any(member)
