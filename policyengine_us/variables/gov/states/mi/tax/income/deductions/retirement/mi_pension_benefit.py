@@ -17,13 +17,33 @@ def calculated_pension_benefit(tax_unit, period):
     return max_(tier_one + tier_three, expanded_pension)
 
 
-def left_out_of_income(tax_unit, period):
-    """Filer retirement income that is deducted but missing from federal totals."""
-    person = tax_unit.members
-    filer = person("is_tax_unit_head_or_spouse", period)
-    pension = person("taxable_public_pension_income", period) + person(
+def pension_gap(person, period):
+    """Each person's public and private pension less the federal pension total."""
+    parts = person("taxable_public_pension_income", period) + person(
         "taxable_private_pension_income", period
     )
+    return parts - person("taxable_pension_income", period)
+
+
+def missing_pension(tax_unit, period):
+    """Filer pensions that the federal pension total leaves out.
+
+    Core fills a missing total with zero when another return enters one. The
+    deductions that read the total take this pension off their cap first.
+    """
+    person = tax_unit.members
+    filer = person("is_tax_unit_head_or_spouse", period)
+    missing = max_(0, pension_gap(person, period))
+    # An entered gross income or AGI already holds the whole income.
+    missing = where(reported(person, "irs_gross_income", period), 0, missing)
+    own_agi = reported(tax_unit, "adjusted_gross_income", period)
+    return where(own_agi, 0, tax_unit.sum(filer * missing))
+
+
+def left_out_of_income(tax_unit, period):
+    """Filer retirement income that is deducted but missing from federal income."""
+    person = tax_unit.members
+    filer = person("is_tax_unit_head_or_spouse", period)
     withdrawals = add(
         person,
         period,
@@ -35,19 +55,21 @@ def left_out_of_income(tax_unit, period):
             "keogh_distributions",
         ],
     )
+    left_out = max_(0, withdrawals - person("taxable_retirement_distributions", period))
+    # An entered gross income or AGI already holds the whole income.
+    own_gross = reported(person, "irs_gross_income", period)
+    left_out = where(own_gross, 0, left_out)
     # Only the deduction for filers born before 1946 reads the parts of a pension.
     # The others read the total, so they don't deduct a pension missing from it.
-    reads_parts = tax_unit.project(
-        tax_unit("mi_retirement_benefits_deduction_tier_one_eligible", period)
-    )
-    missing_pension = max_(0, pension - person("taxable_pension_income", period))
-    left_out = where(reads_parts, missing_pension, 0) + max_(
-        0, withdrawals - person("taxable_retirement_distributions", period)
-    )
-    # An entered gross income or AGI already holds the whole income.
-    left_out = where(reported(person, "irs_gross_income", period), 0, left_out)
+    reads_parts = tax_unit("mi_retirement_benefits_deduction_tier_one_eligible", period)
+    if has_input_for_period(person.simulation, "irs_gross_income", period):
+        # Core fills a spouse's missing gross income with zero, so a pension that
+        # the spouse enters only as the total isn't in AGI.
+        total_only = max_(0, -pension_gap(person, period))
+        left_out += tax_unit.project(reads_parts) * ~own_gross * total_only
     own_agi = reported(tax_unit, "adjusted_gross_income", period)
-    return where(own_agi, 0, tax_unit.sum(filer * left_out))
+    left_out = where(own_agi, 0, tax_unit.sum(filer * left_out))
+    return left_out + where(reads_parts, missing_pension(tax_unit, period), 0)
 
 
 def pension_benefit_by_return(tax_unit, period, *, subtracted=False):

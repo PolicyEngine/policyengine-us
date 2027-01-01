@@ -1,0 +1,28 @@
+# IDAPA 16.03.05.514 pays the next higher dollar and gives a couple one maximum, $20.
+- name: Idaho rounds a couple's need up once before each spouse gets half
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_below: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 9_347.88}
+      second_below: {age: 70, id_aabd_living_arrangement: COUPLE}
+      first_at: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 9_348}
+      second_at: {age: 70, id_aabd_living_arrangement: COUPLE}
+      first_above: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 9_348.12}
+      second_above: {age: 70, id_aabd_living_arrangement: COUPLE}
+    marital_units:
+      below_0: {members: [first_below, second_below]}
+      at_0: {members: [first_at, second_at]}
+      above_0: {members: [first_above, second_above]}
+    tax_units:
+      below: {members: [first_below, second_below]}
+      at: {members: [first_at, second_at]}
+      above: {members: [first_above, second_above]}
+    households:
+      below: {members: [first_below, second_below], state_code: ID}
+      at: {members: [first_at, second_at], state_code: ID}
+      above: {members: [first_above, second_above], state_code: ID}
+  output:
+    # $768 - ($779 - $20) = $9, so $4.50 each. Pensions of $778.99 and $779.01 a
+    # month leave needs of $9.01, paid as $10, and $8.99, paid as $9.
+    id_aabd: [5, 5, 4.50, 4.50, 4.50, 4.50]

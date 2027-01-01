@@ -197,3 +197,52 @@
   output:
     # The October 2023 chart ends Level 2 at 215% of $1,643, or $3,532.
     mo_ccs_funding_rate: 0.5
+
+- name: Enrolled families keep their own funding shares until reset.
+  period: 2026
+  input:
+    people:
+      parent: &working_parent {age: 30, employment_income: 33_600}
+      child: &child {age: 1}
+      other_parent: *working_parent
+      other_child: *child
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first:
+        members: [parent, child]
+        mo_ccs_enrolled: {2026-01: true}
+        mo_ccs_assigned_fee_tier: {2026-01: 7, 2026-03: -1}
+      second:
+        members: [other_parent, other_child]
+        mo_ccs_enrolled: {2026-01: true}
+        mo_ccs_assigned_fee_tier: {2026-02: 0}
+    households:
+      first: {members: [parent, child], state_code: MO}
+      second: {members: [other_parent, other_child], state_code: MO}
+  output:
+    # $33,600 / 12 = $2,800 exceeds $2,644, so a new award pays 80%.
+    # Retained tiers 7 and 0 both pay 100% until that family resets.
+    mo_ccs_funding_rate:
+      2026-01: [1, 0.8]
+      2026-02: [1, 1]
+      2026-03: [0.8, 1]
+
+- name: Transitional shares follow the award while the level exists.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 27_936}
+      child: {age: 1}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mo_ccs_enrolled: {2026-04: true}
+        mo_ccs_assigned_fee_tier: {2026-04: 8, 2026-05: 9, 2026-06: 10}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    # Levels 1, 2 and 3 pay 80%, 60% and 50%. After Level 3 ends,
+    # $27,936 / 12 = $2,328 falls in the full-rate chart band.
+    mo_ccs_funding_rate: {2026-04: 0.8, 2026-05: 0.6, 2026-06: 0.5, 2026-07: 1}

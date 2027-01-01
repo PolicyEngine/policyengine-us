@@ -1,0 +1,362 @@
+# DC CCSP manual §§5.1, 5.3 and 6.1. For three in 2026, 150% of
+# $27,320 / 12 = $3,415. Ten full-time days cost 10 × ($1.85 + $1.92)
+# in the first paid row and 10 × ($3.13 + $1.12) at $4,084/month.
+- name: January's exemption lasts through December after a raise
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      mother: &mother {age: 30, person_id: 1, employment_income: 42000}
+      baby: &approved_baby
+        <<: &baby
+          age: 1
+          person_id: 2
+          parent_1_id: 1
+          parent_2_id: 9
+          is_tax_unit_dependent: true
+          childcare_attending_days_per_month: 10
+          dc_ccsp_childcare_provider_category: CHILD_CENTER
+          dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        dc_ccsp_child_in_approved_period: &from_february
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      older: &approved_older {<<: *approved_baby, age: 3, person_id: 3}
+    tax_units:
+      return: {members: &three [mother, baby, older]}
+    spm_units:
+      family: &low_january
+        <<: &family {members: *three, spm_unit_pre_subsidy_childcare_expenses: 36000}
+        dc_ccsp_countable_income: {2026-01: 3000}
+    households:
+      home: {members: *three, state_code: DC}
+  output:
+    # $3,000 < $3,415. The $0 fee caps all eleven $37.70 months.
+    dc_ccsp_copay: &free
+      2026-01: 0.0000
+      2026-02: 0.0000
+      2026-03: 0.0000
+      2026-04: 0.0000
+      2026-05: 0.0000
+      2026-06: 0.0000
+      2026-07: 0.0000
+      2026-08: 0.0000
+      2026-09: 0.0000
+      2026-10: 0.0000
+      2026-11: 0.0000
+      2026-12: 0.0000
+
+- name: Without approval the fee follows current income
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      baby: *baby
+      older: &older {<<: *baby, age: 3, person_id: 3}
+  output:
+    # $0 in January plus 11 × $37.70 = $414.70.
+    dc_ccsp_copay: &after_raise
+      2026-01: 0.0000
+      2026-02: 37.7000
+      2026-03: 37.7000
+      2026-04: 37.7000
+      2026-05: 37.7000
+      2026-06: 37.7000
+      2026-07: 37.7000
+      2026-08: 37.7000
+      2026-09: 37.7000
+      2026-10: 37.7000
+      2026-11: 37.7000
+      2026-12: 37.7000
+
+- name: Crossing just above 150 percent keeps the exemption
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *family
+        dc_ccsp_countable_income:
+          2026-01: 3000
+          2026-02: 3425
+          2026-03: 3425
+          2026-04: 3425
+          2026-05: 3425
+          2026-06: 3425
+          2026-07: 3425
+          2026-08: 3425
+          2026-09: 3425
+          2026-10: 3425
+          2026-11: 3425
+          2026-12: 3425
+  output:
+    # $3,425 × 12 / $27,320 = 150.4%. January's $0 caps $37.70.
+    dc_ccsp_copay: *free
+
+- name: A February decrease survives the return to January pay
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      family: {<<: *family, dc_ccsp_countable_income: {2026-02: 3000}}
+  output:
+    # $37.70 falls to $0 below $3,415 and stays there.
+    dc_ccsp_copay: {<<: *free, 2026-01: 37.7000}
+
+- name: A positive fee caps two months in a higher row
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *family
+        dc_ccsp_countable_income: {2026-02: 4084, 2026-03: 4084}
+  output:
+    # min($37.70, $42.50) = $37.70 each month.
+    dc_ccsp_copay: &paid {<<: *after_raise, 2026-01: 37.7000}
+
+- name: August redetermination starts a new fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      baby:
+        <<: *baby
+        dc_ccsp_child_in_approved_period: &renew {<<: *from_february, 2026-08: false}
+      older: {<<: *older, dc_ccsp_child_in_approved_period: *renew}
+  output:
+    # Seven free months then 5 × $37.70 = $188.50.
+    dc_ccsp_copay:
+      <<: *after_raise
+      2026-02: 0.0000
+      2026-03: 0.0000
+      2026-04: 0.0000
+      2026-05: 0.0000
+      2026-06: 0.0000
+      2026-07: 0.0000
+
+- name: The older child's approval alone cannot freeze the family fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: {<<: *people, baby: *baby}
+  output:
+    # The baby lacks approval so 11 × $37.70 is due.
+    dc_ccsp_copay: *after_raise
+
+- name: Missing prior year facts do not establish a free month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      baby:
+        <<: *baby
+        dc_ccsp_child_in_approved_period: &all_year {<<: *from_february, 2026-01: true}
+      older: {<<: *older, dc_ccsp_child_in_approved_period: *all_year}
+    spm_units: {family: *family}
+  output:
+    # No December eligibility. $42,000 / 12 = $3,500 gives $37.70.
+    dc_ccsp_copay: *paid
+
+- name: December's exemption carries into a new calendar year
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_years
+    people:
+      mother: &parent
+        age: {2025: 30, 2026: 30}
+        person_id: {2025: 1, 2026: 1}
+        employment_income: {2025: 36000, 2026: 42000}
+      baby: &both
+        age: {2025: 1, 2026: 1}
+        person_id: {2025: 2, 2026: 2}
+        parent_1_id: {2025: 1, 2026: 1}
+        parent_2_id: {2025: 9, 2026: 9}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+        childcare_attending_days_per_month: {2025: 10, 2026: 10}
+        dc_ccsp_childcare_provider_category: {2025: CHILD_CENTER, 2026: CHILD_CENTER}
+        dc_ccsp_schedule_type: {2025: FULL_TIME_TRADITIONAL, 2026: FULL_TIME_TRADITIONAL}
+        dc_ccsp_child_in_approved_period: *all_year
+      older: &both_older
+        <<: *both
+        age: {2025: 3, 2026: 3}
+        person_id: {2025: 3, 2026: 3}
+    tax_units:
+      return: {members: *three}
+    spm_units:
+      family:
+        members: *three
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 36000, 2026: 36000}
+    households:
+      home: {members: *three, state_code: {2025: DC, 2026: DC}}
+  output:
+    # $36,000 / 12 = $3,000 gives $0, still binding at $3,500.
+    dc_ccsp_copay: {<<: *free, 2025-12: 0.0000}
+
+- name: Doubling attendance resets the monthly fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_years
+    people:
+      mother: {<<: *parent, employment_income: {2025: 42000, 2026: 42000}}
+      baby:
+        <<: *both
+        childcare_attending_days_per_month: &days {2025: 10, 2026: 20}
+      older: {<<: *both_older, childcare_attending_days_per_month: *days}
+  output:
+    # 10 × $3.77 = $37.70 then 20 × $3.77 = $75.40.
+    dc_ccsp_copay: {2025-12: 37.7000, 2026-01: 75.4000, 2026-12: 75.4000}
+
+- name: October 2024 cannot carry a September exemption
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      baby: {<<: *baby, dc_ccsp_child_in_approved_period: {2024-10: true}}
+      older: {<<: *older, dc_ccsp_child_in_approved_period: {2024-10: true}}
+    spm_units:
+      family: {<<: *family, dc_ccsp_countable_income: {2024-09: 3000}}
+  output:
+    # $42,000 / $25,820 = 162.7%. 10 × ($1.97 + $2.04) = $40.10.
+    dc_ccsp_copay: {2024-10: 40.1000}
+
+- name: November 2024 can carry an October exemption
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      baby: {<<: *baby, dc_ccsp_child_in_approved_period: {2024-11: true}}
+      older: {<<: *older, dc_ccsp_child_in_approved_period: {2024-11: true}}
+    spm_units:
+      family: {<<: *family, dc_ccsp_countable_income: {2024-10: 3000}}
+  output:
+    # $36,000 < 150% × $25,820 so October's $0 caps November's $40.10.
+    dc_ccsp_copay: {2024-10: 0.0000, 2024-11: 0.0000}
+
+- name: Separate families retain a zero fee, no cap and a positive cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: *mother
+      baby: *approved_baby
+      older: *approved_older
+      mother2: &mother2 {<<: *mother, person_id: 4}
+      baby2: &baby2 {<<: *baby, person_id: 5, parent_1_id: 4}
+      older2: &older2 {<<: *older, person_id: 6, parent_1_id: 4}
+      mother5: &mother5 {<<: *mother, person_id: 7}
+      baby5: &baby5 {<<: *approved_baby, person_id: 8, parent_1_id: 7}
+      older5: &older5 {<<: *approved_older, person_id: 10, parent_1_id: 7}
+    tax_units:
+      t1: {members: *three}
+      t2: {members: &two [mother2, baby2, older2]}
+      t5: {members: &five [mother5, baby5, older5]}
+    spm_units:
+      # Supply every family's income in each month with an override.
+      f1: &first
+        <<: *family
+        dc_ccsp_countable_income: {2026-01: 3000, 2026-02: 3500, 2026-03: 3500}
+      f2: &second {<<: *first, members: *two}
+      f5: &fifth
+        <<: *family
+        members: *five
+        dc_ccsp_countable_income: {2026-01: 3500, 2026-02: 4084, 2026-03: 4084}
+    households:
+      h1: {members: *three, state_code: DC}
+      h2: {members: *two, state_code: DC}
+      h5: {members: *five, state_code: DC}
+  output:
+    # $0 cap, current $37.70 and min($37.70, $42.50) respectively.
+    dc_ccsp_copay:
+      2026-01: [0.0000, 0.0000, 37.7000]
+      2026-02: &forward [0.0000, 37.7000, 37.7000]
+      2026-03: *forward
+      2026-04: *forward
+      2026-05: *forward
+      2026-06: *forward
+      2026-07: *forward
+      2026-08: *forward
+      2026-09: *forward
+      2026-10: *forward
+      2026-11: *forward
+      2026-12: *forward
+
+- name: Reversing the families preserves each fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother5: *mother5
+      baby5: *baby5
+      older5: *older5
+      mother2: *mother2
+      baby2: *baby2
+      older2: *older2
+      mother: *mother
+      baby: *approved_baby
+      older: *approved_older
+    tax_units:
+      t5: {members: *five}
+      t2: {members: *two}
+      t1: {members: *three}
+    spm_units:
+      f5: *fifth
+      f2: *second
+      f1: *first
+    households:
+      h5: {members: *five, state_code: DC}
+      h2: {members: *two, state_code: DC}
+      h1: {members: *three, state_code: DC}
+  output:
+    # min($37.70, $42.50), current $37.70 and $0 cap respectively.
+    dc_ccsp_copay:
+      2026-01: [37.7000, 0.0000, 0.0000]
+      2026-02: &reverse [37.7000, 37.7000, 0.0000]
+      2026-03: *reverse
+      2026-04: *reverse
+      2026-05: *reverse
+      2026-06: *reverse
+      2026-07: *reverse
+      2026-08: *reverse
+      2026-09: *reverse
+      2026-10: *reverse
+      2026-11: *reverse
+      2026-12: *reverse
+
+- name: Switching from part-time to full-time care resets the fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_years
+    people:
+      mother: *parent
+      baby:
+        <<: *both
+        dc_ccsp_schedule_type: &schedule {2025: PART_TIME_TRADITIONAL, 2026: FULL_TIME_TRADITIONAL}
+      older: {<<: *both_older, dc_ccsp_schedule_type: *schedule}
+  output:
+    # December's $0 does not cap the new full-time fee of 10 × $3.77.
+    dc_ccsp_copay: {<<: *paid, 2025-12: 0.0000}

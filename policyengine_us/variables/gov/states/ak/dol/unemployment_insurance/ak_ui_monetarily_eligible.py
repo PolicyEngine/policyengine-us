@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_we
 )
 from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
+    whole_cents,
 )
 
 
@@ -65,8 +66,8 @@ class ak_ui_monetarily_eligible(Variable):
         )
         return (
             wage_record_fits
-            & (wages >= minimum)
+            & (whole_cents(wages) >= whole_cents(minimum))
             & (quarters >= p.min_quarters)
-            & (adjusted >= minimum)
+            & (whole_cents(adjusted) >= whole_cents(minimum))
             & person("ak_ui_meets_requalifying_test", period)
         )

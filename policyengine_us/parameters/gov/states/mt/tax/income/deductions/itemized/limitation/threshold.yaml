@@ -1,0 +1,20 @@
+description: Montana reduces itemized deductions above this Montana adjusted gross income on Worksheet VI-IDL.
+metadata:
+  label: Montana itemized deduction limitation threshold
+  unit: currency-USD
+  period: year
+  breakdown:
+    - filing_status
+  reference:
+    - title: Montana 2017 Form 2 instructions, Worksheet VI-IDL line 6
+      href: https://revenuefiles.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2017_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=50
+SINGLE:
+  2017-01-01: 261_500
+JOINT:
+  2017-01-01: 313_800
+HEAD_OF_HOUSEHOLD:
+  2017-01-01: 287_650
+SEPARATE:
+  2017-01-01: 156_900
+SURVIVING_SPOUSE:
+  2017-01-01: 313_800
