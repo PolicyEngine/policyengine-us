@@ -65,6 +65,9 @@ def keeps_roster_place(person, period, eligible):
     shown = parents_in_unit(person, year, child) | (
         filer & ~child & person.tax_unit.any(child)
     )
+    shown |= (person.spm_unit.sum(child) == 1) & (
+        person("own_children_in_household", year) > 0
+    )
     has_income = (person("nm_works_earned_income_person", period) != 0) | (
         person("tanf_gross_unearned_income", period) != 0
     )
@@ -111,13 +114,15 @@ class nm_works_eligible_group_member(Variable):
         "qualified noncitizen. The payment is for these people, and their "
         "income counts. For others whom only their status keeps out, see "
         "nm_works_countable_income. A noncitizen with income beside a child's "
-        "parent also counts here while no entry shows whether they are a parent "
-        "too. Enter parent_1_id and parent_2_id for the child, or "
+        "parent keeps the whole case roster unchanged while their relationship "
+        "is unclear. For one child, own_children_in_household can identify a "
+        "parent. Enter parent_1_id and parent_2_id for the child, or "
         "nm_works_benefit_group_member for everybody in the home, to settle it."
     )
 
     def formula(person, period, parameters):
         eligible = has_eligible_status(person, period.this_year, parameters)
-        return case_member(person, period) & (
-            eligible | keeps_roster_place(person, period, eligible)
+        unresolved = person.spm_unit.any(
+            keeps_roster_place(person, period, eligible)
         )
+        return case_member(person, period) & (eligible | unresolved)
