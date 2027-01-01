@@ -1,0 +1,126 @@
+# WAC 388-408-0015(2): without a dependent child at home, only the pregnant
+# applicant is in the unit. In 2026 the grant is $450 a month for one and $570
+# for two (WAC 388-478-0020). Gross wages must be below $1,640 a month for a family
+# of two and $1,912 for three (WAC 388-478-0035). The family for that limit
+# includes the unborn child, a husband at home, and a child who would be in the
+# unit but for the school rule (WAC 388-450-0165(1)).
+- name: A head entered in another home leaves three couples as they are alone
+  period: 2026-01
+  input:
+    people:
+      wife: &wife {age: {2026: 28}, is_pregnant: {2026: true}}
+      husband: &husband {age: {2026: 32}, employment_income_before_lsr: {2026: 24_000}}
+      low_wife: *wife
+      low_husband: &low_husband {age: {2026: 32}, employment_income_before_lsr: {2026: 12_000}}
+      unstated: *wife
+      adult: *husband
+      neighbor: &neighbor {age: {2026: 40}, is_tax_unit_head: {2026: true}}
+    tax_units:
+      joint: &joint {members: [wife, husband], filing_status: {2026: JOINT}}
+      low: &low {members: [low_wife, low_husband], filing_status: {2026: JOINT}}
+      unstated: &unstated {members: [unstated, adult]}
+      neighbor: &single {members: [neighbor]}
+    spm_units:
+      joint: &joint_unit {members: [wife, husband]}
+      low: &low_unit {members: [low_wife, low_husband]}
+      unstated: *unstated
+      neighbor: *single
+    households:
+      joint: &joint_home {members: [wife, husband], state_code: {2026: WA}}
+      low: &low_home {members: [low_wife, low_husband], state_code: {2026: WA}}
+      unstated: &unstated_home {members: [unstated, adult], state_code: {2026: WA}}
+      neighbor: &neighbor_home {members: [neighbor], state_code: {2026: WA}}
+  output:
+    # $2,000 > $1,912 for the joint couple. At $1,000 the other one gets
+    # $450 - (($1,000 - $500) / 2 - $120). Only ages suggest the third couple, so
+    # both count as before: $2,000 > $1,640.
+    wa_tanf: [0, 320, 0, 0]
+
+- name: A head entered in the first home leaves three later couples as they are alone
+  period: 2026-01
+  input:
+    people:
+      neighbor: *neighbor
+      unstated: *wife
+      adult: *husband
+      low_wife: *wife
+      low_husband: *low_husband
+      wife: *wife
+      husband: *husband
+    tax_units: {neighbor: *single, unstated: *unstated, low: *low, joint: *joint}
+    spm_units: {neighbor: *single, unstated: *unstated, low: *low_unit, joint: *joint_unit}
+    households: {neighbor: *neighbor_home, unstated: *unstated_home, low: *low_home, joint: *joint_home}
+  output:
+    wa_tanf: [0, 0, 320, 0]
+
+- name: The joint couple alone is over the limit for three
+  period: 2026-01
+  input:
+    people:
+      wife: *wife
+      husband: *husband
+    tax_units: {joint: *joint}
+    spm_units: {joint: *joint_unit}
+    households: {joint: *joint_home}
+  output:
+    wa_tanf: 0
+
+- name: A pregnant parent's student of 18 in part-time school counts for the gross limit
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 38, is_pregnant: true, person_id: 1}
+      below: &below {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, wa_tanf_attends_school_part_time: true, employment_income_before_lsr: 22_943.88}
+      second_parent: *parent
+      at: {<<: *below, employment_income_before_lsr: 22_944}
+      third_parent: *parent
+      unlinked: {<<: *below, parent_1_id: 0, employment_income_before_lsr: 24_000}
+      applicant: {age: 20, is_pregnant: true, person_id: 1}
+      partner: {<<: *below, parent_1_id: 0, employment_income_before_lsr: 24_000}
+    marital_units:
+      parent: {members: [parent]}
+      below: {members: [below]}
+      second_parent: {members: [second_parent]}
+      at: {members: [at]}
+      third_parent: {members: [third_parent]}
+      unlinked: {members: [unlinked]}
+      applicant: {members: [applicant]}
+      partner: {members: [partner]}
+    tax_units: &four
+      first: {members: [parent, below]}
+      second: {members: [second_parent, at]}
+      third: {members: [third_parent, unlinked]}
+      fourth: {members: [applicant, partner]}
+    spm_units: *four
+    households:
+      first: {members: [parent, below], state_code: WA}
+      second: {members: [second_parent, at], state_code: WA}
+      third: {members: [third_parent, unlinked], state_code: WA}
+      fourth: {members: [applicant, partner], state_code: WA}
+  output:
+    # $1,911.99 < $1,912 for three. $1,912 and $2,000 aren't below it. An
+    # applicant of 20 can't be the parent of somebody of 18, and an unmarried
+    # partner's wages don't count. 12 x $450 for one.
+    wa_tanf: [5_400, 0, 0, 5_400]
+
+- name: A pregnant parent's student turns 18 in June
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      student:
+        <<: *below
+        employment_income_before_lsr: 24_000
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    marital_units:
+      parent: {members: [parent]}
+      student: {members: [student]}
+    tax_units:
+      family: {members: [parent, student]}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      family: {members: [parent, student], state_code: WA}
+  output:
+    # A child until June: 6 x $570 for two. From July $2,000 > $1,912.
+    wa_tanf: 3_420

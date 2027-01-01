@@ -14,10 +14,17 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
     get_wa_ssi_income_deduction,
     get_wa_ssi_income_left_out,
 )
+from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_demographic_eligible import (
+    get_wa_too_old_for_part_time_school,
+)
 from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_earnings_exempt import (
+    YEARS_BETWEEN_PARENT_AND_CHILD,
     _is_minor_for_pupil_wages,
     _is_unit_caretaker,
     get_wa_pupil_wages_left_out,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 
@@ -556,6 +563,21 @@ def get_wa_ssi_deduction_from_adults(
     return where(child_income > 0, min_(deduction, adults_income), deduction)
 
 
+def _may_be_child_of_pregnant_member(person, period):
+    """Whether the pregnant member is somebody's parent, or could be by age.
+
+    Parent ids settle it: one that names her, or two that name other people.
+    """
+    year = period.this_year
+    pregnant = person("is_pregnant", year)
+    first, second = co_resident_parent_indices(person, year)
+    named = ((first >= 0) & pregnant[first]) | ((second >= 0) & pregnant[second])
+    open_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    age = person("age", year)
+    her_age = person.spm_unit.max(where(pregnant, age, 0))
+    return named | (open_id & (her_age - age >= YEARS_BETWEEN_PARENT_AND_CHILD))
+
+
 def _wa_cash_income_eligible(
     spm_unit, period, parameters, student_earnings_exempt, countable_income
 ):
@@ -564,13 +586,20 @@ def _wa_cash_income_eligible(
     # earnings (WAC 388-450-0085(4)).
     member_earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
     unmarried, spouse = get_wa_pregnancy_income_members(person, period, parameters)
-    # WAC 388-450-0165(1)(a) includes the excluded student in the gross test.
+    # WAC 388-450-0165(1)(a) includes the excluded student in the gross test,
+    # also a pregnant woman's own child without a younger one.
+    student = (
+        unmarried
+        & get_wa_too_old_for_part_time_school(person, period, parameters)
+        & _may_be_child_of_pregnant_member(person, period)
+    )
     earnings_exempt = (
         (
             student_earnings_exempt
+            & ~student
             & ~get_wa_left_out_for_school(person, period, parameters)
         )
-        | unmarried
+        | (unmarried & ~student)
         | get_wa_ssi_income_left_out(person, period, parameters)
     )
     support_off = _support_off_gross_earnings(spm_unit, period, parameters)
@@ -586,9 +615,9 @@ def _wa_cash_income_eligible(
     # can't get TANF, like a parent on SSI or a part-time student of 18 (WAC
     # 388-450-0165(1)(a)).
     size = spm_unit("spm_unit_size", period.this_year)
-    # The unborn child replaces an unmarried partner. A resident spouse
-    # and the unborn child both count (WAC 388-450-0165(1)).
-    size = size + spm_unit.any(spouse)
+    # The unborn child replaces an unmarried partner. Beside a resident spouse
+    # or her student of 18, the unborn child counts too (WAC 388-450-0165(1)).
+    size = size + spm_unit.any(spouse | student)
     size_capped = min_(size, p.maximum_family_size)
     gross_earned_eligible = gross_earned < p.income.limit[size_capped].astype(
         np.float64

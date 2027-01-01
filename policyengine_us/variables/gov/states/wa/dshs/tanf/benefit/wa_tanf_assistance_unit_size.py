@@ -292,7 +292,8 @@ def get_wa_pregnancy_partner(person, period, parameters):
         get_wa_too_old_for_part_time_school(person, period, parameters)
     )
     partner &= ~unit.any(child | person("wa_sfa_student_pathway_eligible", period))
-    inferred = person.marital_unit("is_couple_inferred_from_ages", year)
+    couple = unit("wa_tanf_two_member_couple", year)
+    inferred = couple == couple.possible_values.BY_AGES
     # With ages alone, keep the former unit and income rules together
     # whenever pooling or the spouse deduction could change counted income.
     if period.start >= instant("2024-08-01") and np.any(partner & inferred):
@@ -312,7 +313,10 @@ def get_wa_pregnancy_income_members(person, period, parameters):
         empty = np.zeros(person.count, dtype=bool)
         return empty, empty
     partner = get_wa_pregnancy_partner(person, period, parameters)
-    spouse = person.marital_unit.any(person("is_pregnant", period.this_year))
+    if not np.any(partner):
+        return partner, partner
+    couple = person.spm_unit("wa_tanf_two_member_couple", period.this_year)
+    spouse = couple != couple.possible_values.NONE
     return partner & ~spouse, partner & spouse
 
 
