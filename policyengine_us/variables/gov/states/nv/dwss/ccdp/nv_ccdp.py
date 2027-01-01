@@ -13,6 +13,7 @@ from policyengine_us.variables.gov.states.nv.dwss.ccdp.nv_ccdp_provider_type imp
     NVCCDPProviderType,
 )
 from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    own_weekly_hours,
     shares_family_bill,
 )
 
@@ -46,7 +47,7 @@ class nv_ccdp(Variable):
         eligible_child = nv_ccdp_child_in_month(person, period, parameters)
         attending = (
             (person("is_child", year) | eligible_child)
-            & (person("childcare_hours_per_week", year) > 0)
+            & (own_weekly_hours(person, year) > 0)
             & ~reported
         )
         shares = where(

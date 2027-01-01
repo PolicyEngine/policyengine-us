@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ut.dwf.ccap.eligibility.ut_ccap_weekly_care_hours import (
+    own_care_hours,
+)
 from policyengine_us.variables.gov.states.ut.dwf.ccap.rates.ut_ccap_age_group import (
     UTCCAPAgeGroup,
 )
@@ -36,7 +39,7 @@ class ut_ccap_market_rate(Variable):
         age_group = person("ut_ccap_age_group", period)
         special_needs = person("ut_ccap_special_needs_approved", period)
 
-        hours = person("ut_ccap_weekly_care_hours", period)
+        hours = own_care_hours(person, period)
         thresholds = p.participation_hours
         tier = select(
             [hours < thresholds.tier_2, hours < thresholds.tier_3],

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ut.dwf.ccap.eligibility.ut_ccap_weekly_care_hours import (
+    own_care_hours,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     itemizes_childcare_charges,
     reports_childcare_charge,
@@ -19,7 +22,7 @@ class ut_ccap_eligible_child(Variable):
 
     def formula(person, period, parameters):
         eligible = person("ut_ccap_age_and_status_eligible_child", period)
-        hours = person("ut_ccap_weekly_care_hours", period)
+        hours = own_care_hours(person, period)
         year = period.this_year
         spm_unit = person.spm_unit
         reports_charge = reports_childcare_charge(person, year)

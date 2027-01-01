@@ -804,3 +804,227 @@
   output:
     # min(2,400 / 12, 175) = 175.
     ri_works_dependent_care_deduction: 175.0000
+
+# In the next cases the listed neighbor also enters weekly hours of care. Utah
+# Table 5 (October 2026) limits aid to 336 a month for fewer than 15 hours a
+# week of licensed center care at age three, and to 900 for full-time care.
+- name: Utah part-time limit stays when a neighbor enters Utah hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      child: &part_time {<<: *utah_child, ut_ccap_provider_type: &october {2026-10: LICENSED_CENTER}, childcare_hours_per_week: 14}
+      other: *other
+      listed: &ut_hours {<<: *sharing, ut_ccap_weekly_care_hours: {2026-10: 40}}
+    tax_units: *tax
+    spm_units: {family: *center_bill, neighbor: *neighbor}
+    households: {family: *ut_home, neighbor: *ut_neighbor}
+  output:
+    # 14 < 15, so min(9,600 / 12, 336) = 336.
+    ut_ccap: {2026-10: [336.0000, 0]}
+
+- name: Utah part-time limit stays when that neighbor is listed first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {other: *other, listed: *ut_hours, parent: *utah_parent, child: *part_time}
+    tax_units: {neighbor: *neighbor, family: *family}
+    spm_units: {neighbor: *neighbor, family: *center_bill}
+    households: {neighbor: *ut_neighbor, family: *ut_home}
+  output:
+    # As in the case before.
+    ut_ccap: {2026-10: [0, 336.0000]}
+
+- name: Utah reads days and hours a day when a neighbor enters both weekly hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      child: {<<: *utah_child, ut_ccap_provider_type: *october, childcare_days_per_week: 2, childcare_hours_per_day: 7}
+      other: *other
+      listed: {<<: *ut_hours, childcare_hours_per_week: 40}
+    tax_units: *tax
+    spm_units: {family: *center_bill, neighbor: *neighbor}
+    households: {family: *ut_home, neighbor: *ut_neighbor}
+  output:
+    # 2 * 7 = 14 hours, so the limit is 336 again.
+    ut_ccap: {2026-10: [336.0000, 0]}
+
+- name: Utah child's own hours win over the schedule beside that neighbor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      child: {<<: *part_time, ut_ccap_weekly_care_hours: {2026-10: 32}}
+      other: *other
+      listed: *ut_hours
+    tax_units: *tax
+    spm_units: {family: *center_bill, neighbor: *neighbor}
+    households: {family: *ut_home, neighbor: *ut_neighbor}
+  output:
+    # 32 hours is full time, so min(800, 900) = 800.
+    ut_ccap: {2026-10: [800.0000, 0]}
+
+- name: Utah sibling outside care takes no share beside that neighbor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      child: *part_time
+      sibling: {age: 5, ut_ccap_provider_type: *october}
+      other: *other
+      listed: *ut_hours
+    tax_units: &ut_three
+      family: {members: [parent, child, sibling]}
+      neighbor: *neighbor
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      neighbor: *neighbor
+    households:
+      family: {members: [parent, child, sibling], state_code: UT}
+      neighbor: *ut_neighbor
+  output:
+    # Only the child with hours is in care and takes the whole 9,600 / 12.
+    ut_ccap_eligible_child: {2026-10: [false, true, false, false, true]}
+    ut_ccap_child_charge: {2026-10: [0, 800.0000, 0, 0, 500.0000]}
+    ut_ccap: {2026-10: [336.0000, 0]}
+
+# Nevada covers children under 13 (Manual MS 210).
+- name: Nevada pays nothing for a 13-year-old's care when a neighbor enters hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *utah_parent
+      teen: &nv_teen {age: 13, nv_ccdp_provider_type: CENTER, childcare_days_per_week: 5, childcare_hours_per_day: 2}
+      child: &nv_child {age: 10, nv_ccdp_provider_type: CENTER}
+      other: *other
+      listed: &nv_hours {<<: *sharing, childcare_hours_per_week: 40}
+    tax_units: &nv_units
+      family: &nv_three {members: [parent, teen, child]}
+      neighbor: *neighbor
+    spm_units:
+      family: &nv_bill {<<: *nv_three, spm_unit_pre_subsidy_childcare_expenses: 6_000, meets_ccdf_activity_test: true}
+      neighbor: *neighbor
+    households:
+      family: &nv_home {<<: *nv_three, state_code: NV, county: CLARK_COUNTY_NV}
+      neighbor: &nv_neighbor {members: [other, listed], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Only the 13-year-old has a schedule, so the whole bill is for care that
+    # Nevada doesn't cover.
+    nv_ccdp: [0, 0]
+
+- name: Nevada pays the whole bill of the one child in care after that neighbor
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: *other
+      listed: *nv_hours
+      parent: *utah_parent
+      teen: {age: 13, nv_ccdp_provider_type: CENTER}
+      child: {<<: *nv_child, childcare_days_per_week: 5, childcare_hours_per_day: 2}
+    tax_units: {neighbor: *neighbor, family: *nv_three}
+    spm_units: {neighbor: *neighbor, family: *nv_bill}
+    households: {neighbor: *nv_neighbor, family: *nv_home}
+  output:
+    # min(6,000 / 12, 48 * 21.67) = 500, and an income of 1,500 has no copay.
+    nv_ccdp: [0, 500.0000]
+
+- name: Nevada pays nothing for a 13-year-old's care after that neighbor
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: {other: *other, listed: *nv_hours, parent: *utah_parent, teen: *nv_teen, child: *nv_child}
+    tax_units: {neighbor: *neighbor, family: *nv_three}
+    spm_units: {neighbor: *neighbor, family: *nv_bill}
+    households: {neighbor: *nv_neighbor, family: *nv_home}
+  output:
+    # As in the first Nevada case.
+    nv_ccdp: [0, 0]
+
+# In Rhode Island a family total (childcare_expenses) doesn't say who is in care.
+- name: Rhode Island Works keeps the child's limit when only the parent says no
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &ri_no
+    people: &ri_no_people
+      parent: {age: 35, employment_income: 18_000, shares_childcare_bill: false}
+      child: {age: 4}
+    tax_units: &ri_two
+      family: {members: [parent, child]}
+    spm_units: &ri_total
+      family: {members: [parent, child], childcare_expenses: 1_800}
+    households: &ri_two_home
+      family: {members: [parent, child], state_code: RI}
+  output:
+    # min(1,800 / 12, 175) = 150.
+    ri_works_dependent_care_deduction: 150.0000
+
+- name: Rhode Island Works keeps that limit beside a neighbor who says yes
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *ri_no_people, other: *other, listed: *sharing}
+    tax_units: {<<: *ri_two, neighbor: *neighbor}
+    spm_units:
+      <<: *ri_total
+      neighbor: &ri_neighbor_total {members: [other, listed], childcare_expenses: 6_000}
+    households: {<<: *ri_two_home, neighbor: *ri_neighbor}
+  output:
+    # As in the case before, and min(6,000 / 12, 175) for the neighbor.
+    ri_works_dependent_care_deduction: [150.0000, 175.0000]
+
+- name: Rhode Island Works keeps that limit after a neighbor who says yes
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: *other
+      listed: *sharing
+      parent: {age: 35, employment_income: 18_000, shares_childcare_bill: false}
+      child: {age: 4}
+    tax_units: {neighbor: *neighbor, family: *family}
+    spm_units:
+      neighbor: *ri_neighbor_total
+      family: {members: [parent, child], childcare_expenses: 1_800}
+    households:
+      neighbor: *ri_neighbor
+      family: {members: [parent, child], state_code: RI}
+  output:
+    ri_works_dependent_care_deduction: [175.0000, 150.0000]
+
+- name: Rhode Island Works keeps the limit of the one child without an answer
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_800}
+      child: {age: 4}
+      sibling: {age: 8, shares_childcare_bill: false}
+      teen: {age: 14, shares_childcare_bill: false}
+    tax_units: *ri_unit
+    spm_units:
+      family: {members: [parent, child, sibling, teen], childcare_expenses: 6_000}
+    households: *ri_home
+  output:
+    # min(6,000 / 12, 175) = 175. The siblings say that they have no share.
+    ri_works_dependent_care_deduction: 175.0000
+
+- name: Rhode Island Works counts one limit when only the child in care answers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *ri
+    people:
+      parent: {age: 35, employment_income: 22_800}
+      child: {age: 4, shares_childcare_bill: true}
+      sibling: {age: 9}
+      teen: {age: 14}
+  output:
+    # min(6,000 / 12, 175) = 175.
+    ri_works_dependent_care_deduction: 175.0000

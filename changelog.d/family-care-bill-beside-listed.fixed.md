@@ -1,4 +1,5 @@
 In 32 states and D.C. (Missouri and Nevada from 2025), the child care bill of a family with a child under 18 now counts toward SNAP, child care credits and other rules using `childcare_expenses` when another family lists charges by child, raising one Pennsylvania family's annual federal credit from $0 to $1,050.
 California and Illinois no longer lose child care aid in these calculations, raising one Illinois family's payment from $0 to $1,301 a month from January to June 2026.
-When a Rhode Island Works family answers `shares_childcare_bill`, only children who share the bill or have a charge of their own count toward the care deduction limit of $175 a month per child, or $200 under age 2.
+When a Rhode Island Works family marks a child with `shares_childcare_bill`, or answers it and enters a charge for a child, only those children count toward the care deduction limit of $175 a month per child, or $200 under age 2.
+In Utah and Nevada, a child's own care schedule now counts when another family enters weekly hours of care, raising one Utah family's aid from $0 to $336 a month from October 2026.
 For a $6,000 annual bill unrelated to work, training or a job search, the model's assumption that care qualifies can overstate SNAP, by $2,700 a year for one Tennessee family.

@@ -26,9 +26,9 @@ class co_withheld_income_tax(Variable):
         p_irs = parameters(period).gov.irs.deductions.standard
         standard_deduction = p_irs.amount["SINGLE"]
         reduced_agi = max_(agi - standard_deduction, 0)
-        # Apply the graduated schedule to the same approximation of taxable
-        # income. DR 1098 instead applies it to annual wages less a $5,500,
-        # $8,500 or $11,000 allowance by W-4 filing status; this formula keeps
-        # the approximation used for earlier years.
+        # Keep the AGI estimate only where the employee's election is unknown.
+        allowance = person("co_withholding_allowance", period)
+        wages = person("irs_employment_income", period)
+        base = where(allowance > 0, max_(wages - allowance, 0), reduced_agi)
         p = parameters(period).gov.states.co.tax.income
-        return p.graduated_rate.calc(reduced_agi)
+        return p.graduated_rate.calc(base)

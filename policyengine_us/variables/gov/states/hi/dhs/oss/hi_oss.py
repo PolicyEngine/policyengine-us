@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     federal_supplement_payment,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
 from policyengine_us.variables.gov.states.hi.dhs.oss._hi_oss_budget_month import (
     hi_oss_budget_month_payment,
 )
@@ -30,6 +33,8 @@ class hi_oss(Variable):
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501320150",
         "https://www.ecfr.gov/current/title-20/section-416.420",
         "https://www.ecfr.gov/current/title-20/section-416.1163",
+        "https://www.law.cornell.edu/cfr/text/20/416.501",
+        "https://www.law.cornell.edu/cfr/text/20/416.2015",
     )
 
     def formula(person, period, parameters):
@@ -59,7 +64,12 @@ class hi_oss(Variable):
         # SI 02005.001 F.1: a state-only award requires no federal
         # payment. Federal nonreceipt alone does not waive that award.
         federal_payable = person("uncapped_ssi", period) > 0
+        # SSA pays the supplement, so it starts with SSI, the month after a
+        # person turns 65 (20 CFR 416.501 and 416.2015(c)).
+        starts_later = ssi_payment_deferred(person, period, parameters)
         take_up = (
-            ~federal_payable | person("takes_up_ssi_if_eligible", period.this_year)
-        ) & ~person("hi_oss_waived", period)
+            (~federal_payable | person("takes_up_ssi_if_eligible", period.this_year))
+            & ~person("hi_oss_waived", period)
+            & np.logical_not(starts_later)
+        )
         return take_up * federal_supplement_payment(payment, parameters, period)

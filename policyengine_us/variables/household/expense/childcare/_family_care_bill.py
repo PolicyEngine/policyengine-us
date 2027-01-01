@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
@@ -63,6 +61,19 @@ def shares_family_bill(person, year):
     if not answered.any():
         return shares
     return where(person.spm_unit.any(answered), shares, person("is_child", year))
+
+
+def own_weekly_hours(person, year):
+    """Each person's weekly hours of care, whatever another family enters.
+
+    Once anyone enters childcare_hours_per_week, Core answers zero for
+    everyone who leaves it out. Their days times hours a day still count.
+    """
+    name = "childcare_hours_per_week"
+    hours = person(name, year)
+    days = person("childcare_days_per_week", year)
+    answered = reported(person, name, year) | (hours > 0)
+    return where(answered, hours, days * person("childcare_hours_per_day", year))
 
 
 def family_charges(person, year):
