@@ -1,0 +1,1 @@
+Fixed New Mexico Works benefits from July 2024 so an undocumented parent's or sibling's savings no longer determine group membership in resolved cases. For example, a citizen parent and child with an undocumented parent earning $8,400 and holding $100 receive $672 instead of $3,747 in 2026. Enter each member's contribution to a joint account under that member.
