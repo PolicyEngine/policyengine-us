@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class ok_stc_exemptions(Variable):
@@ -9,7 +12,8 @@ class ok_stc_exemptions(Variable):
     documentation = (
         "Personal exemptions that count toward the Oklahoma sales tax credit: "
         "the federal personal exemptions (68 O.S. 5011(D) and 2358), less any "
-        "for a person who was an inmate at some point in the year."
+        "for an inmate in state prison after a felony conviction at any point "
+        "in the year. custody_authority identifies who held the person."
     )
     reference = (
         # 68 O.S. 5011(D)(2) and (E): no exemption for an inmate in the custody
@@ -25,8 +29,7 @@ class ok_stc_exemptions(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        # Which members exemptions_count counts: every member, unless a filer
-        # can be claimed as a dependent elsewhere (IRC 151(d)(2), 152(b)(1)).
+        # Match the members counted by exemptions_count (IRC 151 and 152).
         filer = person("is_tax_unit_head_or_spouse", period)
         claimable = person("claimable_as_dependent_on_another_return", period)
         dependent = person("is_tax_unit_dependent", period)
@@ -42,12 +45,24 @@ class ok_stc_exemptions(Variable):
         counted = where(
             claimable_filer,
             (filer & ~claimable) | (dependent & ~no_dependents),
-            True,
+            ~unclaimable_unrelated_person(person, period, parameters),
         )
-        # 68 O.S. 5011(D)(2): no exemption for a person who "during all or any
-        # part of the calendar year" was an inmate in the custody of the
-        # Department of Corrections.
-        inmate = add(person, period, ["is_incarcerated"]) > 0
+        # 68 O.S. § 5011(D)(2) names only people in Department of Corrections
+        # custody after a felony conviction. is_incarcerated also covers
+        # county jails and federal prisons.
+        inmate = False
+        for month in period.get_subperiods(MONTH):
+            incarcerated = person("is_incarcerated", month)
+            authority = person("custody_authority", month)
+            inmate = inmate | (
+                incarcerated
+                & (authority == authority.possible_values.STATE_CORRECTIONS)
+            )
+        # The last pass is December. Anyone in custody then with no stated
+        # authority counts as an inmate regardless of the other months.
+        inmate = inmate | (
+            incarcerated & (authority == authority.possible_values.NOT_STATED)
+        )
         # Section 5011(D) excludes only the blind and age exemptions, inmates
         # and part-year nonresidents. A spouse who died during the year keeps
         # the exemption the Income Tax Act allows on the survivor's joint

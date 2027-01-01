@@ -1,6 +1,6 @@
 description: California considers the foster child a minor dependent below the following age.
 values:
-  2011-01-01: 18
+  0001-01-01: 18
   2012-01-01: 19
   2013-01-01: 20
   2014-01-01: 21
@@ -11,3 +11,5 @@ metadata:
   reference:
     - title: California Welfare and Institutions Code, Division 9, Part 3, Chapter 2, Article 5, Section 11400 (v)(1)
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11400.
+    - title: Chapter 559 of 2010 (AB 12), Sections 35 and 39, former Sections 11363(a) and 11401, children under 18 before 2012
+      href: https://www.leginfo.ca.gov/pub/09-10/bill/asm/ab_0001-0050/ab_12_bill_20100930_chaptered.html

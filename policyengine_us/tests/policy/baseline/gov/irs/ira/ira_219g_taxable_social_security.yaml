@@ -83,3 +83,232 @@
     # 219(g)(2)(C)), leaving 6,070. A zero floor would give 3,870.
     ira_219g_deductible_limit: 6_070
     traditional_ira_deduction: 6_070
+
+- name: Waiver pay A, taxable benefits fall enough to allow the full deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 45_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 8_200
+    social_security_retirement: 36_000
+    ira_active_participant: true
+    traditional_ira_contributions: 8_600
+  output:
+    # IRC 86: 45,000 - 10,000 + 8,200 + 36,000 / 2 = 61,200.
+    # 4,500 + 85% x (61,200 - 34,000) is below 85% x 36,000.
+    ira_219g_taxable_social_security: 27_620.0000
+    # IRC 219(g)(3)(A) leaves out waiver pay: 45,000 - 10,000 + 8,200 + 27,620.
+    ira_219g_magi: 70_820.0000
+    # Below 81,000, the full 7,500 + 1,100 is deductible.
+    ira_219g_deductible_limit: 8_600.0000
+    traditional_ira_deduction: 8_600.0000
+
+- name: Waiver pay B, the pay stays out of IRA income too.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 45_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 8_400
+    social_security_retirement: 36_000
+    ira_active_participant: true
+    traditional_ira_contributions: 8_600
+  output:
+    # 4,500 + 85% x (45,000 - 10,000 + 8,400 + 18,000 - 34,000).
+    ira_219g_taxable_social_security: 27_790.0000
+    # IRC 219(g)(3)(A) leaves out waiver pay: 45,000 - 10,000 + 8,400 + 27,790.
+    ira_219g_magi: 71_190.0000
+    # Below 81,000, the full 7,500 + 1,100 is deductible.
+    ira_219g_deductible_limit: 8_600.0000
+    traditional_ira_deduction: 8_600.0000
+
+- name: Waiver pay C, ordinary wages leave taxable benefits at the cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 45_000
+    taxable_interest_income: 8_400
+    social_security_retirement: 36_000
+    ira_active_participant: true
+    traditional_ira_contributions: 8_600
+  output:
+    # 4,500 + 85% x (71,400 - 34,000) exceeds 85% x 36,000.
+    ira_219g_taxable_social_security: 30_600.0000
+    # 53,400 + 30,600 = 84,000, so 8,600 x 3,000 / 10,000
+    # reduces the deduction by 2,580.
+    ira_219g_magi: 84_000.0000
+    ira_219g_deductible_limit: 6_020.0000
+    traditional_ira_deduction: 6_020.0000
+
+- name: Waiver pay leaves combined income one dollar below the base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 1_999
+    social_security_retirement: 36_000
+  output:
+    # 15,000 - 10,000 + 18,000 + 1,999 = 24,999, below 25,000.
+    ira_219g_taxable_social_security: 0.0000
+    tax_unit_taxable_social_security: 0.0000
+
+- name: Waiver pay leaves combined income at the base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 2_000
+    social_security_retirement: 36_000
+  output:
+    # 50% x (5,000 + 18,000 + 2,000 - 25,000) = 0.
+    ira_219g_taxable_social_security: 0.0000
+    tax_unit_taxable_social_security: 0.0000
+
+- name: Waiver pay leaves combined income one dollar above the base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 2_001
+    social_security_retirement: 36_000
+  output:
+    # 50% x (23,000 + 2,001 - 25,000) = 0.50.
+    ira_219g_taxable_social_security: 0.5000
+    tax_unit_taxable_social_security: 0.5000
+
+- name: Waiver pay leaves combined income midway between the bases.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 6_500
+    social_security_retirement: 36_000
+  output:
+    # 50% x (23,000 + 6,500 - 25,000) = 2,250.
+    ira_219g_taxable_social_security: 2_250.0000
+    tax_unit_taxable_social_security: 2_250.0000
+
+- name: Waiver pay leaves combined income one dollar below the adjusted base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 10_999
+    social_security_retirement: 36_000
+  output:
+    # 50% x (33,999 - 25,000) = 4,499.50.
+    ira_219g_taxable_social_security: 4_499.5000
+    tax_unit_taxable_social_security: 4_499.5000
+
+- name: Waiver pay leaves combined income at the adjusted base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 11_000
+    social_security_retirement: 36_000
+  output:
+    # 50% x (34,000 - 25,000) = 4,500.
+    ira_219g_taxable_social_security: 4_500.0000
+    tax_unit_taxable_social_security: 4_500.0000
+
+- name: Waiver pay leaves combined income one dollar above the adjusted base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 66
+    state_code: TX
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 11_001
+    social_security_retirement: 36_000
+  output:
+    # 4,500 + 85% x (34,001 - 34,000) = 4,500.85.
+    ira_219g_taxable_social_security: 4_500.8500
+    tax_unit_taxable_social_security: 4_500.8500
+
+- name: Waiver pay of a resident off the return cannot lower the filer's income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      f: {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 22_000, social_security_retirement: 20_000}
+      u: {age: 40, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 10_000, qualified_medicaid_waiver_payments: 10_000}
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    # Only the filer's wages count. 50% x (22,000 + 10,000 - 25,000).
+    taxable_ss_magi: 22_000.0000
+    ira_219g_taxable_social_security: 3_500.0000
+    tax_unit_taxable_social_security: 3_500.0000
+
+- name: Waiver pay belongs only to the first return, B then C.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      b:
+        <<: &ordinary_wages
+          age: 66
+          employment_income: 45_000
+          taxable_interest_income: 8_400
+          social_security_retirement: 36_000
+          ira_active_participant: true
+          traditional_ira_contributions: 8_600
+        qualified_medicaid_waiver_payments: 10_000
+      c: *ordinary_wages
+    tax_units:
+      b: {members: [b]}
+      c: {members: [c]}
+    households:
+      b: {members: [b], state_code: TX}
+      c: {members: [c], state_code: TX}
+  output:
+    # B gets 4,500 + 85% x 27,400. C reaches 85% x 36,000.
+    ira_219g_taxable_social_security: [27_790.0000, 30_600.0000]
+
+- name: Waiver pay belongs only to the second return, C then B.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: *ordinary_wages
+      b:
+        <<: *ordinary_wages
+        qualified_medicaid_waiver_payments: 10_000
+    tax_units:
+      c: {members: [c]}
+      b: {members: [b]}
+    households:
+      c: {members: [c], state_code: TX}
+      b: {members: [b], state_code: TX}
+  output:
+    # C reaches 85% x 36,000. B gets 4,500 + 85% x 27,400.
+    ira_219g_taxable_social_security: [30_600.0000, 27_790.0000]

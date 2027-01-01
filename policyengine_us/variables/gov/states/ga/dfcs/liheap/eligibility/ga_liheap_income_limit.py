@@ -11,6 +11,7 @@ class ga_liheap_income_limit(Variable):
     defined_for = StateCode.GA
     reference = (
         "https://liheapch.acf.gov/docs/2026/state-plans/GA_Plan_2026.pdf#page=8",
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/GA_BenefitMatrix_Heat-Cool_2026.pdf",
     )
 
@@ -18,6 +19,7 @@ class ga_liheap_income_limit(Variable):
         p = parameters(period).gov.states.ga.dfcs.liheap.eligibility
         size = spm_unit("ga_liheap_household_size", period)
         state = spm_unit.household("state_code_str", period)
-        # The HHS floor order reproduces all 16 published FY2026 limits.
+        # The HHS floor order reproduces all 16 published FY2026 and FY2027
+        # limits.
         limit = liheap_smi_limit(size, state, p.smi_rate, period, parameters)
         return where(size > 0, limit, 0)

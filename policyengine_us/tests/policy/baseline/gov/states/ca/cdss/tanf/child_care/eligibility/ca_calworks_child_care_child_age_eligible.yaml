@@ -42,3 +42,247 @@
     is_in_secondary_school: false
   output:
     ca_calworks_child_care_child_age_eligible: false
+
+- name: CalWORKs applies each supervised secondary student's own attendance at 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &worker
+        age: 40
+        employment_income: 12_000
+      child1: &student
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_secondary_school: true
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 18_000
+      parent2: *worker
+      child2:
+        <<: *student
+        is_full_time_student: true
+      parent3: *worker
+      child3:
+        <<: *student
+        is_full_time_student: false
+    tax_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+      third: {members: [parent3, child3]}
+    spm_units:
+      first: {members: [parent1, child1], ca_tanf: 1_200}
+      second: {members: [parent2, child2], ca_tanf: 1_200}
+      third: {members: [parent3, child3], ca_tanf: 1_200}
+    households:
+      first: {members: [parent1, child1], state_code: CA}
+      second: {members: [parent2, child2], state_code: CA}
+      third: {members: [parent3, child3], state_code: CA}
+  output:
+    # MPP 42-101.2 requires full-time attendance. Without an entry, secondary
+    # school counts as full-time, as before.
+    # 40 hours/week at a center: min(18,000, 277.15 x 52) = 14,411.80.
+    ca_calworks_child_care_child_age_eligible: [false, true, false, true, false, false]
+    ca_calworks_child_care: [14_411.80, 14_411.80, 0]
+
+- name: Only the entered part-time pupil of 18 loses CalWORKs child care beside two other homes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &court_parent
+        age: 40
+        employment_income: 12_000
+      pupil1:
+        <<: &court_pupil
+          age: 18
+          is_tax_unit_dependent: true
+          is_under_court_supervision: true
+          is_in_secondary_school: true
+          ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+          ca_calworks_child_care_time_category: WEEKLY
+          childcare_days_per_week: 5
+          childcare_hours_per_day: 8
+          pre_subsidy_childcare_expenses: 18_000
+        is_full_time_student: false
+      parent2: *court_parent
+      pupil2: *court_pupil
+      parent3: *court_parent
+      pupil3:
+        <<: *court_pupil
+        is_full_time_student: true
+    tax_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+      third: {members: [parent3, pupil3]}
+    spm_units:
+      first: {members: [parent1, pupil1], ca_tanf: 1_200}
+      second: {members: [parent2, pupil2], ca_tanf: 1_200}
+      third: {members: [parent3, pupil3], ca_tanf: 1_200}
+    households:
+      first: {members: [parent1, pupil1], state_code: CA}
+      second: {members: [parent2, pupil2], state_code: CA}
+      third: {members: [parent3, pupil3], state_code: CA}
+  output:
+    # MPP 42-101.2 requires full-time attendance at 18. The first pupil's entry
+    # shows part-time attendance. It doesn't change the second pupil's result,
+    # who has no entry and counts as full-time through secondary school.
+    # Care: min(18,000, 277.15 x 52) = 14,411.80.
+    ca_calworks_child_care_child_age_eligible: [false, false, false, true, false, true]
+    ca_calworks_child_care: [0, 14_411.80, 14_411.80]
+
+- name: A K-12 pupil of 18 without an entry gets no CalWORKs child care beside somebody's entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &part_time_court_parent
+        age: 40
+        employment_income: 12_000
+        is_full_time_student: false
+      pupil1:
+        <<: &k12_court_pupil
+          age: 18
+          is_tax_unit_dependent: true
+          is_under_court_supervision: true
+          is_in_k12_school: true
+          ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+          ca_calworks_child_care_time_category: WEEKLY
+          childcare_days_per_week: 5
+          childcare_hours_per_day: 8
+          pre_subsidy_childcare_expenses: 18_000
+      parent2: *part_time_court_parent
+      pupil2:
+        <<: *k12_court_pupil
+        is_full_time_student: true
+    tax_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+    spm_units:
+      first: {members: [parent1, pupil1], ca_tanf: 1_200}
+      second: {members: [parent2, pupil2], ca_tanf: 1_200}
+    households:
+      first: {members: [parent1, pupil1], state_code: CA}
+      second: {members: [parent2, pupil2], state_code: CA}
+  output:
+    # The parent's entry makes is_full_time_student false for the first pupil.
+    # The $0 is right for part-time study, or for a pupil who won't finish
+    # before 19 (MPP 42-101.2). A full-time pupil who will finish in time is due
+    # the full 14,411.80, and is_full_time_student: true for the pupil gives it,
+    # as in the second home.
+    ca_calworks_child_care_child_age_eligible: [false, false, false, true]
+    ca_calworks_child_care: [0, 14_411.80]
+
+- name: A K-12 pupil of 18 counts as full-time when nobody has an attendance entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12_000
+      pupil: *k12_court_pupil
+    tax_units:
+      tax_unit: {members: [parent, pupil]}
+    spm_units:
+      spm_unit: {members: [parent, pupil], ca_tanf: 1_200}
+    households:
+      household: {members: [parent, pupil], state_code: CA}
+  output:
+    # Without any entry, K-12 school counts as full-time attendance.
+    # Care: min(18,000, 277.15 x 52) = 14,411.80.
+    ca_calworks_child_care_child_age_eligible: [false, true]
+    ca_calworks_child_care: [14_411.80]
+
+- name: The attendance test for CalWORKs child care applies only at 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: *court_parent
+      pupil1:
+        <<: *court_pupil
+        age: 17
+        is_full_time_student: false
+      parent2: *court_parent
+      pupil2:
+        <<: *court_pupil
+        age: 19
+        is_full_time_student: true
+    tax_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+    spm_units:
+      first: {members: [parent1, pupil1], ca_tanf: 1_200}
+      second: {members: [parent2, pupil2], ca_tanf: 1_200}
+    households:
+      first: {members: [parent1, pupil1], state_code: CA}
+      second: {members: [parent2, pupil2], state_code: CA}
+  output:
+    # MPP 42-101: a child under 18 needs no attendance, so part-time study
+    # at 17 keeps min(18,000, 277.15 x 52) = 14,411.80. At 19 the child is
+    # too old, even with full-time attendance.
+    ca_calworks_child_care_child_age_eligible: [false, true, false, false]
+    ca_calworks_child_care: [14_411.80, 0]
+
+- name: A disabled pupil of 18 in secondary school keeps the result whatever the attendance.
+  period: 2026
+  input:
+    state_code: [CA, CA, CA, CA]
+    age: [17, 18, 18, 19]
+    is_disabled: [true, true, true, true]
+    is_in_secondary_school: [true, true, false, true]
+    is_full_time_student: [false, false, true, true]
+  output:
+    # CCB 25-15 p. 5 covers exceptional needs and severe disabilities through 21
+    # with an education plan, and names no attendance. The model reads no plan,
+    # so it keeps paying at 18 and stops at 19.
+    ca_calworks_child_care_child_age_eligible: [true, true, true, false]
+
+- name: A disabled part-time pupil of 18 keeps CalWORKs child care beside a supervised one.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &disabled_first
+    people:
+      parent1: *court_parent
+      pupil1: &disabled_part_time
+        <<: *court_pupil
+        is_under_court_supervision: false
+        is_disabled: true
+        is_full_time_student: false
+      parent2: *court_parent
+      pupil2: &supervised_part_time
+        <<: *court_pupil
+        is_full_time_student: false
+    tax_units:
+      first: {members: [parent1, pupil1]}
+      second: {members: [parent2, pupil2]}
+    spm_units:
+      first: {members: [parent1, pupil1], ca_tanf: 1_200}
+      second: {members: [parent2, pupil2], ca_tanf: 1_200}
+    households:
+      first: {members: [parent1, pupil1], state_code: CA}
+      second: {members: [parent2, pupil2], state_code: CA}
+  output:
+    # Only the court supervision route asks for full-time school (MPP 42-101.2).
+    # Care: min(18,000, 277.15 x 52) = 14,411.80.
+    ca_calworks_child_care_child_age_eligible: [false, true, false, false]
+    ca_calworks_child_care: [14_411.80, 0]
+
+- name: A supervised part-time pupil of 18 first and a disabled one second.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *disabled_first
+    people:
+      parent1: *court_parent
+      pupil1: *supervised_part_time
+      parent2: *court_parent
+      pupil2: *disabled_part_time
+  output:
+    # The same two homes in the other order.
+    ca_calworks_child_care_child_age_eligible: [false, false, false, true]
+    ca_calworks_child_care: [0, 14_411.80]

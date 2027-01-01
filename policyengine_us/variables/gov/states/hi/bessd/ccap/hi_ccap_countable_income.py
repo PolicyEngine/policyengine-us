@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_members,
-)
-from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_minor_school_attendance import (
-    HICCAPMinorSchoolAttendance,
 )
 
 
@@ -29,14 +27,8 @@ class hi_ccap_countable_income(Variable):
         # Hawaii counts monthly gross income, including Hawaii TANF, under
         # HAR 17-798.2-10(b) and its successor 17-798.3-10(b).
         gross = add(spm_unit, period, p.income.countable_income.sources)
-        # HAR 17-798.3-11(8) (17-798.2-11(8) before August 6, 2021): exclude
-        # the earnings of minor household members who are at least half-time
-        # students. is_full_time_student is the available proxy for a
-        # minor's at-least-half-time enrollment.
         person = spm_unit.members
-        is_minor_student = (
-            person("age", period.this_year) < p.age.minor_age_limit
-        ) & person("is_full_time_student", period.this_year)
+        is_minor_student = minor_students(person, period, p)
         minor_student_earnings = spm_unit.sum(
             is_minor_student
             * (
@@ -53,20 +45,14 @@ class hi_ccap_countable_income(Variable):
         )
 
 
-def minor_student(person, year, p):
-    """Children under 18 who study at least half time.
-
-    HAR 17-798.3-11(8), in force since August 6, 2021. An answer
-    for the child decides. Without one, the general student entries do.
-    """
-    attendance = person("hi_ccap_minor_school_attendance", year)
-    student = where(
-        attendance == HICCAPMinorSchoolAttendance.NOT_STATED,
-        person("is_full_time_student", year)
-        | person("is_part_time_college_student", year),
-        attendance == HICCAPMinorSchoolAttendance.AT_LEAST_HALF_TIME,
+def minor_students(person, period, p):
+    # HAR 17-798.2-11(8) and 17-798.3-11(8) exclude earnings at half time.
+    student = (
+        person("is_full_time_student", period.this_year)
+        | person("is_part_time_college_student", period.this_year)
+        | person("hi_ccap_is_at_least_half_time_student", period)
     )
-    return (person("age", year) < p.age.minor_age_limit) & student
+    return (person("age", period.this_year) < p.age.minor_age_limit) & student
 
 
 def within_monthly_limit(annual_cents, monthly_limit):
@@ -74,19 +60,47 @@ def within_monthly_limit(annual_cents, monthly_limit):
     return annual_cents <= ceiling
 
 
+def charted(spm_unit, name, period):
+    """Identify units whose chart sets this month's income, including zero."""
+    simulation = spm_unit.simulation
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    homes = len(situation.get("spm_units", {})) or 1
+    dates = (str(period), str(period.this_year))
+    result = spm_unit.filled_array(False)
+    for dimension in situation.get("axes") or []:
+        for axis in dimension:
+            if axis.get("name") == name and str(axis.get("period")) in dates:
+                # Core repeats the original units in order at each chart point.
+                result[axis.get("index", 0) :: homes] = True
+    return result
+
+
 def annual_income_cents(spm_unit, period, parameters):
     # Preserve direct monthly inputs. For calculated income, compare before
-    # Core stores the monthly result in single precision.
-    if has_input_for_period(spm_unit.simulation, "hi_ccap_countable_income", period):
-        monthly = spm_unit("hi_ccap_countable_income", period).astype(np.float64)
-        return np.rint(monthly * 100) * MONTHS_IN_YEAR
+    # Core stores the monthly result in single precision. Core also stores zero
+    # for a home without an entry once another home enters the month.
+    name = "hi_ccap_countable_income"
+    entered = has_entry(spm_unit, name, period, "spm_units")
+    direct = np.zeros(spm_unit.count)
+    if entered.any():
+        monthly = spm_unit(name, period).astype(np.float64)
+        # A chart can set zero without an individual entry. Omitted rows
+        # also hold zero, so every nonzero amount was supplied.
+        entered |= charted(spm_unit, name, period) | (monthly != 0)
+        direct = np.rint(monthly * 100) * MONTHS_IN_YEAR
+    if entered.all():
+        return direct
 
     person = spm_unit.members
     year = period.this_year
     p = parameters(period).gov.states.hi.bessd.ccap
     # HAR 17-798.3-10(a) counts the income of the people in the family size.
     family_member = family_members(person, year, parameters)
-    student = minor_student(person, year, p)
+    student = minor_students(person, period, p)
     tanf = spm_unit("hi_ccap_tanf_income", period).astype(np.float64)
     income = np.rint(tanf * 100) * MONTHS_IN_YEAR
     for source in p.income.countable_income.sources:
@@ -109,4 +123,4 @@ def annual_income_cents(spm_unit, period, parameters):
         ):
             cents = where(student, 0, cents)
         income += spm_unit.sum(where(family_member, cents, 0))
-    return income
+    return where(entered, direct, income)

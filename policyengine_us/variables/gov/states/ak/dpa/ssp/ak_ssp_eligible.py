@@ -1,6 +1,15 @@
 from policyengine_us.model_api import *
 
 
+def _meets_non_income_rules(person, period, parameters):
+    p = parameters(period).gov.states.ak.dpa.ssp.eligibility
+    return (
+        person("is_ssi_eligible", period)
+        & (person("age", period.this_year) >= p.age_threshold)
+        & ~person.household("ak_ssp_excluded_institutional_setting", period)
+    )
+
+
 class ak_ssp_eligible(Variable):
     value_type = bool
     entity = Person
@@ -15,15 +24,10 @@ class ak_ssp_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ak.dpa.ssp.eligibility
-        return (
-            person("is_ssi_eligible", period)
-            & (person("age", period.this_year) >= p.age_threshold)
-            & ~person.household("ak_ssp_excluded_institutional_setting", period)
-        )
+        return _meets_non_income_rules(person, period, parameters)
 
-    # The modeled income-standard series begins in 2018.
-    def formula_2018(person, period, parameters):
+    # The modeled income-standard series begins in 2017.
+    def formula_2017(person, period, parameters):
         p = parameters(period).gov.states.ak.dpa.ssp.income_eligibility_standard
         claim_type = person("ak_ssp_claim_type", period)
         claim_types = claim_type.possible_values
@@ -59,6 +63,6 @@ class ak_ssp_eligible(Variable):
         annual_cents = np.rint(income * MONTHS_IN_YEAR * 100)
         limit_cents = np.floor(income_limit.astype(np.float64) * MONTHS_IN_YEAR * 100)
         apply_limit = medical | (~assisted & (period.start.year <= 2027))
-        return ak_ssp_eligible.formula(person, period, parameters) & (
+        return _meets_non_income_rules(person, period, parameters) & (
             ~apply_limit | (annual_cents <= limit_cents)
         )
