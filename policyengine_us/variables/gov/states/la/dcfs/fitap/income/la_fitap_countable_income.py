@@ -1,4 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    income_is_in_case,
+)
+
+
+def _farm_rent(person, year):
+    # B-620-39 treats rent without work by the owner as unearned.
+    rent = max_(person("farm_rent_income", year), 0)
+    if not np.any(rent > 0):
+        return rent
+    parent = person("is_tax_unit_head_or_spouse", year)
+    return where(parent & income_is_in_case(person, year), rent, 0)
 
 
 class la_fitap_countable_income(Variable):
@@ -33,6 +45,8 @@ class la_fitap_countable_income(Variable):
             period,
             ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
         )
+        farm_rent = spm_unit.sum(_farm_rent(person, period.this_year)) / MONTHS_IN_YEAR
+        income = income + farm_rent
         excluded = person("la_fitap_ssi_recipient_excluded", period)
         child_support = add(person, period, ["child_support_received"])
         previous = income - spm_unit.sum(where(excluded, child_support, 0))
@@ -89,6 +103,7 @@ class la_fitap_countable_income(Variable):
         countable = (
             spm_unit.sum(earned)
             + spm_unit.sum(unearned)
+            + farm_rent
             + where(all_children_included, adult_support, 0)
         )
         return where(applies, countable, previous)

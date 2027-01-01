@@ -1,16 +1,14 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
 
 
 def fill_blank_months(holder, period, array):
     """Apply a yearly entry only to months each person left blank."""
-    simulation = holder.simulation
-    branch = simulation.branch_name
+    branch = holder.simulation.branch_name
     for month in period.get_subperiods(MONTH):
-        values = array
-        if has_input_for_period(simulation, holder.variable.name, month):
-            entered = holder.get_array(month, branch)
-            values = np.where(entered >= 0, entered, array)
+        # Core sets entries for different periods on a copy of the population,
+        # which the simulation doesn't see. Read this holder.
+        entered = holder.get_array(month, branch)
+        values = array if entered is None else np.where(entered >= 0, entered, array)
         holder.set_input(month, values, branch)
 
 

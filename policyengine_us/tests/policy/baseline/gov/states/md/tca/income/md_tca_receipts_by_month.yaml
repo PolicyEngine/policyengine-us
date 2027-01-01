@@ -278,7 +278,7 @@
     households: *homes
   output:
     # 3900 / 52 x 4 = 300. Pay 6 x (612 - 300 x 60%).
-    # From July, 300 x 80% + 1200 x 50% = 840 fails the applicant test.
+    # From July, 300 x 80% + 2400 x 50% = 1440 fails the applicant test.
     md_tca: 2592.0000
 
 - name: Blank months give the same grant beside a family reporting every month.
@@ -499,3 +499,90 @@
     # No negative balance offsets wages. Both 52 and 52.02 give 1 x 4.
     md_tca_gross_earned_income:
       2026-07: [4.0000, 4.0000, 4.0000]
+
+- name: A yearly zero keeps eleven reported months beside a family with another period.
+  period: 2026
+  input:
+    people:
+      parent: &yearly_zero
+        age: 35
+        md_tca_business_receipts: 5720
+        md_tca_monthly_business_receipts:
+          2026: 0
+          2026-01: 520
+          2026-02: 520
+          2026-03: 520
+          2026-04: 520
+          2026-05: 520
+          2026-06: 520
+          2026-07: 520
+          2026-08: 520
+          2026-09: 520
+          2026-10: 520
+          2026-11: 520
+      child: {age: 4}
+      second: *all_year
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 520 x 12 / 52 x 4 = 480. 11 x (612 - 480 x 50%) + 612, and 12 x (612 - 600 x 50%).
+    md_tca: [4704, 3744]
+
+- name: A yearly zero keeps eleven reported months when the family is listed second.
+  period: 2026
+  input:
+    people:
+      parent: *all_year
+      child: {age: 4}
+      second: *yearly_zero
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 12 x 312, and 11 x 372 + 612.
+    md_tca: [3744, 4704]
+
+- name: A yearly amount fills only December beside a family with another period.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        md_tca_monthly_business_receipts:
+          2026: 390
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+      child: {age: 4}
+      second: *all_year
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 390 x 12 / 52 x 4 = 360. 11 x 612 + (612 - 360 x 50%), and 12 x 312.
+    md_tca: [7164, 3744]
+
+- name: A month entered as minus one takes the yearly amount beside a family with other months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        md_tca_monthly_business_receipts: {2026: 650, 2026-01: -1}
+      child: {age: 4}
+      second: *ended_in_june
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 12 x (612 - 600 x 50%), and 6 x 312 + 6 x 612.
+    md_tca: [3744, 5544]
