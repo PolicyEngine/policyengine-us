@@ -291,7 +291,9 @@
     <<: *working
     people: {<<: *workers, mother: {<<: *daughter, age: 17}}
   output:
-    wa_child_care_subsidies: 5_040  # Keep three at $63,000. 9 × 435 + 3 × 375.
+    # Keep three at $63,000, below both limits. At 17 the mother is taken to be in
+    # high school, so no copay is due (RCW 43.216.814(1), (3)(c)). 12 × 600.
+    wa_child_care_subsidies: 7_200
 
 - name: Child names nobody
   period: 2026
@@ -394,3 +396,82 @@
       other: {person_id: {2026: 3}, age: {2026: 55}, employment_income: {2026: 30_000}, wa_wccc_is_outside_family: {2026-09: false}}
   output:
     wa_wccc_countable_income: 5_250  # (33,000 + 30,000) / 12.
+
+- name: Claimed mother reports hours of work but no pay
+  period: 2026
+  input: &claimed_by_worker
+    <<: *claimed
+    people: &claimed_people
+      mother: {<<: *dependent, weekly_hours_worked_before_lsr: 20}
+      child: *child
+      other: {<<: *worker, is_tax_unit_head: true}
+  output:
+    # Hours show work. Mother and child have no income, so no copay. 12 × 600.
+    wa_child_care_subsidies: 7_200
+
+- name: Claimed mother's family reports meeting the activity test
+  period: 2026
+  input:
+    <<: *claimed_by_worker
+    people: &idle_people {<<: *claimed_people, mother: *dependent}
+    spm_units:
+      family: {<<: *trio, meets_ccdf_activity_test: true}
+  output:
+    wa_child_care_subsidies: 7_200  # No income for two, so no copay. 12 × 600.
+
+- name: Homeless family with a claimed mother keeps the grace period
+  period: 2026
+  input:
+    <<: *claimed_by_worker
+    people: *idle_people
+    households:
+      home: {<<: *home, is_homeless: true}
+  output:
+    wa_child_care_subsidies: 7_200  # Activity isn't asked and the copay is waived.
+
+- name: Claimed mother in college beside a working student with a child
+  period: 2026
+  input:
+    people:
+      mother: &in_college {<<: *dependent, is_full_time_college_student: true}
+      child: *child
+      other: &claimant {<<: *worker, is_tax_unit_head: true}
+      student: &student {person_id: 5, age: 30, employment_income: 33_000, is_full_time_student: true}
+      kid: &students_child {person_id: 6, age: 2, parent_1_id: 5, wa_wccc_provider_type: CENTER}
+    tax_units: &both_returns
+      other: {members: [other, mother, child]}
+      student: {members: [student, kid]}
+    marital_units: &all_single
+      <<: *unmarried
+      student: {members: [student]}
+      kid: {members: [kid]}
+    spm_units: {family: *trio, second: &students_unit {<<: *pair, members: [student, kid]}}
+    households: {home: *home, second: &students_home {<<: *king, members: [student, kid]}}
+  output:
+    # College counts for the mother whatever the neighbor enters. Without income
+    # 12 × 600. The student at $33,000 gets 9 × 535 + 3 × 496.
+    wa_child_care_subsidies: [7_200, 6_303]
+
+- name: Working student with a child beside a claimed mother in college
+  period: 2026
+  input:
+    people:
+      student: *student
+      kid: *students_child
+      mother: *in_college
+      child: *child
+      other: *claimant
+    tax_units: *both_returns
+    marital_units: *all_single
+    spm_units: {second: *students_unit, family: *trio}
+    households: {second: *students_home, home: *home}
+  output:
+    wa_child_care_subsidies: [6_303, 7_200]  # The same homes as above.
+
+- name: Mother is still a minor and has left school
+  period: 2026
+  input:
+    <<: *working
+    people: {<<: *workers, mother: {<<: *daughter, age: 17, is_in_k12_school: false}}
+  output:
+    wa_child_care_subsidies: 5_040  # Keep three at $63,000. 9 × 435 + 3 × 375.

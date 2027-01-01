@@ -14,9 +14,10 @@ class wa_pte_cotenant_disposable_income(Variable):
     definition_period = YEAR
     label = "Washington Senior/Disabled PTE cotenant disposable income"
     documentation = (
-        "Yearly disposable income of co-owners who live in the home and are "
-        "neither the claimant nor the spouse, and of a spouse or domestic "
-        "partner whose income is outside the claimant's return. A dependent "
+        "Yearly disposable income, Social Security included, of co-owners who "
+        "live in the home and are neither the claimant nor the spouse, and of a "
+        "spouse or domestic partner whose income is outside the claimant's "
+        "return. A dependent "
         "who owns part of the home needs an entry here, because a dependent's "
         "own income is otherwise left out."
     )

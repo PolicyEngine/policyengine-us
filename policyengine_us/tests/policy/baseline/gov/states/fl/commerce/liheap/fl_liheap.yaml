@@ -955,13 +955,12 @@
     fl_liheap_eligible: true
     fl_liheap: 350
 
-# Period 2027 carries the FY2026 rules forward as an unverified estimate (no
-# FY2027 matrix is published). Size 15: floor(0.6 x 108_122) = 64_873, and
-# floor(64_873 x 1.59) = floor(103_148.07) = 103_148. The floor uses the 2026
-# guideline: 15_960 + 14 x 5_680 = 95_480, and 1.1 x 95_480 = 105_028.
+# FY2027 matrix, size 15: floor(0.6 x 108_122) = 64_873, and
+# floor(64_873 x 1.59) = floor(103_148.07) = 103_148, as printed. The floor uses
+# the 2026 guideline: 15_960 + 14 x 5_680 = 95_480, and 1.1 x 95_480 = 105_028.
 # Threshold edge: 105_027.99 is protected (band 4, 200) and exactly 105_028 is
 # not (1.1 x 95_480 is 105_028.00000000001 in floating point).
-- name: Case 28, the 2027 carry-forward protects fifteen people below 110 percent of the 2026 guideline, with a threshold edge at the exact floor.
+- name: Case 28, FY2027 protects fifteen people below 110 percent of the 2026 guideline, with a threshold edge at the exact floor.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -1072,3 +1071,141 @@
     fl_liheap_eligible: true
     # Size 1 band one: 14,820 <= 50% x 32,155 -> base 350
     fl_liheap: 350
+
+# FY2027 matrix, effective October 1, 2026: the FY2026 bases, 250 for a member age
+# 60 or older, and 100 for a household energy cost above 14% of household income:
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
+
+# Size 1 band tops as printed: 16_867, 23_613, 28_673 and the 33_733 limit. Each
+# income and the next dollar: 350 | 300 | 250 | 200 | ineligible.
+- name: Case 32, FY2027 one-person band tops pay the printed bases.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [FL, FL, FL, FL, FL, FL, FL, FL]
+    age: [40, 40, 40, 40, 40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN,
+      CITIZEN]
+    ssi: [0, 0, 0, 0, 0, 0, 0, 0]
+    fl_tca: [0, 0, 0, 0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0, 0, 0, 0]
+    employment_income: [16_867, 16_868, 23_613, 23_614, 28_673, 28_674, 33_733, 33_734]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS,
+      NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+  output:
+    fl_liheap: [350, 300, 300, 250, 250, 200, 200, 0]
+
+# The 2026 average retired-worker benefit is 2,071 a month (SSA 2026 COLA fact
+# sheet), 24_852 a year: size 1 band three (23,614-28,673), base 250. Electricity of
+# 1_873 is EIA's 2024 Florida average residential bill, 7.5% of income. The second
+# home has no heating and pays its own cooling bill; the matrix posted for cooling
+# is the same, although FY2027 plan item 3.4 (page 12) lists 100.
+- name: Case 33, FY2027 pays the 250 older adult addition for heating and for cooling.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [FL, FL]
+    age: [70, 70]
+    immigration_status: [CITIZEN, CITIZEN]
+    ssi: [0, 0]
+    fl_tca: [0, 0]
+    snap: [0, 0]
+    social_security_retirement: [24_852, 24_852]
+    heating_type: [ELECTRICITY, NONE]
+    has_cooling_expense: [false, true]
+    pre_subsidy_electricity_expense: [1_873, 1_873]
+  output:
+    fl_liheap_countable_income: [24_852, 24_852]
+    fl_liheap_eligible: [true, true]
+    # 250 + 250
+    fl_liheap: [500, 500]
+
+# Threshold edge: wages of 15_600 are 20 hours a week at Florida's 15.00 minimum
+# wage, and 14% is 2_184. A burden of exactly 14% adds nothing and one more dollar
+# adds 100. Gas of 1_000 with electricity of 1_500 is 16.0%, although each bill alone
+# is below 14%. The fourth household has a 1_873 bill and no income. The fifth has
+# no income and its heat in the rent, so it has no energy bill. Band one base 350.
+- name: Case 34, FY2027 energy burden above 14 percent of income adds 100.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [FL, FL, FL, FL, FL]
+    age: [40, 40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    ssi: [0, 0, 0, 0, 0]
+    fl_tca: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    employment_income: [15_600, 15_600, 15_600, 0, 0]
+    heating_type: [ELECTRICITY, ELECTRICITY, NATURAL_GAS, ELECTRICITY, ELECTRICITY]
+    gas_expense: [0, 0, 1_000, 0, 0]
+    pre_subsidy_electricity_expense: [2_184, 2_185, 1_500, 1_873, 0]
+    heat_expense_included_in_rent: [false, false, false, false, true]
+  output:
+    fl_liheap: [350, 450, 450, 450, 350]
+
+# A disabled 62-year-old raising a 4-year-old grandchild on the 2025 average
+# disability benefit, 1,580 a month (18_960 a year). Size 2 band one is 22,057 or less
+# in FY2027 and 21,025 or less in FY2026. Energy bills of 900 + 1_873 = 2_773 are 14.6%
+# of income.
+- name: Case 35, FY2027 pays every addition up to the 950 maximum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 62
+        is_disabled: true
+        social_security_disability: 18_960
+        ssi: 0
+      person2:
+        age: 4
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: PROPANE
+        bottled_gas_expense: 900
+        pre_subsidy_electricity_expense: 1_873
+        fl_tca: 0
+        snap: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: FL
+  output:
+    fl_liheap_countable_income: 18_960
+    fl_liheap_eligible: true
+    # 350 + 250 older adult + 100 disabled + 150 child + 100 energy burden
+    fl_liheap: 950
+
+- name: Case 36, the same household receives the 700 maximum in FY2026 with no energy burden addition.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 62
+        is_disabled: true
+        social_security_disability: 18_960
+        ssi: 0
+      person2:
+        age: 4
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: PROPANE
+        bottled_gas_expense: 900
+        pre_subsidy_electricity_expense: 1_873
+        fl_tca: 0
+        snap: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: FL
+  output:
+    fl_liheap_countable_income: 18_960
+    fl_liheap_eligible: true
+    # 350 + 100 older adult + 100 disabled + 150 child
+    fl_liheap: 700

@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
-    named_parents,
-)
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class wa_wccc_activity_eligible(Variable):
@@ -46,11 +44,18 @@ class wa_wccc_activity_eligible(Variable):
             | is_disabled
             | person("wa_wccc_high_school_parent", period)
         )
+        # RCW 43.216.814(2) approves equivalency training through age 21. A
+        # relative who isn't the parent needs no activity at all.
+        if period.start.year >= FIRST_MODELED_YEAR:
+            # The start date and the age limit have no value before then.
+            p = parameters(period).gov.states.wa.dcyf.wccc
+            limit = p.eligibility.income.equivalency_age_limit
+            in_training = person("is_in_secondary_school", period.this_year) & (
+                person("age", period.this_year) <= limit
+            )
+            individually_eligible |= p.copay.equivalency_waiver_applies & in_training
+        # An adult outside the family needs no activity. wa_wccc_eligible asks
+        # a parent whom such an adult claims.
         outside = person("wa_wccc_is_outside_family", period)
         tested = is_head_or_spouse & ~outside
-        # A parent claimed by an excluded grandparent still needs activity.
-        # Earlier years lack the child age thresholds used to identify parents.
-        if outside.any():
-            parent, _ = named_parents(person, period)
-            tested |= person.spm_unit.any(outside) & parent & ~outside
         return spm_unit.sum(tested & ~individually_eligible) == 0

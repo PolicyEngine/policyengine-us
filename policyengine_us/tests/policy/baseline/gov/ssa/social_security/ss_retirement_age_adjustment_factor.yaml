@@ -86,3 +86,35 @@
     # 4 * 0.03 = 0.12
     # Factor: 1 + 0.12 = 1.12
     ss_retirement_age_adjustment_factor: 1.12
+
+- name: 36 and 60 months early give exactly 20 and 30 percent
+  period: 2024
+  # Tight enough to catch rates stored at eight decimal places
+  absolute_error_margin: 0.00000004
+  input:
+    people:
+      claims_at_64:
+        age: 64
+      claims_at_62:
+        age: 62
+    households:
+      household:
+        members: [claims_at_64, claims_at_62]
+  output:
+    # 42 U.S.C. 402(q)(9): 36 x 5/9% = 20%; 24 x 5/12% = 10% more
+    ss_retirement_age_adjustment_factor: [0.8, 0.7]
+
+- name: A birthday on January 1, 1925 earns the delayed credit of 1924
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      born_january_1: {age: 101, ss_claiming_age: 69, social_security_birth_month: 1, social_security_birth_day: 1}
+      born_january_2: {age: 101, ss_claiming_age: 69, social_security_birth_month: 1, social_security_birth_day: 2}
+    households:
+      home_1: {members: [born_january_1]}
+      home_2: {members: [born_january_2]}
+  output:
+    # Full retirement age 65, so 4 years. POMS RS 00615.692D: births through
+    # 01/01/1925 get 3 percent a year, later ones 3.5 percent.
+    ss_retirement_age_adjustment_factor: [1.12, 1.14]

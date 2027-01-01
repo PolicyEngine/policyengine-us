@@ -15,7 +15,9 @@ class or_tax_before_credits_in_prior_year(Variable):
         "year or did not file an Oregon return for it. If you enter a value "
         "for any tax unit, enter one for every tax unit in the simulation. "
         "Omitted units then get zero.\n\n"
-        "When no unit supplies a value, the model uses this year's "
+        "When no unit supplies an amount, set or_no_prior_year_tax to true "
+        "to report zero for an individual tax unit. For units with a false "
+        "or blank report, the model uses this year's "
         "or_income_tax_before_credits. Unlike the statutory kicker, this "
         "estimate changes with current-year income and deductions. After the "
         "kicker, a change in tax before credits counts at one minus the kicker "
@@ -37,4 +39,5 @@ class or_tax_before_credits_in_prior_year(Variable):
         # and microsimulation inputs usually cover a single year, so reading
         # period.last_year would return 0; the current-year liability is used
         # as a proxy instead. An explicit input overrides this formula.
-        return tax_unit("or_income_tax_before_credits", period)
+        no_prior_tax = tax_unit("or_no_prior_year_tax", period)
+        return where(no_prior_tax, 0, tax_unit("or_income_tax_before_credits", period))
