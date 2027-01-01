@@ -5,7 +5,6 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
-    has_parent_ids,
     household_member_indices,
     linked_child_count,
 )
@@ -26,23 +25,71 @@ def qualifying_child(person, period, parameters):
 
 
 def may_have_own_child(person, period, parameters):
-    """Whether a child at home may be the person's own and no entry tells.
+    """Whether a child at home may be the person's own and no entry settles it.
 
-    This is about people on somebody else's return. For the head and spouse
-    is_related_to_head_or_spouse tells whose child it is.
+    This is about people on somebody else's return. For the head and spouse the
+    exception already takes every related person at home for their child.
     """
-    entered = reported(person, "own_children_in_household", period) | reported(
-        person, "medicaid_home_equity_limit_family_exception", period
+    # A count settles it only if the children whose IDs name the person fill it.
+    count = person("own_children_in_household", period)
+    filled = count <= linked_child_count(person, period)
+    settled = (reported(person, "own_children_in_household", period) & filled) | (
+        reported(person, "medicaid_home_equity_limit_family_exception", period)
     )
-    unnamed = qualifying_child(person, period, parameters) & ~has_parent_ids(
-        person, period
+    # A single ID leaves the other parent unknown.
+    open_id = (person("parent_1_id", period) == 0) | (
+        person("parent_2_id", period) == 0
     )
+    possible = qualifying_child(person, period, parameters) & open_id
     age = person("age", period)
-    youngest = person.household.min(where(unnamed, age, np.inf))
+    youngest = person.household.min(where(possible, age, np.inf))
     return (
-        ~entered
+        ~settled
         & ~person("is_tax_unit_head_or_spouse", period)
         & (age - youngest >= PARENT_AGE_GAP)
+    )
+
+
+def family_exception(person, period, parameters):
+    """Whether a spouse or a qualifying child at home lifts the limit."""
+    receives_long_term_care = person(
+        "receives_medicaid_long_term_care_services", period
+    )
+    is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+    has_resident_spouse = person.marital_unit.nb_persons() == 2
+    qualifying = qualifying_child(person, period, parameters)
+    # Treat related household members as the head's or spouse's children.
+    # Parent ids show the owner's own child on any return.
+    related = person("is_related_to_head_or_spouse", period) & qualifying
+    has_related_child = person.household.sum(related) > related
+    has_own_child = linked_child_count(person, period, qualifying) > 0
+    # The remaining count must include a qualifying child if it exceeds
+    # the number of possible unlinked children who do not qualify.
+    unnamed = person("own_children_in_household", period) - linked_child_count(
+        person, period
+    )
+    if np.any(unnamed > 0):
+        own_index = np.arange(person.count)
+        age = person("age", period)
+        first, second = co_resident_parent_indices(person, period)
+        open_id = (person("parent_1_id", period) == 0) | (
+            person("parent_2_id", period) == 0
+        )
+        has_qualifying = np.zeros(person.count, dtype=bool)
+        nonqualifying = np.zeros(person.count, dtype=int)
+        for member in household_member_indices(person):
+            candidate = (
+                (member >= 0)
+                & (age - age[member] >= PARENT_AGE_GAP)
+                & open_id[member]
+                & (first[member] != own_index)
+                & (second[member] != own_index)
+            )
+            has_qualifying |= candidate & qualifying[member]
+            nonqualifying += candidate & ~qualifying[member]
+        has_own_child |= has_qualifying & (unnamed > nonqualifying)
+    return receives_long_term_care & (
+        has_resident_spouse | (is_head_or_spouse & has_related_child) | has_own_child
     )
 
 
@@ -54,47 +101,7 @@ class medicaid_home_equity_limit_family_exception(Variable):
     reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f-2"
 
     def formula(person, period, parameters):
-        receives_long_term_care = person(
-            "receives_medicaid_long_term_care_services", period
-        )
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        has_resident_spouse = person.marital_unit.nb_persons() == 2
-        qualifying = qualifying_child(person, period, parameters)
-        # Treat related household members as the head's or spouse's children.
-        # Parent ids show the owner's own child on any return.
-        related = person("is_related_to_head_or_spouse", period) & qualifying
-        has_related_child = person.household.sum(related) > related
-        has_own_child = linked_child_count(person, period, qualifying) > 0
-        # The remaining count must include a qualifying child if it exceeds
-        # the number of possible unlinked children who do not qualify.
-        unnamed = person("own_children_in_household", period) - linked_child_count(
-            person, period
-        )
-        if np.any(unnamed > 0):
-            own_index = np.arange(person.count)
-            age = person("age", period)
-            first, second = co_resident_parent_indices(person, period)
-            open_id = (person("parent_1_id", period) == 0) | (
-                person("parent_2_id", period) == 0
-            )
-            has_qualifying = np.zeros(person.count, dtype=bool)
-            nonqualifying = np.zeros(person.count, dtype=int)
-            for member in household_member_indices(person):
-                candidate = (
-                    (member >= 0)
-                    & (age - age[member] >= PARENT_AGE_GAP)
-                    & open_id[member]
-                    & (first[member] != own_index)
-                    & (second[member] != own_index)
-                )
-                has_qualifying |= candidate & qualifying[member]
-                nonqualifying += candidate & ~qualifying[member]
-            has_own_child |= has_qualifying & (unnamed > nonqualifying)
-        return receives_long_term_care & (
-            has_resident_spouse
-            | (is_head_or_spouse & has_related_child)
-            | has_own_child
-        )
+        return family_exception(person, period, parameters)
 
 
 def resident_family_exception(person, period, parameters):
@@ -106,8 +113,6 @@ def resident_family_exception(person, period, parameters):
     exception = person(name, period)
     entered = reported(person, name, period)
     if np.any(entered):
-        calculated = medicaid_home_equity_limit_family_exception.formula(
-            person, period, parameters
-        )
+        calculated = family_exception(person, period, parameters)
         exception = where(entered, exception, calculated)
     return exception

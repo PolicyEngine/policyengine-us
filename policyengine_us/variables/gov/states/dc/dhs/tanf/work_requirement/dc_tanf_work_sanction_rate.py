@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     dc_tanf_earlier_sanction_rate,
     dc_tanf_parent_entries,
     dc_tanf_receives_ssi,
+    dc_tanf_unrelated_child,
 )
 
 
@@ -33,8 +34,8 @@ class dc_tanf_work_sanction_rate(Variable):
         # what the model adds for them, so with such income the later date stays.
         person = spm_unit.members
         member = person("dc_tanf_is_assistance_unit_member", period)
-        gac_child = person("dc_gac_eligible_child", period)
-        everybody_in = ~spm_unit.any(~member & ~gac_child)
+        unrelated_child = dc_tanf_unrelated_child(person, period)
+        everybody_in = ~spm_unit.any(~member & ~unrelated_child)
         receives_ssi = dc_tanf_receives_ssi(person, period)
         child = person("dc_pap_eligible_child", period)
         income = add(
@@ -52,7 +53,7 @@ class dc_tanf_work_sanction_rate(Variable):
             & person("is_tax_unit_head_or_spouse", period)
             & ~person.tax_unit.any(child)
         )
-        related_child = child & ~gac_child
+        related_child = child & ~unrelated_child
         age = person("age", period.this_year)
         youngest_age = spm_unit.min(where(related_child, age, np.inf))
         grown_child = (
@@ -102,4 +103,17 @@ class dc_tanf_work_sanction_rate(Variable):
         # the sanction proxy to enrolled recipients, where we at least observe TANF
         # participation and can use work-requirement status as a continuing-case proxy.
         sanctioned = enrolled & ~meets_work_requirements
-        return where(sanctioned, rate, 0)
+        inferred = where(sanctioned, rate, 0)
+        # An entry settles it. A sanction can also stay on a family that applies again
+        # (§ 4-205.19f(f)(2)). If the model may count an adult who isn't in the unit by
+        # law, the inferred cut takes off a part of that, so it stays there.
+        sanction = spm_unit("dc_tanf_work_sanction", period)
+        statuses = sanction.possible_values
+        ruled_out = (sanction == statuses.NONE) & ~spm_unit(
+            "dc_tanf_unit_is_open", period
+        )
+        return select(
+            [sanction == statuses.IMPOSED, ruled_out],
+            [rate, 0],
+            default=inferred,
+        )

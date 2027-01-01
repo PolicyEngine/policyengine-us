@@ -2,12 +2,12 @@
 # From October 2024:
 # New applicants (not enrolled): monthly countable income <= 41% SMI (intake).
 # Enrolled families: monthly countable income <= 49% SMI (renewal/redetermination).
-# Earlier dates carry their own shares; see the cases at the end of this file.
-# The 85% SMI federal mid-certification protection (45 CFR 98.21) is not modeled
-# because we don't track certification periods at the moment.
+# Earlier dates use the shares and poverty-guideline exceptions tested below.
+# An open certificate uses the 85% SMI ceiling between determinations.
 # Family of 3, period 2025-01 -> monthly SMI = 6_721.82:
-#   intake  limit = 0.41 * 6_721.82 = 2_755.95/mo  (annual 33_071)
-#   renewal limit = 0.49 * 6_721.82 = 3_293.69/mo  (annual 39_524)
+#   intake  limit = 0.41 * 6_721.82 = 2_755.9462 -> $2,756/mo
+#   renewal limit = 0.49 * 6_721.82 = 3_293.6918 -> $3,294/mo
+# MS 316 rounds monthly countable income to the nearest dollar, halves up.
 
 - name: New applicant below the 41% intake limit is income-eligible.
   period: 2025-01
@@ -30,7 +30,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 30_000 / 12 = 2_500/mo <= 2_755.95 intake limit -> eligible
+    # 30_000 / 12 = 2_500/mo <= 2_756 intake limit -> eligible
     nv_ccdp_income_eligible: true
 
 - name: New applicant above the 41% intake limit is not income-eligible.
@@ -54,7 +54,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 40_000 / 12 = 3_333/mo > 2_755.95 intake limit -> ineligible
+    # 40_000 / 12 rounds to 3_333/mo > 2_756 intake limit -> ineligible
     nv_ccdp_income_eligible: false
 
 - name: Enrolled family between intake and renewal limits stays income-eligible.
@@ -78,7 +78,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 38_000 / 12 = 3_166.67/mo > 2_755.95 intake but <= 3_293.69 renewal
+    # 38_000 / 12 rounds to 3_167/mo > 2_756 intake but <= 3_294 renewal
     # ceiling -> enrolled family is still eligible (would fail as a new applicant)
     nv_ccdp_income_eligible: true
 
@@ -103,14 +103,13 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 42_000 / 12 = 3_500/mo > 3_293.69 renewal ceiling -> ineligible
+    # 42_000 / 12 = 3_500/mo > 3_294 renewal ceiling -> ineligible
     nv_ccdp_income_eligible: false
 
 # Edge cases: intake (41% SMI) and renewal (49% SMI) boundaries.
 # The comparison is `monthly countable income <= limit` (inclusive <=).
 # Family of 3, period 2025-01: monthly SMI = 6_721.82.
-#   intake  limit = 0.41 * 6_721.82 = 2_755.9462/mo
-#   renewal limit = 0.49 * 6_721.82 = 3_293.6918/mo
+# The chart gives $2,756 at intake and $3,294 at renewal.
 
 - name: New applicant just below the 41% intake limit is income-eligible.
   period: 2025-01
@@ -133,7 +132,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 33_000 / 12 = 2_750.00/mo <= 2_755.9462 intake limit -> eligible
+    # 33_000 / 12 = 2_750.00/mo <= 2_756 intake limit -> eligible
     nv_ccdp_income_eligible: true
 
 - name: New applicant just above the 41% intake limit is not income-eligible.
@@ -157,7 +156,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 33_120 / 12 = 2_760.00/mo > 2_755.9462 intake limit -> ineligible
+    # 33_120 / 12 = 2_760.00/mo > 2_756 intake limit -> ineligible
     nv_ccdp_income_eligible: false
 
 - name: Enrolled family just below the 49% renewal ceiling stays income-eligible.
@@ -181,7 +180,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 39_480 / 12 = 3_290.00/mo <= 3_293.6918 renewal ceiling -> eligible
+    # 39_480 / 12 = 3_290.00/mo <= 3_294 renewal ceiling -> eligible
     nv_ccdp_income_eligible: true
 
 - name: Enrolled family just above the 49% renewal ceiling is not income-eligible.
@@ -205,7 +204,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 39_540 / 12 = 3_295.00/mo > 3_293.6918 renewal ceiling -> ineligible
+    # 39_540 / 12 = 3_295.00/mo > 3_294 renewal ceiling -> ineligible
     nv_ccdp_income_eligible: false
 
 - name: Zero income is income-eligible.
@@ -228,7 +227,7 @@
         members: [person1, person2, person3]
         state_code: NV
   output:
-    # 0 <= 2_755.9462 intake limit -> eligible
+    # 0 <= 2_756 intake limit -> eligible
     nv_ccdp_income_eligible: true
 
 - name: Negative self-employment income with no deductions is income-eligible.
@@ -307,8 +306,8 @@
         state_code: NV
   output:
     # Family of 8: monthly SMI = 96_026 * 1.38 / 12 = 11_042.99.
-    # intake limit = 0.41 * 11_042.99 = 4_527.63/mo.
-    # 50_000 / 12 = 4_166.67/mo <= 4_527.63 -> eligible.
+    # intake limit = 0.41 * 11_042.99 = 4_527.6259 -> $4,528/mo.
+    # 50_000 / 12 rounds to 4_167/mo <= 4_528 -> eligible.
     nv_ccdp_income_eligible: true
 
 - name: Through 2017 a new applicant of three qualifies up to 85% of SMI.
@@ -919,7 +918,7 @@
         state_code:
           2024: NV
   output:
-    # 49% * 96_026 * 0.84 / 12 = 3_293.69.
+    # 49% * 96_026 * 0.84 / 12 = 3_293.6918, rounded to $3,294.
     nv_ccdp_income_eligible: false
 
 - name: Under the October 2026 chart a new applicant of 3 at $3,014 qualifies.
@@ -2791,3 +2790,36 @@
   output:
     # NWLC prints $54,528 a year from October 2019, 12 * 4_544, from a limit of 4_543.78.
     nv_ccdp_income_eligible: [true, false]
+
+- name: The traditional income test rounds to the published intake limit.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 34_683}
+      child: {age: 2, immigration_status: CITIZEN}
+      sibling: {age: 15, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [adult, child, sibling]}
+    households:
+      home: {members: [adult, child, sibling], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $34,683 / 12 = $2,890.25, rounded to the three-person limit of $2,890.
+    nv_ccdp_income_eligible: true
+
+- name: An open certificate uses the rounded 85% limit separately for the family and the placement.
+  period: 2025-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 55_500}
+      own: {age: 4, immigration_status: CITIZEN}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 42_444}
+    spm_units:
+      unit: {members: [adult, own, foster], nv_ccdp_in_certification_period: true}
+    households:
+      home: {members: [adult, own, foster], state_code: NV}
+  output:
+    # The pair earns $55,500 / 12 = $4,625, the rounded 85% limit for two.
+    # The placement earns $42,444 / 12 = $3,537. Its $96,026 x 0.52 x 0.85 / 12
+    # ceiling rounds from $3,536.958 to $3,537 under the October 2024 chart.
+    nv_ccdp_income_eligible: true
+    nv_ccdp_protective_care_income_eligible: [false, false, true]

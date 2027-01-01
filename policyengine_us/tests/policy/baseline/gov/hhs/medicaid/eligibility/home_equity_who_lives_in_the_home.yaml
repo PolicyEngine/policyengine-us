@@ -279,6 +279,8 @@
   output: &child_exemption
     is_medicaid_long_term_care_home_equity_eligible: [true, true, true, true]
 
+# One reported child can be either of the two. So the federal maximum, $1,130,000,
+# stays the limit, as if nothing were entered.
 - name: Annual child count screen with one reported child who could be 22
   period: 2026
   input:
@@ -286,9 +288,7 @@
     people:
       <<: *partner_family
       owner: {<<: *dependent_owner, own_children_in_household: 1}
-  output: &no_child_exemption
-    # The count alone cannot establish that the younger child is the owner's.
-    is_medicaid_long_term_care_home_equity_eligible: [true, false, true, true]
+  output: *child_exemption
 
 # With both children reported, only the younger one can be under 21.
 - name: Annual child count screen with children of 20 and 22
@@ -303,7 +303,8 @@
   input:
     <<: *two_children
     people: {<<: *partner_family, younger: {<<: *younger_child, age: 21}}
-  output: *no_child_exemption
+  output: &no_child_exemption
+    is_medicaid_long_term_care_home_equity_eligible: [true, false, true, true]
 
 - name: Annual child count screen with two children of 22
   period: 2026
@@ -380,6 +381,7 @@
     medicaid_home_equity_limit_family_exception: [false, true, false]
     is_medicaid_long_term_care_home_equity_eligible: [true, true, true]
 
+# A parent ID of 0 means unknown, so the owner can be the second parent.
 - name: Annual home screen with only the partner named as the child's parent
   period: 2026
   input:
@@ -388,7 +390,7 @@
       partner: *silent_partner
       owner: *silent_owner
       child: {<<: *silent_child, parent_1_id: 1}
-  output: *not_the_owners
+  output: *may_be_the_owners
 
 - name: Annual home screen with no family exception entered for the owner
   period: 2026
@@ -500,3 +502,72 @@
       couple: {<<: *couple, state_code: TX}
   output:
     is_medicaid_long_term_care_home_equity_eligible: [false, true, true]
+
+# A second parent ID answers what one ID leaves open. The parent with ID 90 lives
+# elsewhere, so the second family's child isn't the owner's.
+- name: Annual home screen with one parent ID before a family with both
+  period: 2026
+  input:
+    people:
+      partner: *silent_partner
+      owner: *silent_owner
+      child: &half_named_child {<<: *silent_child, parent_1_id: 1}
+      partner_2: &second_partner {<<: *silent_partner, person_id: 11}
+      owner_2: &second_owner {<<: *silent_owner, person_id: 12}
+      partners_child: &named_child {<<: *silent_child, person_id: 13, parent_1_id: 11, parent_2_id: 90}
+    tax_units: {a: *silent_family, b: *answered_family}
+    households:
+      a: {<<: *silent_family, state_code: TX}
+      b: {<<: *answered_family, state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true, true, false, true]
+
+- name: Annual home screen with one parent ID after a family with both
+  period: 2026
+  input:
+    people:
+      partner_2: *second_partner
+      owner_2: *second_owner
+      partners_child: *named_child
+      partner: *silent_partner
+      owner: *silent_owner
+      child: *half_named_child
+    tax_units: {b: *answered_family, a: *silent_family}
+    households:
+      b: {<<: *answered_family, state_code: TX}
+      a: {<<: *silent_family, state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false, true, true, true, true]
+
+- name: Annual home screen above the maximum with only the partner named
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: *silent_partner
+      owner: {<<: *silent_owner, home_equity: 1_130_001}
+      child: *half_named_child
+  output: *not_the_owners
+
+- name: Annual child count screen above the maximum with one reported child of two
+  period: 2026
+  input:
+    <<: *two_children
+    people:
+      <<: *partner_family
+      owner: {<<: *dependent_owner, own_children_in_household: 1, home_equity: 1_130_001}
+  output: *no_child_exemption
+
+# The child of 22 names the owner and is the one reported child. So the child of 10
+# isn't the owner's.
+- name: Annual child count screen with the reported child named by an ID
+  period: 2026
+  input:
+    <<: *two_children
+    people:
+      <<: *partner_family
+      owner: {<<: *dependent_owner, own_children_in_household: 1}
+      older: {age: 22, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 2}
+  output: *no_child_exemption

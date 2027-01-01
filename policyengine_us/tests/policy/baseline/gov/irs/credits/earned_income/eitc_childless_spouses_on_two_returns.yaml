@@ -1,0 +1,366 @@
+# IRC 32(d)(1) requires a joint return. The exception from 2021 needs a child.
+# In 2026, min($664, 7.65% × $9,000) = $664 per eligible single filer.
+- &base
+  name: Spouses without children filing two returns lose both credits
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &adults
+      a: &a {person_id: 1, age: 40, employment_income: 9000, is_tax_unit_head: true}
+      b: &b {person_id: 2, age: 38, employment_income: 9000, is_tax_unit_head: true}
+    tax_units: &returns
+      a: {members: [a]}
+      b: {members: [b]}
+    marital_units:
+      ab: {members: [a, b]}
+    households: &texas
+      home: {members: [a, b], state_code: TX}
+  output:
+    eitc_childless_filer_with_spouse_on_another_return: [true, true]
+    eitc_marital_eligible: [false, false]
+    filing_status: [SINGLE, SINGLE]
+    eitc: [0.0000, 0.0000]
+
+- <<: *base
+  name: Only one spouse would be below the income limit
+  input:
+    <<: *home
+    people:
+      a: *a
+      b: {<<: *b, employment_income: 60000}
+
+- <<: *base
+  name: Living apart without a child does not qualify either spouse
+  input:
+    <<: *home
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b], state_code: TX}
+
+- <<: *base
+  name: Neither spouse qualifies in the first year of the exception
+  period: 2021  # 15.3% × $9,000 = $1,377 each before the marital test.
+
+- <<: *base
+  name: Joint filing was also required before the exception
+  period: 2020  # min($538, 7.65% × $8,000) = $538 each before the test.
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, employment_income: 8000}
+      b: {<<: *b, employment_income: 8000}
+
+- <<: *base
+  name: Only the return without a qualifying child is affected
+  input:
+    people:
+      a: {<<: *a, employment_income: 30000}
+      b: *b
+      child: {person_id: 3, age: 8, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [a, child]}
+      b: {members: [b]}
+    marital_units:
+      ab: {members: [a, b]}
+      child: {members: [child]}
+    households:
+      home: {members: [a, b, child], state_code: TX}
+  output:
+    eitc_childless_filer_with_spouse_on_another_return: [false, true]
+    # IRC 2(b)(1) and 7703(b)(3): the parent shares the home with the spouse, so
+    # files separately. IRC 32(d)(2) has no exception for spouses living together.
+    eitc_marital_eligible: [false, false]
+    filing_status: [SEPARATE, SINGLE]
+    eitc: [0.0000, 0.0000]
+
+- <<: *base
+  name: Unmarried adults each keep the maximum
+  input:
+    <<: *home
+    marital_units: *returns
+  output: &eligible
+    eitc_childless_filer_with_spouse_on_another_return: [false, false]
+    eitc_marital_eligible: [true, true]
+    filing_status: [SINGLE, SINGLE]
+    eitc: [664.0000, 664.0000]
+
+- <<: *base
+  name: Omitted marital units do not pair people across returns
+  input:
+    people: *adults
+    tax_units: *returns
+    households: *texas
+  output: *eligible
+
+# IRC 7703(a)(2) treats both as unmarried whichever person reports the decree.
+- <<: *base
+  name: First adult reports the decree
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, is_separated_under_decree: true}
+      b: *b
+  output: *eligible
+
+- <<: *base
+  name: Second adult reports the decree
+  input:
+    <<: *home
+    people:
+      a: *a
+      b: {<<: *b, is_separated_under_decree: true}
+  output: *eligible
+
+- <<: *base
+  name: A parent and adult son in one marital unit are not spouses
+  input:
+    <<: *home
+    people:
+      a: &parent {<<: *a, age: 55}
+      b: &son {<<: *b, age: 26, parent_1_id: 1}
+  output: *eligible
+
+- <<: *base
+  name: The son comes first
+  input:
+    <<: *home
+    people:
+      b: *son
+      a: *parent
+    marital_units:
+      ab: {members: [b, a]}
+  output: *eligible
+
+- <<: *base
+  name: Joint filers keep one credit
+  input:
+    <<: *home
+    people:
+      a: *a
+      b: {<<: *b, is_tax_unit_head: false, is_tax_unit_spouse: true}
+    tax_units:
+      joint: {members: [a, b]}
+  output:
+    eitc_childless_filer_with_spouse_on_another_return: false
+    eitc_marital_eligible: true
+    filing_status: JOINT
+    eitc: 664.0000  # $18,000 is below the $18,140 joint phaseout start.
+
+- <<: *base
+  name: Explicit separate filing already prevents both credits
+  input:
+    <<: *home
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+  output: &separate
+    eitc_childless_filer_with_spouse_on_another_return: [true, true]
+    eitc_marital_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+    eitc: [0.0000, 0.0000]
+
+- <<: *base
+  name: Separation without a decree already prevents both credits
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, is_separated: true}
+      b: {<<: *b, is_separated: true}
+  output: *separate
+
+- <<: *base
+  name: Married pair before unmarried pair
+  input: &mixed
+    people: &four
+      <<: *adults
+      c: &c {<<: *a, person_id: 3}
+      d: &d {<<: *b, person_id: 4}
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    households:
+      first: {members: [a, b], state_code: TX}
+      second: {members: [c, d], state_code: TX}
+  output: &first_pair
+    eitc_childless_filer_with_spouse_on_another_return: [true, true, false, false]
+    eitc_marital_eligible: [false, false, true, true]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    eitc: [0.0000, 0.0000, 664.0000, 664.0000]
+
+- <<: *base
+  name: Unmarried pair before married pair
+  input:
+    <<: *mixed
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      cd: {members: [c, d]}
+  output:
+    eitc_childless_filer_with_spouse_on_another_return: [false, false, true, true]
+    eitc_marital_eligible: [true, true, false, false]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    eitc: [664.0000, 664.0000, 0.0000, 0.0000]
+
+- <<: *base
+  name: A decree in the second household affects only that couple
+  input:
+    <<: *mixed
+    people:
+      <<: *four
+      d: {<<: *d, is_separated_under_decree: true}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+  output: *first_pair
+
+# IRC 6012 gives a married person on a separate return no exception, so each
+# spouse with gross income must file, although $9,000 is below the $16,100
+# standard deduction for a single filer in 2026.
+- <<: *base
+  name: Both spouses are required to file
+  output:
+    tax_unit_is_required_to_file: [true, true]
+    tax_unit_is_filer: [true, true]
+
+- <<: *base
+  name: Unmarried adults with the same wages are not required to file
+  input:
+    <<: *home
+    marital_units: *returns
+  output: &not_required
+    tax_unit_is_required_to_file: [false, false]
+    tax_unit_is_filer: [true, true]  # They file for the $664 credits.
+
+- <<: *base
+  name: Spouses separated under a decree are not required to file
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, is_separated_under_decree: true}
+      b: *b
+  output: *not_required
+
+- <<: *base
+  name: One dollar of gross income requires a separate return but none does not
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, employment_income: 1}
+      b: {<<: *b, employment_income: 0}
+  output:
+    tax_unit_is_required_to_file: [true, false]
+
+- <<: *base
+  name: The limit for a separate return in 2017 is the $4,050 exemption amount
+  period: 2017
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, employment_income: 4050}
+      b: {<<: *b, employment_income: 4049}
+  output:
+    tax_unit_is_required_to_file: [true, false]
+    eitc: [0.0000, 0.0000]
+
+# 42 CFR 435.603(f)(1) and (f)(4): a spouse who files a separate return has a
+# household of two, the filer and the co-resident spouse. The child on the
+# other return doesn't count.
+- <<: *base
+  name: The low-paid spouse of a Missouri parent stays above the Medicaid limit
+  input:
+    people:
+      a: {<<: *a, employment_income: 24000}
+      b: *b
+      child: &insured
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+        has_esi: true
+    tax_units: &parent_and_spouse
+      a: {members: [a, child]}
+      b: {members: [b]}
+    marital_units: &spouses_and_child
+      ab: {members: [a, b]}
+      child: {members: [child]}
+    households: &missouri
+      home: {members: [a, b, child], state_code: MO}
+  output:
+    people:
+      b:
+        medicaid_household_size: 2
+        # ($24,000 + $9,000) / $21,640 = 1.5250, over the 1.38 limit.
+        medicaid_income_level: 1.5250
+        is_adult_for_medicaid: false
+
+- <<: *base
+  name: A working teenager on the other return does not cost the spouse Medicaid
+  input:
+    people:
+      a: {<<: *a, employment_income: 18000}
+      b: *b
+      child: {<<: *insured, age: 17, employment_income: 18000}
+    tax_units: *parent_and_spouse
+    marital_units: *spouses_and_child
+    households: *missouri
+  output:
+    people:
+      b:
+        medicaid_household_size: 2
+        # ($18,000 + $9,000) / $21,640 = 1.2477, under the 1.38 limit.
+        medicaid_income_level: 1.2477
+        is_adult_for_medicaid: true
+
+# Before 2021, IRC 32(d) read all of IRC 7703. A head of household whose spouse
+# lived elsewhere for the last six months is unmarried under 7703(b). The
+# 25-year-old son is a dependent but not an EITC qualifying child.
+- <<: *base
+  name: A parent living apart keeps the credit before 2021
+  period: 2017  # min($510, 7.65% × $8,000 = $612) = $510.
+  input: &apart
+    people:
+      a: {<<: *a, age: 50, employment_income: 8000}
+      b: {<<: *b, employment_income: 30000}
+      son: {person_id: 3, age: 25, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      a:
+        members: [a, son]
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_spouses_lived_apart_last_six_months: true
+      b: {members: [b]}
+    marital_units:
+      ab: {members: [a, b]}
+      son: {members: [son]}
+    households:
+      first: {members: [a, son], state_code: TX}
+      second: {members: [b], state_code: TX}
+  output:
+    eitc_childless_filer_with_spouse_on_another_return: [false, true]
+    eitc: [510.0000, 0.0000]
+
+- <<: *base
+  name: The same parent living with the spouse does not qualify
+  period: 2017
+  input:
+    <<: *apart
+    tax_units:
+      a: {members: [a, son], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [b]}
+    households:
+      home: {members: [a, b, son], state_code: TX}
+  output: &both_married
+    eitc_childless_filer_with_spouse_on_another_return: [true, true]
+    eitc: [0.0000, 0.0000]
+
+- <<: *base
+  name: From 2021 living apart needs a qualifying child
+  period: 2021  # 15.3% × $8,000 = $1,224 before the marital test.
+  input: *apart
+  output: *both_married
