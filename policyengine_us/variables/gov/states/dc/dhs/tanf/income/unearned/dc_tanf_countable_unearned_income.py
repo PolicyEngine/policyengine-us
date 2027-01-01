@@ -71,7 +71,8 @@ class dc_tanf_countable_unearned_income(Variable):
             _, shown, _, _ = dc_tanf_parent_entries(person, period, related)
             other = member & ~children & ~shown & (given <= 0)
             pay = person("dc_tanf_earned_income_after_disregard_person", period)
-            counted = spm_unit.sum((pay + unearned_income) * other)
+            # A loss cannot offset a contribution or create one in another home.
+            counted = max_(spm_unit.sum((pay + unearned_income) * other), 0)
             total_unearned_income = total_unearned_income - min_(
                 spm_unit.sum(given), counted
             )

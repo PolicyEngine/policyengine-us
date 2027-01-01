@@ -173,3 +173,61 @@
   output:
     # 12 x ($803 - $374), 6 x $629 + 6 x $0, 6 x $129 + 6 x $629.
     dc_tanf: [5_148.0000, 3_774.0000, 4_548.0000]
+
+# $1,920 / 12 = $160 of wages, all disregarded. With one parent ID the
+# model keeps the brother and his loss: $803 - $2,400 / 12 + $1,200 / 12
+# = $703. The second ID excludes him and gives the $629 - $200 = $429 due.
+- name: Household evidence, a rental loss alone with one parent ID.
+  period: 2026
+  input:
+    <<: *open
+    people:
+      mother: &pension {age: 35, person_id: 1, employment_income: 1_920, weekly_hours_worked: 35, pension_income: 2_400}
+      child: *child
+      brother: &loss {age: 30, person_id: 3, rental_income: -1_200}
+  output: {dc_tanf: {2026-01: 703.0000}}
+
+- name: Household evidence, a rental loss beside a contribution.
+  period: 2026
+  input: &loss_first
+    people: &loss_people
+      m1: *pension
+      c1: *child
+      b1: *loss
+      m3: *m3
+      c3: *c3
+      b3: *b3
+    tax_units: {f1: *f1, s1: *s1, f3: *f3, s3: *s3}
+    spm_units: {u1: *u1, u3: *u3}
+    households: {h1: *h1, h3: *h3}
+  # The other brother's $6,408 / 12 - $160 = $374 covers $200. $803 - $374 = $429.
+  output: {dc_tanf: {2026-01: [703.0000, 429.0000]}}
+
+- name: Household evidence, the contribution comes first.
+  period: 2026
+  input: &loss_last
+    people: &last_people
+      m3: *m3
+      c3: *c3
+      b3: *b3
+      m1: *pension
+      c1: *child
+      b1: *loss
+    tax_units: {f3: *f3, s3: *s3, f1: *f1, s1: *s1}
+    spm_units: {u3: *u3, u1: *u1}
+    households: {h3: *h3, h1: *h1}
+  output: {dc_tanf: {2026-01: [429.0000, 703.0000]}}  # $803 - $374, $803 - $200 + $100.
+
+- name: Household evidence, two IDs exclude the loss beside a contribution.
+  period: 2026
+  input:
+    <<: *loss_first
+    people: {<<: *loss_people, c1: *named}
+  output: {dc_tanf: {2026-01: [429.0000, 429.0000]}}  # $629 - $200, $803 - $374.
+
+- name: Household evidence, two IDs exclude the loss with the contribution first.
+  period: 2026
+  input:
+    <<: *loss_last
+    people: {<<: *last_people, c1: *named}
+  output: {dc_tanf: {2026-01: [429.0000, 429.0000]}}  # $803 - $374, $629 - $200.
