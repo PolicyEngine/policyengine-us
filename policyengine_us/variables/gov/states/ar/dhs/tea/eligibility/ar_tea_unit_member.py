@@ -22,7 +22,8 @@ class ar_tea_unit_member(Variable):
         "Parents in jail for more than 45 days stay out when two consecutive "
         "full months show the absence, another caretaker remains at home "
         "and no other TEA family shares the unit. A family on TEA keeps the "
-        "grant for the month in which they leave. "
+        "grant for the month in which they leave. For January, the calculation "
+        "needs is_incarcerated for the preceding December to establish departure. "
         "Without a qualifying child there is no grant. Then this marks every "
         "adult without SSI, whatever their status, for the amounts shown."
     )

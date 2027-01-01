@@ -813,3 +813,124 @@
       second: {members: [mom, dad, kid], state_code: AR}
   output:
     ar_tea: [2_364, 2_406]
+
+# 20 CAR § 502-909(a)(2) keeps June for both families. Under manual § 2361,
+# July alone drops to two people, so each gets 11 x $204 + $162 = $2,406.
+- name: Departure grant with reported receipt beside explicit enrollment in June
+  period: 2026
+  input: &summer_departures
+    people: &summer_people
+      mother: {age: 37, person_id: 1}
+      father:
+        age: 39
+        person_id: 2
+        is_incarcerated: {2026-06: true, 2026-07: true}
+        ssi_in_public_institution_full_month: {2026-06: true, 2026-07: true}
+      child: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mom: {age: 37, person_id: 4}
+      dad:
+        age: 39
+        person_id: 5
+        is_incarcerated: {2026-06: true, 2026-07: true}
+        ssi_in_public_institution_full_month: {2026-06: true, 2026-07: true}
+      kid: {age: 7, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    tax_units:
+      first: {members: [mother, father, child]}
+      second: {members: [mom, dad, kid]}
+    marital_units:
+      couple: {members: [mother, father]}
+      minor: {members: [child]}
+      pair: {members: [mom, dad]}
+      dependent: {members: [kid]}
+    spm_units:
+      first: {members: [mother, father, child], receives_tanf: true}
+      second: {members: [mom, dad, kid], is_tanf_enrolled: true}
+    households:
+      first: {members: [mother, father, child], state_code: AR}
+      second: {members: [mom, dad, kid], state_code: AR}
+  output: &summer_grants
+    ar_tea:
+      2026-06: [204.0000, 204.0000]
+      2026-07: [162.0000, 162.0000]
+      2026: [2_406.0000, 2_406.0000]
+
+- name: Departure grant with explicit enrollment beside reported receipt in June
+  period: 2026
+  input:
+    <<: *summer_departures
+    spm_units: &reversed_enrollment
+      first: {members: [mother, father, child], is_tanf_enrolled: true}
+      second: {members: [mom, dad, kid], receives_tanf: true}
+  output: *summer_grants
+
+# December is the departure month under § 502-909(a)(2). The second full
+# month falls in 2027, so all twelve months of 2026 pay $204 = $2,448 total.
+- name: Departure grant with reported receipt beside explicit enrollment in December
+  period: 2026
+  input: &winter_departures
+    <<: *summer_departures
+    people:
+      <<: *summer_people
+      father: &december_father
+        age: 39
+        person_id: 2
+        is_incarcerated: {2026-12: true, 2027-01: true}
+        ssi_in_public_institution_full_month: {2026-12: true, 2027-01: true}
+      dad:
+        <<: *december_father
+        person_id: 5
+  output: &winter_grants
+    ar_tea:
+      2026-12: [204.0000, 204.0000]
+      2026: [2_448.0000, 2_448.0000]
+
+- name: Departure grant with explicit enrollment beside reported receipt in December
+  period: 2026
+  input:
+    <<: *winter_departures
+    spm_units: *reversed_enrollment
+  output: *winter_grants
+
+- name: Departure grant with reported receipt alone in December
+  period: 2026
+  input: &single_departure
+    people:
+      mother: {age: 37, person_id: 1}
+      father: *december_father
+      child: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      joint: {members: [mother, father, child]}
+    marital_units:
+      couple: {members: [mother, father]}
+      minor: {members: [child]}
+    households:
+      home: {members: [mother, father, child], state_code: AR}
+    spm_units:
+      unit: {members: [mother, father, child], receives_tanf: true}
+  output:
+    ar_tea:
+      2026-12: 204.0000
+      2026: 2_448.0000
+
+# December shows he was home. Section 502-909(a)(2) protects January,
+# leaving only February at $162. March restores three people. 11 x $204 + $162.
+- name: Departure grant in January with a negative December incarceration entry
+  period: 2026
+  input:
+    <<: *single_departure
+    people:
+      mother: {age: 37, person_id: 1}
+      father:
+        age: 39
+        person_id: 2
+        is_incarcerated: {2025-12: false, 2026-01: true, 2026-02: true}
+        ssi_in_public_institution_full_month: {2026-01: true, 2026-02: true}
+      child: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      unit: {members: [mother, father, child], is_tanf_enrolled: true}
+  output:
+    ar_tea:
+      2026-01: 204.0000
+      2026-02: 162.0000
+      2026-03: 204.0000
+      2026: 2_406.0000

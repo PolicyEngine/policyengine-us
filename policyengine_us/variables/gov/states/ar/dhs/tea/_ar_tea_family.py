@@ -57,11 +57,14 @@ def excluded_for_long_custody(person, period, p):
     )
     # 20 CAR § 502-909(a)(2): a family on TEA keeps the grant for the month in which
     # somebody leaves. In January a blank December doesn't show when that was.
-    if period.start.month > 1:
-        away = away & (
-            person("is_incarcerated", period.last_month)
-            | ~person.spm_unit("is_tanf_enrolled", period)
+    if period.start.month > 1 or has_input_for_period(
+        person.simulation, "is_incarcerated", period.last_month
+    ):
+        # Another family's enrollment entry makes a blank read as false.
+        on_tea = person.spm_unit("is_tanf_enrolled", period) | person.spm_unit(
+            "receives_tanf", period
         )
+        away = away & (person("is_incarcerated", period.last_month) | ~on_tea)
     if not away.any():
         return away
     caretaker = parent_or_stepparent(person, period, p) | caretaker_candidates(
