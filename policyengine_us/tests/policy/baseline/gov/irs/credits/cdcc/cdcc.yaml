@@ -318,3 +318,48 @@
   output:
     # IRC 21(e)(2), (4)(B). Only the last two qualify for $3,000 x 35%.
     cdcc: [0.0000, 1050.0000, 1050.0000]
+
+- name: Texas care credit for undocumented children with and without a TIN
+  period: 2026
+  input:
+    people:
+      first: {age: 36, employment_income: 60000, has_tin: true}
+      child1: {age: 5, immigration_status: UNDOCUMENTED, has_tin: false}
+      second: {age: 36, employment_income: 60000, has_tin: true}
+      child2: {age: 5, immigration_status: UNDOCUMENTED, has_tin: true}
+    tax_units:
+      a:
+        members: [first, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+      b:
+        members: [second, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      a: {members: [first, child1], state_code: TX}
+      b: {members: [second, child2], state_code: TX}
+  output:
+    # IRC 21(e)(10) bars the first claim. An ITIN suffices for $3,000 x 35%.
+    cdcc: [0.0000, 1050.0000]
+
+- name: Texas care credit for siblings with separate charges and only one TIN
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 60000}
+      first: {age: 5, has_tin: false, pre_subsidy_childcare_expenses: 3000}
+      second: {age: 7, has_tin: true, pre_subsidy_childcare_expenses: 1200}
+    spm_units:
+      home:
+        members: [parent, first, second]
+        spm_unit_pre_subsidy_childcare_expenses: 4200
+        child_care_subsidies: 0
+    tax_units:
+      unit: {members: [parent, first, second], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, first, second], state_code: TX}
+  output:
+    # One identified child gives a $3,000 ceiling. Only $1,200 x 35% counts.
+    cdcc_limit: 3000.0000
+    cdcc: 420.0000
