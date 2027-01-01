@@ -631,3 +631,126 @@
       first: {members: [enters], state_code: ID}
   output:
     id_aabd: [53, 33]
+
+- name: Shelter from others inside an entered SSI total doesn't count in Idaho.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_income: &sheltered_total {age: 70, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 100, ssi_countable_income: 960, id_aabd_living_arrangement: SINGLE}
+      retired: {<<: *sheltered_total, social_security: 4_800, ssi_countable_income: 5_760}
+      small: {<<: *sheltered_total, social_security: 1_200, ssi_shelter_support_value: 10, ssi_countable_income: 1_080}
+      excluded: {<<: *sheltered_total, ssi_shelter_support_value: 15, ssi_countable_income: 0}
+    marital_units: &four_totals
+      first: {members: [no_income]}
+      second: {members: [retired]}
+      third: {members: [small]}
+      fourth: {members: [excluded]}
+    tax_units: *four_totals
+    households:
+      first: {members: [no_income], state_code: ID}
+      second: {members: [retired], state_code: ID}
+      third: {members: [small], state_code: ID}
+      fourth: {members: [excluded], state_code: ID}
+  output:
+    # The totals are what SSI counts with the shelter: $100 - $20,
+    # $400 + $100 - $20, $100 + $10 - $20 and $15 - $15.
+    ssi: [914, 514, 904, 994]
+    # Idaho takes the shelter out again: $1,027 - ($80 - $100 + $914) = $133
+    # and $1,027 - ($480 - $100 + $514) = $133, capped at $53. Then $1,027 -
+    # ($90 - $10 + $904) = $43. SSI's $20 had covered the last $15, so Idaho
+    # takes it off the SSI payment: $1,027 - ($994 - $20) = $53.
+    id_aabd: [53, 53, 43, 53]
+
+- name: Shelter inside a couple's entered totals comes out once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 70, social_security: 120, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 15, ssi_countable_income: 90, id_aabd_living_arrangement: COUPLE}
+      second: {age: 71, social_security: 120, ssi_countable_income: 90, id_aabd_living_arrangement: COUPLE}
+    marital_units: &sheltered_couple
+      couple: {members: [first, second]}
+    tax_units: *sheltered_couple
+    households:
+      couple: {members: [first, second], state_code: ID}
+  output:
+    # SSI counts $10 + $10 + $15 - $20 = $15 and pays $1,491 - $15 = $1,476.
+    # Idaho counts $15 - $15 + $1,476: $1,491 - $1,476 = $15 for the couple.
+    ssi: [738, 738]
+    id_aabd: [7.5, 7.5]
+
+- name: An entered total with shelter beside a neighbor with shelter.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters: &enters_shelter {<<: *sheltered_total}
+      neighbor: &neighbor_shelter {age: 70, social_security: 4_800, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 100, id_aabd_living_arrangement: SINGLE}
+    marital_units: &enters_shelter_first
+      first: {members: [enters]}
+      second: {members: [neighbor]}
+    tax_units: *enters_shelter_first
+    households:
+      first: {members: [enters], state_code: ID}
+      second: {members: [neighbor], state_code: ID}
+  output:
+    # Each gets the same as in a calculation of their own.
+    id_aabd: [53, 53]
+
+- name: The neighbor with shelter comes first.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: *neighbor_shelter
+      enters: *enters_shelter
+    marital_units: &neighbor_shelter_first
+      second: {members: [neighbor]}
+      first: {members: [enters]}
+    tax_units: *neighbor_shelter_first
+    households:
+      second: {members: [neighbor], state_code: ID}
+      first: {members: [enters], state_code: ID}
+  output:
+    id_aabd: [53, 53]
+
+- name: Idaho deducts 7.65 percent of taxed net farm income in January 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input: &farmer_with_benefits
+    age: 70
+    farm_operations_income: 7_200
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # The rule of July 1, 1999. SSI pays $750 - $524.55 = $225.45. Idaho counts
+    # ($300 + $225.45 - $20) + ($600 x 0.9235 - $65) / 2 = $750.
+    # $750 + $33 - $750 = $33.
+    id_aabd: 33
+
+- name: Idaho deducts 7.65 percent of taxed net farm income in January 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input: *farmer_with_benefits
+  output:
+    # SSI pays $841 - $524.55 = $316.45. $841 + $33 - $841 = $33.
+    id_aabd: 33
+
+- name: Idaho allows no deduction on exactly $400 of annual net business income in 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    employment_income: 6_000
+    farm_operations_income: 400
+    self_employment_tax: 50
+    social_security_retirement: 3_600
+    id_aabd_living_arrangement: SINGLE
+    state_code: ID
+  output:
+    # SSI counts $512.89 and pays $750 - $512.89 = $237.11. Idaho counts
+    # ($300 + $237.11 - $20) + ($6,400 / 12 - $65) / 2 = $751.28.
+    # $783 - $751.28 = $31.72, rounded up to $32.
+    id_aabd: 32

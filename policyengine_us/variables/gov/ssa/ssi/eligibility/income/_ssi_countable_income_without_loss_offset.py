@@ -37,12 +37,14 @@ def ssi_countable_income_without_loss_offset(
     if supplied is not None:
         if ssi_payment is None:
             return person("ssi_countable_income_monthly", period)
-        # A supplied total above zero is what the general exclusion left, so
-        # only a zero leaves the exclusion to the SSI payment.
+        # A supplied total above zero holds the support in kind and is what the
+        # general exclusion left, so only a zero leaves the exclusion to the SSI
+        # payment.
         exclusion = parameters(period).gov.ssa.ssi.income.exclusions.general
-        unused = where(supplied > 0, 0, exclusion)
+        in_kind_support = person("ssi_in_kind_support_and_maintenance_monthly", period)
+        not_counted = where(supplied > 0, in_kind_support, exclusion)
         share = where(person("ssi_couple_computation_applies", period), 0.5, 1)
-        return max_(supplied + share * (ssi_payment - unused), 0)
+        return max_(supplied + share * (ssi_payment - not_counted), 0)
 
     def budget(member):
         if ssi_payment is None:
