@@ -22,6 +22,10 @@ class il_hbwd_employment_eligible(Variable):
         # - § 120.510(l)(2)(B): Medical inability grace period (90 days)
         # - § 120.510(l)(2)(C): Job loss grace period (30 days)
         # Rent counts in the income budget but does not show covered work.
-        gross = person("il_hbwd_gross_earned_income", period)
-        rent = person("rental_income", period)
-        return gross > rent
+        # A loss in one activity does not cancel work in another.
+        year = period.this_year
+        return (
+            (person("employment_income", year) > 0)
+            | (person("self_employment_income", year) > 0)
+            | (person("sstb_self_employment_income", year) > 0)
+        )
