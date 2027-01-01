@@ -700,9 +700,10 @@
       home1: {members: [parent1, child1, older1], state_code: WY}
   output:
     # W.S. 42-2-202(d)(iii): the wages stay out before 18. In December they count, as for
-    # the pupils with entries below: 6 * 902 + 5 * 939 + (939 - 400) = 10,646, and
-    # 6 * 902 + 5 * 939 + max(939 - (1,968 - 600), 0) = 10,107.
-    wy_power: [10_646, 10_107]
+    # the pupils with entries below: 6 * 902 + 5 * 939 + (939 - 400) = 10,646.
+    # §906.B.1 covers the parent's 468 separately in the second home.
+    # 6 * 902 + 5 * 939 + (939 - (1,500 - 600)) = 10,146.
+    wy_power: [10_646, 10_146]
 
 - name: An entry that the same pupils are not full-time holds
   period: 2026
@@ -752,8 +753,10 @@
       home0: {members: [parent0, child0, older0], state_code: WY}
       home1: {members: [parent1, child1, older1], state_code: WY}
   output:
-    # They stay in the unit in December, and their December wages count.
-    wy_power: [10_646, 10_107]
+    # Both stay in the unit. Through November: 6 * 902 + 5 * 939 = 10,107.
+    # §906.B.1 in December: 10,107 + 939 - (1,000 - 600) = 10,646.
+    # The other parent's 468 is covered: 10,107 + 939 - (1,500 - 600) = 10,146.
+    wy_power: [10_646, 10_146]
 
 - name: A brother is less than thirteen years older by the ages for the year
   period: 2026
