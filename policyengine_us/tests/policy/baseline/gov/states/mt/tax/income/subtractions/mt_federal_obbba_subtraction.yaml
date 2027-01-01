@@ -204,3 +204,13 @@
     tip_income_deduction: 0
     overtime_income_deduction: 0
     mt_federal_obbba_subtraction: 0
+
+- name: Montana federal subtraction excludes expired senior and vehicle amounts
+  period: 2029
+  input:
+    state_code: MT
+    age: 67
+    tax_unit_qualified_passenger_vehicle_loan_interest: 5_000
+  output:
+    # Federal senior and vehicle amounts are both zero after 2028.
+    mt_federal_obbba_subtraction: 0

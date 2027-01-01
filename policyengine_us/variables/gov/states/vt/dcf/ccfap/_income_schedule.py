@@ -11,6 +11,7 @@ web page for the same schedule shows $9,670, which is the exact amount.
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -26,31 +27,68 @@ def stored_cents(amount):
     return min_(np.rint(stored * 100), np.ceil((stored - half_step) * 100))
 
 
+def left_blank(spm_unit, name, period):
+    """Whether another unit enters this amount and the unit itself doesn't.
+
+    Core then stores 0 for the unit. An array set for all units at once counts as
+    entered for each.
+    """
+    unit = spm_unit.members.spm_unit.reference_entity
+    entered = reported(unit, name, period)
+    # From a person's formula, spm_unit has a value for each person.
+    return entered.any() & ~spm_unit.any(unit.project(entered))
+
+
+def family_size(spm_unit, period, parameters):
+    """The unit's size without the adults outside the family.
+
+    As in vt_ccfap_family_fpg, a family beside such an adult counts as three or more.
+    """
+    size = spm_unit("spm_unit_size", period.this_year)
+    outside = spm_unit.sum(spm_unit.members("vt_ccfap_outside_family", period))
+    smallest = parameters(period).gov.states.vt.dcf.ccfap.income.min_family_size
+    return where(outside > 0, max_(size - outside, smallest), size).astype(int)
+
+
 def countable_income_cents(spm_unit, period, parameters):
     """The unit's countable income for the year, in cents.
 
-    The 32-bit monthly total can lose a cent, so take each person's yearly amount
-    of each source to the cent and add them in 64-bit. Like
-    vt_ccfap_countable_income, leave out the earnings of a minor who isn't a
-    primary caretaker, and take off twelve months of the child support that a
-    caretaker pays this month. A monthly total that the household enters stands.
+    A monthly total that the household enters stands.
     """
     total = "vt_ccfap_countable_income"
-    if has_input_for_period(spm_unit.simulation, total, period):
-        monthly = spm_unit(total, period).astype(np.float64)
-        return np.rint(monthly * 100) * MONTHS_IN_YEAR
+    if not has_input_for_period(spm_unit.simulation, total, period):
+        return source_cents(spm_unit, period, parameters)
+    monthly = spm_unit(total, period).astype(np.float64)
+    entered = np.rint(monthly * 100) * MONTHS_IN_YEAR
+    blank = left_blank(spm_unit, total, period)
+    if not blank.any():
+        return entered
+    return where(blank, source_cents(spm_unit, period, parameters), entered)
+
+
+def source_cents(spm_unit, period, parameters):
+    """The unit's countable income for the year from its sources, in cents.
+
+    The 32-bit monthly total can lose a cent, so take each person's yearly amount
+    of each source to the cent and add them in 64-bit. Like
+    vt_ccfap_countable_income, leave out adults outside the family and the
+    earnings of a minor who isn't a primary caretaker, and take off twelve months
+    of the child support that a caretaker pays this month. A minor is somebody
+    under 18 in the month, not in the year.
+    """
     person = spm_unit.members
     year = period.this_year
     p = parameters(period).gov.states.vt.dcf.ccfap.income
     is_caretaker = person("vt_ccfap_is_primary_caretaker", period)
-    is_minor = person("age", year) < p.minor_earnings_exclusion_age
+    is_minor = person("age_in_month", period) < p.minor_earnings_exclusion_age
     counts_earnings = is_caretaker | ~is_minor
+    in_family = ~person("vt_ccfap_outside_family", period)
     cents = np.zeros(person.count)
     for source in p.sources:
-        counts = counts_earnings | (source not in p.earned_sources)
+        counts = in_family & (counts_earnings | (source not in p.earned_sources))
         cents = cents + where(counts, stored_cents(person(source, year)), 0)
     support_paid = person("vt_ccfap_child_support_paid", period).astype(np.float64)
-    support = where(is_caretaker, max_(support_paid, 0), 0)
+    support = where(is_caretaker & in_family, max_(support_paid, 0), 0)
     support_cents = np.rint(support * MONTHS_IN_YEAR * 100)
     return max_(spm_unit.sum(cents - support_cents), 0)
 
@@ -79,7 +117,7 @@ def month_average(values, period, parameters):
 def schedule_guidelines(spm_unit, period, parameters, day):
     """The yearly guidelines for the unit's column and for its own size."""
     p = parameters(day).gov.states.vt.dcf.ccfap.income.schedule
-    size = spm_unit("spm_unit_size", period.this_year)
+    size = family_size(spm_unit, period, parameters)
     state_group = spm_unit.household("state_group_str", period.this_year)
     year_lag = int((day.month, day.day) < (p.update_month, p.start_day))
     column, own_size = [

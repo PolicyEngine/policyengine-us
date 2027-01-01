@@ -1,0 +1,122 @@
+- name: Schedule H adds both payroll shares and net FUTA to Form 1040
+  period: 2025
+  input:
+    household_employee_wages: 4_000
+    household_employee_unemployment_wages: 4_000
+  output:
+    # 4,000 * (2 * (0.062 + 0.0145) + 0.006)
+    household_employment_tax: 636.0000
+    income_tax_before_refundable_credits: 636.0000
+    income_tax: 636.0000
+
+- name: One cent below the annual threshold with no qualifying quarter
+  period: 2025
+  input:
+    household_employee_wages: 2_799.99
+  output:
+    household_employment_tax: 0.0000
+
+- name: All wages count at the annual threshold
+  period: 2025
+  input:
+    household_employee_wages: 2_800
+  output:
+    # 2,800 * 0.153
+    household_employment_tax: 428.4000
+
+- name: A qualifying quarter can trigger FUTA alone
+  period: 2025
+  input:
+    household_employee_unemployment_wages: 1_000
+  output:
+    household_employment_tax: 6.0000
+
+- name: Employer with only FICA wages followed by an unrelated nonemployer
+  period: 2025
+  input:
+    people:
+      a:
+        household_employee_wages: 3_000
+      b:
+        age: 40
+    tax_units:
+      first:
+        members: [a]
+      second:
+        members: [b]
+    households:
+      one:
+        members: [a]
+      two:
+        members: [b]
+  output:
+    # 3,000 * 0.153
+    household_employment_tax: [459.0000, 0.0000]
+    income_tax_before_refundable_credits: [459.0000, 0.0000]
+
+- name: Unrelated nonemployer followed by the same employer
+  period: 2025
+  input:
+    people:
+      b:
+        age: 40
+      a:
+        household_employee_wages: 3_000
+    tax_units:
+      first:
+        members: [b]
+      second:
+        members: [a]
+    households:
+      one:
+        members: [b]
+      two:
+        members: [a]
+  output:
+    household_employment_tax: [0.0000, 459.0000]
+    income_tax_before_refundable_credits: [0.0000, 459.0000]
+
+- name: Alabama federal deduction excludes Schedule H
+  period: 2025
+  input:
+    state_code: AL
+    income_tax_before_credits: 500
+    household_employee_wages: 4_000
+    household_employee_unemployment_wages: 4_000
+  output:
+    income_tax_before_refundable_credits: 1_136.0000
+    al_federal_income_tax_deduction: 500.0000
+
+- name: Iowa federal deduction excludes Schedule H
+  period: 2022
+  input:
+    state_code: IA
+    ia_prorate_fraction: 1
+    income_tax_before_credits: 500
+    household_employee_wages: 4_000
+    household_employee_unemployment_wages: 4_000
+  output:
+    income_tax_before_refundable_credits: 1_136.0000
+    ia_fedtax_deduction: 500.0000
+
+- name: Oregon federal subtraction excludes Schedule H
+  period: 2025
+  input:
+    state_code: OR
+    income_tax_before_credits: 500
+    household_employee_wages: 4_000
+    household_employee_unemployment_wages: 4_000
+  output:
+    income_tax_before_refundable_credits: 1_136.0000
+    or_federal_tax_liability_subtraction: 500.0000
+
+- name: Schedule H cannot absorb a restricted refundable credit
+  period: 2026
+  input:
+    immigration_status: TPS
+    eitc: 700
+    household_employee_wages: 4_000
+    household_employee_unemployment_wages: 4_000
+  output:
+    income_tax_before_refundable_credits: 636.0000
+    refundable_credits_denied_by_immigration_status: 700.0000

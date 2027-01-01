@@ -313,3 +313,33 @@
     ky_ssp_eligible: [false, true]
     # $1,552 - $994 - $0 = $558, all payable to b.
     ky_ssp: [0, 558]
+
+- name: Kentucky passes the 2020 federal SSI increase through to personal care residents.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    age: 70
+    ky_ssp_category: PCH
+  output:
+    # 921 KAR 2:015E §9. $1,291 + ($783 - $771) = $1,303.
+    ssi: 783
+    ky_ssp_payment_standard: 1_303
+    ky_ssp: 520
+
+- name: Kentucky family care payments follow the published standards from January 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: {2022: 70, 2023: 71, 2024: 72, 2025: 73}
+    state_code: {2022: KY, 2023: KY, 2024: KY, 2025: KY}
+    ky_ssp_category: {2022-01: FCH, 2023-01: FCH, 2024-01: FCH, 2025-01: FCH}
+  output:
+    # OMTL-593 and MS 1200(A)(3) give the family care standards.
+    # Subtract SSI of $841, $914, $943 and $967 for a $172 supplement.
+    ky_ssp_payment_standard:
+      2022-01: 1_013
+      2023-01: 1_086
+      2024-01: 1_115
+      2025-01: 1_139
+    ky_ssp: {2022-01: 172, 2023-01: 172, 2024-01: 172, 2025-01: 172}

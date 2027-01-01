@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
     countable_income_cents,
+    family_size,
     income_within_schedule,
     month_parts,
 )
@@ -10,11 +11,11 @@ def within_own_size_limit(spm_unit, period, parameters):
     """Whether income is within the limit for the family's own size."""
     p = parameters(period).gov.states.vt.dcf.ccfap.income
     countable_income = spm_unit("vt_ccfap_countable_income", period)
-    fpg = spm_unit("spm_unit_fpg", period)
+    fpg = spm_unit("vt_ccfap_family_fpg", period)
     income_limit = fpg * p.fpl_limit
     # Until October 2021 the state's fee scale ended at a lower level. The
     # model has no other part of it.
-    size = spm_unit("spm_unit_size", period.this_year)
+    size = family_size(spm_unit, period, parameters)
     column = clip(size, p.schedule.min_size, p.schedule.max_size)
     fee_scale_limit = p.fee_scale_limit[column] * MONTHS_IN_YEAR * 100
     cents = countable_income_cents(spm_unit, period, parameters)

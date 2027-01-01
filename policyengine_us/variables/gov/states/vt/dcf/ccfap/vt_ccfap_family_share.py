@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
+    left_blank,
     month_average,
     month_parts,
     schedule_monthly_share,
@@ -10,7 +11,7 @@ def share_for_own_size(spm_unit, period, parameters):
     """The month's share, read with the guideline for the family's own size."""
     p = parameters(period).gov.states.vt.dcf.ccfap
     income = spm_unit("vt_ccfap_countable_income", period)
-    fpg = spm_unit("spm_unit_fpg", period)
+    fpg = spm_unit("vt_ccfap_family_fpg", period)
     fpl_ratio = where(fpg > 0, income / fpg, 0)
 
     exempt = spm_unit("vt_ccfap_categorically_exempt", period)
@@ -35,6 +36,21 @@ def share_on_schedules(spm_unit, period, parameters):
     return month_average(shares, period, parameters)
 
 
+def calculated_share(spm_unit, period, parameters):
+    """The month's share for a unit that enters none."""
+    if period.start < (2022, 8, 1):
+        return share_for_own_size(spm_unit, period, parameters)
+    schedule = share_on_schedules(spm_unit, period, parameters)
+    if period.start >= (2023, 7, 1):
+        return schedule
+    # The first schedule with weekly shares took effect on July 31, 2022.
+    # Until July 2, 2023 the state paid less to a program with fewer than
+    # five STARS. The model carries the five-STARS rates back and has no
+    # input for the rating, so it reads the schedule only where the
+    # schedule raises the share.
+    return max_(share_for_own_size(spm_unit, period, parameters), schedule)
+
+
 def shares_in_parts(spm_unit, period, parameters):
     """The month's share to take off the state's rates in each part of the month.
 
@@ -42,6 +58,10 @@ def shares_in_parts(spm_unit, period, parameters):
     enter one, and before July 2023 the share for the family's own size can be higher.
     """
     month_share = spm_unit("vt_ccfap_family_share", period)
+    blank = left_blank(spm_unit, "vt_ccfap_family_share", period)
+    if blank.any():
+        own_share = calculated_share(spm_unit, period, parameters)
+        month_share = where(blank, own_share, month_share)
     if len(month_parts(period, parameters)) == 1:
         return [month_share]
     shares = scheduled_shares(spm_unit, period, parameters)
@@ -68,17 +88,4 @@ class vt_ccfap_family_share(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return share_for_own_size(spm_unit, period, parameters)
-
-    def formula_2022_08_01(spm_unit, period, parameters):
-        # The first schedule with weekly shares took effect on July 31, 2022.
-        # Until July 2, 2023 the state paid less to a program with fewer than
-        # five STARS. The model carries the five-STARS rates back and has no
-        # input for the rating, so it reads the schedule only where the
-        # schedule raises the share.
-        own_size = share_for_own_size(spm_unit, period, parameters)
-        schedule = share_on_schedules(spm_unit, period, parameters)
-        return max_(own_size, schedule)
-
-    def formula_2023_07_01(spm_unit, period, parameters):
-        return share_on_schedules(spm_unit, period, parameters)
+        return calculated_share(spm_unit, period, parameters)
