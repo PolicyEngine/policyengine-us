@@ -1,0 +1,63 @@
+- name: A dependent's collectible gain is on the dependent's own return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: 1_000
+        long_term_capital_gains: 500
+        collectibles_gain_or_loss: 500
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -400
+        long_term_capital_gains: 2_000
+        collectibles_gain_or_loss: 2_000
+    household:
+      state_code: MA
+  output:
+    ma_long_term_collectible_gains: 500
+    # 1,000 + 500 of the filer's own.
+    ma_part_a_net_capital_gains: 1_500
+
+- name: A dependent's losses do not increase the filer's netted collectible gain
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 3_000
+        long_term_capital_gains_on_collectibles: 3_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -8_000
+        long_term_capital_loss_carryover: 1_000
+    household:
+      state_code: MA
+  output:
+    ma_long_term_collectible_gains: 3_000
+
+- name: Own and estate or trust carryovers netted against a federal memo are restored
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 3_000
+        # Schedule D line 18, after line 5 of the 28% Rate Gain Worksheet took
+        # off the two carryovers.
+        long_term_capital_gains_on_collectibles: 3_000
+        own_long_term_capital_loss_carryover: 1_000
+        estate_or_trust_long_term_capital_loss_carryover: 2_000
+    household:
+      state_code: MA
+  output:
+    # 3,000 + 1,000 + 2,000.
+    ma_long_term_collectible_gains: 6_000
