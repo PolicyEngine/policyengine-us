@@ -1,6 +1,9 @@
 from fractions import Fraction
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.deductions.vt_reach_up_dependent_care_deduction import (
+    claimed_care_cents,
+)
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_countable_unearned_income import (
     _annual_unearned_cents,
     _cents,
@@ -73,6 +76,8 @@ def _annual_earned_cents(spm_unit, period, parameters):
         participants = spm_unit.sum(person("is_tax_unit_head_or_spouse", period))
         expenses = spm_unit.sum(_whole_cents(person("care_expenses", period.this_year)))
         care = min_(expenses, participants * p.dependent_care * 100 * MONTHS_IN_YEAR)
+        entered, claimed = claimed_care_cents(spm_unit, period, p.dependent_care)
+        care = where(entered, claimed * MONTHS_IN_YEAR, care)
     return max_(spm_unit.sum(earnings) * MONTHS_IN_YEAR - care, 0)
 
 
