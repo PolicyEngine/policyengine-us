@@ -1,0 +1,158 @@
+# January 2026, Davidson County. The monthly cap is the lesser of
+# $12,000 / 12 and $208 * 52 / 12 = $901.3333.
+- name: Home 1, practice profit counts toward the Tennessee copay.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &home
+    people:
+      parent: &practice
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        sstb_self_employment_income: 24_000
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type: CHILD_CARE_CENTER
+        tn_ccap_qris_tier: STATE_RATE
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit: &bill
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household: &county
+        members: [parent, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    # $24,000 / 12 = $2,000. Copay = floor($2,000 * 5% / 4.3) * 4.3
+    # = $98.90. Benefit = $901.3333 - $98.90.
+    tn_ccap_countable_income: 2_000.0000
+    tn_ccap: 802.4333
+
+- name: Home 2, high practice profit ends Tennessee assistance.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *practice
+        sstb_self_employment_income: 90_000
+      child: *child
+  output:
+    # $90,000 / 12 = $7,500 exceeds the two-person limit of $4,948.40.
+    tn_ccap: 0.0000
+
+- name: Home 3, practice profit just below the Tennessee limit.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *practice
+        sstb_self_employment_income: 59_376
+      child: *child
+  output:
+    # $59,376 / 12 = $4,948 < $4,948.40.
+    tn_ccap_income_eligible: true
+
+- name: Home 4, practice profit just above the Tennessee limit.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *practice
+        sstb_self_employment_income: 59_388
+      child: *child
+  output:
+    # $59,388 / 12 = $4,949 > $4,948.40.
+    tn_ccap_income_eligible: false
+
+- name: Home 5, a practice loss leaves Tennessee wages intact.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &loss
+        <<: *practice
+        employment_income: 24_000
+        sstb_self_employment_income: -12_000
+      child: *child
+  output:
+    # ($24,000 + $0) / 12 = $2,000. Benefit = $901.3333 - $98.90.
+    tn_ccap: 802.4333
+
+- name: Home 6, ordinary self-employment still incurs the same copay.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &business
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        self_employment_income: 24_000
+      child: *child
+  output:
+    # $24,000 / 12 = $2,000. Benefit = $901.3333 - $98.90.
+    tn_ccap: 802.4333
+
+- name: Home 7, Tennessee homes 1, 5 and 6 together.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: *practice
+      child1: *child
+      parent5: *loss
+      child5: *child
+      parent6: *business
+      child6: *child
+    tax_units:
+      tax1: &tax1 {members: &one [parent1, child1]}
+      tax5: &tax5 {members: &five [parent5, child5]}
+      tax6: &tax6 {members: &six [parent6, child6]}
+    spm_units:
+      unit1: &unit1 {<<: *bill, members: *one}
+      unit5: &unit5 {<<: *bill, members: *five}
+      unit6: &unit6 {<<: *bill, members: *six}
+    households:
+      home1: &home1 {<<: *county, members: *one}
+      home5: &home5 {<<: *county, members: *five}
+      home6: &home6 {<<: *county, members: *six}
+  output:
+    # Each has $2,000 per month and receives $901.3333 - $98.90.
+    tn_ccap: [802.4333, 802.4333, 802.4333]
+
+- name: Home 7, Tennessee homes 6, 5 and 1 together in reverse order.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent6: *business
+      child6: *child
+      parent5: *loss
+      child5: *child
+      parent1: *practice
+      child1: *child
+    tax_units:
+      tax6: *tax6
+      tax5: *tax5
+      tax1: *tax1
+    spm_units:
+      unit6: *unit6
+      unit5: *unit5
+      unit1: *unit1
+    households:
+      home6: *home6
+      home5: *home5
+      home1: *home1
+  output:
+    # Reversing the order preserves $901.3333 - $98.90 for each family.
+    tn_ccap: [802.4333, 802.4333, 802.4333]

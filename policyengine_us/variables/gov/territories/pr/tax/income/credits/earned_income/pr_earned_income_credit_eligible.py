@@ -8,7 +8,7 @@ class pr_earned_income_credit_eligible(Variable):
     definition_period = YEAR
     reference = "https://hacienda.pr.gov/sites/default/files/schedule_ct_rev._jul_5_23_informative_-_instructions.pdf#page=1"
 
-    def formula(tax_unit, period, parameters):
+    def formula_2021_01_01(tax_unit, period, parameters):
         # list of eligible people in the tax unit from the adds function
         num_eligible_people = add(
             tax_unit, period, ["pr_earned_income_credit_eligible_person"]
@@ -19,4 +19,6 @@ class pr_earned_income_credit_eligible(Variable):
         # mention work. No input shows a number that isn't valid for work, so
         # this applies the federal credit's test, as eitc_child_count does.
         filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)
-        return (num_eligible_people > 0) & filer_has_ssn
+        # Schedule CT, Part I requires residence throughout the year.
+        resident = tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
+        return resident & (num_eligible_people > 0) & filer_has_ssn

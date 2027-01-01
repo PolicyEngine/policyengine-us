@@ -26,30 +26,50 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         person = tax_unit.members
 
         # Senior citizens may subtract interest, dividends, and capital gains included in AGI.
-        income = add(tax_unit, period, p.income_types)
+        # A tax unit dependent's are on the dependent's own return, not in the
+        # filer's AGI, so only the head's and spouse's count.
+        income = tax_unit_non_dep_add(tax_unit, period, p.income_types)
         if not above_the_line(parameters, period, ["loss_ald"]):
             # A reform repealed the loss deduction, so federal AGI includes
-            # each person's gains with no loss taken off (irs_gross_income).
-            income = income + tax_unit.sum(max_(0, -person("capital_gains", period)))
+            # each filer's gains with no loss taken off (irs_gross_income).
+            filer = ~person("is_tax_unit_dependent", period)
+            income = income + tax_unit.sum(
+                filer * max_(0, -person("capital_gains", period))
+            )
         # The maximum amount of the deduction must be reduced by any deduction for
         # Military (including Michigan National Guard) retirement benefits
         # Public and private retirement and pension benefits
         # Amount used for the federal credit for the elderly and totally and permanently disabled
-        reductions_pay = add(
-            person,
-            period,
-            [
-                "mi_military_retirement_subtraction",
-                "taxable_pension_income",
-            ],
+        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        military = tax_unit.sum(
+            person("mi_military_retirement_subtraction", period) * is_head_or_spouse
+        )
+        # The deduction claimed under (1)(f) also holds IRA and other plan
+        # withdrawals. It leaves out a pension that is entered only as a total.
+        pensions = tax_unit.sum(
+            person("taxable_pension_income", period) * is_head_or_spouse
+        )
+        retirement = max_(
+            pensions, tax_unit("mi_retirement_benefits_deduction_tier_one", period)
         )
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-
-        reductions = (
-            tax_unit.sum(reductions_pay * is_head_or_spouse) + elderly_disabled_credit
-        )
+        reductions = military + retirement + elderly_disabled_credit
         reduced_amount = max_(0, p.amount[filing_status] - reductions)
 
-        return min_(reduced_amount, income)
+        if above_the_line(parameters, period, ["loss_ald"]):
+            # Michigan worksheet line 7 counts only income included in AGI.
+            # Add back losses disallowed this year by 26 U.S.C. 1211(b).
+            # Only a loss that the gains above already hold. A loss entered as a
+            # total of its own took nothing off the income.
+            held = min_(
+                person("capital_losses", period),
+                max_(0, -person("capital_gains", period)),
+            )
+            losses = tax_unit.sum(on_federal_return(person, period) * held)
+            allowed = tax_unit("capital_losses_allowed_against_gains", period)
+            limited = tax_unit("limited_capital_loss", period)
+            income = income + max_(0, losses - allowed - limited)
+
+        # Only a positive worksheet amount carries to Schedule 1.
+        return max_(0, min_(reduced_amount, income))

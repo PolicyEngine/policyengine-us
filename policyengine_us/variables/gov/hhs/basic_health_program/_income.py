@@ -2,8 +2,12 @@
 
 import numpy as np
 
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 from policyengine_us.model_api import add, max_, min_, tax_unit_non_dep_add, where
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.aca.eligibility.aca_magi import own_aca_magi
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
@@ -42,6 +46,7 @@ def yearly(person, period, name, side):
         wages = cents(person("employment_income", period), side)
         deducted = cents(person("pre_tax_contributions", period), -side)
         pickup = cents(person("md_famli_employer_pickup", period), side)
+        pickup = pickup + cents(person("co_famli_employer_pickup", period), side)
         total = max_(wages - deducted, 0) + pickup
     elif isinstance(parts, list):
         total = sum(yearly(person, period, part, side) for part in parts)
@@ -120,7 +125,7 @@ def person_income_and_gains(person, period, parameters, side):
     # the yearly limit.
     limits = irs.ald.loss.capital.max
     limit = where(
-        person("dependent_lives_with_spouse", period),
+        dependent_uses_separate_loss_limit(person, period),
         limits["SEPARATE"],
         limits["SINGLE"],
     )
@@ -167,7 +172,10 @@ def tax_family_income(tax_unit, period, parameters, side, own, gains):
     total = total + tax_unit.sum(files * own)
     # aca_magi stops at zero. Each person's own amount keeps its sign.
     signed = tax_unit.sum((filer | files) * person("medicaid_magi_person", period))
-    stored = tax_unit("aca_magi", period)
+    if has_input_for_period(tax_unit.simulation, "aca_magi", period):
+        stored = tax_unit("aca_magi", period)
+    else:
+        stored = own_aca_magi(tax_unit, period, parameters)
     stored = where(stored > 0, stored, min_(signed, 0))
     # aca_magi still includes dependents claimed on other returns.
     stored = where(tax_unit.any(elsewhere), signed, stored)
@@ -195,6 +203,9 @@ def with_claims(person, period, own, brought):
 def tax_family_size(person, period, *, own_rules=False):
     """The people of 26 CFR 1.36B-1(d), without expected children."""
     own = person.tax_unit("aca_tax_family_size", period)
+    # with_claims adds linked people separately under both sets of rules.
+    if not has_input_for_period(person.simulation, "aca_tax_family_size", period):
+        own = own - person.tax_unit("aca_dependents_in_other_tax_units", period)
     if not own_rules:
         tax_unit = person.tax_unit.reference_entity
         elsewhere = dependents_claimed_elsewhere(person, period)
@@ -237,16 +248,22 @@ def exceeds_own_floor(person, period, parameters, floor):
     return above | (at_floor & (last_year < this_year) & ~in_bigger_family)
 
 
-def income_exceeds(person, period, parameters, *shares):
+def income_exceeds(person, period, parameters, *shares, same_size_only=False):
     """Whether income is above each of these shares of the poverty line.
 
     Compares dollars, to the cent, for the family and the income that 42 CFR
     600.5 names: those of 26 CFR 1.36B-1(d) and (e)(1). The stored ratio of the
     Medicaid household decides if the entries don't settle that family or the
-    side of a limit on which its income falls.
+    side of a limit on which its income falls. With same_size_only it decides only
+    where it counts as many people as the tax family, so a couple's joint income
+    never stands for one spouse's own return.
     """
     level = person("medicaid_income_level", period)
     exceeds = [level > share for share in shares]
+    if same_size_only:
+        members = medicaid_household_members(person, period)
+        same_size = tax_family_size(person, period) == members
+        exceeds = [above & same_size for above in exceeds]
     entries = ["income_level", "household_income", "household_size"]
     if any(
         has_input_for_period(person.simulation, f"medicaid_{entry}", period)

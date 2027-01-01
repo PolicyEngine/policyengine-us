@@ -4,11 +4,13 @@ from policyengine_us.variables.gov.states.ct.dss.tfa.income._income import (
     application,
     cents,
     countable_unearned,
+    documented_earnings,
     earnings,
     entered,
     guideline,
     threshold,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import is_enrolled
 
 
 class ct_tfa_income_eligible(Variable):
@@ -20,27 +22,40 @@ class ct_tfa_income_eligible(Variable):
     defined_for = StateCode.CT
 
     def formula(spm_unit, period, parameters):
-        # A claim can only be tracked within the calendar year. A first
-        # observed enrolled month need not have an observed application.
+        # CGS § 17b-112(d)(2). Count up to six months from last year.
+        # If aid began then, any member's gross earnings entry counts,
+        # including a yearly total. Carry a closure from anywhere in last
+        # year only while every earner reports pay by month.
         streak = np.zeros(spm_unit.count, dtype=int)
+        documented_streak = np.zeros_like(streak)
         terminated = np.zeros(spm_unit.count, dtype=bool)
         months = parameters(
             period
         ).gov.states.ct.dss.tfa.income.recipient.disregard_months
-        start = 1 - period.start.month if months else 0
+        january = 1 - period.start.month
+        start = january - 12 if months else 0
+        began = np.zeros(spm_unit.count, dtype=bool)
+        before = began
         for offset in range(start, 1):
             month = period.offset(offset)
             p = parameters(month).gov.states.ct.dss.tfa
             recipient = p.income.recipient
-            enrolled = spm_unit("is_tanf_enrolled", month)
+            # The family can have lived in another state last year.
+            state = spm_unit.household("state_code", month.this_year)
+            enrolled = is_enrolled(spm_unit, month) & (state == StateCode.CT)
+            if offset >= january - months:
+                began = enrolled & (began | ~before)
+            before = enrolled
             if offset and not np.any(enrolled | terminated):
                 streak.fill(0)
+                documented_streak.fill(0)
                 continue
 
             # Earlier months only need the application test if a closed
-            # claim could start again. Earnings history is per unit.
+            # claim could start again. Earnings history is per unit. Entered
+            # enrollment alone doesn't reopen a closed claim.
             qualifies = np.zeros(spm_unit.count, dtype=bool)
-            if not offset or np.any(terminated & ~enrolled):
+            if not offset or np.any(terminated):
                 need = spm_unit("ct_tfa_need_standard", month).astype(np.float64)
                 if not p.payment.regional_in_effect:
                     need = np.ceil(need)
@@ -52,7 +67,8 @@ class ct_tfa_income_eligible(Variable):
                     income = where(override, cents(spm_unit(name, month)) * 12, income)
                 qualifies = income < need_cents
 
-            gross = spm_unit.sum(earnings(spm_unit.members, month, parameters))
+            earned = earnings(spm_unit.members, month, parameters)
+            gross = spm_unit.sum(earned)
             fpg = guideline(spm_unit, month)
             limit = threshold(
                 fpg, recipient.income_limit_rate, p.payment.round_standards
@@ -63,10 +79,24 @@ class ct_tfa_income_eligible(Variable):
                     countable_unearned(spm_unit, month, parameters) < need_cents
                 )
             if recipient.disregard_months:
-                streak = where(enrolled & (gross > fpg), streak + 1, 0)
-                expired = (gross > limit) | (streak > recipient.disregard_months)
-                terminated = where(
-                    enrolled, terminated | expired, terminated & ~qualifies
-                )
+                high = enrolled & (gross > fpg)
+                # A month above the limit uses up the whole disregard.
+                used_up = recipient.disregard_months + 1
+                over_limit = enrolled & (gross > limit)
+                known = True
+                if offset < january:
+                    known = documented_earnings(spm_unit, month, parameters, earned)
+                    documented_streak = where(high & known, documented_streak + 1, 0)
+                    closed = (over_limit & known) | (documented_streak >= used_up)
+                    by_month = entered(
+                        spm_unit.members, "tanf_gross_earned_income", month
+                    )
+                    reported = by_month is not False and spm_unit.any(by_month)
+                    high &= (offset >= january - months) & (~began | reported)
+                streak = where(high, streak + 1, 0)
+                streak = where(high & over_limit, max_(streak, used_up), streak)
+                if offset >= january:
+                    closed = streak >= used_up
+                terminated = (terminated & ~qualifies & known) | closed
                 continuing &= ~terminated
         return where(enrolled, continuing, qualifies)

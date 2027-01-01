@@ -58,3 +58,24 @@
   output:
     in_tanf_resources_eligible: true
     # 0 <= 1_000 = true
+
+# 238.52 + (20,761.48 - 20,000.00) = 1,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a vehicle that total exactly the resource limit pass
+  period: 2025-01
+  input:
+    bank_account_assets: 238.52
+    household_vehicles_equity: 20_761.48
+    state_code: IN
+  output:
+    in_tanf_resources_eligible: true
+
+# 238.52 + (20,761.49 - 20,000.00) = 1,000.01, a cent over the limit.
+- name: Cash and a vehicle a cent over the resource limit fail
+  period: 2025-01
+  input:
+    bank_account_assets: 238.52
+    household_vehicles_equity: 20_761.49
+    state_code: IN
+  output:
+    in_tanf_resources_eligible: false

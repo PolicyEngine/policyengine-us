@@ -1,6 +1,7 @@
 # Tests for CT TFA income eligibility
 # New applicants: countable income < need standard (55% FPG, whole dollars)
-# Existing recipients 2024+: gross earned income <= 230% FPG
+# From January 2024, earnings above 100% and up to 230% FPG are disregarded
+# for at most six consecutive months of enrollment in Connecticut.
 # Existing recipients pre-2024: gross earned income <= 100% FPG
 
 - name: Case 1, new applicant, income below need standard.

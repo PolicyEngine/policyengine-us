@@ -1,0 +1,883 @@
+# GA 9-2-4.1 and 9-5-0.11. Three paid months at $336 or $548.
+- name: One adult
+  period: 2025
+  input: &single
+    state_code: CA
+    county_fips: "06001"
+    age: 35
+  output:
+    ca_ala_general_assistance: {2025-03: 336, 2025-04: 0, 2025: 1008}
+
+- name: Married couple
+  period: 2025
+  input: &couple
+    people:
+      a: &adult {age: 35, person_id: 1}
+      b: {age: 34}
+    households:
+      home: &home {members: [a, b], state_code: CA, county_fips: "06001"}
+    spm_units:
+      unit: &pair {members: [a, b]}
+    marital_units:
+      married: *pair
+  output: {ca_ala_general_assistance: 1644}
+
+- name: Parent and minor paid in January
+  period: 2025
+  input: &parent
+    people:
+      a: *adult
+      b: &minor {age: 6, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+    households:
+      home: *home
+    marital_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units:
+      unit: &january
+        members: [a, b]
+        ca_tanf: 930
+        ca_tanf_payable_grant: &paid_once
+          2025-01: 930
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Married parents paid in January
+  period: 2025
+  input: &married
+    people:
+      a: *adult
+      b: *minor
+      c: {age: 33, person_id: 3}
+    households:
+      home: &three {<<: *home, members: [a, b, c]}
+    marital_units:
+      married: {members: [a, c]}
+      child: {members: [b]}
+    spm_units:
+      unit:
+        members: [a, b, c]
+        ca_tanf: 1175
+        ca_tanf_payable_grant: {<<: *paid_once, 2025-01: 1175}
+  output: {ca_ala_general_assistance: 1644}
+
+- name: Parent and full-time pupil paid in January
+  period: 2025
+  input: &school
+    <<: *parent
+    people:
+      a: &older {age: 45, person_id: 1}
+      b: &student {<<: *minor, age: 18, is_in_secondary_school: true, is_full_time_student: true}
+  output: {ca_ala_general_assistance: 2016}
+
+- name: Parent and full-time pupil paid through March
+  period: 2025
+  input: &quarter
+    <<: *school
+    spm_units:
+      unit: &spring
+        members: [a, b]
+        ca_tanf: 2790
+        ca_tanf_payable_grant: {<<: *paid_once, 2025-02: 930, 2025-03: 930}
+  output: {ca_ala_general_assistance: 2016}
+
+- name: Only December remains for two cases
+  period: 2025
+  input: &december
+    <<: *school
+    spm_units:
+      unit:
+        members: [a, b]
+        ca_tanf: 10230
+        ca_tanf_payable_grant:
+          2025-01: 930
+          2025-02: 930
+          2025-03: 930
+          2025-04: 930
+          2025-05: 930
+          2025-06: 930
+          2025-07: 930
+          2025-08: 930
+          2025-09: 930
+          2025-10: 930
+          2025-11: 930
+          2025-12: 0
+  output: {ca_ala_general_assistance: 672}
+
+- name: January alone cannot explain annual aid for a parent and pupil
+  period: 2025
+  input: &partial
+    <<: *school
+    spm_units: &incomplete
+      unit: {members: [a, b], ca_tanf: 11160, ca_tanf_payable_grant: {2025-01: 930}}
+  output: {ca_ala_general_assistance: 0}
+
+- name: January alone cannot explain annual aid for a parent and minor
+  period: 2025
+  input: &partial_minor {<<: *parent, spm_units: *incomplete}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Without an annual entry the other eleven grants are calculated
+  period: 2025
+  input:
+    <<: *parent
+    spm_units:
+      unit: {members: [a, b], ca_tanf_payable_grant: {2025-01: 930}}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Pregnant pupil paid through August without an annual total
+  period: 2025
+  input: &pregnant
+    <<: *single
+    age: 18
+    is_in_secondary_school: true
+    is_pregnant: true
+    ca_tanf_payable_grant:
+      2025-01: 834
+      2025-02: 834
+      2025-03: 834
+      2025-04: 834
+      2025-05: 834
+      2025-06: 834
+      2025-07: 834
+      2025-08: 834
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Pregnant pupil paid through August with an annual total
+  period: 2025
+  input: &annual {<<: *pregnant, ca_tanf: 6672}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: A pupil raising a baby without parent IDs
+  period: 2025
+  input: &baby
+    <<: *parent
+    people:
+      a: &young {age: 18, is_in_secondary_school: true, is_full_time_student: true, own_children_in_household: 1}
+      b: {age: 1}
+    spm_units:
+      unit: {members: [a, b], ca_tanf: 11160}
+  output: {ca_ala_general_assistance: 0}
+
+# A pupil of 18 who lives alone has no caretaker relative and gets no CalWORKs
+# (ca_tanf_eligible), so county aid pays: 3 x $336 = $1,008.
+- name: A pupil living alone gets no CalWORKs and three months of county aid
+  period: 2025
+  input: &alone {<<: *single, age: 18, is_in_secondary_school: true}
+  output: {ca_tanf: 0, ca_ala_general_assistance: 1_008}
+
+- name: A pupil living alone without take-up
+  period: 2025
+  input: &declines {<<: *alone, takes_up_tanf_if_eligible: false}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Part-time pupil with a younger sibling whose parent is known
+  period: 2025
+  input: &siblings
+    <<: *married
+    people:
+      a: &middle {age: 42, person_id: 1}
+      b: *minor
+      c: &part {<<: *student, person_id: 3, is_full_time_student: false}
+    marital_units: &separate
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    spm_units:
+      unit: {members: [a, b, c], ca_tanf: 11160}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Parent starts in April and part-time pupil starts in January
+  period: 2025
+  input: &siblings_spring
+    <<: *siblings
+    spm_units:
+      unit: {<<: *spring, members: [a, b, c]}
+  output: {ca_ala_general_assistance: 2016}
+
+- name: A grandparent and a pupil with no parent ID for the minor
+  period: 2025
+  input: &grand
+    <<: *siblings
+    people:
+      a: &grandparent {age: 50, is_grandparent_raising_grandchild: true}
+      b: {age: 6}
+      c: &unlinked {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Unmarried parents with one parent ID and six paid months
+  period: 2025
+  input: &unmarried
+    <<: *siblings
+    people:
+      a: &first {age: 36, person_id: 1, own_children_in_household: 1}
+      b: *minor
+      c: &second {age: 34, person_id: 3, own_children_in_household: 1}
+    spm_units:
+      unit:
+        members: [a, b, c]
+        ca_tanf: 7050
+        ca_tanf_payable_grant:
+          <<: *paid_once
+          2025-01: 1175
+          2025-02: 1175
+          2025-03: 1175
+          2025-04: 1175
+          2025-05: 1175
+          2025-06: 1175
+  output: {ca_ala_general_assistance: 2016}
+
+# GA 9-2-4.31. Repeat the households with each adult unable to work.
+- name: Exempt adult
+  period: 2025
+  input: {<<: *single, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Exempt couple
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      a: &exempt {<<: *adult, ca_ala_general_assistance_unable_to_work: true}
+      b: {age: 34, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 6576}
+
+- name: Second spouse stays exempt for nine more months at the single rate
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: {age: 34, ca_ala_general_assistance_unable_to_work: true}
+  output:
+    ca_ala_general_assistance: {2025-03: 548, 2025-04: 336, 2025: 4668}
+
+- name: Exempt parent paid after January
+  period: 2025
+  input:
+    <<: *parent
+    people: &exempt_parent {a: *exempt, b: *minor}
+  output: {ca_ala_general_assistance: 3696}
+
+- name: Exempt married parents paid after January
+  period: 2025
+  input:
+    <<: *married
+    people:
+      <<: *exempt_parent
+      c: {age: 33, person_id: 3, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 6028}
+
+- name: Exempt parent and pupil paid after January
+  period: 2025
+  input:
+    <<: *school
+    people: &exempt_school
+      a: {<<: *older, ca_ala_general_assistance_unable_to_work: true}
+      b: {<<: *student, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 7392}
+
+- name: Exempt parent and pupil paid after March
+  period: 2025
+  input: {<<: *quarter, people: *exempt_school}
+  output: {ca_ala_general_assistance: 6048}
+
+- name: Exempt parent and pupil paid after November
+  period: 2025
+  input: {<<: *december, people: *exempt_school}
+  output: {ca_ala_general_assistance: 672}
+
+- name: Incomplete schedule with exempt parent and pupil
+  period: 2025
+  input: {<<: *partial, people: *exempt_school}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Incomplete schedule with exempt parent and minor
+  period: 2025
+  input: {<<: *partial_minor, people: *exempt_parent}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Exempt pregnant pupil without annual total
+  period: 2025
+  input: {<<: *pregnant, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 1344}
+
+- name: Exempt pregnant pupil with annual total
+  period: 2025
+  input: {<<: *annual, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 1344}
+
+- name: Exempt pupil with baby
+  period: 2025
+  input:
+    <<: *baby
+    people:
+      a: {<<: *young, ca_ala_general_assistance_unable_to_work: true}
+      b: {age: 1}
+  output: {ca_ala_general_assistance: 0}
+
+# The three-month limit does not apply to somebody unable to work: 12 x $336.
+- name: Exempt pupil alone without CalWORKs is paid all year
+  period: 2025
+  input: {<<: *alone, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_tanf: 0, ca_ala_general_assistance: 4_032}
+
+- name: Exempt pupil alone without take-up
+  period: 2025
+  input: {<<: *declines, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Exempt part-time pupil with a younger sibling
+  period: 2025
+  input:
+    <<: *siblings
+    people: &exempt_siblings
+      a: {<<: *middle, ca_ala_general_assistance_unable_to_work: true}
+      b: *minor
+      c: {<<: *part, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Exempt parent and part-time pupil with three paid months
+  period: 2025
+  input: {<<: *siblings_spring, people: *exempt_siblings}
+  output: {ca_ala_general_assistance: 7056}
+
+- name: Exempt grandparent and pupil without a parent ID for the minor
+  period: 2025
+  input:
+    <<: *grand
+    people:
+      a: {<<: *grandparent, ca_ala_general_assistance_unable_to_work: true}
+      b: {age: 6}
+      c: {<<: *unlinked, ca_ala_general_assistance_unable_to_work: true}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Exempt unmarried parents with only one parent ID
+  period: 2025
+  input:
+    <<: *unmarried
+    people: &exempt_unmarried
+      a: {<<: *first, ca_ala_general_assistance_unable_to_work: true}
+      b: *minor
+      c: {<<: *second, ca_ala_general_assistance_unable_to_work: true}
+  # Known limitation. The second parent gets twelve months instead of six.
+  output: {ca_ala_general_assistance: 6048}
+
+- name: Both parent IDs establish six months for each exempt parent
+  period: 2025
+  input:
+    <<: *unmarried
+    people:
+      <<: *exempt_unmarried
+      b: {<<: *minor, parent_2_id: 3}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: One year below age exemption
+  period: 2025
+  input: {<<: *single, age: 63}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: At the age exemption
+  period: 2025
+  input: {<<: *single, age: 64}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Above the age exemption without SSI
+  period: 2025
+  input: {<<: *single, age: 65, ssi: 0, ca_state_supplement_person: 0, receives_ssi: false}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: October birthday restores three months
+  period: 2025
+  input:
+    <<: *single
+    age: 63
+    monthly_age: {2025-10: 64, 2025-11: 64, 2025-12: 64}
+  output:
+    ca_ala_general_assistance: {2025-09: 0, 2025-10: 336, 2025: 2016}
+
+- name: Former foster youth at 24
+  period: 2025
+  input: &foster {<<: *single, age: 24, was_in_foster_care: true}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Former foster youth at 25
+  period: 2025
+  input: {<<: *foster, age: 25}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Former foster youth at 26
+  period: 2025
+  input: {<<: *foster, age: 26}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Six exempt months followed by three counted months
+  period: 2025
+  input:
+    <<: *foster
+    monthly_age: {2025-07: 25, 2025-08: 25, 2025-09: 25, 2025-10: 25, 2025-11: 25, 2025-12: 25}
+  output:
+    ca_ala_general_assistance: {2025-09: 336, 2025-10: 0, 2025: 3024}
+
+- name: Unable to work from April through June
+  period: 2025
+  input:
+    <<: *single
+    ca_ala_general_assistance_unable_to_work: {2025-04: true, 2025-05: true, 2025-06: true}
+  output: {ca_ala_general_assistance: 2016}
+
+- name: A June disability does not continue into July
+  period: 2025
+  input:
+    <<: *single
+    ca_ala_general_assistance_unable_to_work: {2025-06: true}
+  output:
+    ca_ala_general_assistance: {2025-06: 336, 2025-07: 0, 2025: 1344}
+
+- name: Treatment throughout the year
+  period: 2025
+  input: {<<: *single, is_in_substance_use_treatment_program: true}
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Income equals the single maximum
+  period: 2025
+  input: {<<: *single, employment_income_before_lsr: 4032}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Income one cent above the monthly maximum
+  period: 2025
+  input: {<<: *single, employment_income_before_lsr: 4032.12}
+  output: {ca_ala_general_assistance: 0}
+
+- name: One cent of aid counts for each of three months
+  period: 2025
+  absolute_error_margin: 0.00001
+  input: {<<: *single, employment_income_before_lsr: 4031.88}
+  output:
+    ca_ala_general_assistance: {2025-01: 0.01, 2025-02: 0.01, 2025-03: 0.01, 2025-04: 0, 2025: 0.03}
+
+- name: October through December of the prior year
+  period: 2025
+  input: {<<: *single, ca_ala_general_assistance_earlier_months_of_aid: 3}
+  output:
+    ca_ala_general_assistance: {2025-01: 0, 2025-09: 0, 2025-10: 336, 2025: 1008}
+
+- name: November and December of the prior year
+  period: 2025
+  input: {<<: *single, ca_ala_general_assistance_earlier_months_of_aid: 2}
+  output:
+    ca_ala_general_assistance: {2025-01: 336, 2025-02: 0, 2025-11: 336, 2025-12: 336, 2025: 1008}
+
+- name: June application after five months without aid
+  period: 2025
+  input:
+    <<: *single
+    ca_ala_general_assistance: {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0}
+  output:
+    ca_ala_general_assistance: {2025-06: 336, 2025-09: 0, 2025: 1008}
+
+- name: The grown child's paid months do not use the parent's balance
+  period: 2025
+  input:
+    <<: *parent
+    spm_units: {unit: *pair}
+    people:
+      a:
+        age: 52
+        ca_ala_general_assistance_case_income: {2025-01: 2000, 2025-02: 2000, 2025-03: 2000, 2025-04: 2000, 2025-05: 2000, 2025-06: 2000, 2025-07: 0, 2025-08: 0, 2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0}
+      b: {age: 30}
+  output:
+    ca_ala_general_assistance: {2025-01: 336, 2025-04: 0, 2025-07: 336, 2025-09: 336, 2025-10: 0, 2025: 2016}
+
+# GA 9-2-4.1 and 9-5-0.11 (August 1, 2014). 3 x $336 = $1,008.
+- name: The three-month limit applies in 2016
+  period: 2016
+  input: *single
+  output: {ca_ala_general_assistance: 1008}
+
+# GA 9-2-4.1 and 9-5-0.11. 3 x $336 = $1,008.
+- name: The three-month limit applies in 2018
+  period: 2018
+  input: *single
+  output: {ca_ala_general_assistance: 1008}
+
+# GA 9-2-4.21. January through March pay 3 x $336 = $1,008.
+# April and May pay $0 because January already counted as a full month.
+- name: January starts the three-month count in 2019
+  period: 2019
+  input: *single
+  output:
+    ca_ala_general_assistance: {2019-01: 336, 2019-04: 0, 2019-05: 0, 2019: 1008}
+
+# GA 9-1-1.1 and 9-2-4.1. January accounts for all $930 of CalWORKs.
+# February through April pay 3 x $336 = $1,008.
+- name: January CalWORKs leaves three months of aid starting in February 2016
+  period: 2016
+  input:
+    <<: *parent
+    spm_units:
+      unit: {<<: *january, ca_tanf_payable_grant: {2016-01: 930}}
+  output: {ca_ala_general_assistance: 1008}
+
+- name: Explicit defaults do not exempt or use up months
+  period: 2025
+  input:
+    <<: *single
+    is_disabled: false
+    is_blind: false
+    is_incapable_of_self_care: false
+    meets_ssi_disability_criteria: false
+    social_security_disability: 0
+    was_in_foster_care: false
+    is_in_substance_use_treatment_program: false
+    ca_ala_general_assistance_unable_to_work: false
+    ca_ala_general_assistance_earlier_months_of_aid: 0
+  output: {ca_ala_general_assistance: 1008}
+
+- name: An exemption and outside aid affect only their own homes
+  period: 2025
+  input:
+    people:
+      a: *exempt
+      b: {age: 35}
+      c:
+        age: 35
+        ca_ala_general_assistance_earlier_months_of_aid:
+          2025-01: 3
+          2025-02: 3
+          2025-03: 3
+          2025-04: 3
+          2025-05: 3
+          2025-06: 3
+          2025-07: 3
+          2025-08: 3
+          2025-09: 3
+          2025-10: 3
+          2025-11: 3
+          2025-12: 3
+    households:
+      one: {<<: *home, members: [a]}
+      two: {<<: *home, members: [b]}
+      three: {<<: *home, members: [c]}
+    spm_units: *separate
+    tax_units: *separate
+    families: *separate
+    marital_units: *separate
+  output: {ca_ala_general_assistance: [4032, 1008, 0]}
+
+- name: Only the explicitly part-time pupil with a linked younger sibling is outside CalWORKs
+  period: 2025
+  input:
+    people:
+      a: *middle
+      b: *minor
+      c: *part
+      d: {age: 42, person_id: 4}
+      e: {<<: *minor, person_id: 5, parent_1_id: 4}
+      f: {age: 18, person_id: 6, parent_1_id: 4, is_tax_unit_dependent: true, is_in_secondary_school: true}
+      g: {age: 42, person_id: 7}
+      h: {age: 6, person_id: 8, is_tax_unit_dependent: true}
+      i: {<<: *part, person_id: 9, parent_1_id: 7}
+    households:
+      one: *three
+      two: {<<: *home, members: [d, e, f]}
+      three: {<<: *home, members: [g, h, i]}
+    spm_units:
+      one: {members: [a, b, c], ca_tanf: 11160}
+      two: {members: [d, e, f], ca_tanf: 11160}
+      three: {members: [g, h, i], ca_tanf: 11160}
+    tax_units: &families
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+    families: *families
+    marital_units:
+      <<: *separate
+      fourth: {members: [d]}
+      fifth: {members: [e]}
+      sixth: {members: [f]}
+      seventh: {members: [g]}
+      eighth: {members: [h]}
+      ninth: {members: [i]}
+  output: {ca_ala_general_assistance: [1008, 0, 0]}
+
+- name: January schedule matches only the middle home's annual total to the cent
+  period: 2025
+  input:
+    people:
+      a: *adult
+      b: *minor
+      c: {age: 35, person_id: 3}
+      d: {<<: *minor, person_id: 4, parent_1_id: 3}
+      e: {age: 35, person_id: 5}
+      f: {<<: *minor, person_id: 6, parent_1_id: 5}
+    households:
+      one: *home
+      two: {<<: *home, members: [c, d]}
+      three: {<<: *home, members: [e, f]}
+    spm_units:
+      one: {members: [a, b], ca_tanf: 929.99, ca_tanf_payable_grant: {2025-01: 930}}
+      two: {members: [c, d], ca_tanf: 930, ca_tanf_payable_grant: {2025-01: 930}}
+      three: {members: [e, f], ca_tanf: 930.01, ca_tanf_payable_grant: {2025-01: 930}}
+    tax_units: &pairs
+      one: *pair
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+    families: *pairs
+    marital_units:
+      <<: *separate
+      fourth: {members: [d]}
+      fifth: {members: [e]}
+      sixth: {members: [f]}
+  output: {ca_ala_general_assistance: [0, 1008, 0]}
+
+- name: Four prior months still bar payment until fewer than three remain
+  period: 2025
+  input: {<<: *single, ca_ala_general_assistance_earlier_months_of_aid: 4}
+  output:
+    ca_ala_general_assistance: {2025-09: 0, 2025-10: 336, 2025: 1008}
+
+- name: Each annual disability indicator exempts independently
+  period: 2025
+  input:
+    people:
+      a: {age: 35, is_disabled: true}
+      b: {age: 35, is_blind: true}
+      c: {age: 35, is_incapable_of_self_care: true}
+      d: {age: 35, meets_ssi_disability_criteria: true}
+      e: {age: 35, social_security_disability: 0.01}
+      f: {age: 35}
+    households:
+      home: {<<: *home, members: [a, b, c, d, e, f]}
+  output:
+    ca_ala_general_assistance_exempt_from_time_limit:
+      2025-04: [true, true, true, true, true, false]
+
+# An income entered for the unit instead of its members. At 64 the time limit
+# doesn't apply, so twelve months are paid.
+- name: Unit income of $300 a month at age 64
+  period: 2025
+  input: {<<: *single, age: 64, ca_ala_general_assistance_countable_income: 3600}
+  # 12 x ($336 - $300) = $432.
+  output: {ca_ala_general_assistance: 432}
+
+- name: Unit income of $300 a month at age 35
+  period: 2025
+  input: {<<: *single, ca_ala_general_assistance_countable_income: 3600}
+  # 3 x ($336 - $300) = $108.
+  output:
+    ca_ala_general_assistance: {2025-03: 36, 2025-04: 0, 2025: 108}
+
+- name: Unit income a cent below, at and a cent above the single maximum
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      a: &senior {age: 64}
+      b: *senior
+      c: *senior
+    households:
+      one: {<<: *home, members: [a]}
+      two: {<<: *home, members: [b]}
+      three: {<<: *home, members: [c]}
+    spm_units:
+      first: {members: [a], ca_ala_general_assistance_countable_income: 4031.88}
+      second: {members: [b], ca_ala_general_assistance_countable_income: 4032}
+      third: {members: [c], ca_ala_general_assistance_countable_income: 4032.12}
+    tax_units: *separate
+    families: *separate
+    marital_units: *separate
+  # $336 - $335.99 = $0.01. $336 and $336.01 leave nothing.
+  output:
+    ca_ala_general_assistance: {2025-01: [0.01, 0, 0], 2025-12: [0.01, 0, 0]}
+
+- name: Unit income for a married couple and for two separate adults
+  period: 2025
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 34}
+      c: {age: 35}
+      d: {age: 34}
+    households:
+      one: {<<: *home, members: [a, b]}
+      two: {<<: *home, members: [c, d]}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 2400}
+      two: {members: [c, d], ca_ala_general_assistance_countable_income: 2400}
+    marital_units:
+      couple: {members: [a, b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+  # Couple 3 x ($548 - $200) = $1,044. Two adults 3 x (2 x $336 - $200) = $1,416.
+  output: {ca_ala_general_assistance: [1044, 1416]}
+
+- name: Unit income of the first family leaves the second family's wages alone
+  period: 2025
+  input:
+    people:
+      a: *senior
+      b: &senior_wages {age: 64, employment_income_before_lsr: 1200}
+    households: &two_homes
+      one: {<<: *home, members: [a]}
+      two: {<<: *home, members: [b]}
+    spm_units:
+      one: {members: [a], ca_ala_general_assistance_countable_income: 3600}
+      two: {members: [b]}
+    tax_units: &two_units
+      one: {members: [a]}
+      two: {members: [b]}
+    families: *two_units
+    marital_units: *two_units
+  # 12 x ($336 - $300) = $432 and 12 x ($336 - $1,200 / 12) = $2,832.
+  output: {ca_ala_general_assistance: [432, 2832]}
+
+- name: Unit income of the second family leaves the first family's wages alone
+  period: 2025
+  input:
+    people:
+      a: *senior_wages
+      b: *senior
+    households: *two_homes
+    spm_units:
+      one: {members: [a]}
+      two:
+        members: [b]
+        ca_ala_general_assistance_countable_income:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 300
+          2025-08: 300
+          2025-09: 300
+          2025-10: 300
+          2025-11: 300
+          2025-12: 300
+    tax_units: *two_units
+    families: *two_units
+    marital_units: *two_units
+  # 12 x ($336 - $1,200 / 12) = $2,832 and 12 x ($336 - $300) = $432.
+  output: {ca_ala_general_assistance: [2832, 432]}
+
+# An income entered for the unit beside the members' own incomes. If it is what
+# the formula adds up from them, each case keeps its own income.
+- name: Unit income equal to the wages of one of two cases
+  period: 2025
+  input: &wages_and_unit
+    people:
+      a: *senior
+      b: &earner {age: 35, employment_income_before_lsr: 3600}
+    households: {one: {<<: *home, members: [a, b]}}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
+    tax_units: &each_alone
+      first: {members: [a]}
+      second: {members: [b]}
+    families: *each_alone
+    marital_units: *each_alone
+  # At 64 $336 for twelve months, at 35 $336 - $300 = $36 for three.
+  # 12 x $336 + 3 x $36 = $4,140.
+  output:
+    ca_ala_general_assistance: {2025-03: 372, 2025-04: 336, 2025: 4140}
+
+- name: Unit income two cents above the wages of one of two cases
+  period: 2025
+  input:
+    <<: *wages_and_unit
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2025-01: 300.02}
+  # Not what the wages add up to, so the two share it as before.
+  # 2 x ($336 - $300.02 / 2) = $371.98.
+  output: {ca_ala_general_assistance: {2025-01: 371.98}}
+
+- name: Unit income of zero, as computed when the parents are over their maximum
+  period: 2025
+  input:
+    people:
+      a: {age: 58, taxable_private_pension_income: 24000}
+      b: {age: 56}
+      c: {age: 30}
+    households: {one: {<<: *home, members: [a, b, c]}}
+    spm_units:
+      one:
+        members: [a, b, c]
+        ca_ala_general_assistance_countable_income: {2025-01: 0}
+    tax_units: &parents_and_child
+      parents: {members: [a, b]}
+      child: {members: [c]}
+    marital_units: *parents_and_child
+  # The parents' $24,000 / 12 = $2,000 is above $548. The child gets $336.
+  output: {ca_ala_general_assistance: {2025-01: 336}}
+
+- name: Unit income of zero against a pension decides for a single adult
+  period: 2025
+  input:
+    <<: *single
+    age: 64
+    taxable_private_pension_income: 24000
+    ca_ala_general_assistance_countable_income: 0
+  # The formula would add up $2,000 a month, so the entry replaces it. 12 x $336.
+  output: {ca_ala_general_assistance: 4032}
+
+- name: Unit income equal to the wages in the first of two families
+  period: 2025
+  input:
+    people:
+      a: *senior
+      b: *earner
+      c: *senior
+      d: &low_earner {age: 35, employment_income_before_lsr: 1200}
+    households: &two_pairs
+      one: {<<: *home, members: [a, b]}
+      two: {<<: *home, members: [c, d]}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
+      two: {members: [c, d]}
+    tax_units: &four_cases
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families: *four_cases
+    marital_units: *four_cases
+  # 12 x $336 + 3 x ($336 - $300) = $4,140.
+  # 12 x $336 + 3 x ($336 - $100) = $4,740.
+  output: {ca_ala_general_assistance: [4140, 4740]}
+
+- name: Unit income equal to the wages in the second of two families
+  period: 2025
+  input:
+    people:
+      a: *senior
+      b: *low_earner
+      c: *senior
+      d: *earner
+    households: *two_pairs
+    spm_units:
+      one: {members: [a, b]}
+      two: {members: [c, d], ca_ala_general_assistance_countable_income: 3600}
+    tax_units: *four_cases
+    families: *four_cases
+    marital_units: *four_cases
+  # 12 x $336 + 3 x ($336 - $100) = $4,740.
+  # 12 x $336 + 3 x ($336 - $300) = $4,140.
+  output: {ca_ala_general_assistance: [4740, 4140]}
