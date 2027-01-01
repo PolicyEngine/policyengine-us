@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ct_c4k_eligible_child(Variable):
@@ -35,20 +36,8 @@ class ct_c4k_child_in_care(Variable):
             return eligible
 
         # Core fills an input array with False for people without entries.
-        # Keep each reporting family's decisions, including explicit denials.
-        situation = (
-            simulation.situation_input
-            or getattr(simulation, "_ltss_builder_input", None)
-            or {}
-        )
-        people = situation.get("people", {})
-        month = str(period)
-        entered = np.zeros(person.count, dtype=bool)
-        for index, key in enumerate(person.ids):
-            value = people.get(key, {}).get(name)
-            entered[index] = (
-                month in value if isinstance(value, dict) else value is not None
-            )
+        # Annual decisions, including denials, apply in each covered month.
+        entered = reported(person, name, period)
         if not np.any(entered):
             return eligible
         return where(
