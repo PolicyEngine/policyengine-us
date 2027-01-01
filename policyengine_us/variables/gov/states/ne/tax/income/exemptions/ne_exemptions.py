@@ -92,7 +92,8 @@ def ne_personal_exemption_filer_count(tax_unit, period):
     joint = filing_status == filing_status.possible_values.JOINT
     separate = filing_status == filing_status.possible_values.SEPARATE
     alone = tax_unit.nb_persons() == 1
-    filers = head | (spouse & tax_unit.project(joint | alone))
+    hidden_joint = tax_unit.any(spouse) & ~(joint | separate)
+    filers = head | (spouse & tax_unit.project(joint | hidden_joint | alone))
     # Through 2017 the credits follow the filers' own federal exemptions, which
     # a filer whom another taxpayer can claim doesn't have.
     no_credit = (
@@ -100,16 +101,13 @@ def ne_personal_exemption_filer_count(tax_unit, period):
         if period.start.year < 2018
         else credit_on_other_return(person, period)
     )
-    # If another return's entry hides that the filers are married, one of the two
-    # is missing here, so the filing status alone counts.
-    marriage_hidden = spouse_may_be_dependent(tax_unit, period) | (
-        tax_unit.any(spouse) & ~(joint | separate)
-    )
     # Once one return enters its head_spouse_count, Core reads zero for every
     # other return in the run (policyengine-core#810), so count here.
-    filer_count = where(joint, 2, 1)
+    filer_count = where(joint | hidden_joint, 2, 1)
     claimable_filers = tax_unit.sum(filers & no_credit)
-    return max_(filer_count - where(marriage_hidden, 0, claimable_filers), 0)
+    # Only a missing spouse role prevents matching claimability to the filers.
+    missing_role = spouse_may_be_dependent(tax_unit, period)
+    return max_(filer_count - where(missing_role, 0, claimable_filers), 0)
 
 
 def federal_exemption_count(tax_unit, period, parameters):

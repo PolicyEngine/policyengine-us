@@ -271,7 +271,7 @@
       home: {members: [older, younger, child], state_code: NE}
       other_home: {members: [neighbor], state_code: NE}
   output:
-    # The entry hides the marriage. The filing status counts one filer: 1 × $171.
+    # Two filers less one claimable filer give 1 × $171.
     ne_exemptions: [171, 171]
 
 - name: With the repeal, a couple of whom one can be claimed, after a return that enters filing_status
@@ -311,7 +311,7 @@
       home: {members: [older, younger, child], state_code: NE}
       other_home: {members: [neighbor], state_code: NE}
   output:
-    # The entry hides the marriage. The filing status counts one filer: 1 × $171.
+    # Two filers less one claimable filer give 1 × $171.
     ne_exemptions: [171, 171]
 
 - name: With the repeal, a couple of whom one can be claimed, after a return that enters tax_unit_married
@@ -351,3 +351,67 @@
   output:
     # Nobody else is on the return: 1 filer - 1 = $0.
     ne_exemptions: [0, 171]
+
+# Under repeal in 2025, both independent filers keep their § 77-2716.01
+# credits (2 × $171 = $342). The neighbor keeps one ($171).
+- name: Nebraska isolation under repeal with filing status after the couple
+  period: 2025
+  reforms: &ne_repeal policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people: &independent_first
+      head: &independent_head {age: 40, employment_income: 50_000}
+      spouse: &independent_spouse {age: 38}
+      neighbor: &single_neighbor {age: 36, employment_income: 20_000}
+    tax_units:
+      couple: &independent {members: [head, spouse]}
+      other: &single {members: [neighbor], filing_status: SINGLE}
+    households: &homes_first
+      home: &married_home {members: [head, spouse], state_code: NE}
+      other_home: &single_home {members: [neighbor], state_code: NE}
+  output:
+    ne_exemptions: [342, 171]
+
+- name: Nebraska isolation under repeal with filing status before the couple
+  period: 2025
+  reforms: *ne_repeal
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people: &independent_last
+      neighbor: *single_neighbor
+      head: *independent_head
+      spouse: *independent_spouse
+    tax_units:
+      other: *single
+      couple: *independent
+    households: &homes_last
+      other_home: *single_home
+      home: *married_home
+  output:
+    ne_exemptions: [171, 342]
+
+- name: Nebraska isolation under repeal with marriage after the couple
+  period: 2025
+  reforms: *ne_repeal
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people: *independent_first
+    tax_units:
+      couple: *independent
+      other: &unmarried {members: [neighbor], tax_unit_married: false}
+    households: *homes_first
+  output:
+    ne_exemptions: [342, 171]
+
+- name: Nebraska isolation under repeal with marriage before the couple
+  period: 2025
+  reforms: *ne_repeal
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people: *independent_last
+    tax_units:
+      other: *unmarried
+      couple: *independent
+    households: *homes_last
+  output:
+    ne_exemptions: [171, 342]
