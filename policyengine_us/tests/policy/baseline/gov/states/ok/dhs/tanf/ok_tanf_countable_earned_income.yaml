@@ -1,5 +1,6 @@
 # Unit tests for Oklahoma TANF countable earned income
-# OAC 340:10-3-33: Work expense based on hours ($120 for <30 hrs, $240 for 30+ hrs)
+# OAC 340:10-3-33, Instructions to Staff 3: the $240 threshold falls from
+# 30 to 20 hours for caretakers of children under six.
 # HHS TANF 13th Report to Congress, Figure 6-C: Ordinary disregard of 50% after expenses.
 
 - name: No earned income
@@ -21,14 +22,14 @@
   output:
     ok_tanf_countable_earned_income: 0
 
-- name: Part-time worker (under 30 hrs) - $120 work expense
+- name: Caretaker of a child under six at 20 hours - $240 work expense
   period: 2024-01
   input:
     people:
       adult:
         age: 30
         employment_income_before_lsr: 6_000  # $500/month
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       child:
         age: 5
     spm_units:
@@ -40,11 +41,8 @@
         state_code: OK
   output:
     # Monthly gross earned: $500
-    # Work expense: $120 (<30 hrs/week)
-    # After work expense: $500 - $120 = $380
-    # 50% disregard: $380 * 0.50 = $190
-    # Countable earned: $190
-    ok_tanf_countable_earned_income: 190
+    # Child aged 5 at 20 hours, then 50% disregard: ($500 - $240) / 2 = $130.
+    ok_tanf_countable_earned_income: 130
 
 - name: Full-time worker (30+ hrs) - $240 work expense
   period: 2024-01

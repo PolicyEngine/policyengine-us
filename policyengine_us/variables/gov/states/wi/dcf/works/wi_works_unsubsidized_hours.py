@@ -34,7 +34,9 @@ class wi_works_unsubsidized_hours(Variable):
         "hours should report their unsubsidized weekly hours in this "
         "variable for each month. "
         "Zero weeks worked means not reported and keeps usual "
-        "hours. Only without parent links do claimants count first, because "
+        "hours. Weeks that fill the months not marked false, give or take part "
+        "of a week, keep them too in those months. "
+        "Only without parent links do claimants count first, because "
         "own_children_in_household also counts adult children. Other custodial "
         "parents come next. A unit with none of "
         "these reads as zero hours."
@@ -74,6 +76,16 @@ class wi_works_unsubsidized_hours(Variable):
         active_hours = where(complete, usual_hours, active_hours)
         adjusted = where(excluded[period.start.month - 1], 0, max_(0, active_hours))
         hours = where(fits, adjusted, hours)
+        # weeks_worked is whole and a month has 52 / 12 weeks, so a job that
+        # fills the remaining months can miss them by part of a week. Both
+        # sides are in twelfths of a week.
+        filled = (
+            (weeks > 0)
+            & (available < MONTHS_IN_YEAR)
+            & (np.abs(worked - capacity) < MONTHS_IN_YEAR)
+        )
+        job_hours = where(excluded[period.start.month - 1], 0, max_(0, usual_hours))
+        hours = where(filled, job_hours, hours)
         custodial = custodial_applicants(person, period, parameters)
         status = parameters.gov.dhs.immigration.qualified_noncitizen_status
         if status(period.this_year) is None:

@@ -910,19 +910,21 @@
       2026-04: 0
       2026: 596
 
-- name: Case 45, An area waiver that ended on December 31 of the year before leaves three months.
+- name: Case 45, An area waiver that ended on December 31 of the year before leaves three months from the first that D.C. counts.
   period: 2026
   input:
     age: 30
     state_code: DC
   output:
-    # No month counts before January. 3 x $298 = $894.
+    # D.C. counts no month before July 2026 (7 CFR 273.24(k)). July through
+    # September count, so SNAP runs for 9 x $298 = $2,682.
     snap:
       2026-01: 298
-      2026-02: 298
-      2026-03: 298
-      2026-04: 0
-      2026: 894
+      2026-06: 298
+      2026-07: 298
+      2026-09: 298
+      2026-10: 0
+      2026: 2_682
 
 - name: Case 46, Illinois waiver through January with no entry.
   period: 2026
