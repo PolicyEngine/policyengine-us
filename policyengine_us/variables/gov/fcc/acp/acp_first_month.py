@@ -17,7 +17,7 @@ def acp_start(spm_unit, period, parameters):
     own = reported(spm_unit, "acp_first_month", period)
     if own.all():
         return first
-    return where(own, first, acp_first_month.formula(spm_unit, period, parameters))
+    return where(own, first, calculated_acp_start(spm_unit, period, parameters))
 
 
 class acp_first_month(Variable):
@@ -38,32 +38,35 @@ class acp_first_month(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        fcc = parameters(period).gov.fcc
-        amounts = [
-            parameters(month).gov.fcc.acp.amount
-            for month in period.get_subperiods(MONTH)
-        ]
-        funded = [amount.standard > 0 or amount.tribal > 0 for amount in amounts]
-        # is_acp_eligible has its own rule for a year with a closed enrollment.
-        if (
-            period.start.month != 1
-            or not all(funded)
-            or has_input_for_period(spm_unit.simulation, "is_acp_eligible", period)
-        ):
-            return np.ones(spm_unit.count, dtype=int)
-        programs = fcc.acp.categorical_eligibility
-        listed = [name for name in programs if name not in ("lifeline", MEALS)]
-        first = min_(
-            first_month(spm_unit, period, listed, parameters),
-            first_month_of_lifeline_programs(spm_unit, period, parameters),
-        )
-        if MEALS in programs:
-            first = min_(first, first_month_of_meals(spm_unit, period, parameters))
-        all_year = (
-            (spm_unit("fcc_fpg_ratio", period) <= fcc.acp.fpg_limit)
-            | spm_unit("is_lifeline_income_eligible", period)
-            | spm_unit("enrolled_in_ebb", period)
-            | entered(spm_unit, "lifeline", period)
-            | entered(spm_unit, "is_lifeline_eligible", period)
-        )
-        return where(all_year | (first == NO_MONTH), 1, first)
+        return calculated_acp_start(spm_unit, period, parameters)
+
+
+def calculated_acp_start(spm_unit, period, parameters):
+    fcc = parameters(period).gov.fcc
+    amounts = [
+        parameters(month).gov.fcc.acp.amount for month in period.get_subperiods(MONTH)
+    ]
+    funded = [amount.standard > 0 or amount.tribal > 0 for amount in amounts]
+    # is_acp_eligible has its own rule for a year with a closed enrollment.
+    if (
+        period.start.month != 1
+        or not all(funded)
+        or has_input_for_period(spm_unit.simulation, "is_acp_eligible", period)
+    ):
+        return np.ones(spm_unit.count, dtype=int)
+    programs = fcc.acp.categorical_eligibility
+    listed = [name for name in programs if name not in ("lifeline", MEALS)]
+    first = min_(
+        first_month(spm_unit, period, listed, parameters),
+        first_month_of_lifeline_programs(spm_unit, period, parameters),
+    )
+    if MEALS in programs:
+        first = min_(first, first_month_of_meals(spm_unit, period, parameters))
+    all_year = (
+        (spm_unit("fcc_fpg_ratio", period) <= fcc.acp.fpg_limit)
+        | spm_unit("is_lifeline_income_eligible", period)
+        | spm_unit("enrolled_in_ebb", period)
+        | entered(spm_unit, "lifeline", period)
+        | entered(spm_unit, "is_lifeline_eligible", period)
+    )
+    return where(all_year | (first == NO_MONTH), 1, first)

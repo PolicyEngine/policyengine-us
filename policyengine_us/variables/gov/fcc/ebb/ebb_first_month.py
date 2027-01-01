@@ -17,7 +17,7 @@ def ebb_start(spm_unit, period, parameters):
     own = reported(spm_unit, "ebb_first_month", period)
     if own.all():
         return first
-    return where(own, first, ebb_first_month.formula(spm_unit, period, parameters))
+    return where(own, first, calculated_ebb_start(spm_unit, period, parameters))
 
 
 class ebb_first_month(Variable):
@@ -36,37 +36,39 @@ class ebb_first_month(Variable):
     reference = "https://www.law.cornell.edu/cfr/text/47/54.1606"
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.fcc.ebb
-        amounts = [
-            parameters(month.stop).gov.fcc.ebb.amount
-            for month in period.get_subperiods(MONTH)
-        ]
-        funded = [amount.standard > 0 or amount.tribal > 0 for amount in amounts]
-        if (
-            period.start.month != 1
-            or not any(funded)
-            or p.prior_enrollment_required
-            or has_input_for_period(spm_unit.simulation, "is_ebb_eligible", period)
-        ):
-            return np.ones(spm_unit.count, dtype=int)
-        programs = p.categorical_eligibility
-        listed = [
-            name for name in programs if name not in ("is_lifeline_eligible", MEALS)
-        ]
-        first = first_month(spm_unit, period, listed, parameters)
-        if "is_lifeline_eligible" in programs:
-            lifeline = first_month_of_lifeline_programs(spm_unit, period, parameters)
-            first = min_(first, lifeline)
-        if MEALS in programs:
-            first = min_(first, first_month_of_meals(spm_unit, period, parameters))
-        # Another home's entry stores false for a blank, so test the income too.
-        blank = ~reported(spm_unit, "is_lifeline_income_eligible", period)
-        limit = np.float32(parameters(period).gov.fcc.lifeline.fpg_limit)
-        all_year = (
-            spm_unit("is_lifeline_income_eligible", period)
-            | (blank & (spm_unit("fcc_fpg_ratio", period) <= limit))
-            | spm_unit("enrolled_in_ebb", period)
-            | entered(spm_unit, "lifeline", period)
-            | entered(spm_unit, "is_lifeline_eligible", period)
-        )
-        return where(all_year | (first == NO_MONTH), 1, first)
+        return calculated_ebb_start(spm_unit, period, parameters)
+
+
+def calculated_ebb_start(spm_unit, period, parameters):
+    p = parameters(period).gov.fcc.ebb
+    amounts = [
+        parameters(month.stop).gov.fcc.ebb.amount
+        for month in period.get_subperiods(MONTH)
+    ]
+    funded = [amount.standard > 0 or amount.tribal > 0 for amount in amounts]
+    if (
+        period.start.month != 1
+        or not any(funded)
+        or p.prior_enrollment_required
+        or has_input_for_period(spm_unit.simulation, "is_ebb_eligible", period)
+    ):
+        return np.ones(spm_unit.count, dtype=int)
+    programs = p.categorical_eligibility
+    listed = [name for name in programs if name not in ("is_lifeline_eligible", MEALS)]
+    first = first_month(spm_unit, period, listed, parameters)
+    if "is_lifeline_eligible" in programs:
+        lifeline = first_month_of_lifeline_programs(spm_unit, period, parameters)
+        first = min_(first, lifeline)
+    if MEALS in programs:
+        first = min_(first, first_month_of_meals(spm_unit, period, parameters))
+    # Another home's entry stores false for a blank, so test the income too.
+    blank = ~reported(spm_unit, "is_lifeline_income_eligible", period)
+    limit = np.float32(parameters(period).gov.fcc.lifeline.fpg_limit)
+    all_year = (
+        spm_unit("is_lifeline_income_eligible", period)
+        | (blank & (spm_unit("fcc_fpg_ratio", period) <= limit))
+        | spm_unit("enrolled_in_ebb", period)
+        | entered(spm_unit, "lifeline", period)
+        | entered(spm_unit, "is_lifeline_eligible", period)
+    )
+    return where(all_year | (first == NO_MONTH), 1, first)

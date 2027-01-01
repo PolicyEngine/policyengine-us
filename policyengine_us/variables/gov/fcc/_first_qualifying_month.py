@@ -1,7 +1,6 @@
 """The month from which a household's entries qualify it for broadband aid."""
 
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant.pell_grant import pell_grant
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -17,9 +16,6 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
-)
-from policyengine_us.variables.household.demographic.person.is_in_k12_school import (
-    is_in_k12_school,
 )
 
 MEALS = "is_approved_for_free_or_reduced_price_school_meals"
@@ -128,6 +124,33 @@ def medicaid_left_blank(spm_unit, period):
     return spm_unit.any(blank & person("is_medicaid_eligible", period))
 
 
+def qualifies_for_pell(spm_unit, period, parameters):
+    """Positive award under the pre-2024 Pell schedule (34 CFR 690.62)."""
+    person = spm_unit.members
+    p = parameters(period).gov.ed.pell_grant
+    cost = np.floor(person("cost_of_attending_college", period))
+    efc = max_(0, np.floor(person("pell_grant_efc", period) + 0.5))
+    # The payment schedule uses the midpoints of the cost and EFC bands,
+    # with a separate column for zero and a final row at the maximum.
+    width = p.amount.schedule_band_width
+    start = np.floor(cost / width) * width
+    row = where(
+        cost >= p.amount.max,
+        p.amount.max,
+        np.floor((start + min_(start + width, p.amount.max)) / 2),
+    )
+    low = np.floor((efc - 1) / width) * width + 1
+    high = min_(low + width - 1, p.efc.max_eligible)
+    column = where(efc == 0, 0, np.floor((low + high) / 2))
+    # Both the scheduled amount and remaining cost must reach the minimum
+    # before proration (20 USC 1070a(b)(3)-(4)).
+    return spm_unit.any(
+        (person("pell_grant_months_in_school", period) > 0)
+        & (efc <= p.efc.max_eligible)
+        & (min_(row - column, cost - efc) >= p.amount.min)
+    )
+
+
 def first_month(spm_unit, period, programs, parameters):
     """The first month with one of the programs, 1 for a yearly program."""
     by_month = [name for name in programs if name in BY_MONTH]
@@ -141,10 +164,13 @@ def first_month(spm_unit, period, programs, parameters):
     for name in by_year:
         if name in PERSON_AMOUNTS + UNIT_AMOUNTS:
             hidden = hidden_by_entry(spm_unit, name, period)
-            if name == "pell_grant" and hidden.any():
+            if (
+                name == "pell_grant"
+                and hidden.any()
+                and not parameters(period).gov.ed.pell_grant.uses_sai
+            ):
                 # A blank qualifies from January only if the student gets a grant.
-                grant = pell_grant.formula(spm_unit.members, period, parameters)
-                hidden = hidden & spm_unit.any(grant > 0)
+                hidden = hidden & qualifies_for_pell(spm_unit, period, parameters)
             first = where(hidden, 1, first)
     if by_month:
         for number, month in enumerate(period.get_subperiods(MONTH), 1):
@@ -192,9 +218,8 @@ def first_month_of_meals(spm_unit, period, parameters):
     if has_input_for_period(spm_unit.simulation, "is_in_k12_school", period):
         blank = ~reported(person, "is_in_k12_school", period)
         # Restore the usual age 5–17 assumption only for missing answers.
-        in_school = where(
-            blank, is_in_k12_school.formula(person, period, parameters), in_school
-        )
+        age = person("age", period)
+        in_school = where(blank, (age >= 5) & (age <= 17), in_school)
         masked_school = spm_unit.any(blank & in_school)
     tiers = _school_meal_tiers_without_household_category(spm_unit, period, parameters)
     own_meals = (tiers["breakfast"][1] != "PAID") | (tiers["lunch"][1] != "PAID")
