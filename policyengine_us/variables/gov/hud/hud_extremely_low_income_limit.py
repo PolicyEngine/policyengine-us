@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.parameters.gov.hud.income_limits import (
     lookup_sized_income_limit,
 )
+from policyengine_us.variables.gov.hud.family_size import hud_family_size
 
 
 class hud_extremely_low_income_limit(Variable):
@@ -15,7 +16,7 @@ class hud_extremely_low_income_limit(Variable):
 
     def formula(spm_unit, period, parameters):
         county_fips = spm_unit.household("county_fips", period)
-        size = spm_unit("spm_unit_size", period)
+        size = hud_family_size(spm_unit, period)
         return lookup_sized_income_limit(
             county_fips,
             size,
