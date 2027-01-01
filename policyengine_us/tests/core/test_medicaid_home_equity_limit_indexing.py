@@ -112,11 +112,16 @@ def test_2027_projected_limits_match_rulespec_statutory_bases():
 
 
 HOME_EQUITY_FILES = "gov/hhs/medicaid/eligibility/long_term_care/home_equity"
+HOME_EQUITY_PATH = HOME_EQUITY_FILES.replace("/", ".")
 
 
-def _home_equity_tree(minimum, agricultural, non_agricultural, september_cpi):
+def _home_equity_tree(
+    minimum, agricultural, non_agricultural, september_cpi, copy_base_period=None
+):
     """The three limits, with the metadata their files state, grown on a
-    September CPI-U index of ``september_cpi``."""
+    September CPI-U index of ``september_cpi``. ``copy_base_period``, if
+    given, replaces the base period of the growth block in the
+    non-agricultural limit's copy of the agricultural limit."""
     limits = {
         name: {
             "values": values,
@@ -132,6 +137,9 @@ def _home_equity_tree(minimum, agricultural, non_agricultural, september_cpi):
     # changes with them.
     arguments = limits["limit"]["metadata"]["calculated"]["arguments"]
     arguments["agricultural_limit"]["values"] = dict(agricultural)
+    if copy_base_period is not None:
+        copy_growth = arguments["agricultural_limit"]["uprating"]
+        copy_growth["grow_from"]["base"]["period"] = copy_base_period
     return grown(
         tree_from_data(
             {
@@ -150,6 +158,23 @@ def _home_equity_tree(minimum, agricultural, non_agricultural, september_cpi):
             }
         )
     ).gov.hhs.medicaid.eligibility.long_term_care.home_equity
+
+
+def test_a_copy_that_cannot_grow_names_the_amount_it_copies():
+    """An error while core grows a calculation's copy of a policy amount names
+    the amount and the calculated parameter, not the tree it grows on."""
+    with pytest.raises(ValueError) as raised:
+        _home_equity_tree(
+            minimum={"2026-01-01": 752_000},
+            agricultural={"2026-01-01": 1_130_000},
+            non_agricultural={"2026-01-01": 1_130_000},
+            september_cpi={"2009-01-01": 100.0, "2027-01-01": 110.0},
+            # No September CPI-U is stated for 2001.
+            copy_base_period=2001,
+        )
+    message = str(raised.value)
+    assert f"{HOME_EQUITY_PATH}.agricultural_limit" in message
+    assert f"{HOME_EQUITY_PATH}.limit" in message
 
 
 def test_cumulative_home_equity_indexing_rounds_once_matching_statute():
