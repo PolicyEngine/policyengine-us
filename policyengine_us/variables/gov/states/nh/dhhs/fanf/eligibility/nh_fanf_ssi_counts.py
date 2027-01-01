@@ -3,6 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
+    linked_child_count,
 )
 
 
@@ -54,6 +55,13 @@ class nh_fanf_ssi_counts(Variable):
 
         # A smaller count could refer only to a grown child in the home.
         counted = (own >= 1) & (own >= younger)
+        if period.start >= (2017, 7, 1):
+            # A named grown parent can explain the grandparent's count
+            # even below the age-gap proxy. Keep it for unlinked minors.
+            grown = person("is_adult", year) & ~child
+            unlinked = ~grown & (first < 0) & (second < 0)
+            grown_children = linked_child_count(person, year, grown & linked)
+            counted &= home.any(unlinked) | (own > grown_children)
         unknown = ~home.any(child & has_parent_ids(person, year)) & ~home.any(own > 0)
         spouse = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
             "is_couple_inferred_from_ages", year

@@ -462,3 +462,102 @@
     households: {neighbors: *second_home, linked: *first_home}
   output:
     nh_fanf: [12984, 4584]
+
+# RSA 167:79 II and He-W 652.03(a). The daughter names both
+# grandparents, accounting for each one's single reported child.
+- name: Eleven-year gap between working grandmother and linked mother
+  period: 2026
+  input:
+    people:
+      parent: &linked_mother {age: 35, person_id: 1, parent_1_id: 3, parent_2_id: 4, employment_income_before_lsr: 6000}
+      child: &linked_seven {age: 7, person_id: 2, parent_1_id: 1}
+      grandmother: &working_grandmother {age: 46, person_id: 3, own_children_in_household: 1, employment_income_before_lsr: 13632}
+      grandfather: &retired_grandfather {age: 65, person_id: 4, own_children_in_household: 1, ssi: *six_hundred}
+    marital_units: *married
+    tax_units: *two_returns
+    spm_units: *four
+    households: *four_home
+  output:
+    nh_fanf: 9984 # 12 * (21640 * 0.60 / 12 - 6000 / 24)
+    nh_fanf_ssi_counts: {2026-01: [true, false, false, false]}
+
+- name: Eleven-year gap with an unlinked minor and a named grown stepchild
+  period: 2026
+  input:
+    people:
+      mother: &stepmother {age: 33, person_id: 1, own_children_in_household: 1, ssi: *six_hundred}
+      minor: &unlinked_minor {age: 6, person_id: 2}
+      grown: &stepchild {age: 22, person_id: 3, parent_1_id: 1}
+    marital_units: &step_singles
+      m: {members: [mother]}
+      k: {members: [minor]}
+      s: {members: [grown]}
+    tax_units: &step_returns
+      other: {members: [mother, minor]}
+      separate: {members: [grown]}
+    spm_units:
+      other: &step_unit {members: [mother, minor, grown]}
+    households:
+      other: &step_home {members: [mother, minor, grown], state_code: NH}
+  output:
+    nh_fanf: 9192 # Unresolved count keeps SSI in income, 12 * (1366 - 600).
+
+- name: Eleven-year gap with linked grandparents first and unlinked minor second
+  period: 2026
+  input:
+    people:
+      parent: *linked_mother
+      child: *linked_seven
+      grandmother: *working_grandmother
+      grandfather: *retired_grandfather
+      mother: *stepmother
+      minor: *unlinked_minor
+      grown: *stepchild
+    marital_units: &both_marriages
+      <<: [*married, *step_singles]
+    tax_units: &both_returns
+      <<: [*two_returns, *step_returns]
+    spm_units:
+      unit: &linked_unit {members: [parent, child, grandmother, grandfather]}
+      other: *step_unit
+    households:
+      home: &linked_home {members: [parent, child, grandmother, grandfather], state_code: NH}
+      other: *step_home
+  output:
+    nh_fanf: [9984, 9192] # 12 * (1082 - 250), 12 * (1366 - 600)
+
+- name: Eleven-year gap with unlinked minor first and linked grandparents second
+  period: 2026
+  input:
+    people:
+      mother: *stepmother
+      minor: *unlinked_minor
+      grown: *stepchild
+      parent: *linked_mother
+      child: *linked_seven
+      grandmother: *working_grandmother
+      grandfather: *retired_grandfather
+    marital_units: *both_marriages
+    tax_units: *both_returns
+    spm_units: {other: *step_unit, unit: *linked_unit}
+    households: {other: *step_home, home: *linked_home}
+  output:
+    nh_fanf: [9192, 9984] # 12 * (1366 - 600), 12 * (1082 - 250)
+
+- name: Eleven-year gap with grandparents just before and at July 2017
+  period: 2017
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 3, parent_2_id: 4, employment_income_before_lsr: 5040}
+      child: *linked_seven
+      grandmother: {age: 46, person_id: 3, own_children_in_household: 1}
+      grandfather: {age: 65, person_id: 4, own_children_in_household: 1, ssi: {2017-06: 510, 2017-07: 510}}
+    marital_units: *married
+    tax_units: *two_returns
+    spm_units: *four
+    households: *four_home
+  output:
+    # Preserve June's four-person calculation. July excludes both grandparents.
+    nh_fanf:
+      2017-06: 510.0000 # 24600 * 0.60 / 12 - 5040 / 24 - 510
+      2017-07: 602.0000 # 16240 * 0.60 / 12 - 5040 / 24
