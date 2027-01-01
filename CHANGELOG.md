@@ -1,3 +1,13 @@
+## [2.306.13] - 2027-01-01
+
+### Fixed
+
+- Corrected Iowa modified income for federal deductions, losses, lump sums and loss carryovers. For married separate filers, low-income tax relief and the alternate tax now use both spouses' income. If the spouse has no return in the calculation, enter that income as `ia_nonfiling_spouse_modified_income`, with 0 if there is none. Without an entry the filer pays regular tax.
+- From July 2010, Illinois TANF exempts 75% of applicants’ gross wages before deducting eligible teen, incapacitated adult and individually reported care up to the limits. Ordinary care for children under 13 still counts in the first income test but, except in the mixed-age families below, no longer reduces income counted for the grant because the state usually pays providers directly. In 2026, an excluded parent with $254 in monthly wages and $537 in ordinary care for an 11-year-old sees annual benefits fall from $378 to $0 with $460 in monthly interest, or from $3,297 to $1,197 with $300. With $800 in eligible monthly wages, deducting $100 of allowed teen care after the 75% exemption raises the monthly grant by $75.
+
+  Applicants with dependents both under 13 and 13 or older keep the family deduction before the exemption unless a positive `il_tanf_qualifying_childcare_expenses` entry identifies the recipient. In 2026, unassigned teen care can still raise annual grants from $5,346 to $6,246 when the state pays directly or from $6,228 to $9,384 when only one of two teens receives care.
+
+
 ## [2.306.12] - 2027-01-01
 
 ### Fixed
