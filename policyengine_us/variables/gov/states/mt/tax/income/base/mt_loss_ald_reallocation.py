@@ -13,8 +13,10 @@ class mt_loss_ald_reallocation(Variable):
         "return's only business losses and the amount each owner may deduct "
         "is known. Other business income doesn't change that as long as the "
         "single Form 461 threshold covers each owner's loss. A net capital "
-        "loss beside such a loss stays with the spouse who had it. All other "
-        "losses retain the equal split."
+        "loss beside such a loss stays with the spouse who had it. A Form "
+        "4797 gain beside such a loss goes to its owner if the other spouse "
+        "has no business income or loss. Otherwise nothing says whose gain it "
+        "is, and the return retains the equal split. So do all other losses."
     )
     definition_period = YEAR
     defined_for = "mt_married_filing_separately_on_same_return_eligible"
@@ -52,6 +54,7 @@ class mt_loss_ald_reallocation(Variable):
         net_gain = unit("other_net_gain", period)
         other_income = net_gain > 0
         other_loss = net_gain < 0
+        has_business = False
         for source in [
             "farm_operations_income",
             "rental_income",
@@ -60,6 +63,7 @@ class mt_loss_ald_reallocation(Variable):
             "partnership_s_corp_income",
         ]:
             amount = filer * person(source, period)
+            has_business = has_business | (amount != 0)
             other_income = other_income | unit.any(amount > 0)
             other_loss = other_loss | unit.any(amount < 0)
         owner_known = (status == status.possible_values.JOINT) & ~other_loss
@@ -67,6 +71,16 @@ class mt_loss_ald_reallocation(Variable):
         # Match limited_business_loss at federal storage precision first.
         se = filer * person("self_employment_income", period)
         sstb = filer * person("sstb_self_employment_income", period)
+        # Form 4797 gains are entered for the return. Form 2 gives a sole
+        # proprietorship's income to its owner too, so a gain goes with the
+        # loss if the other spouse has no business. Otherwise nothing says
+        # whose gain it is, and the return keeps the equal split.
+        has_business = has_business | (se != 0) | (sstb != 0)
+        one_owner = unit.sum(has_business) == 1
+        owner_known = owner_known & ((net_gain == 0) | one_owner)
+        own_gain = has_business * net_gain - person(
+            "other_net_gain_gross_income", period
+        )
         limits = parameters(period).gov.irs.ald.loss.max
         raw_loss = max_(0, -se) + max_(0, -sstb)
         joint_limit = unit.sum(max_(0, se) + max_(0, sstb)) + limits.JOINT
@@ -87,7 +101,8 @@ class mt_loss_ald_reallocation(Variable):
         allowed = min_(loss, profit + limits.SINGLE * 100)
         # Only the ownership rule is documented for 2021. In 2022 and 2023,
         # other business income could raise a column's own limit. In both
-        # cases a loss above the single threshold keeps the equal split.
+        # cases the model falls back to the equal split for a loss above the
+        # single threshold.
         limit_unknown = other_income | (period.start.year == 2021)
         owner_known = owner_known & ~(limit_unknown & unit.any(loss > allowed))
 
@@ -109,4 +124,4 @@ class mt_loss_ald_reallocation(Variable):
             - gains_offset * equal_share,
         )
         use_owner = owner_known & reconciled & (business > 0) & filer
-        return where(use_owner, adjustment, fallback)
+        return where(use_owner, adjustment + own_gain, fallback)

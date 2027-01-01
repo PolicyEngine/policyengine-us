@@ -241,8 +241,10 @@
       form_4797: {members: [i, j], state_code: MT}
   output:
     # The federal deduction is already the owner's 10,000. The equal split
-    # would move 5,000 of it to the other spouse.
-    mt_loss_ald_reallocation: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    # would move 5,000 of it to the other spouse. The last owner has the only
+    # business in the home, so the Form 4797 gain is the owner's too (2022
+    # Form 2 instructions p. 11), and 600 of it moves from the other spouse.
+    mt_loss_ald_reallocation: [0, 0, 0, 0, 0, 0, 0, 0, 600, -600]
 
 - name: Beside other business income only a loss up to the single Form 461 limit follows the owner.
   period: 2022
@@ -437,7 +439,8 @@
       above: {members: [e, f], state_code: MT}
   output:
     # 2021 Form 2 instructions p. 10 name the owner. They don't mention Form
-    # 461, so a loss above 262,000 keeps the equal split of 131,000 each.
+    # 461, so nothing says how much of a loss above 262,000 a column deducts.
+    # The equal split of 131,000 each is the model's fallback there.
     mt_loss_ald_reallocation: [0, 0, 0, 0, 131_000, -131_000]
     # 80,000 + 1,200 and 30,000 - 20,000.
     mt_agi_indiv: [81_200, 10_000, 0, 0, 0, 0]
@@ -468,3 +471,128 @@
     # 10,000 - 2,460 - 2,960 = 4,580: 36 + 2% x 980 = 55.60.
     mt_income_tax_indiv: [4_251.25, 55.60]
     mt_income_tax: 4_306.85
+
+- name: A Form 4797 gain goes with the Schedule C loss of the only business owner.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 10_000, self_employment_income: -6_000}
+      b: {age: 40, employment_income: 42_000}
+      c: {age: 40, employment_income: 42_000}
+      d: {age: 40, employment_income: 10_000, self_employment_income: -6_000}
+      e: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+      f: {age: 40, employment_income: 80_000}
+    tax_units:
+      first: {members: [a, b], mt_tax_unit_itemizes: false, other_net_gain: 6_000}
+      second: {members: [c, d], mt_tax_unit_itemizes: false, other_net_gain: 6_000}
+      third: {members: [e, f], mt_tax_unit_itemizes: false, other_net_gain: 1_200}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      third: {members: [e, f], state_code: MT}
+  output:
+    # 2022 Form 2 instructions p. 11: income from a sole proprietorship is the
+    # owner's, such as 6,000 from selling its equipment. 10,000 - 6,000 +
+    # 6,000 and 42,000. 30,000 - 20,000 + 1,200 and 80,000.
+    mt_agi_indiv: [10_000, 42_000, 42_000, 10_000, 11_200, 80_000]
+    # 10,000 - 2,260 - 2,710 = 5,030: 33 + 2% x 1,730 = 67.60.
+    # 42,000 - 5,090 - 2,710 = 34,200: 734 + 6.75% x 14,400 = 1,706.
+    # 11,200 - 2,260 - 2,710 = 6,230: 83 + 3% x 430 = 95.90. 72,200: 4,271.
+    mt_income_tax_indiv: [67.60, 1_706, 1_706, 67.60, 95.90, 4_271]
+    # 52,000 - 10,180 - 5,420 = 36,400: 734 + 6.75% x 16,600 = 1,854.50.
+    # 91,200 - 10,180 - 5,420 = 75,600: 734 + 6.75% x 55,800 = 4,500.50.
+    mt_income_tax_joint: [1_854.50, 1_854.50, 4_500.50]
+    mt_income_tax: [1_773.60, 1_773.60, 4_366.90]
+
+- name: A Form 4797 gain keeps the equal split if the other spouse has a business too.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, self_employment_income: -6_000}
+      b: {age: 40, self_employment_income: 1_000}
+      c: {age: 40, self_employment_income: -6_000}
+      d: {age: 40, rental_income: 1_200}
+      e: {age: 40, self_employment_income: -6_000, rental_income: 1_200}
+      f: {age: 40}
+      g: {age: 40, self_employment_income: -6_000}
+      h: {age: 40, rental_income: 1_200}
+      i: {age: 40, self_employment_income: -270_000, sstb_self_employment_income: 0}
+      j: {age: 40}
+      k: {age: 40, self_employment_income: -270_000, sstb_self_employment_income: -0.01}
+      l: {age: 40}
+    tax_units:
+      two_businesses: {members: [a, b], other_net_gain: 2_000}
+      other_rent: {members: [c, d], other_net_gain: 2_000}
+      own_rent: {members: [e, f], other_net_gain: 2_000}
+      no_gain: {members: [g, h], other_net_gain: 0}
+      limit: {members: [i, j], other_net_gain: 2}
+      above: {members: [k, l], other_net_gain: 2}
+    marital_units:
+      two_businesses: {members: [a, b]}
+      other_rent: {members: [c, d]}
+      own_rent: {members: [e, f]}
+      no_gain: {members: [g, h]}
+      limit: {members: [i, j]}
+      above: {members: [k, l]}
+    households:
+      two_businesses: {members: [a, b], state_code: MT}
+      other_rent: {members: [c, d], state_code: MT}
+      own_rent: {members: [e, f], state_code: MT}
+      no_gain: {members: [g, h], state_code: MT}
+      limit: {members: [i, j], state_code: MT}
+      above: {members: [k, l], state_code: MT}
+  output:
+    # The first two couples keep half of the 6,000 loss and of the 2,000 gain
+    # in each column, because either spouse may have sold the property. In the
+    # third only one spouse has a business: 2,000 - 1,000 and 0 - 1,000.
+    # Without a gain the loss stays with its owner. At the single Form 461
+    # limit of 270,000 the gain of 2 follows the owner. A cent above it, half
+    # of the 270,000 stays in each column.
+    mt_loss_ald_reallocation: [3_000, -3_000, 3_000, -3_000, 1_000, -1_000, 0, 0, 1, -1, 135_000, -135_000]
+
+- name: In 2021 a Form 4797 gain goes with the loss of the only business owner.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000}
+      spouse: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+    tax_units:
+      couple: {members: [head, spouse], mt_tax_unit_itemizes: false, other_net_gain: 1_200}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    # 2021 Form 2 instructions p. 10: 30,000 - 20,000 + 1,200.
+    mt_agi_indiv: [80_000, 11_200]
+    # 80,000 - 4,830 - 2,580 = 72,590: 698 + 6.9% x 53,790 = 4,409.51.
+    # 11,200 - 2,240 - 2,580 = 6,380: 79 + 3% x 880 = 105.40.
+    mt_income_tax_before_refundable_credits_unit: 4_514.91
+
+- name: In 2023 a Form 4797 gain goes with the loss of the only business owner.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000, self_employment_income: -20_000}
+      spouse: {age: 40, employment_income: 80_000}
+    tax_units:
+      couple: {members: [head, spouse], mt_tax_unit_itemizes: false, other_net_gain: 1_200}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    # 2023 Form 2 instructions p. 12: 30,000 - 20,000 + 1,200.
+    mt_agi_indiv: [11_200, 80_000]
+    # 11,200 - 2,460 - 2,960 = 5,780: 36 + 2% x 2,180 = 79.60.
+    # 80,000 - 5,540 - 2,960 = 71,500: 802 + 6.75% x 49,900 = 4,170.25.
+    mt_income_tax_indiv: [79.60, 4_170.25]
+    mt_income_tax: 4_249.85
