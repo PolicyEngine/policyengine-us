@@ -550,8 +550,8 @@
 # 746 = 4,476.
 # - The first earned 800 in its week of 2025, more than the 777 a week pays.
 # - The second had 1,000 of pay since in 2025 and 4,476 in 2026.
-# - The third enters the earlier paid year for 2026 only, so 2025 doesn't show whether
-#   it met the test by then.
+# - The third enters the earlier paid year for 2026 only, so the model takes it to have met
+#   the test in 2025.
 # - The fourth enters it, and enough pay, for both years.
 - name: Last year's weeks count only if the claim could be paid for them
   period: 2026
@@ -594,9 +594,9 @@
         members: [full_earnings, requalified_later, history_left_out, both_years]
         state_code: {2025: UT, 2026: UT}
   output:
-    ut_ui: {2025: [0, 0, 1_554, 1_554], 2026: [5_439, 5_439, 5_439, 6_216]}
-    ut_ui_waiting_weeks: {2026: [1, 1, 1, 0]}
-    ut_ui_benefits_already_paid: {2026: [0, 0, 0, 1_554]}
+    ut_ui: {2025: [0, 0, 1_554, 1_554], 2026: [5_439, 5_439, 6_216, 6_216]}
+    ut_ui_waiting_weeks: {2026: [1, 1, 0, 0]}
+    ut_ui_benefits_already_paid: {2026: [0, 0, 1_554, 1_554]}
 
 # The claim from December 25, 2022 above, with its waiting week in 2022 entered.
 - name: A part-time claim that served its waiting week in the last week of 2022

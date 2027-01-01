@@ -180,8 +180,10 @@ class ut_ui(Variable):
       that year has the claim's start day and weeks_unemployed. A week out of work
       for which the claim could be paid then also shows that the waiting week was
       served. Enter an earlier paid benefit year, and the pay since, for both
-      years: if last year leaves it out, the model doesn't use last year's
-      benefit.
+      years. If last year leaves it out, the model takes the claim to have met
+      the test for a later benefit year then.
+    - Someone who lived in another state last year needs the amount entered: the
+      model works out Utah benefits only for a year with Utah as the state.
     - If neither is entered, the model charges a waiting week and gives the whole
       maximum benefit, which can be too little or too much. Zero as the amount
       paid doesn't show whether the waiting week was served. Then the model
