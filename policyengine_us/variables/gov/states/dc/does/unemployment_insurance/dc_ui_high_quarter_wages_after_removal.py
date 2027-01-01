@@ -9,7 +9,8 @@ class dc_ui_high_quarter_wages_after_removal(Variable):
     left" part of dc_ui says which wages to take out.
 
     Used only for a claimant who falls short of dc_ui_meets_requalifying_test.
-    Left at zero, that claimant gets nothing. If the law takes nothing away,
+    Left at zero, that claimant gets nothing, unless the total left is all of
+    dc_ui_base_period_wages. If the law takes nothing away,
     enter the amount in dc_ui_high_quarter_wages here too.
 
     For a claim that continues past January 1, enter the same amount again for

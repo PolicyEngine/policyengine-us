@@ -533,6 +533,7 @@ NO_RAILROAD_INCOME = {
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
+    _STATES + "tx/tdhca/ceap/vulnerable/disability_indicators.yaml": SIGNAL,
     # Read both with the per-applicant income rules that
     # PolicyEngine/policyengine-us#12304 tracks.
     _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
@@ -930,11 +931,13 @@ FEDERAL_GAPS = {
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
+    "is_chip_eligible_child": "CHIP test for a child: premiums in 11 states",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
     # aca_magi reads the federal gross income sources itself for a tax family
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_ptc_before_filing_gate": "Credit before the return: WA premium help",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of

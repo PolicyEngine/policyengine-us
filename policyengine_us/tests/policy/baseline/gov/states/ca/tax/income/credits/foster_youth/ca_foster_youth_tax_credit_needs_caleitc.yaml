@@ -358,7 +358,8 @@
   output:
     adjusted_gross_income: [12_000, 12_000]
     ca_eitc_earned_income: [12_000, 0]
-    # 0.85 × (0.0545 × 5,636 - 0.0108 × (12,000 - 5,636)) = 202.66618.
-    ca_eitc: [202.67, 0]
+    # FTB 3514 uses the band midpoint of $11,975.50, so 0.85 × (0.0545 × 5,636
+    # - 0.0108 × (11,975.50 - 5,636)) = 202.89109 rounds to $203.
+    ca_eitc: [203, 0]
     # FTB 3514 Step 10 requires positive CalEITC for the full indexed credit.
     ca_foster_youth_tax_credit: [1_229, 0]

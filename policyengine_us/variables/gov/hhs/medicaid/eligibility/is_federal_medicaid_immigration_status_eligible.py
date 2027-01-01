@@ -26,6 +26,10 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
         "narrowing that starts October 1, 2026 applies to yearly Medicaid only "
         "from 2027. Medicare Savings Programs (QMB, SLMB and QI) and their "
         "premium calculations use the status list for each month. "
+        "Medicare Savings Programs take a person's own yearly entry first, "
+        "but from October 1, 2026 only for statuses that 42 U.S.C. "
+        "1396b(v)(5) keeps, Compact residents among them, and under the "
+        "lawfully residing option. "
         "The test also assumes every state covers qualified noncitizens "
         "who are exempt from or past the bar, though 8 U.S.C. 1612(b)(1) lets "
         "each state decide."
@@ -42,6 +46,49 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
 
     def formula(person, period, parameters):
         return federal_medicaid_immigration_status_eligible(person, period, parameters)
+
+
+def _has_own_answer(person, name, year):
+    """Who entered this yearly variable themselves, row by row.
+
+    Once one person enters a calculated variable, Core stores false for
+    everybody else in the calculation. Only the original rows show whose
+    answer it is.
+    """
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return np.zeros(person.count, dtype=bool)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("people")
+    if not rows:
+        # An array supplies every row.
+        return np.ones(person.count, dtype=bool)
+    if person.count % len(rows):
+        return np.zeros(person.count, dtype=bool)
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+
+    # Core stores a yearly entry from its first month on, so an answer dated July
+    # belongs to the year that starts then.
+    def answered(value):
+        if isinstance(value, dict):
+            return any(
+                item is not None and to_period(str(key)).start == year.start
+                for key, item in value.items()
+            )
+        return (
+            value is not None
+            and default is not None
+            and to_period(default).start == year.start
+        )
+
+    # Axes repeat the original people in order.
+    entered = [answered(row.get(name)) for row in rows.values()]
+    return np.tile(entered, person.count // len(rows))
 
 
 def federal_medicaid_immigration_status_eligible(person, period, parameters):
@@ -73,4 +120,19 @@ def federal_medicaid_immigration_status_eligible(person, period, parameters):
     lawfully_residing_option_eligible = person(
         "is_medicaid_lawfully_residing_option_eligible", year
     )
-    return federally_eligible_status | lawfully_residing_option_eligible
+    eligible = federally_eligible_status | lawfully_residing_option_eligible
+    name = "is_federal_medicaid_immigration_status_eligible"
+    own = _has_own_answer(person, name, year)
+    if not own.any():
+        return eligible
+    answer = person(name, year)
+    # From October 1, 2026, 42 U.S.C. 1396b(v)(5) pays only for the statuses on its
+    # list, so an answer for the year carries no other status past that day. The
+    # statute's list also has Compact residents.
+    before = parameters("2026-09-30").gov.hhs.medicaid.eligibility
+    if set(before.eligible_immigration_statuses) - set(p.eligible_immigration_statuses):
+        compact = immigration_status == immigration_status.possible_values.COFA_RESIDENT
+        answer = answer & (
+            eligible_immigration_status | compact | lawfully_residing_option_eligible
+        )
+    return where(own, answer, eligible)
