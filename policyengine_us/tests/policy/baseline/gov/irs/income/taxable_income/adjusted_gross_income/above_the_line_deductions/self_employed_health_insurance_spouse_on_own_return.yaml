@@ -231,3 +231,29 @@
     # C still keeps $6,000. B's plan still bars A's $6,000.
     self_employed_health_insurance_employer_plan_eligible: [false, true, true, true]
     self_employed_health_insurance_ald: [6000.0000, 0.0000, 0.0000, 0.0000]
+
+- <<: *separate
+  name: A separation decree affects only the first family
+  input:
+    people:
+      a: *business
+      b: {<<: *employee, is_separated_under_decree: true}
+      c: *business
+      d: *employee
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+    households:
+      one: {members: [a, b], state_code: TX}
+      two: {members: [c, d], state_code: TX}
+  output:
+    # IRC 7703(a)(2) treats A and B as unmarried. A deducts the smaller
+    # of $6,000 and $50,000 x (1 - .9235 x .153 / 2) = $46,467.6125.
+    # IRC 162(l)(2)(B) bars all 12 months for C. B and D paid no premiums.
+    self_employed_health_insurance_employer_plan_eligible: [false, true, true, true]
+    self_employed_health_insurance_ald: [6000.0000, 0.0000, 0.0000, 0.0000]
