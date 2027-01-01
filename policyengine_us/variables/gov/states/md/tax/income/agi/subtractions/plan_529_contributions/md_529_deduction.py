@@ -131,8 +131,16 @@ class md_529_deduction(Variable):
             head = where(use_income, candidates & ~dependent, head)
             # A dependent who gave can have a count of their own. Somebody who
             # gave nothing, or who can be a child, can be a beneficiary. That
-            # count holds for the filer, as a minor's does.
-            own_count = dependent & ~possible_child & (amounts > 0)
+            # count holds for the filer, as a minor's does. But if it is the
+            # only one and the filer lists gifts for as many people, it isn't
+            # the filer's number: the rest went to somebody else.
+            only_count = counts == tax_unit.project(tax_unit.sum(counts))
+            all_listed = counts <= tax_unit.project(tax_unit.sum(from_head > 0))
+            own_count = (
+                dependent
+                & ~possible_child
+                & ((amounts > 0) | (only_count & all_listed))
+            )
             counts = where(use_income & candidates & own_count, 0, counts)
 
         # Section 10-208(o)(2)(i) assigns the subtraction to the contributor.
@@ -191,4 +199,39 @@ class md_529_deduction(Variable):
         consistent = joint & (head_gifts + spouse_gifts <= eligible)
         available = eligible - where(consistent, head_excess + spouse_excess, 0)
         estimate = min_(available, estimate_limit * max_(pairs, 1))
+
+        # With one personal total, the joint balance belongs to the other
+        # spouse unless it falls short of that spouse's listed gifts.
+        partial = joint & ~complete & (shared == 0) & (head_gifts + spouse_gifts > 0)
+        if partial.any():
+            head_paid = tax_unit.sum(where(head, amounts, 0)).astype(np.int64)
+            spouse_paid = tax_unit.sum(where(spouse, amounts, 0)).astype(np.int64)
+            balance = eligible - head_paid - spouse_paid
+            missing_head = (head_paid == 0) & (spouse_paid > 0) & tax_unit.any(head)
+            missing_spouse = (spouse_paid == 0) & (head_paid > 0) & tax_unit.any(spouse)
+            missing_gifts = where(missing_head, head_gifts, spouse_gifts)
+            infer = (
+                partial
+                & (missing_head | missing_spouse)
+                & (balance > 0)
+                & (balance >= missing_gifts)
+            )
+            # A spouse with no list shares the return's listed beneficiaries.
+            # With a list, contributor counts one more for an unlisted balance.
+            listed = tax_unit.sum((from_head > 0) | (from_spouse > 0)).astype(np.int64)
+            missing = where(tax_unit.project(missing_head), head, spouse)
+            gifts = where(tax_unit.project(missing_head), from_head, from_spouse)
+            inferred_amounts = where(missing, tax_unit.project(balance), 0)
+            inferred_count = where(missing_gifts == 0, listed, 0)
+            _, other_deduction, _, _, _ = contributor(
+                tax_unit,
+                missing,
+                inferred_amounts,
+                counts,
+                inferred_count,
+                gifts,
+                limit,
+            )
+            known_deduction = where(missing_head, spouse_deduction, head_deduction)
+            estimate = where(infer, known_deduction + other_deduction, estimate)
         return where(complete, deduction, estimate) / 100

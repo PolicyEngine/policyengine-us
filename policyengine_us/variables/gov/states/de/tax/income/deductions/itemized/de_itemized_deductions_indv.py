@@ -39,20 +39,29 @@ def _share(numerator, denominator):
 
 
 def _filer_casualty_loss(person, period, parameters, filer):
-    """The part of each filer's loss that the federal deduction counts.
-
-    Without a stated disaster loss somebody entered the deduction itself. Then
-    every loss counts that no filer rules out, or else the whole losses.
-    """
+    """Use stated disaster losses unless the deduction needs other possible losses."""
     loss = filer * person("casualty_loss", period)
     if parameters(period).gov.irs.deductions.itemized.casualty.active:
         return loss
-    for count_if_not_stated in (True, False):
-        disaster = filer * loss_from_declared_disaster(
-            person, period, count_if_not_stated
-        )
-        loss = where(person.tax_unit.sum(disaster) > 0, disaster, loss)
-    return loss
+    unit = person.tax_unit
+    possible, stated = [
+        filer * loss_from_declared_disaster(person, period, count_if_not_stated)
+        for count_if_not_stated in (True, False)
+    ]
+
+    def cents(amount):
+        return np.rint(100 * amount.astype(np.float64))
+
+    # A deduction above the stated losses needs a loss with an unstated
+    # cause too, but only if the possible losses can explain the amount.
+    deduction = cents(unit("casualty_loss_deduction", period))
+    stated_total = unit.sum(stated)
+    possible_total = unit.sum(possible)
+    needs_others = (deduction > cents(stated_total)) & (
+        deduction <= cents(possible_total)
+    )
+    loss = where(possible_total > 0, possible, loss)
+    return where((stated_total > 0) & ~needs_others, stated, loss)
 
 
 def _split_property_tax(
