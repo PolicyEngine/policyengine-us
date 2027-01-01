@@ -65,22 +65,20 @@
     # Standard deduction: $24,150 base (2026 head of household amount under
     # A.R.S. 43-1041(H)) + $1,000 add-on = $25,150
     az_standard_deduction: 25_150
-    # Dependent care: cdcc_relevant_expenses = min($5,000, $3,000 §21 cap for
-    # 1 QI, $80,000 earnings) = $3,000; subtraction = max($3,000 - $1,200, 0)
-    # = $1,800
-    az_dependent_care_expense_subtraction: 1_800
+    # Dependent care: $5,000 paid - $1,200 federal credit = $3,800
+    az_dependent_care_expense_subtraction: 3_800
     # 530A distribution subtraction: $1,000
     az_530a_distribution_subtraction: 1_000
-    # az_subtractions includes both new subtractions: $1,800 + $1,000 = $2,800
-    az_subtractions: 2_800
-    # AZ AGI = $80,000 - $2,800 = $77,200
-    az_agi: 77_200
-    # Taxable income = $77,200 - $25,150 = $52,050
-    az_taxable_income: 52_050
-    # Tax before credits = $52,050 * 2.5% = $1,301.25
-    az_income_tax_before_non_refundable_credits: 1_301.25
-    # AZ income tax = $1,301.25 - $125 dependent credit = $1,176.25
-    az_income_tax: 1_176.25
+    # Total subtractions: $3,800 + $1,000 = $4,800
+    az_subtractions: 4_800
+    # AZ AGI = $80,000 - $4,800 = $75,200
+    az_agi: 75_200
+    # Taxable income = $75,200 - $25,150 = $50,050
+    az_taxable_income: 50_050
+    # Tax before credits = $50,050 * 2.5% = $1,251.25
+    az_income_tax_before_non_refundable_credits: 1_251.25
+    # AZ income tax = $1,251.25 - $125 dependent credit = $1,126.25
+    az_income_tax: 1_126.25
 
 # Confirms the pre-2026 regime is UNCHANGED for the identical household.
 # In 2025: dependent credit is $100, charitable add-on uses the 0.34 rate
