@@ -12,6 +12,7 @@ class ma_gross_income(Variable):
         # c.62C s.6(a): each individual with Massachusetts gross income over
         # $8,000 files a return, so a dependent reports their own income.
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62C/Section6",
+        "https://uscode.house.gov/us/usc/t10/s1201/",
     )
     defined_for = StateCode.MA
 
@@ -35,7 +36,8 @@ class ma_gross_income(Variable):
         # (including military retirement pay), Massachusetts, or reciprocal states
         # are excluded from MA gross income.
         # PolicyEngine treats taxable_public_pension_income and military_retirement_income
-        # as exempt public pensions.
+        # as exempt public pensions. Military disability retirement is paid as
+        # retired pay too (10 U.S.C. 1201).
         # c.62 s.2(a)(2) deducts these items from the filer's federal gross
         # income. Dependents' income is not in it (irs_gross_income excludes
         # it; they report it on their own return), so deduct only the head's
@@ -50,6 +52,7 @@ class ma_gross_income(Variable):
             [
                 "taxable_public_pension_income",
                 "military_retirement_income",
+                "taxable_disability_benefits_from_military_plan",
             ],
         )
         deductions = social_security_in_agi + salt_refund_income + public_pension

@@ -24,6 +24,9 @@ class ok_military_retirement_exclusion(Variable):
         # 2026 Form 511 instructions, Chart B and Schedule 511-A line 4
         # PDF pages 5, 15
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=5",
+        # 2021 Form 511 instructions, Schedule 511-A line 4
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf#page=17",
+        "https://uscode.house.gov/us/usc/t10/s1201/",
     )
     defined_for = StateCode.OK
 
@@ -32,13 +35,27 @@ class ok_military_retirement_exclusion(Variable):
             period
         ).gov.states.ok.tax.income.agi.subtractions.military_retirement
         person = tax_unit.members
-        military_retirement_benefits = person("military_retirement_income", period)
-
-        adjust_military_retirement_amount = military_retirement_benefits * p.rate
+        retired_pay = person("military_retirement_income", period)
+        # Disability retirement from the armed forces is paid as retired pay too
+        # (10 U.S.C. 1201).
+        armed_forces = person("military_retirement_pay_is_armed_forces", period)
+        disability_pay = armed_forces * min_(
+            person("disability_benefits_from_military_plan", period),
+            person("disability_benefits", period),
+        )
+        taxable_disability_pay = person(
+            "taxable_disability_benefits_from_armed_forces", period
+        )
+        # The percentage is taken of the benefits received. The exclusion stops
+        # at the amount in federal adjusted gross income.
+        adjust_military_retirement_amount = (retired_pay + disability_pay) * p.rate
         capped_exclusion_amount = max_(p.floor, adjust_military_retirement_amount)
+        military_retirement_benefits = retired_pay + taxable_disability_pay
         # Dependents' income is not in federal AGI; they report it on their
-        # own return.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # own return. A filer under 18 can claim the parent living with them.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period) & ~person(
+            "is_tax_unit_dependent", period
+        )
         return tax_unit.sum(
             min_(military_retirement_benefits, capped_exclusion_amount) * head_or_spouse
         )

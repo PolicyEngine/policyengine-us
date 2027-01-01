@@ -184,3 +184,227 @@
     # Arizona sets no line 29b cap from 2021 (43-1022(26)) and leaves these payments out of the $2,500 subtraction.
     az_military_retirement_subtraction: 6_000
     az_public_pension_exclusion: 0
+
+- name: Arizona subtracts the taxable part of military disability retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 12_000
+    az_military_retirement_subtraction: 12_000
+    az_agi: 0
+
+- name: Arizona doesn't subtract disability benefits from another plan
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 30_000
+    az_military_retirement_subtraction: 10_000
+
+# The head's 3,500 is limited to 2,500, and the spouse's 1,000 is below the limit.
+- name: Before 2021 Arizona's limit holds for regular and disability retired pay together
+  absolute_error_margin: 0.01
+  period: 2018
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 2_000
+        disability_benefits_from_military_plan: 2_000
+        military_retirement_pay: 1_500
+      spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        disability_benefits: 1_000
+        disability_benefits_from_military_plan: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AZ
+  output:
+    az_military_retirement_subtraction: 3_500
+
+- name: A dependent's military disability pay isn't on the filer's Arizona return
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+      dependent:
+        is_tax_unit_dependent: true
+        age: 20
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+    households:
+      household:
+        members: [head, dependent]
+        state_code: AZ
+  output:
+    az_military_retirement_subtraction: 0
+
+# Without disability_benefits the pay isn't in federal income either.
+- name: Arizona subtracts nothing for a military part entered without the total
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 50_000
+    az_military_retirement_subtraction: 0
+    az_agi: 50_000
+
+- name: Arizona counts regular and disability military retired pay once each
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+        military_retirement_pay: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 72_000
+    az_military_retirement_subtraction: 22_000
+    az_agi: 50_000
+
+- name: Arizona treats a blank total the same beside a household that enters it
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      blank_total:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+      entered_total:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit_1:
+        members: [blank_total]
+      tax_unit_2:
+        members: [entered_total]
+    households:
+      household_1:
+        members: [blank_total]
+        state_code: AZ
+      household_2:
+        members: [entered_total]
+        state_code: AZ
+  output:
+    adjusted_gross_income: [50_000, 80_000]
+    az_military_retirement_subtraction: [0, 10_000]
+    az_agi: [50_000, 70_000]
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income still holds the filer's wages only.
+- name: Arizona subtracts nothing for a dependent parent of a filer under 18
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        disability_benefits: 3_000
+        disability_benefits_from_military_plan: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 50_000
+    az_military_retirement_subtraction: 0
+
+- name: Arizona also exempts Public Health Service and NOAA disability retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    az_military_retirement_subtraction: 10_000
