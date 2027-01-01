@@ -64,17 +64,17 @@ class ri_ui(Variable):
       service, because federal law pays them on the state's own terms (5 U.S.C.
       §§ 8502(b) and 8521(b)). That is the model's reading. Whether a year
       counts if its benefits were later repaid is not settled.
-    - Amount: $1,200 in 2025, $1,280 in 2026 and $1,360 from 2027, which is 80
-      times the general minimum hourly wage in § 28-12-3. Chapter 12 also sets
-      lower rates for some workers and does not say which rate this test means.
-      The model reads it as the general one, as the state's FAQ does. Nor does
-      the law say which date's wage applies.
+    - Amount: $1,120 in 2024, $1,200 in 2025, $1,280 in 2026 and $1,360 from
+      2027, which is 80 times the general minimum hourly wage in § 28-12-3.
+      Chapter 12 also sets lower rates for some workers and does not say which
+      rate this test means. The model reads it as the general one, as the
+      state's FAQ does. Nor does the law say which date's wage applies.
       The model uses the wage when the benefit year began for this test
-      and the one of January 1 of the year it began for the base-period tests
-      in § 28-44-11(b)(1). That is the model's choice. The state's FAQ likewise uses one current wage for
-      all of them. For a claim filed in January before the year's first Sunday,
-      the benefit year began in December, and no source found says which wage
-      applies. The test does not use
+      and for the base-period tests in § 28-44-11(b)(1). That is the model's
+      choice. The state's FAQ likewise uses one current wage for all of them.
+      For a claim filed in January before the year's first Sunday, the benefit
+      year began in December, and no source found says which wage applies. The
+      test does not use
       unemployment_insurance_prior_weekly_benefit_amount, so a
       correction to it changes nothing.
     - Wages to count: pay for work done since that year began, in jobs that
@@ -173,13 +173,12 @@ class ri_ui(Variable):
     own. The model charges a new waiting week and gives a new maximum benefit,
     whatever the claim has already used. With the start day entered as a negative
     number, the claim keeps its own weekly minimum and maximum, and the
-    § 28-44-11(b)(1) tests use the minimum wage of the year it began.
+    § 28-44-11(b)(1) tests use the minimum wage of the day it began.
     - A 2025 start entered in 2026 requires 80 x $15 = $1,200 for
       requalification. A 2026 start entered in 2027 requires $1,280. Claims
       with the high earnings described above keep $1,280 and $1,360.
-      The earliest wage available is the 2025 wage.
-    - The weekly minimum ($77 in 2025, $82 in 2026 and $87 from 2027) raises no
-      payment. A claim with enough wages to pass a year's wage tests already
+    - The weekly minimum ($71 in 2024, $77 in 2025, $82 in 2026 and $87 from
+      2027) raises no payment. A claim with enough wages to pass a year's wage tests already
       has a weekly benefit amount at or above the minimum of that year's claims.
     - The weekly maximum is set for benefit years that begin from July 1 to
       June 30 (§ 28-44-6(a)(6)). A benefit year that began in January to June
@@ -202,11 +201,9 @@ class ri_ui(Variable):
     earnings are unaffected); and the natural-disaster or state-of-emergency
     waiting-week waiver.
 
-    Years before 2025: the minimum wage and the lowest weekly amount start in
-    2025, the highest weekly amount starts in July 2024, and the rules for
-    earnings in a claimed week start in May 2021. The model uses these first
-    values for earlier years too, so its results for 2015 to 2024 don't follow
-    the amounts of those years.
+    Weeks before May 23, 2021: the rules for earnings in a claimed week start on
+    that day. The model uses them for earlier years too, so its results for a
+    claimant with earnings don't follow the rules of 2015 to 2021.
 
     Microsimulation limitation: second-highest quarter wages default to
     unreported. Other wage and claim-history inputs default to zero or false

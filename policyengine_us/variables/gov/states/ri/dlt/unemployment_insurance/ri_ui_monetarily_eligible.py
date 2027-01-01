@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
+from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple,
     ui_wage_record_fits,
@@ -35,33 +35,34 @@ class ri_ui_monetarily_eligible(Variable):
     defined_for = StateCode.RI
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ri.dlt.unemployment_insurance.eligibility
-        # A claim that began last year was tested with last year's minimum wage.
-        # Parameters have no values before the first modeled year.
-        start_day = person("unemployment_insurance_benefit_year_start_day", period)
-        began_last_year = start_day < 0
-        minimum_wage = p.minimum_wage
-        if period.start.year > FIRST_MODELED_YEAR and began_last_year.any():
-            last_year = parameters(
-                period.last_year
-            ).gov.states.ri.dlt.unemployment_insurance.eligibility
-            minimum_wage = where(
-                began_last_year, last_year.minimum_wage, p.minimum_wage
+        high_cents = whole_cents(
+            claim_wages(person)("ri_ui_high_quarter_wages", period)
+        )
+        base_cents = whole_cents(claim_wages(person)("ri_ui_base_period_wages", period))
+
+        def meets_wage_tests(tree):
+            p = tree.gov.states.ri.dlt.unemployment_insurance.eligibility
+            minimum_wage = whole_cents(p.minimum_wage)
+            regular = (
+                reaches_multiple(high_cents, p.high_quarter_multiplier, minimum_wage)
+                & reaches_multiple(
+                    base_cents, p.base_period_high_quarter_multiplier, high_cents
+                )
+                & reaches_multiple(
+                    base_cents, p.base_period_minimum_multiplier, minimum_wage
+                )
             )
+            return regular | reaches_multiple(
+                base_cents, p.alternate_base_period_multiplier, minimum_wage
+            )
+
+        # The minimum wage of the day the benefit year began. The state settles these
+        # tests when it sets up the claim (§ 28-44-39(a)(1)(i)).
+        meets_tests = read_at_claim_start(
+            person, period, parameters, "2015-01-01", meets_wage_tests
+        )
         high_quarter = claim_wages(person)("ri_ui_high_quarter_wages", period)
         base_period = claim_wages(person)("ri_ui_base_period_wages", period)
-        regular_test = (
-            (high_quarter >= p.high_quarter_multiplier * minimum_wage)
-            & reaches_multiple(
-                whole_cents(base_period),
-                p.base_period_high_quarter_multiplier,
-                whole_cents(high_quarter),
-            )
-            & (base_period >= p.base_period_minimum_multiplier * minimum_wage)
-        )
-        alternate_test = (
-            base_period >= p.alternate_base_period_multiplier * minimum_wage
-        )
         second = claim_wages(person)("ri_ui_second_high_quarter_wages", period)
         wage_record_fits = where(
             second < 0,
@@ -70,6 +71,6 @@ class ri_ui_monetarily_eligible(Variable):
         )
         return (
             wage_record_fits
-            & (regular_test | alternate_test)
+            & meets_tests
             & person("ri_ui_meets_requalifying_test", period)
         )

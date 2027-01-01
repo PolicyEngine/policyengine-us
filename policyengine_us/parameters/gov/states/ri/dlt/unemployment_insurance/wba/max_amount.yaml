@@ -1,5 +1,13 @@
 description: Rhode Island limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  # Already in force before 2015.
+  2015-01-01: 566
+  2018-07-01: 576
+  2019-07-01: 586
+  2020-07-01: 599
+  2021-07-01: 661
+  2022-07-01: 680
+  2023-07-01: 705
   2024-07-01: 723
   2025-07-01: 745
   2026-07-01: 777
@@ -18,3 +26,21 @@ metadata:
       href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2025-06/eb0625.pdf#page=2
     - title: RI DLT Employment Bulletin, June 2026
       href: https://dlt.ri.gov/sites/g/files/xkgbur571/files/2026-06/eb0626.pdf#page=2
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2015
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2015.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2018
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2018.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2018
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2018.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2019
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2019.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2020
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2020.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2021
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2021.pdf#page=5
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2022
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2022.pdf#page=5
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2023
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2024
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2024.pdf#page=4

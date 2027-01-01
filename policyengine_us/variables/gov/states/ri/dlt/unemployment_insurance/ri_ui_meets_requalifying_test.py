@@ -69,5 +69,5 @@ class ri_ui_meets_requalifying_test(Variable):
             return reaches_multiple(wages, p.requalifying_multiplier, minimum_wage)
 
         return ~paid_in_prior_benefit_year | meets_at_start(
-            person, period, parameters, "2025-01-01", meets_requirement
+            person, period, parameters, "2015-01-01", meets_requirement
         )
