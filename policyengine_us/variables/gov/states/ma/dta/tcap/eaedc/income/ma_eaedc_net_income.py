@@ -67,4 +67,16 @@ class ma_eaedc_member_grant(Variable):
         deemed = person("ma_eaedc_deemed_spouse_income", period)
         income = own + where(both, 0, deemed)
         cents = np.rint(standard * 100) - np.rint(income * 100)
-        return where(multiple, max_(cents, 0) / 100, grant)
+        own_grant = where(multiple, max_(cents, 0) / 100, 0)
+        modeled_total = unit.sum(own_grant)
+        # Keep exact modeled shares when they account for the payment.
+        # Otherwise use the balances as weights, or split a payment equally
+        # when no applicant has a positive balance.
+        matches = np.rint(modeled_total * 100) == np.rint(paid * 100)
+        positive = modeled_total > 0
+        allocated = where(
+            positive,
+            own_grant * paid / where(positive, modeled_total, 1),
+            paid / max_(unit.sum(separate), 1),
+        )
+        return where(multiple, where(matches, own_grant, allocated), grant)

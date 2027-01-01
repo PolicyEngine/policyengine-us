@@ -1314,3 +1314,51 @@
     ma_eaedc: 5293.2000
     ma_mbta_enrolled_in_applicable_programs: [false, true]
     ma_mbta_income_eligible_reduced_fare_eligible: [false, false]
+
+- name: Joint seniors report EAEDC for the full year
+  keywords: [reported_joint_eaedc]
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &joint_seniors
+    people:
+      filer: {age: 66, ssi_countable_resources: 5_000, real_estate_taxes: 2_000}
+      spouse: {age: 69, ssi_countable_resources: 5_000}
+    tax_units:
+      couple: {members: &senior_pair [filer, spouse]}
+    spm_units:
+      couple: {members: *senior_pair, ma_eaedc: 5293.20}
+    households:
+      home: {members: *senior_pair, state_code: MA}
+  output:
+    # M.G.L. c. 62 § 6(k): 12 × $441.10 = $5,293.20 received.
+    # $2,000 - 10% × ($5,293.20 - 2 × $700) = $1,610.68.
+    ma_scb_eaedc: 5293.2000
+    ma_senior_circuit_breaker: 1610.6800
+
+- name: Joint seniors report an EAEDC increase in July
+  keywords: [reported_joint_eaedc]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *joint_seniors
+    spm_units:
+      couple:
+        members: *senior_pair
+        ma_eaedc:
+          2026-01: 441.10
+          2026-02: 441.10
+          2026-03: 441.10
+          2026-04: 441.10
+          2026-05: 441.10
+          2026-06: 441.10
+          2026-07: 588.20
+          2026-08: 588.20
+          2026-09: 588.20
+          2026-10: 588.20
+          2026-11: 588.20
+          2026-12: 588.20
+  output:
+    # M.G.L. c. 62 § 6(k): 6 × ($441.10 + $588.20) = $6,175.80.
+    # $2,000 - 10% × ($6,175.80 - 2 × $700) = $1,522.42.
+    ma_scb_eaedc: 6175.8000
+    ma_senior_circuit_breaker: 1522.4200
