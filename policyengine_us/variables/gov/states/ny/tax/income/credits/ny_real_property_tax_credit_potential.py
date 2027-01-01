@@ -43,6 +43,7 @@ class ny_real_property_tax_credit_potential(Variable):
             # line 19 counts the rent "you and all members of your household
             # paid".
             paid_cents = tax_unit.max(person.household.sum(rent_cents))
+            apartment_cents = paid_cents
             # 606(e)(6)(A): where two or more members of a household can
             # qualify "and one of them is sixty-five years of age or more",
             # the credit is the one for those aged 65 or older. 606(e)(1)(A)(i)
@@ -61,6 +62,9 @@ class ny_real_property_tax_credit_potential(Variable):
             # 606(e)(1)(F)(ii): rent "actually paid ... by a qualified
             # taxpayer".
             paid_cents = tax_unit.sum(where(property_claimant, rent_cents, 0))
+            # IT-214-I applies the limit to the rented property. Include
+            # dependent payments in the tax unit's rent for the apartment.
+            apartment_cents = tax_unit.sum(rent_cents)
             # 606(e)(3)(B)(i): the elderly amounts need a qualified taxpayer,
             # spouse or claimed dependent aged 65 or older. A return on which
             # a filer can be claimed as a dependent (outside the claimant
@@ -110,8 +114,8 @@ class ny_real_property_tax_credit_potential(Variable):
         # the credit at line 22. The form applies the cap to adjusted rent (net
         # of heat, gas, electricity, furnishings, and board); PolicyEngine has
         # only gross rent, so the cap is applied to gross rent. 606(e)(7)(D)
-        # tests "the adjusted rent for the residence", so through 2024 it is
-        # the household's rent.
+        # tests "the adjusted rent for the residence".
+        apartment_rent = np.floor((apartment_cents + 50) / 100)
         home_values = max_(person("primary_residence_value", period), 0)
         primary_residence_values = where(property_claimant, home_values, 0)
         reported_market_value = tax_unit(
@@ -153,7 +157,7 @@ class ny_real_property_tax_credit_potential(Variable):
             estimated_value,
         )
         meets_value_conditions = (property_market_value <= rptc.max_property_value) & (
-            rent_paid <= rptc.max_rent
+            apartment_rent <= rptc.max_rent
         )
 
         # IT-214 income limit ("$18,000 or less").

@@ -1,0 +1,111 @@
+# IT-214-I applies $450 per month to the apartment. For 12 months,
+# $4,200 + $1,200 = $5,400 qualifies. $5,412 / 12 = $451 and
+# $6,000 / 12 = $500 both fail. $449.99 and $450.01 per month give
+# $5,399.88 and $5,400.12, both reported as $5,400 in whole dollars.
+# The first excluded total is $5,400.50, rounded half up to $5,401.
+# From 2025, Tax Law 606(e)(1)(F)(ii) counts only the filer's payment
+# for the equivalent. $4,200 x 25% - $1,000 x 3.5% = $1,015 > 0,
+# so IT-214 Table A gives $375 at age 70. No rent or tax gives no excess.
+# In 2024 the household pays the rent. At $5,400 the credit is
+# min(($5,400 x 25% - $35) / 2, $375) = $375.
+- name: Apartment rent includes dependent payments in 2025 with the rent-free home last
+  period: 2025
+  input: &forward
+    people: &people
+      a: &filer {age: 70, is_tax_unit_head: true, employment_income: 1_000, rent: 4_200}
+      ca: &child {age: 16, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, rent: 1_800}
+      b: *filer
+      cb: {<<: *child, rent: 1_200}
+      c: *filer
+      cc: {<<: *child, rent: 1_212}
+      d: *filer
+      cd: {<<: *child, rent: 1_199.88}
+      e: *filer
+      ce: {<<: *child, rent: 1_200.12}
+      f: *filer
+      cf: {<<: *child, rent: 1_200.49}
+      g: *filer
+      cg: {<<: *child, rent: 1_200.50}
+      h: *filer
+      ch: {<<: *child, rent: 1_200.51}
+      free: {<<: *filer, rent: 0}
+    tax_units:
+      # In 2024 wages are the only household income, with no cash benefits.
+      ta: &ta {members: &ma [a, ca], ny_household_gross_income: 1_000}
+      tb: &tb {<<: *ta, members: &mb [b, cb]}
+      tc: &tc {<<: *ta, members: &mc [c, cc]}
+      td: &td {<<: *ta, members: &md [d, cd]}
+      te: &te {<<: *ta, members: &me [e, ce]}
+      tf: &tf {<<: *ta, members: &mf [f, cf]}
+      tg: &tg {<<: *ta, members: &mg [g, cg]}
+      th: &th {<<: *ta, members: &mh [h, ch]}
+      none_due: &none {<<: *ta, members: &mfreet [free]}
+    households:
+      ha: &ha {members: *ma, state_code: NY}
+      hb: &hb {members: *mb, state_code: NY}
+      hc: &hc {members: *mc, state_code: NY}
+      hd: &hd {members: *md, state_code: NY}
+      he: &he {members: *me, state_code: NY}
+      hf: &hf {members: *mf, state_code: NY}
+      hg: &hg {members: *mg, state_code: NY}
+      hh: &hh {members: *mh, state_code: NY}
+      rent_free: &free {members: *mfreet, state_code: NY}
+  output: &expected
+    ny_real_property_tax_credit: [0.0000, 375.0000, 0.0000, 375.0000, 375.0000, 375.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Apartment rent includes dependent payments in 2025 with the rent-free home first
+  period: 2025
+  input: &reverse
+    people: *people
+    tax_units:
+      none_due: *none
+      th: *th
+      tg: *tg
+      tf: *tf
+      te: *te
+      td: *td
+      tc: *tc
+      tb: *tb
+      ta: *ta
+    households:
+      rent_free: *free
+      hh: *hh
+      hg: *hg
+      hf: *hf
+      he: *he
+      hd: *hd
+      hc: *hc
+      hb: *hb
+      ha: *ha
+  output: &reversed
+    ny_real_property_tax_credit: [0.0000, 0.0000, 0.0000, 375.0000, 375.0000, 375.0000, 0.0000, 375.0000, 0.0000]
+
+- name: The 2024 household rent limit with the rent-free home last
+  period: 2024
+  input: *forward
+  output: *expected
+
+- name: The 2024 household rent limit with the rent-free home first
+  period: 2024
+  input: *reverse
+  output: *reversed
+
+- name: The 2026 apartment rent limit with the rent-free home last
+  period: 2026
+  input: *forward
+  output: *expected
+
+- name: The 2026 apartment rent limit with the rent-free home first
+  period: 2026
+  input: *reverse
+  output: *reversed
+
+- name: The 2027 apartment rent limit with the rent-free home last
+  period: 2027
+  input: *forward
+  output: *expected
+
+- name: The 2027 apartment rent limit with the rent-free home first
+  period: 2027
+  input: *reverse
+  output: *reversed
