@@ -1,3 +1,11 @@
+## [2.304.18] - 2027-01-01
+
+### Fixed
+
+- Florida School Readiness credits now give the rest of the bill to the one covered child without a charge, keep a bill that the head or spouse enters, and leave out a child who doesn't share the bill. In a Miami-Dade family with an $18,000 infant center charge and a $4,800 family home balance, the annual credit falls from $19,968 to $18,048.
+- Florida School Readiness now asks two unmarried parents on one tax return for 40 combined hours of work when both report a child and the home has too few children without parent IDs for each to have a different one. In 2026 Miami-Dade examples below 40 combined hours, this removes annual overpayments of $5,376 for a preschooler and $11,508 for an infant.
+
+
 ## [2.304.17] - 2027-01-01
 
 ### Fixed
