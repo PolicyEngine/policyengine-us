@@ -244,7 +244,8 @@
 
 # CAPS/00-5, 5.4: the family unit holds the parents and their children of 17
 # or younger. "grandparents shall not be counted as members of the same family
-# unit". The model's family size still counts everybody in the SPM unit.
+# unit". The model's family size still counts everybody in the SPM unit except
+# children in foster care.
 - name: A grandmother's practice profit is excluded.
   period: 2026-01
   absolute_error_margin: 0.001
@@ -549,3 +550,225 @@
     # Same weekly fees in reverse order, 48 and 17, with bills of 11,000 and 6,000.
     ga_caps_countable_income: [3000.0000, 1500.0000]
     ga_caps: [708.6667, 426.3333]
+
+# Both adults report one own child. The grandmother's is the mother, and the
+# mother's is the child on the grandmother's return. Section 5.4.3 leaves the
+# grandmother out, so the mother's 18,000 / 12 and the weekly fee of 17 stay.
+- name: Own child counts of a mother and a grandmother who claims the child, alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &both_counts
+    people: &both_count
+      mother: &counted_mother {<<: *lower_wage, age: 25, own_children_in_household: 1}
+      child: *child
+      grandmother: &counted_grandmother {<<: *grandmother, age: 55, own_children_in_household: 1}
+    tax_units: *claimed_returns
+    spm_units: {unit: *claimed_unit}
+    households: {home: *claimed_home}
+  output: *parent_alone
+
+- name: Own child counts of a mother and a grandmother before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *both_count
+      c: *reporting_parent
+      d: *other_child
+    tax_units:
+      <<: *claimed_returns
+      two: *cd
+    spm_units: {unit: *claimed_unit, two: *second}
+    households: {home: *claimed_home, two: *two}
+  output:
+    # Weekly fees of 17 and 48, as alone.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [843.0000, 708.6667]
+
+- name: Own child counts of a mother and a grandmother after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *reporting_parent
+      d: *other_child
+      mother: *counted_mother
+      child: *child
+      grandmother: *counted_grandmother
+    tax_units:
+      two: *cd
+      own: {members: [mother]}
+      tax: {members: [grandmother, child]}
+    spm_units: {two: *second, unit: *claimed_unit}
+    households: {two: *two, home: *claimed_home}
+  output:
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 843.0000]
+
+- name: The same mother and grandmother when the child names the mother.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {<<: *counted_mother, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1}
+      grandmother: {<<: *counted_grandmother, person_id: 3}
+  output: *parent_alone
+
+- name: The same mother and grandmother entering is_parent instead of a count.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {<<: *lower_wage, age: 25, is_parent: true}
+      child: *child
+      grandmother: {<<: *grandmother, age: 55, is_parent: true}
+  output: *parent_alone
+
+- name: Grandmother who reports two grown children at home.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *both_count
+      grandmother: {<<: *counted_grandmother, own_children_in_household: 2}
+      uncle: {age: 22, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      <<: *claimed_returns
+      uncle: {members: [uncle]}
+    spm_units:
+      unit: {<<: *unit, members: [mother, child, grandmother, uncle]}
+    households:
+      home: {<<: *home, members: [mother, child, grandmother, uncle]}
+  output: *parent_alone
+
+- name: Grandmother who claims both her grown daughter and the child.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {<<: *counted_mother, age: 20, tax_unit_role_input: DEPENDENT}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      grandmother: {<<: *counted_grandmother, age: 45, tax_unit_role_input: HEAD}
+    tax_units:
+      tax: {members: [grandmother, mother, child]}
+  output: *parent_alone
+
+# Section 5.4 keeps unmarried adults with a child in common in one family unit,
+# so the mother's 18,000 and the father's 36,000 both count, 54,000 / 12.
+- name: Unmarried parents fifteen years apart on separate returns.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &two_parents
+    people:
+      mother: &mother_of_30 {<<: *counted_mother, age: 30}
+      child: *child
+      father: &father_of_45 {<<: *practice, age: 45, own_children_in_household: 1}
+    tax_units: &parents_apart
+      own: {members: [mother]}
+      tax: {members: [father, child]}
+    spm_units:
+      unit: {<<: *unit, members: [mother, child, father]}
+    households:
+      home: {<<: *home, members: [mother, child, father]}
+  output: &both_parents
+    ga_caps_countable_income: 4500.0000
+    ga_caps: 0.0000
+
+- name: Mother and grandmother sixteen years apart.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: *counted_mother
+      child: *child
+      grandmother: {<<: *counted_grandmother, age: 41}
+  output: *parent_alone
+
+- name: Married parents twenty years apart on one return.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_parents
+    people:
+      mother: {<<: *mother_of_30, tax_unit_role_input: SPOUSE}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      father: {<<: *father_of_45, age: 50, tax_unit_role_input: HEAD}
+    tax_units:
+      tax: {members: [father, mother, child]}
+  output: *both_parents
+
+- name: Married parents twenty years apart on separate returns.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_parents
+    people:
+      mother: *mother_of_30
+      child: *child
+      father: {<<: *father_of_45, age: 50}
+    marital_units:
+      couple: {members: [mother, father]}
+      child: {members: [child]}
+  output: *both_parents
+
+- name: Father with a practice beside his sister, who claims her own child.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: *father_of_45
+      child: *child
+      sister: {age: 28, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      nephew: {age: 2, immigration_status: CITIZEN}
+    tax_units:
+      tax: {members: [father, child]}
+      own: {members: [sister, nephew]}
+    spm_units:
+      unit: {<<: *unit, members: [father, child, sister, nephew]}
+    households:
+      home: {<<: *home, members: [father, child, sister, nephew]}
+  output:
+    # The sister's return carries her child, so the father's count is his own
+    # child of 4. 36,000 / 12.
+    ga_caps_countable_income: 3000.0000
+
+- name: Father with a practice who also claims his grown daughter's baby.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: {<<: *father_of_45, own_children_in_household: 2}
+      child: *child
+      daughter: {age: 22, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      baby: {age: 1, immigration_status: CITIZEN}
+    tax_units:
+      tax: {members: [father, child, baby]}
+      own: {members: [daughter]}
+    spm_units:
+      unit: {<<: *unit, members: [father, child, daughter, baby]}
+    households:
+      home: {<<: *home, members: [father, child, daughter, baby]}
+  output:
+    # His count of two reaches beyond the daughter, to his child of 4.
+    # 36,000 / 12.
+    ga_caps_countable_income: 3000.0000
+
+# Section 5.4.3, Multi-Generational Households, C: with legal custody the
+# grandparent is in the family unit. The mother has no income.
+- name: Grandmother raising the child in the mother's place.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {age: 25, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      child: *child
+      grandmother: {<<: *counted_grandmother, is_grandparent_raising_grandchild: true}
+  output:
+    # 36,000 / 12.
+    ga_caps_countable_income: 3000.0000

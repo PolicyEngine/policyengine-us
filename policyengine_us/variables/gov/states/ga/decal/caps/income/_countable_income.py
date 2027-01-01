@@ -10,6 +10,7 @@ from policyengine_us.model_api import (
     max_,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
     has_parent_ids,
     linked_child_count,
     possible_parent,
@@ -17,6 +18,43 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 CENTS_PER_DOLLAR = 100
+
+# Two people this many years apart are taken for parent and child rather than for
+# the two parents of one child, as in dc_ccsp_countable_income. An assumption
+# about missing entries, not a rule.
+CO_PARENT_AGE_GAP = 16
+
+
+def claims_a_grandchild(person, year, without_ids):
+    """Whether a person claims a grandchild rather than an own child.
+
+    A grandmother who reports her grown daughter as an own child and claims the
+    daughter's child has the same entries as a parent, but section 5.4.3 leaves
+    her out of the family unit. Take her for a grandparent if somebody younger at
+    home reports a child whom that person's own return doesn't carry, and if her
+    count is no higher than the number of her other possible children at home.
+    """
+    count = np.maximum(
+        person("own_children_in_household", year), person("is_parent", year)
+    )
+    linked = linked_child_count(person, year)
+    no_ids = ~has_parent_ids(person, year)
+    filer = person("is_tax_unit_head_or_spouse", year)
+    carried = filer * person.tax_unit.sum(no_ids & ~filer)
+    age = person("age", year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    couple = person.marital_unit.reference_entity.members_entity_id
+    younger_parent = np.zeros(person.count, dtype=bool)
+    others = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.spm_unit):
+        same_return = tax_unit[member] == tax_unit
+        partner = (couple[member] == couple) | (same_return & filer & filer[member])
+        younger = (member >= 0) & ~partner & (age - age[member] >= CO_PARENT_AGE_GAP)
+        explained = linked[member] + np.where(same_return, 0, carried[member])
+        younger_parent |= younger & (count[member] > explained)
+        others += younger & no_ids[member] & ~without_ids[member]
+    raises_grandchild = person("is_grandparent_raising_grandchild", year)
+    return younger_parent & (count <= linked + others) & ~raises_grandchild
 
 
 def counts_business_profit(person, period):
@@ -32,7 +70,9 @@ def counts_business_profit(person, period):
     )
     without_ids = family_child & ~has_parent_ids(person, year)
     parent = (linked_child_count(person, year, family_child) > 0) | (
-        possible_parent(person, year) & person.tax_unit.any(without_ids)
+        possible_parent(person, year)
+        & person.tax_unit.any(without_ids)
+        & ~claims_a_grandchild(person, year, without_ids)
     )
     head_or_spouse = person("is_tax_unit_head_or_spouse", year)
     parent_by_marriage = head_or_spouse & person.tax_unit.any(parent & head_or_spouse)
