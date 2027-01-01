@@ -12,7 +12,9 @@ class nm_public_housing_pays_property_tax(Variable):
         "Enter true only if the household lives in public housing "
         "(is_in_public_housing) and the building was subject to property tax "
         "for the year. False keeps public housing rent excluded from the "
-        "rebate from 2021 onward."
+        "rebate from 2021 onward. If true, tenants who also paid rent for "
+        "an untaxed home during the year should enter "
+        "nm_property_tax_rebate_taxed_rent_share."
     )
     reference = (
         "https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/HB0282.pdf#page=17",

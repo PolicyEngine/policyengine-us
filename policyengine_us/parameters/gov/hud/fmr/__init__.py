@@ -1,6 +1,8 @@
 import pandas as pd
 from pathlib import Path
 
+from policyengine_us.parameters.gov.hud.income_limits import OLDER_COUNTY_CODES
+
 FOLDER = Path(__file__).parent
 
 TERRITORY_PSEUDO_COUNTY_FIPS = {
@@ -80,8 +82,31 @@ def _to_county_level_fair_market_rents(raw: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def _add_years_under_older_codes(raw: pd.DataFrame) -> pd.DataFrame:
+    """Repeat the earlier rows of a county's towns under the code it has now.
+
+    The last five digits of HUD's ten-digit area code name the town (99999 for
+    a whole county) and stay the same when the county part changes.
+    """
+    towns = raw["hud_fmr_area_code"].str.zfill(10).str[5:]
+    frames = [raw]
+    for code, older_codes in OLDER_COUNTY_CODES.items():
+        listed = raw["county_fips"] == code
+        first_year = raw.loc[listed, "year"].min()
+        own_towns = towns[listed & (raw["year"] == first_year)]
+        earlier = (
+            raw["county_fips"].isin(older_codes)
+            & towns.isin(own_towns)
+            & (raw["year"] < first_year)
+        )
+        frames.append(raw[earlier].assign(county_fips=code))
+    return pd.concat(frames, ignore_index=True)
+
+
 raw_fair_market_rents = _load_raw_fair_market_rents()
-fair_market_rents = _to_county_level_fair_market_rents(raw_fair_market_rents)
+fair_market_rents = _to_county_level_fair_market_rents(
+    _add_years_under_older_codes(raw_fair_market_rents)
+)
 available_fmr_years = sorted(fair_market_rents["year"].unique().tolist())
 
 

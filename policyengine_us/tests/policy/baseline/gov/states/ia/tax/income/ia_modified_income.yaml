@@ -1,9 +1,15 @@
-- name: QBI deduction is added back once, as part of taxable income deductions
+- name: QBI deduction is added back exactly once
   absolute_error_margin: 0.01
   period: 2023
   input:
+    # The worksheet starts from federal taxable income and adds back no more
+    # than AGI, so the case gives both.
+    adjusted_gross_income: 22_000
+    taxable_income: 5_000
     ia_taxable_income_consolidated: 5_000
     # Standard deduction of $16,000 plus a $1,000 QBI deduction.
+    tax_unit_itemizes: false
+    standard_deduction: 16_000
     taxable_income_deductions: 17_000
     qualified_business_income_deduction: 1_000
     state_code: IA

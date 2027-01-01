@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.mn.dcyf.ccap.mn_ccap_provider_type imp
 from policyengine_us.variables.gov.states.mn.dcyf.ccap.mn_ccap_rate_unit import (
     MNCCAPRateUnit,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    entered_county_str,
+)
 
 
 class mn_ccap_provider_rate(Variable):
@@ -38,13 +41,10 @@ def monthly_provider_rate(person, period, parameters, differential):
     provider_type = person("mn_ccap_provider_type", period)
     age_group = person("mn_ccap_age_group", period)
     rate_unit = person("mn_ccap_rate_unit", period)
-    # defined_for filters output but does not short-circuit vectorized
-    # execution, so mask on Minnesota before indexing county_str; non-MN
-    # county strings are absent from the rate tables and would crash the
-    # lookup.
-    county = person.household("county_str", period.this_year)
+    # Use Minnesota's first county for missing or invalid entries and other states.
+    county = entered_county_str(person.household, period)
     in_mn = person.household("state_code_str", period.this_year) == "MN"
-    county_key = where(in_mn, county, "HENNEPIN_COUNTY_MN")
+    county_key = where(in_mn & (county != "UNKNOWN"), county, "AITKIN_COUNTY_MN")
 
     # Centers and license-exempt programs (paid at the center rate per
     # section 9.9) use the child care center column; family child care

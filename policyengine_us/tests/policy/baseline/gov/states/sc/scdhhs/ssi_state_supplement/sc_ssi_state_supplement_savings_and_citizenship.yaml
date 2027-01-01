@@ -606,3 +606,210 @@
       couple: *couple_home
   output:
     sc_ssi_state_supplement: [0.0000, 3_888.0000, 3_888.0000]
+
+- name: A veteran known by VA benefits beside a home that enters a veteran
+  period: 2026
+  input:
+    people:
+      entered: &entered_veteran
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        is_veteran: true
+      benefits: &benefits
+        age: 70
+        is_in_residential_care_facility: true
+        veterans_benefits: 18_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+    households:
+      entered: &entered_veteran_home {members: [entered], state_code: SC}
+      benefits: &benefits_home {members: [benefits], state_code: SC}
+  output:
+    # 8 USC 1612(a)(2)(C)(i) asks neither for 40 quarters: 12 x $324 and 12 x $105.
+    sc_ssi_state_supplement: [3_888.0000, 3_888.0000]
+    sc_ssi_state_supplement_pna: [1_260.0000, 1_260.0000]
+
+- name: A veteran known by VA benefits before a home that enters a veteran
+  period: 2026
+  input:
+    people:
+      benefits: *benefits
+      entered: *entered_veteran
+    households:
+      benefits: *benefits_home
+      entered: *entered_veteran_home
+  output:
+    sc_ssi_state_supplement: [3_888.0000, 3_888.0000]
+    sc_ssi_state_supplement_pna: [1_260.0000, 1_260.0000]
+
+- name: A veteran known by VA benefits beside a home that enters a veteran for one month
+  period: 2026
+  input:
+    people:
+      entered:
+        <<: *entered_veteran
+        is_veteran:
+          2026-03: true
+      benefits: *benefits
+    households:
+      entered: *entered_veteran_home
+      benefits: *benefits_home
+  output:
+    sc_ssi_state_supplement: [3_888.0000, 3_888.0000]
+
+- name: Another home's veteran doesn't make a resident without VA benefits one
+  period: 2026
+  input:
+    people:
+      entered: *entered_veteran
+      short:
+        age: 70
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+    households:
+      entered: *entered_veteran_home
+      short: {members: [short], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [3_888.0000, 0.0000]  # 39 < 40 quarters, never served
+
+- name: A deceased veteran's disabled child who gets VA benefits and never served
+  period: 2026
+  input:
+    people:
+      entered: *entered_veteran
+      survivor:
+        <<: *benefits
+        age: 40
+        is_blind: true
+        is_veteran: false
+    households:
+      entered: *entered_veteran_home
+      survivor: {members: [survivor], state_code: SC}
+  output:
+    # 8 USC 1612(a)(2)(C)(iii) covers the spouse a veteran leaves, not the child.
+    sc_ssi_state_supplement: [3_888.0000, 0.0000]
+
+- name: A veteran's disabled child beside a home that enters its tax roles
+  period: 2026
+  input:
+    people:
+      filer: &filer {age: 45, is_tax_unit_head: true, is_veteran: false}
+      minor: &minor {age: 9, is_tax_unit_dependent: true}
+      father: &father {age: 62}
+      mother: &mother {age: 60, veterans_benefits: 20_000}
+      child: &child
+        age: 30
+        is_blind: true
+        is_disabled: true
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 12
+    marital_units:
+      filer: &filer_alone {members: [filer]}
+      minor: &minor_alone {members: [minor]}
+      parents: &parents {members: [father, mother]}
+      child: &child_alone {members: [child]}
+    tax_units:
+      filer: &filer_return {members: [filer, minor]}
+      family: &family_return {members: [father, mother, child]}
+    households:
+      filer: &filer_home {members: [filer, minor], state_code: SC}
+      family: &family_home {members: [father, mother, child], state_code: SC}
+  output:
+    # 8 USC 1612(a)(2)(C)(iii) covers a veteran's unmarried dependent child.
+    sc_ssi_state_supplement: [0.0000, 0.0000, 0.0000, 0.0000, 3_888.0000]
+
+- name: A veteran's disabled child before a home that enters its tax roles
+  period: 2026
+  input:
+    people:
+      father: *father
+      mother: *mother
+      child: *child
+      filer: *filer
+      minor: *minor
+    marital_units:
+      parents: *parents
+      child: *child_alone
+      filer: *filer_alone
+      minor: *minor_alone
+    tax_units:
+      family: *family_return
+      filer: *filer_return
+    households:
+      family: *family_home
+      filer: *filer_home
+  output:
+    sc_ssi_state_supplement: [0.0000, 0.0000, 3_888.0000, 0.0000, 0.0000]
+
+- name: The disabled child of a single veteran parent without tax roles
+  period: 2026
+  input:
+    people:
+      mother: {age: 60, is_veteran: true}
+      child: *child
+    marital_units:
+      mother: {members: [mother]}
+      child: *child_alone
+    tax_units:
+      family: {members: [mother, child]}
+    households:
+      family: {members: [mother, child], state_code: SC}
+  output:
+    sc_ssi_state_supplement: [0.0000, 3_888.0000]
+
+- name: A disabled adult whose parents never served beside a home that enters its tax roles
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      minor: *minor
+      father: *father
+      mother: {age: 60, pension_income: 20_000}
+      child: *child
+    marital_units:
+      filer: *filer_alone
+      minor: *minor_alone
+      parents: *parents
+      child: *child_alone
+    tax_units:
+      filer: *filer_return
+      family: *family_return
+    households:
+      filer: *filer_home
+      family: *family_home
+  output:
+    sc_ssi_state_supplement: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000]  # 12 < 40 quarters
+
+- name: A veteran's blind child in college beside a home that enters a full-time student
+  period: 2026
+  input:
+    people:
+      student: {age: 20, is_full_time_student: true}
+      father: {age: 52}
+      mother: {age: 50, is_veteran: true}
+      child:
+        age: 20
+        is_blind: true
+        is_full_time_college_student: true
+        is_in_residential_care_facility: true
+        pension_income: 18_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 4
+    marital_units:
+      student: {members: [student]}
+      parents: {members: [father, mother]}
+      child: {members: [child]}
+    tax_units:
+      student: {members: [student]}
+      family: {members: [father, mother, child]}
+    households:
+      student: {members: [student], state_code: SC}
+      family: {members: [father, mother, child], state_code: SC}
+  output:
+    # A dependent child of a veteran, a full-time student under 22: 12 x $324.
+    sc_ssi_state_supplement: [0.0000, 0.0000, 0.0000, 3_888.0000]
