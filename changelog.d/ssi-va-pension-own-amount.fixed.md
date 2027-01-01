@@ -1,0 +1,1 @@
+SSI now applies the general income exclusion to compensation received alongside a separately reported VA pension and leaves out reported VA payments for unreimbursed medical expenses, Aid and Attendance, and housebound allowances.

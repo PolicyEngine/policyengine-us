@@ -43,9 +43,14 @@ class sc_ssi_state_supplement_countable_income(Variable):
         # MPPM 403.05.02 excludes in-kind support, Aid and Attendance,
         # recoupments and garnishments from the resident's own income.
         # Apply these exclusions before the SSI disregards.
+        remaining_va = max_(
+            person("veterans_benefits", period)
+            - max_(person("veterans_benefits_not_income_for_ssi", period), 0),
+            0,
+        )
         va_aid = min_(
             max_(person("sc_ssi_state_supplement_va_aid_and_attendance", period), 0),
-            max_(person("veterans_benefits", period), 0),
+            remaining_va,
         )
         withheld = max_(
             person("sc_ssi_state_supplement_unearned_income_withheld", period), 0

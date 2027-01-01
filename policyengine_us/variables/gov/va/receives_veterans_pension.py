@@ -11,11 +11,9 @@ class receives_veterans_pension(Variable):
         "spouses, 38 U.S.C. 1542 for surviving children), as reported. "
         "veterans_benefits pools every VA payment, including disability "
         "compensation, so it can't stand in for these pensions. "
-        "When true, SSI and supplements that follow it treat veterans_benefits "
-        "as this pension and apply no $20 general exclusion to it. "
-        "Aid and Attendance, housebound allowances and payments for unreimbursed "
-        "medical costs are not income for SSI (POMS SI 00830.302 B.2), but the "
-        "model still counts them if included in veterans_benefits."
+        "SSI excludes veterans_benefits_not_income_for_ssi first. Without "
+        "va_pension_income, a true flag treats all remaining veterans_benefits "
+        "as pension, with no $20 general exclusion."
     )
     definition_period = YEAR
     default_value = False

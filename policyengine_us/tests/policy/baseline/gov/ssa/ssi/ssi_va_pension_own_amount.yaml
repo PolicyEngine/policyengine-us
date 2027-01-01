@@ -1,0 +1,98 @@
+# POMS SI 00830.302 B.1-B.2 and SI 00830.308. Annual inputs and benefits.
+- name: Survivor pension with compensation for own service
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, receives_veterans_pension: true, va_pension_income: 6000}
+  output: {ssi: 3768.0000} # 12 * (994 - 500 - (200 - 20))
+
+- name: Unreimbursed medical expenses with pension inferred from flag
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, receives_veterans_pension: true, veterans_benefits_not_income_for_ssi: 2400}
+  output: {ssi: 5928.0000} # 12 * (994 - 500)
+
+- name: North Carolina adult care home excludes medical payments
+  period: 2026
+  input:
+    age: 70
+    state_code: NC
+    nc_sa_care_setting: ADULT_CARE_HOME
+    veterans_benefits: 14400
+    receives_veterans_pension: true
+    veterans_benefits_not_income_for_ssi: 2400
+  output: {ssi: 0.0000, nc_sa: 5604.0000} # 1000 > 994, 12 * (1467 - 1000)
+
+- name: Compensation with Aid and Attendance
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, receives_veterans_pension: false, veterans_benefits_not_income_for_ssi: 2400}
+  output: {ssi: 6168.0000} # 12 * (994 - (500 - 20))
+
+- name: Pension, compensation and medical expenses
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 12000, receives_veterans_pension: true, va_pension_income: 6000, veterans_benefits_not_income_for_ssi: 3600}
+  output: {ssi: 3768.0000} # 12 * (994 - 500 - (200 - 20))
+
+- name: Flag alone treats all VA benefits as pension
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, receives_veterans_pension: true}
+  output: {ssi: 3528.0000} # 12 * (994 - 700)
+
+- name: Explicit defaults preserve flag
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, receives_veterans_pension: true, va_pension_income: -1, veterans_benefits_not_income_for_ssi: 0}
+  output: {ssi: 3528.0000}
+
+- name: Compensation alone keeps the general exclusion
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, receives_veterans_pension: false}
+  output: {ssi: 3768.0000} # 12 * (994 - (700 - 20))
+
+- name: Pension without flag cannot exceed VA benefits
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, va_pension_income: 9000}
+  output: {ssi: 3528.0000} # 12 * (994 - 700)
+
+- name: Explicit zero overrides flag
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, receives_veterans_pension: true, va_pension_income: 0}
+  output: {ssi: 3768.0000}
+
+- name: Excess medical expenses cannot reduce Social Security
+  period: 2026
+  input: {age: 70, state_code: TX, veterans_benefits: 8400, veterans_benefits_not_income_for_ssi: 9000, social_security_retirement: 3600}
+  output: {ssi: 8568.0000} # 12 * (994 - (300 - 20))
+
+- name: Explicit pension then inferred pension
+  period: 2026
+  input:
+    people:
+      a: {age: 70, veterans_benefits: 8400, receives_veterans_pension: true, va_pension_income: 6000}
+      b: {age: 70, veterans_benefits: 8400, receives_veterans_pension: true}
+    tax_units: {one: {members: [a]}, two: {members: [b]}}
+    marital_units: {one: {members: [a]}, two: {members: [b]}}
+    families: {one: {members: [a]}, two: {members: [b]}}
+    spm_units: {one: {members: [a]}, two: {members: [b]}}
+    households: {one: {members: [a], state_code: TX}, two: {members: [b], state_code: TX}}
+  output: {ssi: [3768.0000, 3528.0000]}
+
+- name: Inferred pension then explicit pension
+  period: 2026
+  input:
+    people:
+      a: {age: 70, veterans_benefits: 8400, receives_veterans_pension: true}
+      b: {age: 70, veterans_benefits: 8400, receives_veterans_pension: true, va_pension_income: 6000}
+    tax_units: {one: {members: [a]}, two: {members: [b]}}
+    marital_units: {one: {members: [a]}, two: {members: [b]}}
+    families: {one: {members: [a]}, two: {members: [b]}}
+    spm_units: {one: {members: [a]}, two: {members: [b]}}
+    households: {one: {members: [a], state_code: TX}, two: {members: [b], state_code: TX}}
+  output: {ssi: [3528.0000, 3768.0000]}
+
+- name: South Carolina cannot deduct the same allowance from Social Security
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    veterans_benefits: {2026: 2400}
+    veterans_benefits_not_income_for_ssi: {2026: 2400}
+    sc_ssi_state_supplement_va_aid_and_attendance: 200
+    social_security_retirement: {2026: 3600}
+  output: {sc_ssi_state_supplement_countable_income: 280.0000} # 300 - 20
