@@ -134,6 +134,7 @@ COUNTED_THOUGH_GROSS_INCOME_OMITS = {
 # law excludes from income.
 ABOVE_THE_LINE_DEDUCTIONS = {
     "loss_ald": "IRC 62(a)(3) and 1211(b): capital losses",
+    "net_operating_loss_deduction": "IRC 172: losses of other years",
     "self_employment_tax_ald": "IRC 164(f)",
     "student_loan_interest_ald": "IRC 221",
     "early_withdrawal_penalty": "IRC 62(a)(9)",

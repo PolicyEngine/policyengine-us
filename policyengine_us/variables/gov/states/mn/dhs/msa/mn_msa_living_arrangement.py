@@ -3,9 +3,8 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _co_resident_spouse_index,
     _ssi_absent_spouse_total,
-    _ssi_couple_total,
-    _ssi_spouse_index,
 )
 
 
@@ -33,6 +32,17 @@ class MNMSALivingArrangement(Enum):
         return (arrangement == cls.COUPLE_LIVING_ALONE_PRE_1994) | (
             arrangement == cls.COUPLE_LIVING_WITH_OTHERS_PRE_1994
         )
+
+
+def msa_couple_total(person, year, values):
+    """Each person's value plus their co-resident spouse's, if they have one.
+
+    MSA keeps spouses without a residence a couple (Combined Manual 0020.21).
+    SSI treats them as individuals.
+    """
+    values = np.asarray(values, dtype=float)
+    spouse = _co_resident_spouse_index(person, year)
+    return values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0)
 
 
 def in_facility(person, period):
@@ -63,8 +73,8 @@ def receives_ssi_during_stay(person, period, state_only_stay, own_countable, rat
     countable income".
     """
     year = period.this_year
-    apart = (_ssi_spouse_index(person, year) >= 0) & (
-        _ssi_couple_total(person, year, state_only_stay) > 0
+    apart = (_co_resident_spouse_index(person, year) >= 0) & (
+        msa_couple_total(person, year, state_only_stay) > 0
     )
     own_ssi = (
         person("is_ssi_eligible", period)
@@ -85,7 +95,7 @@ def household_arrangement(person, period, in_medicaid_facility):
     # person at home.
     federal_arrangement = person("ssi_federal_living_arrangement", period)
     both_qualify = (
-        _ssi_couple_total(
+        msa_couple_total(
             person,
             period.this_year,
             (qualifies & ~in_medicaid_facility).astype(int),
@@ -97,14 +107,13 @@ def household_arrangement(person, period, in_medicaid_facility):
     # but excluding spouse", and SSI's arrangement B, another person's
     # household. Whoever is in a Medicaid facility is not in the home.
     at_home = (~in_medicaid_facility).astype(int)
-    self_and_spouse = _ssi_couple_total(person, period.this_year, at_home)
+    self_and_spouse = msa_couple_total(person, period.this_year, at_home)
     shares_home = person.household.sum(at_home) > self_and_spouse
     if period.start.year >= 2019:
         # Social Security assigns homeless people to arrangement A
         # (POMS SI 00835.060 E.1). That
         # includes a child with a parent, because a family without a
-        # residence isn't a household (SI 01310.140 A), although the
-        # model's SSI has its own arrangement for the child. The $30 in a
+        # residence isn't a household (SI 01310.140 A). The $30 in a
         # Medicaid facility (arrangement D) doesn't count, and SSI's
         # reduced rate (arrangement B) still means living with others,
         # below. A spouse's SSI counts only for a couple in the community.
@@ -113,14 +122,14 @@ def household_arrangement(person, period, in_medicaid_facility):
         own_ssi = (ssi > 0) & ~in_medicaid_facility
         receives_ssi = where(
             both_qualify,
-            _ssi_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
+            msa_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
             own_ssi,
         )
         homeless = person.household("is_homeless", period.this_year)
         displaced = person("mn_msa_is_displaced_by_disaster", period)
         displaced = where(
             both_qualify,
-            _ssi_couple_total(person, period.this_year, displaced.astype(int)) > 0,
+            msa_couple_total(person, period.this_year, displaced.astype(int)) > 0,
             displaced,
         )
         # Combined Manual 0020.21 (April 2024, p. 17, and January 2026,
@@ -131,8 +140,8 @@ def household_arrangement(person, period, in_medicaid_facility):
             displaced = displaced & (
                 federal_arrangement == federal_arrangement.possible_values.OWN_HOUSEHOLD
             )
-        # SI 01310.140 B.1.b excludes parental deeming without a residence.
-        # Only restore the arrangement here. SSI itself is unchanged.
+        # SSI deems no parent's income without a residence (SI 01310.140
+        # B.1.b), so this only applies when a deemed amount is entered.
         deemed = person(
             "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
         )
@@ -158,7 +167,7 @@ def household_arrangement(person, period, in_medicaid_facility):
     )
     with_others = shares_home | in_anothers_home
     couple_with_others = (
-        _ssi_couple_total(person, period.this_year, with_others.astype(int)) > 0
+        msa_couple_total(person, period.this_year, with_others.astype(int)) > 0
     )
     # Since January 2018 a separate household in a shared home counts as
     # living alone: an individual written lease, separate meals and
@@ -175,7 +184,7 @@ def household_arrangement(person, period, in_medicaid_facility):
     )
     settled = where(
         both_qualify,
-        _ssi_couple_total(person, period.this_year, settled.astype(int)) > 0,
+        msa_couple_total(person, period.this_year, settled.astype(int)) > 0,
         settled,
     )
     unsettled = (
@@ -189,7 +198,7 @@ def household_arrangement(person, period, in_medicaid_facility):
     )
     continuous = person("mn_msa_received_since_before_1994", period)
     pre_1994 = both_qualify & (
-        _ssi_couple_total(person, period.this_year, continuous.astype(int)) == 2
+        msa_couple_total(person, period.this_year, continuous.astype(int)) == 2
     )
     # mn_msa_payment_category applies the facility standard and the
     # exceptions of subd. 2.
@@ -231,7 +240,7 @@ def _entered_arrangement(person, period, months):
     newest = person("mn_msa_living_arrangement", period)[rows]
     LA = newest.possible_values
     newest[certified & (newest == LA.MEDICAID_FACILITY)] = LA.UNSETTLED.index
-    spouse = _ssi_spouse_index(person, period)
+    spouse = _co_resident_spouse_index(person, period)
     for month in months or [period]:
         missing = newest == LA.UNSETTLED
         if not np.any(missing):
@@ -278,7 +287,7 @@ def effective_arrangement(person, period):
     effective = _entered_arrangement(person, period, entries[:1])
     effective[stay] = _entered_arrangement(person, period, entries)[stay]
     LA = effective.possible_values
-    spouse = _ssi_spouse_index(person, period)
+    spouse = _co_resident_spouse_index(person, period)
     # Minn. Stat. 256D.44 subd. 3(b) and (d) are for couples "who live
     # together". A month in care ends their arrangement for both spouses. The
     # one at home lives alone or with others, as the couple did.
@@ -306,7 +315,7 @@ def is_unsettled_couple(person, period):
     return (
         _stay_in_year(person, period)
         & (arrangement == arrangement.possible_values.UNSETTLED)
-        & (_ssi_couple_total(person, period.this_year, at_home) == 2)
+        & (msa_couple_total(person, period.this_year, at_home) == 2)
     )
 
 
@@ -375,10 +384,10 @@ class mn_msa_living_arrangement(Variable):
         "or displaced (mn_msa_is_displaced_by_disaster for either member "
         "of a qualifying couple), unless SSI places them in another person's "
         "household. From April 2024, displacement requires the person's "
-        "own SSI arrangement A (OWN_HOUSEHOLD). Homelessness still qualifies "
-        "a child in the parental household (arrangement C). "
-        "A homeless child also counts as living alone when parental income "
-        "alone prevents an SSI payment. "
+        "own SSI arrangement A (OWN_HOUSEHOLD). A homeless child with a "
+        "parent has arrangement A too, and SSI counts none of the parent's "
+        "income. Homeless spouses who both qualify stay a couple here, "
+        "although SSI pays each of them as an individual. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
         "subject to an individual written lease or rental agreement', "

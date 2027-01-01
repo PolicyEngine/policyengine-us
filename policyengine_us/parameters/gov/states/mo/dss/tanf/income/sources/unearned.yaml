@@ -18,7 +18,7 @@ values:
     # Recurring estate income is available income under 0210.015.00;
     # 0210.015.05 also includes trust payments.
     - estate_income
-    - child_support_received
+    - tanf_child_support_income
     - alimony_income
     # Contributions are generally counted, subject to the exclusions below.
     - financial_assistance

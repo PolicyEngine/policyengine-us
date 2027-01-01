@@ -1,11 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
-)
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     MNMSALivingArrangement,
     effective_arrangement,
     in_facility,
+    msa_couple_total,
 )
 
 
@@ -43,7 +41,7 @@ class mn_msa_payment_category(Variable):
         apply_housing_standard = where(
             is_couple,
             (
-                _ssi_couple_total(
+                msa_couple_total(
                     person, period.this_year, living_alone_pathway.astype(int)
                 )
                 > 0

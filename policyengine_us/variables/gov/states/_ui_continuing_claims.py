@@ -3,7 +3,7 @@
 A benefit year usually runs past January 1. State law gives its total benefit and its
 waiting week once for the whole benefit year. So a year that continues an earlier claim
 has to know what the claim was paid before. The helpers here read that from the inputs of
-the year before. Kansas, Montana and New Jersey use them.
+the year before. Kansas, Montana, New Jersey, South Dakota and Utah use them.
 """
 
 import numpy as np
@@ -18,7 +18,8 @@ from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_st
 # Kansas: a benefit year lasts "one full year" from a Sunday, and the next one begins on
 # the Sunday of the week of the next claim (K.S.A. 44-703(d)). Montana: a benefit year has
 # at least 52 weeks, and the next one can't begin before it ends (MCA 39-51-201(3)).
-# New Jersey's benefit year lasts 364 days (N.J.S.A. 43:21-19(d)).
+# New Jersey's benefit year lasts 364 days (N.J.S.A. 43:21-19(d)), and Utah's 52 weeks
+# (Utah Code § 35A-4-201(2)).
 SHORTEST_BENEFIT_YEAR_DAYS = 52 * 7
 
 

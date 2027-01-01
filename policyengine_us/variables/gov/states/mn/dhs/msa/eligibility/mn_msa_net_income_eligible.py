@@ -1,13 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     effective_arrangement,
+    msa_couple_total,
     receives_ssi_during_stay,
 )
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
-)
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
@@ -60,7 +58,7 @@ class mn_msa_net_income_eligible(Variable):
         # Beside a spouse in care it is always the rate for one person (20 CFR
         # 416.414(b)(3)).
         spouse_in_care = (
-            _ssi_couple_total(person, period.this_year, is_medicaid_facility)
+            msa_couple_total(person, period.this_year, is_medicaid_facility)
             > is_medicaid_facility
         )
         ssi_fbr = where(
@@ -99,7 +97,7 @@ class mn_msa_net_income_eligible(Variable):
         # other spouse's unearned income still counts.
         spouse_unearned = where(receives_ssi, 0, raw_unearned)
         couple_ssi_countable = max_(
-            _ssi_couple_total(person, period.this_year, ssi_fbr + spouse_unearned)
+            msa_couple_total(person, period.this_year, ssi_fbr + spouse_unearned)
             - disregard,
             0,
         )
@@ -138,8 +136,19 @@ class mn_msa_net_income_eligible(Variable):
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
-        couple_earned = _ssi_couple_total(person, period.this_year, annual_earned)
-        couple_unearned = _ssi_couple_total(person, period.this_year, annual_unearned)
+        # SSI pays homeless spouses as individuals (POMS SI 00835.060 B.7), so one
+        # can get it without the other. The FBR replaces the income of whoever
+        # does (256D.435 subd. 1). The couple's total takes one $20 disregard.
+        homeless_couple = is_couple & person.household("is_homeless", period.this_year)
+        own_fbr = homeless_couple & receives_ssi
+        # SSI keeps one homeless spouse's business loss from the other's earnings.
+        # The couple's total here takes it off.
+        loss = min_(person("ssi_earned_income", period.this_year), 0)
+        annual_earned = annual_earned + where(homeless_couple, loss, 0)
+        annual_earned = where(own_fbr, 0, annual_earned)
+        annual_unearned = where(own_fbr, ssi_fbr * MONTHS_IN_YEAR, annual_unearned)
+        couple_earned = msa_couple_total(person, period.this_year, annual_earned)
+        couple_unearned = msa_couple_total(person, period.this_year, annual_unearned)
         couple_non_ssi_countable = (
             _apply_ssi_exclusions(couple_earned, couple_unearned, parameters, period)
             / MONTHS_IN_YEAR
@@ -161,7 +170,7 @@ class mn_msa_net_income_eligible(Variable):
         )
         # Nor does either spouse's business loss lower the other's pay.
         own_income_only = (
-            _ssi_couple_total(person, period.this_year, state_only_facility) > 0
+            msa_couple_total(person, period.this_year, state_only_facility) > 0
         )
         individual_non_ssi_countable = where(
             own_income_only, facility_countable, individual_non_ssi_countable
@@ -174,14 +183,18 @@ class mn_msa_net_income_eligible(Variable):
         # aggregated over the recipient and spouse; the couple standard
         # is the AU total, so compare directly.
         # At the facility rate, own income exhausts facility SSI.
-        use_ssi = receives_ssi_during_stay(
-            person, period, state_only_facility, facility_countable, ssi_fbr
-        ) & (~state_only_facility | (individual_non_ssi_countable < facility_rate))
+        use_ssi = (
+            receives_ssi_during_stay(
+                person, period, state_only_facility, facility_countable, ssi_fbr
+            )
+            & ~homeless_couple
+            & (~state_only_facility | (individual_non_ssi_countable < facility_rate))
+        )
         countable = where(use_ssi, ssi_countable, non_ssi_countable)
         special_needs = person("mn_msa_special_needs_total", period)
         need_standard = person("mn_msa_assistance_standard", period) + where(
             is_couple,
-            _ssi_couple_total(person, period.this_year, special_needs),
+            msa_couple_total(person, period.this_year, special_needs),
             special_needs,
         )
         # Section 256D.425 subd. 1 requires net income "less than the
