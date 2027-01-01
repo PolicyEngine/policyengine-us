@@ -1,0 +1,241 @@
+# W. Va. Code § 11-21-23(a), (d), (f), (g), (h)(2).
+# Returns without property tax receive zero throughout.
+- name: A partner filing separately counts toward the family limit
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: &people
+      owner: {age: 45, employment_income: 62_008, real_estate_taxes: 3_355}
+      partner: {age: 44}
+      child: {age: 5}
+    tax_units: &returns
+      claimant: {members: [owner, child]}
+      other: {members: [partner]}
+    families: &family
+      residents: {members: [owner, partner, child]}
+    households: &home
+      home: {members: [owner, partner, child], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # $49,380 < $62,008 <= $62,340. $3,355 - $2,480.32 = $874.68.
+    wv_homestead_excess_property_tax_credit: [874.6800, 0.0000]
+
+- name: A dependent partner on the same return gives the same credit
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      partner: {age: 44, is_tax_unit_dependent: true}
+    tax_units:
+      claimant: {members: [owner, partner, child]}
+    families: *family
+    households: *home
+  output:
+    # All three count. $62,008 <= $62,340 and $3,355 - $2,480.32 = $874.68.
+    wv_homestead_excess_property_tax_credit: 874.6800
+
+- name: Without a family entry only the two on the return count
+  period: 2018
+  input:
+    people: *people
+    tax_units: *returns
+    households: *home
+  output:
+    # $62,008 > 3 x $16,460 = $49,380.
+    wv_homestead_excess_property_tax_credit: [0.0000, 0.0000]
+
+- name: A declared size of three supplies the missing family count
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: *people
+    tax_units:
+      claimant: {members: [owner, child], wv_sctc_family_unit_size: 3}
+      other: {members: [partner]}
+    households: *home
+  output:
+    # $62,008 <= $62,340. $3,355 - $2,480.32 = $874.68.
+    wv_homestead_excess_property_tax_credit: [874.6800, 0.0000]
+
+- name: A declared size of two excludes an unrelated housemate grouped with the family
+  period: 2018
+  input:
+    people: *people
+    tax_units:
+      claimant: {members: [owner, child], wv_sctc_family_unit_size: 2}
+      other: {members: [partner]}
+    families: *family
+    households: *home
+  output:
+    # The declared count controls. $62,008 > $49,380.
+    wv_homestead_excess_property_tax_credit: [0.0000, 0.0000]
+
+- name: Income at three times the family guideline qualifies
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      owner: {age: 45, employment_income: 62_340, real_estate_taxes: 3_355}
+    tax_units: *returns
+    families: *family
+    households: *home
+  output:
+    # $62,340 = 3 x $20,780. $3,355 - $2,493.60 = $861.40.
+    wv_homestead_excess_property_tax_credit: [861.4000, 0.0000]
+
+- name: One dollar above the three-person limit disqualifies the owner
+  period: 2018
+  input:
+    people:
+      <<: *people
+      owner: {age: 45, employment_income: 62_341, real_estate_taxes: 3_355}
+    tax_units: *returns
+    families: *family
+    households: *home
+  output:
+    # $62,341 > $62,340.
+    wv_homestead_excess_property_tax_credit: [0.0000, 0.0000]
+
+- name: Spouses filing separately count as two
+  period: 2018
+  input:
+    people:
+      owner: {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+      spouse: {age: 44}
+    tax_units: &separate
+      claimant: {members: [owner], filing_status: SEPARATE}
+      other: {members: [spouse], filing_status: SEPARATE}
+    families: &couple
+      married: {members: [owner, spouse], is_married: true}
+    households: &couple_home
+      home: {members: [owner, spouse], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # $36,420 < $45,000 <= $49,380. $2,500 - $1,800 = $700.
+    wv_homestead_excess_property_tax_credit: [700.0000, 0.0000]
+
+- name: Spouses one dollar above the two-person limit
+  period: 2018
+  input:
+    people:
+      owner: {age: 45, employment_income: 49_381, real_estate_taxes: 2_500}
+      spouse: {age: 44}
+    tax_units: *separate
+    families: *couple
+    households: *couple_home
+  output:
+    # $49,381 > $49,380.
+    wv_homestead_excess_property_tax_credit: [0.0000, 0.0000]
+
+- name: The co-owner bar still applies below the family limit
+  period: 2018
+  input:
+    people: *people
+    tax_units:
+      claimant: {members: [owner, child], wv_heptc_co_owner_over_income_limit: true}
+      other: {members: [partner]}
+    families: *family
+    households: *home
+  output:
+    # Paragraph (g) bars the $3,355 - $2,480.32 = $874.68 credit.
+    wv_homestead_excess_property_tax_credit: [0.0000, 0.0000]
+
+- name: The family limit applies through 2024
+  period: 2024
+  input:
+    people:
+      <<: *people
+      owner: {age: 45, employment_income: 70_000, real_estate_taxes: 3_500}
+    tax_units: *returns
+    families: *family
+    households: *home
+  output:
+    # $61,320 < $70,000 <= $77,460. $3,500 - $2,800 = $700.
+    wv_homestead_excess_property_tax_credit: [700.0000, 0.0000]
+
+- name: The family limit starts in 2012
+  period: 2012
+  input:
+    people:
+      <<: *people
+      owner: {age: 45, real_estate_taxes: 2_800}
+    tax_units:
+      claimant:
+        members: [owner, child]
+        adjusted_gross_income: 50_000
+        wv_gross_household_income: 50_000
+        wv_sctc: 0
+      other: {members: [partner]}
+    families: *family
+    households: *home
+  output:
+    # $45,390 < $50,000 <= $57,270. $2,800 - $2,000 = $800.
+    wv_homestead_excess_property_tax_credit: [800.0000, 0.0000]
+
+- name: The existing 2025 family calculation is unchanged
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: *people
+    tax_units: *returns
+    families: *family
+    households: *home
+  output:
+    # Below the three-person limit, $3,355 - $2,480.32 = $874.68.
+    wv_homestead_excess_property_tax_credit: [874.6800, 0.0000]
+
+- name: Three families on separate returns keep their individual limits
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: &mixed
+      a: {age: 45, employment_income: 62_008, real_estate_taxes: 3_355}
+      ap: {age: 44}
+      ac: {age: 5}
+      b: {age: 45, employment_income: 62_341, real_estate_taxes: 3_355}
+      bp: {age: 44}
+      bc: {age: 5}
+      c: {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+      cp: {age: 44}
+    tax_units:
+      ta: {members: [a, ac]}
+      tap: {members: [ap]}
+      tb: {members: [b, bc]}
+      tbp: {members: [bp]}
+      tc: {members: [c], filing_status: SEPARATE}
+      tcp: {members: [cp], filing_status: SEPARATE}
+    families:
+      fa: {members: [a, ap, ac]}
+      fb: {members: [b, bp, bc]}
+      fc: {members: [c, cp], is_married: true}
+    households:
+      ha: {members: [a, ap, ac], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      hb: {members: [b, bp, bc], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      hc: {members: [c, cp], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # A: $3,355 - $2,480.32. B: $62,341 > $62,340. C: $2,500 - $1,800.
+    wv_homestead_excess_property_tax_credit: [874.6800, 0.0000, 0.0000, 0.0000, 700.0000, 0.0000]
+
+- name: Reversing the families and returns preserves each credit
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    people: *mixed
+    tax_units:
+      tc: {members: [c], filing_status: SEPARATE}
+      tcp: {members: [cp], filing_status: SEPARATE}
+      tb: {members: [b, bc]}
+      tbp: {members: [bp]}
+      ta: {members: [a, ac]}
+      tap: {members: [ap]}
+    families:
+      fc: {members: [c, cp], is_married: true}
+      fb: {members: [b, bp, bc]}
+      fa: {members: [a, ap, ac]}
+    households:
+      hc: {members: [c, cp], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      hb: {members: [b, bp, bc], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      ha: {members: [a, ap, ac], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # C: $2,500 - $1,800. B: $62,341 > $62,340. A: $3,355 - $2,480.32.
+    wv_homestead_excess_property_tax_credit: [700.0000, 0.0000, 0.0000, 0.0000, 874.6800, 0.0000]

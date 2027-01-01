@@ -314,3 +314,204 @@
     # The wages still bear 2.95% of $59,000. The neighbor enters no retired
     # pay to deduct: 2.95% of $9,000.
     in_withheld_income_tax: [1_740.50, 265.50]
+
+- name: Indiana estimates withholding at age 62 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 62
+    employment_income: 50_000
+    military_retirement_pay: 20_000
+  output:
+    # 3.3% of ($70,000 - $1,000 - $5,000).
+    in_withheld_income_tax: 2_112
+
+- name: Indiana estimates withholding at age 59 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 59
+    employment_income: 50_000
+    military_retirement_pay: 20_000
+  output:
+    # 3.3% of ($70,000 - $1,000).
+    in_withheld_income_tax: 2_277
+
+- name: Indiana exempts armed forces retirement pay for a single household
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    military_retirement_pay: 40_000
+  output:
+    # 3.05% of ($100,000 - $40,000 - $1,000).
+    in_withheld_income_tax: 1_799.50
+
+- name: Indiana respects individual retirement pay entries across households
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ordinary:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+      zero:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        armed_forces_retirement_pay: 0
+      excluded:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        military_retirement_pay_is_armed_forces: false
+      partial:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        armed_forces_retirement_pay: 10_000
+    tax_units:
+      ordinary_return: {members: [ordinary]}
+      zero_return: {members: [zero]}
+      excluded_return: {members: [excluded]}
+      partial_return: {members: [partial]}
+    households:
+      ordinary_home: {members: [ordinary], state_code: IN}
+      zero_home: {members: [zero], state_code: IN}
+      excluded_home: {members: [excluded], state_code: IN}
+      partial_home: {members: [partial], state_code: IN}
+  output:
+    # 3.05% of $99,000 less each person's qualifying amount.
+    in_military_retirement_deduction_person: [40_000, 0, 0, 10_000]
+    in_withheld_income_tax: [1_799.50, 3_019.50, 3_019.50, 2_714.50]
+
+- name: Indiana exempts armed forces survivor pay for a single household
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    is_surviving_spouse: true
+    military_retirement_pay_survivors: 40_000
+  output:
+    # 3.05% of ($100,000 - $40,000 - $1,000).
+    in_withheld_income_tax: 1_799.50
+
+- name: Indiana respects individual survivor pay entries across households
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ordinary:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+      zero:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        armed_forces_retirement_pay_survivors: 0
+      excluded:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        military_retirement_pay_survivors_is_armed_forces: false
+      partial:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        armed_forces_retirement_pay_survivors: 10_000
+    tax_units:
+      ordinary_return: {members: [ordinary]}
+      zero_return: {members: [zero]}
+      excluded_return: {members: [excluded]}
+      partial_return: {members: [partial]}
+    households:
+      ordinary_home: {members: [ordinary], state_code: IN}
+      zero_home: {members: [zero], state_code: IN}
+      excluded_home: {members: [excluded], state_code: IN}
+      partial_home: {members: [partial], state_code: IN}
+  output:
+    # 3.05% of $99,000 less each person's qualifying amount.
+    in_military_retirement_deduction_person: [40_000, 0, 0, 10_000]
+    in_withheld_income_tax: [1_799.50, 3_019.50, 3_019.50, 2_714.50]
+
+- name: Indiana protects wages after a deductible IRA payment without exempt retired pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    traditional_ira_contributions: 4_000
+  output:
+    # 2.95% of ($60,000 - $1,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: Indiana protects wages after a deductible IRA payment with exempt retired pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    traditional_ira_contributions: 4_000
+    military_retirement_pay: 4_000
+  output:
+    # 2.95% of ($60,000 - $1,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: Indiana retains entered withholding of $0 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 0
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 0
+
+- name: Indiana retains entered withholding of $855.50 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 855.50
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 855.50
+
+- name: Indiana retains entered withholding of $1,300.95 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 1_300.95
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 1_300.95

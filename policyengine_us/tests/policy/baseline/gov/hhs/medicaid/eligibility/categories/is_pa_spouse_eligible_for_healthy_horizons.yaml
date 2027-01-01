@@ -1,0 +1,391 @@
+# Handbook 319 prints $1,305 a month, but 42 USC 1396a(m)(2)(A) caps
+# annual income at $15,650 in 2025. After the $240 exclusion, $15,654,
+# $15,660 and $15,660.01 all exceed the cap.
+- name: PA spouse at home exceeds the annual Healthy Horizons limit in 2025
+  period: 2025
+  input:
+    people:
+      # 1,304.50 is between a twelfth of 15,650 and 1,305.
+      resident_1: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_1: {age: 70, taxable_private_pension_income: 15_894}
+      # The printed monthly figure times twelve exceeds the annual cap by $10.
+      resident_2: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_2: {age: 70, taxable_private_pension_income: 15_900.00}
+      resident_3: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_3: {age: 70, taxable_private_pension_income: 15_900.01}
+    marital_units:
+      m1: {members: [resident_1, at_home_1]}
+      m2: {members: [resident_2, at_home_2]}
+      m3: {members: [resident_3, at_home_3]}
+    tax_units:
+      t1: {members: [resident_1, at_home_1]}
+      t2: {members: [resident_2, at_home_2]}
+      t3: {members: [resident_3, at_home_3]}
+    households:
+      h1: {members: [resident_1, at_home_1], state_code: PA}
+      h2: {members: [resident_2, at_home_2], state_code: PA}
+      h3: {members: [resident_3, at_home_3], state_code: PA}
+  output:
+    is_pa_spouse_eligible_for_healthy_horizons:
+      2025-01: [true, false, true, false, true, false]
+      2025-12: [true, false, true, false, true, false]
+    medicaid_category: [SSI_RECIPIENT, NONE, SSI_RECIPIENT, NONE, SSI_RECIPIENT, NONE]
+
+- name: PA spouse at home meets the Healthy Horizons limit in 2026
+  period: 2026
+  input:
+    people:
+      # 12 * (1,330 + 20) = 16,200.
+      resident_1: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_1: {age: 70, taxable_private_pension_income: 16_200.00}
+      resident_2: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      at_home_2: {age: 70, taxable_private_pension_income: 16_200.01}
+    marital_units:
+      m1: {members: [resident_1, at_home_1]}
+      m2: {members: [resident_2, at_home_2]}
+    tax_units:
+      t1: {members: [resident_1, at_home_1]}
+      t2: {members: [resident_2, at_home_2]}
+    households:
+      h1: {members: [resident_1, at_home_1], state_code: PA}
+      h2: {members: [resident_2, at_home_2], state_code: PA}
+  output:
+    is_pa_spouse_eligible_for_healthy_horizons:
+      2026-01: [true, true, true, false]
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SSI_RECIPIENT, NONE]
+
+# The annual pension limit is $15650 plus 12 times the $20 exclusion.
+- name: PA spouses at home qualify through the annual guideline in 2025
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 15889.99}
+      resident2: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse2: {age: 70, taxable_private_pension_income: 15890.00}
+      resident3: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse3: {age: 70, taxable_private_pension_income: 15890.01}
+      resident4: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse4: {age: 70, taxable_private_pension_income: 15894.00}
+      resident5: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse5: {age: 70, taxable_private_pension_income: 15900.00}
+      resident6: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse6: {age: 70, taxable_private_pension_income: 15889.99}
+      resident7: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse7: {age: 70, taxable_private_pension_income: 15890.00}
+      resident8: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse8: {age: 70, taxable_private_pension_income: 15890.01}
+      resident9: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse9: {age: 70, taxable_private_pension_income: 15894.00}
+      resident10: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse10: {age: 70, taxable_private_pension_income: 15900.00}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+      m4: {members: [resident4, spouse4]}
+      m5: {members: [resident5, spouse5]}
+      m6: {members: [resident6, spouse6]}
+      m7: {members: [resident7, spouse7]}
+      m8: {members: [resident8, spouse8]}
+      m9: {members: [resident9, spouse9]}
+      m10: {members: [resident10, spouse10]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+      t4: {members: [resident4, spouse4]}
+      t5: {members: [resident5, spouse5]}
+      t6: {members: [resident6, spouse6]}
+      t7: {members: [resident7, spouse7]}
+      t8: {members: [resident8, spouse8]}
+      t9: {members: [resident9, spouse9]}
+      t10: {members: [resident10, spouse10]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+      h4: {members: [resident4, spouse4], state_code: PA}
+      h5: {members: [resident5, spouse5], state_code: PA}
+      h6: {members: [resident6, spouse6], state_code: PA}
+      h7: {members: [resident7, spouse7], state_code: PA}
+      h8: {members: [resident8, spouse8], state_code: PA}
+      h9: {members: [resident9, spouse9], state_code: PA}
+      h10: {members: [resident10, spouse10], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 8_779.57}
+      spouse2: {medicaid: 8_779.57}
+      spouse3: {medicaid: 0}
+      spouse4: {medicaid: 0}
+      spouse5: {medicaid: 0}
+      spouse6: {medicaid: 8_779.57}
+      spouse7: {medicaid: 8_779.57}
+      spouse8: {medicaid: 0}
+      spouse9: {medicaid: 0}
+      spouse10: {medicaid: 0}
+
+# The annual pension limit is $13590 plus 12 times the $20 exclusion.
+- name: PA spouses at home qualify through the annual guideline in 2022
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 13829.99}
+      resident2: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse2: {age: 70, taxable_private_pension_income: 13830.00}
+      resident3: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse3: {age: 70, taxable_private_pension_income: 13830.01}
+      resident4: {age: 70, taxable_private_pension_income: 10800, pa_ssp_care_home: PERSONAL_CARE}
+      spouse4: {age: 70, taxable_private_pension_income: 13200}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+      m4: {members: [resident4, spouse4]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+      t4: {members: [resident4, spouse4]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+      h4: {members: [resident4, spouse4], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 7_463.15}
+      spouse2: {medicaid: 7_463.15}
+      spouse3: {medicaid: 0}
+      spouse4: {medicaid: 7_463.15}
+
+# The annual pension limit is $15960 plus 12 times the $20 exclusion.
+- name: PA spouses at home qualify through the annual guideline in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 16199.99}
+      resident2: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse2: {age: 70, taxable_private_pension_income: 16200.00}
+      resident3: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse3: {age: 70, taxable_private_pension_income: 16200.01}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 9_231.18}
+      spouse2: {medicaid: 9_231.18}
+      spouse3: {medicaid: 0}
+
+# 10,000.01 + 5,889.99 - 240 = 15,650. One more cent exceeds the cap.
+- name: PA spouse combines pension and Social Security before the exclusion
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE, social_security_retirement: 0}
+      spouse1: {age: 70, taxable_private_pension_income: 5_889.99, social_security_retirement: 10_000.01}
+      resident2: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: PERSONAL_CARE, social_security_retirement: 0}
+      spouse2: {age: 70, taxable_private_pension_income: 5_890.00, social_security_retirement: 10_000.01}
+      resident3: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: DOMICILIARY_CARE, social_security_retirement: 0}
+      spouse3: {age: 70, taxable_private_pension_income: 5_889.99, social_security_retirement: 10_000.01}
+      resident4: {age: 70, taxable_private_pension_income: 8400, pa_ssp_care_home: DOMICILIARY_CARE, social_security_retirement: 0}
+      spouse4: {age: 70, taxable_private_pension_income: 5_890.00, social_security_retirement: 10_000.01}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+      m4: {members: [resident4, spouse4]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+      t4: {members: [resident4, spouse4]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+      h4: {members: [resident4, spouse4], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 8_779.57}
+      spouse2: {medicaid: 0}
+      spouse3: {medicaid: 8_779.57}
+      spouse4: {medicaid: 0}
+
+# Entered annual income counts to the cent at the $15,650 cap.
+- name: PA Healthy Horizons compares entered income in cents
+  period: 2025
+  input:
+    people:
+      resident: {age: 70, pa_ssp_care_home: PERSONAL_CARE, medicaid_optional_senior_or_disabled_countable_income: 0}
+      spouse: {age: 70, medicaid_optional_senior_or_disabled_countable_income: 15_650.004}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    tax_units:
+      unit: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: PA}
+  output:
+    is_pa_spouse_eligible_for_healthy_horizons:
+      2025-01: [true, true]
+
+# After $1,020 of exclusions, half the remaining wages can include half cents.
+- name: PA Healthy Horizons keeps the half cent after the earnings exclusion
+  period: 2025
+  input:
+    people:
+      resident: {age: 70, pa_ssp_care_home: PERSONAL_CARE, employment_income: 0}
+      spouse: {age: 70, employment_income: 32_320.01}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    tax_units:
+      unit: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: PA}
+  output:
+    is_pa_spouse_eligible_for_healthy_horizons:
+      2025-01: [true, false]
+
+# Half of 2,080 exceeds 762.15 at home. Tested alone, 1,180 is within 1,330.
+- name: PA November residence determines separate eligibility in December
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 10800, pa_ssp_care_home: {2026-12: PERSONAL_CARE}}
+      spouse1: {age: 70, taxable_private_pension_income: 14400}
+      resident2: {age: 70, taxable_private_pension_income: 10800, pa_ssp_care_home: {2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
+      spouse2: {age: 70, taxable_private_pension_income: 14400}
+      resident3: {age: 70, taxable_private_pension_income: 10800, pa_ssp_care_home: {2026-11: NONE, 2026-12: PERSONAL_CARE}}
+      spouse3: {age: 70, taxable_private_pension_income: 14400}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 0}
+      spouse2: {medicaid: 9_231.18}
+      spouse3: {medicaid: 0}
+
+# In January the joint tests allow 1,780 under 1,803.33 and 2,010 under 2,181.35.
+- name: PA December distinguishes a January move from continuing residence
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 4800, pa_ssp_care_home: PERSONAL_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 16800}
+      resident2: {age: 70, taxable_private_pension_income: 4800, pa_ssp_care_home: {2025-12: PERSONAL_CARE, 2026: PERSONAL_CARE}}
+      spouse2: {age: 70, taxable_private_pension_income: 16800}
+      resident3: {age: 70, taxable_private_pension_income: 4800, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      spouse3: {age: 70, taxable_private_pension_income: 16800}
+      resident4: {age: 70, taxable_private_pension_income: 600, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse4: {age: 70, taxable_private_pension_income: 23760}
+      resident5: {age: 70, taxable_private_pension_income: 600, pa_ssp_care_home: {2025-12: NONE, 2026: DOMICILIARY_CARE}}
+      spouse5: {age: 70, taxable_private_pension_income: 23760}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+      m4: {members: [resident4, spouse4]}
+      m5: {members: [resident5, spouse5]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+      t4: {members: [resident4, spouse4]}
+      t5: {members: [resident5, spouse5]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+      h4: {members: [resident4, spouse4], state_code: PA}
+      h5: {members: [resident5, spouse5], state_code: PA}
+  output:
+    people:
+      spouse1: {medicaid: 0}
+      spouse2: {medicaid: 0}
+      spouse3: {medicaid: 9_231.18}
+      spouse4: {medicaid: 0}
+      spouse5: {medicaid: 9_231.18}
+
+# The resident counts 1,180 a month, below 1,330.
+- name: PA domiciliary resident qualifies despite a younger working spouse
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 14400, pa_ssp_care_home: DOMICILIARY_CARE, employment_income: 0}
+      spouse1: {age: 60, employment_income: 48_000}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+  output:
+    people:
+      resident1: {medicaid: 9_231.18}
+
+# 1,080 is below 943 + 634.30 and 1,680 exceeds 1,255.
+- name: PA domiciliary resident qualifies separately in 2024
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 13200, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 20400}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+  output:
+    people:
+      resident1: {medicaid: 8_240.63}
+      spouse1: {medicaid: 0}
+
+# 55 Pa. Code 181.81 (5) leaves the help out: 15,600 - 240 = 15,360 is within
+# 15,960. With the help it would be 19,576.
+- name: PA help with shelter doesn't count for a spouse whose partner is in a care home
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      helped: {age: 70, taxable_private_pension_income: 15_600, ssi_receives_outside_shelter_support: true}
+      resident: {age: 50, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [helped, resident]}
+    tax_units:
+      t1: {members: [helped, resident]}
+    households:
+      h1: {members: [helped, resident], state_code: PA}
+  output:
+    people:
+      helped: {medicaid: 9_231.18}

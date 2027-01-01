@@ -1,0 +1,72 @@
+Source: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1235793#page=5
+Pages 5-5, fetched 2026-12-30, text extracted with pdftotext -layout (poppler). pdftotext drops strike-through and underline marks, so deleted and added words both appear.
+PDF SHA256: c02d82c61c3b43ceb3ff1e5d931d837292c30b17d2ca642febb7a0ef7c5367b3
+
+     HB NO. 278                                                                  ENROLLED
+
+ 1          directly or indirectly provided to a taxpayer by a hurricane recovery entity if such
+
+ 2          benefit was included in federal adjusted gross income, the exclusion provided for in
+
+ 3          R.S. 47:297.3 for S Bank shareholders, the deduction for expenses disallowed by 26
+
+ 4          U.S.C. 280C, salaries, wages or other compensation received for disaster or
+
+ 5          emergency-related work rendered during a declared state disaster or emergency, the
+
+ 6          deduction for net capital gains, the pass-through entity exclusion provided in R.S.
+
+ 7          47:297.14, and personal exemptions and deductions provided for in R.S. 47:294. The
+
+ 8          proportionate amount is to be determined by the ratio of Louisiana income to federal
+
+ 9          adjusted gross income. When federal adjusted gross income is less than Louisiana
+
+10          income, the ratio shall be one hundred percent.
+
+11                                        *       *         *
+
+12          §295. Tax imposed on individuals; administration
+
+13                                        *       *         *
+
+14                 B. The secretary shall establish tax tables that calculate the tax owed by
+
+15          taxpayers based upon where their taxable income falls within a range that shall not
+
+16          exceed two hundred fifty dollars. The secretary shall provide in the tax tables that
+
+17          the combined personal exemption, standard deduction, and other exemption
+
+18          deductions in R.S. 47:294 shall be deducted from the two percent lowest bracket. If
+
+19          such the combined exemptions and deductions exceed the two percent lowest
+
+20          bracket, the excess shall be deducted from the four percent next lowest bracket. If
+
+21          such the combined exemptions and deductions exceed the two and four percent two
+
+22          lowest brackets, the excess shall be deducted from the six percent next lowest
+
+23          bracket.
+
+24                                        *       *         *
+
+25          §300.1. Tax imposed
+
+26                 There is imposed an income tax for each taxable year upon the Louisiana
+
+27          taxable income of every estate or trust, whether resident or nonresident. The tax to
+
+28          be assessed, levied, collected, and paid upon the Louisiana taxable income of an
+
+29          estate or trust shall be computed at the following rates:
+
+
+
+
+                                              Page 5 of 7
+
+     CODING: Words in struck through type are deletions from existing law; words underscored
+     are additions.
+

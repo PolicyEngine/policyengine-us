@@ -82,12 +82,12 @@
       2026-04: false
       2026-05: true
       2026-06: true
-    # Two grant members receive $897 × 55% = $493.35, paid as $493, from May.
+    # Head, spouse and unborn child get $1,067 × 55% = $586.85, paid as $586 from May.
     ne_adc:
       2026-01: 0
       2026-04: 0
-      2026-05: 493
-      2026-06: 493
+      2026-05: 586
+      2026-06: 586
 
 - name: ADC uses the countable assets available that month
   period: 2026-01
@@ -429,3 +429,288 @@
     # The citizen qualifies. With 1 year < 5 and 0 quarters < 40,
     # the child still has to wait because the 2026 determination is negative.
     ne_adc_immigration_status_eligible: [true, false]
+
+# 468 NAC 3-005. Monthly wages $300 leave $897 - $150 = $747.
+# Cap at 55% of $897 and round down each month, giving 12 x $493.
+
+- name: Prior humanitarian admissions follow the resident after adjustment
+  period: 2026
+  input:
+    people:
+      parent_refugee: {age: 35, employment_income_before_lsr: 3_600}
+      child_refugee: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2025: REFUGEE, 2026: LEGAL_PERMANENT_RESIDENT}}
+      parent_asylee: {age: 35, employment_income_before_lsr: 3_600}
+      child_asylee: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2025: ASYLEE, 2026: LEGAL_PERMANENT_RESIDENT}}
+      parent_deportation_withheld: {age: 35, employment_income_before_lsr: 3_600}
+      child_deportation_withheld: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2025: DEPORTATION_WITHHELD, 2026: LEGAL_PERMANENT_RESIDENT}}
+      parent_cuban_haitian_entrant: {age: 35, employment_income_before_lsr: 3_600}
+      child_cuban_haitian_entrant: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2025: CUBAN_HAITIAN_ENTRANT, 2026: LEGAL_PERMANENT_RESIDENT}}
+    tax_units:
+      return_refugee: {members: [parent_refugee, child_refugee]}
+      return_asylee: {members: [parent_asylee, child_asylee]}
+      return_deportation_withheld: {members: [parent_deportation_withheld, child_deportation_withheld]}
+      return_cuban_haitian_entrant: {members: [parent_cuban_haitian_entrant, child_cuban_haitian_entrant]}
+    spm_units:
+      unit_refugee: {members: [parent_refugee, child_refugee]}
+      unit_asylee: {members: [parent_asylee, child_asylee]}
+      unit_deportation_withheld: {members: [parent_deportation_withheld, child_deportation_withheld]}
+      unit_cuban_haitian_entrant: {members: [parent_cuban_haitian_entrant, child_cuban_haitian_entrant]}
+    households:
+      home_refugee: {members: [parent_refugee, child_refugee], state_code: NE}
+      home_asylee: {members: [parent_asylee, child_asylee], state_code: NE}
+      home_deportation_withheld: {members: [parent_deportation_withheld, child_deportation_withheld], state_code: NE}
+      home_cuban_haitian_entrant: {members: [parent_cuban_haitian_entrant, child_cuban_haitian_entrant], state_code: NE}
+  output:
+    ne_adc: [5_916, 5_916, 5_916, 5_916]
+
+- name: An earlier asylum grant supplied only as text counts alone
+  period: 2026
+  input:
+    people:
+      parent_text: {age: 35, employment_income_before_lsr: 3_600}
+      child_text: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, immigration_status_str: {2024: ASYLEE}}
+    tax_units:
+      return_text: {members: [parent_text, child_text]}
+    spm_units:
+      unit_text: {members: [parent_text, child_text]}
+    households:
+      home_text: {members: [parent_text, child_text], state_code: NE}
+  output:
+    ne_adc: 5_916
+
+- name: An explicit citizen decision overrides conflicting text only for its own child
+  period: 2026
+  input:
+    people:
+      parent_text: {age: 35, employment_income_before_lsr: 3_600}
+      child_text: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, immigration_status_str: {2024: ASYLEE}}
+      parent_enum: {age: 35, employment_income_before_lsr: 3_600}
+      child_enum: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2024: CITIZEN, 2026: LEGAL_PERMANENT_RESIDENT}, immigration_status_str: {2024: REFUGEE}}
+    tax_units:
+      return_text: {members: [parent_text, child_text]}
+      return_enum: {members: [parent_enum, child_enum]}
+    spm_units:
+      unit_text: {members: [parent_text, child_text]}
+      unit_enum: {members: [parent_enum, child_enum]}
+    households:
+      home_text: {members: [parent_text, child_text], state_code: NE}
+      home_enum: {members: [parent_enum, child_enum], state_code: NE}
+  output:
+    ne_adc: [5_916, 0]
+
+- name: Reversing the homes preserves the earlier asylum grant
+  period: 2026
+  input:
+    people:
+      parent_enum: {age: 35, employment_income_before_lsr: 3_600}
+      child_enum: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2024: CITIZEN, 2026: LEGAL_PERMANENT_RESIDENT}, immigration_status_str: {2024: REFUGEE}}
+      parent_text: {age: 35, employment_income_before_lsr: 3_600}
+      child_text: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, immigration_status_str: {2024: ASYLEE}}
+    tax_units:
+      return_enum: {members: [parent_enum, child_enum]}
+      return_text: {members: [parent_text, child_text]}
+    spm_units:
+      unit_enum: {members: [parent_enum, child_enum]}
+      unit_text: {members: [parent_text, child_text]}
+    households:
+      home_enum: {members: [parent_enum, child_enum], state_code: NE}
+      home_text: {members: [parent_text, child_text], state_code: NE}
+  output:
+    ne_adc: [0, 5_916]
+
+- name: Missing evidence, pending T applications and SNAP alone leave the wait in place
+  period: 2026
+  input:
+    people:
+      parent_missing: {age: 35, employment_income_before_lsr: 3_600}
+      child_missing: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      parent_pending: {age: 35, employment_income_before_lsr: 3_600}
+      child_pending: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2025: T_STATUS_OR_PRIMA_FACIE_APPLICATION, 2026: LEGAL_PERMANENT_RESIDENT}}
+      parent_snap: {age: 35, employment_income_before_lsr: 3_600}
+      child_snap: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, is_snap_lpr_in_waiting_period_exempt_category: true}
+      parent_future: {age: 35, employment_income_before_lsr: 3_600}
+      child_future: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, immigration_status_str: {2026: ASYLEE, 2027: REFUGEE}}
+    tax_units:
+      return_missing: {members: [parent_missing, child_missing]}
+      return_pending: {members: [parent_pending, child_pending]}
+      return_snap: {members: [parent_snap, child_snap]}
+      return_future: {members: [parent_future, child_future]}
+    spm_units:
+      unit_missing: {members: [parent_missing, child_missing]}
+      unit_pending: {members: [parent_pending, child_pending]}
+      unit_snap: {members: [parent_snap, child_snap]}
+      unit_future: {members: [parent_future, child_future]}
+    households:
+      home_missing: {members: [parent_missing, child_missing], state_code: NE}
+      home_pending: {members: [parent_pending, child_pending], state_code: NE}
+      home_snap: {members: [parent_snap, child_snap], state_code: NE}
+      home_future: {members: [parent_future, child_future], state_code: NE}
+  output:
+    ne_adc: [0, 0, 0, 0]
+
+- name: Only documented refugee-equivalent categories count without a status history
+  period: 2026
+  input:
+    people:
+      parent_amerasian: {age: 35, employment_income_before_lsr: 3_600}
+      child_amerasian: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, ne_adc_lpr_prior_category: AMERASIAN}
+      parent_iraqi_afghan_special_immigrant: {age: 35, employment_income_before_lsr: 3_600}
+      child_iraqi_afghan_special_immigrant: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, ne_adc_lpr_prior_category: IRAQI_AFGHAN_SPECIAL_IMMIGRANT}
+      parent_trafficking_victim: {age: 35, employment_income_before_lsr: 3_600}
+      child_trafficking_victim: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, ne_adc_lpr_prior_category: TRAFFICKING_VICTIM}
+      parent_unknown: {age: 35, employment_income_before_lsr: 3_600}
+      child_unknown: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: {2025: CITIZEN, 2026: LEGAL_PERMANENT_RESIDENT}, ne_adc_lpr_prior_category: UNKNOWN, immigration_status_str: {2025: CITIZEN}, ne_adc_lpr_former_refugee_or_asylee: false, is_snap_lpr_in_waiting_period_exempt_category: false, is_parent: false, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+    tax_units:
+      return_amerasian: {members: [parent_amerasian, child_amerasian]}
+      return_iraqi_afghan_special_immigrant: {members: [parent_iraqi_afghan_special_immigrant, child_iraqi_afghan_special_immigrant]}
+      return_trafficking_victim: {members: [parent_trafficking_victim, child_trafficking_victim]}
+      return_unknown: {members: [parent_unknown, child_unknown]}
+    spm_units:
+      unit_amerasian: {members: [parent_amerasian, child_amerasian]}
+      unit_iraqi_afghan_special_immigrant: {members: [parent_iraqi_afghan_special_immigrant, child_iraqi_afghan_special_immigrant]}
+      unit_trafficking_victim: {members: [parent_trafficking_victim, child_trafficking_victim]}
+      unit_unknown: {members: [parent_unknown, child_unknown]}
+    households:
+      home_amerasian: {members: [parent_amerasian, child_amerasian], state_code: NE}
+      home_iraqi_afghan_special_immigrant: {members: [parent_iraqi_afghan_special_immigrant, child_iraqi_afghan_special_immigrant], state_code: NE}
+      home_trafficking_victim: {members: [parent_trafficking_victim, child_trafficking_victim], state_code: NE}
+      home_unknown: {members: [parent_unknown, child_unknown], state_code: NE}
+  output:
+    ne_adc: [5_916, 5_916, 5_916, 0]
+
+# Zero income. The monthly caps are floor(55% of $727, $897 or $1,067),
+# giving $399, $493 or $586 per month for one, two or three members.
+
+- name: A linked veteran on the other return qualifies the unmarried child
+  period: 2026
+  input:
+    people:
+      veteran_split: {age: 35, person_id: 1, is_veteran: true}
+      filer_split: {age: 36, person_id: 2}
+      child_split: {age: 8, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0, immigration_status: LEGAL_PERMANENT_RESIDENT, parent_1_id: 2, parent_2_id: 1}
+    marital_units:
+      single_veteran_split: {members: [veteran_split]}
+      single_filer_split: {members: [filer_split]}
+      single_child_split: {members: [child_split]}
+    tax_units:
+      other_split: {members: [veteran_split]}
+      return_split: {members: [filer_split, child_split]}
+    spm_units:
+      unit_split: {members: [veteran_split, filer_split, child_split]}
+    households:
+      home_split: {members: [veteran_split, filer_split, child_split], state_code: NE}
+  output:
+    ne_adc: 7_032
+
+- name: Unlinked dependents need evidence and a service denial applies only to its holder
+  period: 2026
+  input:
+    people:
+      adult_confirmed: {age: 38, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      child_confirmed: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, is_snap_alien_military_connected: true}
+      adult_parent: {age: 38, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, is_parent: true}
+      child_parent: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      adult_unknown: {age: 38, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      child_unknown: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      adult_training: {age: 38, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, is_parent: true}
+      child_training: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, is_snap_alien_military_connected: false}
+      adult_denied: {age: 38, is_veteran: true, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, is_snap_alien_military_connected: false}
+      child_denied: {age: 8}
+    marital_units:
+      single_adult_confirmed: {members: [adult_confirmed]}
+      single_child_confirmed: {members: [child_confirmed]}
+      single_adult_parent: {members: [adult_parent]}
+      single_child_parent: {members: [child_parent]}
+      single_adult_unknown: {members: [adult_unknown]}
+      single_child_unknown: {members: [child_unknown]}
+      single_adult_training: {members: [adult_training]}
+      single_child_training: {members: [child_training]}
+      single_adult_denied: {members: [adult_denied]}
+      single_child_denied: {members: [child_denied]}
+    tax_units:
+      return_confirmed: {members: [adult_confirmed, child_confirmed]}
+      return_parent: {members: [adult_parent, child_parent]}
+      return_unknown: {members: [adult_unknown, child_unknown]}
+      return_training: {members: [adult_training, child_training]}
+      return_denied: {members: [adult_denied, child_denied]}
+    spm_units:
+      unit_confirmed: {members: [adult_confirmed, child_confirmed]}
+      unit_parent: {members: [adult_parent, child_parent]}
+      unit_unknown: {members: [adult_unknown, child_unknown]}
+      unit_training: {members: [adult_training, child_training]}
+      unit_denied: {members: [adult_denied, child_denied]}
+    households:
+      home_confirmed: {members: [adult_confirmed, child_confirmed], state_code: NE}
+      home_parent: {members: [adult_parent, child_parent], state_code: NE}
+      home_unknown: {members: [adult_unknown, child_unknown], state_code: NE}
+      home_training: {members: [adult_training, child_training], state_code: NE}
+      home_denied: {members: [adult_denied, child_denied], state_code: NE}
+  output:
+    ne_adc: [5_916, 5_916, 0, 0, 4_788]
+
+- name: Reused IDs in separate homes distinguish a niece from a linked child
+  period: 2026
+  input:
+    people:
+      adult_niece: {age: 38, person_id: 1, is_veteran: true, own_children_in_household: 1}
+      child_niece: {age: 8}
+      niece_niece: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, parent_1_id: 2}
+      adult_linked: {age: 38, person_id: 1, is_veteran: true}
+      child_linked: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, parent_1_id: 1}
+      adult_other: {age: 38, person_id: 1}
+      child_other: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, parent_1_id: 1}
+    marital_units:
+      single_adult_niece: {members: [adult_niece]}
+      single_child_niece: {members: [child_niece]}
+      single_niece_niece: {members: [niece_niece]}
+      single_adult_linked: {members: [adult_linked]}
+      single_child_linked: {members: [child_linked]}
+      single_adult_other: {members: [adult_other]}
+      single_child_other: {members: [child_other]}
+    tax_units:
+      return_niece: {members: [adult_niece, child_niece, niece_niece]}
+      return_linked: {members: [adult_linked, child_linked]}
+      return_other: {members: [adult_other, child_other]}
+    spm_units:
+      unit_niece: {members: [adult_niece, child_niece, niece_niece]}
+      unit_linked: {members: [adult_linked, child_linked]}
+      unit_other: {members: [adult_other, child_other]}
+    households:
+      home_niece: {members: [adult_niece, child_niece, niece_niece], state_code: NE}
+      home_linked: {members: [adult_linked, child_linked], state_code: NE}
+      home_other: {members: [adult_other, child_other], state_code: NE}
+  output:
+    ne_adc: [5_916, 5_916, 0]
+
+- name: A confirmed parent on another return has one possible child only in the first home
+  period: 2026
+  input:
+    people:
+      veteran: {age: 38, is_veteran: true, is_parent: true}
+      filer: {age: 36}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      other_veteran: {age: 38, is_veteran: true, is_parent: true}
+      other_filer: {age: 36}
+      dependent: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1}
+      sibling: {age: 6}
+    marital_units:
+      a: {members: [veteran]}
+      b: {members: [filer]}
+      c: {members: [child]}
+      d: {members: [other_veteran]}
+      e: {members: [other_filer]}
+      f: {members: [dependent]}
+      g: {members: [sibling]}
+    tax_units:
+      first: {members: [veteran]}
+      second: {members: [filer, child]}
+      third: {members: [other_veteran]}
+      fourth: {members: [other_filer, dependent, sibling]}
+    spm_units:
+      one: {members: [veteran, filer, child]}
+      two: {members: [other_veteran, other_filer, dependent, sibling]}
+    households:
+      first_home: {members: [veteran, filer, child], state_code: NE}
+      second_home: {members: [other_veteran, other_filer, dependent, sibling], state_code: NE}
+  output:
+    ne_adc_immigration_status_eligible: [true, true, true, true, true, false, true]
