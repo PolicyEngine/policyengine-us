@@ -430,3 +430,221 @@
       true, true, true, true,
       true, true, true, true,
       true, true, false, false]
+
+- name: Closing 1 - The only shared child fails the immigration test
+  period: 2026-01
+  input: &care_home
+    <<: *home
+    people: &care_people
+      <<: *people
+      mother: {<<: *mother, employment_income: 3_600}
+      younger: {<<: *younger, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit: {members: *four, childcare_expenses: 2_400}
+  # DSS 0210.005.05 already excludes the father. Care for the older child
+  # leaves max(0, ($300 - $90 - $30) x 2/3 - $175) = $0 against $234.
+  output:
+    mo_tanf: 234
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_is_left_out_with_common_child: &no_split [false, false, false, false]
+
+- name: Closing 2 - Enrolled mother pays for the older child's care
+  period: 2026
+  input:
+    <<: *care_home
+    people:
+      <<: *care_people
+      mother: {<<: *mother, employment_income: 11_664}
+    spm_units:
+      unit: {members: *four, childcare_expenses: 2_100, is_tanf_enrolled: true}
+  # 13 CSR 40-2.310(9)(D): $972 / 3 - $90 - $175 = $59.
+  # ($234 - $59) x 12 = $2,100.
+  output: {mo_tanf: 2_100}
+
+- name: Closing 3 - A non-parent caretaker is not a second parent
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, mo_tanf_is_non_parent_caretaker: true}
+  # DSS 0210.005.05 requires two parents for the split.
+  output: {mo_tanf_is_left_out_with_common_child: *no_split}
+
+- name: Closing 4 - A minor parent is a dependent child
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      younger: {<<: *younger, age: 1}
+      father: {<<: *unpaid, age: 17}
+  # DSS 0210.005.30 treats the minor as a child in the family group.
+  output:
+    mo_tanf_dependent_child: [false, true, true, true]
+    mo_tanf_is_left_out_with_common_child: *no_split
+
+- name: Closing 5 - A parent on SSI contributes neither wages nor needs
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, receives_ssi: true}
+  # 13 CSR 40-2.310(1)(F) excludes the father. Three remain with $0 income.
+  output:
+    mo_tanf: 292
+    mo_tanf_is_left_out_with_common_child: *no_split
+
+- name: Closing 6 - Two pairs of parents in one home
+  period: 2026-01
+  input:
+    people:
+      <<: *people
+      bm: *bm
+      by: *by
+      bf: *bf
+    marital_units:
+      <<: *single
+      bm: {members: [bm]}
+      by: {members: [by]}
+      bf: {members: [bf]}
+    tax_units:
+      <<: *returns
+      bm: {members: [bm, by]}
+      bf: {members: [bf]}
+    spm_units:
+      unit: {members: &seven [mother, older, younger, father, bm, by, bf]}
+    households:
+      home: {members: *seven, state_code: MO}
+  # No unique couple for the Spring and Autumn split.
+  output:
+    mo_tanf_is_left_out_with_common_child: [false, false, false, false, false, false, false]
+
+- name: Closing 7a - One cent below the standard of need
+  period: 2026-01
+  input: &need_home
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 11_879.88}
+    spm_units:
+      unit: {members: *four, childcare_expenses: 4_200}
+  # $989.99 < $990. Floor($342 - (($989.99 - $120) x 2/3 - $350)) = $112.
+  output: {<<: *together, mo_tanf: 112}
+
+- name: Closing 7b - Exactly the standard of need
+  period: 2026-01
+  input:
+    <<: *need_home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 11_880}
+  # $990 fails the strict need test before care. Two remain with $234.
+  output: *split
+
+- name: Closing 7c - One cent above the standard of need
+  period: 2026-01
+  input:
+    <<: *need_home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 11_880.12}
+  # $990.01 exceeds $990. Two remain with $234.
+  output: *split
+
+- name: Closing 8a - One cent below 185 percent of need
+  period: 2026-01
+  input: &gross_home
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 21_977.88}
+    spm_units:
+      unit: {members: *four, childcare_expenses: 4_200, is_tanf_enrolled: true}
+  # $1,831.49 < $990 x 1.85. Floor($342 - ($1,831.49 / 3 - $90 - $350)) = $171.
+  output: {<<: *together, mo_tanf: 171}
+
+- name: Closing 8b - Exactly 185 percent of need
+  period: 2026-01
+  input:
+    <<: *gross_home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 21_978}
+  # $1,831.50 fails the strict gross test before the disregard. Two get $234.
+  output: *split
+
+- name: Closing 8c - One cent above 185 percent of need
+  period: 2026-01
+  input:
+    <<: *gross_home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 21_978.12}
+  # $1,831.51 exceeds $1,831.50. Two get $234.
+  output: *split
+
+- name: Closing 9 - One cent above the countable wage boundary
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 7_596.12}
+  # ($633.01 - $120) x 2/3 = $342.0067 exceeds $342. Two get $234.
+  output: *split
+
+- name: Closing 10 - Second parent earns $43,200 a year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, employment_income: 43_200}
+  # $3,600 exceeds $1,831.50. The other two receive $234 x 12.
+  output: {mo_tanf: 2_808}
+
+- name: Closing 11 - Only the family that splits loses the shared care deduction
+  period: 2026-01
+  input: &two_homes
+    people:
+      <<: *care_people
+      bm: &working_bm {<<: *bm, employment_income: 3_600}
+      bo: *bo
+      by: *by
+      bf: &working_bf {<<: *bf, employment_income: 24_000}
+    marital_units:
+      <<: *single
+      bm: {members: [bm]}
+      bo: {members: [bo]}
+      by: {members: [by]}
+      bf: {members: [bf]}
+    tax_units:
+      <<: *returns
+      bm: {members: [bm, bo, by]}
+      bf: {members: [bf]}
+    spm_units:
+      a: &care_a {<<: *a, childcare_expenses: 2_400}
+      b: &care_b {<<: *b, childcare_expenses: 2_400}
+    households: {a: *ha, b: *hb}
+  # Cases Closing 1 and 6b. Care offsets $120 in A. B gets $234 - $120.
+  output: {mo_tanf: [234, 114]}
+
+- name: Closing 11 reversed - Split family first
+  period: 2026-01
+  input:
+    <<: *two_homes
+    people:
+      bm: *working_bm
+      bo: *bo
+      by: *by
+      bf: *working_bf
+      mother: {<<: *mother, employment_income: 3_600}
+      older: *older
+      younger: {<<: *younger, immigration_status: UNDOCUMENTED}
+      father: *father
+    spm_units: {b: *care_b, a: *care_a}
+    households: {b: *hb, a: *ha}
+  # Same $120 of countable wages in B and $0 in A.
+  output: {mo_tanf: [114, 234]}

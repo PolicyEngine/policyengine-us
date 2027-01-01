@@ -44,6 +44,9 @@ def split_family(person, period):
         & (other >= 0)
         & ((applicant == one) | (applicant == other))
         & person.spm_unit.any(from_before & status_eligible)
+        # Under DSS 0210.005.05, the second parent is already outside the
+        # unit if no shared child meets the immigration requirements.
+        & person.spm_unit.any(common & status_eligible)
         & ~person.spm_unit.any(child & ~common & ~from_before)
         & ~person.spm_unit.any(couple & (married | caretaker | child))
         & ~person.spm_unit.any(parent != couple)
