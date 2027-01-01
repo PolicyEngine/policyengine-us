@@ -60,9 +60,10 @@
       q: *worker
       u: *toddler
       v: {age: 8, childcare_hours_per_week: 12, childcare_days_per_week: 3}
-  # 20 / 5 = 12 / 3 = 4. Both pay ($290 + $190) x 52 / 12.
+  # Both qualify at four hours. DSSM 11006.4 pays authorized days only.
+  # ($290 + $190) x 52 / 12 versus ($290 + 3 x $38) x 52 / 12.
   output:
-    de_poc: {2026-09: [2080.0000, 2080.0000]}
+    de_poc: {2026-09: [2080.0000, 1750.6667]}
 
 - name: Delaware toddler and preschooler share a bill with hours only for the toddler
   period: 2026
@@ -117,3 +118,42 @@
   # The explicit zero leaves only $290 x 52 / 12.
   output:
     de_poc: {2026-09: 1256.6667}
+
+- name: Delaware authorized days for schoolchildren attending four, three or five days
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p: *worker
+      s: {age: 8, childcare_hours_per_week: 32, childcare_days_per_week: 4}
+      q: *worker
+      v: {age: 8, childcare_hours_per_week: 12, childcare_days_per_week: 3}
+      r: *worker
+      w: *school
+    tax_units:
+      a: &a {members: [p, s]}
+      b: &b {members: [q, v]}
+      c: &c {members: [r, w]}
+    spm_units:
+      a: {<<: [*a, *bill]}
+      b: {<<: [*b, *bill]}
+      c: {<<: [*c, *bill]}
+    households:
+      a: {<<: [*a, *de]}
+      b: {<<: [*b, *de]}
+      c: {<<: [*c, *de]}
+  # DSSM 11006.4. $38 x (4, 3, 5) authorized days x 52.
+  output:
+    de_poc: [7904.0000, 5928.0000, 9880.0000]
+
+- name: Delaware authorized days scale only positive schedules below five days
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input:
+    de_poc_eligible_child: [true, true, true, true, true, true]
+    de_poc_age_group: [SCHOOL_AGE_FULL_TIME, SCHOOL_AGE_FULL_TIME, SCHOOL_AGE_PART_TIME, TODDLER, PRESCHOOL, SCHOOL_AGE_PART_TIME]
+    childcare_days_per_week: {2026: [-1, 0, 1, 4, 5, 6]}
+  # Nonpositive days preserve the rate. One day pays $135 / 5,
+  # four pay 4 x $58, and five or more pay the weekly rate.
+  output:
+    de_poc_maximum_weekly_benefit: [190.0000, 190.0000, 27.0000, 232.0000, 255.0000, 135.0000]
