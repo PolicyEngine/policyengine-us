@@ -32,7 +32,7 @@ class lifeline(Variable):
     label = "Lifeline"
     documentation = (
         "Amount of Lifeline phone and broadband benefit. "
-        "From 2025 on, bills entered by the month limit the discount month by month."
+        "From 2017 on, bills entered by the month limit the discount month by month."
     )
     definition_period = YEAR
     unit = USD
@@ -114,13 +114,16 @@ class lifeline(Variable):
                     max_amount = where(state_only, state_amount, max_amount)
         phone_broadband_cost = add(spm_unit, period, ["phone_cost", "broadband_cost"])
         cost_limit = where(state_only, 1, share) * phone_broadband_cost
-        if period.start.year >= 2025:
+        if period.start.year >= 2017:
             bills, by_month = monthly_bills(spm_unit, period, phone_cost)
             # Homes that qualify only by California's income limits get a discount
             # for a phone, not internet. Only the internet bill comes by the month.
             by_month = by_month & ~state_only
             if by_month.any():
                 active = np.arange(1, MONTHS_IN_YEAR + 1)[:, None] >= first
+                # The covered bills already exclude months before eligibility.
+                active_cost = np.round(where(active, bills, 0).sum(axis=0), 2)
+                cost_limit = where(by_month, active_cost, cost_limit)
                 discounts = where(active, min_(bills, total_monthly_amount), 0).sum(
                     axis=0
                 )

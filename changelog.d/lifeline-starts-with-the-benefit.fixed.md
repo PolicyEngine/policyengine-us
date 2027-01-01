@@ -1,1 +1,5 @@
-Fixed Lifeline to start in the first qualifying benefit month when no earlier eligibility applies. For example, November SNAP now gives two months of standard support ($18.50 instead of $111 for the year). Enter 1 for lifeline_first_month if already enrolled in January. When one household supplies this input, blanks for other households default to January and can still give $111.
+Annual Lifeline now counts months from the first qualifying benefit through December unless the household qualifies earlier. Another household's income eligibility entry no longer delays the start. Monthly requests still divide the annual total by 12, and the calculation does not model disenrollment.
+
+For January enrollees reporting only November SNAP, enter 1 for `lifeline_first_month` to keep $111 instead of $18.50 in standard support or $411 instead of $68.50 on Tribal lands when bills cover the discount. If one household enters a month, blanks for others default to January.
+
+From 2017, Lifeline uses entered `fcc_monthly_broadband_cost` bills for covered months. With July SNAP and $55.50 in annual service costs, entering six zero bills followed by six $9.25 bills gives $55.50. Omitting the schedule spreads costs evenly and gives $27.75.
