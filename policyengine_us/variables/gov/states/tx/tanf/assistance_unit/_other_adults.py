@@ -7,6 +7,7 @@ else as a caretaker if a legal parent is at home and able to provide care.
 """
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported as has_answer
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -41,6 +42,11 @@ def other_adults(person, period, parameters):
     child = person("tx_tanf_age_eligible_child", period)
     filer = person("is_tax_unit_head_or_spouse", year)
     own_children = person("own_children_in_household", year)
+    # A blank on another return also stores zero. Only an explicit zero
+    # rules out parenthood, and a named parent still takes precedence.
+    no_children = (own_children == 0) & has_answer(
+        person, "own_children_in_household", year
+    )
     person_id = person("person_id", year)
     first_id = person("parent_1_id", year)
     second_id = person("parent_2_id", year)
@@ -132,7 +138,7 @@ def other_adults(person, period, parameters):
         grandparent = (
             (age - oldest[member] >= GRANDPARENT_AGE_GAP) & older_filer & ~partner
         )
-        shown = two_others | relative | too_young | grandparent
+        shown = two_others | relative | too_young | grandparent | no_children
         apart = (
             (age - oldest[member] >= CO_PARENT_AGE_GAP)
             | (youngest[member] - age >= CO_PARENT_AGE_GAP)

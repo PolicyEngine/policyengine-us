@@ -590,3 +590,55 @@
     # Her count is the parent, not the child of 5. 4×(331 - 13) + 5×(331 - 130)
     # + 3×(336 - 130).
     tx_regular_tanf: 2895
+
+# A-221 and § 372.403 exclude the unmarried nonparent's wages.
+# 2520/12 - 120 = 90. 4×(331 - 9) + 5×(331 - 90) + 3×(336 - 90) = 3231.
+- name: Own count of zero children from the partner alone.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &worker {age: 41, employment_income: 2520}
+      child: &nine {age: 9}
+      adult: &none {age: 42, employment_income: 3132, is_unmarried_partner_of_household_head: true, own_children_in_household: 0}
+  output:
+    tx_regular_tanf: 3231
+    tx_tanf_outside_adult: {2026-01: [false, false, true]}
+
+- name: Own count of zero children before a blank answer.
+  period: 2026
+  input:
+    people:
+      parent: *worker
+      child: *nine
+      adult: *none
+      p2: *worker
+      c2: *nine
+      a2: &blank {age: 42, employment_income: 3132, is_unmarried_partner_of_household_head: true}
+    marital_units: *six_single
+    tax_units: *four_returns
+    spm_units:
+      one: {members: *all}
+      two: {members: *others}
+    households:
+      one: {members: *all, state_code: TX}
+      two: {members: *others, state_code: TX}
+  output:
+    # Blank retains two parents. 90 + 3132/12 - 120 = 231 > 206.
+    # Four grants of 418 - floor(231×10%) = 395 give 1580.
+    tx_regular_tanf: [3231, 1580]
+
+- name: Own count of zero children after a blank answer.
+  period: 2026
+  input:
+    people: {p2: *worker, c2: *nine, a2: *blank, parent: *worker, child: *nine, adult: *none}
+    marital_units: *six_single
+    tax_units: *four_returns
+    spm_units:
+      two: {members: *others}
+      one: {members: *all}
+    households:
+      two: {members: *others, state_code: TX}
+      one: {members: *all, state_code: TX}
+  output:
+    tx_regular_tanf: [1580, 3231]
