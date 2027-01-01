@@ -3011,6 +3011,9 @@ programs:
     variable: de_ui
     parameter_prefix: gov.states.de.dol.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage inputs describe the base period that applies to the claim, regular or
+      alternate; the user works out which.
 
   - id: dc_ui
     name: District of Columbia Unemployment Insurance

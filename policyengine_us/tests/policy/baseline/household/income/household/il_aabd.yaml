@@ -156,3 +156,26 @@
     il_aabd: {2024-01: 100, '2024': 1_200}
     household_state_benefits: 1_200
     spm_unit_benefits: 1_200
+
+# The CBO and SPM lists have a version of their own from 2025 on.
+- name: Illinois AABD enters the 2026 CBO means-tested transfers once
+  period: 2026
+  input:
+    age: 30
+    state_code: IL
+    medicaid: 0
+    chip: 0
+    snap: 0
+    housing_assistance: 0
+    ssi: 0
+    tanf: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    general_assistance: 0
+    part_d_lis: 0
+    wic: 0
+    msp_cost: 0
+    il_aabd: {2026-01: 100}
+  output:
+    cbo_household_means_tested_transfers: 100

@@ -22,7 +22,9 @@ class in_ccdf_school_status(Variable):
         "younger child in school attends for the entire day from August through "
         "December. Without either entry, a child under six has the rate for ages "
         "three to five. A child of six has the kindergarten rate through "
-        "September 2026 and counts as in school after that."
+        "September 2026 and counts as in school after that. From October 2026, "
+        "enter birth_year as well for a child of six whose monthly age is rounded "
+        "to whole months."
     )
     reference = (
         "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=15",

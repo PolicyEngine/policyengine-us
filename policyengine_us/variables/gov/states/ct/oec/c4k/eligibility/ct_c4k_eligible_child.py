@@ -35,10 +35,10 @@ class ct_c4k_eligible_child(Variable):
             (requested_hours > 0) & (available_hours >= requested_hours)
         )
         preserve_care = person("ct_c4k_preserve_certified_care", period)
-        # 45 CFR 98.21(a)(1)(ii)(F), effective November 29, 2016, and
-        # C4K-POL-16-02 p. 2 protect a child turning 13 during authorization.
-        if period.start.date >= date(2016, 11, 29):
-            age_eligible = age_eligible | (preserve_care & (age == p.child))
+        # Connecticut protected any age change during certification from
+        # April 1, 2016 (C4K-POL-16-02 p. 2, see also 45 CFR 98.21(a)(1)(ii)(F)).
+        if period.start.date >= date(2016, 4, 1):
+            age_eligible = age_eligible | (preserve_care & (age == age_limit))
         second_parent_blocks_care = covers_all_hours & ~preserve_care
         return (
             age_eligible

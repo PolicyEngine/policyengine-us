@@ -32,7 +32,11 @@ class wi_wheap_categorically_eligible(Variable):
         )
         receives_ssi = (add(person, period, ["ssi"]) > 0) | reported_ssi
         in_snap_unit = np.any(
-            [~person("is_snap_excluded_member", month) for month in months],
+            [
+                ~person("is_snap_excluded_member", month)
+                | person("is_snap_institution_resident", month)
+                for month in months
+            ],
             axis=0,
         )
         receives_snap = spm_unit("snap", period) > 0
