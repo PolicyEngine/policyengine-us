@@ -19,9 +19,12 @@ class ca_tanf_other_unearned_income(Variable):
         is_member = person("ca_tanf_is_assistance_unit_member", period)
         income = add(person, period, p.other_unearned)
         # MPP 44-113.32. Avoid charging a nonmember relative's pension
-        # when the model includes an extra adult (MPP 82-820.3).
+        # when the model includes an extra adult (MPP 82-820.3), unless that
+        # adult is the one relative in the children's unit (MPP 82-828.21).
         pension = add(person, period, p.pension)
-        other_adult = spm_unit("ca_tanf_has_other_adult", period)
+        other_adult = spm_unit("ca_tanf_has_other_adult", period) & ~spm_unit(
+            "ca_tanf_one_aided_relative", period
+        )
         return spm_unit.sum(income * is_member) + where(
             other_adult, 0, spm_unit.sum(pension * is_member)
         )

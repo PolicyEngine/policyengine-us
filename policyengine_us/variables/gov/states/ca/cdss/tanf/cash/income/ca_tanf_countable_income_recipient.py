@@ -26,6 +26,7 @@ def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
         # Match ca_tanf_other_unearned_income, retaining cents and leaving
         # directly entered totals above untouched.
         include = ~person.spm_unit("ca_tanf_has_other_adult", period)
+        include = include | person.spm_unit("ca_tanf_one_aided_relative", period)
         amounts = amounts + where(
             include, np.round(add(person, period, pension).astype(float), 2), 0
         )

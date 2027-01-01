@@ -72,13 +72,23 @@ def is_parent_of_half_sibling(person, year, child):
     return result
 
 
+def is_aided_relative(person, year, child):
+    """The one relative who is in the children's unit (MPP 44-133.1, 82-828.21)."""
+    return (
+        ~child
+        & person.spm_unit("ca_tanf_one_aided_relative", year)
+        & person("ca_tanf_is_assistance_unit_member", year)
+    )
+
+
 def income_counts(person, year, parameters):
     """Whether the entries show that a person's income counts for CalWORKs.
 
     MPP 82-820.33 puts a child's parent into the case. So the income counts for
     a parent whom every child at home names, on any tax return, for the named
-    parent of a half-sibling, and in a clear case for each parent and parent's
-    spouse. Without a child, the case is the pregnant person (MPP 82-820.24).
+    parent of a half-sibling, for the one relative in the children's unit, and in
+    a clear case for each parent and parent's spouse. Without a child, the case is
+    the pregnant person (MPP 82-820.24).
     """
     child = parent_roles(person, year, parameters)[0]
     children = person.household.sum(child)
@@ -88,4 +98,5 @@ def income_counts(person, year, parameters):
     named = named & (person.spm_unit.sum(child) == children)
     parent = person("ca_tanf_parent_or_spouse", year)
     clear = parent & _income_is_in_case(person, year, child)
-    return where(person.spm_unit.any(child), named | clear, person("is_pregnant", year))
+    counts = named | clear | is_aided_relative(person, year, child)
+    return where(person.spm_unit.any(child), counts, person("is_pregnant", year))

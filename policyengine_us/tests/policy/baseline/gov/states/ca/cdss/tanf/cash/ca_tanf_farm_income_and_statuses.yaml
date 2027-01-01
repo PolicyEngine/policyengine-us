@@ -262,8 +262,10 @@
     spm_units: *pair
     households:
       home: {members: *both, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
-  # Preserve the other-adult calculation of 12 x 930.
-  output: {ca_tanf: 11_160}
+  # The family does better without her (MPP 82-828.21 and .121): her 12 x 700 of
+  # countable profit exceeds the 1,458 that she adds. With an unaided relative
+  # the child gets the higher table (MPP 89-110.23), 9 x 809 + 3 x 824.
+  output: {ca_tanf: 9_753}
 
 - name: Parent on SSI
   period: 2026
@@ -542,8 +544,9 @@
     people:
       parent: {age: 43, person_id: 1, farm_operations_income: 31_200}
       child: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
-  # Neither parent lives here. Preserve the model's 12 x 930.
-  output: {ca_tanf: 11_160}
+  # Neither parent lives here. The child's case leaves the aunt out (MPP 82-828.21
+  # and .121) and gets the higher table (MPP 89-110.23, Example 4), 9 x 809 + 3 x 824.
+  output: {ca_tanf: 9_753}
 
 - name: The parent farms in a home with a grown student
   period: 2026

@@ -1,0 +1,569 @@
+# MPP 82-828.21 lets a nonparent relative who raises the children join their unit on
+# request. The county describes the unit that gives "the maximum aid" in view of the
+# relative's income (82-828.121). With an unaided relative the children get the higher
+# table (89-110.23 and .31, Example 4). Amounts: ACL 24-55 and ACL 26-66, page 7.
+- name: An aunt with rent raises two children whose parents live elsewhere.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, rental_income: 24_000}
+      older1: {age: 9, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      younger1: {age: 4, person_id: 3, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 4, rental_income: 36_000}
+      older2: {age: 9, person_id: 5, parent_1_id: 901, parent_2_id: 902}
+      younger2: {age: 4, person_id: 6, parent_1_id: 901, parent_2_id: 902}
+      aunt3: {age: 40, person_id: 7}
+      older3: {age: 9, person_id: 8, parent_1_id: 901, parent_2_id: 902}
+      younger3: {age: 4, person_id: 9, parent_1_id: 901, parent_2_id: 902}
+      aunt4: {age: 40, person_id: 10, rental_income: 24_000}
+      older4: {age: 9, person_id: 11, parent_1_id: 901, parent_2_id: 902}
+      younger4: {age: 4, person_id: 12, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, older1, younger1]}
+      b: {members: [aunt2, older2, younger2]}
+      c: {members: [aunt3, older3, younger3]}
+      d: {members: [aunt4, older4, younger4]}
+    spm_units:
+      a: {members: [aunt1, older1, younger1], is_tanf_enrolled: true}
+      b: {members: [aunt2, older2, younger2], is_tanf_enrolled: true}
+      c: {members: [aunt3, older3, younger3], is_tanf_enrolled: true}
+      d: {members: [aunt4, older4, younger4], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, older1, younger1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, older2, younger2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [aunt3, older3, younger3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      d: {members: [aunt4, older4, younger4], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    # The children alone get the higher table, 9 x $1,039 + 3 x $1,058, in Region 2
+    # 9 x $987 + 3 x $1,005. An aunt without income adds to the grant, so the unit
+    # of three gets 9 x $1,175 + 3 x $1,196.
+    ca_tanf_exempt: [true, true, false, true]
+    ca_tanf_assistance_unit_size: [2, 2, 3, 2]
+    ca_tanf_has_other_adult: [false, false, true, false]
+    ca_tanf_rental_income: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ca_tanf: [12_525, 12_525, 14_163, 11_898]
+
+- name: An aunt with rent raises two children and no county is entered.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, rental_income: 24_000}
+      older1: {age: 9, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      younger1: {age: 4, person_id: 3, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, older1, younger1]}
+    spm_units:
+      a: {members: [aunt1, older1, younger1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, older1, younger1], state_code: CA}
+  output:
+    # The model takes Region 1, 9 x $1,039 + 3 x $1,058.
+    ca_tanf: 12_525
+
+- name: A relative's pay decides whether one child's unit includes the relative.
+  period: 2026
+  input:
+    people:
+      uncle1: {age: 40, person_id: 1, employment_income: 10_127.98}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      uncle2: {age: 40, person_id: 3, employment_income: 10_128}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+      uncle3: {age: 40, person_id: 5, employment_income: 24_000}
+      child3: {age: 7, person_id: 6, parent_1_id: 901, parent_2_id: 902}
+      uncle4: {age: 40, person_id: 7, employment_income: 7_200}
+      child4: {age: 7, person_id: 8, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [uncle1, child1]}
+      b: {members: [uncle2, child2]}
+      c: {members: [uncle3, child3]}
+      d: {members: [uncle4, child4]}
+    spm_units:
+      a: {members: [uncle1, child1], is_tanf_enrolled: true}
+      b: {members: [uncle2, child2], is_tanf_enrolled: true}
+      c: {members: [uncle3, child3], is_tanf_enrolled: true}
+      d: {members: [uncle4, child4], is_tanf_enrolled: true}
+    households:
+      a: {members: [uncle1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [uncle2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [uncle3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      d: {members: [uncle4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The uncle adds 9 x ($930 - $809) + 3 x ($947 - $824) = $1,458 a year. Of the first
+    # uncle's pay (843.99 - 600) / 2 = $121 a month count: 9 x ($930 - $121) +
+    # 3 x ($947 - $121). One dollar more a month is above what he adds, and the child
+    # alone gets 9 x $809 + 3 x $824. Pay of $600 a month is disregarded in full.
+    ca_tanf_is_assistance_unit_member: [true, true, false, true, false, true, true, true]
+    ca_tanf: [9_759, 9_753, 9_753, 11_211]
+
+- name: A relative's pension counts in the unit and can lead out of it.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 60, person_id: 1, tax_exempt_private_pension_income: 0.01}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 60, person_id: 3, tax_exempt_private_pension_income: 1_200}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+      aunt3: {age: 60, person_id: 5, tax_exempt_private_pension_income: 1_463.99}
+      child3: {age: 7, person_id: 6, parent_1_id: 901, parent_2_id: 902}
+      aunt4: {age: 60, person_id: 7, tax_exempt_private_pension_income: 1_464}
+      child4: {age: 7, person_id: 8, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+      c: {members: [aunt3, child3]}
+      d: {members: [aunt4, child4]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+      c: {members: [aunt3, child3], is_tanf_enrolled: true}
+      d: {members: [aunt4, child4], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [aunt3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      d: {members: [aunt4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-113.32 counts a pension in full and 44-315.34 drops the cents: $11,211,
+    # $11,211 - 12 x $100 and $11,211 - 12 x $121. Then the child alone.
+    ca_tanf_assistance_unit_size: [2, 2, 2, 1]
+    ca_tanf: [11_211, 10_011, 9_759, 9_753]
+
+- name: Small rent and farm profit of a relative in the unit count.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, rental_income: 8_400}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 3, farm_operations_income: 8_400}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+      aunt3: {age: 40, person_id: 5, farm_rent_income: 8_400}
+      child3: {age: 7, person_id: 6, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+      c: {members: [aunt3, child3]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+      c: {members: [aunt3, child3], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [aunt3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-133.1 counts the income of everyone in the unit: $11,211 - 12 x ($700 - $600) / 2.
+    ca_tanf_rental_income: [8_400, 0, 0, 0, 0, 0]
+    ca_tanf_farm_and_partnership_profit: [0, 0, 8_400, 0, 0, 0]
+    ca_tanf_farm_rent: [0, 0, 0, 0, 8_400, 0]
+    ca_tanf: [10_611, 10_611, 10_611]
+
+- name: A relative with in-home supportive services qualifies for the higher table.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, ca_in_home_supportive_services: 120, employment_income: 10_800}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.222. She adds 9 x ($1,039 - $809) + 3 x ($1,058 - $824) = $2,772, more
+    # than the 12 x $150 of her pay that counts: 9 x $1,039 + 3 x $1,058 - $1,800.
+    ca_tanf_exempt: true
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 10_725
+
+- name: A relative without an eligible immigration status stays out of the unit.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, immigration_status: UNDOCUMENTED}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-832.1(b) and 89-110.23. 9 x $809 + 3 x $824.
+    ca_tanf_is_assistance_unit_member: [false, true]
+    ca_tanf: 9_753
+
+- name: Only one of two children has an eligible immigration status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, employment_income: 13_200}
+      citizen1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      sibling1: {age: 9, person_id: 3, parent_1_id: 901, parent_2_id: 902, immigration_status: UNDOCUMENTED}
+      aunt2: {age: 40, person_id: 4, employment_income: 24_000}
+      citizen2: {age: 7, person_id: 5, parent_1_id: 901, parent_2_id: 902}
+      sibling2: {age: 9, person_id: 6, parent_1_id: 901, parent_2_id: 902, immigration_status: UNDOCUMENTED}
+    tax_units:
+      a: {members: [aunt1, citizen1, sibling1]}
+      b: {members: [aunt2, citizen2, sibling2]}
+    spm_units:
+      a: {members: [aunt1, citizen1, sibling1], is_tanf_enrolled: true}
+      b: {members: [aunt2, citizen2, sibling2], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, citizen1, sibling1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, citizen2, sibling2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The model pays the eligible share: with the aunt 2/3 of 9 x ($1,175 - $250) +
+    # 3 x ($1,196 - $250), without her half of 9 x $1,039 + 3 x $1,058.
+    ca_tanf_is_assistance_unit_member: [true, true, true, false, true, true]
+    ca_tanf: [7_442, 6_262.5]
+
+- name: A pregnant aunt with rent stays out of the unit.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 30, person_id: 1, is_pregnant: true, rental_income: 24_000}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 30, person_id: 3, is_pregnant: true}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # With her the grant is 9 x ($930 + $100 - $700) + 3 x ($947 + $100 - $700) = $4,011.
+    # Without income she adds the $100 a month for the pregnancy (MPP 44-211.6) too.
+    ca_tanf_rental_income: [0, 0, 0, 0]
+    ca_tanf: [9_753, 12_411]
+
+- name: A caretaker of a child on SSI forms a unit of one.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, employment_income: 24_000}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902, receives_ssi: true}
+    tax_units:
+      a: {members: [aunt1, child1]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.23. 9 x ($734 - $700) + 3 x ($747 - $700).
+    ca_tanf_is_assistance_unit_member: [true, false]
+    ca_tanf: 447
+
+- name: Grandparents raise a grandchild and one of them works.
+  period: 2026
+  input:
+    people:
+      grandmother1: {age: 60, is_grandparent_raising_grandchild: true}
+      grandfather1: {age: 62, employment_income: 30_000}
+      child1: {age: 8}
+      grandmother2: {age: 60, is_grandparent_raising_grandchild: true, employment_income: 30_000}
+      child2: {age: 8}
+      grandmother3: {age: 60, is_grandparent_raising_grandchild: true, employment_income: 30_000, own_children_in_household: 1}
+      child3: {age: 8}
+    tax_units:
+      a: {members: [grandmother1, grandfather1, child1]}
+      b: {members: [grandmother2, child2]}
+      c: {members: [grandmother3, child3]}
+    spm_units:
+      a: {members: [grandmother1, grandfather1, child1], is_tanf_enrolled: true}
+      b: {members: [grandmother2, child2], is_tanf_enrolled: true}
+      c: {members: [grandmother3, child3], is_tanf_enrolled: true}
+    households:
+      a: {members: [grandmother1, grandfather1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [grandmother2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [grandmother3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # An eligible child has one caretaker relative at a time (MPP 82-808.5), so the unit
+    # is the grandmother and the child. Alone the child gets 9 x $809 + 3 x $824. A
+    # count of own children that no ID explains can mean the child, so that home stays
+    # as it was: 12 x $930 is less than 12 x ($2,500 - $600) / 2.
+    ca_tanf_is_assistance_unit_member: [true, false, true, false, true, true, true]
+    ca_tanf: [11_211, 9_753, 0]
+
+- name: A relative with little rent in 2018 stays out of the unit.
+  period: 2018
+  input:
+    people:
+      aunt1: {age: 44, person_id: 1, rental_income: 8_400}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # She adds 12 x ($577 - $392) = $2,220, and 12 x ($700 - $225) / 2 = $2,850 count.
+    # The child alone gets 12 x $392.
+    ca_tanf: 4_704
+
+- name: An aunt is the caretaker although the children are on a return of their own.
+  period: 2019
+  input:
+    people:
+      aunt1: {age: 56, person_id: 1}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      older1: {age: 10, person_id: 3, parent_1_id: 901, parent_2_id: 902, receives_ssi: true}
+    tax_units:
+      a: {members: [aunt1]}
+      a2: {members: [child1, older1]}
+    spm_units:
+      a: {members: [aunt1, child1, older1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1, older1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.31, Example 5: a child's SSI doesn't give the higher table. She is the only adult,
+    # whoever claims the children. 3 x $577 + 6 x $635 + 3 x $696.
+    ca_tanf_exempt: false
+    ca_tanf: 7_629
+
+- name: The spouse of a grandparent on SSI is the aided caretaker.
+  period: 2019
+  input:
+    people:
+      grandparent1: {age: 56, receives_ssi: true, is_grandparent_raising_grandchild: true}
+      spouse1: {age: 57}
+      child1: {age: 7}
+    marital_units:
+      a: {members: [grandparent1, spouse1]}
+      a2: {members: [child1]}
+    tax_units:
+      a: {members: [grandparent1, child1]}
+      a2: {members: [spouse1]}
+    spm_units:
+      a: {members: [grandparent1, spouse1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [grandparent1, spouse1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-828.21 and 89-110.211. 3 x $577 + 6 x $635 + 3 x $696, also with a return of their own.
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 7_629
+
+- name: A mother's sister who names the same absent parent is outside the unit.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 41, person_id: 1, parent_1_id: 99}
+      aunt1: {age: 38, person_id: 2, parent_1_id: 99, employment_income: 18_768}
+      child1: {age: 8, person_id: 3, parent_1_id: 1}
+      grown1: {age: 18, person_id: 4, parent_1_id: 1}
+    tax_units:
+      a: {members: [mother1, child1, grown1]}
+      a2: {members: [aunt1]}
+    spm_units:
+      a: {members: [mother1, aunt1, child1, grown1], is_tanf_enrolled: true}
+    households:
+      a: {members: [mother1, aunt1, child1, grown1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3 has the mother and the younger child, 9 x $930 + 3 x $947.
+    ca_tanf_is_assistance_unit_member: [true, false, true, false]
+    ca_tanf: 11_211
+
+- name: The rent of a pupil of 18 at a parent's home is exempt.
+  period: 2026
+  input:
+    people:
+      senior1: {age: 40, person_id: 1}
+      pupil1: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, rental_income: 24_000}
+      baby1: {age: 1, person_id: 3, parent_1_id: 2}
+    tax_units:
+      a: {members: [senior1, pupil1, baby1]}
+    spm_units:
+      a: {members: [senior1, pupil1, baby1], is_tanf_enrolled: true}
+    households:
+      a: {members: [senior1, pupil1, baby1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-111.221. 9 x $1,175 + 3 x $1,196.
+    ca_tanf_rental_income: [0, 0, 0]
+    ca_tanf: 14_163
+
+- name: A claimed grandparent is outside the unit of the parent and the child.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, receives_ssi: true}
+      child1: {age: 4}
+      grandparent1: {age: 62, is_tax_unit_dependent: true, own_children_in_household: 1}
+    tax_units:
+      a: {members: [parent1, child1, grandparent1]}
+    spm_units:
+      a: {members: [parent1, child1, grandparent1], is_tanf_enrolled: true}
+    households:
+      a: {members: [parent1, child1, grandparent1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3. The child alone, 9 x $809 + 3 x $824.
+    ca_tanf_parent_or_spouse: [true, false, false]
+    ca_tanf_is_assistance_unit_member: [false, true, false]
+    ca_tanf: 9_753
+
+- name: A child's parent ID shows that the claimed adult is the parent.
+  period: 2026
+  input:
+    people:
+      filer1: {age: 35, person_id: 1, receives_ssi: true}
+      claimed1: {age: 62, person_id: 2, is_tax_unit_dependent: true, own_children_in_household: 1, tax_exempt_private_pension_income: 14_400}
+      child1: {age: 7, person_id: 3, parent_1_id: 2}
+    tax_units:
+      a: {members: [filer1, claimed1, child1]}
+    spm_units:
+      a: {members: [filer1, claimed1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [filer1, claimed1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.33 puts the parent into the unit, and $1,200 a month is above $930 and $947.
+    ca_tanf_parent_or_spouse: [false, true, false]
+    ca_tanf: 0
+
+- name: A filer with pay can be the sibling of a claimed parent, so the count stays.
+  period: 2020
+  input:
+    people:
+      filer1: {age: 32, employment_income: 19_440}
+      claimed1: {age: 55, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      child1: {age: 8}
+    marital_units:
+      a: {members: [filer1]}
+      a2: {members: [claimed1]}
+      a3: {members: [child1]}
+    tax_units:
+      a: {members: [filer1, claimed1, child1]}
+    spm_units:
+      a: {members: [filer1, claimed1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [filer1, claimed1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # 5 x $81 + 7 x $218. If the filer is the sibling, MPP 82-820.3 gives the child alone
+    # 12 x $606. A parent_1_id for the child and for the filer settles it.
+    ca_tanf_parent_or_spouse: [false, true, false]
+    ca_tanf: 1_931
+
+- name: With parent IDs the claimed parent's brother is outside the unit.
+  period: 2020
+  input:
+    people:
+      filer1: {age: 32, employment_income: 19_440, person_id: 1, parent_1_id: 99}
+      claimed1: {age: 55, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true, person_id: 2, parent_1_id: 99}
+      child1: {age: 8, person_id: 3, parent_1_id: 2}
+    marital_units:
+      a: {members: [filer1]}
+      a2: {members: [claimed1]}
+      a3: {members: [child1]}
+    tax_units:
+      a: {members: [filer1, claimed1, child1]}
+    spm_units:
+      a: {members: [filer1, claimed1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [filer1, claimed1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # 12 x $606.
+    ca_tanf_is_assistance_unit_member: [false, false, true]
+    ca_tanf: 7_272
+
+- name: An aunt with rent, a grandmother and a working mother stand in one calculation.
+  period: 2026
+  input:
+    people:
+      aunt: {age: 40, person_id: 1, rental_income: 24_000}
+      older: {age: 9, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      younger: {age: 4, person_id: 3, parent_1_id: 901, parent_2_id: 902}
+      grandmother: {age: 60, person_id: 4, is_grandparent_raising_grandchild: true}
+      grandchild: {age: 8, person_id: 5}
+      mother: {age: 35, person_id: 6, employment_income: 12_000}
+      boy: {age: 8, person_id: 7, parent_1_id: 6}
+      girl: {age: 5, person_id: 8, parent_1_id: 6}
+    tax_units:
+      kin: {members: [aunt, older, younger]}
+      grandmother: {members: [grandmother, grandchild]}
+      parents: {members: [mother, boy, girl]}
+    spm_units:
+      kin: {members: [aunt, older, younger], is_tanf_enrolled: true}
+      grandmother: {members: [grandmother, grandchild], is_tanf_enrolled: true}
+      parents: {members: [mother, boy, girl], is_tanf_enrolled: true}
+    households:
+      kin: {members: [aunt, older, younger], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandmother: {members: [grandmother, grandchild], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      parents: {members: [mother, boy, girl], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The first two as above. The mother gets 9 x $1,175 + 3 x $1,196 - 12 x ($1,000 - $600) / 2.
+    ca_tanf: [12_525, 11_211, 11_763]
+
+- name: A working mother, a grandmother and an aunt with rent stand in one calculation.
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, employment_income: 12_000}
+      boy: {age: 8, person_id: 2, parent_1_id: 1}
+      girl: {age: 5, person_id: 3, parent_1_id: 1}
+      grandmother: {age: 60, person_id: 4, is_grandparent_raising_grandchild: true}
+      grandchild: {age: 8, person_id: 5}
+      aunt: {age: 40, person_id: 6, rental_income: 24_000}
+      older: {age: 9, person_id: 7, parent_1_id: 901, parent_2_id: 902}
+      younger: {age: 4, person_id: 8, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      parents: {members: [mother, boy, girl]}
+      grandmother: {members: [grandmother, grandchild]}
+      kin: {members: [aunt, older, younger]}
+    spm_units:
+      parents: {members: [mother, boy, girl], is_tanf_enrolled: true}
+      grandmother: {members: [grandmother, grandchild], is_tanf_enrolled: true}
+      kin: {members: [aunt, older, younger], is_tanf_enrolled: true}
+    households:
+      parents: {members: [mother, boy, girl], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandmother: {members: [grandmother, grandchild], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      kin: {members: [aunt, older, younger], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The same amounts in the other order.
+    ca_tanf: [11_763, 11_211, 12_525]
+
+- name: Another family's membership entries leave an aunt with rent as she was.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, rental_income: 24_000}
+      older1: {age: 9, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      younger1: {age: 4, person_id: 3, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 4, ca_tanf_is_assistance_unit_member: false}
+      child2: {age: 7, person_id: 5, parent_1_id: 901, parent_2_id: 902, ca_tanf_is_assistance_unit_member: true}
+    tax_units:
+      a: {members: [aunt1, older1, younger1]}
+      b: {members: [aunt2, child2]}
+    spm_units:
+      a: {members: [aunt1, older1, younger1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, older1, younger1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Core then stores the first aunt as a member. Her unit keeps 12 x $1,175, and her rent
+    # doesn't count. The second family's entries give its child 9 x $809 + 3 x $824.
+    ca_tanf_rental_income: [0, 0, 0, 0, 0]
+    ca_tanf: [14_100, 9_753]
+
+- name: A marked grandparent whom a parent on SSI claims stays in the unit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, receives_ssi: true}
+      child1: {age: 4}
+      grandparent1: {age: 62, is_tax_unit_dependent: true, own_children_in_household: 1, is_grandparent_raising_grandchild: true}
+    tax_units:
+      a: {members: [parent1, child1, grandparent1]}
+    spm_units:
+      a: {members: [parent1, child1, grandparent1], is_tanf_enrolled: true}
+    households:
+      a: {members: [parent1, child1, grandparent1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The entry says that the grandparent raises the child (MPP 82-828.21).
+    ca_tanf_is_assistance_unit_member: [false, true, true]
+    ca_tanf_exempt: true

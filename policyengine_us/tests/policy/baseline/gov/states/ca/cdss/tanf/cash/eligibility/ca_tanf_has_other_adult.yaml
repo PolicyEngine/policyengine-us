@@ -90,12 +90,12 @@
       one_parent_unknown: {members: [parent5, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # Without ids, the second couple could also be a parent and a friend. The grandparent's
-    # unit keeps $930 x 12 = $11,160. The last child's other parent isn't known, so the
+    # unit gets 9 x $930 + 3 x $947 = $11,211 (ACL 26-66). The last child's other parent isn't known, so the
     # adult at home counts as that parent.
     # MPP 82-820.3 leaves out person 8, who shares parent 7 with person 9.
     # Instead of 12 x $1,175 = $14,100, ACL 26-66 gives 9 x $930 + 3 x $947 = $11,211.
     ca_tanf_has_other_adult: [false, true, false, true, false]
-    ca_tanf: [14_163, 14_100, 11_211, 11_160, 11_211]
+    ca_tanf: [14_163, 14_100, 11_211, 11_211, 11_211]
 
 - name: Case 3, tax roles show another adult when marital units are left out.
   period: 2026
@@ -131,9 +131,9 @@
     # Without marital units, roles or ids, the model takes the two adults of a tax unit
     # for a married couple. In the third family the two are 23 years apart, so they can
     # also be a parent and a grown child, or a grandparent and a parent. An
-    # entry marks the last adult as a grandparent: $930 x 12 = $11,160.
+    # entry marks the last adult as a grandparent (ACL 26-66, 9 x $930 + 3 x $947 = $11,211).
     ca_tanf_has_other_adult: [true, true, true, true]
-    ca_tanf: [14_100, 14_100, 14_100, 11_160]
+    ca_tanf: [14_100, 14_100, 14_100, 11_211]
 
 - name: Case 4, without a child the unit is the pregnant person alone.
   period: 2026

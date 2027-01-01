@@ -15,6 +15,19 @@ def is_set_directly(spm_unit, year, name):
     ) or reform_changed_variable(simulation.tax_benefit_system, name, year)
 
 
+def table_amount(p, region1, unit_size, exempt):
+    """The Maximum Aid Payment for a number of people from one month's tables."""
+    au_size = max_(min_(unit_size, p.max_au_size), 1)
+    # Indexing on exempt_name works, but not a similar string for region.
+    # Use a where instead.
+    exempt_name = where(exempt, "exempt", "non_exempt")
+    return where(
+        region1,
+        p.region1[exempt_name][au_size],
+        p.region2[exempt_name][au_size],
+    )
+
+
 def monthly_maximum_payment(spm_unit, month, parameters, one_person=False):
     """The Maximum Aid Payment in force in one month."""
     year = month.this_year
@@ -25,17 +38,8 @@ def monthly_maximum_payment(spm_unit, month, parameters, one_person=False):
     unit_size = spm_unit("ca_tanf_assistance_unit_size", year)
     if one_person:
         unit_size = np.minimum(unit_size, 1)
-    au_size = max_(min_(unit_size, p.max_au_size), 1)
     region1 = spm_unit.household("ca_tanf_region1", year)
-    exempt = spm_unit("ca_tanf_exempt", year)
-    # Indexing on exempt_name works, but not a similar string for region.
-    # Use a where instead.
-    exempt_name = where(exempt, "exempt", "non_exempt")
-    return where(
-        region1,
-        p.region1[exempt_name][au_size],
-        p.region2[exempt_name][au_size],
-    )
+    return table_amount(p, region1, unit_size, spm_unit("ca_tanf_exempt", year))
 
 
 class ca_tanf_maximum_payment(Variable):

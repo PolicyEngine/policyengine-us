@@ -10,8 +10,9 @@
     spm_units: *aunt_unit
     households:
       a: &ha {members: *a, county_str: LOS_ANGELES_COUNTY_CA}
-  # Exclude the aunt's rent. The model still pays for two, 12 × 930.
-  output: {ca_tanf_rental_income: [0, 0], ca_tanf: 11_160}
+  # Exclude the aunt and her rent (MPP 82-828.21 and .121). With an unaided aunt the
+  # child gets the higher table (MPP 89-110.23, Example 4), 9 × 809 + 3 × 824.
+  output: {ca_tanf_rental_income: [0, 0], ca_tanf: 9_753}
 
 - name: Grown child on the same return
   period: 2026
@@ -246,10 +247,10 @@
       r: &hr {members: *r, county_str: LOS_ANGELES_COUNTY_CA}
       p: *hp
       g: *hg
-  # 12 × 930, 14,163, twice 14,163 - 12 × 700, then 12 × 1,175.
+  # 9 × 809 + 3 × 824, 14,163, twice 14,163 - 12 × 700, then 12 × 1,175.
   output:
     ca_tanf_rental_income: [0, 0, 0, 0, 0, 24_000.0000, 0, 0, 24_000.0000, 0, 0, 0, 0, 0]
-    ca_tanf: [11_160, 14_163, 5_763, 5_763, 14_100]
+    ca_tanf: [9_753, 14_163, 5_763, 5_763, 14_100]
 
 - name: Grandfather, unmarried parents, single parent, pupil and aunt together
   period: 2026
@@ -283,7 +284,7 @@
       r: *hr
       s: *hs
       a: *ha
-  # 12 × 1,175, twice 14,163 - 12 × 700, then 14,163 and 12 × 930.
+  # 12 × 1,175, twice 14,163 - 12 × 700, then 14,163 and 9 × 809 + 3 × 824.
   output:
     ca_tanf_rental_income: [0, 0, 0, 24_000.0000, 0, 0, 24_000.0000, 0, 0, 0, 0, 0, 0, 0]
-    ca_tanf: [14_100, 5_763, 5_763, 14_163, 11_160]
+    ca_tanf: [14_100, 5_763, 5_763, 14_163, 9_753]

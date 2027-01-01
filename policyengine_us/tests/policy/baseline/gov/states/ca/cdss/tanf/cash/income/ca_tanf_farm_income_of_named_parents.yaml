@@ -237,8 +237,9 @@
     spm_units: *aunt_units
     households:
       aunt: &aunt_home {<<: *parents_home, members: *pair}
-  # Neither link names the aunt. 12 x 930.
-  output: {ca_tanf: 11_160, ca_tanf_farm_and_partnership_profit: [0, 0]}
+  # Neither link names the aunt. The child's case leaves her out (MPP 82-828.21 and
+  # .121) and gets the higher table (MPP 89-110.23, Example 4), 9 x 809 + 3 x 824.
+  output: {ca_tanf: 9_753, ca_tanf_farm_and_partnership_profit: [0, 0]}
 
 - name: One return without parent IDs
   period: 2026
@@ -306,9 +307,10 @@
       generations: *generations_home
       aunt: *aunt_home
       single: *single_home
-  # Subtract 12 x [700, 700, 450, 0, 200] from the respective maxima.
+  # Subtract 12 x [700, 700, 450, 0, 200] from the respective maxima. The aunt's home
+  # has the child alone on the higher table, 9 x 809 + 3 x 824.
   output:
-    ca_tanf: [5_763, 5_763, 8_700, 11_160, 11_763]
+    ca_tanf: [5_763, 5_763, 8_700, 9_753, 11_763]
     ca_tanf_farm_and_partnership_profit: [12_000, 0, 0, 0, 0, 0, 18_000, 0, 24_000, 0, 0, 24_000, 0, 0]
 
 - name: Five unrelated households in reverse order
@@ -339,7 +341,7 @@
       parents: *parents_home
   # Subtract 12 x [200, 0, 450, 700, 700] in reverse household order.
   output:
-    ca_tanf: [11_763, 11_160, 8_700, 5_763, 5_763]
+    ca_tanf: [11_763, 9_753, 8_700, 5_763, 5_763]
     ca_tanf_farm_and_partnership_profit: [24_000, 0, 0, 24_000, 0, 0, 0, 18_000, 0, 0, 0, 12_000, 0, 0]
 
 # The father has the younger child with the mother. The older child's own father

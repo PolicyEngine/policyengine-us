@@ -11,6 +11,9 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_count
     recipient_income,
     yearly_income,
 )
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_earned_income_person import (
+    earned_in_month,
+)
 
 HALF_CENTS_PER_DOLLAR = 200
 ONE_CENT = 0.01
@@ -46,7 +49,7 @@ def monthly_income(spm_unit, period, parameters, annual_amount, has_other_adult)
     months = year.get_subperiods(MONTH)
     earnings = [
         spm_unit.sum(
-            np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100)
+            np.rint(earned_in_month(person, month, parameters).astype(float) * 100)
         )
         for month in months
     ]
@@ -92,9 +95,11 @@ class ca_tanf_grant_before_minimum(Variable):
         # changed, applies evenly to each month.
         # The MAP of a unit that counts another adult is too high already. Leave out
         # the increase there and preserve the earlier income rounding tolerance.
-        # Without a child the cap below settles who is in the AU.
+        # Without a child the cap below settles who is in the AU. One relative who
+        # raises the children belongs to the AU (MPP 82-828.21).
         pregnant_only = spm_unit("ca_tanf_pregnant_person_only", year)
         has_other_adult = spm_unit("ca_tanf_has_other_adult", year) & ~pregnant_only
+        has_other_adult &= ~spm_unit("ca_tanf_one_aided_relative", year)
         maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
         if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
             january_maximum = monthly_maximum_payment(

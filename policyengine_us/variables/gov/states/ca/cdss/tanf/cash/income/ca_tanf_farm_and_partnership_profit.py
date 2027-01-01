@@ -27,9 +27,9 @@ class ca_tanf_farm_and_partnership_profit(Variable):
     documentation = (
         "CalWORKs counts farm profit and profit from working in a partnership "
         "as earnings for a parent whom every child at home names, for the named "
-        "parent of a half-sibling, for a parent or a parent's spouse in a clear "
-        "case and for a pregnant person without a child. A loss in one reduces "
-        "the profit in the other."
+        "parent of a half-sibling, for the one relative in the children's unit, "
+        "for a parent or a parent's spouse in a clear case and for a pregnant "
+        "person without a child. A loss in one reduces the profit in the other."
     )
     unit = USD
     definition_period = YEAR

@@ -2,7 +2,14 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     income_is_in_case,
 )
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    parent_roles,
+)
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income._income_counts import (
+    is_aided_relative,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     linked_child_count,
 )
 
@@ -30,7 +37,8 @@ class ca_tanf_rental_income(Variable):
         if not np.any(rent > 0):
             return rent
         # MPP 82-820.3: the unit has the child, the siblings and their parents.
-        # Another relative's rent doesn't count, nor a child's own (44-111.22).
+        # Another relative's rent counts only if that relative is in the unit, and
+        # a child's own doesn't (44-111.22).
         in_case = income_is_in_case(person, period) & person(
             "ca_tanf_parent_or_spouse", period
         )
@@ -40,4 +48,11 @@ class ca_tanf_rental_income(Variable):
         children = person.household.sum(child)
         together = person.spm_unit.sum(child) == children
         named = linked_child_count(person, period, child) == children
-        return where(in_case | (named & together & (children > 0)), rent, 0)
+        counts = in_case | (named & together & (children > 0))
+        # A pupil of 18 at a parent's home is a child of the unit too, also with a
+        # child of their own (44-111.221).
+        pupil = parent_roles(person, period, parameters)[0]
+        counts |= is_aided_relative(person, period, pupil)
+        first, second = co_resident_parent_indices(person, period)
+        pupil = pupil & ~child & ((first >= 0) | (second >= 0))
+        return where(counts & ~pupil, rent, 0)
