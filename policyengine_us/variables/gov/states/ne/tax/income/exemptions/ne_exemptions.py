@@ -138,25 +138,27 @@ def federal_exemption_count(tax_unit, period, parameters):
 
 
 def return_reads_zero(tax_unit, period):
-    """Whether one of the facts above is stored as zero for the whole return.
+    """Whether a missing entry hides a member's or the return's own facts.
 
     A fact of the return that it enters itself as zero hides nothing. The values
     are read only if somebody in the run entered them, so no calculation starts.
     """
     simulation = tax_unit.simulation
     reads_zero = tax_unit.filled_array(False)
+    person = tax_unit.members
     for name in PERSON_FACTS:
         if has_input_for_period(simulation, name, period):
-            has_value = tax_unit.any(tax_unit.members(name, period) != 0)
-            # A member's own false identification answer hides nothing.
+            # Only the member who supplied a zero or false answer owns it.
+            hidden = (person(name, period) == 0) & ~reported(person, name, period)
+            # A blank for a filer cannot hide a dependent's own maximum or ID.
             if name in (
-                "has_ssn_valid_for_work",
+                "ctc_individual_maximum",
+                "ctc_child_individual_maximum",
+                "ctc_adult_individual_maximum",
                 "meets_ctc_child_identification_requirements",
             ):
-                has_value = has_value | tax_unit.any(
-                    reported(tax_unit.members, name, period)
-                )
-            reads_zero = reads_zero | ~has_value
+                hidden = hidden & person("is_tax_unit_dependent", period)
+            reads_zero = reads_zero | tax_unit.any(hidden)
     for name in TAX_UNIT_FACTS:
         if has_input_for_period(simulation, name, period):
             no_value = tax_unit(name, period) == 0

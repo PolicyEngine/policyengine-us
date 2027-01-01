@@ -208,3 +208,98 @@
   output:
     # As above.
     ne_exemptions: [0, 171]
+
+- name: Nebraska isolation when only the older child has a maximum and tax is due
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 85_000}
+      older: &older_max {age: 8, ctc_individual_maximum: 2_200}
+      younger: &younger_child {age: 5}
+    tax_units: &three_return
+      family: {members: [parent, older, younger]}
+    households: &three_home
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    # § 77-2716.01. The return takes the credit. (1 filer + 2 children) × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when only the older child has a maximum and the credit is refundable
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 3_000}
+      older: *older_max
+      younger: *younger_child
+    tax_units: *three_return
+    households: *three_home
+  output:
+    # 15% × ($3,000 − $2,500) = $75 taken. Both children count, 3 × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when only the parent reports a work SSN
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_000, has_ssn_valid_for_work: true}
+      child: {age: 8}
+    tax_units: &two_return
+      family: {members: [parent, child]}
+    households: &two_home
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # Parent and child with refundable credit, 2 × $171.
+    ne_exemptions: 342
+
+- name: Nebraska isolation when only the parent reports child identification
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_000, meets_ctc_child_identification_requirements: true}
+      child: {age: 8}
+    tax_units: *two_return
+    households: *two_home
+  output:
+    # Parent and child with refundable credit, 2 × $171.
+    ne_exemptions: 342
+
+- name: Nebraska isolation when only the head reports no work SSN
+  period: 2025
+  input:
+    people:
+      head: {age: 35, employment_income: 22_000, has_ssn_valid_for_work: false}
+      spouse: {age: 33}
+      child: {age: 8}
+    tax_units:
+      family: {members: [head, spouse, child]}
+    households:
+      home: {members: [head, spouse, child], state_code: NE}
+  output:
+    # IRC § 24(h)(7)(A)(i) requires one spouse with a work SSN.
+    # Two filers and one child with refundable credit, 3 × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when only the older child has a child credit maximum
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 85_000}
+      older: {age: 8, ctc_child_individual_maximum: 2_200}
+      younger: *younger_child
+    tax_units: *three_return
+    households: *three_home
+  output:
+    # Both children qualify and tax covers the credit, (1 + 2) × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when the child explicitly fails identification
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_000}
+      child: {age: 8, meets_ctc_child_identification_requirements: false}
+    tax_units: *two_return
+    households: *two_home
+  output:
+    # No refundable child credit and no tax to offset. Only the filer gets $171.
+    ne_exemptions: 171
