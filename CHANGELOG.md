@@ -1,3 +1,10 @@
+## [2.306.33] - 2027-01-01
+
+### Fixed
+
+- Households in datasets now fall back to their state's first county when their county FIPS code belongs to another state than the one entered for the year. The county code still counts without a state entry that reaches the year, with a newer county code, or if the dataset gives the state by its FIPS code alone and holds one for which the model has no state name.
+
+
 ## [2.306.32] - 2027-01-01
 
 ### Fixed
