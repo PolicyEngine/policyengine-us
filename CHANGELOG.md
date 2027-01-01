@@ -1,3 +1,10 @@
+## [2.305.10] - 2027-01-01
+
+### Fixed
+
+- Fixed Medicare Savings Programs to count months since January 1 toward the five-year immigration wait, so qualifying residents can receive premium coverage during the year their wait ends.
+
+
 ## [2.305.9] - 2027-01-01
 
 ### Fixed
