@@ -1,3 +1,13 @@
+## [2.305.7] - 2027-01-01
+
+### Fixed
+
+- Count children with weekly care hours when assigning a teen parent's bill and paying Delaware Purchase of Care rates. In 2026, two children aged one and four with weekly hours and a shared $12,000 bill can receive $29,048.50 a year.
+- Vermont child care assistance now excludes a grandparent or unrelated adult from both income and family size when parent IDs or caretaker status show that the adult is outside the family. A mother and child who remain use the state's schedule for families of three or fewer. In 2026, a mother earning $45,000 with an infant in full-time licensed center care and a grandmother earning $40,000 receives $25,740 a year instead of $16,640.
+
+  An age-based pairing alone no longer excludes a possible parent as a grandparent's spouse. Each household's own entries determine which adults are paired. After excluding an adult, families of six or more use the last column of the income schedule.
+
+
 ## [2.305.6] - 2027-01-01
 
 ### Fixed

@@ -1,1 +1,0 @@
-Count children with weekly care hours when assigning a teen parent's bill and paying Delaware Purchase of Care rates. In 2026, two children aged one and four with weekly hours and a shared $12,000 bill can receive $29,048.50 a year.
