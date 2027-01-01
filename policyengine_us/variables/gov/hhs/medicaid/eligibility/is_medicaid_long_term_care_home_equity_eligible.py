@@ -13,7 +13,6 @@ EXEMPTIONS = (
     "medicaid_ltss_home_occupied_by_child_under_21",
     "medicaid_ltss_home_occupied_by_blind_or_disabled_child",
     "medicaid_ltss_home_equity_hardship_waiver",
-    "medicaid_ltss_grandfathered_pre_2006_home_equity",
 )
 
 
@@ -65,9 +64,13 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
         home_equity = person("home_equity", period)
         limit = p.home_equity.limit
         exempt = np.zeros(person.count, dtype=bool)
-        if period.start.year >= 2026:
+        if period.start.year >= 2026 and np.any(receives_long_term_care):
             state = person.household("state_code", period)
             limit = state_home_equity_limit(state, p, annual=True)
+            # A missing month ends uninterrupted coverage. Only January counts.
+            exempt = person(
+                "medicaid_ltss_grandfathered_pre_2006_home_equity", period.first_month
+            )
             for name in EXEMPTIONS:
                 exempt = exempt | latest_answer(person, name, period.first_month)
         home_equity_limit = where(

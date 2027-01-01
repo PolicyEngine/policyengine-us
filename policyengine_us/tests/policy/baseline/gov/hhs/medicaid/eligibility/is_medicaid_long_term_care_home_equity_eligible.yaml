@@ -485,3 +485,53 @@
     marital_units: {}
   output:
     is_medicaid_long_term_care_home_equity_eligible: [false, true]
+
+# P.L. 109-171 § 6014(b). Only uninterrupted pre-2006 coverage still
+# reported in January exempts a home $448,000 above the Texas limit.
+- name: Annual home screen with ended coverage first
+  period: 2026
+  input:
+    people:
+      ended: &ended_coverage
+        age: 70
+        receives_medicaid_long_term_care_services: true
+        home_equity: 1_200_000
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2025-11: true}
+      unbroken: &current_coverage
+        <<: *ended_coverage
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-01: true}
+    households:
+      a: {members: [ended], state_code: TX}
+      b: {members: [unbroken], state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [false, true]
+
+- name: Annual home screen with unbroken coverage first
+  period: 2026
+  input:
+    people:
+      unbroken: *current_coverage
+      ended: *ended_coverage
+    households:
+      b: {members: [unbroken], state_code: TX}
+      a: {members: [ended], state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false]
+
+- name: Annual home screen outside long-term care needs no state name
+  period: 2026
+  input:
+    people:
+      samoa: &outside_care {age: 70, home_equity: 700_000}
+      micronesia: *outside_care
+      marshall: *outside_care
+    households:
+      a: {members: [samoa], state_fips: 60}
+      b: {members: [micronesia], state_fips: 64}
+      c: {members: [marshall], state_fips: 68}
+    marital_units: {}
+  output:
+    # 42 USC 1396p(f)(1) restricts only long-term care services.
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true]
