@@ -1,0 +1,27 @@
+description: The IRS uses this additional deduction per aged filer for the 2014 shared responsibility filing threshold.
+SINGLE:
+  values:
+    2014-01-01: 1550
+JOINT:
+  values:
+    2014-01-01: 1200
+SEPARATE:
+  values:
+    2014-01-01: 1200
+HEAD_OF_HOUSEHOLD:
+  values:
+    2014-01-01: 1550
+SURVIVING_SPOUSE:
+  values:
+    2014-01-01: 1200
+metadata:
+  unit: currency-USD
+  period: year
+  label: 2014 shared responsibility additional deduction per aged filer
+  breakdown:
+    - filing_status
+  reference:
+    - title: Revenue Procedure 2013-35, standard deduction
+      href: https://www.irs.gov/pub/irs-drop/rp-13-35.pdf
+    - title: 2014 Instructions for Form 8965, filing thresholds
+      href: https://www.irs.gov/pub/irs-prior/i8965--2014.pdf

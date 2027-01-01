@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.before_credits.pfic_deferred_tax import (
+    without_pfic_entries,
+)
 
 
 class or_federal_tax_liability_subtraction(Variable):
@@ -36,6 +39,7 @@ class or_federal_tax_liability_subtraction(Variable):
     defined_for = StateCode.OR
 
     def formula(tax_unit, period, parameters):
+        tax_unit = without_pfic_entries(tax_unit, period)
         p = (
             parameters(period)
             .gov.states["or"]

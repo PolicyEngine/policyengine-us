@@ -1,0 +1,222 @@
+# King County, one child in a center, $9,600 of care or $800 a month. Pay of
+# $31,000 is 26% of the median income of three people ($139,313 x 0.84 =
+# $117,022.92) and 33% of two people's. Both owe $65 from January to September
+# and $104 from October: 9 x $65 + 3 x $104 = $897 a year.
+- name: A working parent keeps aid beside a sister in part-time equivalency training
+  period: 2026
+  input: &sisters
+    people:
+      worker: &worker {age: 29, employment_income: 31000, is_in_k12_school: false, person_id: 1, parent_1_id: 7}
+      sister: &sister {age: 20, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false, person_id: 2, parent_1_id: 7}
+      child: &child {age: 2, wa_wccc_provider_type: CENTER, person_id: 3, parent_1_id: 1, parent_2_id: 5}
+    spm_units:
+      home: &care {members: [worker, sister, child], spm_unit_pre_subsidy_childcare_expenses: 9600, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      home: {members: [worker, sister, child]}
+    households:
+      home: &king {members: [worker, sister, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    # The sister isn't the parent, so she needs no activity. $9,600 - $897.
+    wa_wccc: 8703
+
+- name: A working parent with little pay owes nothing beside her sister in training
+  period: 2026
+  input:
+    <<: *sisters
+    people:
+      worker: {<<: *worker, employment_income: 11000}
+      sister: *sister
+      child: *child
+  output:
+    # $11,000 is under 20% of the median income, so there is no copayment.
+    wa_wccc: 9600
+
+- name: The sister claims the child on her own return
+  period: 2026
+  input:
+    <<: *sisters
+    tax_units:
+      worker: {members: [worker]}
+      sister: {members: [sister, child]}
+  output:
+    wa_wccc: 8703
+
+- name: Equivalency training is an approved activity through age 21
+  period: 2026-01
+  input:
+    people:
+      parent: {is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false}
+      child: {age: 2, is_tax_unit_dependent: true}
+    spm_units:
+      home: {members: [parent, child]}
+    tax_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+    axes:
+      - - {name: age, period: "2026", index: 0, count: 2, min: 21, max: 22}
+  output:
+    # RCW 43.216.814(2) stops at 21. A parent of 22 without work needs hours.
+    wa_wccc_activity_eligible: [true, false]
+
+# Two sisters with a child each. $90,000 is over the ordinary limit of four
+# people ($139,313 x 0.60 = $83,587.80, from October $146,816 x 0.60 =
+# $88,089.60) and under 85% ($118,416.05). A student mother owes no copayment.
+- name: One reported child cannot be both children in the home
+  period: 2026
+  input: &two_mothers
+    people:
+      worker: &mother {age: 30, employment_income: 90000, is_in_k12_school: false, own_children_in_household: 1, person_id: 1, parent_1_id: 7}
+      sister: &pupil {age: 19, is_in_k12_school: true, is_in_secondary_school: true, person_id: 2, parent_1_id: 7}
+      older: &older {age: 8, wa_wccc_provider_type: CENTER, person_id: 3}
+      toddler: &toddler {age: 2, wa_wccc_provider_type: CENTER, person_id: 4}
+    spm_units:
+      home: {<<: *care, members: &four [worker, sister, older, toddler]}
+    tax_units:
+      worker: {members: [worker, older]}
+      sister: {members: [sister, toddler]}
+    households:
+      home: {<<: *king, members: *four}
+  output:
+    # The worker's one child is on her return, so the sister's claim stands.
+    wa_wccc: 9600
+
+- name: Two reported children are both the worker's
+  period: 2026
+  input:
+    <<: *two_mothers
+    people:
+      worker: {<<: *mother, own_children_in_household: 2}
+      sister: *pupil
+      older: *older
+      toddler: *toddler
+  output:
+    # The sister is an aunt, and $90,000 is over the ordinary limit.
+    wa_wccc: 0
+
+- name: A stepparent in training who isn't the biological parent
+  period: 2026
+  input: &stepparent
+    <<: *sisters
+    people:
+      worker: &wife {age: 25, employment_income: 31000, is_in_k12_school: false, person_id: 1}
+      sister: &husband {age: 20, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false, is_parent: false, person_id: 2}
+      child: *child
+    marital_units:
+      couple: {members: [worker, sister]}
+      child: {members: [child]}
+  output:
+    # WAC 110-15-0003 counts a stepparent. RCW 43.216.814(3)(c): no copayment.
+    wa_wccc: 9600
+
+- name: An unmarried partner in training who isn't the parent
+  period: 2026
+  input:
+    <<: *sisters
+    people:
+      worker: *wife
+      sister: *husband
+      child: *child
+  output:
+    # The mother alone is the parent. $9,600 - $897.
+    wa_wccc: 8703
+
+- name: A grandparent in high school whose only child is the working parent
+  period: 2026
+  input:
+    people:
+      worker: {age: 25, employment_income: 31000, is_in_k12_school: false, person_id: 1, parent_1_id: 2}
+      sister: &elder {age: 46, is_in_k12_school: true, own_children_in_household: 1, person_id: 2}
+      child: {age: 2, wa_wccc_provider_type: CENTER, person_id: 3, parent_1_id: 1}
+    spm_units:
+      home: *care
+    tax_units:
+      worker: &filer {members: [worker, child]}
+      sister: {members: [sister]}
+    households:
+      home: *king
+  output:
+    # The count of one is the worker, not the grandchild. $9,600 - $897.
+    wa_wccc: 8703
+
+- name: A student parent of a grown child and a small one
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, employment_income: 31000, is_in_k12_school: false, person_id: 1}
+      sister: {<<: *elder, own_children_in_household: 2}
+      child: {age: 2, wa_wccc_provider_type: CENTER, person_id: 3, parent_1_id: 1}
+      grown: {age: 25, is_disabled: true, person_id: 4, parent_1_id: 2}
+    spm_units:
+      home: {<<: *care, members: &with_grown [worker, sister, child, grown]}
+    tax_units:
+      worker: *filer
+      sister: {members: [sister]}
+      grown: {members: [grown]}
+    households:
+      home: {<<: *king, members: *with_grown}
+  output:
+    # The grown child uses one of the two. The other is the child in care.
+    wa_wccc: 9600
+
+# The two mothers with an older child of 13 to 17, beside another family that
+# enters is_child. Core then stores false for everybody who didn't enter it.
+# $90,000 is over 60% for four people ($83,587.80, from October $88,089.60).
+- name: A teenager stays a child beside a family that enters is_child
+  period: 2026
+  input:
+    people:
+      worker: &working_mother {<<: *mother, age: 38}
+      sister: *pupil
+      older: {<<: *older, age: 15}
+      toddler: *toddler
+      neighbor: &neighbor {age: 40, person_id: 5}
+      neighbors_child: &neighbors_child {age: 10, is_child: true, person_id: 6}
+    spm_units:
+      home: &four_in_care {<<: *care, members: *four}
+      next_door: &next_door {members: [neighbor, neighbors_child], spm_unit_assets: 0, snap: 0}
+    tax_units: &three_returns
+      worker: {members: [worker, older]}
+      sister: {members: [sister, toddler]}
+      neighbor: {members: [neighbor, neighbors_child]}
+    households:
+      home: &four_at_home {<<: *king, members: *four}
+      next_door: &beside {members: [neighbor, neighbors_child], state_code: WA}
+  output:
+    # Two children and a count of one: the sister's claim on the toddler stands.
+    wa_wccc: [9600, 0]
+
+- name: The family that enters is_child comes first
+  period: 2026
+  input: &neighbor_first
+    people:
+      neighbor: *neighbor
+      neighbors_child: *neighbors_child
+      worker: *working_mother
+      sister: *pupil
+      older: {<<: *older, age: 17}
+      toddler: *toddler
+    spm_units:
+      next_door: *next_door
+      home: *four_in_care
+    tax_units: *three_returns
+    households:
+      next_door: *beside
+      home: *four_at_home
+  output:
+    wa_wccc: [0, 9600]
+
+- name: A count of two still covers both children beside that family
+  period: 2026
+  input:
+    <<: *neighbor_first
+    people:
+      neighbor: *neighbor
+      neighbors_child: *neighbors_child
+      worker: {<<: *working_mother, own_children_in_household: 2}
+      sister: *pupil
+      older: {<<: *older, age: 15}
+      toddler: *toddler
+  output:
+    # The sister is an aunt, and $90,000 is over the ordinary limit.
+    wa_wccc: [0, 0]
