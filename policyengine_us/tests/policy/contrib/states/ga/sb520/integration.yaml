@@ -214,3 +214,162 @@
     # AGI exactly at threshold (140,000 for single)
     # No phase-out yet
     ga_standard_deduction: 17_000
+
+- name: Case 10, the flat rate applies in 2026 before the bill's 2027 brackets.
+  period: 2026
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.states.ga.sb520.ga_sb520
+  input:
+    gov.contrib.states.ga.sb520.in_effect: true
+    people:
+      person1:
+        age: 30
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # 50,000 - 17,000 = 33,000
+    ga_taxable_income: 33_000
+    # 33,000 * 4.99% = 1,646.70
+    ga_income_tax_before_non_refundable_credits: 1_646.70
+    ga_income_tax: 1_646.70
+
+- name: Case 11, the bill ends the itemizer credit and pays the child credit in full.
+  period: 2026
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.states.ga.sb520.ga_sb520
+  input:
+    gov.contrib.states.ga.sb520.in_effect: true
+    people:
+      person1:
+        age: 35
+        employment_income: 100_000
+      person2:
+        age: 33
+      child1:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1]
+        tax_unit_itemizes: true
+        ga_taxable_income: 20_000
+        eitc: 0
+    households:
+      household:
+        members: [person1, person2, child1]
+        state_code: GA
+  output:
+    # 20,000 * 4.99% = 998
+    ga_income_tax_before_non_refundable_credits: 998
+    # The bill strikes the Georgia election to itemize, so no one is an
+    # eligible itemizer (O.C.G.A. 48-7-27.1(a)) and the $300 credit is 0.
+    ga_itemizer_credit: 0
+    ga_non_refundable_credits: 0
+    # The refundable child credit isn't limited by liability
+    ga_refundable_credits: 1_250
+    # 998 - 0 - 1,250 = -252
+    ga_income_tax: -252
+
+- name: Case 12, current law's credits stay capped when the bill is not in effect.
+  period: 2026
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.states.ga.sb520.ga_sb520
+  input:
+    gov.contrib.states.ga.sb520.in_effect: false
+    people:
+      person1:
+        age: 35
+        employment_income: 100_000
+      person2:
+        age: 33
+      child1:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, child1]
+        tax_unit_itemizes: true
+        ga_taxable_income: 2_000
+    households:
+      household:
+        members: [person1, person2, child1]
+        state_code: GA
+  output:
+    # 2,000 * 4.99% = 99.80
+    ga_income_tax_before_non_refundable_credits: 99.80
+    # The $250 child credit uses all of the liability
+    ga_ctc: 99.80
+    ga_itemizer_credit: 0
+    ga_non_refundable_credits: 99.80
+    ga_refundable_credits: 0
+    ga_income_tax: 0
+
+- name: Case 13, current law's itemized deductions apply when the bill is not in effect.
+  period: 2026
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.states.ga.sb520.ga_sb520
+  input:
+    gov.contrib.states.ga.sb520.in_effect: false
+    people:
+      person1:
+        age: 45
+        employment_income: 200_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 40_000
+        ga_itemized_deductions_adjustment: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # 40,000 - 10,000 = 30,000
+    ga_deductions: 30_000
+
+- name: Case 14, the 2021 rebate stays refundable when the bill is not in effect.
+  period: 2021
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.states.ga.sb520.ga_sb520
+  input:
+    gov.contrib.states.ga.sb520.in_effect: false
+    people:
+      person1:
+        age: 45
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_surplus_tax_rebate: 250
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_refundable_credits: 250
+
+- name: Case 15, the bill gives nothing to a filer outside Georgia.
+  period: 2026
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.states.ga.sb520.ga_sb520
+  input:
+    gov.contrib.states.ga.sb520.in_effect: true
+    people:
+      person1:
+        age: 30
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    ga_standard_deduction: 0
+    ga_deductions: 0
