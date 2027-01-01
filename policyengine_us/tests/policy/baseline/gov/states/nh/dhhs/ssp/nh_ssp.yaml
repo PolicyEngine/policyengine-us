@@ -1099,9 +1099,9 @@
     ssi: [725, 725]
     # He-W 654.16(b)(3): $1,450 - $25 = $1,425.
     nh_ssp_countable_income: [1_425, 1_425]
-    # DHHS February 2025 Budget Briefing Book, PDF page 23: $1,934.
-    # He-W 670.03(a): ($1,934 - $1,425) / 2 recipients = $254.50.
-    nh_ssp: [254.5, 254.5]
+    # SR 25-01, independent group of three, standard of need: $1,922.
+    # He-W 670.03(a): ($1,922 - $1,425) / 2 recipients = $248.50.
+    nh_ssp: [248.5, 248.5]
 
 - name: Case 63, December 2025 three-person grant below the minimum.
   period: 2025-12
@@ -1112,7 +1112,7 @@
         age:
           2025: 70
         nh_ssp_has_essential_person: true
-        nh_ssp_essential_person_countable_income: 508
+        nh_ssp_essential_person_countable_income: 496
       person2:
         age:
           2025: 70
@@ -1125,10 +1125,95 @@
         state_code:
           2025: NH
   output:
-    # $1,450 SSI + $508 essential person income - $25 disregard.
-    nh_ssp_countable_income: [1_933, 1_933]
-    # $1,934 - $1,933 = $1, below the He-W 670.03(a)(4) minimum of $2.
+    # $1,450 SSI + $496 essential person income - $25 disregard.
+    nh_ssp_countable_income: [1_921, 1_921]
+    # $1,922 - $1,921 = $1, below the He-W 670.03(a)(4) minimum of $2.
     nh_ssp: [0, 0]
+
+- name: Case 64, New Hampshire 2017 independent standard.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NH
+    age: 70
+    nh_ssp_living_arrangement: INDEPENDENT
+  output:
+    # NH-17-0001, standard $749 less SSI after the $13 disregard.
+    ssi: 735
+    nh_ssp_countable_income: 722
+    nh_ssp: 27
+
+- name: Case 65, New Hampshire 2018 subsidized community residence standard.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NH
+    age: 70
+    nh_ssp_living_arrangement: SUBSIDIZED_COMMUNITY_RESIDENCE
+  output:
+    # NH-18-0001, standard $826 less SSI after the $13 disregard.
+    ssi: 750
+    nh_ssp_countable_income: 737
+    nh_ssp: 89
+
+- name: Case 66, New Hampshire 2019 enhanced family care standard.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NH
+    age: 70
+    nh_ssp_living_arrangement: ENHANCED_FAMILY_CARE
+  output:
+    # NH-19-0001, standard $965 less SSI after the $13 disregard.
+    ssi: 771
+    nh_ssp_countable_income: 758
+    nh_ssp: 207
+
+- name: Case 67, independent New Hampshire couple in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 70}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: NH}
+  output:
+    # NH-17-0001, $1,104 less ($1,103 SSI - $20), split equally.
+    nh_ssp_countable_income: [1_083, 1_083]
+    nh_ssp: [10.5, 10.5]
+
+- name: Case 68, independent couple with a needy essential person each January from 2017 through 2024.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: &age {2017: 70, 2018: 71, 2019: 72, 2020: 73, 2021: 74, 2022: 75, 2023: 76, 2024: 77}
+        nh_ssp_has_essential_person: {2017-01: true, 2018-01: true, 2019-01: true, 2020-01: true, 2021-01: true, 2022-01: true, 2023-01: true, 2024-01: true}
+      person2:
+        age: *age
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home:
+        members: [person1, person2]
+        state_code: {2017: NH, 2018: NH, 2019: NH, 2020: NH, 2021: NH, 2022: NH, 2023: NH, 2024: NH}
+  output:
+    # The January standard for a group of three, less couple SSI after the $25
+    # disregard in He-W 654.16(b)(3), split equally. For 2017,
+    # ($1,459 - ($1,103 - $25)) / 2 = $190.50.
+    nh_ssp:
+      2017-01: [190.5, 190.5]
+      2018-01: [190.5, 190.5]
+      2019-01: [199.5, 199.5]
+      2020-01: [202.5, 202.5]
+      2021-01: [205, 205]
+      2022-01: [217, 217]
+      2023-01: [235.5, 235.5]
+      2024-01: [242.5, 242.5]
 
 - name: Age attainment in July with a supplied birth month.
   period: 2026

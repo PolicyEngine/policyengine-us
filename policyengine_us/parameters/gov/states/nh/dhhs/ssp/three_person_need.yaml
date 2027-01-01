@@ -1,9 +1,17 @@
 description: New Hampshire sets this standard of need for a three-person independent-living assistance group under the adult category financial assistance program.
 values:
-  # He-W 658.03(e) adjusts the standard for SSI cost-of-living increases.
-  # Use the annual standards published by DHHS. The February 2025 budget
-  # briefing book specifies $1,934 effective January 1, 2025.
-  2025-01-01: 1_934
+  # Use the independent-living standard of need for a couple and a
+  # needy essential person. SR 25-01 distinguishes the $1,934 SSI
+  # maximum in the budget briefing from the $1,922 state standard.
+  2017-01-01: 1_459
+  2018-01-01: 1_481
+  2019-01-01: 1_531
+  2020-01-01: 1_555
+  2021-01-01: 1_576
+  2022-01-01: 1_670
+  2023-01-01: 1_817
+  2024-01-01: 1_875
+  2025-01-01: 1_922
   # SR 26-01: $1,988 - $12 = $1,976 for 2026.
   2026-01-01: 1_976
 
@@ -12,6 +20,26 @@ metadata:
   period: month
   label: New Hampshire SSP three-person standard of need
   reference:
+    - title: NH DHHS Supervisory Release SR 17-01, Adult Standards of Need for January 2017
+      href: https://web.archive.org/web/20250901174507id_/https://www.dhhs.nh.gov/sr_htm/html/sr_17-01_dated_01_17.htm
+    - title: NH DHHS Supervisory Release SR 18-01, Adult Standards of Need for January 2018
+      href: https://web.archive.org/web/20250901174518id_/https://www.dhhs.nh.gov/sr_htm/html/sr_18-01_dated_01_18.htm
+    - title: NH DHHS Supervisory Release SR 19-01, Adult Standards of Need for January 2019
+      href: https://web.archive.org/web/20210803133916id_/https://www.dhhs.nh.gov/sr_htm/html/sr_19-01_dated_01_19.htm
+    - title: NH DHHS Supervisory Release SR 20-01, Adult Standards of Need for January 2020
+      href: https://web.archive.org/web/20250901174359id_/https://www.dhhs.nh.gov/sr_htm/html/sr_20-01_dated_01_20.htm
+    - title: NH DHHS Supervisory Release SR 21-01, Adult Standards of Need for January 2021
+      href: https://web.archive.org/web/20250901171413id_/https://www.dhhs.nh.gov/sr_htm/html/sr_21-01_dated_01_21.htm
+    - title: NH DHHS Supervisory Release SR 22-01, Adult Standards of Need for January 2022
+      href: https://web.archive.org/web/20250901174500id_/https://www.dhhs.nh.gov/sr_htm/html/sr_22-01_dated_01_22.htm
+    - title: NH DHHS Adult Assistance Manual, January 2023 Table A, SR 23-01
+      href: https://web.archive.org/web/20250901173250id_/https://www.dhhs.nh.gov/aamar_htm/html/table_a__income_limits_sr_23-01_dated_01_23.htm
+    - title: NH DHHS Supervisory Release SR 24-01, Adult Standards of Need for January 2024
+      href: https://web.archive.org/web/20250901171531id_/https://www.dhhs.nh.gov/sr_htm/html/sr_24-01_dated_01_24.htm
+    - title: NH DHHS Supervisory Release SR 25-01, Adult Standards of Need for January 2025
+      href: https://web.archive.org/web/20250901163658id_/https://www.dhhs.nh.gov/sr_htm/html/sr_25-01_dated_01_25.htm
+    - title: NH DHHS Adult Assistance Manual, January 2025 Table A, SR 25-01
+      href: https://web.archive.org/web/20250901165707id_/https://www.dhhs.nh.gov/aam_htm/html/601_table_a_income_limits_aam.htm
     - title: NH DHHS Division of Medicaid Services Budget Briefing Book, February 21, 2025
       href: https://gc.nh.gov/lba/budget/operating_budgets/2026-2027/HF_Division_III/DHHS_Medicaid_Briefing_Book_2-21-25.pdf#page=23
     - title: NH DHHS Supervisory Release SR 26-01, January 2026 COLA

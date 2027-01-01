@@ -20821,6 +20821,39 @@ candidates:
   state: unreviewed
   note: The open PR applies the federal floor; verify the extended limits, since the manual prints 60% SMI amounts
     only through eight persons.
+- id: us-nh:ssp-three-person-standard-2025
+  program: ssi-state-supplement
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: Which independent-living standard applies to a couple with a needy essential person in 2025?
+  sources:
+  - kind: guidance
+    citation: NH DHHS Supervisory Release SR 25-01, January 2025, Adult Standards of Need
+    url: https://web.archive.org/web/20250901163658id_/https://www.dhhs.nh.gov/sr_htm/html/sr_25-01_dated_01_25.htm
+  - kind: manual
+    citation: NH DHHS Adult Assistance Manual 601, Table A, SR 25-01
+    url: https://web.archive.org/web/20250901165707id_/https://www.dhhs.nh.gov/aam_htm/html/601_table_a_income_limits_aam.htm
+  - kind: guidance
+    citation: NH DHHS Division of Medicaid Services Budget Briefing Book, February 21, 2025, page 23
+    url: https://gc.nh.gov/lba/budget/operating_budgets/2026-2027/HF_Division_III/DHHS_Medicaid_Briefing_Book_2-21-25.pdf#page=23
+  - kind: regulation
+    citation: NH He-W 658.03(e) and 654.16(b)(3)
+    url: https://web.archive.org/web/20250603110843id_/https://gc.nh.gov/rules/state_agencies/he-w600.html
+  readings:
+    manual: The release lists a $1,934 maximum and a $1,922 standard of need. The manual also gives $1,922.
+    briefing: The budget briefing lists $1,934 as the standard of need for three people.
+  example: With $1,425 countable income, a couple receives $497 under the manual or $509 under the briefing.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/nh/dhhs/ssp/three_person_need.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14178
+  state: unreviewed
+  note: The model uses the standard in the eligibility manual and the release implementing the adjustment under He-W 658.03(e).
+
 - id: us-nh:ssp-permanent-resident-forty-quarters
   program: ssi-state-supplement
   years:
