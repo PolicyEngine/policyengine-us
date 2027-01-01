@@ -1,1 +1,0 @@
-Work out a blank highest quarter or number of quarters left for District of Columbia and Kansas unemployment insurance claims after an earlier benefit year where the other entries settle what the claim pays, and stop paying claimants who may have only one quarter of wages left.
