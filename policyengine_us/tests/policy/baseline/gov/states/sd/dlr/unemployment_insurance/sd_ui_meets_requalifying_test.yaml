@@ -5985,9 +5985,9 @@
   output:
     # The claim history carries over in the same dollars. March 22, 2026 is 285 days
     # before January 1, 2027, so the day is -285, and the claim keeps the maximum of
-    # 553. The first two still meet 2,212: 5,530 each. Third: 420 again. Its maximum is
-    # 2,000 / 3 = 666, so after 420 in 2026 the law would leave 246. The model gives a
-    # new maximum in each calendar year. Fourth: the first without its day, a mistake.
+    # 553. The first two still meet 2,212. Their maximums are 29,850 / 3 = 9,950 and
+    # 30,100 / 3 = 10,033, and 5,530 was paid in 2026: 4,420 and 4,503 are left. Third:
+    # 2,000 / 3 = 666, less 420 paid in 2026: 246. Fourth: the first without its day, a mistake.
     # The model then uses January 1's maximum, 575. 2,250 < 4 x 575 = 2,300, so 1,200 /
     # 1,050 is left: 46, and 1,050 >= 920: 460, below 2,250 / 3 = 750.
     sd_ui_meets_requalifying_test:
@@ -6044,7 +6044,7 @@
       - 10_033
       - 666
       - 750
-    sd_ui: [5_530, 5_530, 420, 460, 5_530, 5_530, 420, 460, 5_530, 5_530, 420, 460]
+    sd_ui: [4_420, 4_503, 246, 460, 4_420, 4_503, 246, 460, 4_420, 4_503, 246, 460]
 
 - name: Case 27, claim history entered for 2027 stays in the same dollars in 2028.
   period: 2028
