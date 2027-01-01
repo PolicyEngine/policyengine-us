@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    eaedc_unearned_income,
     receives_ssi_or_supplement,
     spouse_in_unit,
 )
@@ -29,7 +30,7 @@ class ma_eaedc_deemed_spouse_income(Variable):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.standard_assistance.amount
         gross_earnings = person("ma_tcap_gross_earned_income", period)
         work_expenses = person("ma_tafdc_work_related_expense_deduction", period)
-        unearned = person("ma_tcap_gross_unearned_income", period)
+        unearned = eaedc_unearned_income(person, period, parameters, in_unit=False)
         already_counted = person(
             "ma_eaedc_income_counted_for_dta_cash_assistance", period
         )

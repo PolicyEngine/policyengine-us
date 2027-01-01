@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ma.dta.tcap.eaedc._assistance_unit import (
+    eaedc_unearned_income,
     receives_ssi_or_supplement,
 )
 
@@ -29,9 +30,9 @@ class ma_eaedc_eligible_disabled_dependent(Variable):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.income
         disabled = person("is_disabled", period.this_year)
         dependent = person("is_tax_unit_dependent", period.this_year)
-        gross_income = person("ma_tcap_gross_earned_income", period) + person(
-            "ma_tcap_gross_unearned_income", period
-        )
+        gross_income = person(
+            "ma_tcap_gross_earned_income", period
+        ) + eaedc_unearned_income(person, period, parameters, in_unit=False)
         # 704.340: "The rules for counting this income are the same as for an
         # EAEDC applicant or client." 704.250 makes it noncountable on SSI.
         income = where(receives_ssi_or_supplement(person, period), 0, gross_income)

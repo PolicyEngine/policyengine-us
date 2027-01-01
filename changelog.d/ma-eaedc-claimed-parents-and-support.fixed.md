@@ -1,0 +1,1 @@
+Allow eligible elderly tax dependents to receive Massachusetts EAEDC on their own. Count workers' compensation and child support for EAEDC, excluding the first $50 per month of support for a child in the assistance unit.

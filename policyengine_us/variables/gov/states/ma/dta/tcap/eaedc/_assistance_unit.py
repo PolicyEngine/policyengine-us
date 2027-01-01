@@ -212,12 +212,25 @@ def counted_people(person, period):
     return where(person.spm_unit.any(separate), separate, member)
 
 
-def unearned_and_deemed_income(person, period, counted):
+def eaedc_unearned_income(person, period, parameters, *, in_unit):
+    """106 CMR 704.210(B) and 704.240(A)(3)(a), for EAEDC only."""
+    unearned = person("ma_tcap_gross_unearned_income", period)
+    compensation = person("workers_compensation", period)
+    support = person("child_support_received", period)
+    # 704.250(GG) excludes support only for a child in the assistance unit.
+    if in_unit:
+        p = parameters(period).gov.states.ma.dta.tcap
+        child = person("age_in_month", period) < p.eaedc.age_threshold.dependent
+        support = max_(support - child * p.deductions.child_support_received, 0)
+    return unearned + compensation + support
+
+
+def unearned_and_deemed_income(person, period, parameters, counted):
     """Each person's unearned income and what a spouse outside ``counted``
     deems to them."""
     spouse = spouse_in_unit(person, period)
     spouse_applies = (spouse >= 0) & counted[max_(spouse, 0)]
-    unearned = person("ma_tcap_gross_unearned_income", period)
+    unearned = eaedc_unearned_income(person, period, parameters, in_unit=True)
     deemed = person("ma_eaedc_deemed_spouse_income", period)
     return unearned + where(spouse_applies, 0, deemed)
 
@@ -233,7 +246,9 @@ def countable_income_with(person, period, parameters, others):
         person, period, parameters
     )
     earned = total(earnings) - min_(total(care), total(deductible_earnings))
-    return earned + total(person("ma_tcap_gross_unearned_income", period))
+    return earned + total(
+        eaedc_unearned_income(person, period, parameters, in_unit=True)
+    )
 
 
 def income_if_alone(person, period, parameters):

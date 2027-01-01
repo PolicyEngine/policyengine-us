@@ -899,3 +899,132 @@
   output:
     ma_eaedc_eligible_elderly_present: [false, true]
     ma_eaedc: [0, 441.1000]
+
+- name: EAEDC unearned income with and without workers' compensation
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &compensation_homes
+    people:
+      a: &worker {age: 60, is_disabled: true, ssi_countable_resources: 5_000, workers_compensation: 3_600}
+      b: &no_pay {<<: *worker, workers_compensation: 0}
+    tax_units: &single_units
+      one: {members: [a]}
+      two: {members: [b]}
+    spm_units: *single_units
+    households:
+      one: {members: [a], state_code: MA}
+      two: {members: [b], state_code: MA}
+  output:
+    # 704.210(B): 12 x ($441.10 - $3,600 / 12), then 12 x $441.10.
+    ma_eaedc: [1693.2000, 5293.2000]
+    ma_tcap_gross_unearned_income: [0, 0]
+
+- name: EAEDC unearned income in reverse order with annual defaults
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *compensation_homes
+    people:
+      a: {<<: *no_pay, child_support_received: 0}
+      b: {<<: *worker, child_support_received: 0}
+  output:
+    ma_eaedc: [5293.2000, 1693.2000]
+
+- name: EAEDC unearned income one cent around the one-person standard
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &at_limit
+        age: {2026: 60}
+        is_disabled: {2026: true}
+        ssi_countable_resources: {2026: 5_000}
+        workers_compensation: {2026: 5293.08}
+      b: {<<: *at_limit, workers_compensation: {2026: 5293.20}}
+      c: {<<: *at_limit, workers_compensation: {2026: 5293.32}}
+    tax_units: &three_singles
+      one: {members: [a]}
+      two: {members: [b]}
+      three: {members: [c]}
+    spm_units: *three_singles
+    households:
+      one: {members: [a], state_code: {2026: MA}}
+      two: {members: [b], state_code: {2026: MA}}
+      three: {members: [c], state_code: {2026: MA}}
+  output:
+    # Annual amounts / 12 = $441.09, $441.10, $441.11.
+    ma_eaedc_income_eligible: [true, true, false]
+    ma_eaedc: [0.0100, 0, 0]
+
+- name: EAEDC unearned income for wards around the child support exclusion
+  period: 2025-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *guardian
+      b: {<<: *ward, child_support_received: {2025: 599.88}}
+      c: *guardian
+      d: {<<: *ward, child_support_received: {2025: 600}}
+      e: *guardian
+      f: {<<: *ward, child_support_received: {2025: 600.12}}
+    tax_units: &three_pairs
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+    spm_units: *three_pairs
+    households:
+      one: {members: [a, b], state_code: {2025: MA}}
+      two: {members: [c, d], state_code: {2025: MA}}
+      three: {members: [e, f], state_code: {2025: MA}}
+  output:
+    # 704.250(GG): $49.99, $50, $50.01 less up to $50 each month.
+    ma_eaedc_net_income: [0, 0, 0.0100]
+    ma_eaedc: [573.9000, 573.9000, 573.8900]
+
+- name: EAEDC unearned income for a disabled dependent outside the unit
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &adult_carer {age: {2026: 45}}
+      b: &supported
+        age: {2026: 40}
+        is_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        ssi_countable_resources: {2026: 5_000}
+        workers_compensation: {2026: 16_800}
+        child_support_received: {2026: 1199.88}
+      c: *adult_carer
+      d: {<<: *supported, child_support_received: {2026: 1200}}
+      e: *adult_carer
+      f: {<<: *supported, child_support_received: {2026: 1200.12}}
+    tax_units: *three_pairs
+    spm_units: *three_pairs
+    households:
+      one: {members: [a, b], state_code: {2026: MA}}
+      two: {members: [c, d], state_code: {2026: MA}}
+      three: {members: [e, f], state_code: {2026: MA}}
+  output:
+    # 704.340: $16,800 / 12 + $99.99, $100 or $100.01. No $50 exclusion.
+    ma_eaedc_eligible_disabled_dependent_present: [true, true, false]
+    ma_eaedc: [441.1000, 441.1000, 0]
+
+- name: EAEDC unearned income deemed from a nonapplying spouse
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      elder: {age: {2026: 70}, ssi_countable_resources: {2026: 5_000}}
+      spouse: {age: {2026: 60}, workers_compensation: {2026: 3600}, child_support_received: {2026: 600}}
+    tax_units:
+      couple: {members: &deeming_pair [elder, spouse], filing_status: {2026: JOINT}}
+    marital_units:
+      couple: {members: *deeming_pair}
+    spm_units:
+      couple: {members: *deeming_pair}
+    households:
+      couple: {members: *deeming_pair, state_code: {2026: MA}}
+  output:
+    # 704.335: ($3,600 + $600) / 12 - $294.10 = $55.90.
+    ma_eaedc_deemed_spouse_income: [55.9000, 0]
+    ma_eaedc: 385.2000

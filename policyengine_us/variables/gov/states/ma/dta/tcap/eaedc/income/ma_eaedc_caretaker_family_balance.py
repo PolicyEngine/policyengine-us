@@ -32,7 +32,7 @@ def _family_balance(spm_unit, period, parameters, one_unit_standard):
         person, period, parameters
     )
     earned = total(earnings) - min_(total(care), total(deductible_earnings))
-    other_income = total(unearned_and_deemed_income(person, period, member))
+    other_income = total(unearned_and_deemed_income(person, period, parameters, member))
     return _cent_rounded_balance(standard, earned + other_income)
 
 
