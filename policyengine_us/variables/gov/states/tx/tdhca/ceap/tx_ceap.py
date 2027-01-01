@@ -17,11 +17,16 @@ def ceap_qualified(spm_unit, period, parameters):
 
 
 def ceap_fpg(spm_unit, period, parameters, qualified):
+    # Keep the full household guideline through 2023. The FY 2023 plan
+    # is silent on mixed household size, and the FY 2024–26 plans and
+    # current 10 TAC 6.309(c) do not establish the rule for earlier years.
+    guideline = spm_unit("spm_unit_fpg", period)
+    if period.start.year < 2024:
+        return guideline
     # 10 TAC 6.309(c)(1)-(2): in mixed households all adults' income
     # counts, but only qualified members determine the guideline.
     size = spm_unit.sum(qualified)
     mixed = (size > 0) & spm_unit.any(~qualified)
-    guideline = spm_unit("spm_unit_fpg", period)
     if not np.any(mixed):
         return guideline
     group = spm_unit.household("state_group_str", period)
