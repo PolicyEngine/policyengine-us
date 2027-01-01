@@ -435,3 +435,205 @@
   output:
     nm_ccap_income_eligible: {2021-01: [false, true]}
     nm_child_care_subsidies: [0.0000, 8400.0000]
+
+- name: Case 23, closing repairs, married parents and an unlinked grandmother.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &married
+    people:
+      m: &mother {<<: *unlinked, age: 35, employment_income: 60_000}
+      f: &father {<<: *unlinked, age: 34, person_id: 4, employment_income: 50_000}
+      b: &baby {<<: *child, age: 0, parent_2_id: 4, nm_ccap_focus_level: FIVE_STAR}
+      gm: &grandma {<<: *adult, age: 58, employment_income: 30_000}
+    tax_units:
+      parents: &parents {members: [m, f, b]}
+      grandma: &grandma_return {members: [gm]}
+    marital_units:
+      couple: &couple {members: [m, f]}
+      b: &b {members: [b]}
+      gm: *grandma_return
+    spm_units:
+      four: &four {<<: *unit, members: [m, f, b, gm], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      four: &four_home {members: [m, f, b, gm], state_code: NM}
+  # 110,000 < 4 x 31,200. Pay 12 x min(1,925, 24,000 / 12).
+  # The 5,500 copay (5% of 110,000) isn't modeled. By law 23,100 - 5,500 = 17,600.
+  output:
+    nm_child_care_subsidies: 23100.0000
+
+- name: Case 24, closing repairs, married parents during the copay waiver.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &waiver
+    <<: *married
+    people: {m: *mother, f: *father, b: &preschool {<<: *child, parent_2_id: 4}, gm: *grandma}
+    spm_units:
+      four: &four_preschool {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  # 110,000 < 4 x 30,000. June pays min(700, 12,000 / 12).
+  output:
+    nm_ccap: {2023-06: 700.0000}
+
+- name: Case 25, closing repairs, absent second parent and an unlinked grandmother.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &single {<<: *mother, employment_income: 95_000}
+      child: &infant {<<: *baby, parent_2_id: 9}
+      grandparent: *grandma
+    spm_units:
+      unit: &three {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+  # 95,000 < 4 x 25,820. Pay 12 x min(1,925, 24,000 / 12).
+  # The 4,750 copay (5% of 95,000) isn't modeled. By law 23,100 - 4,750 = 18,350.
+  output:
+    nm_child_care_subsidies: 23100.0000
+
+- name: Case 26, closing repairs, married parents before a family over the limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &neighbors
+    people: {m: *mother, f: *father, b: *baby, gm: *grandma, parent: *earner, child: *child, grandparent: *grown}
+    tax_units:
+      parents: *parents
+      grandma: *grandma_return
+      family: &family {members: [parent, child]}
+      other: &other {members: [grandparent]}
+    marital_units:
+      couple: *couple
+      b: *b
+      gm: *grandma_return
+      p: &p_alone {members: [parent]}
+      c: &c_alone {members: [child]}
+      g: *other
+    spm_units: {four: *four, unit: *unit}
+    households: {four: *four_home, home: &three_home {members: [parent, child, grandparent], state_code: NM}}
+  # Case 23 and case 19 (90,000 exceeds the two-person limit).
+  output:
+    nm_child_care_subsidies: [23100.0000, 0.0000]
+
+- name: Case 27, closing repairs, married parents last.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &reverse
+    <<: *neighbors
+    people: {parent: *earner, child: *child, grandparent: *grown, m: *mother, f: *father, b: *baby, gm: *grandma}
+    spm_units: {unit: *unit, four: *four}
+    households: {home: *three_home, four: *four_home}
+  output:
+    nm_child_care_subsidies: [0.0000, 23100.0000]
+
+- name: Case 28, closing repairs, waiver family first.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {m: *mother, f: *father, b: *preschool, gm: *grandma, parent: *earner, child: *child, grandparent: *grown}
+    spm_units: {four: *four_preschool, unit: *unit}
+  # Case 24 and 90,000 > 4 x 19,720.
+  output:
+    nm_ccap: {2023-06: [700.0000, 0.0000]}
+
+- name: Case 29, closing repairs, waiver family last.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *reverse
+    people: {parent: *earner, child: *child, grandparent: *grown, m: *mother, f: *father, b: *preschool, gm: *grandma}
+    spm_units: {unit: *unit, four: *four_preschool}
+  output:
+    nm_ccap: {2023-06: [0.0000, 700.0000]}
+
+- name: Case 30, closing repairs, single parent before a family over the limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {parent: *single, child: *infant, grandparent: *grandma, m: &high {<<: *mother, employment_income: 82_000}, f: *father, b: *baby, gm: *grandma}
+    spm_units: {unit: *three, four: *four}
+    households: {home: *three_home, four: *four_home}
+  # Case 25 and 12 x 11,000 > 124,800.
+  output:
+    nm_child_care_subsidies: [23100.0000, 0.0000]
+
+- name: Case 31, closing repairs, single parent last.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {m: *high, f: *father, b: *baby, gm: *grandma, parent: *single, child: *infant, grandparent: *grandma}
+    spm_units: {four: *four, unit: *three}
+  output:
+    nm_child_care_subsidies: [0.0000, 23100.0000]
+
+- name: Case 32, closing repairs, an aunt can be the parent of a teenager without links.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &sisters
+    people:
+      m: &mom {<<: *first, employment_income: 24_000}
+      f: &aunt {<<: *second, person_id: 4, employment_income: 110_000}
+      b: *child
+      gm: &teen {age: 14, person_id: 3, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      parent: *first
+      child: *child
+      grandparent: *second
+    tax_units:
+      mother: {members: [m, b]}
+      sister: {members: [f, gm]}
+      family: *family
+      other: *other
+    marital_units:
+      m: {members: [m]}
+      f: {members: [f]}
+      b: *b
+      gm: *grandma_return
+      p: *p_alone
+      c: *c_alone
+      g: *other
+    spm_units: {four: *four_preschool, unit: *unit}
+    households: {four: *four_home, home: *three_home}
+  # Only 24,000 / 12 counts. Pay 12 x min(700, 12,000 / 12). Case 17 pays zero.
+  output:
+    nm_ccap_countable_income: {2024-01: [2000.0000, 15216.6667]}
+    nm_child_care_subsidies: [8400.0000, 0.0000]
+
+- name: Case 33, closing repairs, the possible second parent precedes the aunt.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *sisters
+    people: {parent: *first, child: *child, grandparent: *second, m: *mom, f: *aunt, b: *child, gm: *teen}
+    spm_units: {unit: *unit, four: *four_preschool}
+    households: {home: *three_home, four: *four_home}
+  output:
+    nm_ccap_countable_income: {2024-01: [15216.6667, 2000.0000]}
+    nm_child_care_subsidies: [0.0000, 8400.0000]
+
+- name: Case 34, closing repairs, eight new applicants exactly at four times the guideline.
+  period: 2024
+  input: &eight
+    people:
+      p: &worker {age: 35, employment_income: 210880.00}
+      q: {age: 34}
+      a: &minor {age: 4, is_tax_unit_dependent: true}
+      b: *minor
+      c: *minor
+      d: *minor
+      e: *minor
+      f: *minor
+    spm_units:
+      family: {members: &members [p, q, a, b, c, d, e, f], nm_ccap_enrolled: false}
+    households:
+      home: {members: *members, state_code: NM}
+  # 4 x (15,060 + 7 x 5,380) = 210,880 inclusive.
+  output:
+    nm_ccap_income_eligible: {2024-01: true}
+
+- name: Case 35, closing repairs, eight applicants ten dollars above the limit.
+  period: 2024
+  input:
+    <<: *eight
+    people: {p: {<<: *worker, employment_income: 210890.00}, q: {age: 34}, a: *minor, b: *minor, c: *minor, d: *minor, e: *minor, f: *minor}
+  output:
+    nm_ccap_income_eligible: {2024-01: false}
