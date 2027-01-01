@@ -35,8 +35,9 @@ class medicaid_ltss_cost_of_care(Variable):
         "explicitly supplied are counted (no prior-month carry-forward). This "
         "value is supplied as an input rather than derived and does not "
         "represent a Medicaid benefit amount or patient liability. In Utah, "
-        "enter the nursing home's private-pay rate for the month because "
-        "only residents who owe no contribution pass if it is left blank."
+        "enter the nursing home's private-pay rate for each month. A rate "
+        "entered for an earlier month also counts for later months without an "
+        "entry. Without any rate, only residents who owe no contribution pass."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11",
