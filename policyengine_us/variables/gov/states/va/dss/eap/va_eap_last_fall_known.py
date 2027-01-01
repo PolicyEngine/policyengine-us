@@ -5,6 +5,10 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
     va_eap_october,
     va_eap_ssi,
 )
+from policyengine_us.tools.geography.county_helpers import (
+    load_county_fips_dataset,
+    state_fips_by_state_code,
+)
 
 
 # Entries that a source adds up.
@@ -75,10 +79,63 @@ def _entered(population, name, year, unknown):
         return population.filled_array(unknown)
     entered = [
         isinstance(row.get(name), dict)
-        and any(row[name].get(key) is not None for key in (str(year), year.start.year))
+        and any(
+            row[name].get(key) is not None
+            for key in (str(year), str(year.start.year), year.start.year)
+        )
         for row in rows.values()
     ]
     return np.tile(entered, population.count // len(rows))
+
+
+def _outside_virginia(household, year):
+    # B.8.a. Ignore the first county inferred from a state and counties
+    # carried from other years. A FIPS must identify an actual county.
+    county = household("county", year).decode_to_str()
+    outside = (
+        _entered(household, "county", year, unknown=False)
+        & (county != "UNKNOWN")
+        & (county != "")
+        & ~np.char.endswith(county.astype(str), "_VA")
+    )
+    entered = _entered(household, "county_fips", year, unknown=False)
+    if entered.any():
+        counties = load_county_fips_dataset()
+        foreign = counties.loc[counties.state != "VA", "county_fips"]
+        outside |= entered & np.isin(
+            household("county_fips", year).astype(str), foreign
+        )
+    return outside
+
+
+def va_eap_lived_elsewhere_last_fall(spm_unit, period):
+    """Whether an entry for last year puts the home outside Virginia (B.8.a).
+
+    The model holds one place for a year, so last year's entry stands for
+    October and November, when the state takes applications. Without an
+    entry nothing is known and the result is False. A state entry goes
+    before a county entry.
+    """
+    last_year = period.last_year
+    simulation = spm_unit.simulation
+    places = [*STATE_ENTRIES, "county", "county_fips"]
+    if not any(has_input_for_period(simulation, x, last_year) for x in places):
+        return spm_unit.filled_array(False)
+    household = simulation.populations["household"]
+    entered = {x: _entered(household, x, last_year, unknown=False) for x in places}
+    # Another home's state_name stores California for a home that gives only
+    # its state_fips, so read that home's own number.
+    by_number = where(
+        entered.pop("state_fips"),
+        household("state_fips", last_year) != int(state_fips_by_state_code()["VA"]),
+        _outside_virginia(household, last_year),
+    )
+    elsewhere = where(
+        np.any([entered[x] for x in STATE_ENTRIES if x in entered], axis=0),
+        household("state_code_str", last_year) != "VA",
+        by_number,
+    )
+    return spm_unit.value_from_first_person(household.project(elsewhere))
 
 
 def _left_out(person, source, period):
@@ -109,9 +166,10 @@ class va_eap_last_fall_known(Variable):
         "consistent with income that SSI can verify. Excluded income, multiple "
         "sources or a source entered for the benefit year only can leave the prior "
         "month's total unknown. An entered state for last year must be Virginia. An "
+        "out-of-state county also closes the missing-state exception (B.8.a). A state "
         "entry is needed for any member then under 19, on Medicare or certified for "
         "an auxiliary grant. If last fall is unknown, the benefit year's October SSI "
-        "status and annual income stand in."
+        "status, disability, annual income and housing stand in (A.9)."
     )
     reference = (
         # PDF pages 14, 32, 37-38
@@ -220,6 +278,7 @@ class va_eap_last_fall_known(Variable):
         for month in last_fall:
             in_doubt = (
                 in_doubt
+                | (receives & ~_entered(person, "ssi", month, unknown=False))
                 | (np.abs(person("ssi", month) - ssi) >= 0.01)
                 | (va_eap_ssi(person, month) != receives)
             )
@@ -246,7 +305,9 @@ class va_eap_last_fall_known(Variable):
             ],
             axis=0,
         )
-        state_open = ~spm_unit.value_from_first_person(household.project(state_entered))
+        state_open = ~spm_unit.value_from_first_person(
+            household.project(state_entered | _outside_virginia(household, last_year))
+        )
         return (
             spm_unit.any(receives)
             & ~spm_unit.any(in_doubt)

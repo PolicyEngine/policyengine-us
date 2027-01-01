@@ -88,16 +88,21 @@ AMOUNTS_WITH_PARTS = {
 
 
 def amount_in_whole_cents(person, period, parameters, name):
-    """A person's amount in whole cents, in 64 bits.
+    """Recover each person's income in 64 bits for the gross income test.
 
-    An entered amount counts as entered. Wages after payroll deductions, and
-    sums such as dividends, are worked out again from their parts, each in
-    whole cents, because 32 bits can move a calculated amount by a cent. The
-    result is used only if it is within five cents of the calculated amount,
-    so a reform that changes the calculation keeps its own amount.
+    Prefer whole cents whenever they reproduce the stored float32. Otherwise
+    use the shortest decimal that reproduces an entered value. Rebuild sums
+    from their parts only within five cents of the calculated amount, so a
+    reform that changes the calculation keeps its own amount.
     """
-    amount = np.round(np.float64(person(name, period)), 2)
+    stored = person(name, period)
+    amount = np.round(np.float64(stored), 2)
     if has_input_for_period(person.simulation, name, period):
+        fractional = amount.astype(np.float32) != stored
+        if fractional.any():
+            # NumPy prints float32 values with the fewest digits needed
+            # to round-trip. Convert only the entries that need more digits.
+            amount[fractional] = stored[fractional].astype(str).astype(np.float64)
         return amount
 
     def total(names):
@@ -107,14 +112,16 @@ def amount_in_whole_cents(person, period, parameters, name):
 
     if name == "irs_employment_income":
         wages = total(["employment_income"]) - total(["pre_tax_contributions"])
-        parts = max_(0, wages) + total(["md_famli_employer_pickup"])
+        parts = max_(0, wages) + total(
+            ["md_famli_employer_pickup", "co_famli_employer_pickup"]
+        )
     elif name == "pre_tax_contributions":
         parts = total(parameters(period).gov.irs.gross_income.pre_tax_contributions)
     elif name in AMOUNTS_WITH_PARTS:
         parts = total(AMOUNTS_WITH_PARTS[name])
     else:
         return amount
-    return where(np.abs(parts - amount) < 0.05, np.round(parts, 2), amount)
+    return where(np.abs(parts - amount) < 0.05, parts, amount)
 
 
 def dependent_income_and_deductions(person, period, parameters, whole_cents=False):
