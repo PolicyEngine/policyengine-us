@@ -180,7 +180,7 @@
       home: {members: [parent, pupil, sibling], state_code: CA}
   output: {free_school_meals: 0.0000}  # Two paid pupils, 2 * 0.
 
-- name: California with a public and a private pupil keeps the family tier
+- name: California gives universal meals only to the public sibling
   period: 2026
   input:
     <<: *siblings
@@ -188,7 +188,7 @@
       parent: *parent
       pupil: *private
       sibling: {age: 14, is_in_k12_nonpublic_school: false}
-  output: {free_school_meals: 2239.2000}  # Shared tier gives 2 * 1,119.60.
+  output: {free_school_meals: 1119.6000}  # Public pupil 6.22 * 180, private pupil 0.
 
 - name: California private pupil and a sibling below school age
   period: 2026

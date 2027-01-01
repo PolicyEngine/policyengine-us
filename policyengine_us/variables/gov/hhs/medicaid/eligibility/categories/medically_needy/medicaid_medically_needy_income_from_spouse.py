@@ -49,7 +49,9 @@ class medicaid_medically_needy_income_from_spouse(Variable):
             period
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.limit.income
         budgets_together = p.budgets_couple_together[state].astype(bool)
-        earned = person("ssi_earned_income", period)
+        # The spouse's amount below is already net of this person's excess
+        # business loss (POMS SI 00820.210 B.2.c).
+        earned = person("ssi_earned_income_after_spousal_loss", period)
         # Holds the interest and dividends SSI excludes where the state counts
         # them.
         unearned = person("medicaid_senior_or_disabled_unearned_income", period)

@@ -9,3 +9,4 @@ class taxable_income_deductions_if_not_itemizing(Variable):
     definition_period = YEAR
 
     adds = "gov.irs.deductions.deductions_if_not_itemizing"
+    subtracts = ["standard_deduction_for_exempt_territory_income"]

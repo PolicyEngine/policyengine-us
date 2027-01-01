@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
+    _ssi_separate_budgets,
 )
 
 
@@ -22,4 +23,11 @@ class ssi_marital_earned_income(Variable):
         # month one spouse spends throughout in a medical treatment facility,
         # from the start of the month to its end (416.414(a)(1)), so each
         # month follows its own status.
-        return _ssi_couple_income(person, period, "ssi_earned_income")
+        pooled_earnings = _ssi_couple_income(
+            person, period, "ssi_earned_income_after_spousal_loss"
+        )
+        # In a month with separate budgets, a spouse's loss stays out as well.
+        separate = _ssi_separate_budgets(person, period)
+        return where(
+            separate, max_(person("ssi_earned_income", period), 0), pooled_earnings
+        )

@@ -1,0 +1,512 @@
+# $13,660 < $13,309 + $11,095 = $24,404 < $27,320 for three.
+# For four, both $23,000 and $24,404 fall between $16,500 and $33,000.
+# Income supplies one 25-point item. A teen first birth supplies the second.
+- name: A dependent reports her only child by count
+  period: 2026
+  input: &home
+    people: &family
+      head: &head {age: 41, person_id: 1, is_tax_unit_head: true, employment_income: 13309}
+      daughter: &daughter {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 11095, own_children_in_household: 1}
+      child: &child {age: 3, person_id: 3}
+    households:
+      h: &house {members: &three [head, daughter, child], state_code: IL}
+    spm_units:
+      s: &unit {members: *three, il_tanf: 0}
+    tax_units:
+      t: &tax {members: *three, filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # 18 - 3 = 15. Income and first birth give 25 + 25 = 50.
+    il_pfae: [0, 0, 8500]
+    il_pfa: [0, 0, 3900]
+
+- name: Explicit zero counts for the head and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      head: {<<: *head, own_children_in_household: 0}
+      daughter: *daughter
+      child: {<<: *child, own_children_in_household: 0}
+  output:
+    # Only the daughter counts a child. 18 - 3 = 15 gives 50 points.
+    il_pfae: [0, 0, 8500]
+    il_pfa: [0, 0, 3900]
+
+- name: First birth at nineteen
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, daughter: {<<: *daughter, age: 22}}
+  output:
+    # 22 - 3 = 19 < 20, so 25 + 25 = 50.
+    il_pfae: [0, 0, 8500]
+
+- name: First birth at twenty
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, daughter: {<<: *daughter, age: 23}}
+  output:
+    # 23 - 3 = 20 leaves only 25 income points.
+    il_pfae: [0, 0, 0]
+
+- name: Minimum age gap
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, daughter: &young {<<: *daughter, age: 15}}
+  output:
+    # 15 - 3 = 12 meets the minimum, giving 50 points.
+    il_pfae: [0, 0, 8500]
+
+- name: Below the minimum age gap
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, daughter: *young, child: {<<: *child, age: 4}}
+  output:
+    # 15 - 4 = 11 cannot establish a birth, leaving 25 points.
+    il_pfae: [0, 0, 0]
+
+- name: Two own children qualify for preschool and Prevention Initiative
+  period: 2026
+  input:
+    people:
+      head: {<<: *head, age: 40, employment_income: 23000}
+      daughter: {age: 22, is_tax_unit_dependent: true, own_children_in_household: 2}
+      older: {age: 4}
+      younger: {age: 2}
+    households:
+      h: {<<: *house, members: &four [head, daughter, older, younger]}
+    spm_units:
+      s: {<<: *unit, members: *four}
+    tax_units:
+      t: {<<: *tax, members: *four}
+  output:
+    # 22 - 4 = 18. Preschool gets 25 + 25, PI gets 25 + 10 + 10 + 10.
+    il_pfae: [0, 0, 8500, 0]
+    il_pi_priority_score: [0, 0, 0, 55]
+    il_pi: [0, 0, 0, 13379]
+
+- name: One own child among two possible children
+  period: 2026
+  input: &crowded
+    people: &relatives
+      <<: *family
+      other: &other {age: 5, person_id: 4}
+    households:
+      h: &larger {<<: *house, members: &group [head, daughter, child, other]}
+    spm_units:
+      s: &larger_unit {<<: *unit, members: *group}
+    tax_units:
+      t: &larger_tax {<<: *tax, members: *group}
+  output:
+    # Gaps of 15 and 13 both qualify. One count leaves only 25 points.
+    il_pfae: [0, 0, 0, 0]
+
+- name: The second possible child names two parents
+  period: 2026
+  input:
+    <<: *crowded
+    people: {<<: *relatives, other: {<<: *other, parent_1_id: 1, parent_2_id: 99}}
+  output:
+    # The IDs show the head's child, so the count of 1 covers the other.
+    # 18 - 3 = 15 gives 25 + 25. The head was 41 - 5 = 36.
+    il_pfae: [0, 0, 8500, 0]
+
+- name: Reported first birth supersedes a count including a stepchild
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, daughter: {<<: *daughter, age: 22, il_isbe_reported_age_at_first_birth: 20}}
+  output:
+    # Reported 20 overrides 22 - 3 = 19, leaving 25 points.
+    il_pfae: [0, 0, 0]
+
+- name: Both named parents live elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, child: {<<: *child, parent_1_id: 98, parent_2_id: 99}}
+  output:
+    # Two distinct IDs rule out the daughter, so 25 < 50.
+    il_pfae: [0, 0, 0]
+
+- name: The child identifies the dependent mother
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, child: {<<: *child, parent_1_id: 2}}
+  output:
+    # The link establishes 18 - 3 = 15, giving 50 points.
+    il_pfae: [0, 0, 8500]
+
+- name: Grandmother counts her adult child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      head: {<<: *head, age: 45, employment_income: 20000}
+      daughter: {age: 64, is_tax_unit_dependent: true, own_children_in_household: 1}
+      child: *child
+  output:
+    # 1 < 2 for the grandmother. The head was 45 - 3 = 42. Income alone gives 25.
+    il_pfae: [0, 0, 0]
+
+- name: Family followed by an unrelated adult without a parent entry
+  period: 2026
+  input: &pair
+    people:
+      <<: *family
+      adult: &adult {age: 40, person_id: 4, employment_income: 42000, is_tax_unit_head: true}
+    households:
+      h: *house
+      a: &solo {<<: *house, members: [adult]}
+    spm_units:
+      s: *unit
+      b: &solo_unit {<<: *unit, members: [adult]}
+    tax_units:
+      t: *tax
+      c: &solo_tax {<<: *tax, members: [adult]}
+  output:
+    # 18 - 3 = 15 gives 50 points. The adult has no child.
+    il_pfae: [0, 0, 8500, 0]
+
+- name: Family followed by an unrelated adult denying parenthood
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *family, adult: &answered {<<: *adult, is_parent: false}}
+  output:
+    # The other answer leaves $24,404 and 18 - 3 = 15, still 50 points.
+    il_pfae: [0, 0, 8500, 0]
+
+- name: Unrelated adult without a parent entry first
+  period: 2026
+  input: &reverse
+    people: &reversed {adult: *adult, head: *head, daughter: *daughter, child: *child}
+    households: {a: *solo, h: *house}
+    spm_units: {b: *solo_unit, s: *unit}
+    tax_units: {c: *solo_tax, t: *tax}
+  output:
+    # No child in the first home. 18 - 3 = 15 gives 50 in the second.
+    il_pfae: [0, 0, 0, 8500]
+
+- name: Unrelated adult denying parenthood first
+  period: 2026
+  input:
+    <<: *reverse
+    people: {<<: *reversed, adult: *answered}
+  output:
+    # The second home still has 25 + 25 for income and first birth at 15.
+    il_pfae: [0, 0, 0, 8500]
+
+- name: One possible child and two possible children in separate homes
+  period: 2026
+  input:
+    people:
+      <<: *family
+      head2: {<<: *head, person_id: 4}
+      daughter2: {<<: *daughter, person_id: 5}
+      child2: {<<: *child, person_id: 6}
+      other: {<<: *other, person_id: 7}
+    households:
+      h: *house
+      h2: {<<: *house, members: &second [head2, daughter2, child2, other]}
+    spm_units:
+      s: *unit
+      s2: {<<: *unit, members: *second}
+    tax_units:
+      t: *tax
+      t2: {<<: *tax, members: *second}
+  output:
+    # 1 of 1 establishes a birth at 15 for 50 points. 1 of 2 leaves 25.
+    il_pfae: [0, 0, 8500, 0, 0, 0, 0]
+
+- name: A young mother's preschool sibling gets no points for her first birth
+  period: 2026
+  input:
+    <<: *crowded
+    people: {<<: *relatives, daughter: *young}
+  output:
+    # 15 - 3 = 12 gives her child 25 + 25 points. 15 - 5 = 10 rules her
+    # out as the sibling's parent, which leaves 25.
+    il_pfae: [0, 0, 8500, 0]
+
+- name: A stepchild without a reported birth age looks like an own child
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, daughter: {<<: *daughter, age: 22}}
+  output:
+    # The same entries as a birth at 22 - 3 = 19 give 50 points even
+    # if the first birth was actually at 20. The interview can correct it.
+    il_pfae: [0, 0, 8500]
+
+# $19,340 < $23,000 < $38,680 for five gives 25 income points. The head's
+# two links use up her count of two, so only the daughter's first birth can
+# add 25 points in preschool and 10 in the Prevention Initiative.
+- name: The mother's little brother names two other parents
+  period: 2026
+  input: &with_brother
+    people: &five_people
+      head: {<<: *head, employment_income: 23000, own_children_in_household: 2}
+      daughter: &mother_of_two {age: 22, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1, own_children_in_household: 2}
+      brother: &brother {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      older: {age: 4, person_id: 6}
+      younger: {age: 2, person_id: 7}
+    households:
+      h: {<<: *house, members: &five [head, daughter, brother, older, younger]}
+    spm_units:
+      s: {<<: *unit, members: *five}
+    tax_units:
+      t: {<<: *tax, members: *five}
+  output: &both_places
+    # The count of 2 covers the 4 and 2-year-old. 22 - 4 = 18 gives
+    # 25 + 25 = 50 in preschool and 25 + 10 + 10 + 10 = 55 in PI.
+    il_pfae: [0, 0, 0, 8500, 0]
+    il_pi_priority_score: [0, 0, 0, 0, 55]
+    il_pi: [0, 0, 0, 0, 13379]
+
+- name: The mother's little brother names only their shared parent
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      daughter: {<<: *mother_of_two, age: 23}
+      brother: &shared_parent {age: 7, person_id: 5, parent_1_id: 1}
+  # 23 - 4 = 19 is still below 20.
+  output: *both_places
+
+- name: A little brother does not turn a first birth at twenty into one at seventeen
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      daughter: {<<: *mother_of_two, age: 24}
+      brother: *shared_parent
+  output:
+    # 24 - 4 = 20, not 24 - 7 = 17. Preschool has 25 and PI 45 points.
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pi_priority_score: [0, 0, 0, 0, 45]
+    il_pi: [0, 0, 0, 0, 0]
+
+- name: A seven-year-old without parent IDs could be the mother's third child
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      brother: {age: 7, person_id: 5}
+  output:
+    # The mother's count is 2 < 3. The head's count of 2 less her one link
+    # leaves room for one more, and her own first birth was at 41 - 22 = 19.
+    il_pfae: [0, 0, 0, 8500, 0]
+    il_pi: [0, 0, 0, 0, 13379]
+
+- name: Shared absent parent excludes a two-year-old brother from PI points
+  period: 2026
+  input: &siblings
+    people: &kin
+      grandmother: {<<: *head, age: 63, employment_income: 23000}
+      mother: &sister {age: 23, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 99, own_children_in_household: 1}
+      child: &six {age: 6, person_id: 3}
+      brother: {age: 2, person_id: 4, parent_1_id: 99}
+    households:
+      h: {<<: *house, members: &kin_members [grandmother, mother, child, brother]}
+    spm_units:
+      s: {<<: *unit, members: *kin_members}
+    tax_units:
+      t: {<<: *tax, members: *kin_members}
+  output:
+    # 23 - 6 = 17. ID 99 makes the toddler her sibling. Income, single
+    # caregiver and poverty give 25 + 10 + 10 = 45, below 50.
+    il_pi_priority_score: [0, 0, 0, 45]
+    il_pi: [0, 0, 0, 0]
+    il_isbe_own_parent_was_teen_at_first_birth: [true, true, true, false]
+
+- name: Shared absent parent excludes a three-year-old brother from preschool points
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *kin
+      brother: &preschool_brother {age: 3, person_id: 4, parent_1_id: 99}
+  output:
+    # Income alone gives the brother 25 points, below 50.
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: Shared absent parent comparison leaves an unlinked second child eligible
+  period: 2026
+  input:
+    people:
+      grandmother: {<<: *head, age: 63, employment_income: 23000}
+      mother: {<<: *sister, own_children_in_household: 2}
+      child: *six
+      toddler: {age: 2, person_id: 4}
+    households:
+      h: {<<: *house, members: &own_members [grandmother, mother, child, toddler]}
+    spm_units:
+      s: {<<: *unit, members: *own_members}
+    tax_units:
+      t: {<<: *tax, members: *own_members}
+  output:
+    # Both children count. First birth at 17 adds 10 to 45, qualifying
+    # the toddler for the annual center-based PI amount of $13,379.
+    il_pi_priority_score: [0, 0, 0, 55]
+    il_pi: [0, 0, 0, 13379]
+
+- name: Shared absent parent on a joint return with a blank spouse flag
+  period: 2026
+  input:
+    people: &couple
+      husband: &husband {age: 26, person_id: 1, is_tax_unit_head: true, employment_income: 23000, own_children_in_household: 1}
+      wife: &wife {age: 23, person_id: 2, parent_1_id: 99, own_children_in_household: 1}
+      child: *six
+      brother: *preschool_brother
+    households:
+      h: &joint_house {<<: *house, members: &joint_members [husband, wife, child, brother]}
+    spm_units:
+      s: &joint_unit {<<: *unit, members: *joint_members}
+    tax_units:
+      t: &joint_tax {members: *joint_members, filing_status: JOINT}
+  output:
+    # The wife's brother has only 25 income points. 26 - 6 = 20 for the husband.
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: Shared absent parent before another couple with an explicit spouse
+  period: 2026
+  input:
+    people:
+      <<: *couple
+      a: &a {age: 40, person_id: 5, is_tax_unit_head: true}
+      b: &b {age: 40, person_id: 6, is_tax_unit_spouse: true}
+    households:
+      h: *joint_house
+      other: &other_house {<<: *house, members: &adults [a, b]}
+    spm_units:
+      s: *joint_unit
+      other: &other_spm {<<: *unit, members: *adults}
+    tax_units:
+      t: *joint_tax
+      other: &other_joint {members: *adults, filing_status: JOINT}
+  output: &no_preschool
+    # In either order the brother still has 25 < 50. Nobody else is preschool age.
+    il_pfae: [0, 0, 0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0, 0, 0]
+
+- name: Shared absent parent after another couple with an explicit spouse
+  period: 2026
+  input:
+    people:
+      a: *a
+      b: *b
+      husband: *husband
+      wife: *wife
+      child: *six
+      brother: *preschool_brother
+    households: {other: *other_house, h: *joint_house}
+    spm_units: {other: *other_spm, s: *joint_unit}
+    tax_units: {other: *other_joint, t: *joint_tax}
+  output: *no_preschool
+
+# The daughter of 23 counts the 4 and 2-year-old, and nobody at her home
+# says who is a child. 23 - 4 = 19 gives 50 points in preschool and 55 in
+# the Prevention Initiative, alone and beside another home's entry.
+- name: A home that enters is_child comes after a home without that entry
+  period: 2026
+  input:
+    people: &five_then_two
+      head: &head_of_two {<<: *head, employment_income: 23000, own_children_in_household: 2}
+      daughter: &mother_at_nineteen {<<: *mother_of_two, age: 23}
+      brother: *shared_parent
+      older: &aged_four {age: 4, person_id: 6}
+      younger: &aged_two {age: 2, person_id: 7}
+      adult: &neighbor {age: 40, person_id: 8, is_tax_unit_head: true}
+      pupil: &neighbor_child {age: 9, person_id: 9, is_child: true}
+    households: &homes_of_seven
+      h: &house_of_five {<<: *house, members: *five}
+      other: &house_of_two {<<: *house, members: &neighbors [adult, pupil]}
+    spm_units: &units_of_seven
+      s: &unit_of_five {<<: *unit, members: *five}
+      other: &unit_of_two {<<: *unit, members: *neighbors}
+    tax_units: &returns_of_seven
+      t: &tax_of_five {<<: *tax, members: *five}
+      other: &tax_of_two {<<: *tax, members: *neighbors}
+  output: &places_before_the_neighbors
+    il_pfae: [0, 0, 0, 8500, 0, 0, 0]
+    il_pfa: [0, 0, 0, 3900, 0, 0, 0]
+    il_pi: [0, 0, 0, 0, 13379, 0, 0]
+
+- name: A home that enters is_child comes before a home without that entry
+  period: 2026
+  input:
+    people: &two_then_five
+      adult: *neighbor
+      pupil: *neighbor_child
+      head: *head_of_two
+      daughter: *mother_at_nineteen
+      brother: *shared_parent
+      older: *aged_four
+      younger: *aged_two
+    households: {other: *house_of_two, h: *house_of_five}
+    spm_units: {other: *unit_of_two, s: *unit_of_five}
+    tax_units: &returns_of_seven_reversed {other: *tax_of_two, t: *tax_of_five}
+  output: &places_after_the_neighbors
+    il_pfae: [0, 0, 0, 0, 0, 8500, 0]
+    il_pfa: [0, 0, 0, 0, 0, 3900, 0]
+    il_pi: [0, 0, 0, 0, 0, 0, 13379]
+
+- name: The home's own entry that the four-year-old is no child stands
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      daughter: *mother_at_nineteen
+      brother: *shared_parent
+      older: {<<: *aged_four, is_child: false}
+  output:
+    # The oldest child left is 2, and 23 - 2 = 21. Preschool has 25 points
+    # and PI 45.
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pi: [0, 0, 0, 0, 0]
+
+- name: Another unit's entered no comes after a unit without an answer
+  period: 2026
+  input:
+    people: {<<: *five_then_two, pupil: &neighbor_without_entry {age: 9, person_id: 9}}
+    households: *homes_of_seven
+    spm_units:
+      s: *unit_of_five
+      other: &unit_with_a_no {<<: *unit_of_two, il_isbe_was_teen_parent_at_first_birth: false}
+    tax_units: *returns_of_seven
+  output: *places_before_the_neighbors
+
+- name: Another unit's entered no comes before a unit without an answer
+  period: 2026
+  input:
+    people: {<<: *two_then_five, pupil: *neighbor_without_entry}
+    households: {other: *house_of_two, h: *house_of_five}
+    spm_units: {other: *unit_with_a_no, s: *unit_of_five}
+    tax_units: *returns_of_seven_reversed
+  output: *places_after_the_neighbors
+
+- name: A seven-year-old without parent IDs leaves the mother's count too small
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      head: {<<: *head_of_two, age: 44}
+      brother: {age: 7, person_id: 5}
+  output:
+    # 2 < 3 possible children for the mother of 22, and the grandmother's
+    # first birth was at 44 - 22 = 22. Only the income points are left.
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pi_priority_score: [0, 0, 0, 0, 45]
+    il_pi: [0, 0, 0, 0, 0]

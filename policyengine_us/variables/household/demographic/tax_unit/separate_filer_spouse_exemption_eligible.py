@@ -10,7 +10,9 @@ class separate_filer_spouse_exemption_eligible(Variable):
         "Whether a married filer who does not file jointly can claim an "
         "exemption for the spouse, who is outside this tax unit, because the "
         "spouse had no gross income, files no return and cannot be claimed as "
-        "a dependent by another taxpayer."
+        "a dependent by another taxpayer. The federal additional standard "
+        "deduction for a spouse aged 65 or older or a blind spouse also "
+        "uses this entry and requires both spouses in one marital unit."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/151#b",

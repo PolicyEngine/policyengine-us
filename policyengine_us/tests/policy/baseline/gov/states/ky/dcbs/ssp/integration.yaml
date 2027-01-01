@@ -631,3 +631,74 @@
     ky_ssp_eligible: [true, true]
     # Each: $803 − $638 = $165. Matches OMVOLV exactly.
     ky_ssp: [165, 165]
+
+- name: Two caretaker spouses with $1,457 of Social Security and SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 65, ky_ssp_category: CARETAKER}
+      b: {age: 73, social_security: 17_484, ky_ssp_category: CARETAKER}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # Federal SSI: ($1,491 - ($1,457 - $20)) / 2 = $27 each.
+    ssi: [27, 27]
+    # Section 9(1)(c)3: both require care, so the couple standard is $1,606.
+    ky_ssp_payment_standard: [803, 803]
+    # ($1,606 - $1,457 - $54) / 2 = $47.50 each.
+    ky_ssp: [47.50, 47.50]
+
+- name: Two caretaker spouses near and past the end of SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 65, ky_ssp_category: CARETAKER}
+      b: {age: 73, social_security: 17_820, ky_ssp_category: CARETAKER}
+      c: {age: 65, ky_ssp_category: CARETAKER}
+      d: {age: 73, social_security: 18_600, ky_ssp_category: CARETAKER}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    # $1,491 - ($1,485 - $20) = $26, and $1,550 - $20 exceeds $1,491.
+    ssi: [13, 13, 0, 0]
+    # ($1,606 - $1,485 - $26) / 2 = $47.50 and ($1,606 - $1,550) / 2 = $28.
+    ky_ssp: [47.50, 47.50, 28, 28]
+
+- name: One caretaker spouse enters that both receive care
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, social_security: 18_240, ky_ssp_care_receivers: BOTH, ky_ssp_category: CARETAKER}
+      b: {age: 69, ky_ssp_category: CARETAKER}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # ($1,606 - $1,520) / 2 = $43 each.
+    ky_ssp: [43, 43]
+
+- name: Couple in which only the first spouse receives caretaker services
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ky_ssp_category: CARETAKER}
+      b: {age: 69}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # Section 9(1)(c)2: $1,552 - $1,491 of SSI = $61 for the care receiver.
+    ky_ssp_payment_standard: [1_552, 0]
+    ky_ssp: [61, 0]

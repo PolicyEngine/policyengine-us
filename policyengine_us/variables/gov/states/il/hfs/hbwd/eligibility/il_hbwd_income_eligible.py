@@ -1,5 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
+)
 from policyengine_us.variables.gov.states.il.hfs.hbwd.income.il_hbwd_countable_income import (
     dependent_child,
 )
@@ -9,6 +16,37 @@ from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import
     hbwd_input_cents,
     yearly_countable_income,
 )
+
+
+def adult_budget(person, year, minor, child, earned, other):
+    """Count the same people for income and family size under 120.510(f)."""
+    applicant = np.arange(person.count)
+    filer = person("is_tax_unit_head_or_spouse", year)
+    tax = person.tax_unit.reference_entity.members_entity_id
+    marital = person.marital_unit.reference_entity.members_entity_id
+    spouse = np.full(person.count, -1)
+    for row in group_member_indices(person.spm_unit):
+        joint = filer & filer[row] & (tax == tax[row])
+        partner = (row >= 0) & (row != applicant) & ((marital == marital[row]) | joint)
+        spouse = where(partner, row, spouse)
+
+    first, second = co_resident_parent_indices(person, year)
+    income = earned + other + where(spouse >= 0, earned[spouse] + other[spouse], 0)
+    size = 1 + (spouse >= 0)
+    for row in group_member_indices(person.spm_unit):
+        linked = (first[row] == applicant) | (second[row] == applicant)
+        linked |= (spouse >= 0) & ((first[row] == spouse) | (second[row] == spouse))
+        dependent = child[row] & filer & (tax[row] == tax)
+        include = (
+            (row >= 0)
+            & (row != applicant)
+            & (row != spouse)
+            & minor[row]
+            & (linked | dependent)
+        )
+        income += where(include, other[row], 0)
+        size += include
+    return income, size
 
 
 class il_hbwd_income_eligible(Variable):
@@ -44,11 +82,22 @@ class il_hbwd_income_eligible(Variable):
         limit = guideline * p.income.limit
         if period.start < HBWD_TABLE_START:
             return income <= limit * 100
+        year = period.this_year
+        group = person.household("state_group_str", year)
+        minor = person("age_in_month", period) < 18
+        # A reported unit budget keeps the unit's guideline as well.
+        calculate = ~minor & ~unit.project(reported(unit, name, period))
+        if calculate.any():
+            budget, size = adult_budget(person, year, minor, child, earned, other)
+            income = where(calculate, budget, income)
+            limit = where(
+                calculate & (size != person.spm_unit.nb_persons()),
+                fpg(size, group, year, parameters) * p.income.limit,
+                limit,
+            )
         # Section 120.510(f) lists no parental income for a child applicant.
         # An entered family budget therefore applies only to the adult test.
         if child.any():
-            year = period.this_year
-            group = person.household("state_group_str", year)
             income = where(child, earned + other, income)
             limit = where(
                 child, fpg(1, group, year, parameters) * p.income.limit, limit

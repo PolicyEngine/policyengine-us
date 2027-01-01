@@ -294,3 +294,51 @@
     # an older gap (PolicyEngine/policyengine-us#12887).
     hi_ui_meets_requalifying_test: true
     hi_ui: 1_736
+
+- name: Hawaii continuing claims have separate balances and waiting weeks
+  period: 2026
+  input:
+    people:
+      unknown: &claim
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 90_000
+        hi_ui_quarters_with_wages: 3
+        unemployment_insurance_benefit_year_start_day: -186
+        weeks_unemployed: 3
+      two_left: &paid
+        <<: *claim
+        unemployment_insurance_benefits_already_paid: 20_040
+      remainder: {<<: *paid, unemployment_insurance_benefits_already_paid: 20_874}
+      exhausted: {<<: *paid, unemployment_insurance_benefits_already_paid: 21_710}
+      excess: {<<: *paid, unemployment_insurance_benefits_already_paid: 21_711}
+      two_weeks: {<<: *paid, weeks_unemployed: 2}
+      last_dollar: {<<: *paid, weeks_unemployed: 2, unemployment_insurance_benefits_already_paid: 20_874}
+      waiting: &unpaid
+        <<: *claim
+        weeks_unemployed: 1
+        unemployment_insurance_benefits_already_paid: 0
+      served: {<<: *unpaid, hi_ui_waiting_week_served: true}
+      partial: {<<: *paid, weeks_unemployed: 1, hi_ui_gross_weekly_earnings: 300}
+    households:
+      first: {members: [unknown], state_code: HI}
+      second: {members: [two_left, remainder, exhausted, excess, two_weeks, last_dollar, waiting, served, partial], state_code: HI}
+    tax_units:
+      first: {members: [unknown]}
+      second: {members: [two_left, remainder, exhausted, excess, two_weeks, last_dollar, waiting, served, partial]}
+  output:
+    # Missing history keeps 2 * 868. 26 * 835 less prior payments
+    # leaves 1,670, 836 or zero. Partial = 835 - (300 - 150).
+    hi_ui: [1_736, 1_670, 836, 0, 0, 1_670, 836, 0, 835, 685]
+
+- name: Hawaii last eligible week of a 53-week claim spanning two January boundaries
+  period: 2026
+  input:
+    state_code: HI
+    hi_ui_high_quarter_wages: 30_000
+    hi_ui_base_period_wages: 90_000
+    hi_ui_quarters_with_wages: 3
+    unemployment_insurance_benefit_year_start_day: -368
+    unemployment_insurance_benefits_already_paid: 800
+    weeks_unemployed: 1
+  # December 29, 2024 start, one payable week ending January 3, 2026.
+  output: {hi_ui: 796}
