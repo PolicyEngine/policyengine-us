@@ -3,6 +3,10 @@ from policyengine_us.variables.gov.states.ga.dfcs.liheap.eligibility._ga_liheap_
     ga_liheap_has_direct_payment_route,
     ga_liheap_has_electric_vendor_route,
 )
+from policyengine_us.variables.gov.states.ga.dfcs.liheap.payment.ga_liheap_lower_income import (
+    level_one,
+    senior_amount,
+)
 
 
 class ga_liheap_matrix_amount(Variable):
@@ -20,6 +24,7 @@ class ga_liheap_matrix_amount(Variable):
         # PDF pages 4, 57, 89
         "https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=4",
         "https://liheapch.acf.gov/docs/2024/benefits-matricies/GA_BenefitMatrix_2024.pdf",
+        "https://liheapch.acf.gov/docs/2023/benefits-matricies/GA_BenefitMatrix_2023.pdf",
         # Tallatoona Community Action Partnership LIHEAP page: the primary heating
         # source "may be one of the following: electric, kerosene, natural gas,
         # propane, wood".
@@ -28,7 +33,7 @@ class ga_liheap_matrix_amount(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.liheap.payment
-        lower_income = spm_unit("ga_liheap_lower_income", period)
+        lower_income = level_one(spm_unit, period, parameters)
         heating_type = spm_unit("heating_type", period)
         fuel = heating_type.possible_values
         base_amounts = [
@@ -85,4 +90,8 @@ class ga_liheap_matrix_amount(Variable):
         # fuels gets the lowest award ($500 in FY2026 Level I) with no separate bill and
         # $0 once it reports an electric or main heating fuel bill. The unspecified
         # default is tracked in #9754.
-        return where(base > 0, base + lower_income * p.lower_income_uplift, 0)
+        amount = max_(
+            base + lower_income * p.lower_income_uplift,
+            senior_amount(spm_unit, period, parameters),
+        )
+        return where(base > 0, amount, 0)

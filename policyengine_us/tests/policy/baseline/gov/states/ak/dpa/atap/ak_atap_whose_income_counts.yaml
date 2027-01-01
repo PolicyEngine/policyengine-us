@@ -1,0 +1,532 @@
+# Annual earnings, monthly outputs. For two, pay (1,908 - countable) * 821 / 1,908.
+- name: Grown dependent's wages are outside gross income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      mother: &mother {age: 45, person_id: 1}
+      # Without a role the tax unit can infer a spouse even in a separate marital unit.
+      adult: &adult
+        <<: &earner {age: 19, person_id: 2, employment_income_before_lsr: 7_200}
+        is_tax_unit_dependent: true
+      child: &child {age: 10, person_id: 3}
+    marital_units:
+      m: {members: [mother]}
+      a: {members: [adult]}
+      c: {members: [child]}
+    spm_units:
+      unit: {members: [mother, adult, child]}
+    tax_units:
+      return: {members: [mother, adult, child]}
+    households:
+      home: {members: [mother, adult, child], state_code: AK}
+  output:
+    ak_atap_gross_income: 0  # 600 - 600 under 7 AAC 45.325(c).
+
+- name: Grown dependent with monthly wages of $600
+  period: 2026-01
+  absolute_error_margin: 1
+  input: *home
+  output:
+    ak_atap: 821  # 1,908 * 821 / 1,908.
+
+- name: Grown dependent's wages would otherwise exceed need
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, employment_income_before_lsr: 24_000}
+  output:
+    ak_atap: 821  # Exclude all 2,000 before comparing income to 1,908.
+
+- name: Only the mother's wages enter countable income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &working
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income_before_lsr: 9_600}
+  output:
+    ak_atap_countable_income: 710  # 800 - 90.
+
+- name: Working mother with a working grown dependent
+  period: 2026-01
+  absolute_error_margin: 1
+  input: *working
+  output:
+    ak_atap: 515.49  # (1,908 - 710) * 821 / 1,908.
+
+- name: Grown dependent receives Social Security
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 19, person_id: 2, is_tax_unit_dependent: true, social_security: 6_000}
+  output:
+    ak_atap: 821  # Exclude 500 of 500 unearned.
+
+- name: Outside child support cannot offset the mother's interest
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 19, person_id: 2, is_tax_unit_dependent: true, child_support_received: 1_200}
+      mother: {<<: *mother, interest_income: 3_000}
+  output:
+    # Remove 100 before computing the exclusion, leaving 250 - min(0, 50).
+    ak_atap_gross_income: 250
+    ak_atap_countable_unearned_income: 250
+
+- name: Separate filer names a co-resident mother
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *earner, parent_1_id: 1}
+    tax_units: &separate
+      family: {members: [mother, child]}
+      own: {members: [adult]}
+  output:
+    ak_atap: 821  # Parent link excludes 600, leaving zero.
+
+- name: Separate filer without a link could be a partner
+  period: 2026-01
+  absolute_error_margin: 1
+  input: &unlinked
+    <<: *home
+    people:
+      <<: *people
+      adult: *earner
+    tax_units: *separate
+  output:
+    ak_atap: 601.55  # Count 600 - 90 = 510.
+
+- name: Eleven years between the children
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 8}
+  output:
+    ak_atap: 821  # 19 - 8 < 12, so exclude 600.
+
+- name: Twelve years apart with both parents unknown
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 7}
+  output:
+    ak_atap: 601.55  # 19 - 7 = 12, count 600 - 90.
+
+- name: Twelve years apart with both parents identified
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 7, parent_1_id: 1, parent_2_id: 99}
+  output:
+    ak_atap: 821  # Neither parent is person 2, so exclude 600.
+
+- name: Twelve years apart with only one parent identified
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 7, parent_1_id: 1}
+  output:
+    ak_atap: 601.55  # Possible second parent, count 600 - 90.
+
+- name: Default K-12 attendance excludes pupil wages from gross income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &school
+    people:
+      mother: *mother
+      pupil: &pupil {age: 16, employment_income_before_lsr: 7_200}
+    marital_units:
+      m: {members: [mother]}
+      p: {members: [pupil]}
+    spm_units:
+      unit: {members: [mother, pupil]}
+    tax_units:
+      return: {members: [mother, pupil]}
+    households:
+      home: {members: [mother, pupil], state_code: AK}
+  output:
+    ak_atap_gross_income: 0  # 600 - 600 under 7 AAC 45.475.
+
+- name: Pupil or school leaver with attendance omitted
+  period: 2026-01
+  absolute_error_margin: 1
+  input: *school
+  output:
+    ak_atap: 821  # Imputed attendance leaves zero countable earnings.
+
+- name: Teenager reported out of school
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *school
+    people:
+      mother: *mother
+      pupil: {<<: *pupil, is_in_k12_school: false}
+  output:
+    ak_atap: 601.55  # Count 600 - 90 = 510.
+
+- name: Part-time pupil
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *school
+    people:
+      mother: {<<: *mother, is_full_time_student: false}
+      pupil: {<<: *pupil, is_full_time_student: false}
+  output:
+    ak_atap: 821  # Part-time attendance also excludes all 600.
+
+- name: Secondary pupil aged eighteen
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *school
+    people:
+      mother: *mother
+      pupil: {<<: *pupil, age: 18, is_in_secondary_school: true}
+  output:
+    ak_atap: 821  # 18 < 19 in secondary school, disregard 600.
+
+- name: Pupil wages would take gross income over 185 percent of need
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &limit
+    <<: *school
+    people:
+      mother: {<<: *mother, employment_income_before_lsr: 18_000}
+      pupil: {<<: *pupil, employment_income_before_lsr: 24_500}
+  output:
+    ak_atap_gross_income: 1_500  # 18,000 / 12 < 3,529.80.
+    ak_atap_countable_income: 1_410  # 1,500 - 90.
+
+- name: Pupil disregard restores eligibility
+  period: 2026-01
+  absolute_error_margin: 1
+  input: *limit
+  output:
+    ak_atap: 214.29  # (1,908 - 1,410) * 821 / 1,908.
+
+- name: Grown dependent and unrelated couple in separate households
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    people:
+      <<: *people
+      worker: &worker {age: 45, employment_income_before_lsr: 9_600}
+      spouse: &spouse {age: 45}
+      kid: &kid {age: 8}
+    marital_units:
+      m: {members: [mother]}
+      a: {members: [adult]}
+      c: {members: [child]}
+      pair: {members: [worker, spouse]}
+      k: {members: [kid]}
+    spm_units: &groups
+      first: {members: [mother, adult, child]}
+      second: {members: [worker, spouse, kid]}
+    tax_units: *groups
+    households:
+      one: &one {members: [mother, adult, child], state_code: AK}
+      two: &two {members: [worker, spouse, kid], state_code: AK}
+  output:
+    ak_atap: [821, 515.49]  # Count zero and 800 - 90 respectively.
+
+- name: Unrelated couple first and grown dependent second
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    people:
+      worker: *worker
+      spouse: *spouse
+      kid: *kid
+      mother: *mother
+      adult: *adult
+      child: *child
+    marital_units:
+      pair: {members: [worker, spouse]}
+      k: {members: [kid]}
+      m: {members: [mother]}
+      a: {members: [adult]}
+      c: {members: [child]}
+    spm_units: &reversed
+      first: {members: [worker, spouse, kid]}
+      second: {members: [mother, adult, child]}
+    tax_units: *reversed
+    households:
+      first: *two
+      second: *one
+  output:
+    ak_atap: [515.49, 821]  # Count 800 - 90 and zero respectively.
+
+- name: Grown dependent reports a child of their own
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, own_children_in_household: 1}
+  output:
+    ak_atap: 601.55  # Parent's countable wages are 600 - 90.
+
+- name: Husband's wages count
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *earner, age: 45}
+    marital_units:
+      couple: {members: [mother, adult]}
+      c: {members: [child]}
+  output:
+    ak_atap: 601.55  # Spouse contributes 600 - 90.
+
+- name: Unmarried partner on a separate return
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *unlinked
+    people:
+      <<: *people
+      adult: {<<: *earner, age: 40}
+  output:
+    ak_atap: 601.55  # Potential parent contributes 600 - 90.
+
+- name: Working pupil named as a baby's parent
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      adult: {<<: *earner, age: 17}
+      child: {<<: *child, age: 0, parent_1_id: 2}
+  output:
+    ak_atap: 601.55  # Parent's wages count, leaving 600 - 90.
+
+- name: Pupil's interest counts
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *school
+    people:
+      mother: *mother
+      pupil: {age: 16, interest_income: 3_000}
+  output:
+    ak_atap: 713.43  # (1,908 - 250) * 821 / 1,908.
+
+- name: Washington household has no Alaska payment
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    households:
+      home: {members: [mother, adult, child], state_code: WA}
+  output:
+    ak_atap: 0  # Outside Alaska, no ATAP.
+
+- name: Part-time secondary pupil aged eighteen with high wages
+  period: 2026-01
+  absolute_error_margin: 1
+  input: &eighteen
+    <<: *school
+    people:
+      mother: {age: 42}
+      pupil: &part_time
+        <<: &finisher
+          age: 18
+          employment_income_before_lsr: 25_200
+          is_in_secondary_school: true
+          is_tax_unit_dependent: true
+        is_full_time_student: false
+  output:
+    ak_atap: 0  # 45 CFR 260.30: no child in the unit. 2,100 - 90 > 1,908.
+
+- name: Full-time secondary pupil aged eighteen with high wages
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *eighteen
+    people:
+      mother: {age: 42}
+      pupil: {<<: *finisher, is_full_time_student: true}
+  output:
+    ak_atap: 821  # Disregard all 2,100, leaving 1,908 * 821 / 1,908.
+
+- name: Part-time secondary pupil aged seventeen with high wages
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *eighteen
+    people:
+      mother: {age: 42}
+      pupil: {<<: *part_time, age: 17}
+  output:
+    ak_atap: 821  # Under 18, part-time attendance also excludes all 2,100.
+
+- name: Part-time pupil of eighteen beside a pupil without an entry
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    people:
+      mother: &parent {age: 42}
+      pupil: *part_time
+      father: *parent
+      senior: *finisher
+    marital_units:
+      m: {members: [mother]}
+      p: {members: [pupil]}
+      f: {members: [father]}
+      s: {members: [senior]}
+    spm_units: &two_schools
+      first: {members: [mother, pupil]}
+      second: {members: [father, senior]}
+    tax_units: *two_schools
+    households:
+      first: {members: [mother, pupil], state_code: AK}
+      second: {members: [father, senior], state_code: AK}
+  output:
+    ak_atap: [0, 821]  # As when calculated separately.
+
+- name: Pupil without an entry beside a part-time pupil of eighteen
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    people:
+      father: *parent
+      senior: *finisher
+      mother: *parent
+      pupil: *part_time
+    marital_units:
+      f: {members: [father]}
+      s: {members: [senior]}
+      m: {members: [mother]}
+      p: {members: [pupil]}
+    spm_units: &schools_reversed
+      first: {members: [father, senior]}
+      second: {members: [mother, pupil]}
+    tax_units: *schools_reversed
+    households:
+      first: {members: [father, senior], state_code: AK}
+      second: {members: [mother, pupil], state_code: AK}
+  output:
+    ak_atap: [821, 0]  # As when calculated separately.
+
+- name: Grown dependent who hands their Social Security to the mother
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult:
+        age: 19
+        person_id: 2
+        is_tax_unit_dependent: true
+        social_security: 4_800
+        ak_atap_outside_grown_child: false
+  output:
+    ak_atap: 648.88  # 45.325(c) counts the 400: (1,908 - 400) * 821 / 1,908.
+
+- name: Husband without role entries alone
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    people:
+      mother: *mother
+      adult: &husband {<<: *earner, age: 40}
+      child: &linked_child {<<: *child, parent_1_id: 1, parent_2_id: 9}
+    spm_units: &alone
+      first: &with_child {members: [mother, adult, child]}
+    tax_units: *alone
+    households:
+      first: *one
+  output:
+    # 7 AAC 45.325(b), 45.480(a) and 45.525: (1,908 - (7,200 / 12 - 90)) * 821 / 1,908.
+    ak_atap: 601.5503
+
+- name: Husband without role entries beside a couple with entered roles
+  period: 2026-01
+  absolute_error_margin: 1
+  input: &beside_couple
+    people: &both_homes
+      mother: *mother
+      adult: *husband
+      child: *linked_child
+      filer: &filer {age: 45, is_tax_unit_head: true}
+      partner: &partner {age: 40, is_tax_unit_spouse: true}
+    spm_units: &both_units
+      first: *with_child
+      second: &childless {members: [filer, partner]}
+    tax_units: *both_units
+    households:
+      first: *one
+      second: &other_home {members: [filer, partner], state_code: AK}
+  output:
+    ak_atap: [601.5503, 0]  # Same $510 countable income as alone. No child in the second home.
+
+- name: Couple with entered roles beside a husband without role entries
+  period: 2026-01
+  absolute_error_margin: 1
+  input: &couple_first
+    people: &homes_reversed
+      filer: *filer
+      partner: *partner
+      mother: *mother
+      adult: *husband
+      child: *linked_child
+    spm_units: &units_reversed
+      first: *childless
+      second: *with_child
+    tax_units: *units_reversed
+    households:
+      first: *other_home
+      second: *one
+  output:
+    ak_atap: [0, 601.5503]  # No child first, then the same $510 countable income.
+
+- name: Grown dependent beside a couple with role entries
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *beside_couple
+    people: {<<: *both_homes, adult: *adult}
+  output:
+    ak_atap: [821, 0]  # 45.325(c) excludes all $600, leaving the full payment. No child second.
+
+- name: Couple with role entries beside a grown dependent
+  period: 2026-01
+  absolute_error_margin: 1
+  input:
+    <<: *couple_first
+    people: {<<: *homes_reversed, adult: *adult}
+  output:
+    ak_atap: [0, 821]  # No child first, then the full payment after excluding $600.

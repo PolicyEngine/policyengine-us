@@ -19,7 +19,8 @@ class wy_ssp(Variable):
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=7",
     )
 
-    def formula(person, period, parameters):
+    def formula_2015(person, period, parameters):
+        # The model has no rate before 2015 and pays nothing then.
         p = parameters(period).gov.states.wy.health.ssp
         rates = p.amount_by_living_arrangement
         own = rates.OWN_HOUSEHOLD
