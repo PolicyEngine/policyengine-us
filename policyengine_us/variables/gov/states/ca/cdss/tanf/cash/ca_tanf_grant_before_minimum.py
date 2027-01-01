@@ -11,6 +11,9 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_count
     recipient_income,
     yearly_income,
 )
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_earned_income_person import (
+    earned_in_month,
+)
 
 HALF_CENTS_PER_DOLLAR = 200
 ONE_CENT = 0.01
@@ -46,7 +49,7 @@ def monthly_income(spm_unit, period, parameters, annual_amount, has_other_adult)
     months = year.get_subperiods(MONTH)
     earnings = [
         spm_unit.sum(
-            np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100)
+            np.rint(earned_in_month(person, month, parameters).astype(float) * 100)
         )
         for month in months
     ]

@@ -1,1 +1,0 @@
-Corrected Illinois Health Benefits for Workers with Disabilities income eligibility from April 2022 for adults living with parents, adult children or other relatives. The income test and family size now include the applicant, spouse and children under 18, counting only unearned income for those children.

@@ -1,1 +1,0 @@
-New Jersey cash aid now excludes a parent's sister, mother or unmarried partner when no child qualifies by immigration status. In 2026, annual aid for a citizen mother and her undocumented child falls from $5,100 to $2,568 when they live with her sister and rises from $0 to $2,568 when they live with the child's grandmother who receives a $1,000 monthly pension.

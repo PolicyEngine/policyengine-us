@@ -1,0 +1,213 @@
+# A relative who raises the children joins their unit if that gives the most aid
+# "considering the income" of the relative (MPP 82-828.121). The comparison takes the same
+# month's income as the grant (44-315.316). Tables: ACL 24-55 and ACL 26-66, page 7.
+- name: An aunt's pay from January to June decides whether she joins the unit.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, ca_tanf_earned_income_person: {2026-01: 1_680, 2026-02: 1_680, 2026-03: 1_680, 2026-04: 1_680, 2026-05: 1_680, 2026-06: 1_680, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 3, ca_tanf_earned_income_person: {2026-01: 1_084, 2026-02: 1_084, 2026-03: 1_084, 2026-04: 1_084, 2026-05: 1_084, 2026-06: 1_084, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+      aunt3: {age: 40, person_id: 5, ca_tanf_earned_income_person: {2026-01: 1_088, 2026-02: 1_088, 2026-03: 1_088, 2026-04: 1_088, 2026-05: 1_088, 2026-06: 1_088, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child3: {age: 7, person_id: 6, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+      c: {members: [aunt3, child3]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+      c: {members: [aunt3, child3], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [aunt3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The child alone gets 9 x $809 + 3 x $824 = $9,753. With the first aunt it would be
+    # 6 x ($930 - ($1,680 - $600) / 2) + 3 x $930 + 3 x $947 = $7,971, with the second
+    # 6 x ($930 - $242) + $5,631 = $9,759 and with the third 6 x ($930 - $244) + $5,631 =
+    # $9,747.
+    ca_tanf_is_assistance_unit_member: [false, true, true, true, false, true]
+    ca_tanf: [9_753, 9_759, 9_753]
+
+- name: An aunt's pay entered for the year counts like her wages.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, ca_tanf_earned_income_person: 24_000}
+      older1: {age: 9, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      younger1: {age: 4, person_id: 3, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 4, ca_tanf_earned_income_person: 8_400}
+      child2: {age: 7, person_id: 5, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, older1, younger1]}
+      b: {members: [aunt2, child2]}
+    spm_units:
+      a: {members: [aunt1, older1, younger1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, older1, younger1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Two children alone, 9 x $1,039 + 3 x $1,058. The second aunt stays in, and
+    # ($700 - $600) / 2 = $50 a month of her pay count: $11,211 - 12 x $50.
+    ca_tanf: [12_525, 10_611]
+
+- name: An aunt's pay entered for every month counts like her wages.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, ca_tanf_earned_income_person: {2026-01: 2_000, 2026-02: 2_000, 2026-03: 2_000, 2026-04: 2_000, 2026-05: 2_000, 2026-06: 2_000, 2026-07: 2_000, 2026-08: 2_000, 2026-09: 2_000, 2026-10: 2_000, 2026-11: 2_000, 2026-12: 2_000}}
+      older1: {age: 9, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      younger1: {age: 4, person_id: 3, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, older1, younger1]}
+    spm_units:
+      a: {members: [aunt1, older1, younger1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, older1, younger1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The same aunt with $2,000 in every month.
+    ca_tanf: 12_525
+
+- name: Entries for six months leave the other months to the yearly wages.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, employment_income: 8_400, ca_tanf_earned_income_person: {2026-01: 1_680, 2026-02: 1_680, 2026-03: 1_680, 2026-04: 1_680, 2026-05: 1_680, 2026-06: 1_680}}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 3, employment_income: 0, ca_tanf_earned_income_person: {2026-01: 1_680, 2026-02: 1_680, 2026-03: 1_680, 2026-04: 1_680, 2026-05: 1_680, 2026-06: 1_680}}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # $1,680 a month until June is enough to keep both out, as in the first case.
+    ca_tanf_is_assistance_unit_member: [false, true, false, true]
+    ca_tanf: [9_753, 9_753]
+
+- name: A mother's monthly pay leaves the aunts after her as they are.
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, ca_tanf_earned_income_person: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      boy: {age: 7, person_id: 2, parent_1_id: 1}
+      aunt1: {age: 40, person_id: 3, employment_income: 24_000}
+      child1: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 5, employment_income: 8_400}
+      child2: {age: 7, person_id: 6, parent_1_id: 901, parent_2_id: 902}
+      aunt3: {age: 40, person_id: 7}
+      child3: {age: 7, person_id: 8, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      m: {members: [mother, boy]}
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+      c: {members: [aunt3, child3]}
+    spm_units:
+      m: {members: [mother, boy], is_tanf_enrolled: true}
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+      c: {members: [aunt3, child3], is_tanf_enrolled: true}
+    households:
+      m: {members: [mother, boy], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [aunt3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Core stores zero for the aunts' pay. $9,411 as in ca_tanf.yaml. The first aunt's pay
+    # keeps her out, $50 a month of the second aunt's count, and the third has none.
+    ca_tanf: [9_411, 9_753, 10_611, 11_211]
+
+- name: A mother's monthly pay leaves the aunts before her as they are.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, employment_income: 24_000}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 3, employment_income: 8_400}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+      aunt3: {age: 40, person_id: 5}
+      child3: {age: 7, person_id: 6, parent_1_id: 901, parent_2_id: 902}
+      mother: {age: 35, person_id: 7, ca_tanf_earned_income_person: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      boy: {age: 7, person_id: 8, parent_1_id: 7}
+    tax_units:
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+      c: {members: [aunt3, child3]}
+      m: {members: [mother, boy]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+      c: {members: [aunt3, child3], is_tanf_enrolled: true}
+      m: {members: [mother, boy], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      c: {members: [aunt3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      m: {members: [mother, boy], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The same amounts in the other order.
+    ca_tanf: [9_753, 10_611, 11_211, 9_411]
+
+- name: A child's entry doesn't hide the aunt's wages.
+  period: 2026
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, employment_income: 8_400}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902, ca_tanf_earned_income_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+    tax_units:
+      a: {members: [aunt1, child1]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # $11,211 - 12 x $50.
+    ca_tanf: 10_611
+
+- name: An entry of earnings for a parent on SSI doesn't count.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, person_id: 1, receives_ssi: true, ca_tanf_earned_income_person: {2026-01: 1_680, 2026-02: 1_680, 2026-03: 1_680, 2026-04: 1_680, 2026-05: 1_680, 2026-06: 1_680, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child1: {age: 7, person_id: 2, parent_1_id: 1}
+    tax_units:
+      a: {members: [parent1, child1]}
+    spm_units:
+      a: {members: [parent1, child1], is_tanf_enrolled: true}
+    households:
+      a: {members: [parent1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-133.21 leaves out the income of a person on SSI: 9 x $809 + 3 x $824.
+    ca_tanf: 9_753
+
+- name: The disregard that rises in June 2020 counts in the comparison too.
+  period: 2020
+  input:
+    people:
+      aunt1: {age: 40, person_id: 1, employment_income: 6_000}
+      child1: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+      aunt2: {age: 40, person_id: 3, employment_income: 7_200}
+      child2: {age: 7, person_id: 4, parent_1_id: 901, parent_2_id: 902}
+    tax_units:
+      a: {members: [aunt1, child1]}
+      b: {members: [aunt2, child2]}
+    spm_units:
+      a: {members: [aunt1, child1], is_tanf_enrolled: true}
+      b: {members: [aunt2, child2], is_tanf_enrolled: true}
+    households:
+      a: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # With $500 a month 5 x ($696 - floor(($500 - $225) / 2)) + 7 x $696 = $7,667, more than
+    # 12 x $606 = $7,272 for the child alone. With $600 it would be 5 x ($696 - $187) +
+    # 7 x ($696 - $50) = $7,067.
+    ca_tanf_is_assistance_unit_member: [true, true, false, true]
+    ca_tanf: [7_667, 7_272]

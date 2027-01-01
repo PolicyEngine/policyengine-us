@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_tanf_grant_before_minimum import (
+    drop_cents,
+)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     family_roles,
     nonparent_relatives,
@@ -90,9 +93,6 @@ def relatives_left_out(person, period, parameters, child):
     # As in the grant, members without an eligible status take their share away.
     share_without = eligible_children / max_(children, 1)
     share_with = (eligible_children + eligible) / (children + 1)
-    # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
-    income = person("ca_tanf_own_countable_income", period).astype(float)
-    monthly_income = np.floor((income + HALF_CENT) / MONTHS_IN_YEAR)
     region1 = person.household("ca_tanf_region1", period)
     sources = parameters(period).gov.states.ca.cdss.tanf.cash.exempt
     qualifies = add(person, period, sources) > 0
@@ -101,6 +101,9 @@ def relatives_left_out(person, period, parameters, child):
     gain = np.zeros(person.count)
     for month in period.get_subperiods(MONTH):
         p = parameters(month).gov.states.ca.cdss.tanf.cash
+        # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
+        income = person("ca_tanf_own_countable_income", month)
+        monthly_income = drop_cents(income * MONTHS_IN_YEAR)
         # With the relative unaided, the children get the higher table (89-110.23).
         without = table_amount(p.monthly_payment, region1, children, unaided)
         maximum = table_amount(p.monthly_payment, region1, children + 1, qualifies)

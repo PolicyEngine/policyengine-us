@@ -8,8 +8,10 @@ class disability_benefits_from_federal_plan(Variable):
     unit = USD
     documentation = (
         "The part of disability_benefits that a federal civilian employee plan "
-        "pays, such as disability retirement under FERS or CSRS. Include this "
-        "amount in disability_benefits. Before minimum retirement age, the "
+        "pays as disability retirement, for example under FERS or CSRS. "
+        "Include this amount in disability_benefits. Leave out temporary "
+        "disability pay from a job the person still holds: enter that in "
+        "disability_benefits alone. Before minimum retirement age, the "
         "taxable part also goes in "
         "disability_benefits_before_minimum_retirement_age. Leave out military "
         "disability retired pay (disability_benefits_from_military_plan), "

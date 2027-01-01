@@ -278,7 +278,9 @@
   output:
     ca_tanf_exempt: false
     ca_tanf_assistance_unit_size: 3
-    ca_tanf: 14_100  # The model keeps January's $1,175 for two aided adults.
+    # The model keeps January's $1,175 for two aided adults. By MPP 82-808.5 and 82-828.21
+    # only one of them can join, $11,211.
+    ca_tanf: 14_100
 
 # MPP 89-110.23, Example 4. An unaided non-parent caretaker qualifies.
 - name: Kinship care with both spouses outside the assistance unit.
