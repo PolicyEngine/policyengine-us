@@ -92,6 +92,14 @@ def amount_in_whole_cents(person, period, parameters, name):
     amount = reconstructed_amount(person, period, parameters, name)
     if name == "total_unemployment_compensation":
         return relative_unemployment_compensation(person, period, parameters, amount)
+    if name == "rental_income":
+        # The relative test adds positive sources. Restore reported expenses
+        # once, after flooring losses, as dependent_gross_income does. The
+        # own-return calculations use reconstructed_amount for net rent.
+        expenses = reconstructed_amount(
+            person, period, parameters, "dependent_gross_income_expense_add_back"
+        )
+        return max_(0, amount) + expenses
     return amount
 
 
