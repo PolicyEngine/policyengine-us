@@ -76,3 +76,71 @@
   output:
     # Only the second child qualifies for 660 - 74.
     ut_ccap: [0.0000, 586.0000]
+
+- name: A child turning two in November receives the infant rate through October
+  period: 2026-10
+  input:
+    <<: *single
+    people:
+      parent: *worker
+      child: &turning_two
+        <<: *annual_thirteen
+        age: {2026: 2}
+        monthly_age: {2026-10: 1, 2026-11: 2, 2026-12: 2}
+  output:
+    # Table 5, tier 4: min(1,300, 1,230) - 74, then min(1,300, 992) - 74.
+    ut_ccap: {2026-10: 1_156.0000, 2026-11: 918.0000, 2026-12: 918.0000}
+
+- name: A child with only a yearly age of two receives the two-year-old rate alone
+  period: 2026-10
+  input:
+    <<: *single
+    people:
+      parent: *worker
+      child: &annual_two
+        <<: *annual_thirteen
+        age: {2026: 2}
+  output:
+    # 992 - 74 = 918.
+    ut_ccap: 918.0000
+
+- name: A one-year-old applies beside a family reporting only yearly age two
+  period: 2026-10
+  input:
+    <<: *pair
+    people:
+      parent: *worker
+      child: *turning_two
+      other: *worker
+      other_child: *annual_two
+  output:
+    # 1,230 - 74 and 992 - 74.
+    ut_ccap: [1_156.0000, 918.0000]
+
+- name: The family reporting only yearly age two applies first
+  period: 2026-10
+  input:
+    <<: *pair
+    people:
+      parent: *worker
+      child: *annual_two
+      other: *worker
+      other_child: *turning_two
+  output:
+    # 992 - 74 and 1,230 - 74.
+    ut_ccap: [918.0000, 1_156.0000]
+
+- name: A newborn's entered zero overrides a conflicting yearly age for eligibility and rates
+  period: 2026-10
+  input:
+    <<: *single
+    people:
+      parent: *worker
+      child:
+        <<: *annual_thirteen
+        monthly_age: {2026-10: 0}
+  output:
+    # Zero is under both 13 and 2, so the infant cap applies: 1,230 - 74.
+    ut_ccap_age_and_status_eligible_child: [false, true]
+    ut_ccap_age_group: [SCHOOL_AGE, UNDER_TWO]
+    ut_ccap: 1_156.0000
