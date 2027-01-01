@@ -36,20 +36,23 @@ class nm_ccap_income_eligible(Variable):
         # LFC brief). fpl_limit.initial / .continuation carry those operative
         # values by date, so this formula uses whichever ceiling was in force.
         countable_income = spm_unit("nm_ccap_countable_income", period)
-        # 8.9.3.11.C: exclude independent adults outside the CCAP family.
+        # 8.9.3.11.C: grandparents can count even when their income does not.
         size = spm_unit.sum(
             people_who_count(spm_unit.members, period, for_family_size=True)
         )
         state_group = spm_unit.household("state_group_str", period.this_year)
         guideline = fpg(size, state_group, period.this_year, parameters)
         enrolled = spm_unit("nm_ccap_enrolled", period)
-        income_limit = guideline * where(
-            enrolled, p.fpl_limit.continuation, p.fpl_limit.initial
-        )
+        rate = where(enrolled, p.fpl_limit.continuation, p.fpl_limit.initial)
+        income_limit = guideline * rate
         # Compare annual cents. Dividing the guideline before applying
         # the continuation rate can put the inclusive limit below income.
         income_cents = np.rint(countable_income.astype(np.float64) * 12 * 100)
         fpl_eligible = income_cents <= np.rint(income_limit * 100)
+        # At high incomes the stored monthly amount can round up by
+        # more than half an annual cent. Preserve the monthly test too.
+        monthly_limit = (guideline / 12).astype(np.float32) * rate
+        fpl_eligible |= countable_income <= monthly_limit
         # 8.15.2.9.D Priority 2 (8.9.3.9.D from 2022-11-01): families
         # transitioning off TANF need not meet the income test.
         # is_tanf_enrolled is a bare input that breaks the CCAP <-> TANF
