@@ -1,1 +1,1 @@
-Apply Washington Cascade Care Savings limits to each month's premium and estimate only missing months.
+Apply Washington Cascade Care Savings limits to reported monthly premiums, estimate only missing months, and use reported bronze quotes from 2027. Keep payer entries local to each household and exclude nonpaying visa students from the subsidy while retaining covered children beyond the three-child premium limit.

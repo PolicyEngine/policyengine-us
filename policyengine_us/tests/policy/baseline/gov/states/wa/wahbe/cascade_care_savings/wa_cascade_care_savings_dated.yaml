@@ -264,3 +264,31 @@
     <<: *three
     tax_units: {missing: *missing27, zero: *zero27, low: *low27}
   output: {wa_cascade_care_savings: [1010.0000, 185.0000, 735.0000]}
+
+- name: Separate visa filer with students aged twenty and twenty-two beside a paying family
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &two_students
+    people:
+      filer: &younger {<<: *visa, age: 48, employment_income: 50_000}
+      first: {<<: *student, age: 20}
+      second: {<<: *student, age: 22}
+      buyer: *younger
+      third: *paying
+      fourth: {<<: *paying, age: 22}
+    households:
+      first: {<<: *home, members: &one [filer, first, second]}
+      second: {<<: *home, members: &all [buyer, third, fourth]}
+    tax_units:
+      alone: &alone {members: *one, filing_status: SEPARATE}
+      together: &together {members: *all, filing_status: SEPARATE}
+  # Section 5(1)(c): 12 * 185 for the sole enrollee versus 3 * 12 * 185.
+  output: {wa_cascade_care_savings: [2220.0000, 6660.0000]}
+
+- name: Paying family before the separate visa filer with two nonpaying students
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_students
+    tax_units: {together: *together, alone: *alone}
+  output: {wa_cascade_care_savings: [6660.0000, 2220.0000]}
