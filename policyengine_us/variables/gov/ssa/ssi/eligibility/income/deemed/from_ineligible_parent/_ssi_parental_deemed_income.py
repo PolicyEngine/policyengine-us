@@ -14,8 +14,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
     ssi_budget_earned_in_month,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._deeming_parents import (
     _deeming_parents,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
     _with_spouse_unit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
@@ -158,7 +160,7 @@ def ssi_parental_deemed_income(
     # 416.1160(d): a parent's spouse who lives with the child is an ineligible
     # parent too, so a deeming spouse who files in another tax unit joins the
     # pool.
-    ineligible_parent, spouse, spouse_files_elsewhere, parental_allowance = (
+    ineligible_parent, spouse, spouse_files_elsewhere, parental_allowance, left = (
         _deeming_parents(
             person,
             period,
@@ -247,7 +249,7 @@ def ssi_parental_deemed_income(
     # The allocation total already reaches the children of a parent's spouse
     # who files in another tax unit, so it takes no spouse-unit addition.
     child_allocations = eligible_child * ssi_parental_child_allocation_total(
-        person, period, eligible_child, allocations
+        person, period, eligible_child, allocations, left
     )
     parental_allocations = eligible_child * parental_allowance
 
