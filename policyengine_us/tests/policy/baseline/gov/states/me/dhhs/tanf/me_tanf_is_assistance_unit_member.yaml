@@ -67,3 +67,66 @@
     households: {first: *answered_me, second: *blank_me}
   # Child-only 9 * 495 + 3 * 509, parent 9 * 686 + 3 * 705.
   output: {me_tanf: [5_982, 8_289]}
+
+- name: A wage earner and a farmer pay support beside a wage earner who pays none
+  period: 2026
+  input:
+    people:
+      worker: &worker {age: 35, employment_income_before_lsr: 12_000, child_support_expense: 3_840}
+      a: &eight {age: 8}
+      b: &five {age: 5}
+      farmer: &farmer {age: 35, farm_operations_income: 12_000, child_support_expense: 3_840}
+      c: *eight
+      d: *five
+      control: &control {age: 35, employment_income_before_lsr: 12_000}
+      e: *eight
+      f: *five
+    tax_units: &working
+      first: &wages {members: [worker, a, b]}
+      second: &farm {members: [farmer, c, d]}
+      third: &none {members: [control, e, f]}
+    spm_units: *working
+    households:
+      first: &wages_me {<<: *wages, state_code: ME}
+      second: &farm_me {<<: *farm, state_code: ME}
+      third: &none_me {<<: *none, state_code: ME}
+  # IV B(4)(b). (1,000 - 108) / 2 - 3,840 / 12 = 126, below 135.
+  # Caps 9 * 917 + 3 * 943. Without support 9 * (1,052 - 446) + 3 * (1,078 - 446).
+  output: {me_tanf: [11_082, 11_082, 7_350]}
+
+- name: A wage earner paying no support beside a farmer and a worker paying support
+  period: 2026
+  input:
+    people:
+      control: *control
+      e: *eight
+      f: *five
+      farmer: *farmer
+      c: *eight
+      d: *five
+      worker: *worker
+      a: *eight
+      b: *five
+    tax_units: &working_reverse {first: *none, second: *farm, third: *wages}
+    spm_units: *working_reverse
+    households: {first: *none_me, second: *farm_me, third: *wages_me}
+  # Without support 9 * 606 + 3 * 632. With support 9 * 917 + 3 * 943.
+  output: {me_tanf: [7_350, 11_082, 11_082]}
+
+- name: A worker with farm rent pays support and qualifies for a Step disregard
+  period: 2026
+  input:
+    people:
+      worker:
+        <<: *worker
+        farm_rent_income: 2_400
+        me_tanf_step_earnings_disregard: {2026-01: 750}
+      a: *eight
+      b: *five
+    household: *wages_me
+  # 320 covers 200 rent first. Step leaves 1,000 - 750 - 120 = 130,
+  # versus ordinary 446 - 120 = 326. January reaches the 917 cap.
+  output:
+    me_tanf_countable_unearned_income: {2026-01: 0.0000}
+    me_tanf_countable_earned_income: {2026-01: 130.0000, 2026-02: 326.0000}
+    me_tanf: {2026-01: 917, 2026-02: 726}

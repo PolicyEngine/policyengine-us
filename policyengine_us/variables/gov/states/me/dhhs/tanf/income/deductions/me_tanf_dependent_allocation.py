@@ -12,6 +12,19 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     returns_with_shared_needs,
     support_groups,
 )
+from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
+    counts_income,
+)
+
+
+def support_paid(person, period, parameters):
+    """Rule 120A IV B(4)(b). Only a counted adult's payments qualify."""
+    paid = person("child_support_expense", period.this_year).astype(float)
+    if not np.any(paid > 0):
+        return np.zeros(person.count)
+    limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
+    adult = person("age_in_month", period) >= limit.non_student
+    return where(adult & counts_income(person, period), max_(paid, 0) / 12, 0)
 
 
 class me_tanf_dependent_allocation(Variable):
@@ -83,6 +96,8 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     income = person("me_tanf_unearned_income_person", period).astype(float)
     if earned is not None:
         income = income + earned
+    # Income already reserved for support cannot fund a second allocation.
+    income = max_(income - support_paid(person, period, parameters), 0)
     # IV B(4)(a). Beside a supported spouse, each parent of a shared child
     # covers only their own spouse and children. IV E(5) limits two parents on
     # separate returns likewise if only one of them has the second child.

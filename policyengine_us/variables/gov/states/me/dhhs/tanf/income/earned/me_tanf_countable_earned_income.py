@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_dependent_allocation import (
     dependent_allocation,
+    support_paid,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
     counts_income,
@@ -16,11 +17,14 @@ class me_tanf_countable_earned_income(Variable):
     label = "Maine TANF countable earned income"
     unit = USD
     definition_period = MONTH
-    reference = ("https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=4",)
+    reference = (
+        "https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=4",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=4",
+    )
     defined_for = StateCode.ME
 
     def formula(spm_unit, period, parameters):
-        return _income_after_ordinary_disregard(spm_unit, period)
+        return _income_after_ordinary_disregard(spm_unit, period, parameters)
 
     def formula_2019_10_01(spm_unit, period, parameters):
         unearned_part = dependent_allocation(spm_unit, period, parameters)
@@ -35,7 +39,7 @@ class me_tanf_countable_earned_income(Variable):
             dependent_allocation(spm_unit, period, parameters, earned),
         )
         ordinary_income = _income_after_ordinary_disregard(
-            spm_unit, period, allocation - unearned_part
+            spm_unit, period, parameters, allocation - unearned_part
         )
         disregard = spm_unit.members("me_tanf_step_earnings_disregard", period)
         return _compare_step_income(
@@ -63,7 +67,7 @@ def _compare_step_income(
         spm_unit, period, parameters, step_person_income
     )
     step_income = max_(
-        spm_unit.sum(step_person_income * counts_income(spm_unit.members, period))
+        _after_support(spm_unit, period, parameters, step_person_income)
         - (step_allocation - unearned_part)
         - care_deduction,
         0,
@@ -84,14 +88,26 @@ def _compare_step_income(
     return where(use_step, step_income, ordinary_income)
 
 
-def _income_after_ordinary_disregard(spm_unit, period, allocation=0):
+def _after_support(spm_unit, period, parameters, earned):
+    person = spm_unit.members
+    paid = support_paid(person, period, parameters)
+    if np.any(paid > 0):
+        # IV B(4)(b). Use only the balance left after the payer's unearned income.
+        unearned = person("me_tanf_unearned_income_person", period)
+        earned = max_(earned - max_(paid - unearned, 0), 0)
+    return spm_unit.sum(earned * counts_income(person, period))
+
+
+def _income_after_ordinary_disregard(spm_unit, period, parameters, allocation=0):
     # Per 22 M.R.S. Section 3762(3)(B)(7-D):
     # Each employed person gets $108 flat + 50% disregard (applied per person)
     # Then child care deduction applies at household level
     person = spm_unit.members
-    earned_after_disregard = spm_unit.sum(
-        person("me_tanf_earned_income_after_disregard_person", period)
-        * counts_income(person, period)
+    earned_after_disregard = _after_support(
+        spm_unit,
+        period,
+        parameters,
+        person("me_tanf_earned_income_after_disregard_person", period),
     )
 
     # Subtract child care deduction (work-related expense)

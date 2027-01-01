@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_dependent_allocation import (
     dependent_allocation,
+    support_paid,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_support_ties_known import (
     dependent_children,
@@ -39,6 +40,8 @@ class me_tanf_countable_unearned_income(Variable):
         p = parameters(period).gov.states.me.dhhs.tanf
         person = spm_unit.members
         income = person("me_tanf_unearned_income_person", period)
+        # Rule 120A IV B(4)(b). Apply support once, to its payer only.
+        income = max_(income - support_paid(person, period, parameters), 0)
         unearned = spm_unit.sum(where(counts_income(person, period), income, 0))
         allocated = dependent_allocation(spm_unit, period, parameters)
         # Apply the monthly disregard once per unit. An adult's unused
