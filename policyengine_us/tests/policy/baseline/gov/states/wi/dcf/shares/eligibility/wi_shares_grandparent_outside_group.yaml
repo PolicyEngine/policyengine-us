@@ -1,0 +1,413 @@
+# Wisconsin Shares Handbook §§ 4.1 (Example 1), 6.1 and 18.2.
+# Adams County care costs $12,000 / 12 = $1,000, below both caps.
+- name: Case 1a, retired grandmother files alone.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &home
+    people: &three
+      mother: &mother
+        age: {2026: 30}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 3}
+        employment_income: {2026: 30_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+      child: &child
+        age: {2026: 2}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+        tax_unit_role_input: {2026: DEPENDENT}
+      adult: &adult
+        age: {2026: 68}
+        person_id: {2026: 3}
+        # The wage-only examples have no SSI, even when eligible by age.
+        takes_up_ssi_if_eligible: {2026: false}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        tax_unit_role_input: {2026: HEAD}
+    tax_units:
+      parent: &pair {members: [mother, child]}
+      separate: &single {members: [adult]}
+    marital_units:
+      m: &m {members: [mother]}
+      c: &c {members: [child]}
+      a: *single
+    spm_units:
+      group: &all {members: [mother, child, adult]}
+    households:
+      house: &house
+        <<: *all
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  # $30,000 / $21,640 = 138.6%. $1,000 - $1.47 x 152 = $776.56.
+  output: &paid {wi_shares: 776.5600}
+
+- name: Case 1b, mother and child alone.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &alone
+    people: {mother: *mother, child: *child}
+    tax_units: {parent: *pair}
+    marital_units: {m: *m, c: *c}
+    spm_units: {group: *pair}
+    households:
+      house: {<<: *house, members: [mother, child]}
+  # Same two people count. $1,000 - $1.47 x 152.
+  output: *paid
+
+- name: Case 2a, grandmother earns another $30,000.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      adult:
+        <<: *adult
+        employment_income: {2026: 30_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+  # Exclude her wages. $30,000 / $21,640 gives $1,000 - $1.47 x 152.
+  output: *paid
+
+- name: Case 2b, grandmother earns $12,000.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      adult:
+        <<: *adult
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+  # Remove $12,000 and one person. $1,000 - $1.47 x 152.
+  output: *paid
+
+- name: Case 3a, just below the two-person limit.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      mother: {<<: *mother, employment_income: {2026: 43_200}}
+  # $43,200 / $21,640 = 199.6%. $1,000 - $2.34 x 152.
+  output: &top {wi_shares: 644.3200}
+
+- name: Case 3b, just above the two-person limit.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      mother: {<<: *mother, employment_income: {2026: 43_300}}
+  # $43,300 > 2 x $21,640.
+  output: &zero {wi_shares: 0.0000}
+
+- name: Case 3c, exactly at the limit with grandmother.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      mother: &limit {<<: *mother, employment_income: {2026: 43_280}}
+  # $43,280 = 200%, inclusive. $1,000 - $2.34 x 152.
+  output: *top
+
+- name: Case 3d, exactly at the limit alone.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *alone
+    people: {mother: *limit, child: *child}
+  # $43,280 = 2 x $21,640. $1,000 - $2.34 x 152.
+  output: *top
+
+- name: Case 4, working grandmother cannot raise the limit.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      mother: &high {<<: *mother, employment_income: {2026: 50_000}}
+      adult: &working
+        <<: *adult
+        employment_income: {2026: 1_200}
+        weekly_hours_worked_before_lsr: {2026: 5}
+  # $50,000 > $43,280 even after excluding $1,200.
+  output: *zero
+
+- name: Case 5a, mother gives no parent ID.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      mother: &unlinked
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 30_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+  # Possible second parent has 0 hours, so no payment.
+  output: *zero
+
+- name: Case 5b, child gives no IDs.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      child:
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+        tax_unit_role_input: {2026: DEPENDENT}
+  # No linked parent, so the inactive filer still prevents payment.
+  output: *zero
+
+- name: Case 6a, both named parents differ from the partner.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &partner_home
+    <<: *home
+    people: &partners
+      mother: *unlinked
+      child: {<<: *child, parent_2_id: {2026: 9}}
+      adult: {<<: *adult, age: {2026: 36}, person_id: {2026: 4}}
+  # Partner excluded. $1,000 - $1.47 x 152.
+  output: *paid
+
+- name: Case 6b, partner could be the second parent.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *partner_home
+    people: {<<: *partners, child: *child}
+  # Partner remains in the group with 0 hours.
+  output: *zero
+
+- name: Case 6c, spouse files separately.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *partner_home
+    marital_units: {couple: {members: [mother, adult]}, c: *c}
+  # Spouse belongs to the group and has 0 hours.
+  output: *zero
+
+- name: Case 7a, son aged 20 files alone.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *unlinked
+      child: *child
+      adult: &son {<<: *adult, age: {2026: 20}, parent_1_id: {2026: 1}}
+  # Adult son excluded. $1,000 - $1.47 x 152.
+  output: *paid
+
+- name: Case 7b, son aged 18 may still be a pupil.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *unlinked
+      child: *child
+      adult: {<<: *son, age: {2026: 18}}
+  # Keep the 18-year-old filer with 0 hours.
+  output: *zero
+
+- name: Case 8a, grandmother also parents a ten-year-old.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *three
+      sibling:
+        age: {2026: 10}
+        person_id: {2026: 4}
+        parent_1_id: {2026: 3}
+        tax_unit_role_input: {2026: DEPENDENT}
+    tax_units: {parent: *pair, separate: {members: [adult, sibling]}}
+    marital_units: {m: *m, c: *c, a: *single, s: {members: [sibling]}}
+    spm_units: {group: {members: [mother, child, adult, sibling]}}
+    households:
+      house: {<<: *house, members: [mother, child, adult, sibling]}
+  # Grandmother is a named parent with 0 hours.
+  output: *zero
+
+- name: Case 8b, mother aged 18.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      mother: {<<: *mother, age: {2026: 18}}
+  # No named filer aged 19 or older. Grandmother has 0 hours.
+  output: *zero
+
+- name: Case 9, grandmother claims both generations.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      adult:
+        <<: *adult
+        age: {2026: 50}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      mother:
+        age: {2026: 25}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 3}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        tax_unit_role_input: {2026: DEPENDENT}
+      child: *child
+    tax_units: {joint: {members: [adult, mother, child]}}
+  # No filing parent. Keep $36,000 / $27,320 and $1,000 - $1.39 x 152.
+  output: {wi_shares: 788.7200}
+
+- name: Case 10a, enrolled with retired grandmother.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: {<<: *three, mother: *high}
+    spm_units:
+      group: {<<: *all, is_wi_shares_enrolled: true}
+  # Match 10b, including its existing exit copay rounding.
+  output: &enrolled {wi_shares: 533.3200}
+
+- name: Case 10b, enrolled alone.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *alone
+    people: {mother: *high, child: *child}
+    spm_units:
+      group: {<<: *pair, is_wi_shares_enrolled: true}
+  # ($50,000 - $43,280) / 12 = $560. Stored just below $560, the
+  # unchanged control charges $111 instead of $112. $1,000 - $2.34 x 152 - $111.
+  output: *enrolled
+
+- name: Case 11a, before the October 2023 rule.
+  period: 2023-09
+  input: &earlier
+    <<: *home
+    people:
+      mother:
+        age: {2023: 30}
+        person_id: {2023: 1}
+        parent_1_id: {2023: 3}
+        employment_income: {2023: 30_000}
+        weekly_hours_worked_before_lsr: {2023: 40}
+        tax_unit_role_input: {2023: HEAD}
+      child:
+        age: {2023: 2}
+        person_id: {2023: 2}
+        parent_1_id: {2023: 1}
+        childcare_hours_per_week: {2023: 36}
+        pre_subsidy_childcare_expenses: {2023: 12_000}
+        tax_unit_role_input: {2023: DEPENDENT}
+      adult:
+        age: {2023: 68}
+        person_id: {2023: 3}
+        weekly_hours_worked_before_lsr: {2023: 0}
+        tax_unit_role_input: {2023: HEAD}
+    households:
+      house: {<<: *all, state_code: {2023: WI}, county_str: {2023: ADAMS_COUNTY_WI}}
+  # Both filers tested, one has 0 hours.
+  output: {wi_shares_activity_eligible: false}
+
+- name: Case 11b, October 2023 rule starts.
+  period: 2023-10
+  input: *earlier
+  # Only the mother needs activity and works 40 hours.
+  output: {wi_shares_activity_eligible: true}
+
+- name: Case 12a, four households reuse the same local IDs.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      m1: *mother
+      c1: *child
+      a1: *adult
+      m2: *unlinked
+      c2: *child
+      a2: *adult
+      m3: *high
+      c3: *child
+      a3: *working
+      m4: *mother
+      c4: *child
+    tax_units:
+      t1: {members: [m1, c1]}
+      g1: {members: [a1]}
+      t2: {members: [m2, c2]}
+      g2: {members: [a2]}
+      t3: {members: [m3, c3]}
+      g3: {members: [a3]}
+      t4: &four {members: [m4, c4]}
+    marital_units:
+      m1u: {members: [m1]}
+      c1u: {members: [c1]}
+      a1u: {members: [a1]}
+      m2u: {members: [m2]}
+      c2u: {members: [c2]}
+      a2u: {members: [a2]}
+      m3u: {members: [m3]}
+      c3u: {members: [c3]}
+      a3u: {members: [a3]}
+      m4u: {members: [m4]}
+      c4u: {members: [c4]}
+    spm_units:
+      first: &one {members: [m1, c1, a1]}
+      second: &two {members: [m2, c2, a2]}
+      third: &three_group {members: [m3, c3, a3]}
+      fourth: *four
+    households:
+      h1: &h1 {<<: *house, members: [m1, c1, a1]}
+      h2: &h2 {<<: *house, members: [m2, c2, a2]}
+      h3: &h3 {<<: *house, members: [m3, c3, a3]}
+      h4: &h4 {<<: *house, members: [m4, c4]}
+  # $1,000 - $223.44, inactive filer, above $43,280, $1,000 - $223.44.
+  output: {wi_shares: [776.5600, 0.0000, 0.0000, 776.5600]}
+
+- name: Case 12b, reverse the four households and groups.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    spm_units: {fourth: *four, third: *three_group, second: *two, first: *one}
+    households: {h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  # $1,000 - $223.44, above $43,280, inactive filer, $1,000 - $223.44.
+  output: {wi_shares: [776.5600, 0.0000, 0.0000, 776.5600]}
+
+- name: Case 2c, grandmother also receives SSI and child support.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *three
+      adult:
+        <<: *adult
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        takes_up_ssi_if_eligible: {2026: true}
+        child_support_received: {2026: 15_600}
+  # Exclude SSI and $1,300/month before testing the $1,250 support cap.
+  # Only $30,000 remains, so $1,000 - $1.47 x 152.
+  output: *paid

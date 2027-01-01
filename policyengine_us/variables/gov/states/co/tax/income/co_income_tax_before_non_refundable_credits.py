@@ -22,4 +22,12 @@ class co_income_tax_before_non_refundable_credits(Variable):
     def formula_2027(tax_unit, period, parameters):
         income = tax_unit("co_taxable_income", period)
         p = parameters(period).gov.states.co.tax.income
-        return p.graduated_rate.calc(income)
+        gains = tax_unit.members("capital_gains_on_principal_residence", period)
+        home_gain = tax_unit.sum(max_(gains, 0))
+        # Losses on other assets reduce the gain included in taxable income.
+        net_gain = max_(tax_unit("net_capital_gains", period), 0)
+        taxable_home_gain = min_(home_gain, min_(net_gain, income))
+        return (
+            p.graduated_rate.calc(income - taxable_home_gain)
+            + taxable_home_gain * p.principal_residence_gain_rate
+        )

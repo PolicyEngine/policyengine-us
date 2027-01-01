@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.is_ssi_resource_deeming_child import (
+    _child_by_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -55,7 +58,7 @@ def _ssi_unlinked_parental_resource_pool(person, resources, parent, spouse):
     return total, count, keys
 
 
-def _counted_parents(person, year, first, second):
+def _counted_parents(person, period, first, second):
     """Name both parents of a household's only child from two child counts.
 
     Two adults who each report one own child, beside one child at home, are
@@ -65,9 +68,14 @@ def _counted_parents(person, year, first, second):
     """
     household = person.household
     rows = np.arange(person.count)
+    year = period.this_year
     age = person("age", year)
     count = person("own_children_in_household", year)
     minor = age < 18
+    # Use monthly ages to identify the child only when nobody is under 18
+    # by yearly age and the person turning 18 reports no child of their own.
+    turning_18 = _child_by_month(person, period) & ~minor & (count == 0)
+    minor = minor | (turning_18 & ~household.any(minor))
     pair = (count == 1) & ~minor
     id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
     named = (id_1 != 0).astype(int) + (id_2 != 0)
@@ -107,7 +115,7 @@ def _ssi_parental_resource_pool(person, period, resources):
     than tax units, including when linked and unlinked children share a set.
     """
     first, second = co_resident_parent_indices(person, period)
-    first, second, counted = _counted_parents(person, period.this_year, first, second)
+    first, second, counted = _counted_parents(person, period, first, second)
     spouse = _ssi_spouse_index(person, period)
     total, count, keys = _ssi_unlinked_parental_resource_pool(
         person, resources, unlinked_parent(person, period), spouse

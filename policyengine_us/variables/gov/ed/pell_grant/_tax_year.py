@@ -255,6 +255,7 @@ def return_agi(tax_unit, period, year, parameters, *, separated=False):
             unit.sum(filer * cents(person("taxable_interest_income", year)))
         )
         gross = wages + business + farm + interest
+        supplied = unit.any(filer & entered(person, "irs_gross_income", year))
         if has_input_for_period(unit.simulation, "irs_gross_income", year):
             gross = unit.sum(filer * cents(person("irs_gross_income", year)))
         if has_input_for_period(unit.simulation, "above_the_line_deductions", year):
@@ -263,7 +264,24 @@ def return_agi(tax_unit, period, year, parameters, *, separated=False):
             )
         for name in p.ald.deductions:
             if name == "loss_ald":
-                # Business losses already enter the signed Schedule 1 totals.
+                # The signed Schedule 1 lines hold business and farm losses in
+                # full. Form 4797 and capital losses, less what section 461(l)
+                # disallows, are the rest of the deduction.
+                losses = [
+                    np.maximum(0, -cents(person(source, year)))
+                    for source in (
+                        "self_employment_income",
+                        "sstb_self_employment_income",
+                        "farm_operations_income",
+                    )
+                ]
+                rest = unit("loss_ald", year) - unit.sum(filer * sum(losses))
+                line = whole_dollars(cents(rest))
+                if has_input_for_period(unit.simulation, "irs_gross_income", year):
+                    # An entered gross amount is before every loss.
+                    signed = sum(whole_dollars(loss) for loss in losses)
+                    line = where(supplied, line + unit.sum(filer * signed), 0)
+                gross = gross - line
                 continue
             if name == "self_employment_tax_ald" and not has_input_for_period(
                 unit.simulation, name, year
@@ -287,7 +305,10 @@ def return_agi(tax_unit, period, year, parameters, *, separated=False):
     if separated:
         return income(tax_unit)
     return separate_returns(
-        tax_unit, year, ["adjusted_gross_income", "above_the_line_deductions"], income
+        tax_unit,
+        year,
+        ["adjusted_gross_income", "above_the_line_deductions", "loss_ald"],
+        income,
     )
 
 

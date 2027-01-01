@@ -32,6 +32,8 @@ class ia_medicaid_ltss_mait_invalid(Variable):
         "https://www.legis.iowa.gov/docs/code/633C.1.pdf",
         "https://www.legis.iowa.gov/docs/code/2026/633C.3.pdf",
         "https://hhs.iowa.gov/media/18990/download#page=17",
+        "https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=69",
+        "https://secure.ssa.gov/poms.nsf/lnx/0500820102",
     )
 
     def formula_2026_01_01(person, period, parameters):
@@ -196,10 +198,18 @@ class ia_medicaid_ltss_mait_invalid(Variable):
                         )
                 if "employment_income" in earned_sources:
                     wages = np.maximum(_exact_annual_64("employment_income"), 0.0)
-                    pretax = np.maximum(
-                        _exact_annual_64("pre_tax_health_insurance_premiums"), 0.0
-                    )
-                    annual_e = annual_e - np.minimum(wages, pretax)
+                    # Iowa counts income as SSI does (441 IAC 75.80(1)), and SSI
+                    # leaves these amounts out of wages (POMS SI 00820.102;
+                    # 42 U.S.C. 409(a)(2) and (15)). It is the list that
+                    # medicaid_ltss_gross_earned_income subtracts.
+                    pretax_sources = parameters(
+                        year
+                    ).gov.irs.gross_income.fica_pre_tax_contributions
+                    pretax = np.zeros_like(gross_e, dtype=np.float64)
+                    for src in pretax_sources:
+                        if src in tbs_vars:
+                            pretax = pretax + _exact_annual_64(src)
+                    annual_e = annual_e - np.minimum(wages, np.maximum(pretax, 0.0))
             gross_e = where(
                 used_annual_e,
                 np.maximum(annual_e / float(MONTHS_IN_YEAR), 0.0),
