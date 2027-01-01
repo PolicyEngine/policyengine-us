@@ -336,10 +336,11 @@
   output:
     # SSI takes the $40 loss off the other spouse's $250 of wages:
     # ($210 - $85) / 2 = $62.50 exceeds the couple's $60. Indiana budgets
-    # the full $250, more than the couple's $104.
+    # the full $250 for the second spouse, more than the $52 allowance. The
+    # first has no income to budget and gets the $22 maximum.
     ssi: [0, 0]
     in_ssp_sapn_budgeted_income: [0, 250]
-    in_ssp_sapn: [0, 0]
+    in_ssp_sapn: [22, 0]
 
 - name: Case 14, Indiana excludes the community spouse's earnings from SAPN.
   period: 2026-01
@@ -398,7 +399,7 @@
         state_code: IN
   output:
     # SSI takes the first spouse's loss off the couple's wages and pays each
-    # $30. Indiana budgets $60 of SSI and $150 of wages, more than $104.
+    # $30. Each budget, $30 + $100 and $30 + $50, is more than $52.
     ssi: [30, 30]
     in_ssp_sapn_budgeted_income: [130, 80]
     in_ssp_sapn: [0, 0]

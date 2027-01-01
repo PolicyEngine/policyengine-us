@@ -267,8 +267,10 @@
     # loss off the other spouse's $20 of wages. SSI counts $40 - $20 = $20 of
     # the second couple's pension, so each gets $20. The spouse without income
     # has only that $20, not half of what SSI counts for the couple.
+    # Each payment is $52 less that spouse's own budget, at most $22.
     ssi: [30, 30, 20, 20]
     in_ssp_sapn_budgeted_income: [30, 50, 20, 60]
+    in_ssp_sapn: [22, 2, 22, 0]
 
 - name: Case 10, cents from several sources add up to an exact half dollar.
   period: 2026-01
@@ -307,8 +309,8 @@
   output:
     # $99 + $514.90 - $475.90 = $138 a year, or $11.50 a month. $52 - $30 -
     # $11.50 = $10.50, which 405 IAC 7-1-1(c) rounds up to $11. The couple's
-    # pensions are $1.85 and $17.15 a month. ($104 - $60 - $19) / 2 = $12.50
-    # each, which rounds up to $13.
+    # pensions are $1.85 and $17.15 a month. $52 - $31.85 = $20.15 rounds down
+    # to $20, and $52 - $47.15 = $4.85 rounds up to $5.
     ssi: [30, 30, 30]
     in_ssp_sapn_budgeted_income: [41.50, 31.85, 47.15]
-    in_ssp: [11, 13, 13]
+    in_ssp: [11, 20, 5]

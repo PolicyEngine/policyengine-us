@@ -458,7 +458,6 @@ FORMULA_READS = {
         "branch that keeps the Social Security inputs"
     ),
     "in_ssp_rcap": OFFSET,
-    "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
     "la_oss": OFFSET,
     "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
