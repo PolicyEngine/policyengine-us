@@ -175,3 +175,72 @@ def test_situation_keeps_its_county_code():
     sim.trace = True
     assert sim.calculate("county_str", YEAR).tolist() == ["KINGS_COUNTY_NY"]
     assert sim.tracer.get_nb_requests("first_county_in_state") == 0
+
+
+@pytest.mark.parametrize(
+    "states, year",
+    [
+        ({"state_fips__2025": 28}, 2024),
+        ({"state_code__2024": "NY"}, 2026),
+        ({"state_name__2024": "NY"}, 2026),
+        ({"state_code_str__2024": "NY"}, 2026),
+        ({"state_fips__2023": 34}, 2024),
+    ],
+)
+def test_state_of_another_year_keeps_the_county(states, year):
+    sim = Microsimulation(dataset=_flat_dataset("36081", **states))
+    assert sim.calculate("county_str", year).tolist() == ["QUEENS_COUNTY_NY"]
+
+
+def _two_filers(codes, **states):
+    """Two single filers of 23 with $7,800 of wages, each in a home of their own."""
+    columns = {
+        f"{entity}_id": [1, 2]
+        for entity in (
+            "person",
+            "household",
+            "tax_unit",
+            "spm_unit",
+            "family",
+            "marital_unit",
+        )
+    }
+    columns.update(
+        age__2024=23,
+        employment_income__2024=7_800.0,
+        household_weight__2024=1.0,
+        county_fips__2024=codes,
+        **states,
+    )
+    return Microsimulation(
+        dataset=Dataset.from_dataframe(pd.DataFrame(columns), time_period=YEAR)
+    )
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "state, county, credit",
+    [("NY", "QUEENS_COUNTY_NY", 63), ("MS", "ADAMS_COUNTY_MS", 0)],
+)
+def test_blank_state_string_keeps_the_county(state, county, credit, reverse):
+    order = slice(None, None, -1 if reverse else 1)
+    sim = _two_filers(["36081", "36081"], state_code_str__2024=[state, ""][order])
+    counties = sim.calculate("county_str", YEAR).tolist()
+    assert counties == [county, "QUEENS_COUNTY_NY"][order]
+    # A single filer in New York City gets $63 (Form IT-201, line 69, Table 1).
+    credits = sim.calculate("nyc_school_tax_credit_fixed_amount", YEAR).tolist()
+    assert credits == [credit, 63][order]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_state_fips_without_a_state_name_keeps_the_county(reverse):
+    # No state's name can be read while one row holds Guam's code, 66.
+    order = slice(None, None, -1 if reverse else 1)
+    sim = _two_filers(["36081", "66010"][order], state_fips__2024=[36, 66][order])
+    counties = sim.calculate("county_str", YEAR).tolist()
+    assert counties == ["QUEENS_COUNTY_NY", "GUAM_GU"][order]
+
+
+def test_county_code_from_before_a_move_to_puerto_rico():
+    sim = Microsimulation(dataset=_flat_dataset("36081", state_fips__2024=72))
+    assert sim.calculate("county_str", YEAR).tolist() == ["ADJUNTAS_MUNICIPIO_PR"]

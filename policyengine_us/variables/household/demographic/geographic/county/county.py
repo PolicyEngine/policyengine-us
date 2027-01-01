@@ -61,17 +61,47 @@ class county(Variable):
 
         county_fips = readable_text(county_fips)
         known_fips = county_fips != ""
-        # A dataset can retain a county code after a move. Without a state
-        # input, the model's default California is no evidence of a move.
-        if (
-            simulation.is_over_dataset
-            and known_fips.any()
-            and any(
-                simulation.get_holder(name).get_input_periods(simulation.branch_name)
-                for name in ("state_code", "state_name", "state_fips", "state_code_str")
+        # A dataset can retain a county code after a move. Only a state entered
+        # for this year is evidence of a move. Core carries a state FIPS code
+        # into later years, but not a state code, name or string, and the
+        # default California is no evidence. A newer county code wins.
+        state_entered = False
+        if simulation.is_over_dataset and known_fips.any():
+            entries = {
+                name: simulation.get_holder(name).get_input_periods(
+                    simulation.branch_name
+                )
+                for name in (
+                    "county_fips",
+                    "state_fips",
+                    "state_code",
+                    "state_name",
+                    "state_code_str",
+                )
+            }
+            newest = {
+                name: max(
+                    (
+                        entry.start
+                        for entry in entries[name]
+                        if entry.start <= period.start
+                    ),
+                    default=None,
+                )
+                for name in ("county_fips", "state_fips")
+            }
+            state_entered = any(
+                period in entries[name]
+                for name in ("state_code", "state_name", "state_code_str")
+            ) or (
+                None not in newest.values()
+                and newest["state_fips"] >= newest["county_fips"]
+                # state_name can't read other codes, such as Guam's 66.
+                and np.isin(household("state_fips", period), [*range(1, 57), 72]).all()
             )
-        ):
-            state = household("state_code", period).decode_to_str()
+        if state_entered:
+            # A blank state string on one row says nothing about that row.
+            state = readable_text(household("state_code_str", period))
             prefix = pd.Series(state).map(state_fips_by_state_code())
             codes = pd.Series(county_fips)
             foreign = (

@@ -1,1 +1,1 @@
-Households in datasets now fall back to their state's first county when their county FIPS code belongs to another state. Datasets without a state input continue to use the county code.
+Households in datasets now fall back to their state's first county when their county FIPS code belongs to another state than the one entered for the year. Without a state entry that reaches the year, or with a newer county code, the county code still counts.
