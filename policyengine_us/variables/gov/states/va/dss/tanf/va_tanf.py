@@ -2,9 +2,28 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_grant_standard import (
     grant_standard,
 )
-from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_in_second_unit import (
-    monthly_second_unit_size,
-)
+
+
+def monthly_second_unit_size(spm_unit, period, parameters):
+    year = period.this_year
+    size = spm_unit("va_tanf_second_unit_size", year)
+    if not np.any(size):
+        return size
+    person = spm_unit.members
+    parent = person("va_tanf_in_second_unit", year) & ~person(
+        "va_tanf_is_dependent_child", year.get_subperiods(MONTH)[-1]
+    )
+    limit = parameters(period).gov.states.va.dss.tanf.eligibility.age_limit.non_student
+    age = person("age_in_month", period)
+    birth = person("social_security_birth_month", year)
+    # Annual age is age at year end. Prefer an actual monthly age.
+    before_birthday = (
+        (person("age", year) == limit)
+        & (birth > period.start.month)
+        & (birth <= 12)
+        & ~person("medicaid_ltss_monthly_age_explicit_marker", period)
+    )
+    return where(spm_unit.any(parent & ((age < limit) | before_birthday)), 0, size)
 
 
 class va_tanf(Variable):
