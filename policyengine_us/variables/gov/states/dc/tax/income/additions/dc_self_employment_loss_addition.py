@@ -1,5 +1,16 @@
 from policyengine_us.model_api import *
 
+# limited_business_loss deducts a loss in each of these on its own.
+LOSS_SOURCES = (
+    "self_employment_income",
+    "sstb_self_employment_income",
+    "farm_operations_income",
+    "rental_income",
+    "farm_rent_income",
+    "estate_income",
+    "partnership_s_corp_income",
+)
+
 
 class dc_self_employment_loss_addition(Variable):
     value_type = float
@@ -51,14 +62,20 @@ class dc_self_employment_loss_addition(Variable):
 
         # Line 6 takes the full qualifying deduction. Profit from another business
         # can hide part of it in net income, so the federal business deduction is
-        # a cap only if section 461(l) or an entered loss_ald left out some loss.
-        # If the reported amounts exceed it there, scale both filers together.
+        # a cap only if section 461(l) or an entered loss_ald left out some loss,
+        # a rental or farm loss included. loss_ald is also zero where only another
+        # return enters it. If the reported amounts exceed the cap, scale both
+        # filers together.
         reported = person("dc_d30_deducted_loss", period)
         qualifying = is_head_or_spouse * max_(0, reported)
         total = person.tax_unit.sum(qualifying)
         cap = max_(0, business_loss_in_ald)
+        losses = 0
+        for source in LOSS_SOURCES:
+            losses = losses + max_(0, -person(source, period))
+        all_losses = max_(loss_taxunit, person.tax_unit.sum(is_head_or_spouse * losses))
         capped = (person.tax_unit("excess_business_loss", period) > 0) | (
-            loss_taxunit - cap >= 1
+            all_losses - cap >= 1
         )
         over = capped & (total > cap)
         scale = np.divide(cap, total, out=np.ones_like(total), where=over)

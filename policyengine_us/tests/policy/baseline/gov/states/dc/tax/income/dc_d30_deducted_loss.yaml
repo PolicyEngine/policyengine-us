@@ -168,3 +168,80 @@
     dc_self_employment_loss_addition: [15_000, 0]
     # 60,000 - 15,000 + 15,000 and 60,000 without a deduction.
     dc_agi: [60_000, 60_000]
+
+- name: A landlord's counted loss is added back in full
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &landlord {age: 45, employment_income: 60_000, rental_income: -20_000, dc_d30_deducted_loss: 20_000}
+    tax_units: {return_a: {members: [a]}}
+    households: {home_a: *home_a}
+  output:
+    # 60,000 - 20,000 + 20,000.
+    dc_self_employment_loss_addition: 20_000
+    dc_agi: 60_000
+
+- name: A landlord beside a family that enters its federal loss deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *landlord, b: *a}
+    tax_units: {return_a: {members: [a]}, return_b: *entered}
+    households: {home_a: *home_a, home_b: *home_b}
+  output:
+    # Core stores a zero loss_ald for the landlord. Nothing is deducted, so nothing
+    # is added back.
+    dc_self_employment_loss_addition: [0, 15_000]
+    dc_agi: [60_000, 60_000]
+
+- name: The landlord and that family in reverse order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {b: *a, a: *landlord}
+    tax_units: {return_b: *entered, return_a: {members: [a]}}
+    households: {home_b: *home_b, home_a: *home_a}
+  output:
+    dc_self_employment_loss_addition: [15_000, 0]
+    dc_agi: [60_000, 60_000]
+
+- name: Counted losses of every kind beside an entered federal loss deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      practice: {age: 45, employment_income: 60_000, self_employment_income: 30_000, sstb_self_employment_income: -20_000, dc_d30_deducted_loss: 20_000}
+      farmer: {age: 45, employment_income: 60_000, farm_operations_income: -20_000, dc_d30_deducted_loss: 20_000}
+      lessor: {age: 45, employment_income: 60_000, farm_rent_income: -20_000, dc_d30_deducted_loss: 20_000}
+      heir: {age: 45, employment_income: 60_000, estate_income: -20_000, dc_d30_deducted_loss: 20_000}
+      partner: {age: 45, employment_income: 60_000, partnership_income: -20_000, dc_d30_deducted_loss: 20_000}
+      b: *a
+    tax_units:
+      r1: {members: [practice]}
+      r2: {members: [farmer]}
+      r3: {members: [lessor]}
+      r4: {members: [heir]}
+      r5: {members: [partner]}
+      return_b: *entered
+    households:
+      h1: {members: [practice], state_code: DC}
+      h2: {members: [farmer], state_code: DC}
+      h3: {members: [lessor], state_code: DC}
+      h4: {members: [heir], state_code: DC}
+      h5: {members: [partner], state_code: DC}
+      home_b: *home_b
+  output:
+    dc_self_employment_loss_addition: [0, 0, 0, 0, 0, 15_000]
+
+- name: A landlord beside a family that enters its limited business loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *landlord, b: *a}
+    tax_units: {return_a: {members: [a]}, return_b: {members: [b], limited_business_loss: 15_000}}
+    households: {home_a: *home_a, home_b: *home_b}
+  output:
+    # A zero deduction for the landlord again.
+    dc_self_employment_loss_addition: [0, 15_000]
+    dc_agi: [60_000, 60_000]
