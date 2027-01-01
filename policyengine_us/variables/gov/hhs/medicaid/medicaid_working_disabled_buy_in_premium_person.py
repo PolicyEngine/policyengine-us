@@ -19,11 +19,13 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         if hbwd.any():
             # 89 Ill. Adm. Code 120.510(b) keeps anybody who qualifies for
             # Medicaid without a spenddown out of HBWD and its premium.
+            # il_hbwd_eligible tests that for SSI recipients month by month.
             category = person("medicaid_category", period.this_year)
             groups = category.possible_values
             pays = (
                 (category == groups.WORKING_DISABLED_BUY_IN)
                 | (category == groups.MEDICALLY_NEEDY)
+                | (category == groups.SSI_RECIPIENT)
                 | (category == groups.NONE)
             )
             hbwd = where(pays, hbwd, 0)

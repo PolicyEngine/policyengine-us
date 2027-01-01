@@ -311,6 +311,9 @@
     is_disabled: true
     employment_income: 3924.96
     il_aabd_expense_exemption_person: 12.96
+    # Entered because this income alone qualifies for Medicaid, which bars the
+    # program (89 Ill. Adm. Code 120.510(b)). The case tests the premium band.
+    il_hbwd_eligible: {"2025-06": true}
     state_code: IL
     county: COOK_COUNTY_IL
   output:
@@ -327,6 +330,9 @@
     is_disabled: true
     employment_income: 3924.95
     il_aabd_expense_exemption_person: 12.96
+    # Entered because this income alone qualifies for Medicaid, which bars the
+    # program (89 Ill. Adm. Code 120.510(b)). The case tests the premium band.
+    il_hbwd_eligible: {"2025-06": true}
     state_code: IL
     county: COOK_COUNTY_IL
   output:
@@ -345,6 +351,9 @@
         is_disabled: true
         employment_income: 3924.96
         il_aabd_expense_exemption_person: 12.96
+        # Entered because this income alone qualifies for Medicaid, which bars the
+        # program (89 Ill. Adm. Code 120.510(b)). The case tests the premium band.
+        il_hbwd_eligible: {"2025-06": true}
       p1:
         age: 40
         immigration_status: CITIZEN
@@ -352,6 +361,7 @@
         is_disabled: true
         employment_income: 3924.95
         il_aabd_expense_exemption_person: 12.96
+        il_hbwd_eligible: {"2025-06": true}
     tax_units:
       unit0: {members: [p0]}
       unit1: {members: [p1]}
@@ -382,6 +392,21 @@
     il_aabd_expense_exemption_person: 12.96
     state_code: IL
     county: COOK_COUNTY_IL
+    # Entered because this income alone qualifies for Medicaid, which bars the
+    # program (89 Ill. Adm. Code 120.510(b)). The case tests the premium band.
+    il_hbwd_eligible:
+      "2025-01": true
+      "2025-02": true
+      "2025-03": true
+      "2025-04": true
+      "2025-05": true
+      "2025-06": true
+      "2025-07": true
+      "2025-08": true
+      "2025-09": true
+      "2025-10": true
+      "2025-11": true
+      "2025-12": true
     il_hbwd_countable_earned_income:
       "2025-01": 251
       "2025-02": 251
@@ -403,13 +428,16 @@
   period: 2025
   input:
     people:
-      p0: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 250.99}}
-      p1: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251}}
-      p2: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251.01}}
-      p3: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95}
-      p4: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 0}}
-      p5: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 251}}
-      p6: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96}
+      # Eligibility is entered because this income alone qualifies for Medicaid,
+      # which bars the program (89 Ill. Adm. Code 120.510(b)). The case tests
+      # the premium band.
+      p0: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 250.99}, il_hbwd_eligible: {"2025-06": true, "2025-07": true}}
+      p1: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251}, il_hbwd_eligible: {"2025-06": true, "2025-07": true}}
+      p2: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251.01}, il_hbwd_eligible: {"2025-06": true, "2025-07": true}}
+      p3: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_eligible: {"2025-06": true, "2025-07": true}}
+      p4: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 0}, il_hbwd_eligible: {"2025-06": true, "2025-07": true}}
+      p5: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 251}, il_hbwd_eligible: {"2025-06": true, "2025-07": true}}
+      p6: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_eligible: {"2025-06": true, "2025-07": true}}
     tax_units:
       u0: {members: [p0]}
       u1: {members: [p1]}

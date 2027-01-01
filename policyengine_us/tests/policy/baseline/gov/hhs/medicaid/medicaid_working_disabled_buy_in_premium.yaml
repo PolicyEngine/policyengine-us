@@ -11,3 +11,24 @@
         members: [person1, person2]
   output:
     medicaid_working_disabled_buy_in_premium: 420
+
+- name: Case 2, a person excluded in January pays for the other eleven months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-01: 0
+      2026-02: 38
+      2026-03: 38
+      2026-04: 38
+      2026-05: 38
+      2026-06: 38
+      2026-07: 38
+      2026-08: 38
+      2026-09: 38
+      2026-10: 38
+      2026-11: 38
+      2026-12: 38
+  output:
+    # 11 x 38 = 418.
+    medicaid_working_disabled_buy_in_premium: 418

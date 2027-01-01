@@ -31,23 +31,26 @@ class is_optional_senior_or_disabled_income_eligible(Variable):
         personal_income = person(
             "medicaid_optional_senior_or_disabled_countable_income", period
         )
-        # SSI financial responsibility rules (42 CFR 435.602): the unit is
-        # the individual or the married couple, not the tax filing unit. A
-        # default marital unit of more than two people adds only the spouse.
-        income = where(
-            person("medicaid_optional_senior_or_disabled_uses_couple_standard", period),
-            spouses_sum(person, period, personal_income),
-            personal_income,
-        )
-        income_limit = person(
-            "medicaid_optional_senior_or_disabled_income_limit", period
-        )
-        # Most states cover income at or below the limit; Idaho requires
-        # allowances that "are more than their income" (IDAPA 16.03.05.500)
-        # and Oregon adjusted income "below the standard" (OAR 461-155-0250(3)).
-        state = person.household("state_code_str", period)
-        p = parameters(
-            period
-        ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit
-        below_only = p.requires_income_below_limit[state].astype(bool)
-        return where(below_only, income < income_limit, income <= income_limit)
+        return meets_optional_income_limit(person, period, parameters, personal_income)
+
+
+def meets_optional_income_limit(person, period, parameters, personal_income):
+    """Compare an annual or annualized income budget to the applicable limit."""
+    # SSI financial responsibility rules (42 CFR 435.602): the unit is
+    # the individual or the married couple, not the tax filing unit. A
+    # default marital unit of more than two people adds only the spouse.
+    income = where(
+        person("medicaid_optional_senior_or_disabled_uses_couple_standard", period),
+        spouses_sum(person, period, personal_income),
+        personal_income,
+    )
+    income_limit = person("medicaid_optional_senior_or_disabled_income_limit", period)
+    # Most states cover income at or below the limit; Idaho requires
+    # allowances that "are more than their income" (IDAPA 16.03.05.500)
+    # and Oregon adjusted income "below the standard" (OAR 461-155-0250(3)).
+    state = person.household("state_code_str", period)
+    p = parameters(
+        period
+    ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit
+    below_only = p.requires_income_below_limit[state].astype(bool)
+    return where(below_only, income < income_limit, income <= income_limit)

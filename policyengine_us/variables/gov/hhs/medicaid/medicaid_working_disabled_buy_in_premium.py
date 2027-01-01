@@ -13,9 +13,4 @@ class medicaid_working_disabled_buy_in_premium(Variable):
         "https://medicaid.ms.gov/medicaid-coverage/who-qualifies-for-coverage/working-disabled/",
     )
 
-    def formula(tax_unit, period, parameters):
-        monthly_premiums = tax_unit.members(
-            "medicaid_working_disabled_buy_in_premium_person",
-            period.first_month,
-        )
-        return tax_unit.sum(monthly_premiums) * MONTHS_IN_YEAR
+    adds = ["medicaid_working_disabled_buy_in_premium_person"]

@@ -22,6 +22,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_pa
     va_deeming_parent_rows,
     va_parent_total,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.pa.dhs.ssp._pa_ssp_spouse_is_individual_all_year import (
     pa_ssp_spouse_is_individual_all_year,
 )
@@ -38,7 +41,9 @@ class meets_medicaid_medically_needy_limits(Variable):
         "limits; and subtracts modeled medical expenses from countable income. "
         "It does not model non-ABD medically needy groups, state budget-period "
         "timing, anticipated-expense rules, or state-specific spenddown "
-        "administration beyond the annual expense proxy."
+        "administration beyond the annual expense proxy. In Illinois an entered "
+        "ssi_countable_income replaces the state's own income count for that "
+        "person and their spouse."
     )
     definition_period = YEAR
     reference = (
@@ -49,6 +54,9 @@ class meets_medicaid_medically_needy_limits(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
         "http://services.dpw.state.pa.us/oimpolicymanuals/ma/361_MNO_Deductions/361_5_Medical_Expense_Deductions.htm",
         "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.10",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.20",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.60",
         "https://legislature.maine.gov/statutes/22/title22sec3174-AA.html",
         # Virginia M0530.300-301, PDF pages 83-85.
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
@@ -101,6 +109,16 @@ def meets_limits(
     unit_income = personal_income + person(
         "medicaid_medically_needy_income_from_spouse", period
     )
+    # Illinois tests the same MANG(AABD) income before and after
+    # spenddown. Its count already includes any spouse income. A
+    # supplied annual SSI amount is used as given.
+    if np.any(state == "IL"):
+        entered = marital_unit.any(reported(person, "ssi_countable_income", period))
+        unit_income = where(
+            (state == "IL") & ~entered,
+            person("medicaid_optional_senior_or_disabled_countable_income", period),
+            unit_income,
+        )
     income = (
         where(
             uses_couple_standard,

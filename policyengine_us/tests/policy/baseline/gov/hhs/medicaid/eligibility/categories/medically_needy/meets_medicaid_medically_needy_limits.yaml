@@ -382,3 +382,65 @@
     medicaid_medically_needy_ssi_countable_income_monthly:
       2016-01: *modeled_month_reversed
       2016: *modeled_year_reversed
+
+# MANG(AABD) counts 22,800 - 900 exemptions - 818.40 Social Security
+# tax - 508.61 Illinois withholding = 20,572.99. The 2026 individual
+# limit is 15,960, leaving 4,612.99 to spend down.
+- name: Case 1, an Illinois senior falls one dollar short of the required spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 13_200
+    social_security_retirement: 9_600
+    medicaid_medically_needy_medical_expenses: 4_612
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 20_572.99
+    meets_medicaid_medically_needy_limits: false
+    is_medically_needy_for_medicaid: false
+
+- name: Case 2, another dollar of expenses satisfies the Illinois spenddown.
+  period: 2026
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 13_200
+    social_security_retirement: 9_600
+    medicaid_medically_needy_medical_expenses: 4_613
+  output:
+    meets_medicaid_medically_needy_limits: true
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY
+
+# The first senior is Case 1's, one dollar short. SSI's count of 15,570 less
+# 4,612 would pass. The second home's 12,000 is used as entered.
+- name: Case 3, another home's SSI entry leaves an Illinois senior's own count in place.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 13_200
+        social_security_retirement: 9_600
+        medicaid_medically_needy_medical_expenses: 4_612
+      person2:
+        age: 70
+        ssi_countable_income: 12_000
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    households:
+      household1: {members: [person1], state_code: IL}
+      household2: {members: [person2], state_code: IL}
+  output:
+    meets_medicaid_medically_needy_limits: [false, true]

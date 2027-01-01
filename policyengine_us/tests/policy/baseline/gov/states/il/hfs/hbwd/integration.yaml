@@ -87,7 +87,9 @@
     il_hbwd_age_eligible: [true, false]
     il_hbwd_disability_eligible: [true, false]
     il_hbwd_employment_eligible: [true, false]
-    il_hbwd_eligible: [true, false]
+    # MAGI of about $27,880 is within 138% of the two-person guideline ($28,207), so
+    # 89 Ill. Adm. Code 120.510(b) bars this parent, who is otherwise eligible.
+    il_hbwd_eligible: [false, false]
     # Income calculation for person1
     il_hbwd_gross_earned_income: [2_500, 0]
     # $30,000 / 12 = $2,500
@@ -223,9 +225,11 @@
     employment_income: {"2025": 480}
     dividend_income: {"2025": 3_012}
   output:
-    # (40 - 20) / 2 uses 10 of the 25. Dividends of 251 set the premium.
+    # (40 - 20) / 2 uses 10 of the 25.
     il_hbwd_countable_income: 236
-    il_hbwd_premium: 19
+    # Income of 3,492 is within the adult group's limit, so 89 Ill. Adm. Code
+    # 120.510(b) bars the program and no premium is due.
+    il_hbwd_premium: 0
 
 - name: HBWD counts support despite a stock loss and unused earnings disregard
   period: 2025-12
@@ -276,9 +280,12 @@
     # The $20 wage exemption leaves $25 to deduct from $1,000 SSDI plus any dividends.
     il_hbwd_countable_earned_income: {"2025-06": 0}
     il_hbwd_countable_income: {"2025-06": 975}
-    il_hbwd_eligible: {"2025-06": true}
+    il_hbwd_disability_eligible: {"2025-06": true}
+    # Income of 12,240 is within the adult group's limit of 1.38 x 15,650 = 21,597,
+    # so 89 Ill. Adm. Code 120.510(b) bars the program and no premium is due.
+    il_hbwd_eligible: {"2025-06": false}
     medicaid: 22956.58
-    il_hbwd_premium: 672
+    il_hbwd_premium: 0
 
 - name: SSDI establishes disability in separate households
   period: 2025
@@ -318,9 +325,12 @@
     # The $20 wage exemption leaves $25 to deduct from $1,000 SSDI plus any dividends.
     il_hbwd_countable_earned_income: {"2025-06": [0, 0]}
     il_hbwd_countable_income: {"2025-06": [4545, 975]}
-    il_hbwd_eligible: {"2025-06": [true, true]}
+    il_hbwd_disability_eligible: {"2025-06": [true, true]}
+    # The adult group covers p1's income of 12,240, so 89 Ill. Adm. Code 120.510(b)
+    # bars p1 from the program.
+    il_hbwd_eligible: {"2025-06": [true, false]}
     medicaid: [22956.58, 22956.58]
-    il_hbwd_premium: [4056, 672]
+    il_hbwd_premium: [4056, 0]
 
 - name: Blind worker at the HBWD limit at equality
   period: 2025
@@ -642,3 +652,22 @@
     il_hbwd_income_eligible: {"2025-06": [false, true, false, false]}
     il_hbwd_eligible: {"2025-06": [false, true, false, false]}
     il_hbwd_premium: [0, 1272, 0, 0]
+
+# Income of 24,492 is 156% of the 2025 guideline of 15,650, above the adult group's
+# limit. (40 - 20) / 2 uses 10 of the 25, and the other 15 comes off dividends for the
+# income test: 2,001 - 15 = 1,986. The premium takes the gross 2,001, the start of the
+# 2,001-2,250 band at $150. 1,986 would pay $131.
+- name: HBWD premium uses gross dividends for a worker outside regular coverage.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {"2025": IL}
+    age: {"2025": 40}
+    is_disabled: {"2025": true}
+    immigration_status: {"2025": CITIZEN}
+    employment_income: {"2025": 480}
+    dividend_income: {"2025": 24_012}
+  output:
+    il_hbwd_countable_income: 1_986
+    il_hbwd_eligible: true
+    il_hbwd_premium: 150

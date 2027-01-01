@@ -1022,6 +1022,10 @@ NOT_A_GAP = {
     "long_term_capital_gains_before_response": (
         "Capital gains: IL BAP checks only whether they were entered"
     ),
+    "medicaid_optional_senior_or_disabled_countable_income_monthly": (
+        "Senior or disabled income: IL HBWD. Illinois's count takes railroad benefits "
+        "from its own AABD list and deducts no Medicare premium"
+    ),
     # The guideline is a limit and holds no income. The ratio above has the gap.
     "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
     # Puerto Rico's own credit stands in the list of refundable state credits. It

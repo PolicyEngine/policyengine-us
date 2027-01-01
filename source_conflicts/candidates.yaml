@@ -9468,6 +9468,37 @@ candidates:
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the
     HFS chart and the HFS 3792 brochure does not override it. From April 2022 PE-US applies the printed 79 at
     this intersection only, retaining the earned and unearned components for the other cells.'
+- id: us-il:hbwd-regular-medical-card-scope
+  program: medicaid
+  years:
+    from: 2022
+    type: calendar
+  question: Does Illinois Health Benefits for Workers with Disabilities bar a person otherwise eligible for any medical
+    assistance without a spenddown, as 89 Ill. Adm. Code 120.510(b) says, or only a person eligible for the regular
+    medical program for those with disabilities, as the lead clause of the HFS eligibility page reads?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.510(b)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510
+  - kind: guidance
+    citation: HFS Health Benefits for Workers with Disabilities eligibility page, first requirement
+    url: https://hfs.illinois.gov/medicalprograms/hbwd/eligibility.html
+  readings:
+    statute: No statute settles this; 305 ILCS 5/5-2(11) covers these workers "as provided by the Illinois Department
+      by rule". The rule, 120.510(b), says "An individual shall not be determined eligible if the individual is
+      otherwise eligible for medical assistance without a spenddown."
+    other: The HFS page requires that the person "Not be eligible for the state's regular medical program for those
+      with disabilities - the applicant cannot be eligible for a regular non-spenddown medical card."
+  example: A disabled worker aged 40 with wages of $18,000 in 2026 qualifies for the ACA adult group. 120.510(b) bars
+    this person from the program; the page's lead clause, read alone, keeps them in it at a $31 monthly premium.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/il/hfs/hbwd/eligibility/il_hbwd_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10631
+  state: ruled
+  note: "Follows the regulation: any coverage without a spenddown bars the program, including the ACA adult group, which 120.10(h) places under medical assistance. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10631#issuecomment-6855055391"
 - id: us-il:ipass-assist-2023-guideline-year
   program: ipass-assist
   years:
@@ -9734,6 +9765,76 @@ candidates:
     pension from work not covered by Social Security cannot be told apart inside pension_income and counts in full.
     Part A and Part D premiums withheld from the benefit have no input and are not subtracted. The manual is the
     2025 edition; no later edition was found. The plan's tick boxes are not in the PDF text layer; they were read from page images.
+- id: us-il:mang-aabd-child-care-expense
+  program: medicaid
+  years:
+    from: 2025
+    type: calendar
+  question: Does Illinois deduct child care from a worker's wages in its MANG(AABD) count, as IDHS PM 08-02-03-c sets
+    out, when 89 Ill. Adm. Code 120.370(a) leaves child care off its list of exempt employment expenses?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.370(a) and (b)(4)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.370
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.372(d)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.372
+  - kind: manual
+    citation: IDHS PM 08-02-03-c, Day Care Costs
+    url: https://www.dhs.state.il.us/page.aspx?item=15387
+  readings:
+    statute: 'No statute is supplied. 120.370(a) says "The following recognized expenses of employment shall be exempt
+      from consideration for MANG(AABD)" and lists ten, none of them child care. 120.370(b)(4) allows child care for
+      MANG(C) only.'
+    other: 'PM 08-02-03-c, under "Deductions from Earned Income (Cash, Medical)", says "Subtract day care costs from
+      earned income after subtracting the earned income disregard and employment expenses", "up to $160 per child for
+      persons employed full-time for the entire month; or up to $128 per child" for others.'
+  example: A 70-year-old in 2026 with $20,000 of wages, 120 hours of work a month and $200 a month of child care for one
+    child counts $17,014.79 under 120.370(a), above the $15,960 limit, and $15,094.79 under the manual, within it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_optional_senior_or_disabled_countable_income_monthly.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10631
+  state: ruled
+  note: 'The count follows the regulation and deducts no child care. Ruled by the project lead, 2026-12-28: https://github.com/PolicyEngine/policyengine-us/pull/10631#issuecomment-8155999889
+    For self-employment, 120.372(d) says "the appropriate
+    employment expenses and child care expenses, as specified in Section 113, have been deducted" and "The earned income
+    exemption, if applicable, is computed on the net income". The count does not do that yet: it treats profits like wages.
+    Reading childcare_expenses here would be circular, because it is net of subsidies that depend on Medicaid.
+    HBWD, whose 120.510(i) allows the expenses "allowed as deductions for AABD MANG as described in Section 120.370",
+    still deducts child care through il_aabd_expense_exemption_person.'
+- id: us-il:mang-earned-exemption-order
+  program: medicaid
+  years:
+    from: 2025
+    type: calendar
+  question: "Does Illinois take its MANG earned income exemption on gross earned income, as 89 Ill. Adm. Code 120.362(b) reads, or after the $25 exemption and self-employment expenses, as IDHS PM 08-02-03 sets out?"
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 120.362(b)
+    url: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.362
+  - kind: manual
+    citation: IDHS PM 08-02-03
+    url: https://www.dhs.state.il.us/page.aspx?item=15379
+  readings:
+    statute: 'No statute is supplied. 120.362(b) exempts "the first $20.00 of gross earned income and one-half of the next
+      $60.00" or, for blind people, "The first $85.00 of the gross earned income and one-half of the amount in excess of
+      $85.00".'
+    other: 'PM 08-02-03 says "Allow these deductions after deducting the $25 AABD income disregard and self-employment
+      expenses."'
+  example: In 2026, wages of $100 a month count $18.80 under the regulation and $21.30 with the $25 taken first. A blind
+    worker with wages of $2,500 a month counts $915.82 and $928.32.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_optional_senior_or_disabled_countable_income_monthly.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10631
+  state: ruled
+  note: 'The count follows the regulation: the exemption comes off gross earned income. us-il:hbwd-hbis-earned-exemption-order
+    covers AABD Cash, HBWD and HBIS. Ruled by the project lead, 2026-11-13: https://github.com/PolicyEngine/policyengine-us/pull/10631#issuecomment-6855055391'
 - id: us-il:msp-exemption-applicant-without-income
   program: medicare-savings-programs
   years:

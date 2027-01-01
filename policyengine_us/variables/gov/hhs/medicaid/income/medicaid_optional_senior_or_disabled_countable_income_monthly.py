@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
+    receives_ssi_for_209b_medicaid,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
@@ -15,6 +18,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_income,
     _ssi_couple_total,
     _ssi_spouse_index,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.il.dhs.aabd.income.earned.il_aabd_earned_income_after_exemption_person import (
+    apply_earnings_schedule,
 )
 
 
@@ -41,6 +50,19 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
         "https://www.law.cornell.edu/uscode/text/42/1395r#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        # Illinois MANG(AABD) unearned income, exemptions and employment expenses
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.330",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.335",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.340",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.360",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.362",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.370",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.372",
+        # PDF pages 3-4
+        "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/withholding/documents/2026/il-700-t.pdf#page=3",
+        "https://tax.illinois.gov/questionsandanswers/answer.99.html",
+        # Section 209(b) states deduct SSI payments from income
+        "https://www.law.cornell.edu/cfr/text/42/435.121",
         # One-third of a child's support payments: SSI, Minnesota, Virginia
         "https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(11)",
         "https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_2.htm",
@@ -95,6 +117,11 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             )
             / MONTHS_IN_YEAR
         )
+        if np.any(state == "IL"):
+            il_countable = _illinois_countable_income(
+                person, period, parameters, couple_computation
+            )
+            personal_countable = where(state == "IL", il_countable, personal_countable)
 
         # 22 CCR 50555.2 deducts person-paid premiums, Part B only when the
         # person pays it. From 12/2020 (ACWDL 20-18, 20-24) CA disregards Part B
@@ -183,4 +210,91 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             max_(personal_countable - deductions, 0) / 2,
             max_(personal_countable + spousal_deemed - deductions, 0),
         )
+        # A reported SSI recipient can need an Illinois MANG(AABD) budget
+        # for the buy-in test even without a separate SSI disability flag.
+        if np.any(state == "IL"):
+            is_aged_blind_disabled = is_aged_blind_disabled | (
+                (state == "IL") & receives_ssi_for_209b_medicaid(person, period)
+            )
         return where(is_aged_blind_disabled, countable, 0)
+
+
+def _illinois_countable_income(person, period, parameters, couple_computation):
+    # Illinois budgets MANG(AABD) income by its own rules (89 Ill. Adm. Code
+    # 120). 120.330(a) counts all unearned income not specified as exempt, so
+    # sources on SSI's list that AABD's list leaves out count too. Rent is
+    # one of them (ssi_rental_income): 120.360(b) limits earned income to
+    # wages and self-employment profits. A loss on one source is not income
+    # and does not reduce another. In-kind income does not count: "Unearned
+    # income in-kind shall be exempt" (120.340(b)). AABD's list includes SSI,
+    # which 42 CFR 435.121(f)(1)(i) deducts.
+    # NOTE: There is no input for actively managing a property, so a
+    # self-employed landlord's rent also counts as unearned.
+    gov = parameters(period).gov
+    il_aabd = gov.states.il.dhs.aabd.income
+    il_other_sources = [
+        source
+        for source in gov.ssa.ssi.income.sources.unearned
+        if source not in il_aabd.sources.unearned
+    ]
+    # Section 120.330(c) drops cents from each unearned payment. Payment
+    # frequencies are unknown, so assume one payment a month from each source.
+    il_unearned = sum(
+        np.floor(max_(add(person, period, [source]), 0))
+        for source in [*il_aabd.sources.unearned, *il_other_sources]
+        if source
+        not in (
+            "ssi",
+            "farm_operations_income",
+            "financial_assistance",
+        )
+    )
+    # Section 120.335(a)(1) excludes outside contributions from the $25
+    # exemption. Apply it once to other unearned income, then earnings.
+    contributions = np.floor(max_(person("financial_assistance", period), 0))
+    il_flat = il_aabd.exemption.flat
+    il_flat_on_earnings = max_(il_flat - il_unearned, 0)
+    # Schedule F profit is earned under 120.372. Farm rent stays unearned.
+    il_earnings = max_(
+        person("il_aabd_gross_earned_income", period) - person("rental_income", period),
+        0,
+    ) + max_(person("farm_operations_income", period), 0)
+    # Section 120.370(a) allows payroll withholding and Social Security
+    # tax. Assume one Illinois allowance on wages if withholding is unknown.
+    # Federal withholding and other unreported employment expenses are
+    # unavailable. Cash AABD's wage-based child care deduction is inapplicable.
+    # Section 120.372(d) takes child care off profits, which is not modeled:
+    # childcare_expenses is net of subsidies that depend on Medicaid.
+    tax = gov.states.il.tax.income
+    wages = person("employment_income", period)
+    il_withholding = max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
+    withheld = annual_input(person, period, "il_withheld_income_tax")
+    if withheld is not None:
+        # Core stores zero for a person without an entry once another has one.
+        entered = reported(person, "il_withheld_income_tax", period.this_year)
+        il_withholding = where(
+            entered | ~np.any(entered), withheld / MONTHS_IN_YEAR, il_withholding
+        )
+    # 120.362(b) exempts part of gross wages and net profits. These expenses
+    # come out of wages, so none reduce profits before the exemption.
+    il_remaining, il_expenses = apply_earnings_schedule(
+        il_earnings,
+        profits=0,
+        expenses=person("employee_social_security_tax", period) + il_withholding,
+        care=0,
+        blind=person("is_blind", period.this_year),
+        exemption=il_aabd.exemption,
+    )
+    il_own_countable = (
+        contributions
+        + max_(il_unearned - il_flat, 0)
+        + max_(il_remaining - il_expenses - il_flat_on_earnings, 0)
+    )
+    return where(
+        couple_computation,
+        _ssi_couple_total(person, period, il_own_countable),
+        il_own_countable,
+    ) + person(
+        "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
+        period,
+    )
