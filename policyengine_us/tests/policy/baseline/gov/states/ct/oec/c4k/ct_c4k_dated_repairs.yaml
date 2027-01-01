@@ -84,3 +84,36 @@
     spm_units: {unknown: *unknown, joint: *joint, head: *head}
     households: {unknown: *uh, joint: *jh, head: *hh}
   output: {ct_c4k: [6900.0000, 0.0000, 0.0000]}
+
+# RCSA 17b-749-05(b)(2)(E) and -04(e)(2). A sibling's farm work
+# cannot qualify the family. A named parent qualifies, with aid
+# 9,600 - (12,000 + 24,000) x 3% = 8,520.
+- name: Teen claiming a sibling beside a teen claiming their own child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &teens
+      a: &older {age: 43, person_id: 101, is_tax_unit_head: true, social_security: 12_000}
+      c: *young
+      m: &teen {age: 17, person_id: 201, parent_1_id: 101, is_tax_unit_head: true, farm_operations_income: 24_000}
+      b: {<<: *older, person_id: 102}
+      d: {<<: *young, parent_1_id: 202}
+      n: {<<: *teen, person_id: 202, parent_1_id: 102}
+    tax_units: &teen_returns
+      a: {members: [a]}
+      m: {members: [m, c]}
+      b: {members: [b]}
+      n: {members: [n, d]}
+    spm_units: {sibling: *head, parent: &parent {<<: *head, members: [b, d, n]}}
+    households: {sibling: *hh, parent: &ph {<<: *hh, members: [b, d, n]}}
+  output: {ct_c4k: [0.0000, 8520.0000]}
+
+- name: Named teen parent before the teen claiming a sibling
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *teens
+    tax_units: *teen_returns
+    spm_units: {parent: *parent, sibling: *head}
+    households: {parent: *ph, sibling: *hh}
+  output: {ct_c4k: [8520.0000, 0.0000]}

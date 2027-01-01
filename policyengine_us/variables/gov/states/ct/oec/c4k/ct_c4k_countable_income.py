@@ -14,6 +14,15 @@ def child_in_care(person, period):
     return where(person.spm_unit.any(child), child, dependent)
 
 
+def shares_parent(person, year, child):
+    named = linked_child_count(person, year, child) > 0
+    units = person.spm_unit.reference_entity.members_entity_id
+    sibling = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, year):
+        sibling |= (parent >= 0) & named[parent] & (units[parent] == units)
+    return sibling
+
+
 def is_adult_or_known_parent(person, period):
     # A parent under 18 is known if a child in care names them or is on their
     # return, or if they enter an own child and the child in care names nobody.
@@ -23,7 +32,7 @@ def is_adult_or_known_parent(person, period):
     child = child_in_care(person, period)
     is_filer = person("is_tax_unit_head_or_spouse", year)
     is_parent = is_parent_of_child_in_spm_unit(person, year, child) | (
-        is_filer & person.tax_unit.any(child)
+        is_filer & person.tax_unit.any(child) & ~shares_parent(person, year, child)
     )
     is_adult = person("age", year) >= 18
     return person("ct_c4k_member", period) & (is_adult | is_parent)
@@ -37,11 +46,7 @@ def counts_earnings(person, period):
     # parent even if no entry says so, unless they name the same parent
     # as a child in care.
     year = period.this_year
-    named = linked_child_count(person, year, child_in_care(person, period)) > 0
-    units = person.spm_unit.reference_entity.members_entity_id
-    sibling = np.zeros(person.count, dtype=bool)
-    for parent in co_resident_parent_indices(person, year):
-        sibling |= (parent >= 0) & named[parent] & (units[parent] == units)
+    sibling = shares_parent(person, year, child_in_care(person, period))
     is_filer = person("is_tax_unit_head_or_spouse", year) & ~sibling
     return is_adult_or_known_parent(person, period) | (
         person("ct_c4k_member", period) & is_filer
