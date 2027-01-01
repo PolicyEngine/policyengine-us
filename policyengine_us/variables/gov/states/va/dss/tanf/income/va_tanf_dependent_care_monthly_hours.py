@@ -26,7 +26,9 @@ class va_tanf_dependent_care_monthly_hours(Variable):
     documentation = (
         "Use for on-call or fluctuating work or when employment begins or ends "
         "in the budget month. Enter zero for a month off. A blank or -1 uses "
-        "the ongoing weekly schedule. A monthly entry applies only to that "
+        "the ongoing weekly schedule. If weekly hours are missing for a "
+        "worker with earnings, the yearly entry sets the limit instead. "
+        "A monthly entry applies only to that "
         "month. A yearly number gives the same hours for each unreported "
         "month. Enter the payer ID on the recipient when workers differ."
     )

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     has_parent_ids,
@@ -139,6 +140,16 @@ class va_tanf_childcare_deduction(Variable):
         # Use the earliest shared earned-income categories for historical cases.
         sources = parameters.gov.hhs.tanf.cash.income.sources.earned("2010-07-01")
         earnings = add(person, period, sources)
+        # A -1 normally selects weekly hours. For a worker without a
+        # weekly schedule, use only that worker's own annual entry.
+        missing = (monthly_hours == -1) & (weekly_hours == 0) & (earnings > 0)
+        if np.any(missing):
+            annual = entered_values(person, "va_tanf_dependent_care_monthly_hours", year)
+            if annual is not None:
+                schedule = np.asarray(annual, dtype=np.float64)
+                part_time |= missing & (schedule >= 0) & (
+                    schedule < getattr(p, "full_time_monthly_hours", 0)
+                )
         hours = where(monthly_hours >= 0, monthly_hours, weekly_hours)
         works = (hours > 0) | (earnings > 0)
         # Beside a working adult, nothing shows that a dependent parent pays for
