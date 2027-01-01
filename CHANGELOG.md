@@ -1,3 +1,10 @@
+## [2.306.30] - 2027-01-01
+
+### Fixed
+
+- From January 2020, Georgia TANF counts a parent's or their spouse's farm profit as self-employment income, also as proof of recent work in a home with both parents. A home with both parents and farm profit that applies gets nothing if its monthly income, less care costs, is the standard of need or more. A farm loss leaves the grant unchanged. In 2026, a parent with two children and $48,000 in farm profit receives $0 instead of $3,360 a year.
+
+
 ## [2.306.29] - 2027-01-01
 
 ### Fixed
