@@ -424,7 +424,7 @@
     # 16 * 7.5 / 4.33 = 27.7 hours a week. 120 hours * 3.34. The bill is 600.
     ca_calworks_child_care: 400.80
 
-- name: A month of daily payments stays within the full-time monthly ceiling.
+- name: A month of daily payments, but not of weekly ones, stays within the full-time monthly ceiling.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -444,9 +444,9 @@
       second: {members: [parent_b, eight], state_code: CA, county: ALPINE_COUNTY_CA}
       third: {members: [parent_c, ten_days], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
   output:
-    # 20 days are paid by the week, 1,343.03 against 1,253.26. 14 * 47.17 = 660.38 against 659.18.
-    # 10 * 73.99 = 739.90.
-    ca_calworks_child_care: [1_253.26, 659.18, 739.90]
+    # 20 days are paid by the week: 309.93 * 52 / 12, above the monthly 1,253.26.
+    # 14 * 47.17 = 660.38 against 659.18. 10 * 73.99 = 739.90.
+    ca_calworks_child_care: [1_343.03, 659.18, 739.90]
 
 - name: One family's bill counts beside a family with a charge for each child.
   period: 2026-01
@@ -519,8 +519,73 @@
       household: {members: [parent, fourteen, fifteen, sixteen, no_hours], state_code: CA, county: SAN_FRANCISCO_COUNTY_CA}
   output:
     # 14 * 131.91. Three and four days of six hours a week are part-time:
-    # 370.17 * 52 / 12. Without hours the full-time monthly ceiling is the limit.
-    ca_calworks_child_care_payment: [0, 1_846.74, 1_604.07, 1_604.07, 2_194.88]
+    # 370.17 * 52 / 12. Without hours Stage One care is full-time: 514.46 * 52 / 12.
+    ca_calworks_child_care_payment: [0, 1_846.74, 1_604.07, 1_604.07, 2_229.33]
+
+- name: The evening adjustment stays whole when daily care is paid by the week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      child:
+        age: 3
+        ca_calworks_child_care_time_category: DAILY
+        ca_calworks_child_care_factor_category: EVENING_AND_WEEKEND_I
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 20
+    spm_units:
+      spm_unit: {members: [parent, child], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 72_000}
+    households:
+      household: {members: [parent, child], state_code: CA, county: ALPINE_COUNTY_CA}
+  output:
+    # 360.47 * 1.25 * 52 / 12.
+    ca_calworks_child_care: 1_952.55
+
+- name: Two days of five hours are paid by the week in June 2024.
+  period: 2024-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      child: {age: 8, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 5, childcare_days_per_week: 2}
+    spm_units:
+      spm_unit: {members: [parent, child], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      household: {members: [parent, child], state_code: CA, county: KINGS_COUNTY_CA}
+  output:
+    # 145.21 * 52 / 12. Daily care is six hours or more (Bulletin 24-04, page 3).
+    ca_calworks_child_care: 629.24
+
+- name: Two days of five hours are paid by the day in January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      child: {age: 8, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 5, childcare_days_per_week: 2}
+    spm_units:
+      spm_unit: {members: [parent, child], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      household: {members: [parent, child], state_code: CA, county: KINGS_COUNTY_CA}
+  output:
+    # 2 * 52 / 12 * 47.31. Daily care is five hours or more (Bulletin 25-23, page 6).
+    ca_calworks_child_care: 410.02
+
+- name: Daily care for 60 hours a week adds 7.5 hours to the full-time week.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      child: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 12, childcare_days_per_week: 5}
+    spm_units:
+      spm_unit: {members: [parent, child], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      household: {members: [parent, child], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    # (309.93 + 7.5 * 14.11) * 52 / 12.
+    ca_calworks_child_care: 1_801.61
 
 - name: Hourly care goes by the hours a week when no hours a day are entered.
   period: 2019-02

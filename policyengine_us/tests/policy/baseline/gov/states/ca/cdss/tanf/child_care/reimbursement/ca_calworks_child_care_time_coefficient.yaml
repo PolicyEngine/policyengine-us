@@ -129,7 +129,7 @@
     childcare_hours_per_day: [8, 8, 8]
     childcare_attending_days_per_month: [2, 14, 15]
   output:
-    # Daily care is six hours or more on up to 14 days a month. Fifteen days are
+    # Daily care is five hours or more on up to 14 days a month. Fifteen days are
     # paid by the week: 52 / 12.
     ca_calworks_child_care_time_coefficient: [2, 14, 4.33]
 

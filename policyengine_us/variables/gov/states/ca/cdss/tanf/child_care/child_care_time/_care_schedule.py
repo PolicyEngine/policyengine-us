@@ -19,6 +19,8 @@ class CareSchedule(NamedTuple):
     hours_per_month: np.ndarray
     # The month's hours divided by its weeks, which monthly care goes by.
     average_weekly_hours: np.ndarray
+    # Whether the hours are only the fewest that a day of daily care can have.
+    fewest_hours: np.ndarray
     # Whether the newest year's entries leave the schedule open and lack a part
     # that an older year has. All then count as they are, in the unit entered.
     mixed_years: np.ndarray
@@ -171,7 +173,8 @@ def care_schedule(person, period, parameters):
 
     What is entered stands. Two of hours a day, days a week and hours a week
     give the third. Days a month stand for days a week and, if any hours are
-    known, the other way round.
+    known, the other way round. Daily care without hours is for days that are
+    just long enough for the daily rate.
     """
     in_care = ~reports_no_care(person, period)
     entries, only_older, latest = newest_entries(person, period.this_year)
@@ -180,6 +183,16 @@ def care_schedule(person, period, parameters):
         in_care * entries[name].value for name in ENTRIES
     )
     p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
+    no_hours, _ = zero_care(entries)
+    fewest_hours = (
+        (entered_time_category(person, period) == "DAILY")
+        & (weekly_hours + daily_hours == 0)
+        & (weekly_days + monthly_days > 0)
+        & ~no_hours
+    )
+    daily_hours = where(
+        fewest_hours, p.daily_care.daily_child_care_hours_limit, daily_hours
+    )
     average_weeks = p.monthly_care.average_weeks
     weeks_per_month = WEEKS_IN_YEAR / MONTHS_IN_YEAR
     days_per_week = first_known(
@@ -208,12 +221,14 @@ def care_schedule(person, period, parameters):
         average_weekly_hours=where(
             only_by_month, daily_hours * monthly_days / average_weeks, hours_per_week
         ),
+        fewest_hours=fewest_hours,
         mixed_years=mixed_years,
     )
     as_entered = CareSchedule(
         **latest,
         hours_per_month=latest["hours_per_day"] * latest["days_per_month"],
         average_weekly_hours=latest["hours_per_week"],
+        fewest_hours=np.zeros(person.count, dtype=bool),
         mixed_years=mixed_years,
     )
     return CareSchedule(
@@ -255,21 +270,6 @@ def certified_hours(person, period, parameters, category):
     return hours, hours >= threshold
 
 
-def long_day(category, p):
-    """The hours that make a day long enough for the daily rate.
-
-    The regulation asks for six (5 CCR 18075(b)), and the state's rate pages for
-    five, where the hourly rate has ended since March 2024. So care entered as
-    daily gets the daily rate as soon as a day is too long for the hourly one.
-    """
-    six_hours = p.daily_care.daily_child_care_hours_limit
-    return where(
-        category == "DAILY",
-        min_(p.hourly_care.daily_child_care_hours_limit, six_hours),
-        six_hours,
-    )
-
-
 def billed_time_category(person, period, parameters):
     """The time category entered, or the one that the hours of care call for."""
     p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
@@ -278,17 +278,19 @@ def billed_time_category(person, period, parameters):
     hours_per_day, hours_per_week = schedule.hours_per_day, schedule.hours_per_week
     # The schedule decides between the hourly and the daily rate. Short days
     # are paid by the hour, a few long days a month by the day, and other care
-    # by the week (5 CCR 18075(a)-(d), WIC 10374.5(k)).
+    # by the week (5 CCR 18075(a)-(d), WIC 10374.5(k)). From March 2024 to June
+    # 2025, a day of five to under six hours is too long for the hourly rate and
+    # too short for the daily one.
     under_weekly_limit = hours_per_week < p.hourly_care.weekly_child_care_hours_limit
     short_days = under_weekly_limit & (
         hours_per_day < p.hourly_care.daily_child_care_hours_limit
     )
-    few_long_days = (hours_per_day >= long_day(category, p)) & (
+    few_long_days = (hours_per_day >= p.daily_care.daily_child_care_hours_limit) & (
         schedule.days_per_month <= p.daily_care.child_care_days_limit
     )
     # With only the hours a week, daily care stays daily if they make a long day.
     can_be_long_day = only_weekly_hours(schedule) & (
-        hours_per_week >= long_day(category, p)
+        hours_per_week >= p.daily_care.daily_child_care_hours_limit
     )
     by_schedule = np.select(
         [
@@ -315,9 +317,10 @@ def billed_time_category(person, period, parameters):
 
 
 def extra_hours(person, period, parameters):
-    """Hours a week that an hourly provider adds to a full-time week."""
+    """Hours a week that an hourly or daily provider adds to a full-time week."""
     p = parameters(period).gov.states.ca.cdss.tanf.child_care.child_care_time
-    full_time_week = (entered_time_category(person, period) == "HOURLY") & (
+    by_hour_or_day = np.isin(entered_time_category(person, period), ["HOURLY", "DAILY"])
+    full_time_week = by_hour_or_day & (
         billed_time_category(person, period, parameters) == "WEEKLY"
     )
     hours = care_schedule(person, period, parameters).hours_per_week

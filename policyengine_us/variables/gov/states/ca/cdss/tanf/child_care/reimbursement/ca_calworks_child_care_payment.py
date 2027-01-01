@@ -4,7 +4,6 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_tim
     care_schedule,
     entered_time_category,
     extra_hours,
-    long_day,
     only_weekly_hours,
     reports_no_care,
 )
@@ -52,13 +51,9 @@ def regional_market_rate_payment(person, period, parameters):
         weekly = rate_ceiling(person, period, parameters, "FULL_TIME_WEEKLY")
         ceiling += min_(hours * hourly, weekly) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
     # WIC 10374.5(k)(1)(B): a month of daily payments stays within the full-time
-    # monthly ceiling. So does daily care on too many days for the daily rate.
-    billed = billed_time_category(person, period, parameters)
-    too_many_days = (entered_time_category(person, period) == "DAILY") & (
-        billed == "WEEKLY"
-    )
-    daily = (billed == "DAILY") | too_many_days
-    # Days that don't belong to a known schedule are paid as entered.
+    # monthly ceiling. (k)(2) sets no such limit on care paid by the week. Days
+    # that don't belong to a known schedule are paid as entered.
+    daily = billed_time_category(person, period, parameters) == "DAILY"
     daily &= ~care_schedule(person, period, parameters).mixed_years
     if daily.any():
         monthly = rate_ceiling(person, period, parameters, "FULL_TIME_MONTHLY")
@@ -95,7 +90,8 @@ def lowest_ceiling(person, period, parameters):
 
     weekly = hours * adjusted("PART_TIME_HOURLY", "HOURLY")
     long_days = np.ceil(hours / 24) * adjusted("FULL_TIME_DAILY", "DAILY")
-    weekly = where(hours >= long_day(entered, p), min_(weekly, long_days), weekly)
+    one_long_day = hours >= p.daily_care.daily_child_care_hours_limit
+    weekly = where(one_long_day, min_(weekly, long_days), weekly)
     return where(applies, weekly * WEEKS_IN_YEAR / MONTHS_IN_YEAR, np.inf)
 
 

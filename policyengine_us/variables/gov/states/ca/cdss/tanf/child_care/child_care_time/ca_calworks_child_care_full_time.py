@@ -37,6 +37,7 @@ class ca_calworks_child_care_full_time(Variable):
 def calculated_full_time(person, period, parameters):
     category = billed_time_category(person, period, parameters)
     hours, full_time = certified_hours(person, period, parameters, category)
+    schedule = care_schedule(person, period, parameters)
     # The rule covers one day of July 2028, so read it on the month's last day.
     month_end = parameters(period.stop).gov.states.ca.cdss.tanf.child_care
     if month_end.child_care_time.stage_one.paid_by_certified_hours:
@@ -44,12 +45,12 @@ def calculated_full_time(person, period, parameters):
         # for part-time care, and pays for the authorized hours.
         stage_one = person.spm_unit("ca_calworks_child_care_eligible", period.this_year)
         full_time |= (
-            (hours == 0)
+            ((hours == 0) | schedule.fewest_hours)
             & stage_one
             & person("ca_calworks_child_care_child_age_eligible", period.this_year)
             & ~person("ca_calworks_child_care_requests_part_time", period)
             & ~reports_no_care(person, period)
-            & ~care_schedule(person, period, parameters).mixed_years
+            & ~schedule.mixed_years
         )
     # Daily care is always full-time, and hourly care never is.
     return where(category == "HOURLY", False, full_time | (category == "DAILY"))

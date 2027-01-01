@@ -41,17 +41,29 @@ UNITS = ("HOURLY", "DAILY", "WEEKLY", "MONTHLY")
 # Each schedule is (days a week, hours a day), with the amounts for UNITS.
 WEEK_PART, WEEK_FULL = 227.58 * 52 / 12, 309.93 * 52 / 12
 CASES = {
-    # By the hour: under 25 hours a week and five a day. By the day: from six hours
-    # on, or from five if the care is entered as daily.
+    # By the hour: under 25 hours a week and five a day. By the day: from five hours
+    # on, since July 2025.
     ("2026-02", "CHILD_CARE_CENTER"): {
         (3, 3): (550.29, 550.29, WEEK_PART, 793.85),
-        (1, 5): (WEEK_PART, 320.62, WEEK_PART, 793.85),
-        (2, 5.9): (WEEK_PART, 641.25, WEEK_PART, 793.85),
+        (1, 4.9): (299.60, 299.60, WEEK_PART, 793.85),
+        (1, 5): (320.62, 320.62, WEEK_PART, 793.85),
+        (2, 5.9): (641.25, 641.25, WEEK_PART, 793.85),
         (2, 6): (641.25, 641.25, WEEK_PART, 793.85),
         (1, 9): (320.62, 320.62, WEEK_PART, 793.85),
         (4, 5.5): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
         (4, 6): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
-        (5, 5): (WEEK_FULL, 1_253.26, WEEK_FULL, 1_253.26),
+        (5, 5): (WEEK_FULL, WEEK_FULL, WEEK_FULL, 1_253.26),
+    },
+    # From March 2024 to June 2025, a day of five to under six hours is too long for
+    # the hourly rate and too short for the daily one.
+    ("2025-06", "CHILD_CARE_CENTER"): {
+        (1, 4.9): (299.60, 299.60, WEEK_PART, 793.85),
+        (1, 5): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
+        (2, 5.9): (WEEK_PART, WEEK_PART, WEEK_PART, 793.85),
+        (2, 6): (641.25, 641.25, WEEK_PART, 793.85),
+    },
+    ("2025-07", "CHILD_CARE_CENTER"): {
+        (1, 5): (320.62, 320.62, WEEK_PART, 793.85),
     },
     # By the hour: under 30 hours a week and six a day.
     ("2023-02", "CHILD_CARE_CENTER"): {
@@ -74,11 +86,11 @@ CASES = {
     # 8.59 an hour, 38.98 a day, 171.69 or 124.79 a week, 704.34 or 483.36 a month.
     ("2026-02", "LICENSE_EXEMPT"): {
         (3, 3): (335.01, 335.01, 540.76, 483.36),
-        (2, 5.9): (540.76, 337.83, 540.76, 483.36),
+        (2, 5.9): (337.83, 337.83, 540.76, 483.36),
         (2, 6): (337.83, 337.83, 540.76, 483.36),
         (1, 9): (168.91, 168.91, 540.76, 483.36),
         (4, 6): (540.76, 540.76, 540.76, 483.36),
-        (5, 5): (743.99, 704.34, 743.99, 704.34),
+        (5, 5): (743.99, 743.99, 743.99, 704.34),
     },
     ("2023-02", "LICENSE_EXEMPT"): {
         (3, 3): (335.01, 335.01, 540.76, 483.36),
@@ -238,11 +250,13 @@ def test_an_entry_that_leaves_the_schedule_open():
         ("HOURLY", {"childcare_hours_per_day": 8}),
         ("DAILY", {"childcare_hours_per_day": 8}),
         ("DAILY", {"childcare_days_per_week": 2}),
-        # Days a month without hours count as days long enough for daily care.
+        # Days without hours count as days long enough for daily care. More than 14
+        # a month are paid by the week.
         ("DAILY", {"childcare_attending_days_per_month": 2 * 52 / 12}),
+        ("DAILY", {"childcare_attending_days_per_month": 20}),
     ]
     assert payments("2026-02", "CHILD_CARE_CENTER", children) == pytest.approx(
-        [0, 0, 0, 0, 641.25], abs=0.01
+        [0, 0, 0, 641.25, 641.25, WEEK_FULL], abs=0.01
     )
 
 
@@ -334,7 +348,7 @@ def test_the_same_single_entry_each_year_counts_as_in_one_year():
         ("WEEKLY", {WEEK_DAYS: {2025: 5, 2026: 5}}, WEEK_FULL),
         ("WEEKLY", {BY_WEEK: {2025: 29, 2026: 29}}, WEEK_FULL),
         ("HOURLY", {BY_WEEK: {2025: 10, 2026: 10}}, 320.62),
-        ("DAILY", {MONTH_DAYS: {2025: 20, 2026: 20}}, 1_253.26),
+        ("DAILY", {MONTH_DAYS: {2025: 20, 2026: 20}}, WEEK_FULL),
     ]
     check("2026-02", cases)
 

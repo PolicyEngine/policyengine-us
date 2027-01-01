@@ -175,3 +175,17 @@
     # Mondays through Wednesdays in 2024 are 158 days, or 13.17 a month. Three days
     # are 24.75 hours a week. The month's average is 13.17 * 8.25 / 4.33 = 25.09.
     ca_calworks_child_care_full_time: [false, true]
+
+- name: Daily care without hours counts days just long enough for the daily rate.
+  period: 2026-01
+  input:
+    people:
+      twenty_days: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_attending_days_per_month: 20}
+      sixteen_days: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_attending_days_per_month: 16}
+      ten_days: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_attending_days_per_month: 10}
+    households:
+      household: {members: [twenty_days, sixteen_days, ten_days], state_code: CA}
+  output:
+    # Five and four days of five hours a week are 25 and 20 hours. Ten days are paid
+    # by the day, which is always full-time.
+    ca_calworks_child_care_full_time: [true, false, true]
