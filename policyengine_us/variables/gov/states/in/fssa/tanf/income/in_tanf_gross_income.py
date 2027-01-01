@@ -36,7 +36,7 @@ def is_clear_member(person, year):
 def counted_profit(person, period):
     """The month's profit, unless entered totals of earnings already hold it.
 
-    A month's own total does. So do the totals of other months if they reach
+    A month's own total does. So do the totals of other months if they match
     the year's profit, as FSSA 3410.10 leaves seasonal profit in its season.
     """
     year = period.this_year
@@ -48,8 +48,10 @@ def counted_profit(person, period):
     for month in year.get_subperiods(MONTH):
         if has_input_for_period(person.simulation, name, month):
             total += where(reported(person, name, month), person(name, month), 0)
-    # Totals in whole cents can stay some cents below the year's amount.
-    held = reported(person, name, period) | ((total > 0) & (total >= profit - 1))
+    # Whole dollars can miss the year's profit by a dollar a month. Totals beyond
+    # that hold other pay, such as wages, and don't show a season.
+    season = (total > 0) & (np.abs(total - profit) <= MONTHS_IN_YEAR)
+    held = reported(person, name, period) | season
     return where(is_clear_member(person, year) & ~held, profit, 0) / MONTHS_IN_YEAR
 
 

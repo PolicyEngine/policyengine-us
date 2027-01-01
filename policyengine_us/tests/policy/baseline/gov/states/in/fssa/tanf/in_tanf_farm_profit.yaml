@@ -332,3 +332,38 @@
   period: 2026
   input: {<<: *two, people: {<<: *both, p: *farmer, q: *season}}
   output: {in_tanf: [4_656.0000, 4_617.0000]}  # The same two grants
+
+- name: Extra wages in one entered month beside a yearly job and yearly profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, employment_income: 4_800, farm_operations_income: 1_200, tanf_gross_earned_income: {2026-01: 1_500}}}}
+  output: {in_tanf: 4_268.0000}  # 1,500 isn't the profit of 1,200. 11 × (513 - 500 / 4), and 1,500 - 90 > 513 in January.
+
+- name: Wages and a twelfth of the profit in each entered month
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: &side {age: 35, farm_operations_income: 1_200, tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700}}}}
+  output: {in_tanf: 4_392.0000}  # 2,100 holds other pay. 9 × (513 - 100 / 4), and 700 - 90 > 513 until March.
+
+- name: Entered months exceed the profit by more than a dollar a month
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 9_000, tanf_gross_earned_income: {2026-10: 3_000, 2026-11: 3_000, 2026-12: 3_013}}}}
+  output: {in_tanf: 0.0000}  # 9,013 holds other pay, and 9,000 / 12 - 90 > 513.
+
+- name: A season in whole dollars below the profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 8_000, tanf_gross_earned_income: {2026-07: 1_333, 2026-08: 1_333, 2026-09: 1_333, 2026-10: 1_333, 2026-11: 1_333, 2026-12: 1_333}}}}
+  output: {in_tanf: 3_078.0000}  # 6 × 1,333 = 7,998. 6 × 513, and 1,333 - 90 > 513 from July.
+
+- name: A season in whole dollars above the profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 10_000, tanf_gross_earned_income: {2026-07: 1_667, 2026-08: 1_667, 2026-09: 1_667, 2026-10: 1_667, 2026-11: 1_667, 2026-12: 1_667}}}}
+  output: {in_tanf: 3_078.0000}  # 6 × 1,667 = 10,002. 6 × 513, and 1,667 - 90 > 513 from July.
+
+- name: Wages beside yearly profit first and a seasonal farmer second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *side, q: *season}}
+  output: {in_tanf: [4_392.0000, 4_617.0000]}  # 9 × (513 - 25) and 9 × 513
+
+- name: A seasonal farmer first and wages beside yearly profit second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *season, q: *side}}
+  output: {in_tanf: [4_617.0000, 4_392.0000]}  # The same two grants
