@@ -828,3 +828,80 @@
   output:
     # 2026 FTB 3514 booklet, Step 2: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
     ca_eitc_eligible: false
+
+- name: Form 2555 parent with two children at the investment income limit
+  period: 2026
+  input:
+    people:
+      parent: &worker
+        age: 32
+        employment_income: 7_500
+        taxable_interest_income: 4_978
+      young: &young
+        age: 4
+      older: &older
+        age: 8
+    tax_units:
+      claimant: &claimant
+        members: [parent, young, older]
+        foreign_earned_income_exclusion: 8_000
+    households:
+      home: &home
+        members: [parent, young, older]
+        state_code: CA
+  output:
+    # FTB 3514 Step 1 bars the $8,000 exclusion. With positive wages
+    # and no CalEITC, Step 8 gives no YCTC either. Total = $0 + $0.
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0.0000
+
+- name: Form 2555 parent beside a parent without an exclusion
+  period: 2026
+  input:
+    people:
+      parent: *worker
+      young: *young
+      older: *older
+      other: *worker
+      four: *young
+      eight: *older
+    tax_units:
+      claimant: *claimant
+      ordinary: &ordinary
+        members: [other, four, eight]
+    households:
+      home: *home
+      neighbor: &neighbor
+        members: [other, four, eight]
+        state_code: CA
+  output:
+    # Only the first return is barred. The other's $4,978 is allowed.
+    # FTB 3514 table midpoints for wages and $12,478 AGI give the lesser
+    # of 0.85 * 0.40 * 7,475.50 and 0.85 * 0.40 * (2 * 10,157 - 12,475.50),
+    # rounded to $2,542. Age four qualifies for the full $1,229 YCTC.
+    ca_eitc_eligible: [false, true]
+    ca_eitc: [0, 2_542]
+    ca_yctc: [0.0000, 1_229.0000]
+
+- name: Parent without an exclusion beside a Form 2555 parent
+  period: 2026
+  input:
+    people:
+      other: *worker
+      four: *young
+      eight: *older
+      parent: *worker
+      young: *young
+      older: *older
+    tax_units:
+      ordinary: *ordinary
+      claimant: *claimant
+    households:
+      neighbor: *neighbor
+      home: *home
+  output:
+    # Same table calculation in reverse order. $2,542 + $1,229 versus $0.
+    ca_eitc_eligible: [true, false]
+    ca_eitc: [2_542, 0]
+    ca_yctc: [1_229.0000, 0.0000]
