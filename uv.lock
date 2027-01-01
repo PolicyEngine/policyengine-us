@@ -1777,7 +1777,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-core"
-version = "3.64.1"
+version = "3.65.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h5py" },
@@ -1797,9 +1797,9 @@ dependencies = [
     { name = "sortedcontainers" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/ec/0513e9e4b1218cced16a99d8174d8e30fe37db26571400f3ccc2631818f4/policyengine_core-3.64.1.tar.gz", hash = "sha256:3eb81686e2c5b5d96c8b86b95a3bc982b72724cc5e52e80aea1565092cda25d9", size = 713334, upload-time = "2026-12-31T14:58:51.677Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a6/c4/511112f3232308f0adb309e3558a89dca51f99c68f9b40ebab2a781f24c0/policyengine_core-3.65.0.tar.gz", hash = "sha256:812884d4731f4c2560f8ce9a38c1dd7161efc860ecd8ba754fa2250cad385bc6", size = 720300, upload-time = "2027-01-01T18:18:03.832Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/57/4a/3fa2d58deb0cef46ea2ab28c85f750f9b6f207bd1f5941a308f917287134/policyengine_core-3.64.1-py3-none-any.whl", hash = "sha256:8bcf7218e5f719d09b7c2660880273a3380997d19186fe1b6640fd062b4c84a6", size = 854940, upload-time = "2026-12-31T14:58:49.353Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/16/e681b18d20294759fa5165fbd75621d6efafc90604a6c320fe4f45cdf94e/policyengine_core-3.65.0-py3-none-any.whl", hash = "sha256:7ea57e5cd0b65ca88723e06a036fdc51f1906c4b8ae249d4c97aab75b00cf091", size = 862271, upload-time = "2027-01-01T18:18:01.98Z" },
 ]
 
 [[package]]
@@ -1836,7 +1836,7 @@ requires-dist = [
     { name = "jupyter-book", marker = "extra == 'dev'", specifier = ">=1.0.4.post1" },
     { name = "microdf-python", specifier = ">=1.0.0" },
     { name = "pandas", specifier = ">=3.0" },
-    { name = "policyengine-core", specifier = ">=3.64.1" },
+    { name = "policyengine-core", specifier = ">=3.65.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.9.0" },
     { name = "setuptools", marker = "extra == 'dev'", specifier = ">=80.9.0" },
     { name = "spm-calculator", specifier = ">=1.1.0,<1.2" },
