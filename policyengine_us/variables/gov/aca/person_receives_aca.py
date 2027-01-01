@@ -15,6 +15,10 @@ class person_receives_aca(Variable):
 
     def formula(person, period, parameters):
         takes_up_sub = person.tax_unit("effective_takes_up_aca", period)
+        # Whoever keeps CHIP, the unborn child's included, is not on a plan.
+        # CHIP categories are not defined for 2014.
+        if period.start.year > 2014:
+            takes_up_sub = takes_up_sub & ~person("chip_enrolled", period)
         takes_up_unsub = person.tax_unit(
             "takes_up_unsubsidized_aca_marketplace", period
         )

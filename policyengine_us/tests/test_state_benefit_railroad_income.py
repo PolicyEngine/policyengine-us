@@ -1003,6 +1003,12 @@ NOT_A_GAP = {
     "enrolls_in_aca_marketplace": (
         "Marketplace enrollment: Covered Connecticut reads only an entered answer"
     ),
+    # The premium leaves out a pregnant person who keeps CHIP under the unborn
+    # child option, so its formula reads chip_enrolled. Covered Connecticut
+    # reads the months a user entered, not the formula.
+    "monthly_selected_marketplace_plan_premium_proxy": (
+        "Marketplace premium: Covered Connecticut reads only entered months"
+    ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.

@@ -111,8 +111,10 @@ class enrolls_in_aca_marketplace(Variable):
         if period.start.year > 2014 and not supplied_decides:
             chip_category = person("chip_category", period)
             keeps_unborn_child_chip = (
-                chip_category == chip_category.possible_values.PREGNANT_FCEP
-            ) & person("takes_up_chip_if_eligible", period)
+                (chip_category == chip_category.possible_values.PREGNANT_FCEP)
+                & person("takes_up_chip_if_eligible", period)
+                & ~person("aca_advance_ptc_paid_on_eligible_estimate", period)
+            )
             if pays_supplied:
                 keeps_unborn_child_chip &= ~person("pays_aca_premium", period)
             if keeps_unborn_child_chip.any():
