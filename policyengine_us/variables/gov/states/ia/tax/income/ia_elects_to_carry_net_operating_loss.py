@@ -16,7 +16,7 @@ class ia_elects_to_carry_net_operating_loss(Variable):
         "with the return when a spouse will not carry the loss forward, and "
         "the model does not infer an election from a loss."
     )
-    defined_for = "ia_income_tax_base_applies"
+    defined_for = StateCode.IA
     reference = (
         # PDF pages 1-2: Iowa Code 422.5(2)(a)-(b) and (3)(a)-(b).
         "https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1",

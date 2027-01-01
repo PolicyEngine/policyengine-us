@@ -8,5 +8,5 @@ class ia_net_operating_loss_carryover(Variable):
     unit = USD
     definition_period = YEAR
     documentation = "Enter the positive amount claimed on IA 1040 Schedule 1 line 17B."
-    defined_for = "ia_income_tax_base_applies"
+    defined_for = StateCode.IA
     reference = "https://revenue.iowa.gov/media/4152/download?inline#page=70"
