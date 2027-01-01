@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_earned_income_person import (
+    earned_in_month,
+)
 
 
 class ca_tanf_earned_income_after_disregard_person(Variable):
@@ -12,5 +15,5 @@ class ca_tanf_earned_income_after_disregard_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.cdss.tanf.cash.income.disregards.applicant
-        earned = person("ca_tanf_earned_income_person", period)
+        earned = earned_in_month(person, period, parameters)
         return max_(earned - p.flat, 0)
