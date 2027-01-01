@@ -256,9 +256,9 @@
   output:
     il_tanf: 7446
 
-# Preserve the two-person grant here. PM 08-01-07-c would include this
-# parent and disregard $100 a month, giving the three-person grant of $9,384.
-- name: A small disability payment still leaves the claimed parent out
+# PM 08-01-07-c includes the parent and disregards $100 a month below
+# both differences ($160 and $166). MR 25.39 and 26.25 give 9 x 777 + 3 x 797.
+- name: A small disability payment keeps the claimed parent in the case
   period: 2026
   input:
     <<: *home
@@ -266,7 +266,7 @@
       <<: *parents
       partner: {<<: *partner, social_security_disability: 1200}
   output:
-    il_tanf: 7446
+    il_tanf: 9384.0000
 
 - name: A claimed parent on SSI also receives disability benefits
   period: 2026
@@ -2250,3 +2250,315 @@
       other: *ss_total
   output:
     il_tanf: [4128.0000, 0.0000]
+
+# PM 08-01-07-c: the larger payment exceeds 777 - 617 = 160 (166
+# from October), then 500 exceeds 617 - 342 = 275 (281 from October).
+# PM 10-04-04: 2,800 + 500 and 2,600 + 500 are below 2 x 994 + 3 x 617
+# = 3,839 (3,881 from October). The child gets 9 x 342 + 3 x 350 = 4,128.
+# In each pair the unrelated adult has no child or pregnancy and gets zero.
+- name: Parent comparison with reported and direct disability payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: &reported_2800 {<<: *filer, social_security_disability_reported: 33600}
+      partner: &direct_500 {<<: *partner, social_security_disability: 6000}
+      child: *child
+  output:
+    il_tanf: 4128.0000
+
+- name: Parent comparison with reported and direct payments before another total
+  period: 2026
+  input:
+    <<: *family_first
+    people: {filer: *reported_2800, partner: *direct_500, child: *child, other: *ss_total}
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+- name: Parent comparison with reported and direct payments after another total
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ss_total, filer: *reported_2800, partner: *direct_500, child: *child}
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+- name: Parent comparison with two direct disability payments
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: &direct_2600 {<<: *filer, social_security_disability: 31200}
+      partner: *direct_500
+      child: *child
+  output:
+    il_tanf: 4128.0000
+
+- name: Parent comparison with two direct payments before another total
+  period: 2026
+  input:
+    <<: *family_first
+    people: {filer: *direct_2600, partner: *direct_500, child: *child, other: *ss_total}
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+- name: Parent comparison with two direct payments after another total
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ss_total, filer: *direct_2600, partner: *direct_500, child: *child}
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+# Only the claimed parent leaves. 1,700 + 1,100 - 994 - 3 x 456 = 438
+# through September, then 408 with 466. 9 x (617 - 438) + 3 x (631 - 408) = 2,280.
+- name: Parent comparison with a pension and one disability payment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: &pension_1100 {<<: *partner, social_security_disability: 20400, taxable_private_pension_income: 13200}
+  output:
+    il_tanf: 2280.0000
+
+- name: Parent comparison with a pension before another total
+  period: 2026
+  input:
+    <<: *family_first
+    people: {filer: *filer, partner: *pension_1100, child: *child, other: *ss_total}
+  output:
+    il_tanf: [2280.0000, 0.0000]
+
+- name: Parent comparison with a pension after another total
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ss_total, filer: *filer, partner: *pension_1100, child: *child}
+  output:
+    il_tanf: [0.0000, 2280.0000]
+
+# 100 is disregarded and below both differences. 9 x 777 + 3 x 797 = 9,384.
+- name: Parent comparison with a small payment before another total
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: *filer
+      partner: &direct_100 {<<: *partner, social_security_disability: 1200}
+      child: *child
+      other: *ss_total
+  output:
+    il_tanf: [9384.0000, 0.0000]
+
+- name: Parent comparison with a small payment after another total
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ss_total, filer: *filer, partner: *direct_100, child: *child}
+  output:
+    il_tanf: [0.0000, 9384.0000]
+
+# January 2026. Each row tests -$1, -1 cent, equality, +1 cent and +$1
+# per month. PM 08-01-07-c excludes only above 777 - 617 = 160.
+# The payment is disregarded while in the case and leaves no liability outside.
+- name: Parent comparison at the first payment difference
+  period: 2026
+  input: &five_homes
+    people: &first_difference
+      f1: *filer
+      p1: {<<: *partner, social_security_disability: 1908}
+      c1: *child
+      f2: *second_filer
+      p2: {<<: *second_parent, social_security_disability: 1919.88}
+      c2: *second_child
+      f3: &f3 {<<: *filer, person_id: 5}
+      p3: {<<: *partner, person_id: 6, social_security_disability: 1920}
+      c3: {<<: *child, parent_1_id: 5, parent_2_id: 6}
+      f4: &f4 {<<: *filer, person_id: 7}
+      p4: {<<: *partner, person_id: 8, social_security_disability: 1920.12}
+      c4: {<<: *child, parent_1_id: 7, parent_2_id: 8}
+      f5: &f5 {<<: *filer, person_id: 9}
+      p5: {<<: *partner, person_id: 10, social_security_disability: 1932}
+      c5: {<<: *child, parent_1_id: 9, parent_2_id: 10}
+    tax_units: &five_returns
+      a: &a {members: [f1, p1, c1]}
+      b: &b {members: [f2, p2, c2]}
+      c: &c {members: [f3, p3, c3]}
+      d: &d {members: [f4, p4, c4]}
+      e: &e {members: [f5, p5, c5]}
+    spm_units:
+      a: {<<: *a, is_tanf_enrolled: *months}
+      b: {<<: *b, is_tanf_enrolled: *months}
+      c: {<<: *c, is_tanf_enrolled: *months}
+      d: {<<: *d, is_tanf_enrolled: *months}
+      e: {<<: *e, is_tanf_enrolled: *months}
+    households:
+      a: {<<: *a, state_code: IL}
+      b: {<<: *b, state_code: IL}
+      c: {<<: *c, state_code: IL}
+      d: {<<: *d, state_code: IL}
+      e: {<<: *e, state_code: IL}
+  output:
+    il_tanf: {2026-01: [777.0000, 777.0000, 777.0000, 617.0000, 617.0000]}
+
+# 500 leaves first. The second difference is 617 - 342 = 275.
+# Neither 500 alone nor 500 + 276 reaches the respective allowance.
+- name: Parent comparison at the second payment difference
+  period: 2026
+  input:
+    <<: *five_homes
+    people:
+      <<: *first_difference
+      f1: {<<: *filer, social_security_disability: 6000}
+      f2: {<<: *second_filer, social_security_disability: 6000}
+      f3: {<<: *f3, social_security_disability: 6000}
+      f4: {<<: *f4, social_security_disability: 6000}
+      f5: {<<: *f5, social_security_disability: 6000}
+      p1: {<<: *partner, social_security_disability: 3288}
+      p2: {<<: *second_parent, social_security_disability: 3299.88}
+      p3: {<<: *partner, person_id: 6, social_security_disability: 3300}
+      p4: {<<: *partner, person_id: 8, social_security_disability: 3300.12}
+      p5: {<<: *partner, person_id: 10, social_security_disability: 3312}
+  output:
+    il_tanf: {2026-01: [617.0000, 617.0000, 617.0000, 342.0000, 342.0000]}
+
+# PM 10-04-04: 2 x 994 + 3 x 617 - 500 = 3,339 for the filer.
+# Drop cents from countable income. Only the last grant loses a dollar.
+- name: Parent comparison at the liability threshold for two parents
+  period: 2026
+  input:
+    <<: *five_homes
+    people:
+      <<: *first_difference
+      f1: {<<: *filer, social_security_disability_reported: 40056}
+      f2: {<<: *second_filer, social_security_disability_reported: 40067.88}
+      f3: {<<: *f3, social_security_disability_reported: 40068}
+      f4: {<<: *f4, social_security_disability_reported: 40068.12}
+      f5: {<<: *f5, social_security_disability_reported: 40080}
+      p1: *direct_500
+      p2: {<<: *direct_500, person_id: 4}
+      p3: {<<: *direct_500, person_id: 6}
+      p4: {<<: *direct_500, person_id: 8}
+      p5: {<<: *direct_500, person_id: 10}
+  output:
+    il_tanf: {2026-01: [342.0000, 342.0000, 342.0000, 342.0000, 341.0000]}
+
+# PM 10-04-04: 994 + 3 x 456 - 1,700 = 662 of pension before liability.
+# Drop cents as above. 617 - 1 = 616 for the last family.
+- name: Parent comparison at the liability threshold for one parent
+  period: 2026
+  input:
+    <<: *five_homes
+    people:
+      <<: *first_difference
+      p1: {<<: *pension_1100, taxable_private_pension_income: 7932}
+      p2: {<<: *pension_1100, person_id: 4, taxable_private_pension_income: 7943.88}
+      p3: {<<: *pension_1100, person_id: 6, taxable_private_pension_income: 7944}
+      p4: {<<: *pension_1100, person_id: 8, taxable_private_pension_income: 7944.12}
+      p5: {<<: *pension_1100, person_id: 10, taxable_private_pension_income: 7956}
+  output:
+    il_tanf: {2026-01: [617.0000, 617.0000, 617.0000, 617.0000, 616.0000]}
+
+# Both parents file. The same 3,100 is below 3,839 and 3,881.
+# The child gets 9 x 342 + 3 x 350 = 4,128.
+- name: Parent comparison for joint filers before another total
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: *direct_2600
+      partner: &filing_partner {<<: *direct_500, is_tax_unit_dependent: false, is_tax_unit_spouse: true}
+      child: *child
+      other: *ss_total
+    marital_units: &joint_parents
+      couple: {members: [filer, partner]}
+      child: {members: [child]}
+      other: *alone
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+- name: Parent comparison for joint filers after another total
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ss_total, filer: *direct_2600, partner: *filing_partner, child: *child}
+    marital_units: *joint_parents
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+# SSI keeps the claimed parent outside. 9 x 617 + 3 x 631 = 7,446.
+- name: Parent comparison with a claimed SSI recipient before another total
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: *filer
+      partner: &ssi_500 {<<: *direct_500, receives_ssi: *months}
+      child: *child
+      other: *ss_total
+  output:
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Parent comparison with a claimed SSI recipient after another total
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ss_total, filer: *filer, partner: *ssi_500, child: *child}
+  output:
+    il_tanf: [0.0000, 7446.0000]
+
+# A hidden reported payment without a direct entry leaves the case unknown.
+# Keep the filer's and child's grant, 9 x 617 + 3 x 631 = 7,446.
+- name: Parent comparison with an unknown case before another total
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: *filer
+      partner: &unknown_500 {<<: *partner, social_security_disability_reported: 6000}
+      child: *child
+      other: *ss_total
+  output:
+    il_tanf_case_unknown: {2026-01: [true, true, true, false]}
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Parent comparison with an unknown case after another total
+  period: 2026
+  input:
+    <<: *family_last
+    people: {other: *ss_total, filer: *filer, partner: *unknown_500, child: *child}
+  output:
+    il_tanf_case_unknown: {2026-01: [false, true, true, true]}
+    il_tanf: [0.0000, 7446.0000]
+
+# Cook County paid 318 for two in September 2018. MR 18.17 gives
+# 30% x (12,140 + 2 x 4,320) / 12 = 519.50, rounded to 520 from October.
+# 100 is below 520 - 412 = 108, so the parent joins in October.
+- name: Parent comparison at October 2018 before an unrelated adult
+  period: 2018
+  input: &transition_first
+    <<: *family_first
+    people: {filer: *filer, partner: *direct_100, child: *child, other: *second_filer}
+    spm_units:
+      first: &transition_unit {<<: *return, is_tanf_enrolled: {2018-09: true, 2018-10: true, 2018-11: true}}
+      second: *alone
+    households: {first: *cook, second: *alone_house}
+  output:
+    il_tanf:
+      2018-09: [318.0000, 0.0000]
+      2018-10: [520.0000, 0.0000]
+      2018-11: [520.0000, 0.0000]
+
+- name: Parent comparison at October 2018 after an unrelated adult
+  period: 2018
+  input:
+    <<: *family_last
+    people: {other: *second_filer, filer: *filer, partner: *direct_100, child: *child}
+    spm_units: {first: *alone, second: *transition_unit}
+    households: {first: *alone_house, second: *cook}
+  output:
+    il_tanf:
+      2018-09: [0.0000, 318.0000]
+      2018-10: [0.0000, 520.0000]
+      2018-11: [0.0000, 520.0000]

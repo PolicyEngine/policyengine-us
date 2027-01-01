@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
     il_tanf_receives_ssi,
@@ -13,10 +15,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def _claimed_second_parent(person, period, child):
     """Identify a dependent who shares a qualifying child with a filer."""
-    # PM 08-01-07-c: a parent on SSI is always outside the case, and so is
-    # a parent whose own disability payment is above the difference between
-    # the two payment levels. Social Security of no entered kind, railroad
-    # and veterans benefits can be such a payment.
+    # PM 08-01-07-c compares identified disability payments after both
+    # parents join. Keep the previous treatment for unspecified benefits
+    # and months before the payment level comparison starts.
     year = period.this_year
     other_kinds = add(
         person,
@@ -34,18 +35,27 @@ def _claimed_second_parent(person, period, child):
         person("social_security_disability_reported", year) > 0
     )
     social_security = person("social_security", year)
-    outside = (
-        il_tanf_receives_ssi(person, period)
-        | disability
-        | ((social_security > 0) & (other_kinds <= 0))
-        | (person("railroad_benefits", year) > 0)
-        | (person("veterans_benefits", year) > 0)
-    )
-    dependent = (
-        person("is_tax_unit_dependent", period)
-        & ~person("il_tanf_eligible_child", period)
+    unspecified = (social_security > 0) & (other_kinds <= 0)
+    railroad = person("railroad_benefits", year) > 0
+    if period.start.date >= date(2018, 10, 1):
+        unspecified &= ~disability
+        railroad &= person("railroad_disability_benefits", year) <= 0
+    else:
+        unspecified |= disability
+    outside = il_tanf_receives_ssi(person, period) | unspecified | railroad
+    outside |= person("veterans_benefits", year) > 0
+    return (
+        il_tanf_shared_child_dependent(person, period, child)
         & ~outside
         & ~person("il_tanf_case_unknown", period)
+    )
+
+
+def il_tanf_shared_child_dependent(person, period, child):
+    """Identify the claimed parent without consulting benefit or SSI amounts."""
+    year = period.this_year
+    dependent = person("is_tax_unit_dependent", period) & ~person(
+        "il_tanf_eligible_child", period
     )
     filer = person("is_tax_unit_head_or_spouse", period)
     returns = person.tax_unit.reference_entity.members_entity_id
@@ -111,9 +121,10 @@ class il_tanf_adult_in_filing_unit(Variable):
         "parent ID, and never for a claimed adult entered as a parent or "
         "grandparent of the filer or spouse. A case can include at most two "
         "adults. "
-        "Leave out a "
-        "claimed parent on SSI or with Social Security, railroad or veterans "
-        "benefits that could be for their own disability. Social Security "
+        "Leave out a claimed parent on SSI or with unspecified Social Security, "
+        "railroad or veterans benefits that could be for their own disability. "
+        "From October 2018, compare identified disability payments for both "
+        "parents when determining payment eligibility. Social Security "
         "entered as retirement, survivors or dependents benefits does not "
         "exclude a parent. "
         "Outside pregnancy-only cases, leave out a sibling past the child age "

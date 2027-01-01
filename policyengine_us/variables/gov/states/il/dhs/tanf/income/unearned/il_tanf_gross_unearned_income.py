@@ -18,6 +18,9 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income import (
     _INCOME_PARTS,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_adult_in_filing_unit import (
+    il_tanf_shared_child_dependent,
+)
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
     il_tanf_receives_ssi,
 )
@@ -170,13 +173,22 @@ class il_tanf_case_unknown(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         # A person on SSI is outside the case together with a hidden disability
-        # benefit. il_tanf_disability_excluded_parent tests a filer's benefit
-        # from October 2018. Nothing tests anybody else's, or an earlier one.
+        # benefit. From October 2018 the payment comparison also covers
+        # a claimed parent's directly entered disability payment when
+        # another household's Social Security total hides it.
         reduction = _ssi_reduction(person, period, parameters)
         benefit = il_tanf_hidden_disability(person, year) > 0
         benefit &= ~il_tanf_receives_ssi(person, period, hidden=reduction)
         if period.start.date >= date(2018, 10, 1):
             benefit &= ~person("is_tax_unit_head_or_spouse", period)
+            if np.any(benefit):
+                entries = entered_values(person, "social_security_disability", year)
+                direct = np.array([value is not None for value in entries or [None]])
+                child = person("il_tanf_eligible_child", period) & person(
+                    "il_tanf_immigration_status_eligible_person", period
+                )
+                shared = il_tanf_shared_child_dependent(person, period, child)
+                benefit &= ~(direct & shared)
         unit = person.spm_unit
         unknown = unit.any(benefit)
         hidden = _step_hidden(person, "ssi_earned_income", year)
