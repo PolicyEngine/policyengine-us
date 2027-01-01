@@ -4,6 +4,52 @@ from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_sc
 )
 
 
+def capital_gains_deductions(tax_unit, period, gains, p):
+    """Return the standard and charitable deductions and whether rates are shared."""
+    gifts = tax_unit("wa_qualified_charitable_donations", period)
+    total = add(tax_unit, period, ["total_charitable_donations"])
+    if has_input_for_period(
+        tax_unit.simulation, "wa_qualified_charitable_donations", period
+    ):
+        gifts = where(gifts >= 0, gifts, total)
+    else:
+        gifts = total
+
+    person = tax_unit.members
+    couple = person.marital_unit
+    status = tax_unit("filing_status", period)
+    separate = status == status.possible_values.SEPARATE
+    registered = couple("wa_registered_domestic_partner", period)
+    head = person("is_tax_unit_head", period)
+    candidate = head & (tax_unit.project(separate) | registered)
+    linked = candidate & (couple.nb_persons() == 2) & (couple.sum(candidate) == 2)
+
+    def combined(amount):
+        return tax_unit.sum(linked * couple.sum(tax_unit.project(amount)))
+
+    share = tax_unit("wa_capital_gains_deduction_share", period)
+    if not has_input_for_period(
+        tax_unit.simulation, "wa_capital_gains_deduction_share", period
+    ):
+        share = np.full_like(share, -1)
+    reported = (combined((share >= 0) & (share <= 1)) == 2) & np.isclose(
+        combined(share), 1
+    )
+    # RCW 82.87.060(1) gives spouses one standard deduction. Without reported
+    # shares, divide it by their gains so that none of it is lost.
+    gains = max_(gains, 0).astype(np.float64)
+    couple_gains = combined(gains)
+    by_gains = gains / where(couple_gains > 0, couple_gains, 1)
+    shared = tax_unit.any(linked)
+    fraction = where(shared, where(reported, share, by_gains), 1)
+    standard = p.deductions.standard * fraction
+    pooled = shared & p.combine_activity
+    qualified = where(pooled, combined(gifts), gifts)
+    charity = p.deductions.charitable
+    deduction = min_(max_(0, qualified - charity.exemption), charity.cap)
+    return standard, deduction * where(pooled, fraction, 1), pooled
+
+
 class wa_capital_gains_tax(Variable):
     value_type = float
     entity = TaxUnit
@@ -13,6 +59,9 @@ class wa_capital_gains_tax(Variable):
     defined_for = StateCode.WA
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87.020",  # (1), (3)
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87.060",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87.080",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87.120",
         "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/frequently-asked-questions-about-washingtons-capital-gains-tax",
     )
 
@@ -26,20 +75,18 @@ class wa_capital_gains_tax(Variable):
             # includes capital gain distributions from mutual funds, which the
             # Department of Revenue counts too.
             ltcg = filer_schedule_d_lines(tax_unit, period).line_15
-            # Deduct charitable contributions.
-            charitable_contributions = add(
-                tax_unit, period, ["total_charitable_donations"]
+            standard, charity, pooled = capital_gains_deductions(
+                tax_unit, period, ltcg, p
             )
-            charitable_contributions_above_exemption = max_(
-                0, charitable_contributions - p.deductions.charitable.exemption
-            )
-            charitable_deduction = min_(
-                charitable_contributions_above_exemption,
-                p.deductions.charitable.cap,
-            )
-            # Get base after standard and charitable deductions.
-            taxable_ltcg = max_(0, ltcg - charitable_deduction - p.deductions.standard)
+            taxable_ltcg = max_(0, ltcg - charity - standard)
             if p.rate.flat_applies:
                 return taxable_ltcg * p.rate.flat
-            return p.rate.incremental.calc(taxable_ltcg)
+            # Apply the rate threshold once. Attribute the combined tax in
+            # proportion to each return's remaining taxable gains.
+            person = tax_unit.members
+            head = person("is_tax_unit_head", period)
+            total = person.marital_unit.sum(tax_unit.project(taxable_ltcg))
+            base = where(pooled, tax_unit.sum(head * total), taxable_ltcg)
+            weight = where(pooled, taxable_ltcg / where(base > 0, base, 1), 1)
+            return p.rate.incremental.calc(base) * weight
         return 0

@@ -1,0 +1,391 @@
+# 42 CFR 435.554(a), (c)(3)(ii) allows both parents providing care to qualify.
+- name: Both parents live with their three-year-old but only the mother claims the child
+  period: 2027
+  input: &home
+    people: &parents
+      mother: &mother
+        age: 30
+        person_id: 1
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+      father: &father
+        <<: *mother
+        person_id: 2
+      child: &child
+        age: 3
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      claiming: {members: [mother, child]}
+      separate: {members: [father]}
+    marital_units: &singles
+      m: {members: [mother]}
+      f: {members: [father]}
+      c: {members: [child]}
+    households:
+      home: &ne {members: [mother, father, child], state_code: NE}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true]
+    is_medicaid_eligible: [true, true, true]
+
+- name: Age 13 is included for both parents
+  period: 2027
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      child: {<<: *child, age: 13}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true]
+
+- name: Age 14 gives neither parent an exemption
+  period: 2027
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      child: {<<: *child, age: 14}
+  output:
+    medicaid_work_requirement_eligible: [false, false, true]
+
+- name: Only the mother is identified and the father has no count
+  period: 2027
+  input: &mother_only
+    <<: *home
+    people: &one_link
+      <<: *parents
+      child: &one_parent {age: 3, person_id: 3, parent_1_id: 1}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true]
+
+- name: The father's count identifies the only child
+  period: 2027
+  input:
+    <<: *mother_only
+    people:
+      <<: *one_link
+      father: &one {<<: *father, own_children_in_household: 1}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true]
+
+- name: A zero count leaves the unidentified father without an exemption
+  period: 2027
+  input:
+    <<: *mother_only
+    people:
+      <<: *one_link
+      father: {<<: *father, own_children_in_household: 0}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true]
+
+- name: One child could be the 15-year-old
+  period: 2027
+  input: &siblings
+    people: &four
+      mother: *mother
+      father: *one
+      child: {age: 3, person_id: 3}
+      teen: {age: 15, person_id: 4}
+    tax_units:
+      claiming: {members: [mother, child, teen]}
+      separate: {members: [father]}
+    marital_units:
+      <<: *singles
+      t: {members: [teen]}
+    households:
+      home: {members: [mother, father, child, teen], state_code: NE}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, true]
+
+- name: Two children must include the three-year-old
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      <<: *four
+      father: {<<: *father, own_children_in_household: 2}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true]
+
+- name: An uncle filing alone has no parent link or child count
+  period: 2027
+  input:
+    people: &relatives
+      sister: &sister {<<: *mother, person_id: 4}
+      uncle: &uncle {<<: *father, person_id: 5}
+      niece: &niece {<<: *one_parent, person_id: 6, parent_1_id: 4}
+    tax_units: &relative_returns
+      sister_return: {members: [sister, niece]}
+      uncle_return: {members: [uncle]}
+    marital_units: &relative_units
+      s: {members: [sister]}
+      u: {members: [uncle]}
+      n: {members: [niece]}
+    households:
+      relatives: &other {members: [sister, uncle, niece], state_code: NE}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true]
+
+- name: A named father in a separate household
+  period: 2027
+  input:
+    <<: *home
+    households:
+      home: {members: [mother, child], state_code: NE}
+      away: {members: [father], state_code: NE}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true]
+
+- name: The grandparents claim the two-year-old whose mother files alone
+  period: 2027
+  input:
+    people:
+      grandmother: {<<: *mother, age: 55}
+      grandfather: {<<: *father, age: 55}
+      daughter: {<<: *mother, person_id: 3, age: 29, parent_1_id: 1, parent_2_id: 2}
+      toddler: {age: 2, person_id: 4, parent_1_id: 3}
+    tax_units:
+      grandparents: {members: [grandmother, grandfather, toddler]}
+      separate: {members: [daughter]}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      d: {members: [daughter]}
+      t: {members: [toddler]}
+    households:
+      home: {members: [grandmother, grandfather, daughter, toddler], state_code: NE}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true]
+
+- name: A disabled adult child names the father filing alone
+  period: 2027
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      child:
+        <<: &adult_child
+          age: 20
+          person_id: 3
+          parent_1_id: 1
+          parent_2_id: 2
+          monthly_hours_worked: 0
+          medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+        is_disabled: true
+  output:
+    medicaid_work_requirement_eligible: [true, true, true]
+
+- name: A 20-year-old without a disability gives no exemption
+  period: 2027
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      child: *adult_child
+  output:
+    medicaid_work_requirement_eligible: [false, false, false]
+
+- name: Both parents already qualify on a joint return
+  period: 2027
+  input:
+    <<: *home
+    tax_units:
+      joint: {members: [mother, father, child]}
+    marital_units:
+      couple: {members: [mother, father]}
+      c: {members: [child]}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true]
+
+- name: The father already meets the 80-hour threshold
+  period: 2027
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      father: {<<: *father, monthly_hours_worked: 80}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true]
+
+- name: Father's household first and uncle's household second
+  period: 2027
+  input: &both
+    people:
+      mother: *mother
+      father: *father
+      child: *child
+      sister: *sister
+      uncle: *uncle
+      niece: *niece
+    tax_units:
+      claiming: {members: [mother, child]}
+      separate: {members: [father]}
+      sister_return: {members: [sister, niece]}
+      uncle_return: {members: [uncle]}
+    marital_units:
+      <<: [*singles, *relative_units]
+    households:
+      home: *ne
+      relatives: *other
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true, false, true]
+
+- name: Uncle's household first and father's household second
+  period: 2027
+  input:
+    <<: *both
+    people:
+      sister: *sister
+      uncle: *uncle
+      niece: *niece
+      mother: *mother
+      father: *father
+      child: *child
+    tax_units:
+      <<: *relative_returns
+      claiming: {members: [mother, child]}
+      separate: {members: [father]}
+    households:
+      relatives: *other
+      home: *ne
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, true, true, true]
+
+- name: Close ages - the named 20-year-old accounts for the only own child
+  period: 2027
+  input: &close_home
+    people: &close_people
+      sister: &aunt {<<: *mother, age: 37, person_id: 11}
+      parent: &parent {<<: *mother, age: 31, person_id: 12, own_children_in_household: 1}
+      niece: &four_year_old {age: 4, person_id: 13, parent_1_id: 11}
+      older: &older {<<: *mother, age: 20, person_id: 14, parent_1_id: 12}
+    tax_units: &close_returns
+      sister_return: {members: [sister, niece]}
+      parent_return: {members: [parent]}
+      older_return: {members: [older]}
+    marital_units: &close_units
+      s: {members: [sister]}
+      p: {members: [parent]}
+      n: {members: [niece]}
+      o: {members: [older]}
+    households:
+      relatives: &close_ne {members: [sister, parent, niece, older], state_code: NE}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, false]
+
+- name: Close ages - exactly 12 years apart
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      parent: {<<: *parent, age: 32}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, false]
+
+- name: Close ages - a dependent aged 14 exceeds the age limit of 13
+  period: 2027
+  input: &close_dependent
+    <<: *close_home
+    people:
+      <<: *close_people
+      parent: {<<: *parent, age: 25}
+      older: &teen_link {age: 14, person_id: 14, parent_1_id: 12}
+    tax_units:
+      sister_return: {members: [sister, niece]}
+      parent_return: {members: [parent, older]}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, true]
+
+- name: Close ages - a dependent aged 13 qualifies
+  period: 2027
+  input:
+    <<: *close_dependent
+    people:
+      <<: *close_people
+      parent: {<<: *parent, age: 24}
+      older: {<<: *teen_link, age: 13}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true]
+
+- name: Close ages - a disabled adult child names the parent
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      older: {<<: *older, is_disabled: true}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true]
+
+- name: Close ages - two own children must include the four-year-old
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      parent: {<<: *parent, own_children_in_household: 2}
+      niece: &unlinked_four {age: 4, person_id: 13}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, false]
+
+# A parent of the four-year-old living with an unrelated 20-year-old qualifies.
+# An adoptive parent of only the 20-year-old has the same inputs but should
+# fail. Setting the 20-year-old's parent_1_id distinguishes the two families.
+- name: Close ages - no parent IDs and one own child
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      niece: *unlinked_four
+      older: {<<: *mother, age: 20, person_id: 14}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, false]
+
+- name: Close ages - older child household first and three-year-old household second
+  period: 2027
+  input: &close_both
+    people:
+      sister: *aunt
+      parent: *parent
+      niece: *four_year_old
+      older: *older
+      mother: *mother
+      father: *father
+      child: *child
+    tax_units:
+      <<: *close_returns
+      claiming: {members: [mother, child]}
+      separate: {members: [father]}
+    marital_units:
+      <<: [*close_units, *singles]
+    households:
+      relatives: *close_ne
+      home: *ne
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, false, true, true, true]
+
+- name: Close ages - three-year-old household first and older child household second
+  period: 2027
+  input:
+    <<: *close_both
+    people:
+      mother: *mother
+      father: *father
+      child: *child
+      sister: *aunt
+      parent: *parent
+      niece: *four_year_old
+      older: *older
+    tax_units:
+      claiming: {members: [mother, child]}
+      separate: {members: [father]}
+      sister_return: {members: [sister, niece]}
+      parent_return: {members: [parent]}
+      older_return: {members: [older]}
+    households:
+      home: *ne
+      relatives: *close_ne
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true, false, true, false]
