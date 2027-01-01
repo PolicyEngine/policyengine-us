@@ -423,15 +423,17 @@
   # First gets 9 * 917 + 3 * 943, second counts 1,946 > 1,078.
   output: {me_tanf: [11_082, 0]}
 
-- name: Texas farm family retains its own state grant
+- name: Texas counts the farm profit of a family outside Maine too
   period: 2026
   input:
     <<: *home
     people: {<<: *family, parent: {age: 35, farm_operations_income: 12_000}}
     households:
       first: {members: [parent, older, younger], state_code: TX}
-  # Maine pays zero outside Maine. Texas pays 9 * 382 + 3 * 388.
-  output: {me_tanf: 0, tanf: 4_602}
+  # Maine pays zero outside Maine. Texas counts farm profit as earnings:
+  # (12,000 / 12 - 120) x 2/3 = 586.67 a month is above recognizable needs of
+  # 751 / 4 = 187.75 (1 TAC 372.408 and 372.409).
+  output: {me_tanf: 0, tanf: 0}
 
 - name: Maine keeps a 19-year-old student's farm rent outside the case
   period: 2026
