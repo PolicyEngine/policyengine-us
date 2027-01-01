@@ -1,0 +1,189 @@
+# WAG 25-03-05 gives $9,384 in 2026 for three. Under 112.143(b)(1),
+# $200 for the baby and $150 for the teen pass intake. Only the teen's
+# care reduces grant income, giving $9,384 - 12 x ($350 - $150) = $6,984.
+# Without that split, preserve the family budget in either order:
+# $9,384 - 12 x ceil(($1,400 - $350) / 4) = $6,228.
+- name: An unlinked teen parent reports a family bill
+  period: 2026
+  input: &application
+    people: &applicants
+      adult: &grandparent {age: 45, immigration_status: CITIZEN, is_tax_unit_head: true, employment_income: 16800}
+      child: &baby {age: 1, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      teen: {<<: *baby, age: 17, own_children_in_household: 1, pre_subsidy_childcare_expenses: 4200}
+    households:
+      home: &home {members: &members [adult, child, teen], state_code: IL}
+    tax_units:
+      return: &return {members: *members}
+    spm_units:
+      unit: &applicant {members: *members, is_tanf_enrolled: false, child_care_subsidies: 0}
+  output:
+    il_tanf: 6228
+
+- name: An unlinked teen parent before an explicitly marked parent
+  period: 2026
+  input: &parent_pair
+    people:
+      <<: *applicants
+      worker: &worker {<<: *grandparent, age: 30, employment_income: 11520, is_parent: true}
+      small: &small {<<: *baby, age: 4}
+      large: &large {<<: *baby, age: 15}
+    households: &homes
+      first: *home
+      second: &other_home {members: &others [worker, small, large], state_code: IL}
+    tax_units: &returns
+      first: *return
+      second: &other_return {members: *others}
+    spm_units:
+      first: *applicant
+      second: &other_unit {<<: *applicant, members: *others, is_tanf_enrolled: true}
+  output:
+    il_tanf: [6228, 6504] # $9,384 - 12 x ($960 / 4) without care
+
+- name: An explicitly marked parent before an unlinked teen parent
+  period: 2026
+  input:
+    <<: *parent_pair
+    households: &reverse_homes {first: *other_home, second: *home}
+    tax_units: &reverse_returns {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *applicant}
+  output:
+    il_tanf: [6504, 6228]
+
+# PM 08-01-02-d and 112.143(b)(1) exclude directly paid care.
+# Add 12 times the older child's unpaid amount, capped at $175, to
+# $6,504. The pairs below use the same calculations in either order.
+- name: The remaining bill reaches the older child's limit
+  period: 2026
+  input: &full
+    <<: *application
+    people: &mixed
+      adult: *worker
+      child: &charged {<<: *small, pre_subsidy_childcare_expenses: 960}
+      teen: *large
+    spm_units:
+      unit: &full_unit {<<: *applicant, is_tanf_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 3060, childcare_expenses: 3060}
+  output:
+    il_tanf: 8604 # $6,504 + 12 x ($255 - $80)
+
+- name: The remaining bill falls below the older child's limit
+  period: 2026
+  input:
+    <<: *full
+    spm_units:
+      unit: &partial {<<: *full_unit, spm_unit_pre_subsidy_childcare_expenses: 2820, childcare_expenses: 2820}
+  output:
+    il_tanf: 8364 # $6,504 + 12 x ($235 - $80)
+
+- name: Equal shares with the younger child's own charge
+  period: 2026
+  input: &shared
+    <<: *full
+    people: &sharing
+      adult: *worker
+      child: &half {<<: *small, shares_childcare_bill: true, pre_subsidy_childcare_expenses: 1440}
+      teen: &other_half {<<: *large, shares_childcare_bill: true}
+    spm_units:
+      unit: &shared_unit {<<: *full_unit, spm_unit_pre_subsidy_childcare_expenses: 2880, childcare_expenses: 2880}
+  output:
+    il_tanf: 7944 # $6,504 + 12 x ($240 - $120)
+
+- name: Full and partial balances after the younger child's charge
+  period: 2026
+  input: &mixed_pair
+    households: *homes
+    tax_units: *returns
+    people: {<<: *mixed, worker: *worker, small: *charged, large: *large}
+    spm_units: {first: *full_unit, second: &other_partial {<<: *partial, members: *others}}
+  output:
+    il_tanf: [8604, 8364]
+
+- name: Partial and full balances after the younger child's charge
+  period: 2026
+  input: &reverse_pair
+    <<: *mixed_pair
+    households: *reverse_homes
+    tax_units: *reverse_returns
+    spm_units: {first: *other_partial, second: *full_unit}
+  output:
+    il_tanf: [8364, 8604]
+
+- name: Equal shares with a charge before a partial balance
+  period: 2026
+  input: &shares_pair
+    <<: *mixed_pair
+    people: {<<: *sharing, worker: *worker, small: *charged, large: *large}
+    spm_units: {first: *shared_unit, second: *other_partial}
+  output:
+    il_tanf: [7944, 8364]
+
+- name: Partial balance before equal shares with a charge
+  period: 2026
+  input:
+    <<: *shares_pair
+    households: *reverse_homes
+    tax_units: *reverse_returns
+    spm_units: {first: *other_partial, second: *shared_unit}
+  output:
+    il_tanf: [8364, 7944]
+
+- name: The subsidy covers the entire directly paid charge
+  period: 2026
+  input: &covered
+    <<: *full
+    people: &teens
+      adult: *worker
+      child: &direct {<<: *baby, age: 14, il_tanf_care_is_paid_directly: true, pre_subsidy_childcare_expenses: 2160}
+      teen: &sixteen {<<: *baby, age: 16}
+    spm_units:
+      unit: &covered_unit {<<: *full_unit, spm_unit_pre_subsidy_childcare_expenses: 3900, child_care_subsidies: 2160, childcare_expenses: 1740}
+  output:
+    il_tanf: 8244 # $6,504 + 12 x ($325 - $180)
+
+- name: The same net bill belongs entirely to the directly paid teen
+  period: 2026
+  input:
+    <<: *covered
+    spm_units:
+      unit: &uncovered {<<: *covered_unit, spm_unit_pre_subsidy_childcare_expenses: 2160, child_care_subsidies: 420}
+  output:
+    il_tanf: 6504 # $145 net less ($180 - $35) leaves $0
+
+- name: Full subsidy before partial subsidy with identical net bills
+  period: 2026
+  input: &subsidy_pair
+    <<: *mixed_pair
+    people: {<<: *teens, worker: *worker, small: *direct, large: *sixteen}
+    spm_units: {first: *covered_unit, second: &other_uncovered {<<: *uncovered, members: *others}}
+  output:
+    il_tanf: [8244, 6504]
+
+- name: Partial subsidy before full subsidy with identical net bills
+  period: 2026
+  input:
+    <<: *subsidy_pair
+    households: *reverse_homes
+    tax_units: *reverse_returns
+    spm_units: {first: *other_uncovered, second: *covered_unit}
+  output:
+    il_tanf: [6504, 8244]
+
+- name: Remaining bills one cent below and above the limit
+  period: 2026-10
+  input:
+    households:
+      first: {members: *members, state_code: {2026: IL}}
+      second: {members: *others, state_code: {2026: IL}}
+    tax_units: *returns
+    people:
+      adult: &head {age: {2026: 30}, is_tax_unit_head: {2026: true}}
+      child: &twelve {age: {2026: 12}, is_tax_unit_dependent: {2026: true}, pre_subsidy_childcare_expenses: {2026: 960}}
+      teen: &thirteen {age: {2026: 13}, is_tax_unit_dependent: {2026: true}}
+      worker: *head
+      small: *twelve
+      large: {<<: *thirteen, age: {2026: 14}}
+    spm_units:
+      first: {members: *members, is_tanf_enrolled: true, childcare_expenses: {2026: 3059.88}, spm_unit_pre_subsidy_childcare_expenses: {2026: 3059.88}}
+      second: {members: *others, is_tanf_enrolled: true, childcare_expenses: {2026: 3060.12}, spm_unit_pre_subsidy_childcare_expenses: {2026: 3060.12}}
+  output:
+    # 112.143(b)(1) allows min($175, ($3,060 +/- $0.12 - $960) / 12).
+    il_tanf_childcare_deduction: [174.9900, 175.0000]

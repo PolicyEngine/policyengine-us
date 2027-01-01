@@ -59,14 +59,21 @@ class il_tanf_childcare_deduction(Variable):
         bill = il_tanf_monthly_charge(annual_bill)
         has_charge = spm_unit.any(charge > 0)
         paid_directly = spm_unit.any(direct)
-        # A child with free care cannot take up the unassigned balance.
-        free_care = il_tanf_free_care(person, period.this_year)
+        reported_charge = reports_childcare_charge(person, period.this_year)
+        non_deductible = (dependent & (age < 13)) | direct
+        # The net bill already excludes subsidies paid to providers.
+        # Subtract only the part of those charges still in the bill.
+        gross_bill = il_tanf_monthly_charge(
+            spm_unit("spm_unit_pre_subsidy_childcare_expenses", period.this_year)
+        )
+        non_deductible_charge = spm_unit.sum(where(non_deductible, charge, 0))
+        unpaid_charge = spm_unit.sum(charge) - min_(
+            non_deductible_charge, max_(gross_bill - bill, 0)
+        )
         uncharged_room = spm_unit.sum(older_dependent * (charge == 0) * remaining)
         balance = where(
-            has_charge
-            & ~spm_unit.any(dependent & (age < 13) & ~free_care)
-            & ~paid_directly,
-            min_(max_(bill - spm_unit.sum(charge), 0), uncharged_room),
+            has_charge & ~spm_unit.any(non_deductible & ~reported_charge),
+            min_(max_(bill - unpaid_charge, 0), uncharged_room),
             0,
         )
         family_bill = where(
