@@ -138,3 +138,83 @@
       b: {members: [b], state_code: IN}
   output:
     in_hip_power_account_contribution: [300.0000, 0.0000]  # 15,000 × 2%, then exempt
+
+- name: Another home's day count after a pregnancy exempts only its own member
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 15_000}
+      b: {age: 30, employment_income: 14_400, count_days_postpartum: 59}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [300.0000, 0.0000]  # 15,000 × 2%, then exempt
+
+- name: The same two homes with the day count first
+  period: 2016
+  input:
+    people:
+      a: {age: 30, employment_income: 14_400, count_days_postpartum: 59}
+      b: {age: 40, employment_income: 15_000}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 300.0000]  # Exempt, then 15,000 × 2%
+
+- name: A day count of zero exempts its own member only
+  period: 2016
+  input:
+    people:
+      a: {age: 30, employment_income: 14_400, count_days_postpartum: 0}
+      b: {age: 40, employment_income: 15_000}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 300.0000]  # The day of the birth, then 15,000 × 2%
+
+- name: A wife's day count after a pregnancy leaves her husband charged
+  period: 2016
+  input:
+    people:
+      husband: {age: 40, employment_income: 20_000}
+      wife: {age: 30, count_days_postpartum: 59}
+    marital_units: {couple: {members: [husband, wife]}}
+    tax_units: {joint: {members: [husband, wife]}}
+    households: {home: {members: [husband, wife], state_code: IN}}
+  output:
+    in_hip_power_account_contribution: 400.0000  # max(20,000 × 2%, 12 × 1)
+
+- name: Indiana HIP charges no member who enters only the number of pregnancies
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    current_pregnancies: 1
+  output:
+    in_hip_power_account_contribution: 0.0000  # Pregnant women are exempt
+
+- name: Indiana HIP charges no member marked as under 60 days after a pregnancy
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    under_60_days_postpartum: true
+  output:
+    in_hip_power_account_contribution: 0.0000  # Pregnancy coverage lasts 60 days
