@@ -32,7 +32,6 @@ class nc_scca(Variable):
         # A bill entered for one child stays with that child. The rest of the
         # family's bill belongs to the other children whose care is covered, in
         # proportion to their rates, so it is paid up to the sum of those rates.
-        # A child with an explicit no is left out of this split.
         # An entered 0 means free care only beside another child's own bill. A
         # charge entered for an adult, such as the parent who pays, isn't a bill
         # for a child.
@@ -49,7 +48,14 @@ class nc_scca(Variable):
         # false as soon as anybody in the calculation has an entry.
         sharing = "shares_childcare_bill"
         declined = has_entry(person, sharing, year) & ~person(sharing, year)
-        weight = market_rate * (covered & ~has_own_bill & ~declined)
+        in_split = covered & ~has_own_bill
+        # The school-age estimate falls below both the 75% and 83% rates
+        # in Chapter 16, III.M. Keep the original split for this family
+        # while a pupil would otherwise share at that low estimate.
+        pupil_shares = spm_unit.any(
+            in_split & ~declined & person("nc_scca_is_school_age", year)
+        )
+        weight = market_rate * (in_split & (~declined | spm_unit.project(pupil_shares)))
         rest_per_weight = rest / max_(spm_unit.sum(weight), 1)
         bill = (own_bill + spm_unit.project(rest_per_weight) * weight) / MONTHS_IN_YEAR
         payment = nc_scca_payment_after_fee(

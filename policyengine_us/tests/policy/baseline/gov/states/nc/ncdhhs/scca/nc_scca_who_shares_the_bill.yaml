@@ -75,8 +75,9 @@
       child: {age: 3, shares_childcare_bill: false}
       pupil: {age: 7}
   output:
-    # min($1,000, $455) - $250 = $205.
-    nc_scca: 205.0000
+    # A blank leaves the pupil in the split. Until the school-age estimate
+    # reflects Chapter 16 III.M, retain min($1,000, $1,256 + $455) - $250.
+    nc_scca: 750.0000
 
 - name: Both answers are blank
   period: 2026-01
@@ -223,3 +224,101 @@
   output:
     # $0 outside NC, $1,711 - $250 = $1,461, and $1,256 - $250 = $1,006.
     nc_scca: [0.0000, 1_461.0000, 1_006.0000]
+
+- name: A pupil shares in one family and only a preschooler shares in another
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      child: &declining_child {age: 3, shares_childcare_bill: false}
+      pupil: &sharing_pupil {age: 7, shares_childcare_bill: true}
+      parent2: *parent
+      child2: &sharing_child {age: 3, shares_childcare_bill: true}
+      pupil2: &declining_pupil {age: 7, shares_childcare_bill: false}
+    tax_units: &pair
+      one: {members: [parent, child, pupil]}
+      two: {members: [parent2, child2, pupil2]}
+    families: *pair
+    spm_units:
+      one: &school_bill {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      two: *second
+    households:
+      one: *nc
+      two: *blank
+  output:
+    # Chapter 16 III.M: $8,400 / 12 is below both $758 and $839, so $700 - $250.
+    # 10A NCAC 10 .0203(a), (e): min($24,000 / 12, $1,256) - $250.
+    nc_scca: [450.0000, 1_006.0000]
+
+- name: Reverse the families and put each pupil before the preschooler
+  period: 2026-01
+  input:
+    people:
+      parent2: *parent
+      pupil2: *declining_pupil
+      child2: *sharing_child
+      parent: *parent
+      pupil: *sharing_pupil
+      child: *declining_child
+    tax_units: &reversed_pair
+      two: {members: [parent2, pupil2, child2]}
+      one: {members: [parent, pupil, child]}
+    families: *reversed_pair
+    spm_units:
+      two: *second
+      one: *school_bill
+    households:
+      two: *blank
+      one: *nc
+  output:
+    # The same child-specific caps give $1,256 - $250 and $700 - $250.
+    nc_scca: [1_006.0000, 450.0000]
+
+- name: The seven-year-old shares and the eleven-year-old declines
+  period: 2026-01
+  input: &pupil_bill
+    <<: *wake
+    people:
+      parent: *parent
+      child: *sharing_pupil
+      pupil: &older_pupil {age: 11, shares_childcare_bill: false}
+    spm_units:
+      family: *school_bill
+  output:
+    # Chapter 16 III.M: min($8,400 / 12, $758 or $839) - $250 = $450.
+    nc_scca: 450.0000
+
+- name: The eleven-year-old declines before the seven-year-old shares
+  period: 2026-01
+  input:
+    <<: *pupil_bill
+    people:
+      parent: *parent
+      child: *older_pupil
+      pupil: *sharing_pupil
+  output:
+    # The bill is still below either school-age cap. $700 - $250 = $450.
+    nc_scca: 450.0000
+
+- name: At five the sharing child still uses only the preschool rate
+  period: 2026-01
+  input:
+    <<: *wake
+    people:
+      <<: *without_pupil
+      child: {age: 5, shares_childcare_bill: true}
+  output:
+    # No share for the pupil. min($24,000 / 12, $1,256) - $250 = $1,006.
+    nc_scca: 1_006.0000
+
+- name: At six the sharing child reaches school age
+  period: 2026-01
+  input:
+    <<: *pupil_bill
+    people:
+      parent: *parent
+      child: {age: 6, shares_childcare_bill: true}
+      pupil: *older_pupil
+  output:
+    # Chapter 16 III.M: $8,400 / 12 is below either cap. $700 - $250 = $450.
+    nc_scca: 450.0000
