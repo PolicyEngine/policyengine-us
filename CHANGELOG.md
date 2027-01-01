@@ -1,3 +1,20 @@
+## [2.306.15] - 2027-01-01
+
+### Fixed
+
+- Families whose income fully phases out the Arizona dependent tax credit no longer receive the Arizona Families Tax Rebate for 2021. It ends at $419,001 of income on joint returns and $219,001 on other returns. A couple earning $450,000 with three children under 17 now receives $0 instead of $750.
+- Nebraska Aid to Dependent Children now counts the unborn child in pregnancy months six through nine. Enter the month of pregnancy for each month, with 0 after birth. One number for the whole year gives the pregnancy month in January, and the model counts forward from there. In 2026 a woman alone can receive $376 more for four qualifying months. A single annual entry of 9 pays up to $4,295 less and an entry of 6 pays $2,816 less. Without another dependent child, only the pregnant person, spouse and unborn child count toward the grant. A spouse is someone in the same marital unit. Enter separate marital units for unmarried partners. Otherwise, the model can infer a marriage from age and pay $2,344 instead of $1,972 for four qualifying months in 2026.
+
+  An SSI parent whose child support exceeds the grant can receive up to $4,788 less in the 2026 one-child example. A grandmother raising a grandchild receives $3,600 less when her spouse on SSI has a $300 monthly pension. A grandchild living alone with an undocumented nonparent grandparent who has that pension receives $3,600 more.
+
+  In July and August 2015, before the 2015 law took effect, the maximum was $222 for one person and $71 for each additional person, so a parent and child receive $293 a month instead of $366.
+
+  Where the grant changes by more than the SNAP deductions absorb, SNAP moves the other way.
+- From 2023 on, a paid Aid to Dependent Children grant no longer opens Nebraska cooling aid through a child under 6 who is still serving the five-year permanent resident waiting period, because the grant leaves that child out. A single-family home with a cooling cost no longer gets $700 in 2026 through that grant if this is its only child under 6. A family that enters its cash aid for the year keeps the cooling aid for a citizen child covered all year when somebody else in the same calculation enters an immigration or membership answer. The new `ne_liheap_air_conditioner_within_four_years` entry lets an otherwise eligible household qualify from 2023 if a member received an air conditioner from the Department within four years of applying.
+- Ohio and Georgia now count profit from specified service businesses when determining child care aid. Georgia also counts farm profit, and counts both kinds of profit only for adults whom the model takes for a parent of an eligible child at home. A Georgia parent with $90,000 in practice profit and a four-year-old with an $11,000 annual child care bill no longer receives $11,000 a year in aid.
+- New Hampshire child care scholarships now leave an adult marked as is_unmarried_partner_of_household_head out of the family size, income and work requirements from 2024. This needs the partner's person_id and two different parent IDs for every child, one of them of somebody in the home. A partner who is somebody's parent or child there still counts. An entry in nh_ccap_assistance_group_member decides membership instead and also applies to the work requirement before 2024.
+
+
 ## [2.306.14] - 2027-01-01
 
 ### Fixed
