@@ -521,8 +521,10 @@
     # (the net gain is only 1,000), so not a Montana dependent.
     mt_dependent_exemptions_person: [0, 0]
     # With the exemption on the net 1,000 the tax was 1,711.65;
-    # 1,711.65 + 182.92 = 1,894.57.
-    mt_income_tax: 1_894.57
+    # 1,711.65 + 182.92 = 1,894.57. The dependent's net 1,000 gain is on the
+    # dependent's own return, so it no longer gives the filers the 2% capital
+    # gain credit: 1,894.57 + 20 = 1,914.57.
+    mt_income_tax: 1_914.57
 
 - name: Adult dependent whose short-term gain exceeds the exemption amount is not eligible despite a long-term loss
   period: 2022
@@ -888,3 +890,96 @@
     eitc_child_count: 0
     eitc: 0
     mt_dependent_exemptions_person: [0, 2_960]
+
+- name: Montana counts gross rent up to and including the 2023 exemption amount
+  period: 2023
+  input:
+    people:
+      filer_at: {age: 45, is_tax_unit_head: true}
+      parent_at:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        rental_income: 2_000
+        expenses_deducted_from_business_and_rental_income: 960
+      filer_above: {age: 45, is_tax_unit_head: true}
+      parent_above:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        rental_income: 2_000
+        expenses_deducted_from_business_and_rental_income: 960.01
+    tax_units:
+      at: {members: [filer_at, parent_at]}
+      above: {members: [filer_above, parent_above]}
+    households:
+      at_home: {members: [filer_at, parent_at], state_code: MT}
+      above_home: {members: [filer_above, parent_above], state_code: MT}
+  output:
+    # MCA 15-30-2114(5)(a)(i) and 2023 Form 2, line 16. Only $2,960.01 exceeds $2,960.
+    mt_dependent_exemptions_person: [0, 2_960, 0, 0]
+
+- name: Montana rounds a rental loss and expenses to the inclusive limit
+  period: 2023
+  input:
+    people:
+      f: {age: 55, is_tax_unit_head: true, employment_income: 63_200}
+      m:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        rental_income: -1_500.20
+        expenses_deducted_from_business_and_rental_income: 4_460.20
+    tax_units: {u: {members: [f, m]}}
+    marital_units: {a: {members: [f]}, b: {members: [m]}}
+    households: {h: {members: [f, m], state_code: MT}}
+  output:
+    # Form 2, 2023. $4,460.20 - $1,500.20 = $2,960 qualifies.
+    # $63,200 - $11,080 - 2 x $2,960 = $46,200 taxable.
+    # $2,662.30 - 6.75% x $2,960 = $2,462.50.
+    mt_dependent_exemptions_person: [0, 2_960]
+    mt_income_tax: 2_462.50
+
+- name: Montana certification is independent of the federal age exception and of other families
+  period: 2023
+  input:
+    people:
+      filer: {age: 55, person_id: 1, is_tax_unit_head: true}
+      son: &adult
+        age: 30
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+        mt_certified_child_disability_percentage: 50
+      below: {<<: *adult, mt_certified_child_disability_percentage: 49}
+      uncertified: {<<: *adult, mt_certified_child_disability_percentage: 0}
+      limit: {<<: *adult, employment_income: 2_960}
+      over: {<<: *adult, employment_income: 2_961}
+      minor: {<<: *adult, age: 10}
+      no_certificate: {<<: *adult, age: 11, mt_certified_child_disability_percentage: 0}
+      parent: {age: 80, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, mt_certified_child_disability_percentage: 80}
+      relative: {age: 35, is_tax_unit_dependent: true, employment_income: 4_000}
+      other: {age: 45, is_tax_unit_head: true}
+      unknown: {age: 9, is_tax_unit_dependent: true, is_disabled: true}
+    tax_units:
+      one: &one {members: [filer, son, below, uncertified, limit, over, minor, no_certificate, parent, relative]}
+      two: &two {members: [other, unknown]}
+    households:
+      h: {<<: *one, state_code: MT}
+      j: {<<: *two, state_code: MT}
+  output:
+    # 2 x $2,960 at 50% if eligible. Adult income above $2,960 bars both
+    # exemptions. The second household keeps its qualifying-child proxy.
+    mt_dependent_exemptions_person: [0, 5_920, 2_960, 2_960, 5_920, 0, 5_920, 2_960, 2_960, 0, 0, 5_920]
+
+- name: Certification gives no exemption after repeal
+  period: 2024
+  input:
+    state_code: MT
+    is_tax_unit_dependent: true
+    mt_certified_child_disability_percentage: 50
+  output:
+    # No state exemptions from 2024.
+    mt_dependent_exemptions_person: 0

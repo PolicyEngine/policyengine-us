@@ -37,12 +37,53 @@ def qualifies_by_age_or_disability(person, period, adult_age):
     )
 
 
+def _reported_zero(person, period, benefit):
+    """Match only complete zero reports to the people who supplied them."""
+    simulation = person.simulation
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    ids = getattr(person, "ids", None)
+    if (
+        not isinstance(people, dict)
+        or len(people) != person.count
+        or ids is None
+        or len(ids) != person.count
+        or set(ids) != set(people)
+    ):
+        return np.zeros(person.count, dtype=bool)
+
+    default = getattr(simulation, "_ltss_builder_default_period", None)
+    year = period.start.year
+    months = period.get_subperiods(MONTH)
+
+    def full_year(row):
+        if not isinstance(row, dict):
+            return False
+        entry = row.get(benefit)
+        if not isinstance(entry, dict):
+            return str(default) == str(period) and np.isscalar(entry) and entry == 0
+        if year in entry or str(year) in entry:
+            if year in entry and str(year) in entry:
+                return False
+            value = entry.get(year, entry.get(str(year)))
+            return np.isscalar(value) and value == 0
+        return all(
+            np.isscalar(entry.get(str(month))) and entry[str(month)] == 0
+            for month in months
+        )
+
+    return np.array([full_year(people[key]) for key in ids], dtype=bool)
+
+
 def colorado_payment(person, period, parameters, benefit):
-    """Use a positive annual payment once, or recover a masked Colorado grant."""
+    """Count payments received, retaining an applicant's full-year zero."""
     stored = add(person, period, [benefit])
-    # Neither program has a separate take-up switch. An entry in another
-    # home can replace every missing amount with zero, even for an eligible
-    # recipient. Recover the monthly grants for both income and disability.
+    reported_zero = (stored == 0) & _reported_zero(person, period, benefit)
+    # A neighbor's entry can mask a missing grant. Recover it for income
+    # only. D.R.M.C. 53-492(k) tests whether the disability would qualify
+    # for full benefits, regardless of whether a payment was received.
     calculated = 0
     for month in period.get_subperiods(MONTH):
         p = parameters(month).gov.states.co.ssa
@@ -70,4 +111,4 @@ def colorado_payment(person, period, parameters, benefit):
                 0,
             )
         calculated = calculated + where(eligible, amount, 0)
-    return where(stored > 0, stored, calculated)
+    return where((stored > 0) | reported_zero, stored, calculated)

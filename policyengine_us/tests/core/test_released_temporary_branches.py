@@ -274,6 +274,27 @@ FORMULAS = {
         ["baseline_behavioral_response", "behavioral_response_measurement"],
         None,
     ),
+    # The second application in the home is worked out in a copy.
+    "Oregon child care, two applications": (
+        {
+            **household(
+                "OR",
+                {
+                    "parent": {"age": 30, "or_erdc_filing_group_id": {"2026-01": 1}},
+                    "child": {"age": 3, "or_erdc_filing_group_id": {"2026-01": 1}},
+                    "sister": {"age": 28, "or_erdc_filing_group_id": {"2026-01": 2}},
+                    "cousin": {"age": 2, "or_erdc_filing_group_id": {"2026-01": 2}},
+                },
+            ),
+            "spm_units": {
+                "spm_unit": {"members": ["parent", "child", "sister", "cousin"]}
+            },
+        },
+        "or_erdc",
+        "2026-01",
+        ["or_erdc_application"],
+        None,
+    ),
     "employer Social Security tax": (
         household("TX", {"person": {"age": 40, "employment_income": 50_000}}),
         "employer_ss_tax_income_tax_revenue",

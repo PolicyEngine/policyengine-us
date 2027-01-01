@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf.eligibility.hi_tanf_deeming_spouse import (
+    spouse_income_for_applicant,
+)
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
     full_standard_of_assistance,
     standard_of_need,
@@ -19,11 +22,12 @@ class hi_tanf_deemed_spouse_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.hi.dhs.tanf
         person = spm_unit.members
-        spouse = person("hi_tanf_deeming_spouse", period)
         earned = person("hi_tanf_gross_earned_income_person", period)
         deduction = np.floor(np.round(earned * p.deductions.standard_rate, 2))
         unearned = person("hi_tanf_gross_unearned_income_person", period)
-        available = spm_unit.sum(spouse * (earned - deduction + unearned))
+        available = spouse_income_for_applicant(
+            spm_unit, period, earned - deduction + unearned
+        )
         # The spouse keeps the difference between the standards for two and one.
         one = np.ones(spm_unit.count, dtype=int)
         alone, couple = (

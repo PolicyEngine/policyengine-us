@@ -1687,3 +1687,282 @@
   output:
     hi_child_care_subsidies: 0
     hi_ccap_is_dependent_parent: [false, true, false]
+
+- name: A minor parent's activity affects only that parent's child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &minor_people
+      g1: &applicant {age: 45, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 24_000, weekly_hours_worked_before_lsr: 40}
+      m1: &idle {age: 17, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT, is_in_k12_school: false}
+      b1: &baby
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        pre_subsidy_childcare_expenses: 7_200
+      g2: {<<: *applicant}
+      m2: {<<: *idle}
+      o2: &own_child {<<: *baby, age: 4, person_id: 4, parent_1_id: 1}
+      b2: &cheaper_baby {<<: *baby, pre_subsidy_childcare_expenses: 3_600}
+      g3: {<<: *applicant}
+      m3: {<<: *idle}
+      o3: {<<: *own_child}
+      second3: {<<: *own_child, person_id: 5}
+      b3: {<<: *baby}
+      g4: {<<: *applicant}
+      m4: {<<: *idle}
+      o4: {<<: *own_child, pre_subsidy_childcare_expenses: 600}
+      b4: {<<: *baby}
+      g5: {<<: *applicant}
+      m5: {<<: *idle, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 6}
+      o5: {<<: *own_child}
+      b5: {<<: *cheaper_baby, childcare_hours_per_week: 6}
+      g6: &lower_paid {<<: *applicant, employment_income_before_lsr: 12_000}
+      m6: &worker {<<: *idle, employment_income_before_lsr: 12_000, weekly_hours_worked_before_lsr: 20}
+      b6: {<<: *baby}
+      g7: {<<: *lower_paid}
+      m7: {<<: *worker, weekly_hours_worked_before_lsr: 21}
+      b7: {<<: *baby}
+      g8: {<<: *applicant}
+      m8: {<<: *idle, technical_institution_student: true}
+      b8: {<<: *baby}
+      g9: {<<: *applicant, employment_income_before_lsr: 18_000, weekly_hours_worked_before_lsr: 24}
+      m9: {<<: *idle, is_self_employed: true, self_employment_income_before_lsr: 6_000, monthly_hours_worked: 26}
+      b9: {<<: *cheaper_baby, childcare_hours_per_week: 6}
+      g10: {<<: *applicant}
+      m10: &disabled {<<: *idle, is_disabled: true}
+      b10: {<<: *baby}
+      f10: {age: 17, person_id: 5, tax_unit_role_input: DEPENDENT, is_in_k12_school: true, own_children_in_household: 1}
+    tax_units: &minor_tax_units
+      t1: {members: [g1, m1, b1]}
+      t2: {members: [g2, m2, o2, b2]}
+      t3: {members: [g3, m3, o3, second3, b3]}
+      t4: {members: [g4, m4, o4, b4]}
+      t5: {members: [g5, m5, o5, b5]}
+      t6: {members: [g6, m6, b6]}
+      t7: {members: [g7, m7, b7]}
+      t8: {members: [g8, m8, b8]}
+      t9: {members: [g9, m9, b9]}
+      t10: {members: [g10, m10, b10, f10]}
+    spm_units: &minor_spm_units
+      s1: &yearly_bill {members: [g1, m1, b1], spm_unit_pre_subsidy_childcare_expenses: 7_200, takes_up_tanf_if_eligible: false}
+      s2: {<<: *yearly_bill, members: [g2, m2, o2, b2], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+      s3: {<<: *yearly_bill, members: [g3, m3, o3, second3, b3], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      s4: {<<: *yearly_bill, members: [g4, m4, o4, b4], spm_unit_pre_subsidy_childcare_expenses: 7_800}
+      s5: {<<: *yearly_bill, members: [g5, m5, o5, b5], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+      s6: {<<: *yearly_bill, members: [g6, m6, b6]}
+      s7: {<<: *yearly_bill, members: [g7, m7, b7]}
+      s8: {<<: *yearly_bill, members: [g8, m8, b8]}
+      s9: {<<: *yearly_bill, members: [g9, m9, b9], spm_unit_pre_subsidy_childcare_expenses: 3_600}
+      s10: {<<: *yearly_bill, members: [g10, m10, b10, f10]}
+    households: &minor_households
+      h1: {members: [g1, m1, b1], state_code: HI}
+      h2: {members: [g2, m2, o2, b2], state_code: HI}
+      h3: {members: [g3, m3, o3, second3, b3], state_code: HI}
+      h4: {members: [g4, m4, o4, b4], state_code: HI}
+      h5: {members: [g5, m5, o5, b5], state_code: HI}
+      h6: {members: [g6, m6, b6], state_code: HI}
+      h7: {members: [g7, m7, b7], state_code: HI}
+      h8: {members: [g8, m8, b8], state_code: HI}
+      h9: {members: [g9, m9, b9], state_code: HI}
+      h10: {members: [g10, m10, b10, f10], state_code: HI}
+  output:
+    # Each eligible child's bill is capped at the registered care rate:
+    # at 30 x 52 / 12 = 130
+    # hours 650 for the baby and 600 for a child of 4, at 6 x 52 / 12 = 26
+    # hours 362 for the baby. Income is $2,000 a month ($2,400 in the fifth
+    # home), within the 0% band for three people (2,045) and four (2,468).
+    # HAR 17-798.3-9(b)(3)(I) asks a minor parent for an activity of her own.
+    # Where the lawful amount differs, it stands behind the calculation.
+    spm_units: &minor_amounts
+      # The idle daughter's baby alone: 12 x 0.
+      s1: {hi_child_care_subsidies: 0}
+      # Only the applicant's own child qualifies: 12 x 600.
+      s2: {hi_child_care_subsidies: 7_200}
+      # Two own children qualify: 12 x (600 + 600).
+      s3: {hi_child_care_subsidies: 14_400}
+      # Only the small bill for the own child qualifies: 12 x 50.
+      s4: {hi_child_care_subsidies: 600}
+      # The daughter works 6 hours: 12 x (600 + min(300, 362)).
+      s5: {hi_child_care_subsidies: 10_800}
+      # She works 20 hours, 86.67 a month: 12 x 600. By law 12 x 362 = 4,344.
+      s6: {hi_child_care_subsidies: 7_200}
+      # She works 21 hours, 91 a month, full time from 87: 12 x 600.
+      s7: {hi_child_care_subsidies: 7_200}
+      # She attends job training: 12 x 600.
+      s8: {hi_child_care_subsidies: 7_200}
+      # She is self-employed for 26 hours a month: 12 x min(300, 362).
+      s9: {hi_child_care_subsidies: 3_600}
+      # She is disabled and the baby's father of 17 is in school: 12 x 600.
+      s10: {hi_child_care_subsidies: 7_200}
+
+- name: A working pupil of 17 with a baby
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &pupil_people
+      g11: {<<: *applicant, employment_income_before_lsr: 36_000}
+      m11: {age: 17, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT, employment_income_before_lsr: 7_800}
+      b11: {<<: *baby}
+    tax_units: &pupil_tax_units
+      t11: {members: [g11, m11, b11]}
+    spm_units: &pupil_spm_units
+      s11: {<<: *yearly_bill, members: [g11, m11, b11]}
+    households: &pupil_households
+      h11: {members: [g11, m11, b11], state_code: HI}
+  output:
+    # Nobody here has a school entry, so the model takes her for a pupil. HAR
+    # 17-798.3-11(8) leaves out her $650 a month. $3,000 is in the 4% band for
+    # three people (2,966 to 3,272): 12 x (600 - 120).
+    hi_child_care_subsidies: 5_760
+
+- name: A disabled mother of 17 and an adult father, a student or idle
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &father_people
+      g12: {<<: *applicant}
+      m12: {<<: *disabled}
+      b12: {<<: *baby}
+      f12: &father {age: 19, person_id: 5, tax_unit_role_input: HEAD, is_full_time_student: true, is_in_k12_school: false, own_children_in_household: 1}
+      g13: {<<: *applicant}
+      m13: {<<: *disabled}
+      b13: {<<: *baby}
+      f13: {<<: *father, is_full_time_student: false}
+    tax_units: &father_tax_units
+      t12: {members: [g12, m12, b12]}
+      father12: {members: [f12]}
+      t13: {members: [g13, m13, b13]}
+      father13: {members: [f13]}
+    spm_units: &father_spm_units
+      s12: {<<: *yearly_bill, members: [g12, m12, b12, f12]}
+      s13: {<<: *yearly_bill, members: [g13, m13, b13, f13]}
+    households: &father_households
+      h12: {members: [g12, m12, b12, f12], state_code: HI}
+      h13: {members: [g13, m13, b13, f13], state_code: HI}
+  output:
+    # HAR 17-798.3-9(b)(3)(G). The student father takes part: 12 x 600. The
+    # idle father is tested as an adult in the family and fails.
+    spm_units: &father_amounts
+      s12: {hi_child_care_subsidies: 7_200}
+      s13: {hi_child_care_subsidies: 0}
+
+- name: Homes that enter full-time study stand before the others
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # YAML puts the last of the merged groups first.
+    people: {<<: [*pupil_people, *minor_people, *father_people]}
+    tax_units: {<<: [*pupil_tax_units, *minor_tax_units, *father_tax_units]}
+    spm_units: {<<: [*pupil_spm_units, *minor_spm_units, *father_spm_units]}
+    households: {<<: [*pupil_households, *minor_households, *father_households]}
+  output:
+    # The others' school entries leave the pupil's own at false, so her wages
+    # count: $3,650 is in the 6% band (3,579 to 3,885), 12 x (600 - 219) =
+    # 4,572. By law she gets 5,760, as alone. Nobody else moves.
+    spm_units: &amounts_together
+      <<: [*minor_amounts, *father_amounts]
+      s11: {hi_child_care_subsidies: 4_572}
+
+- name: Homes that enter full-time study stand behind the others
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: [*father_people, *minor_people, *pupil_people]}
+    tax_units: {<<: [*father_tax_units, *minor_tax_units, *pupil_tax_units]}
+    spm_units: {<<: [*father_spm_units, *minor_spm_units, *pupil_spm_units]}
+    households: {<<: [*father_households, *minor_households, *pupil_households]}
+  output:
+    spm_units: {<<: *amounts_together}
+
+- name: Monthly hours show the care of the applicant's own child
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &monthly_people
+      g14: {<<: *applicant}
+      m14: {<<: *idle}
+      o14:
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        pre_subsidy_childcare_expenses: 7_200
+        hi_ccap_monthly_care_hours: {2025-01: 130, 2025-02: 130, 2025-03: 130, 2025-04: 130, 2025-05: 130, 2025-06: 130, 2025-07: 130, 2025-08: 130, 2025-09: 130, 2025-10: 130, 2025-11: 130, 2025-12: 130}
+      b14: {<<: *baby, pre_subsidy_childcare_expenses: 0}
+    tax_units: &monthly_tax_units
+      t14: {members: [g14, m14, o14, b14]}
+    spm_units: &monthly_spm_units
+      s14: {<<: *yearly_bill, members: [g14, m14, o14, b14]}
+    households: &monthly_households
+      h14: {members: [g14, m14, o14, b14], state_code: HI}
+  output:
+    # The baby's care is free. The own child gets 12 x min(600, 600).
+    hi_child_care_subsidies: 7_200
+
+- name: The same home behind a student who enters full-time study
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: [*monthly_people, &student_people {student: {age: 30, person_id: 1, is_full_time_student: true}}]
+    tax_units:
+      <<: [*monthly_tax_units, &student_tax_units {t15: {members: [student]}}]
+    spm_units:
+      <<: [*monthly_spm_units, &student_spm_units {s15: {members: [student], takes_up_tanf_if_eligible: false}}]
+    households:
+      <<: [*monthly_households, &student_households {h15: {members: [student], state_code: HI}}]
+  output:
+    hi_child_care_subsidies: [0, 7_200]
+
+- name: The same home before a student who enters full-time study
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: [*student_people, *monthly_people]}
+    tax_units: {<<: [*student_tax_units, *monthly_tax_units]}
+    spm_units: {<<: [*student_spm_units, *monthly_spm_units]}
+    households: {<<: [*student_households, *monthly_households]}
+  output:
+    hi_child_care_subsidies: [7_200, 0]
+
+- name: An idle grown daughter is tested if every child in care is hers
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      g16: {<<: *applicant}
+      grown16: &grown {<<: *idle, age: 18}
+      b16: {<<: *baby}
+      g17: {<<: *applicant}
+      grown17: {<<: *grown}
+      o17: {<<: *own_child, childcare_hours_per_week: 0, pre_subsidy_childcare_expenses: 0}
+      b17: {<<: *baby}
+      g18: {<<: *applicant}
+      grown18: {<<: *grown}
+      o18: {<<: *own_child}
+      b18: {<<: *cheaper_baby}
+    tax_units:
+      t16: {members: [g16, grown16, b16]}
+      t17: {members: [g17, grown17, o17, b17]}
+      t18: {members: [g18, grown18, o18, b18]}
+    spm_units:
+      s16: {<<: *yearly_bill, members: [g16, grown16, b16]}
+      s17: {<<: *yearly_bill, members: [g17, grown17, o17, b17]}
+      s18: {<<: *yearly_bill, members: [g18, grown18, o18, b18], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      h16: {members: [g16, grown16, b16], state_code: HI}
+      h17: {members: [g17, grown17, o17, b17], state_code: HI}
+      h18: {members: [g18, grown18, o18, b18], state_code: HI}
+  output:
+    # HAR 17-798.3-9(b)(3). Only the baby is in care in the first two homes, so
+    # the idle daughter stops the aid. With the applicant's own child in care
+    # she isn't tested: 12 x (600 + 300) = 10,800. By law the own child's 7,200.
+    hi_child_care_subsidies: [0, 0, 10_800]
+    hi_ccap_is_dependent_parent: [false, true, false, false, true, false, false, false, false, false, false]

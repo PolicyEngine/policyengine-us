@@ -1,0 +1,277 @@
+- name: Pensioner claims a married child beside an unrelated return
+  period: 2026
+  input: &parent_case
+    people: &family
+      parent: &parent {age: 54, taxable_private_pension_income: 96_000, real_estate_taxes: 7_200, charitable_cash_donations: 28_000}
+      child: &child {age: 18, employment_income: 115_000}
+      spouse: {age: 19}
+      other: &other {age: 45, is_tax_unit_dependent: false}
+    marital_units: &marriages
+      single: {members: [parent]}
+      pair: {members: [child, spouse]}
+      unrelated: &alone {members: [other]}
+    tax_units:
+      family: &return {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_500}
+      unrelated: &zero {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: &home {members: [parent, child, spouse], state_name: TX}
+      unrelated: &tx {members: [other], state_name: TX}
+  # Parent files. 1,500 + 7,200 = 8,700 and the full 28,000 gift counts.
+  output: &parent_pays
+    salt: [8_700.0000, 0.0000]
+    charitable_deduction_before_floor: [28_000.0000, 0.0000]
+
+- name: Pensioner with the unrelated return first
+  period: 2026
+  input:
+    people: {other: *other, <<: *family}
+    marital_units:
+      unrelated: *alone
+      single: {members: [parent]}
+      pair: {members: [child, spouse]}
+    tax_units: {unrelated: *zero, family: *return}
+    households: {unrelated: *tx, home: *home}
+  # Other pays zero. Parent pays 1,500 + 7,200 and gives 28,000.
+  output:
+    salt: [0.0000, 8_700.0000]
+    charitable_deduction_before_floor: [0.0000, 28_000.0000]
+
+- name: Separate status allows the married child to be claimed
+  period: 2026
+  input:
+    <<: *parent_case
+    tax_units:
+      family: {<<: *return, filing_status: SEPARATE}
+      unrelated: &single {<<: *zero, filing_status: SINGLE}
+  # Parent pays 1,500 + 7,200 and gives 28,000.
+  output: *parent_pays
+
+- name: Joint filers cannot be claimed by the pensioner
+  period: 2026
+  input:
+    <<: *parent_case
+    tax_units:
+      family: {<<: *return, filing_status: JOINT}
+      unrelated: *single
+  # Couple pays only 1,500 and gives zero.
+  output: &state_only
+    salt: [1_500.0000, 0.0000]
+    charitable_deduction_before_floor: [0.0000, 0.0000]
+
+- name: Head of household status keeps the pensioner's payments
+  period: 2026
+  input:
+    <<: *parent_case
+    tax_units:
+      family: {<<: *return, filing_status: HEAD_OF_HOUSEHOLD}
+      unrelated: *single
+  # Parent pays 1,500 + 7,200 and gives 28,000.
+  output: *parent_pays
+
+- name: Pension one cent below the exemption
+  period: 2026
+  input:
+    <<: *parent_case
+    people: {<<: *family, parent: {<<: *parent, taxable_private_pension_income: 5_299.99}}
+  # Below 5,300 the parent may be claimed. Only 1,500 and no gifts.
+  output: *state_only
+
+- name: Pension at the exemption
+  period: 2026
+  input:
+    <<: *parent_case
+    people: {<<: *family, parent: {<<: *parent, taxable_private_pension_income: 5_300}}
+  # 5,300 rules out dependency. Count 1,500 + 7,200 and 28,000.
+  output: *parent_pays
+
+- name: Pension below the 2026 exemption
+  period: 2026
+  input: &between
+    <<: *parent_case
+    people: {<<: *family, parent: {<<: *parent, taxable_private_pension_income: 5_250}}
+  # 5,250 < 5,300 leaves 1,500 and no gifts.
+  output: *state_only
+
+- name: Same pension exceeds the 2025 exemption
+  period: 2025
+  input: *between
+  # 5,250 >= 5,200 includes 1,500 + 7,200 and 28,000.
+  output: *parent_pays
+
+- name: Nonstudent child turns 19
+  period: 2026
+  input:
+    <<: *parent_case
+    people: {<<: *family, child: {<<: *child, age: 19}}
+  # At 19 the wage earner files. Only 1,500 and no gifts.
+  output: *state_only
+
+- name: Full-time student aged 23
+  period: 2026
+  input:
+    <<: *parent_case
+    people: {<<: *family, child: {<<: *child, age: 23, is_full_time_student: true}}
+  # Under 24 the student may be claimed. Include 1,500 + 7,200 and 28,000.
+  output: *parent_pays
+
+- name: Full-time student turns 24
+  period: 2026
+  input:
+    <<: *parent_case
+    people: {<<: *family, child: {<<: *child, age: 24, is_full_time_student: true}}
+  # At 24 the student files. Only 1,500 and no gifts.
+  output: *state_only
+
+- name: Child's spouse earns the exemption
+  period: 2026
+  input:
+    <<: *parent_case
+    people: {<<: *family, spouse: {age: 19, employment_income: 5_300}}
+  # At 5,300 the spouse cannot be claimed. Only 1,500 and no gifts.
+  output: *state_only
+
+- name: Child's spouse earns one dollar below the exemption
+  period: 2026
+  input:
+    <<: *parent_case
+    people: {<<: *family, spouse: {age: 19, employment_income: 5_299}}
+  # 5,299 < 5,300 allows both dependents. Include 1,500 + 7,200 and 28,000.
+  output: *parent_pays
+
+- name: Working couple cannot be dependents of their retired mother
+  period: 2026
+  input:
+    people:
+      first: &first {age: 45, employment_income: 80_000}
+      second: &second {age: 42, employment_income: 70_000}
+      mother: &mother {age: 75, taxable_private_pension_income: 20_000, real_estate_taxes: 3_000}
+      other: *other
+    marital_units:
+      couple: &couple {members: [first, second]}
+      retired: &retired {members: [mother]}
+      unrelated: *alone
+    tax_units:
+      workers: &workers {members: [first, second, mother], state_and_local_sales_or_income_tax: 1_500}
+      unrelated: *zero
+    households:
+      workers: &workers_home {members: [first, second, mother], state_name: TX}
+      unrelated: *tx
+  # Exclude mother's 3,000. Couple pays 1,500 and gives zero.
+  output: *state_only
+
+- name: Only the owner answers the spouse question
+  period: 2026
+  input: &partner_case
+    people: &adults
+      owner: &owner {age: 40, employment_income: 80_000, is_tax_unit_spouse: false}
+      partner: &partner {age: 39, employment_income: 70_000, real_estate_taxes: 6_400, charitable_cash_donations: 3_000}
+      other: *other
+    tax_units:
+      family: &partners {members: [owner, partner], state_and_local_sales_or_income_tax: 1_500}
+      unrelated: *zero
+    households:
+      home: &partners_home {members: [owner, partner], state_name: TX}
+      unrelated: *tx
+  # Partner cannot be claimed. Count 1,500 + 6,400 = 7,900 and 3,000.
+  output: &both_pay
+    salt: [7_900.0000, 0.0000]
+    charitable_deduction_before_floor: [3_000.0000, 0.0000]
+
+- name: Missing partner answer with unrelated return first
+  period: 2026
+  input:
+    people: {other: *other, owner: *owner, partner: *partner}
+    tax_units: {unrelated: *zero, family: *partners}
+    households: {unrelated: *tx, home: *partners_home}
+  # Other pays zero. Couple pays 1,500 + 6,400 and gives 3,000.
+  output:
+    salt: [0.0000, 7_900.0000]
+    charitable_deduction_before_floor: [0.0000, 3_000.0000]
+
+- name: Partner one cent below the exemption
+  period: 2026
+  input:
+    <<: *partner_case
+    people: {<<: *adults, partner: {<<: *partner, employment_income: 5_299.99}}
+  # Below 5,300 dependency remains possible. Only 1,500 and no gifts.
+  output: *state_only
+
+- name: Partner earns the exemption
+  period: 2026
+  input:
+    <<: *partner_case
+    people: {<<: *adults, partner: {<<: *partner, employment_income: 5_300}}
+  # At 5,300 count both adults' 1,500 + 6,400 and 3,000.
+  output: *both_pay
+
+- name: Partner eleven years younger
+  period: 2026
+  input:
+    <<: *partner_case
+    people: {<<: *adults, partner: {<<: *partner, age: 29}}
+  # 40 - 29 < 12 includes 1,500 + 6,400 and 3,000.
+  output: *both_pay
+
+- name: Partner twelve years younger
+  period: 2026
+  input:
+    <<: *partner_case
+    people: {<<: *adults, partner: {<<: *partner, age: 28}}
+  # 40 - 28 = 12 leaves only the owner's 1,500 and no gifts.
+  output: *state_only
+
+- name: Owner identifies a brother as a nonspouse too
+  period: 2026
+  input:
+    <<: *partner_case
+    people: {<<: *adults, partner: {<<: *partner, is_tax_unit_spouse: false}}
+  # Both say false. Exclude the brother's payments for 1,500 and zero gifts.
+  output: *state_only
+
+- name: Single status rules out a missing spouse
+  period: 2026
+  input:
+    <<: *partner_case
+    tax_units:
+      family: {<<: *partners, filing_status: SINGLE}
+      unrelated: *single
+  # Single owner pays 1,500 and gives zero.
+  output: *state_only
+
+- name: Separated owner has no missing spouse
+  period: 2026
+  input:
+    <<: *partner_case
+    people: {<<: *adults, owner: {<<: *owner, is_separated: true}}
+  # Separated owner pays 1,500 and gives zero.
+  output: *state_only
+
+- name: Adult child cannot be mistaken for the missing spouse
+  period: 2026
+  input:
+    <<: *partner_case
+    people:
+      owner: {<<: *owner, age: 50}
+      partner: {age: 25, employment_income: 30_000, real_estate_taxes: 3_000}
+      other: *other
+  # 50 - 25 >= 12 excludes the child's 3,000. Only 1,500 and no gifts.
+  output: *state_only
+
+- name: Two pensioners with different filing roles in one calculation
+  period: 2026
+  input:
+    people:
+      <<: *family
+      first: *first
+      second: *second
+      mother: *mother
+    marital_units:
+      <<: *marriages
+      couple: *couple
+      retired: *retired
+    tax_units: {family: *return, workers: *workers, unrelated: *zero}
+    households: {home: *home, workers: *workers_home, unrelated: *tx}
+  # Parent pays 1,500 + 7,200 and gives 28,000. Workers pay only 1,500.
+  output:
+    salt: [8_700.0000, 1_500.0000, 0.0000]
+    charitable_deduction_before_floor: [28_000.0000, 0.0000, 0.0000]

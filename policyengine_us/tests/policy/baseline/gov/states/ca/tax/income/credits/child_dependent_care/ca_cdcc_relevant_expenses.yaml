@@ -402,3 +402,39 @@
     # min(9,000 expenses, 6,000 two-person limit, federal line 31 of 6,000,
     # 5,000 California earned income) = 5,000.
     ca_cdcc_relevant_expenses: 5_000
+
+- name: Form 3506 uses federal net expenses below the two-child dollar limit
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child3: {age: 4}
+      older3: {age: 8}
+      parent4: {age: 35, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child4: {age: 4}
+      older4: {age: 8}
+      parent5: {age: 35, employment_income: 40000, dependent_care_employer_benefits: 5000}
+      child5: {age: 4}
+      older5: {age: 8}
+    tax_units:
+      below: {members: [parent1, child1, older1], tax_unit_childcare_expenses: 5500}
+      covered: {members: [parent2, child2, older2], tax_unit_childcare_expenses: 5000}
+      at_limit: {members: [parent3, child3, older3], tax_unit_childcare_expenses: 6000}
+      above: {members: [parent4, child4, older4], tax_unit_childcare_expenses: 15000}
+      blank: {members: [parent5, child5, older5], tax_unit_childcare_expenses: 5500}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: CA}
+      home2: {members: [parent2, child2, older2], state_code: CA}
+      home3: {members: [parent3, child3, older3], state_code: CA}
+      home4: {members: [parent4, child4, older4], state_code: CA}
+      home5: {members: [parent5, child5, older5], state_code: CA}
+  output:
+    # Form 2441 line 31 takes the lesser of $1,000 and costs less $5,000
+    # for the first four units. The last has no known exclusion.
+    ca_cdcc_relevant_expenses: [500, 0, 1000, 1000, 5500]

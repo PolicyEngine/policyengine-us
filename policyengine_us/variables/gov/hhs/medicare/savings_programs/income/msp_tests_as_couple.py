@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouse_income,
+    msp_spouses_are_individuals,
     msp_spouses_combine_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
@@ -22,6 +23,7 @@ class msp_tests_as_couple(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.1801",
         "https://secure.ssa.gov/poms.nsf/lnx/0500501154",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
+        "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(iii)",
         "https://www.medicaid.gov/sites/default/files/2019-12/medicaid-eligibilty-memo.pdf#page=2",
     )
     documentation = """
@@ -38,8 +40,10 @@ class msp_tests_as_couple(Variable):
     income against the one-person guideline is the stricter test is tested alone,
     which gives the less generous of the two tiers. A medical treatment facility
     that separates a couple also leaves each spouse tested alone (416.414(b)(3)),
-    unless both are on Medicare, when the model still tests them together. A person
-    with no co-resident spouse (_ssi_spouse_index) is always tested alone.
+    unless both are on Medicare, when the model still tests them together. Spouses
+    whom a Pennsylvania care home separates are tested alone from the next month
+    (pa_ssp_spouse_is_individual). A person with no co-resident spouse
+    (_ssi_spouse_index) is always tested alone.
     """
 
     def formula(person, period, parameters):
@@ -67,6 +71,7 @@ class msp_tests_as_couple(Variable):
         deemed_test_is_stricter = (
             deemed_countable * individual_fpg > own_countable * couple_fpg
         )
+        apart = split_by_facility | msp_spouses_are_individuals(person, period, spouse)
         return msp_spouses_combine_income(person, period, spouse) | (
-            spouse_income_is_deemed & ~split_by_facility & deemed_test_is_stricter
+            spouse_income_is_deemed & ~apart & deemed_test_is_stricter
         )
