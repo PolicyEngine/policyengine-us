@@ -1,5 +1,10 @@
 """Use reported when a formula needs to distinguish a missing entry from an
 explicit answer, and never compare a stored value with zero to infer entry.
+
+Ask for the variable's definition period, even for a yearly input in a
+monthly formula. The website supplies defaults for blank plain inputs, so
+a default there can stand for a blank. An array set directly on a household
+with individual records is not yet recognized as an entry.
 """
 
 import numpy as np
@@ -24,11 +29,12 @@ def entered_values(population, name, period):
         simulation, "default_input_period", None
     )
 
+    # A yearly entry of a monthly variable counts for each month of that year.
+    year = period.start.year
+    keys = (str(period), str(period.start), str(year), year)
+
     def read(value):
-        # A yearly entry of a monthly variable counts for each month of that year.
-        year = period.start.year
         if isinstance(value, dict):
-            keys = (str(period), str(year), year)
             return next(
                 (value[key] for key in keys if value.get(key) is not None), None
             )
@@ -49,7 +55,18 @@ def entered_values(population, name, period):
             value = read(row.get(base))
         values.append(value)
     # Axes repeat the same base population for each point.
-    return values * (population.count // len(rows))
+    values *= population.count // len(rows)
+    # A chart supplies the selected row even when its record is blank.
+    for group in situation.get("axes") or ():
+        for axis in group:
+            if axis["name"] not in (name, base):
+                continue
+            row = axis.get("index") or 0
+            when = str(axis.get("period") or default)
+            if 0 <= row < len(rows) and when in keys:
+                cells = slice(row, None, len(rows))
+                values[cells] = population(base or name, period)[cells].tolist()
+    return values
 
 
 def reported(population, name, period):

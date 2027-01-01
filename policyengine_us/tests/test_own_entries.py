@@ -180,3 +180,121 @@ def test_delaware_reexports_shared_helpers():
 
     assert reported is own_entries.reported
     assert entered_values is own_entries.entered_values
+
+
+def test_wage_axis_preserves_other_people():
+    sim = Simulation(
+        situation={
+            "people": {
+                "a": {"age": {2026: 35}, "employment_income": {2026: None}},
+                "b": {"age": {2026: 33}, "employment_income": {2026: 20000}},
+                "c": {"age": {2026: 8}},
+            },
+            "axes": [
+                [
+                    {
+                        "name": "employment_income",
+                        "period": "2026",
+                        "min": 0,
+                        "max": 40000,
+                        "count": 3,
+                    }
+                ]
+            ],
+        }
+    )
+    people = sim.populations["person"]
+    assert (
+        reported(people, "employment_income", YEAR).tolist() == [True, True, False] * 3
+    )
+    assert entered_values(people, "employment_income", YEAR) == [
+        0.0000,
+        20000.0000,
+        None,
+        20000.0000,
+        20000.0000,
+        None,
+        40000.0000,
+        20000.0000,
+        None,
+    ]
+
+
+def test_boolean_axis_counts_false_for_the_selected_child():
+    sim = Simulation(
+        situation={
+            "people": {"parent": {"age": {2026: 30}}, "child": {"age": {2026: 5}}},
+            "axes": [
+                [
+                    {
+                        "name": "chip_enrolled",
+                        "index": 1,
+                        "period": "2026",
+                        "min": False,
+                        "max": True,
+                        "count": 2,
+                    }
+                ]
+            ],
+        }
+    )
+    people = sim.populations["person"]
+    assert reported(people, "chip_enrolled", YEAR).tolist() == [False, True] * 2
+    assert entered_values(people, "chip_enrolled", YEAR) == [None, False, None, True]
+
+
+def test_first_day_zero_only_counts_in_its_month():
+    sim = Simulation(situation={"people": {"a": {"ssi": {"2026-09-01": 0}}, "b": {}}})
+    people = sim.populations["person"]
+    for month in ("2026-08", "2026-09", "2026-10"):
+        assert reported(people, "ssi", period(month)).tolist() == [
+            month == "2026-09",
+            False,
+        ]
+
+
+def test_kentucky_counts_chart_earnings():
+    situation = {"people": {"parent": {"age": {2026: 30}}, "child": {"age": {2026: 5}}}}
+    for group in ("tax_units", "spm_units", "households"):
+        situation[group] = {"home": {"members": ["parent", "child"]}}
+    situation["households"]["home"]["state_code"] = {2026: "KY"}
+    situation["axes"] = [
+        [
+            {
+                "name": "tanf_gross_earned_income",
+                "period": "2026",
+                "min": 0,
+                "max": 24000,
+                "count": 2,
+            }
+        ]
+    ]
+    sim = Simulation(situation=situation)
+    # The parent's monthly gross is the annual total / 12. The child earns nothing.
+    np.testing.assert_array_equal(
+        sim.calculate("ky_ktap_gross_earned_income", MONTH),
+        [0.0000, 0.0000, 2000.0000, 0.0000],
+    )
+
+
+@pytest.mark.parametrize("earner", ["a", "b"])
+@pytest.mark.parametrize("neighbor", [False, True])
+def test_spouses_keep_separate_entries(earner, neighbor):
+    people = {"a": {"age": {2026: 35}}, "b": {"age": {2026: 33}}}
+    people[earner]["employment_income"] = {2026: 12000}
+    homes = {"couple": {"members": ["a", "b"]}}
+    if neighbor:
+        people["c"] = {"employment_income": {2026: 24000}}
+        homes["other"] = {"members": ["c"]}
+    situation = {"people": people}
+    for group in ("marital_units", "tax_units", "spm_units", "households"):
+        situation[group] = homes
+    sim = SimulationBuilder().build_from_entities(system, situation)
+    population = sim.populations["person"]
+    expected = [12000.0000 if key == earner else None for key in ("a", "b")]
+    if neighbor:
+        expected.append(24000.0000)
+    assert entered_values(population, "employment_income", YEAR) == expected
+    assert reported(population, "employment_income", YEAR).tolist() == [
+        value is not None for value in expected
+    ]

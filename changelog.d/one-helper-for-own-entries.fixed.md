@@ -1,1 +1,1 @@
-Shared Delaware's input checks so formulas can distinguish missing answers from explicit zeros and false values, including when a person's record is empty.
+Put the check for a person's or home's own entry into one shared helper. A chart that varies an input now counts it as entered, so Kentucky and Arizona cash aid follow the varied earnings. A zero entered on the first day of a month now counts for that month.
