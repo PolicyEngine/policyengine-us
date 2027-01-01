@@ -1,0 +1,167 @@
+- name: Rent of a parent on SSI puts the family above the two-person limit
+  period: 2022
+  input: &above
+    people: &parents
+      m: &rent
+        <<: &mother {person_id: 1, age: 40, tax_unit_role_input: HEAD, ssi: 7_200}
+        rental_income: 1_080
+      f: &father {person_id: 2, age: 38, tax_unit_role_input: SPOUSE}
+      c: &child
+        person_id: 3
+        age: 10
+        tax_unit_role_input: DEPENDENT
+        parent_1_id: 1
+        parent_2_id: 2
+        ssi: 7_200
+        child_support_received: 3_600
+    tax_units: {home: &home {members: [m, f, c]}}
+    marital_units: &married {pair: {members: [m, f]}, c: {members: [c]}}
+    spm_units: {home: &unit {<<: *home, is_tanf_enrolled: true}}
+    households: {home: &la {<<: *home, state_code: LA}}
+  # C-122 and LAC 67:III.1229(A): ($3,600 + $1,080) / 12 = $390 > $376.
+  output: {la_fitap: 0}
+
+- name: Rent brings income exactly to the limit
+  period: 2022
+  input:
+    <<: *above
+    people: &boundary {<<: *parents, m: &at_limit {<<: *mother, rental_income: 912}}
+  # $300 + $76 = $376 qualifies. Only the father gets 12 x ($244 - $76).
+  output: {la_fitap: 2_016}
+
+- name: One more cent of monthly rent ends eligibility
+  period: 2022
+  input:
+    <<: *above
+    people: {<<: *parents, m: {<<: *mother, rental_income: 912.12}}
+  # $300 + $912.12 / 12 = $376.01 > $376 before rounding the grant.
+  output: {la_fitap: 0}
+
+- name: Social Security belongs to the excluded mother
+  period: 2022
+  input:
+    <<: *above
+    people: {<<: *parents, m: {<<: *mother, social_security: 1_080}}
+  # Section 1229(A)(27) excludes the $90. $300 <= $376 gives 12 x $244.
+  output: {la_fitap: 2_928}
+
+- name: Earnings left after both deductions put income above the limit
+  period: 2022
+  input:
+    <<: *above
+    people: {<<: *parents, m: {<<: *mother, employment_income: 13_320}}
+  # $13,320 / 12 - $120 - $900 = $90. $300 + $90 > $376.
+  output: {la_fitap: 0}
+
+- name: The exclusion for the mother's own rent begins in May
+  period: 2023
+  input: *above
+  # B-620-49 changes $390 to $300 against $376. May through December pay 8 x $244.
+  output:
+    la_fitap: {"2023-04": 0, "2023-05": 244, "2023": 1_952}
+
+- name: Rent prevents certification when the caretaker rule first applies
+  period: 2017
+  input:
+    <<: *above
+    people: {<<: *parents, c: {<<: *child, child_support_received: 1_200}}
+  # No September caretaker rule. In October $100 + $90 > $188.
+  output:
+    la_fitap: {"2017-09": 0, "2017-10": 0}
+
+- name: Rent remains excluded in 2026
+  period: 2026
+  input: *above
+  # $300 <= $376 and none of the mother's rent reduces 12 x $244.
+  output: {la_fitap: 2_928}
+
+- name: Above the limit before a second family with support
+  period: 2022
+  input: &first
+    people:
+      <<: *parents
+      p: &other_parent {person_id: 4, age: 30, tax_unit_role_input: HEAD}
+      k: &supported
+        <<: &other_child {person_id: 5, age: 5, tax_unit_role_input: DEPENDENT}
+        child_support_received: 1_200
+    tax_units: {home: *home, other: &other {members: [p, k]}}
+    marital_units: {<<: *married, p: {members: [p]}, k: {members: [k]}}
+    spm_units: {home: *unit, other: &second {<<: *other, is_tanf_enrolled: true}}
+    households: {home: *la, other: &second_la {<<: *other, state_code: LA}}
+  # $390 > $376. The other family gets 12 x ($376 - $100).
+  output: {la_fitap: [0, 3_312]}
+
+- name: Above the limit after a second family with support
+  period: 2022
+  input: &last
+    people: {p: *other_parent, k: *supported, m: *rent, f: *father, c: *child}
+    tax_units: {other: *other, home: *home}
+    marital_units: {p: {members: [p]}, k: {members: [k]}, pair: {members: [m, f]}, c: {members: [c]}}
+    spm_units: {other: *second, home: *unit}
+    households: {other: *second_la, home: *la}
+  # 12 x ($376 - $100) first, then $390 > $376.
+  output: {la_fitap: [3_312, 0]}
+
+- name: At the limit before a second family with support
+  period: 2022
+  input:
+    <<: *first
+    people: {<<: *boundary, p: *other_parent, k: *supported}
+  # $376 qualifies for 12 x ($244 - $76), then 12 x ($376 - $100).
+  output: {la_fitap: [2_016, 3_312]}
+
+- name: At the limit after a second family with support
+  period: 2022
+  input:
+    <<: *last
+    people: {p: *other_parent, k: *supported, m: *at_limit, f: *father, c: *child}
+  # 12 x ($376 - $100), then $376 qualifies for 12 x ($244 - $76).
+  output: {la_fitap: [3_312, 2_016]}
+
+- name: No support entered for a caretaker and a child on SSI
+  period: 2026
+  input: &single
+    people:
+      a: &adult {person_id: 1, age: 40, tax_unit_role_input: HEAD}
+      b: &dependent {person_id: 2, age: 10, tax_unit_role_input: DEPENDENT, ssi: 7_200}
+    tax_units: {one: &one {members: [a, b]}}
+    marital_units: &singles {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {one: &single_unit {<<: *one, is_tanf_enrolled: true}}
+    households: {one: &single_la {<<: *one, state_code: LA}}
+  # No support reduces the caretaker's 12 x $244.
+  output: {la_fitap: 2_928}
+
+- name: Explicit zero support for the caretaker alone
+  period: 2026
+  input:
+    <<: *single
+    people: &zeros
+      a: &zero_parent {<<: *adult, child_support_received: 0}
+      b: &zero_child {<<: *dependent, child_support_received: 0}
+  # 12 x ($244 - $0).
+  output: {la_fitap: 2_928}
+
+- name: Explicit zeros with the caretaker first
+  period: 2026
+  input:
+    people:
+      <<: *zeros
+      p: &p_zero {<<: *other_parent, child_support_received: 0}
+      k: &k_zero {<<: *other_child, child_support_received: 0}
+    tax_units: {one: *one, other: *other}
+    marital_units: {<<: *singles, p: {members: [p]}, k: {members: [k]}}
+    spm_units: {one: *single_unit, other: *second}
+    households: {one: *single_la, other: *second_la}
+  # Zero support gives 12 x $244 and 12 x $376.
+  output: {la_fitap: [2_928, 4_512]}
+
+- name: Explicit zeros with the caretaker last
+  period: 2026
+  input:
+    people: {p: *p_zero, k: *k_zero, a: *zero_parent, b: *zero_child}
+    tax_units: {other: *other, one: *one}
+    marital_units: {p: {members: [p]}, k: {members: [k]}, a: {members: [a]}, b: {members: [b]}}
+    spm_units: {other: *second, one: *single_unit}
+    households: {other: *second_la, one: *single_la}
+  # Zero support gives 12 x $376 and 12 x $244.
+  output: {la_fitap: [4_512, 2_928]}

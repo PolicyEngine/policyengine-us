@@ -401,10 +401,11 @@
       family: {members: [parent, child], state_code: UT}
       control: {members: [other, other_child], state_code: UT}
   output:
-    # $700 - $100 - $200 = $400 < $456. November's payment lets December
-    # disregard half the $600. 11 x $431 + $231 = $4,972 vs 12 x $431.
+    # $700 - $100 - $200 = $400 < $456, and $531 - ($600 / 2 - $200) = $431.
+    # The parent gets SSI in December and leaves with the wages: $383 for the
+    # child. 11 x $431 + $383 = $5,124 vs 12 x $431 = $5,172.
     ut_fep_child_support_deduction: {2026-11: [200, 200], 2026-12: [0, 200]}
-    ut_fep: {2026-11: [431, 431], 2026-12: [231, 431], 2026: [4972, 5172]}
+    ut_fep: {2026-11: [431, 431], 2026-12: [383, 431], 2026: [5124, 5172]}
 
 - name: Calculated SSI requires payment or entitlement with take-up in the month
   period: 2026-01
