@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import eitc_filing_status_eligible
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 from policyengine_us.variables.household.demographic.tax_unit.surviving_spouse_eligible import (
     relationship_to_head,
 )
@@ -78,13 +81,37 @@ class ok_federal_eitc_eligible(Variable):
         # don't show a different relationship.
         dependent = person("is_tax_unit_dependent", period)
         heads_child, other_relative = relationship_to_head(person, period)
+        # A direct link to the head suffices on its own. For an unlinked
+        # dependent, each linked child at home already uses one count,
+        # including children who file their own returns.
+        head = person("is_tax_unit_head", period)
         child_indicated = reported(tax_unit, "filing_status", period) | tax_unit.any(
-            person("is_tax_unit_head", period)
-            & (person("own_children_in_household", period) > 0)
+            head
+            & (
+                person("own_children_in_household", period)
+                > linked_child_count(person, period)
+            )
+        )
+        # Two distinct parents other than the couple rule out the inference.
+        # A parent on the spouse's return can establish a stepchild.
+        person_id = person("person_id", period)
+        spouse_id = person.marital_unit.sum(person_id) - person_id
+        heads_spouse = person.tax_unit.max(where(head, spouse_id, 0))
+        first = person("parent_1_id", period)
+        second = person("parent_2_id", period)
+        other_parents = (
+            (first != 0)
+            & (second != 0)
+            & (first != second)
+            & (first != heads_spouse)
+            & (second != heads_spouse)
         )
         possible_child = tax_unit.any(
             dependent
-            & (heads_child | (tax_unit.project(child_indicated) & ~other_relative))
+            & (
+                heads_child
+                | (tax_unit.project(child_indicated) & ~other_relative & ~other_parents)
+            )
             & (person("age", period) < person.tax_unit("age_head", period))
             & person("is_related_to_head_or_spouse", period)
             & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)

@@ -323,3 +323,142 @@
       second: *inferred_second
   output:
     ok_eitc: [26.9000, 0.0000, 0.0000, 0.0000]
+
+# IRC 7703(b): neither parent is the couple, and the son files separately.
+# No dependent child means $0. The spouse has no earnings and the son is 20.
+- name: Child count with a niece naming both parents and a son on another return
+  period: 2026
+  input: &son_files
+    people: &with_niece
+      parent: &one_child {<<: *filer, employment_income: 8_190, own_children_in_household: 1}
+      spouse: &one_partner {<<: *partner, own_children_in_household: 1}
+      dependent: &niece {<<: *relative, age: 27, parent_1_id: 8, parent_2_id: 9}
+      son: &son {age: 20, person_id: 4, employment_income: 18_000, parent_1_id: 1}
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      son_return: &son_return {members: [son]}
+    marital_units:
+      couple: *couple
+      son_unit: &son_unit {members: [son]}
+    households:
+      home: &four_people {members: [parent, spouse, dependent, son], state_code: OK}
+  output: &three_zero
+    ok_eitc: [0.0000, 0.0000, 0.0000]
+
+# One reported child minus one linked son leaves zero for the dependent, so $0.
+- name: Child count exhausted by the son on his own return
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      dependent: {<<: *relative, age: 27}
+  output: *three_zero
+
+# Two minus one leaves one child. 5% x min($8,190 x 7.65%, $538) = $26.90.
+- name: Child count leaves room for the dependent aged 26
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      parent: &two_children {<<: *one_child, own_children_in_household: 2}
+      spouse: &two_partner {<<: *one_partner, own_children_in_household: 2}
+      dependent: *relative
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000]
+
+# Even with one count left, two other parents exclude the niece, so $0.
+- name: Child count cannot override two other parents
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      parent: *two_children
+      spouse: *two_partner
+  output: *three_zero
+
+# One unknown parent leaves room for the filer. 5% x min($612, $538) = $26.90.
+- name: Child count with one other parent named
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      parent: {<<: *filer, own_children_in_household: 1}
+      dependent: {<<: *relative, parent_1_id: 8}
+  output: *credit
+
+# The niece gives $0. The other home has one unused count and gets 5% x $538.
+- name: Child count exhausted before another household with a dependent child
+  period: 2026
+  input: &both_counts
+    people:
+      <<: *with_niece
+      other_parent: &other_filer {<<: *filer, own_children_in_household: 1}
+      other_spouse: *partner
+      other_dependent: *relative
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      son_return: *son_return
+      third: *counted
+      fourth: *other_return
+    marital_units:
+      couple: *couple
+      son_unit: *son_unit
+      other_couple: {members: [other_parent, other_spouse]}
+    households:
+      home: *four_people
+      other_home: &other_home {members: [other_parent, other_spouse, other_dependent], state_code: OK}
+  output:
+    ok_eitc: [0.0000, 0.0000, 0.0000, 26.9000, 0.0000]
+
+# Reverse the homes. 5% x $538 = $26.90 for the child and $0 for the niece.
+- name: Child count available before another household with an exhausted count
+  period: 2026
+  input:
+    <<: *both_counts
+    people:
+      other_parent: *other_filer
+      other_spouse: *partner
+      other_dependent: *relative
+      parent: *one_child
+      spouse: *one_partner
+      dependent: *niece
+      son: *son
+    tax_units:
+      third: *counted
+      fourth: *other_return
+      first: *inferred_first
+      second: *inferred_second
+      son_return: *son_return
+    households:
+      other_home: *other_home
+      home: *four_people
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+# Zero reported minus one linked child leaves no evidence for the niece, so $0.
+- name: Child count below the number of linked children
+  period: 2026
+  input:
+    <<: *son_files
+    people:
+      <<: *with_niece
+      parent: {<<: *one_child, own_children_in_household: 0}
+      dependent: {<<: *relative, age: 27}
+  output: *three_zero
+
+# IRC 152(f)(1) includes stepchildren. 5% x min($612, $538) = $26.90.
+- name: Child count with a stepchild aged 47 naming the spouse and another parent
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      parent: {<<: *filer, own_children_in_household: 1}
+      dependent: {<<: *relative, age: 47, parent_1_id: 8, parent_2_id: 2}
+  output: *credit
