@@ -1,12 +1,36 @@
-description: The Department of Education does not provide Pell Grants if the calculated amount is less than this value.
+description: The Department of Education sets this minimum annual award under the Federal Pell Grant program.
 values:
+  2015-01-01: 588
+  2016-01-01: 590
+  2017-01-01: 596
+  2018-01-01: 650
+  2019-01-01: 650
+  2020-01-01: 639
+  2021-01-01: 650
+  2022-01-01: 692
   2023-01-01: 750
   2024-01-01: 740
 metadata:
   unit: currency-USD
   label: Minimum value of the Pell Grant
   reference:
-    - title: 2023-2024 Federal Pell Grant Payment and Disbursement Schedules
+    - title: GEN-15-02, 2015-2016 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2015-01-29/gen-15-02-subject-2015-2016-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-16-01, 2016-2017 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2016-01-29/gen-16-01-subject-2016-2017-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-16-19, 2017-2018 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2016-10-18/gen-16-19-subject-2017-2018-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-18-04, Revised 2018-2019 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2018-04-10/gen-18-04-subject-revised-2018-2019-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-19-01, 2019-2020 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2019-01-23/gen-19-01-subject-2019-2020-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-20-01, 2020-2021 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2020-01-31/2020-2021-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-21-01, 2021-2022 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2021-01-22/2021-2022-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-22-04, Revised 2022-2023 Federal Pell Grant Payment and Disbursement Schedules
+      href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2022-03-24/revised-2022-2023-federal-pell-grant-payment-and-disbursement-schedules
+    - title: GEN-23-02, 2023-2024 Federal Pell Grant Payment and Disbursement Schedules
       href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2023-01-26/2023-2024-federal-pell-grant-payment-and-disbursement-schedules
     - title: 2024-2025 Federal Pell Grant Maximum and Minimum Award Amounts
       href: https://fsapartners.ed.gov/knowledge-center/library/dear-colleague-letters/2024-01-31/2024-2025-federal-pell-grant-maximum-and-minimum-award-amounts-updated-april-5-2024

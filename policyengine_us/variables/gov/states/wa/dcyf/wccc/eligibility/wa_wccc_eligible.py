@@ -8,6 +8,20 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def _has_approved_hours(person, period):
+    """Whether approved hours establish activity this month.
+
+    Zero rules out this month's authorization through approved hours. A blank
+    (-1) can rely on another month because WAC 110-15-0020(2) checks activity
+    at application and reapplication.
+    """
+    name = "wa_wccc_approved_activity_hours"
+    hours = person(name, period)
+    months = period.this_year.get_subperiods(MONTH)
+    some_month = np.maximum.reduce([person(name, month) for month in months]) > 0
+    return (hours > 0) | ((hours < 0) & some_month)
+
+
 def _has_idle_second_parent(spm_unit, period):
     """Whether an eligible child names a claimed parent without any activity.
 
@@ -64,12 +78,12 @@ def _has_idle_second_parent(spm_unit, period):
                 "is_complying_with_tanf_work_requirements",
             ],
         )
+        | _has_approved_hours(person, period)
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
         # WAC 110-15-0045(1)(e)(ii) asks for work or work-study beside part-time
         # courses. Approved hours count both. Part-time college alone keeps the
         # aid only where no adult of the home is outside the family.
-        | (person("wa_wccc_approved_activity_hours", period) > 0)
         | (person("is_part_time_college_student", year) & ~person.spm_unit.any(outside))
         | person("four_year_college_student", year)
         | person("technical_institution_student", year)
