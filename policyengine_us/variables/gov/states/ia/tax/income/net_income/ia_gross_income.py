@@ -36,7 +36,8 @@ class ia_gross_income(Variable):
         capital_addition = filer_share(person, period, losses) * disallowed * matched
 
         # Line 14, item M takes the current Form 461 excess, excluding the
-        # NOL adjustment. Identify the owner from business items in Iowa's sum.
+        # NOL adjustment. Identify the owner from each person's business items.
+        # The Form 4797 gain or loss belongs to the return, so it names nobody.
         business_income = add(
             person,
             period,
@@ -45,22 +46,17 @@ class ia_gross_income(Variable):
                 "sstb_self_employment_income",
                 "farm_operations_income",
                 "rental_income",
+                "farm_rent_income",
                 "estate_income",
                 "partnership_s_corp_income",
             ],
         )
         owner = filer & (business_income < 0)
         excess = tax_unit("excess_business_loss", period)
-        # A combined line 14 entry may already include the excess. Losses
-        # outside Iowa's sources or multiple owners also leave it ambiguous.
-        ambiguous = (person("ia_other_additions", period) > 0) | (
-            person("farm_rent_income", period) < 0
-        )
-        identifiable = (
-            (tax_unit.sum(owner) == 1)
-            & ~tax_unit.any(filer & ambiguous)
-            & (tax_unit("other_net_gain", period) >= 0)
-        )
+        # A combined line 14 entry may already include the excess. Multiple
+        # owners also leave it ambiguous.
+        ambiguous = person("ia_other_additions", period) > 0
+        identifiable = (tax_unit.sum(owner) == 1) & ~tax_unit.any(filer & ambiguous)
         business_addition = where(
             identifiable & owner & (excess <= -business_income), excess, 0
         )
