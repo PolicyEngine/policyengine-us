@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_earned_income_before_nese_deduction,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_larger,
     _ssi_couple_total,
@@ -19,9 +22,6 @@ from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_living_arrangement i
 
 # A billionth of a dollar keeps a whole mill whole in binary fractions.
 MILL_GUARD = 1e-9
-
-# 416.1111(b) divides a year's self-employment income equally among its months.
-SPREAD_OVER_THE_YEAR = ("self_employment_income", "sstb_self_employment_income")
 
 DEEMED_FROM_SPOUSE = (
     "ssi_earned_income_deemed_from_ineligible_spouse",
@@ -182,20 +182,19 @@ def _income_stopped(person, period, parameters):
 
 
 def _status_entered_apart(person, period):
-    """Whether a calculated status is entered for one year only, or changes.
+    """Whether a calculated status is entered and differs between the years.
 
     A yearly status entered that way does not tell the month of the change.
+    Another family's entry stores false here, so each couple has its own answer.
     """
     year = period.this_year
     years = (year.offset(-1, "year"), year)
+    apart = np.zeros(person.count, dtype=bool)
     for name in CALCULATED_STATUSES:
-        entered = [has_input_for_period(person.simulation, name, y) for y in years]
-        if not any(entered):
-            continue
-        before, now = (person(name, y) for y in years)
-        if not all(entered) or np.any(before != now):
-            return True
-    return False
+        if any(has_input_for_period(person.simulation, name, y) for y in years):
+            before, now = (person(name, y) for y in years)
+            apart |= before != now
+    return _ssi_couple_total(person, year, apart.astype(int)) > 0
 
 
 def _shelter_total_changed(person, period):
@@ -233,19 +232,37 @@ def _income_changed(person, period, parameters):
         )
         return np.round(now - before, 2)
 
+    def total_difference(kind):
+        # The deduction for half of the self-employment tax follows the profit,
+        # which has the same amount in each month of a year, so it opens nothing.
+        if kind == "unearned":
+            return difference("ssi_unearned_income")
+        before, now = (
+            np.round(
+                ssi_earned_income_before_nese_deduction(person, y, parameters).astype(
+                    float
+                ),
+                2,
+            )
+            for y in (year.offset(-1, "year"), year)
+        )
+        return np.round(now - before, 2)
+
     sources = parameters(period).gov.ssa.ssi.income.sources
     changed = np.zeros(person.count, dtype=bool)
     changed_for_deeming = np.zeros(person.count, dtype=bool)
     for kind in ("earned", "unearned"):
         # What the sources leave open: pretax premiums, or a total entered as such.
-        rest = difference(f"ssi_{kind}_income")
+        rest = total_difference(kind)
         for source in sources[kind]:
             by_source = difference(source)
             rest = rest - by_source
             if source == "social_security":
                 changed |= by_source < 0
                 changed_for_deeming |= by_source > 0
-            elif source not in SPREAD_OVER_THE_YEAR:
+            # 416.1111(b) divides a year's self-employment income equally
+            # among its months.
+            elif source not in sources.self_employment:
                 changed |= by_source != 0
         changed |= np.abs(rest) > 0.02
     # 416.1161(a)(10): support that the ineligible spouse pays comes off.
@@ -352,8 +369,9 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
     current month's income stands in for it. ``payment`` stays where the
     entries do not settle the budget, and where the countable income of the
     month or its budget month is entered: a yearly average must not replace it.
-    It also stays where a deemed amount or a deeming flag is entered for either
-    year or for the month alone, or a status for one of the two years.
+    It also stays for a couple where a deemed amount or a deeming flag is entered
+    for either year or for the month alone, and for a person or couple whose
+    entered status differs between the two years.
     """
     budget_month = period.offset(-2, "month")
 
@@ -378,7 +396,11 @@ def hi_oss_budget_month_payment(person, period, parameters, payment):
             and not entered(f"{name}_monthly", budget_month)
         )
         for name in DEEMED_FROM_SPOUSE
-    ) or _status_entered_apart(person, period):
+    ):
+        # Nothing is deemed to a person without a spouse, whoever has an entry.
+        known = known & (_ssi_spouse_index(person, period.this_year) < 0)
+    known = known & ~_status_entered_apart(person, period)
+    if not np.any(known):
         return payment
 
     # SI 02005.010 B.2 to B.4: count a rise in the claimant's own Social

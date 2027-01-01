@@ -97,10 +97,12 @@ def entered_values(population, name, period):
         # A yearly entry of a monthly variable counts for each month of that year.
         year = period.start.year
         if isinstance(value, dict):
-            keys = (str(period), str(year), year)
-            return next(
-                (value[key] for key in keys if value.get(key) is not None), None
-            )
+            # Core reads "2026-7" and "month:2026-07" as July 2026 too.
+            dated = {to_period(k): v for k, v in value.items() if v is not None}
+            # It also stores an entry for July 1 as July's.
+            first_day = period.first_day if period.unit == MONTH else period
+            keys = (period, first_day, period.this_year)
+            return next((dated[key] for key in keys if key in dated), None)
         if default:
             when = to_period(default)
             if YEAR in (when.unit, period.unit):
