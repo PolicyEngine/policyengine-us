@@ -1,9 +1,5 @@
 """Complete unambiguous tax roles before Core defaults missing inputs."""
 
-from policyengine_us.variables.gov.states.unemployment_compensation import (
-    unemployment_compensation,
-)
-
 from .marital_units import (
     _ADULT_AGE,
     _Ambiguous,
@@ -32,9 +28,11 @@ _PAY = (
     "sstb_self_employment_income_before_lsr",
     "farm_operations_income",
 )
-# Role completion has no parameter tree. These are the non-pay sources in
-# gov/irs/gross_income/sources.yaml and their individual inputs, excluding
-# Social Security. Only reported amounts are available before simulation.
+# Role completion has no parameter tree. These are non-pay sources in
+# gov/irs/gross_income/sources.yaml and individual inputs, without Social
+# Security. Military retirement pay, partnership and S corporation income,
+# disability and strike benefits and alimony aren't listed yet. Only reported
+# amounts are available before simulation.
 _OTHER_INCOME = {
     "irs_gross_income",
     "taxable_dependent_care_benefits",
@@ -61,7 +59,7 @@ _OTHER_INCOME = {
     "estate_income",
     "taxable_unemployment_compensation",
     "total_unemployment_compensation",
-    unemployment_compensation.__name__,
+    "unemployment_compensation",
     "illicit_income",
     "taxable_retirement_distributions",
     "taxable_ira_distributions",
