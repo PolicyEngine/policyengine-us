@@ -1,0 +1,33 @@
+- name: A spouse claimed by a grown child contributes fully excluded compensation
+  period: 2020
+  input: &home
+    people: &people
+      claimant: {age: 70, is_tax_unit_head: true, employment_income: 12000}
+      spouse: &spouse
+        age: 68
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        unemployment_compensation: 10200
+      grown_child: {age: 46, is_tax_unit_head: true, employment_income: 65000}
+    tax_units:
+      claim: {members: [claimant]}
+      other: {members: [grown_child, spouse]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      single: {members: [grown_child]}
+    families: {family: {members: [claimant, spouse, grown_child]}}
+    spm_units: {unit: {members: [claimant, spouse, grown_child]}}
+    households: {home: {members: [claimant, spouse, grown_child], state_code: PA}}
+  output:
+    # 53 P.S. 6926.1303 counts all income, including the spouse's 10,200.
+    pa_property_tax_or_rent_rebate_income: [22200.0000, 65000.0000]
+
+- name: A spouse contributes both the excluded 10200 and the remaining 3800
+  period: 2020
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, unemployment_compensation: 14000}
+  output:
+    pa_property_tax_or_rent_rebate_income: [26000.0000, 65000.0000]

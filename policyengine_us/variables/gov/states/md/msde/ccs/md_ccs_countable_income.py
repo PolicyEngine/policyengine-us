@@ -147,7 +147,17 @@ def income_amount(person, name, year):
     return amount
 
 
-def annual_countable_income(spm_unit, period, parameters):
+def posted_limit(spm_unit, period, p):
+    """A zero row keeps the historical calculation for that family."""
+    size = spm_unit("spm_unit_size", period.this_year)
+    return where(
+        spm_unit("md_ccs_enrolled", period),
+        p.posted_limit.continuation.calc(size),
+        p.posted_limit.initial.calc(size),
+    )
+
+
+def annual_countable_income(spm_unit, period, parameters, *, use_cents=None):
     p = parameters(period).gov.states.md.msde.ccs.income
     person = spm_unit.members
     year = period.this_year
@@ -159,31 +169,46 @@ def annual_countable_income(spm_unit, period, parameters):
     exempt = (person("age", year) < p.countable_income.earnings_exclusion_age) | (
         person("is_child", year) & public_school
     )
-    business = income_amount(person, "self_employment_income", year) + income_amount(
-        person, "md_ccs_business_property_sale_proceeds", year
+    if use_cents is None:
+        use_cents = posted_limit(spm_unit, period, p) > 0
+    round_source = spm_unit.project(use_cents)
+
+    def annual_source(name):
+        amount = income_amount(person, name, year).astype(np.float64)
+        return where(round_source, np.round(amount, 2), amount)
+
+    business = annual_source("self_employment_income") + annual_source(
+        "md_ccs_business_property_sale_proceeds"
     )
     income = where(exempt, 0, business * (1 - p.self_employment_deduction_rate))
     for source in p.countable_income.sources:
-        amount = income_amount(person, source, year)
+        amount = annual_source(source)
         income += where(exempt, 0, amount) if source == "employment_income" else amount
     return spm_unit.sum(income)
 
 
-def annual_assessment(spm_unit, period, parameters):
-    """Use a reported monthly assessment only for the family that supplied it."""
+def annual_assessment(spm_unit, period, parameters, *, for_eligibility=False):
+    """Keep full precision for the separate poverty-guideline copay waiver."""
+    p = parameters(period).gov.states.md.msde.ccs.income
+    use_cents = (posted_limit(spm_unit, period, p) > 0) & for_eligibility
     if has_input_for_period(spm_unit.simulation, "md_ccs_countable_income", period):
         monthly, supplied = reported_amount(spm_unit, "md_ccs_countable_income", period)
+        # COMAR .03F(4)(d) multiplies the month by twelve and names no rounding.
+        # Twelve rounded twelfths of $154,472 would be $154,472.04.
         annual = monthly * MONTHS_IN_YEAR
         if supplied.all():
             return annual
         return where(
-            supplied, annual, annual_countable_income(spm_unit, period, parameters)
+            supplied,
+            annual,
+            annual_countable_income(spm_unit, period, parameters, use_cents=use_cents),
         )
-    return annual_countable_income(spm_unit, period, parameters)
+    return annual_countable_income(spm_unit, period, parameters, use_cents=use_cents)
 
 
 class md_ccs_countable_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     unit = USD
     label = "Maryland Child Care Scholarship (CCS) countable income"

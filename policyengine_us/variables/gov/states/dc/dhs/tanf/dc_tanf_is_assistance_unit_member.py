@@ -7,7 +7,11 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_excluded_student_age_dependent import (
     outside_unit_by_student_age,
 )
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP as LINKED_PARENT_AGE_GAP,
     group_member_indices,
     has_parent_ids,
     linked_child_count,
@@ -20,6 +24,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 PARENT_AGE_GAP = 15
 # Above the highest age of a dependent child, a student of 18.
 CHILD_AGE_LIMIT = 19
+# Below this age a child needs no school attendance (§ 4-201.01(5A)(A)).
+MINOR_AGE_LIMIT = 18
 # D.C. Law 12-241's limit for students, which dc_pap_eligible_child reads.
 FIRST_STUDENT_LIMIT_YEAR = 1999
 
@@ -60,12 +66,30 @@ def dc_tanf_unrelated_dependent(person, period):
     # stays in the unit: the other parent's count doesn't tell. A child in the
     # General Assistance for Children unit isn't taken for a parent this way.
     age = person("age", year)
-    child = ~claimed & (age < CHILD_AGE_LIMIT)
+    # At 18 only a full-time secondary student is a dependent child
+    # (§ 4-201.01(5A)). So a dependent of 18 who has left school doesn't show
+    # who is a parent in the unit.
+    grown = person("dc_tanf_excluded_student_age_dependent", period)
+    young = ~claimed & (age < CHILD_AGE_LIMIT)
+    child = young & ~grown
+    # For an entered parent the same holds for everybody of 18, also on a return
+    # of their own, pregnant or without an accepted immigration status. As in
+    # dc_pap_eligible_child, only a person's own entry makes school part time.
+    status = person("dc_pap_full_time_secondary_student", period)
+    full_time = person("is_full_time_student", year)
+    part_time = entered_for(person, "is_full_time_student", year) & ~full_time
+    attends = person("is_in_secondary_school", year) & ~part_time
+    minor = child & (
+        (person("age_in_month", period) < MINOR_AGE_LIMIT)
+        | where(status == -1, attends, status == 1)
+    )
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     own_related = np.zeros(person.count, dtype=bool)
     # A count can also describe an adopted child who is closer in age.
     reported_related = np.zeros(person.count, dtype=bool)
     unrelated_children = np.zeros(person.count)
+    possible_child = np.zeros(person.count, dtype=bool)
+    other_child = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
         gap = age - age[member]
         younger = (member >= 0) & (gap >= PARENT_AGE_GAP)
@@ -73,14 +97,35 @@ def dc_tanf_unrelated_dependent(person, period):
         own_related |= younger & child[member] & open_slot[member]
         reported_related |= any_younger & child[member] & open_slot[member]
         unrelated_children += younger & claimed[member] & open_slot[member]
+        possible_child |= (
+            (member >= 0)
+            & (gap >= LINKED_PARENT_AGE_GAP)
+            & minor[member]
+            & open_slot[member]
+        )
+        other_child |= any_younger & claimed[member] & open_slot[member]
     # A child whose two parents are other people explains no count.
     unrelated_children += linked_child_count(person, year, claimed & ~open_slot)
     count = person("own_children_in_household", year)
+    # is_parent means a child at home. Without a count or a linked child it is an
+    # entry. It counts only if no unrelated child at home can be meant.
+    entered_parent = (
+        person("is_parent", year)
+        & (count == 0)
+        & (linked_child_count(person, year) == 0)
+        & ~person("dc_pap_eligible_child", period)
+        & possible_child
+        & ~other_child
+    )
     left_open = (unrelated_children == 0) & ~person("dc_pap_eligible_child", period)
+    # The link of an older child who has left school isn't enough alone. With a
+    # younger child whose parents aren't both named, it leaves the question open.
+    linked = linked_child_count(person, year, young) > 0
     parent = (
         (linked_child_count(person, year, child) > 0)
-        | (reported_related & (count > unrelated_children))
+        | (reported_related & (linked | (count > unrelated_children)))
         | (own_related & left_open)
+        | entered_parent
     )
     return claimed & ~parent
 
@@ -249,6 +294,10 @@ class dc_tanf_is_assistance_unit_member(Variable):
                 & (rest > limits.standard)
             )
             savings = where(total > 0, rest, savings)
+            # The listed accounts can add up to the whole total. Then nobody on
+            # SSI can have savings that the entries leave open.
+            unlisted = np.round(np.round(total, 2) - home.sum(accounts), 2) > 0
+            pooled_unknown = pooled_unknown & unlisted
 
         # A pooled amount replaces the individual accounts for both units.
         over_limit = np.round(savings, 2) > limits.standard

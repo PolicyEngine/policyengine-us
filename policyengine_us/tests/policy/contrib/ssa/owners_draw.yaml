@@ -358,10 +358,11 @@
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.irs.payroll.social_security.cap: 200_000
     gov.simulation.aime_lookback_years: 0
-    age: [62, 62]
-    s_corp_income: [150_000, 150_000]
-    ss_aime_input: [0, 500]
+    age: {2036: [62, 62], 2037: [63, 63]}
+    s_corp_income: {2036: [150_000, 150_000], 2037: [0, 0]}
+    ss_aime_input: {2036: [0, 500], 2037: [0, 500]}
   output:
     owners_draw_credited_earnings: [138_525, 138_525]
-    # One year's adjusted draw / (35 years * 12 months).
-    ss_aime: [329.8214286, 500]
+    # One year's adjusted draw / (35 years * 12 months) = 329.82, cut to the
+    # dollar. It counts from January 2037 on (42 U.S.C. 415(e) and (f)(2)).
+    ss_aime: {2036: [0, 500], 2037: [329, 500]}

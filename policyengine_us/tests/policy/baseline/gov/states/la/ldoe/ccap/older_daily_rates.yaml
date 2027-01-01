@@ -1,0 +1,314 @@
+# LAC 28:CLXV.515.A. Full-time care covers 22 days with no copay here.
+- name: Case 1, earliest published rate extended back to 2015.
+  period: 2015
+  input: &preschool
+    people:
+      parent: &parent
+        age: 30
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      child: &four
+        age: 4
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 9_600
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: LA}
+  output: {la_ccap: {2015-06: 473.0000}}  # 22 x 21.50
+
+- name: Case 2, preschooler under the January 2016 rule.
+  period: 2016
+  input: *preschool
+  output: {la_ccap: {2016-06: 473.0000}}  # 22 x 21.50
+
+- name: Case 3, September starts before the September 30 increase.
+  period: 2019
+  input: *preschool
+  output: {la_ccap: {2019-09: 473.0000}}  # 22 x 21.50
+
+- name: Case 4, preschooler after the September increase.
+  period: 2019
+  input: *preschool
+  output: {la_ccap: {2019-10: 484.0000}}  # 22 x 22
+
+- name: Case 5, preschooler before the February 2021 increase.
+  period: 2021-01
+  input: *preschool
+  output: {la_ccap: 484.0000}  # 22 x 22
+
+- name: Case 6, preschooler at the February 2021 increase.
+  period: 2021
+  input: *preschool
+  output: {la_ccap: {2021-02: 660.0000}}  # 22 x 30
+
+- name: Case 7, preschooler before the February 2022 increase.
+  period: 2022-01
+  input: *preschool
+  output: {la_ccap: 660.0000}  # 22 x 30
+
+- name: Case 8, preschooler at the February 2022 increase.
+  period: 2022
+  input: *preschool
+  output: {la_ccap: {2022-02: 693.0000}}  # 22 x 31.50
+
+- name: Case 9, preschooler in 2026.
+  period: 2026-01
+  input: *preschool
+  output: {la_ccap: 693.0000}  # 22 x 31.50
+
+- name: Case 10, infant under the combined under-three rate.
+  period: 2019
+  input: &infant
+    <<: *preschool
+    people:
+      parent: *parent
+      child: &baby {age: 0, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 18_000}
+  output: {la_ccap: {2019-09: 495.0000}}  # 22 x 22.50
+
+- name: Case 11, first separate infant rate.
+  period: 2019
+  input: *infant
+  output: {la_ccap: {2019-10: 550.0000}}  # 22 x 25
+
+- name: Case 12, infant before the 2021 increase.
+  period: 2021-01
+  input: *infant
+  output: {la_ccap: 550.0000}  # 22 x 25
+
+- name: Case 13, infant at the 2021 increase.
+  period: 2021
+  absolute_error_margin: 0.001
+  input: *infant
+  output: {la_ccap: {2021-02: 784.3000}}  # 22 x 35.65
+
+- name: Case 14, infant before the 2022 increase.
+  period: 2022-01
+  absolute_error_margin: 0.001
+  input: *infant
+  output: {la_ccap: 784.3000}  # 22 x 35.65
+
+- name: Case 15, infant at the 2022 increase.
+  period: 2022
+  input: *infant
+  output: {la_ccap: {2022-02: 1496.0000}}  # 22 x 68
+
+- name: Case 16, toddler under the combined under-three rate.
+  period: 2019
+  input: &toddler
+    <<: *preschool
+    people:
+      parent: *parent
+      child: {<<: *baby, age: 2}
+  output: {la_ccap: {2019-09: 495.0000}}  # 22 x 22.50
+
+- name: Case 17, first separate toddler rate.
+  period: 2019
+  input: *toddler
+  output: {la_ccap: {2019-10: 522.5000}}  # 22 x 23.75
+
+- name: Case 18, toddler at the 2021 increase.
+  period: 2021
+  absolute_error_margin: 0.001
+  input: *toddler
+  output: {la_ccap: {2021-02: 683.1000}}  # 22 x 31.05
+
+- name: Case 19, toddler at the 2022 increase.
+  period: 2022
+  input: *toddler
+  output: {la_ccap: {2022-02: 924.0000}}  # 22 x 42
+
+- name: Case 20, charge below the 2020 maximum.
+  period: 2020
+  input: &low
+    <<: *preschool
+    people:
+      parent: *parent
+      child: {<<: *four, pre_subsidy_childcare_expenses: 4_800}
+  output: {la_ccap: {2020-06: 400.0000}}  # min(4,800 / 12, 22 x 22)
+
+- name: Case 21, charge below the 2022 maximum.
+  period: 2022
+  input: *low
+  output: {la_ccap: {2022-06: 400.0000}}  # min(4,800 / 12, 22 x 31.50)
+
+# Each group reads the section 515.A row for one day at ages 0, 2 and 7.
+- name: Case 22, regular care in school, family, in-home and military settings.
+  period: 2018-01
+  absolute_error_margin: 0.001
+  input: &regular
+    people:
+      s0: &s0 {age: 0, la_ccap_provider_type: SCHOOL_CHILD_CARE_CENTER}
+      s2: &s2 {age: 2, la_ccap_provider_type: SCHOOL_CHILD_CARE_CENTER}
+      s7: &s7 {age: 7, la_ccap_provider_type: SCHOOL_CHILD_CARE_CENTER}
+      f0: &f0 {age: 0, la_ccap_provider_type: FAMILY_CHILD_CARE}
+      f2: &f2 {age: 2, la_ccap_provider_type: FAMILY_CHILD_CARE}
+      f7: &f7 {age: 7, la_ccap_provider_type: FAMILY_CHILD_CARE}
+      h0: &h0 {age: 0, la_ccap_provider_type: IN_HOME}
+      h2: &h2 {age: 2, la_ccap_provider_type: IN_HOME}
+      h7: &h7 {age: 7, la_ccap_provider_type: IN_HOME}
+      m0: &m0 {age: 0, la_ccap_provider_type: MILITARY_CHILD_CARE_CENTER}
+      m2: &m2 {age: 2, la_ccap_provider_type: MILITARY_CHILD_CARE_CENTER}
+      m7: &m7 {age: 7, la_ccap_provider_type: MILITARY_CHILD_CARE_CENTER}
+    households:
+      home: {members: [s0, s2, s7, f0, f2, f7, h0, h2, h7, m0, m2, m7], state_code: LA}
+  output:
+    # One day at the January 2016 rates, shared under age three.
+    la_ccap_daily_rate: [
+      16.0000, 16.0000, 15.0000, 16.0000, 16.0000, 15.0000,
+      15.5000, 15.5000, 14.5000, 22.5000, 22.5000, 21.5000]
+
+- name: Case 23, regular care after the infant and toddler split.
+  period: 2020-01
+  absolute_error_margin: 0.001
+  input: *regular
+  output:
+    # One day at the September 2019 rates.
+    la_ccap_daily_rate: [
+      16.5000, 16.5000, 16.5000, 18.0000, 18.0000, 17.0000,
+      17.5000, 17.5000, 17.5000, 25.0000, 23.7500, 22.0000]
+
+- name: Case 24, regular care under the February 2021 rule.
+  period: 2021
+  absolute_error_margin: 0.001
+  input: *regular
+  output:
+    # One day at the February 2021 rates.
+    la_ccap_daily_rate:
+      2021-06: [
+        24.0000, 24.0000, 24.0000, 29.6500, 25.7500, 25.0000,
+        26.6500, 25.2500, 25.0000, 35.6500, 31.0500, 30.0000]
+
+# Same order as regular care, followed by a Type III center.
+- name: Case 25, initial special needs rates across all providers.
+  period: 2016
+  absolute_error_margin: 0.001
+  input: &special
+    people:
+      s0: {<<: *s0, is_disabled: true}
+      s2: {<<: *s2, is_disabled: true}
+      s7: {<<: *s7, is_disabled: true}
+      f0: {<<: *f0, is_disabled: true}
+      f2: {<<: *f2, is_disabled: true}
+      f7: {<<: *f7, is_disabled: true}
+      h0: {<<: *h0, is_disabled: true}
+      h2: {<<: *h2, is_disabled: true}
+      h7: {<<: *h7, is_disabled: true}
+      m0: {<<: *m0, is_disabled: true}
+      m2: {<<: *m2, is_disabled: true}
+      m7: {<<: *m7, is_disabled: true}
+      c0: &center {age: 0, is_disabled: true, la_ccap_provider_type: TYPE_III_EARLY_LEARNING_CENTER}
+      c2: {<<: *center, age: 2}
+      c7: {<<: *center, age: 7}
+    households:
+      home: {members: [s0, s2, s7, f0, f2, f7, h0, h2, h7, m0, m2, m7, c0, c2, c7], state_code: LA}
+  output:
+    # One day at the January 2016 incentive rates.
+    la_ccap_daily_rate:
+      2016-06: [
+        19.5000, 19.5000, 18.5000, 19.5000, 19.5000, 18.5000,
+        18.9000, 18.9000, 17.9000, 26.6500, 26.6500, 25.6500,
+        26.6500, 26.6500, 25.6500]
+
+- name: Case 26, higher special needs rates across all providers.
+  period: 2017-01
+  absolute_error_margin: 0.001
+  input: *special
+  output:
+    # One day at the November 2016 incentive rates.
+    la_ccap_daily_rate: [
+      20.0000, 20.0000, 18.7500, 20.0000, 20.0000, 18.7500,
+      19.5000, 19.5000, 18.2500, 28.2500, 28.2500, 27.0000,
+      28.2500, 28.2500, 27.0000]
+
+- name: Case 27, separate infant and toddler special needs rates.
+  period: 2020-01
+  absolute_error_margin: 0.001
+  input: *special
+  output:
+    # One day at the September 2019 incentive rates.
+    la_ccap_daily_rate: [
+      20.7900, 20.7900, 20.7900, 22.6800, 22.6800, 21.4200,
+      22.0500, 22.0500, 22.0500, 31.5000, 29.9300, 27.7200,
+      31.5000, 29.9300, 27.7200]
+
+- name: Case 28, special needs rates under the February 2021 rule.
+  period: 2021
+  absolute_error_margin: 0.001
+  input: *special
+  output:
+    # One day at the February 2021 incentive rates.
+    la_ccap_daily_rate:
+      2021-06: [
+        30.2400, 30.2400, 30.2400, 37.3600, 32.4500, 31.5000,
+        33.5800, 31.8200, 31.5000, 44.9200, 39.1200, 37.8000,
+        44.9200, 39.1200, 37.8000]
+
+- name: Case 29, November starts before the incentive increase.
+  period: 2016
+  absolute_error_margin: 0.001
+  input: &disabled
+    people:
+      child: {<<: *center, age: 4}
+    households:
+      home: {members: [child], state_code: LA}
+  output: {la_ccap_daily_rate: {2016-11: 25.6500}}  # November 1 uses January 2016.
+
+- name: Case 30, first month starting after November 20.
+  period: 2016
+  input: *disabled
+  output: {la_ccap_daily_rate: {2016-12: 27.0000}}  # December 1 uses November 2016.
+
+- name: Case 31, last month starting before September 30.
+  period: 2019
+  input: *disabled
+  output: {la_ccap_daily_rate: {2019-09: 27.0000}}  # September 1 uses November 2016.
+
+- name: Case 32, first month starting after September 30.
+  period: 2019
+  absolute_error_margin: 0.001
+  input: *disabled
+  output: {la_ccap_daily_rate: {2019-10: 27.7200}}  # October 1 uses September 2019.
+
+- name: Case 33, last month before the 2021 incentive increase.
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input: *disabled
+  output: {la_ccap_daily_rate: 27.7200}  # January 1 uses September 2019.
+
+- name: Case 34, 2021 incentive increase on the first day.
+  period: 2021
+  absolute_error_margin: 0.001
+  input: *disabled
+  output: {la_ccap_daily_rate: {2021-02: 37.8000}}  # February 1 uses February 2021.
+
+- name: Case 35, last month before the 2022 incentive increase.
+  period: 2022-01
+  absolute_error_margin: 0.001
+  input: *disabled
+  output: {la_ccap_daily_rate: 37.8000}  # January 1 uses February 2021.
+
+- name: Case 36, 2022 incentive increase on the first day.
+  period: 2022
+  absolute_error_margin: 0.001
+  input: *disabled
+  output: {la_ccap_daily_rate: {2022-02: 39.6900}}  # February 1 uses February 2022.
+
+- name: Case 37, preschooler and infant in separate families.
+  period: 2020
+  input: &pair
+    people: {a: *parent, b: *four, c: *parent, d: *baby}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: LA}
+      second: {members: [c, d], state_code: LA}
+  output: {la_ccap: {2020-06: [484.0000, 550.0000]}}  # 22 x [22, 25]
+
+- name: Case 38, infant and preschooler in separate families.
+  period: 2020
+  input:
+    <<: *pair
+    people: {a: *parent, b: *baby, c: *parent, d: *four}
+  output: {la_ccap: {2020-06: [550.0000, 484.0000]}}  # 22 x [25, 22]
