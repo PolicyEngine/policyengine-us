@@ -120,7 +120,8 @@
     <<: *nj
     people: {parent: {age: 61}, child: {age: 15}}
   output:
-    meets_snap_work_requirements_person: {2026-03: [true, true]}
+    # The first three months are over, so only the TANF work rule exempts the parent.
+    meets_snap_work_requirements_person: {2026-05: [true, true]}
 
 - name: DC exempts recipients older than 60 starting at 61
   period: 2026
@@ -129,10 +130,11 @@
     people: {parent: {age: 61}, child: {age: 15}}
     households: {home: {members: *members, state_code: DC}}
   output:
-    # March is within the first three months after the December waiver ended.
+    # D.C. counts no month before July 2026 (7 CFR 273.24(k)), so July to
+    # September are the first three.
     meets_snap_work_requirements_person:
-      2026-03: [true, true]
-      2026-04: [false, true]
+      2026-09: [true, true]
+      2026-10: [false, true]
 
 - name: DC still requires TANF work at 60
   period: 2026
@@ -140,7 +142,7 @@
     <<: *dc
     people: {parent: {age: 60}, child: {age: 15}}
   output:
-    meets_snap_work_requirements_person: {2026-03: [true, true]}
+    meets_snap_work_requirements_person: {2026-10: [true, true]}
 
 - name: Arkansas retains the TANF presumption
   period: 2026
@@ -158,6 +160,8 @@
 
 - name: An enrolled parent reports actual participation
   period: 2026
+  # RSA 167:82, II(h) ends the age exemption with the 40th month of cash aid.
+  # This parent is past it and follows the work rule.
   input:
     <<: *nh
     people:

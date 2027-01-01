@@ -1,0 +1,43 @@
+# 26 U.S.C. 1212(b)(1)(A) and 642(h)(1): the short-term capital loss carried to
+# the year is the person's own carryover (Schedule D line 6) plus any
+# carryover from a terminated estate or trust (Schedule K-1 (Form 1041), box
+# 11, code C, part of Schedule D line 5).
+- name: No carryover unless entered
+  period: 2025
+  input:
+    age: 40
+  output:
+    total_short_term_capital_loss_carryover: 0
+
+- name: Own and estate or trust carryovers add for each person
+  period: 2025
+  input:
+    people:
+      head:
+        own_short_term_capital_loss_carryover: 1_000
+        estate_or_trust_short_term_capital_loss_carryover: 500
+      spouse:
+        estate_or_trust_short_term_capital_loss_carryover: 2_000
+      child:
+        own_short_term_capital_loss_carryover: 300
+  output:
+    total_short_term_capital_loss_carryover: [1_500, 2_000, 300]
+
+- name: The two holding periods stay apart
+  period: 2025
+  input:
+    own_long_term_capital_loss_carryover: 1_000
+    own_short_term_capital_loss_carryover: 200
+  output:
+    total_long_term_capital_loss_carryover: 1_000
+    total_short_term_capital_loss_carryover: 200
+
+# Single precision adds these two to 3,000.0898 and stores 3,000.09 as 3,000.0901.
+- name: Short-term parts in cents add to whole cents
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    own_short_term_capital_loss_carryover: 2_000.07
+    estate_or_trust_short_term_capital_loss_carryover: 1_000.02
+  output:
+    total_short_term_capital_loss_carryover: 3_000.090087890625

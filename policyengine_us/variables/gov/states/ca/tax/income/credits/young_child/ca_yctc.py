@@ -48,11 +48,8 @@ class ca_yctc(Variable):
         # ... ... (B)(ii): net losses within the threshold. FTB 3514 line 23b
         # measures the net loss from Form 540 line 17 without utilization
         # limitations, so the capital loss limit does not apply. AGI carries
-        # loss_limited_net_capital_gains, which already includes capital gain
-        # distributions (they net against losses on Schedule D line 13), so the
-        # unlimited amount adds them back to net_capital_gains as well.
-        # Both are the filers' own: a tax unit dependent's gains and losses are
-        # on the dependent's own return, and federal AGI leaves them out.
+        # only the filers' limited amount. Their Schedule D line 16 already
+        # includes distributions and leaves out dependents' own returns.
         limited_capital_gains = tax_unit("filer_loss_limited_net_capital_gains", period)
         unlimited_capital_gains = filer_schedule_d_lines(tax_unit, period).line_16
         # Only the filers’ Schedule D limit changes on a recalculated return.
@@ -69,9 +66,7 @@ class ca_yctc(Variable):
         limited_capital_gains = limited_capital_gains + where(
             recalculated, difference, 0
         )
-        total_income = (
-            tax_unit("ca_agi", period) - limited_capital_gains + unlimited_capital_gains
-        )
+        total_income = tax_unit("ca_agi", period) - limited_capital_gains + gain
         total_net_loss = max_(0, -total_income)
         has_limited_losses = total_net_loss <= p.loss_threshold
         # ... ... (B)(iii): wages, salaries, tips, and other employee
