@@ -38,3 +38,32 @@
     households: {first: *three_me, second: *four_me}
   # Three get 9 * 917 + 3 * 943, four get 9 * 1,155 + 3 * 1,187.
   output: {me_tanf: [11_082, 13_956]}
+
+- name: A minor parent leaves home maintenance blank beside one who answers no
+  period: 2026
+  input:
+    people:
+      teen: &teen {age: 17, is_parent: true, is_tax_unit_dependent: true}
+      baby: &little {age: 1, parent_1_id: 99, is_tax_unit_dependent: true}
+      other: &other {<<: *teen, me_tanf_minor_maintains_home: false}
+      infant: *little
+    tax_units: &teens
+      first: &blank {members: [teen, baby]}
+      second: &answered {members: [other, infant]}
+    spm_units: *teens
+    households:
+      first: &blank_me {<<: *blank, state_code: ME}
+      second: &answered_me {<<: *answered, state_code: ME}
+  # Rule 124A II E(3)(b). Parent chart 9 * 686 + 3 * 705,
+  # child-only chart 9 * 495 + 3 * 509.
+  output: {me_tanf: [8_289, 5_982]}
+
+- name: A minor parent answers no beside one who leaves home maintenance blank
+  period: 2026
+  input:
+    people: {other: *other, infant: *little, teen: *teen, baby: *little}
+    tax_units: &teens_reverse {first: *answered, second: *blank}
+    spm_units: *teens_reverse
+    households: {first: *answered_me, second: *blank_me}
+  # Child-only 9 * 495 + 3 * 509, parent 9 * 686 + 3 * 705.
+  output: {me_tanf: [5_982, 8_289]}
