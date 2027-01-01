@@ -452,6 +452,9 @@ def match_other_parents(person, period, p):
     can_join = person("ar_tea_immigration_status_eligible", period) & ~receives_ssi(
         person, period
     )
+    # Only such a child can have a parent to match. Most data name no parents at all.
+    if not (minor_with_one_id & can_join).any():
+        return
     elsewhere = parents_live_elsewhere(person, period)
     matched_first = (
         ~has_parent_ids(person, year)

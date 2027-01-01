@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_ssp_couple import (
     nh_ssp_spouse,
     spouse_value,
@@ -22,7 +25,9 @@ class nh_ssp_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ssp
         age = person("age", period.this_year)
-        aged = age >= parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        aged = (
+            age >= parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        ) & ssi_age_reached(person, period, parameters)
         blind = person("is_blind", period.this_year)
         disabled = (age >= p.disabled_minimum_age) & person(
             "nh_ssp_disability_eligible", period.this_year

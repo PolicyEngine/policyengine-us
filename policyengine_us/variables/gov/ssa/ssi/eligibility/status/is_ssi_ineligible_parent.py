@@ -51,16 +51,20 @@ def _ssi_ineligible_parent(person, period, parameters, deeming_child):
     # no income test and, like ssi_countable_income and the marital income
     # variables, depends on this variable, so the parent's tests are read
     # from their own inputs.
+    spouse = _ssi_spouse_index(person, period)
+    safe_spouse = np.maximum(spouse, 0)
     joint_claim = person("ssi_claim_is_joint", period)
-    earned = person("ssi_earned_income", period)
+    # Count the established spouse, not everyone in a default marital unit.
+    joint_spouse = joint_claim & (spouse >= 0)
+    earned = person("ssi_earned_income_after_spousal_loss", period)
     unearned = person("ssi_unearned_income", period)
     # A joint claim tests the couple's income. Otherwise 416.1163(d)(2) adds
     # what remains of an ineligible spouse's income after the allocations
     # for ineligible children in 416.1163(b). Like the parent's own income,
     # the deemed amount leaves out in-kind support and maintenance.
     countable_income = _apply_ssi_exclusions(
-        where(joint_claim, person.marital_unit.sum(earned), earned),
-        where(joint_claim, person.marital_unit.sum(unearned), unearned),
+        earned + where(joint_spouse, earned[safe_spouse], 0),
+        unearned + where(joint_spouse, unearned[safe_spouse], 0),
         parameters,
         period,
     ) + ssi_income_deemed_from_ineligible_spouse_without_ism(person, period, parameters)
@@ -82,12 +86,11 @@ def _ssi_ineligible_parent(person, period, parameters, deeming_child):
     )
     resources = person("ssi_countable_resources", period)
     limit = p.eligibility.resources.limit
-    spouse = _ssi_spouse_index(person, period)
     # 20 CFR 416.1205(a) tests a married person against the couple limit,
     # including the resources of an ineligible spouse.
     meets_resource_test = where(
         spouse >= 0,
-        person.marital_unit.sum(resources) <= limit.couple,
+        resources + resources[safe_spouse] <= limit.couple,
         resources <= limit.individual,
     )
     status = person("immigration_status", period)
@@ -108,5 +111,5 @@ def _ssi_ineligible_parent(person, period, parameters, deeming_child):
     # this is a data limitation.
     eligible_child = aged_blind_disabled & deeming_child
     has_own_child = is_parent_of_any(person, period, eligible_child)
-    spouse_of_parent = (spouse >= 0) & has_own_child[np.maximum(spouse, 0)]
+    spouse_of_parent = (spouse >= 0) & has_own_child[safe_spouse]
     return ~eligible_parent & ~child & (has_own_child | spouse_of_parent)

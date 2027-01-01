@@ -17,6 +17,8 @@ class dc_ui_high_quarter_wages(Variable):
     """
 
     value_type = float
+    # Keeps every cent: single precision loses some above $131,072.
+    dtype = np.float64
     entity = Person
     label = "District of Columbia UI high quarter wages"
     unit = USD

@@ -90,10 +90,10 @@
   output:
     ca_tanf_parent_or_spouse: [true, false, false, true, false, false, false, false, true]
     ca_tanf_exempt: [true, false, false]
-    ca_tanf_assistance_unit_size: [2, 2, 3]
-    # Membership still includes the pensioner (12 x $1,039 instead of
-    # 9 x $809 + 3 x $824) and the adult filer in the last unit (12 x $1,175).
-    ca_tanf: [12_468, 11_211, 14_100]
+    ca_tanf_assistance_unit_size: [1, 2, 3]
+    # MPP 82-820.3 leaves out the pensioner, so 9 x $809 + 3 x $824. Membership
+    # still includes the adult filer in the last unit (12 x $1,175).
+    ca_tanf: [9_753, 11_211, 14_100]
 
 - name: Each marked caretaker receives SSI or the pension guard applies.
   period: 2026
@@ -121,10 +121,12 @@
       couple: {members: [first, second, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
       pension: {members: [pensioner, child4, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
-    ca_tanf_exempt: [true, true, false]
-    ca_tanf_assistance_unit_size: [2, 1, 2]
-    # 9 x $1,039 + 3 x $1,058, 9 x $809 + 3 x $824, and 12 x $930.
-    ca_tanf: [12_525, 9_753, 11_160]
+    ca_tanf_exempt: [true, true, true]
+    ca_tanf_assistance_unit_size: [2, 1, 1]
+    # 9 x $1,039 + 3 x $1,058, then twice 9 x $809 + 3 x $824. The pension
+    # exceeds what the pensioner adds, so the child's unit leaves the pensioner
+    # out (MPP 82-828.21 and .121, 89-110.23).
+    ca_tanf: [12_525, 9_753, 9_753]
 
 - name: Grandparent first and unrelated SSI parent second.
   period: 2026
@@ -366,7 +368,7 @@
     ca_tanf: [9_753, 11_211]
 
 # Without parent IDs, a claimed grandparent's child count can mean the filer.
-# The amounts of these cases count a pensioner whom MPP 82-820.3 leaves out.
+# MPP 82-820.3 leaves the grandparent out.
 - name: A claimed grandparent's child count can mean the filer.
   period: 2026
   input: &claimed_grandparent
@@ -382,10 +384,8 @@
       home: {members: [parent, child, grandparent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     ca_tanf_parent_or_spouse: [true, false, false]
-    # 12 x $1,039. The manual gives the child alone 9 x $809 + 3 x $824 =
-    # $9,753. Entering ca_tanf_is_assistance_unit_member as false for the
-    # grandparent gives that.
-    ca_tanf: 12_468
+    # The child alone, 9 x $809 + 3 x $824.
+    ca_tanf: 9_753
 
 - name: A claimed adult 45 years older than the child counts as the grandparent.
   period: 2026
@@ -397,7 +397,7 @@
       grandparent: {age: 52, is_tax_unit_dependent: true, own_children_in_household: 1, tax_exempt_private_pension_income: 14_400}
   output:
     ca_tanf_parent_or_spouse: [true, false, false]
-    ca_tanf: 12_468  # By the manual $9,753, as in the case above.
+    ca_tanf: 9_753  # As in the case above.
 
 - name: A claimed adult 44 years older than the child keeps the child count.
   period: 2026
@@ -413,7 +413,7 @@
     # is the grandparent. The child's parent_1_id settles who the parent is.
     ca_tanf: 0
 
-- name: A parent 45 years older than the child counts as the grandparent without parent IDs.
+- name: A filer's pension keeps the child count of a claimed adult 45 years older than the child.
   period: 2026
   input: &claimed_parent
     people:
@@ -427,10 +427,25 @@
     households:
       home: {members: [filer, claimed, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
+    ca_tanf_parent_or_spouse: [false, true, false]
+    # 12 x $1,039. The manual gives $9,753 if the claimed adult is the child's
+    # parent and $0 if the filer is. A parent_1_id for the child and for the
+    # filer settles it.
+    ca_tanf: 12_468
+
+- name: A parent 45 years older than the child counts as the grandparent without parent IDs.
+  period: 2026
+  input:
+    <<: *claimed_parent
+    people:
+      filer: {age: 26}
+      claimed: {age: 53, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      child: {age: 8}
+  output:
     ca_tanf_parent_or_spouse: [true, false, false]
-    # The manual gives $9,753 if the claimed adult is the child's parent. The
-    # child's parent_1_id or the filer's own parent IDs settle it.
-    ca_tanf: 0
+    # 9 x $930 + 3 x $947. The manual gives $9,753 if the claimed adult is the
+    # child's parent.
+    ca_tanf: 11_211
 
 # The next cases check only who the parent is.
 - name: A claimed parent of 42 keeps the child count without parent IDs.

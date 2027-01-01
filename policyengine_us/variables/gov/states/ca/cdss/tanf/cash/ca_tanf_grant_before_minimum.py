@@ -1,10 +1,10 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
-    parent_roles,
-)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
     is_set_directly,
     monthly_maximum_payment,
+)
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_pregnant_person_only import (
+    others_needs_count,
 )
 
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_countable_income_recipient import (
@@ -90,31 +90,20 @@ class ca_tanf_grant_before_minimum(Variable):
         # yearly variable is twelve times January's MAP, so add what the MAP has
         # risen since January. An amount that was entered, or that a reform
         # changed, applies evenly to each month.
-        # Keep the earlier income rounding tolerance for units with another adult.
-        has_other_adult = spm_unit("ca_tanf_has_other_adult", year)
+        # The MAP of a unit that counts another adult is too high already. Leave out
+        # the increase there and preserve the earlier income rounding tolerance.
+        # Without a child the cap below settles who is in the AU. One relative who
+        # raises the children belongs to the AU (MPP 82-828.21).
+        pregnant_only = spm_unit("ca_tanf_pregnant_person_only", year)
+        has_other_adult = spm_unit("ca_tanf_has_other_adult", year) & ~pregnant_only
+        has_other_adult &= ~spm_unit("ca_tanf_one_aided_relative", year)
         maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
         if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
             january_maximum = monthly_maximum_payment(
                 spm_unit, year.first_month, parameters
             )
             month_maximum = monthly_maximum_payment(spm_unit, period, parameters)
-            increase = month_maximum - january_maximum
-            if (has_other_adult & (increase != 0)).any():
-                # A nonparent caretaker can join on request (MPP 82-828.21).
-                # Keep January's limit if the model omits that adult's pension.
-                person = spm_unit.members
-                child, _, _, _ = parent_roles(person, year, parameters)
-                adult = ~child & person("ca_tanf_is_assistance_unit_member", year)
-                pension = parameters(
-                    period
-                ).gov.states.ca.cdss.tanf.cash.income.sources.pension
-                sole_caretaker = (
-                    spm_unit.any(child)
-                    & ~spm_unit.any(person("ca_tanf_parent_or_spouse", year))
-                    & (spm_unit.sum(adult) == 1)
-                    & ~spm_unit.any(adult & (add(person, year, pension) > 0))
-                )
-                increase = where(has_other_adult & ~sole_caretaker, 0, increase)
+            increase = where(has_other_adult, 0, month_maximum - january_maximum)
             maximum_payment = maximum_payment + increase
         pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
         # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.
@@ -142,4 +131,22 @@ class ca_tanf_grant_before_minimum(Variable):
         benefit = max_(maximum_aid - prorated_fraction * countable_income, 0)
         # Cap the benefit at the MAP plus special needs for the AU
         # (MPP 44-315.38) so negative income cannot inflate it.
-        return min_(benefit, maximum_aid)
+        grant = min_(benefit, maximum_aid)
+        # Without a child the pregnant person forms an AU of one (MPP 82-836.1).
+        # Pay the lesser of the family grant and the AU cap (MPP 44-315.35-.38).
+        alone = pregnant_only & (au_size > 1)
+        if not alone.any() or is_set_directly(
+            spm_unit, year, "ca_tanf_maximum_payment"
+        ):
+            return grant
+        own_maximum = monthly_maximum_payment(
+            spm_unit, period, parameters, one_person=True
+        )
+        # If nobody else's needs count, deduct income from her own maximum.
+        own_income = where(
+            others_needs_count(spm_unit, year, parameters),
+            0,
+            max_(countable_income, 0),
+        )
+        limit = max_(own_maximum + pregnancy_special_need - own_income, 0)
+        return where(alone, min_(grant, limit), grant)

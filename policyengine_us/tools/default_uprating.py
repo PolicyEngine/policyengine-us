@@ -67,6 +67,8 @@ INPUT_VARIABLES = [
     "taxable_401k_distributions",
     "farm_rent_income",
     "unreported_payroll_tax",
+    "pfic_deferred_tax",
+    "pfic_deferred_tax_interest",
     "traditional_ira_contributions_desired",
     "tax_exempt_401k_distributions",
     "alimony_expense",
@@ -176,6 +178,9 @@ DATA_YEAR_AMOUNTS = {
     "social_security_retirement_data_year_reported",
     # The income reported for one Washington property tax assessment year.
     "wa_pte_reported_combined_disposable_income",
+    # Oklahoma preceptor awards and unused balances apply only in the year entered.
+    "ok_faculty_preceptor_credit_awarded",
+    "ok_faculty_preceptor_credit_carryover",
 }
 
 # These amounts classify dispositions reported for a specific tax year.

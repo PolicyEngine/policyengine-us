@@ -95,7 +95,16 @@ def _support_and_care_costs(spm_unit, period):
     care = spm_unit.sum(
         _monthly_exact_f64(person, "pre_subsidy_childcare_expenses", period)
     )
-    return support, where(spm_unit("is_tanf_enrolled", period), 0, care)
+    after_approval = spm_unit("is_tanf_enrolled", period)
+    # A statement about this month's expenses must not carry into later
+    # months. Only the units that confirmed timing lose the open deduction.
+    if np.any(care > 0) and has_input_for_period(
+        spm_unit.simulation, "wa_cash_care_after_approval", period
+    ):
+        after_approval = after_approval | spm_unit(
+            "wa_cash_care_after_approval", period
+        )
+    return support, where(after_approval, 0, care)
 
 
 def _unit_is_clear(spm_unit, period, parameters):
@@ -148,6 +157,17 @@ def _support_comes_off(spm_unit, period, parameters):
 
 
 def get_wa_loss_keeps_grant(spm_unit, period, parameters):
+    """wa_tanf_loss_keeps_grant, which is worked out once a month for all who ask.
+
+    An entry for one home reads as false in all others, so entries don't count.
+    """
+    stored = "wa_tanf_loss_keeps_grant"
+    if has_input_for_period(spm_unit.simulation, stored, period):
+        return loss_keeps_grant(spm_unit, period, parameters)
+    return spm_unit(stored, period)
+
+
+def loss_keeps_grant(spm_unit, period, parameters):
     """Whether a family with a business loss keeps the grant for everybody.
 
     A loss doesn't lower a person's other earnings (WAC 388-450-0085(4)). Somebody on

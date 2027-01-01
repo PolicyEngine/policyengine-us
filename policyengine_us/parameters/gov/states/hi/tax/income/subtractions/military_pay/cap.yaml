@@ -11,6 +11,7 @@ values:
   2023-01-01: 7_683
   2024-01-01: 8_082
   2025-01-01: 8_636
+  2026-01-01: 9_030
 
 metadata:
   uprating: gov.irs.uprating
@@ -44,3 +45,5 @@ metadata:
     href: https://files.hawaii.gov/tax/forms/2024/n11ins.pdf#page=13
   - title: Hawaii Resident Income Tax Instructions N-11 Rev.2025, Line 15
     href: https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=13
+  - title: Hawaii Resident Income Tax Instructions N-11 Rev.2026, Line 15
+    href: https://files.hawaii.gov/tax/forms/2026/n11ins.pdf#page=15

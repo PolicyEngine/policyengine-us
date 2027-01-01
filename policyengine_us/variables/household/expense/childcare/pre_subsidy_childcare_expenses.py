@@ -81,10 +81,15 @@ def get_minors_childcare_charge(person, period):
     return charge * person("is_child", year)
 
 
+def annual_charge_cents(amount):
+    """Recover cents before adding charges or dividing an annual bill."""
+    return np.rint(amount.astype(np.float64) * 100)
+
+
 def get_childcare_bill(spm_unit, period, minors_only=False):
     """Annual cost before subsidies.
 
-    Texas adds its CCS provider charges. Vermont, North Carolina and Wyoming
+    Texas adds its CCS provider charges. Florida, Vermont, North Carolina and Wyoming
     can retain a family bill when individual entries suppress the usual split.
     """
     person = spm_unit.members
@@ -101,6 +106,29 @@ def get_childcare_bill(spm_unit, period, minors_only=False):
     if in_vermont.any():
         restored = restore_vt_pooled_bill(spm_unit, period, bill, minors_only)
         bill = where(in_vermont, restored, bill)
+
+    # Florida first models School Readiness in October 2025. A partial
+    # list suppresses the default split, but the regular bill still includes
+    # the missing minor charges. Keep separate after-school costs out.
+    in_fl = (state == StateCode.FL) & (period.start.year >= 2025)
+    if in_fl.any() and not holds_dataset_inputs(spm_unit.simulation):
+        minor = person("is_child", period)
+        has_charge = reports_childcare_charge(person, period)
+        entered = reported(person, "shares_childcare_bill", period)
+        shares = where(
+            person.spm_unit.any(entered), person("shares_childcare_bill", period), minor
+        )
+        partial = (
+            in_fl
+            & spm_unit.any(minor & has_charge & (charge > 0))
+            & spm_unit.any(minor & shares & ~has_charge)
+            & ~spm_unit.any(~minor & has_charge)
+        )
+        if partial.any():
+            total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+            listed = spm_unit.sum(where(has_charge, annual_charge_cents(charge), 0))
+            restore = partial & (annual_charge_cents(total) >= listed)
+            bill = where(restore, total, bill)
 
     in_nc = state == StateCode.NC
     # First full calendar year after Wyoming's May 7, 2025 daily rule.
