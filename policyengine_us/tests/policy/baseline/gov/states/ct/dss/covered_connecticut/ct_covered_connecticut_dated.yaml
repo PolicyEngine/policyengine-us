@@ -281,6 +281,8 @@
         members: [a, b]
         filing_status: JOINT
         takes_up_aca_if_eligible: true
+        # Supply both benchmarks in this vector. 12 x 4,075.2414.
+        slcsp: 48_902.8968
         monthly_selected_marketplace_plan_premium_proxy:
           <<: *fall
           2026-10: 4_075.24
