@@ -162,3 +162,75 @@
   period: 2027
   input: *bronze_second
   output: *silver_first
+
+# IRC 36B(b)(2) contribution = 25,000 x 4.62% / 12 = 96.25.
+- name: December family premium beside an August plan with a lower August benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &singles
+    people:
+      a: &adult {age: 35, employment_income: 25_000}
+      b: *adult
+    tax_units:
+      first: &december
+        members: [a]
+        slcsp: 11_160
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        monthly_enrolled_coverage_family_premium:
+          <<: *fall
+          2026-10: 0
+          2026-11: 0
+          2026-12: 1_116
+      second: &august
+        members: [b]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        slcsp:
+          2026-01: 1_100
+          2026-02: 1_100
+          2026-03: 1_100
+          2026-04: 1_100
+          2026-05: 1_100
+          2026-06: 1_100
+          2026-07: 1_100
+          2026-08: 750
+          2026-09: 750
+          2026-10: 750
+          2026-11: 750
+          2026-12: 750
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *fall
+          2026-08: 900
+          2026-09: 900
+          2026-10: 900
+          2026-11: 900
+          2026-12: 900
+    households:
+      one: {members: [a], state_code: CT}
+      two: {members: [b], state_code: CT}
+  output:
+    # 1,116 - (930 - 96.25) and 5 x (900 - (750 - 96.25)).
+    assigned_ct_covered_connecticut: [282.2500, 1_231.2500]
+
+- name: August plan with a lower benchmark beside a December family premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *singles
+    tax_units:
+      first: {<<: *august, members: [a]}
+      second: {<<: *december, members: [b]}
+  output:
+    # 5 x 246.25 and 1 x 282.25.
+    assigned_ct_covered_connecticut: [1_231.2500, 282.2500]
+
+- name: December family premium beside an unrelated adult with no monthly entries
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *singles
+    tax_units:
+      first: *december
+      second: {members: [b], slcsp: 11_160}
+  output:
+    # December costs 282.25. The benchmark leaves 12 x 96.25.
+    assigned_ct_covered_connecticut: [282.2500, 1_155.0000]

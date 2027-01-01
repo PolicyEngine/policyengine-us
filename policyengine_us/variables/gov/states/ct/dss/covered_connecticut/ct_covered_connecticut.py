@@ -51,7 +51,9 @@ class ct_covered_connecticut(Variable):
         "take-up or for a bronze plan, the model uses the benchmark premium. "
         "Reported months of family Medicaid come off. So do months entered at "
         "$0 in monthly_selected_marketplace_plan_premium_proxy, including at "
-        "the benchmark when the quoted prices agree with it. "
+        "the benchmark when the quoted prices agree with it. Entered "
+        "monthly coverage-family premiums take precedence. For partial "
+        "coverage the credit and plan cost follow each month's benchmark. "
         "A cheaper plan can cost less than the credit, so the model floors "
         "the remaining premium at zero. When only some "
         "members with the credit qualify, the model estimates their share "
@@ -122,13 +124,34 @@ class ct_covered_connecticut(Variable):
             (entered > 0) & (np.rint(entered * 100) != np.rint(benchmark * 100))
         ).any(axis=0)
         use_months = chosen_silver & ((price_ratio != 1) | ~conflicts)
-        covered = min_(
-            where(use_months, (entered != 0).mean(axis=0), 1),
-            tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
-        )
+        outside = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
         plan_residual = where(
-            refund_only, 0, max_(0, slcsp_annual * price_ratio - aca_ptc) * covered
+            refund_only, 0, max_(0, slcsp_annual * price_ratio - aca_ptc) * outside
         )
+        family = np.stack(
+            [
+                premium_input(
+                    tax_unit, "monthly_enrolled_coverage_family_premium", month
+                )
+                for month in months
+            ]
+        )
+        covered = where(family >= 0, family > 0, ~use_months | (entered != 0))
+        partial = chosen_silver & ~refund_only & ~covered.all(axis=0)
+        if partial.any():
+            # IRC 36B(b)(2) subtracts one twelfth of the annual contribution
+            # from that month's benchmark. Preserve the annual filing gate
+            # and a reform that removes the credit.
+            contribution = (slcsp_annual - aca_ptc) / MONTHS_IN_YEAR
+            credit = where(aca_ptc > 0, max_(0, benchmark - contribution), 0)
+            price = where(family >= 0, family, benchmark * price_ratio)
+            monthly = where(covered, max_(0, price - credit), 0)
+            # Undated Medicaid months can only reduce the months left.
+            count = covered.sum(axis=0)
+            share_outside = min_(1, outside * MONTHS_IN_YEAR / max_(1, count))
+            plan_residual = where(
+                partial, monthly.sum(axis=0) * share_outside, plan_residual
+            )
         person = tax_unit.members
         has_credit = person("is_aca_ptc_eligible", period)
         qualifies = person("ct_covered_connecticut_eligible_person", period)
