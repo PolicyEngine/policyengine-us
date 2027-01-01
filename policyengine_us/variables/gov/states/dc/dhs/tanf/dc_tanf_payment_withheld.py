@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
@@ -24,6 +25,9 @@ class dc_tanf_payment_withheld(Variable):
     reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.51"
 
     def formula(spm_unit, period, parameters):
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The payment standard has no value before then.
+            return spm_unit.filled_array(False, dtype=bool)
         # An entered payment decides its own month for the family that entered it, and
         # an entered total the whole year. One family's entered total stores zero for
         # all the others.
