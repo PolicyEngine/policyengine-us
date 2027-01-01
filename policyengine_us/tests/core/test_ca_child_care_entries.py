@@ -16,8 +16,13 @@ def every_year(value):
     return {2021: value, 2026: value}
 
 
+def in_month(month, value):
+    return {f"{year}-{month}": value for year in (2021, 2026)}
+
+
 CATEGORY = "ca_calworks_child_care_time_category"
 PROVIDER = "ca_calworks_child_care_provider_category"
+FACTOR = "ca_calworks_child_care_factor_category"
 FULL_WEEK = {"age": 3, "childcare_days_per_week": 5, "childcare_hours_per_day": 8}
 # Each home's children and county.
 HOMES = {
@@ -98,6 +103,44 @@ HOMES = {
         ],
         {},
     ),
+    "days_a_month_of_both_years": (
+        [
+            {
+                "age": 3,
+                CATEGORY: "HOURLY",
+                "childcare_hours_per_week": 12,
+                "childcare_attending_days_per_month": 4,
+            }
+        ],
+        {},
+    ),
+    "daily_since_january": (
+        [
+            {
+                "age": 3,
+                CATEGORY: in_month("01", "DAILY"),
+                "childcare_attending_days_per_month": 8,
+            }
+        ],
+        {},
+    ),
+    "daily_in_january_weekly_since": (
+        [
+            {
+                **FULL_WEEK,
+                CATEGORY: {**in_month("01", "DAILY"), **in_month("02", "WEEKLY")},
+            }
+        ],
+        {},
+    ),
+    "family_home_since_january": (
+        [{**FULL_WEEK, PROVIDER: in_month("01", "FAMILY_CHILD_CARE_HOME")}],
+        {},
+    ),
+    "severely_disabled_since_january": (
+        [{**FULL_WEEK, FACTOR: in_month("01", "SEVERELY_DISABLED")}],
+        {},
+    ),
     "care_after_a_year_without": (
         [
             {
@@ -169,12 +212,16 @@ CHILD_ENTRIES = [
     ("childcare_attending_days_per_month", 20),
     ("childcare_attending_days_per_month", 0),
     (CATEGORY, "DAILY"),
+    (CATEGORY, in_month("02", "HOURLY")),
+    (CATEGORY, in_month("02", "WEEKLY")),
     (PROVIDER, "FAMILY_CHILD_CARE_HOME"),
+    (PROVIDER, in_month("02", "LICENSE_EXEMPT")),
+    (FACTOR, in_month("02", "EXCEPTIONAL_NEEDS")),
     ("ca_calworks_child_care_full_time", True),
     ("ca_calworks_child_care_full_time", False),
     ("ca_calworks_child_care_requests_part_time", True),
     ("ca_calworks_child_care_in_school_age_classroom", True),
-    ("ca_calworks_child_care_factor_category", "EVENING_AND_WEEKEND_I"),
+    (FACTOR, "EVENING_AND_WEEKEND_I"),
     ("childcare_provider_county", "ALAMEDA_COUNTY_CA"),
     ("pre_subsidy_childcare_expenses", 6_000),
     ("pre_subsidy_childcare_expenses", 0),
@@ -243,9 +290,24 @@ def test_entries_of_an_earlier_year_still_hold(alone):
     assert alone["care_after_a_year_without"][1] == pytest.approx(1_343.03, abs=0.01)
 
 
+def test_a_category_holds_from_the_month_of_its_entry(alone):
+    # Eight days at 67.37 and 73.99, and full-time weeks of 301.55 and 309.93 in a
+    # center and of 214.55 and 245.28 in a family child care home.
+    for home, amounts in {
+        "daily_since_january": [538.96, 591.92],
+        "daily_in_january_weekly_since": [1_306.72, 1_343.03],
+        "family_home_since_january": [929.72, 1_062.88],
+        "severely_disabled_since_january": [1_960.08, 2_014.55],
+    }.items():
+        assert alone[home] == pytest.approx(amounts, abs=0.01), home
+
+
 def test_entries_of_two_years_arent_put_together(alone):
     # Four days at 67.37 in 2021. The days aren't entered for 2026.
     assert alone["days_a_month_of_2021"] == pytest.approx([269.48, 0], abs=0.01)
+    assert alone["days_a_month_of_both_years"] == pytest.approx(
+        [269.48, 295.96], abs=0.01
+    )
     # Eight days at 73.99, and a part-time week.
     assert alone["days_a_month_after_hours_a_week"][1] == pytest.approx(
         591.92, abs=0.01

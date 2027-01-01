@@ -311,6 +311,35 @@ def test_entries_that_settle_a_year_replace_older_ones():
     check("2026-02", cases)
 
 
+def test_entries_of_several_years_that_agree_give_the_lawful_amount():
+    cases = [
+        # The same days, entered by the week in 2026 and by the month before: 13 days
+        # of 73.99, and eight, which are two a week.
+        ("DAILY", {MONTH_DAYS: {2025: 13}, WEEK_DAYS: {2026: 3}}, 961.87),
+        (
+            "DAILY",
+            {MONTH_DAYS: {2025: 8}, WEEK_DAYS: {2026: 2}, BY_DAY: {2026: 5}},
+            591.92,
+        ),
+        # Eight days a month aren't three a week: 13 days.
+        (
+            "DAILY",
+            {MONTH_DAYS: {2025: 8}, WEEK_DAYS: {2026: 3}, BY_DAY: {2026: 5}},
+            961.87,
+        ),
+        # A year without care leaves the five days of the year before.
+        (
+            "WEEKLY",
+            {WEEK_DAYS: {2024: 5}, BY_DAY: {2024: 8, 2025: 0, 2026: 8}},
+            WEEK_FULL,
+        ),
+        # The same two days again, for 12 hours a week, and days for 15 hours a week.
+        ("WEEKLY", {BY_WEEK: {2025: 12}, WEEK_DAYS: {2025: 2, 2026: 2}}, WEEK_PART),
+        ("WEEKLY", {BY_WEEK: {2025: 15}, WEEK_DAYS: {2026: 5}}, WEEK_PART),
+    ]
+    check("2026-02", cases)
+
+
 def test_entries_that_leave_a_year_open_arent_completed_from_older_ones():
     """They are paid as entered: hourly care for the hours a day times the days a
     month, daily care for the days a month, and weekly care for every week. Weekly
@@ -339,6 +368,13 @@ def test_entries_that_leave_a_year_open_arent_completed_from_older_ones():
         # 20 days of two hours at 14.11, and hours a day without days a month.
         ("HOURLY", {MONTH_DAYS: {2025: 20}, BY_DAY: {2026: 2}}, 564.40),
         ("HOURLY", {BY_WEEK: {2025: 40}, BY_DAY: {2026: 2}}, 0),
+        # New hours or days that don't tell the rest. Entering both for 2026 would
+        # give 244.57, 961.87, 917.15, 550.29 and the full-time week.
+        ("HOURLY", {BY_DAY: {2025: 8}, WEEK_DAYS: {2025: 5}, BY_WEEK: {2026: 4}}, 0),
+        ("HOURLY", {BY_WEEK: {2025: 12}, WEEK_DAYS: {2025: 2, 2026: 3}}, 0),
+        ("HOURLY", {BY_WEEK: {2025: 40}, BY_DAY: {2025: 8, 2026: 3}}, 0),
+        ("HOURLY", {BY_WEEK: {2025: 12, 2026: 9}, WEEK_DAYS: {2025: 3}}, 0),
+        ("WEEKLY", {BY_DAY: {2025: 0}, WEEK_DAYS: {2026: 5}}, WEEK_PART),
     ]
     check("2026-02", cases_of_2026)
 

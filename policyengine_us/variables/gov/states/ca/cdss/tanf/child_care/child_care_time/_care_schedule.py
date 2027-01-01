@@ -1,6 +1,9 @@
 from typing import NamedTuple
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care._newest_category import (
+    newest_category,
+)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.reimbursement._rate_ceiling import (
     rate_ceiling,
 )
@@ -195,6 +198,16 @@ def care_schedule(person, period, parameters):
     )
     average_weeks = p.monthly_care.average_weeks
     weeks_per_month = WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    # An earlier year's days a month still hold if they are as many days a week.
+    days_this_year = first_known(weekly_days, divide(weekly_hours, daily_hours))
+    same_week = (days_this_year > 0) & (
+        whole_days_a_week(latest["days_per_month"], average_weeks) == days_this_year
+    )
+    monthly_days = where(
+        same_week & ~entries["days_per_month"].entered,
+        latest["days_per_month"],
+        monthly_days,
+    )
     days_per_week = first_known(
         weekly_days,
         divide(weekly_hours, daily_hours),
@@ -242,8 +255,7 @@ def only_weekly_hours(schedule):
 
 
 def entered_time_category(person, period):
-    category = person("ca_calworks_child_care_time_category", period)
-    return np.asarray(category.decode_to_str()).astype(str)
+    return newest_category(person, "ca_calworks_child_care_time_category", period)
 
 
 def certified_hours(person, period, parameters, category):
