@@ -38,10 +38,13 @@ def case_member(person, period):
     # the child's parents. 8.102.410.12(C)(1) leaves out a person on SSI.
     on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
     if has_input_for_period(person.simulation, "ssi", period):
-        # Another entry of SSI hides what this person would get.
+        # An entry elsewhere masks this person's calculated SSI. Disability
+        # alone does not establish that a payment is due.
         hidden = ~reported(person, "ssi", period)
         on_ssi = on_ssi | (
-            hidden & person("is_ssi_aged_blind_disabled", period.this_year)
+            hidden
+            & person("takes_up_ssi_if_eligible", period.this_year)
+            & (person("ssi_if_takes_up", period) > 0)
         )
     required = child | parents_in_unit(person, period.this_year, child)
     # A home without any entry keeps everybody in an ordinary group.
