@@ -1,0 +1,349 @@
+# 26 USC 213(d)(1)(D) includes insurance covering medical care.
+# 42 CFR 435.831(e)(1) includes Medicare and other health insurance
+# premiums in medically needy spend-down (October 1, 2025 edition, p. 198).
+- name: Other premiums alone count in both medical expense definitions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+  output:
+    # $3,000 of insurance + $0 Part B.
+    medical_expense_health_insurance_premiums: 3_000.0000
+    medicaid_eligibility_health_insurance_premiums: 3_000.0000
+
+- name: Other premiums count below Medicare age
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+  output:
+    # $3,000 + $0 Part B at age 40.
+    medical_expense_health_insurance_premiums: 3_000.0000
+    medicaid_eligibility_health_insurance_premiums: 3_000.0000
+
+- name: Other premiums count in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+  output:
+    # The reporting choice has no start date. $3,000 + $0 Part B.
+    medical_expense_health_insurance_premiums: 3_000.0000
+    medicaid_eligibility_health_insurance_premiums: 3_000.0000
+
+- name: Other premiums count below Medicare age in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+  output:
+    # $3,000 + $0 Part B at age 40 in 2022.
+    medical_expense_health_insurance_premiums: 3_000.0000
+    medicaid_eligibility_health_insurance_premiums: 3_000.0000
+
+- name: Equal entries represent the same premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+    health_insurance_premiums_without_medicare_part_b: 3_000
+  output:
+    # max(3,000, 3,000) = 3,000.
+    medical_expense_health_insurance_premiums: 3_000.0000
+    medicaid_eligibility_health_insurance_premiums: 3_000.0000
+
+- name: The broader premium amount covers the other premiums
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+    health_insurance_premiums_without_medicare_part_b: 5_000
+  output:
+    # max(5,000, 3,000) = 5,000.
+    medical_expense_health_insurance_premiums: 5_000.0000
+    medicaid_eligibility_health_insurance_premiums: 5_000.0000
+
+- name: Other premiums exceed the reported amount without Part B
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+    health_insurance_premiums_without_medicare_part_b: 1_200
+  output:
+    # max(1,200, 3,000) = 3,000.
+    medical_expense_health_insurance_premiums: 3_000.0000
+    medicaid_eligibility_health_insurance_premiums: 3_000.0000
+
+- name: A direct total overrides other premiums
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    other_health_insurance_premiums: 3_000
+    health_insurance_premiums: 1_000
+  output:
+    # The reported total replaces all parts, leaving $1,000.
+    medical_expense_health_insurance_premiums: 1_000.0000
+    medicaid_eligibility_health_insurance_premiums: 1_000.0000
+
+- name: No premiums reported
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+  output:
+    # No premium and no Part B coverage give $0 + $0.
+    medical_expense_health_insurance_premiums: 0.0000
+    medicaid_eligibility_health_insurance_premiums: 0.0000
+
+- name: Explicit zero other premiums
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    other_health_insurance_premiums: 0
+  output:
+    # $0 reported + $0 Part B.
+    medical_expense_health_insurance_premiums: 0.0000
+    medicaid_eligibility_health_insurance_premiums: 0.0000
+
+- name: Part B and other insurance are separate costs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    other_health_insurance_premiums: 3_000
+    medicare_part_b_premium: 2_400
+    medicare_part_b_premium_before_buy_in: 2_400
+  output:
+    # $3,000 + $2,400 = $5,400 both before and after buy-in.
+    medical_expense_health_insurance_premiums: 5_400.0000
+    medicaid_eligibility_health_insurance_premiums: 5_400.0000
+
+# 7 CFR 273.9(d)(3), (iv) includes health and hospitalization premiums
+# in elderly or disabled members' expenses above $35 per month.
+- name: Florida SNAP deducts other premiums above the monthly floor
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 70}
+    medicare_enrolled: {2026: false}
+    other_health_insurance_premiums: {2026: 3_000}
+  output:
+    # 3,000 / 12 - 35 = 215.
+    snap_excess_medical_expense_deduction: 215.0000
+
+- name: Florida SNAP at the medical floor
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 70}
+    medicare_enrolled: {2026: false}
+    other_health_insurance_premiums: {2026: 420}
+  output:
+    # 420 / 12 - 35 = 0.
+    snap_excess_medical_expense_deduction: 0.0000
+
+- name: Florida SNAP one dollar above the medical floor
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 70}
+    medicare_enrolled: {2026: false}
+    other_health_insurance_premiums: {2026: 432}
+  output:
+    # 432 / 12 - 35 = 1.
+    snap_excess_medical_expense_deduction: 1.0000
+
+- name: Florida SNAP medical deduction starts at age 60 for an older adult
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 60}
+    # Meet the ABAWD work test so the member's expenses count in June.
+    weekly_snap_work_program_hours: {2026: 20}
+    medicare_enrolled: {2026: false}
+    other_health_insurance_premiums: {2026: 3_000}
+  output:
+    # At age 60, 3,000 / 12 - 35 = 215.
+    snap_excess_medical_expense_deduction: 215.0000
+
+- name: Florida SNAP excludes a nondisabled member aged 59
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 59}
+    # Match the age-60 member's participation in the work program.
+    weekly_snap_work_program_hours: {2026: 20}
+    medicare_enrolled: {2026: false}
+    other_health_insurance_premiums: {2026: 3_000}
+  output:
+    # No eligible member, so $0 of the $250 monthly cost counts.
+    snap_excess_medical_expense_deduction: 0.0000
+
+- name: Florida SNAP counts pretax premiums separately
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 70}
+    medicare_enrolled: {2026: false}
+    other_health_insurance_premiums: {2026: 3_000}
+    pre_tax_health_insurance_premiums: {2026: 1_200}
+  output:
+    # (3,000 + 1,200) / 12 - 35 = 315.
+    snap_excess_medical_expense_deduction: 315.0000
+
+- name: Florida SNAP benefit reflects the medical deduction
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 70}
+    medicare_enrolled: {2026: false}
+    other_health_insurance_premiums: {2026: 3_000}
+    social_security: {2026: 10_800}
+    ssi: {2026: 0}
+    snap_excess_shelter_expense_deduction: 0
+  output:
+    # 10,800 / 12 - 209 - 215 = 476. 298 - ceil(0.30 * 476) = 155.
+    snap: 155.0000
+
+- name: HUD deducts other premiums above ten percent of annual income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    hud_annual_income: 20_000
+    other_health_insurance_premiums: 3_000
+  output:
+    # 24 CFR 5.603(b) includes medical insurance premiums.
+    # 20,000 - 550 - (3,000 - 10% * 20,000) = 18,450.
+    hud_adjusted_income: 18_450.0000
+
+- name: HUD premiums at ten percent leave only the elderly deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    hud_annual_income: 20_000
+    other_health_insurance_premiums: 2_000
+  output:
+    # 20,000 - 550 - (2,000 - 2,000) = 19,450.
+    hud_adjusted_income: 19_450.0000
+
+- name: Schedule A includes other premiums above the AGI floor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    adjusted_gross_income: 60_000
+    other_health_insurance_premiums: 8_000
+  output:
+    # 26 USC 213(a), (d)(1)(D). 8,000 - 7.5% * 60,000 = 3,500.
+    medical_expense_deduction: 3_500.0000
+
+- name: Schedule A premiums at the AGI floor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    adjusted_gross_income: 60_000
+    other_health_insurance_premiums: 4_500
+  output:
+    # 4,500 - 7.5% * 60,000 = 0.
+    medical_expense_deduction: 0.0000
+
+- name: California LIHEAP subtracts other premiums once in Fresno County
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    medicare_enrolled: false
+    state_code: CA
+    county: FRESNO_COUNTY_CA
+    is_citizen_or_legal_immigrant: true
+    ssi: 0
+    employment_income: 41_000
+    heating_type: WOOD
+    snap: 0
+    tanf: 0
+    ca_state_supplement: 0
+    other_health_insurance_premiums: 1_200
+  output:
+    # 41,000 - 1,200 = 39,800, with one premium deduction.
+    ca_liheap_countable_income: 39_800.0000
+
+- name: Michigan household resources deduct other premiums on line 31
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: false
+    state_code: MI
+    employment_income_before_lsr: 30_000
+    other_health_insurance_premiums: 1_200
+  output:
+    # MCL 206.510(1). Line 14 less line 31 = 30,000 - 1,200 = 28,800.
+    mi_household_resources: 28_800.0000
+
+- name: Premium reporting choices apply separately to three households
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 70, medicare_enrolled: false, other_health_insurance_premiums: 3_000}
+      q: {age: 70, medicare_enrolled: false, health_insurance_premiums: 1_000}
+      r: {age: 70, medicare_enrolled: false}
+    households:
+      one: {members: [p]}
+      two: {members: [q]}
+      three: {members: [r]}
+  output:
+    # $3,000 + $0 Part B, $1,000 direct total, $0 without an entry.
+    medical_expense_health_insurance_premiums: [3_000.0000, 1_000.0000, 0.0000]
+    medicaid_eligibility_health_insurance_premiums: [3_000.0000, 1_000.0000, 0.0000]
+
+- name: Reversing household order preserves each premium amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 70, medicare_enrolled: false}
+      q: {age: 70, medicare_enrolled: false, health_insurance_premiums: 1_000}
+      r: {age: 70, medicare_enrolled: false, other_health_insurance_premiums: 3_000}
+    households:
+      one: {members: [p]}
+      two: {members: [q]}
+      three: {members: [r]}
+  output:
+    # $0 without an entry, $1,000 direct total, $3,000 + $0 Part B.
+    medical_expense_health_insurance_premiums: [0.0000, 1_000.0000, 3_000.0000]
+    medicaid_eligibility_health_insurance_premiums: [0.0000, 1_000.0000, 3_000.0000]
