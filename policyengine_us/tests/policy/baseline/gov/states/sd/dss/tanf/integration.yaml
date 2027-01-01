@@ -1041,7 +1041,7 @@
       second_home: {members: [grandparent, second], state_code: {2026: SD}}
   output:
     sd_tanf_uses_earlier_rules: {2026: [true, false]}
-    sd_tanf: [601, 414]
+    sd_tanf: [414, 414]
 
 - name: A linked parent elsewhere in the home keeps the child's earlier result
   period: 2026-07

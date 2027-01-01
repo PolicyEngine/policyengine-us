@@ -1941,3 +1941,75 @@
     # 4,000 - 2,000 - 1,000 = 1,000. AGI = 4,000 - 2,000 - 1,000.
     dependent_traditional_ira_deduction: [0, 1_000]
     dependent_adjusted_gross_income: [0, 1_000]
+
+# Once somebody enters a Roth contribution, Core stores $0 for everybody who
+# leaves it blank. Their own request still shares the taxable pay.
+- name: A request for a Roth IRA counts beside a family that paid into one
+  period: 2025
+  input:
+    people:
+      claimant: *head46
+      student: &asks_for_both
+        <<: *worker
+        employment_income: 3_000
+        qualified_medicaid_waiver_payments: 1_000
+        traditional_ira_contributions_desired: 2_000
+        roth_ira_contributions_desired: 2_000
+      other_claimant: *head46
+      other_student: &paid_roth
+        <<: *worker
+        employment_income: 6_000
+        qualified_medicaid_waiver_payments: 0
+        traditional_ira_contributions_desired: 2_000
+        roth_ira_contributions: 1_500
+    tax_units: &two_returns
+      a: {members: [claimant, student]}
+      b: {members: [other_claimant, other_student]}
+    households: &two_homes
+      one: {members: [claimant, student], state_code: TX}
+      two: {members: [other_claimant, other_student], state_code: TX}
+  output:
+    # 3,000 - 1,000 = 2,000, half for each account. AGI = 2,000 - 1,000.
+    # 6,000 - 1,500 leaves room for 2,000. AGI = 6,000 - 2,000.
+    dependent_traditional_ira_deduction: [0, 1_000, 0, 2_000]
+    dependent_adjusted_gross_income: [0, 1_000, 0, 4_000]
+
+- name: The same two families in the other order split the taxable pay too
+  period: 2025
+  input:
+    people:
+      claimant: *head46
+      student: *paid_roth
+      other_claimant: *head46
+      other_student: *asks_for_both
+    tax_units: *two_returns
+    households: *two_homes
+  output:
+    dependent_traditional_ira_deduction: [0, 2_000, 0, 1_000]
+    dependent_adjusted_gross_income: [0, 4_000, 0, 1_000]
+
+- name: A parent's own Roth contribution leaves the student's request in place
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: {<<: *head46, roth_ira_contributions: 3_000}
+      student: *asks_for_both
+  output:
+    dependent_traditional_ira_deduction: [0, 1_000]
+    dependent_adjusted_gross_income: [0, 1_000]
+
+- name: A Roth contribution of $0 that the student enters replaces the request
+  period: 2025
+  input:
+    people:
+      claimant: *head46
+      student: {<<: *asks_for_both, roth_ira_contributions: 0}
+      other_claimant: *head46
+      other_student: *paid_roth
+    tax_units: *two_returns
+    households: *two_homes
+  output:
+    # All 2,000 of taxable pay goes to the traditional IRA.
+    dependent_traditional_ira_deduction: [0, 2_000, 0, 2_000]
+    dependent_adjusted_gross_income: [0, 0, 0, 4_000]

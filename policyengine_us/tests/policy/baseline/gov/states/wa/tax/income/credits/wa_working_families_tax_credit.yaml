@@ -2919,3 +2919,191 @@
         state_code: WA
   output:
     wa_working_families_tax_credit: [835, 835, 835, 0]
+
+# RCW 82.08.0206(2)(a)(ii)(C) and (2)(b) compare earned income with
+# 12 x $3,816 = $45,792 for one person, or 12 x $7,433 = $89,196 for three.
+- name: Earned income ceiling - pension does not disqualify a 70-year-old
+  period: 2028
+  input:
+    state_code: WA
+    age: 70
+    ssn_card_type: CITIZEN
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+    employment_income: 10_000
+    taxable_private_pension_income: 50_000
+  output:
+    wa_working_families_tax_credit_age_expansion_eligible: true
+    # $335 x 186.7474 / 173.0934 rounds to $360 to the nearest $5.
+    wa_working_families_tax_credit: 360
+
+- name: Earned income ceiling - unemployment pay does not disqualify a parent
+  period: 2028
+  input:
+    people:
+      parent:
+        age: 40
+        ssn_card_type: CITIZEN
+        employment_income: 20_000
+        unemployment_compensation: 80_000
+      younger:
+        age: 6
+        ssn_card_type: CITIZEN
+        is_tax_unit_dependent: true
+      older:
+        age: 8
+        ssn_card_type: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: WA
+  output:
+    # $995 x 186.7474 / 173.0934 rounds to $1,075 to the nearest $5.
+    wa_working_families_tax_credit: 1_075
+
+- name: Earned income ceiling - interest takes AGI over the limit
+  period: 2028
+  input:
+    state_code: WA
+    age: 40
+    ssn_card_type: CITIZEN
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+    employment_income: 45_791
+    taxable_interest_income: 100
+  output:
+    # $1 remaining in the band x $360 / $2,500 = $0.144, floored to $50.
+    wa_working_families_tax_credit: 50
+
+- name: Earned income ceiling - wages one dollar above the limit
+  period: 2028
+  input:
+    state_code: WA
+    age: 40
+    ssn_card_type: CITIZEN
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+    employment_income: 45_793
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Earned income ceiling - pension case before expansion
+  period: 2027
+  input:
+    state_code: WA
+    age: 70
+    ssn_card_type: CITIZEN
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+    employment_income: 10_000
+    taxable_private_pension_income: 50_000
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Earned income ceiling - investment income still disqualifies
+  period: 2028
+  input:
+    state_code: WA
+    age: 70
+    ssn_card_type: CITIZEN
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+    employment_income: 10_000
+    taxable_interest_income: 100_000
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Earned income ceiling - wages alone qualify for the full amount
+  period: 2028
+  input:
+    state_code: WA
+    age: 30
+    ssn_card_type: CITIZEN
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+    employment_income: 10_000
+  output:
+    wa_working_families_tax_credit: 360
+
+- name: Earned income ceiling - pension alone supplies no earnings
+  period: 2028
+  input:
+    state_code: WA
+    age: 70
+    ssn_card_type: CITIZEN
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+    taxable_private_pension_income: 50_000
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Earned income ceiling - pensioner first and over-limit worker second
+  period: 2028
+  input:
+    people:
+      pensioner:
+        age: 70
+        ssn_card_type: CITIZEN
+        employment_income: 10_000
+        taxable_private_pension_income: 50_000
+      worker:
+        age: 40
+        ssn_card_type: CITIZEN
+        employment_income: 45_793
+    tax_units:
+      first:
+        members: [pensioner]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      second:
+        members: [worker]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      home1:
+        members: [pensioner]
+        state_code: WA
+      home2:
+        members: [worker]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: [360, 0]
+
+- name: Earned income ceiling - over-limit worker first and pensioner second
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 40
+        ssn_card_type: CITIZEN
+        employment_income: 45_793
+      pensioner:
+        age: 70
+        ssn_card_type: CITIZEN
+        employment_income: 10_000
+        taxable_private_pension_income: 50_000
+    tax_units:
+      first:
+        members: [worker]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+      second:
+        members: [pensioner]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      home1:
+        members: [worker]
+        state_code: WA
+      home2:
+        members: [pensioner]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: [0, 360]

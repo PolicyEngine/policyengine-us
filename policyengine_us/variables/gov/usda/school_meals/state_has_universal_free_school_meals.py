@@ -1,6 +1,17 @@
 from policyengine_us.model_api import *
 
 
+def outside_state_school_meals(person, period, parameters):
+    """Identify pupils excluded from public-school-only universal programs."""
+    p = parameters(period).gov.usda.school_meals
+    state = person.household("state_code_str", period)
+    return (
+        person("is_in_k12_school", period)
+        & person("is_in_k12_nonpublic_school", period)
+        & is_in(state, p.states_with_free_meals_in_public_schools_only)
+    )
+
+
 def only_nonpublic_pupils(spm_unit, period):
     """Whether the family has K-12 pupils and all are in nonpublic schools."""
     person = spm_unit.members

@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wv.dhhr.ccap.eligibility.wv_ccap_is_relative import (
+    named_parents,
+    parent_rows,
+)
 
 
 class wv_ccap_activity_eligible(Variable):
@@ -21,8 +25,14 @@ class wv_ccap_activity_eligible(Variable):
         hours_worked = person("weekly_hours_worked", period.this_year)
         is_student = person("is_full_time_student", period.this_year)
         individually_eligible = (hours_worked >= p.activity_hours) | is_student
-        has_caretaker = spm_unit.sum(is_head_or_spouse) > 0
-        no_ineligible_caretaker = (
-            spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
-        )
+        caretaker = is_head_or_spouse
+        if period.start >= (2024, 10, 1):
+            # Foster parents still need qualifying activity (§3.2.4.4).
+            relative = person("wv_ccap_is_relative", period)
+            child = person("wv_ccap_eligible_child", period)
+            parent = named_parents(person, parent_rows(person, period.this_year), child)
+            adult = person("age", period.this_year) >= 18
+            caretaker = (is_head_or_spouse & ~relative) | (adult & parent)
+        has_caretaker = spm_unit.sum(caretaker) > 0
+        no_ineligible_caretaker = spm_unit.sum(caretaker & ~individually_eligible) == 0
         return has_caretaker & no_ineligible_caretaker

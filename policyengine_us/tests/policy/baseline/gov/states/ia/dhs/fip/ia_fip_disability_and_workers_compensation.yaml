@@ -1,0 +1,152 @@
+- name: Disability income follows the payer and Social Security counts once
+  # Insurer payments of $1,200 and $600 and SSDI of $1,200 exceed $361.
+  # Employer funds count at $600 x 0.80 x 0.42 = $201.60, leaving
+  # $159.40 paid as $159 x 12 = $1,908. Insurer pay of $300 leaves $61 x 12.
+  period: 2026
+  input:
+    people:
+      high: {age: 40, disability_benefits: 14_400}
+      a: {age: 8}
+      employer: {age: 40, disability_benefits: 7_200, disability_benefits_from_employer_funds: 7_200}
+      b: {age: 8}
+      insurer: {age: 40, disability_benefits: 7_200}
+      c: {age: 8}
+      low: {age: 40, disability_benefits: 3_600}
+      d: {age: 8}
+      ssdi: {age: 40, social_security_disability: 14_400}
+      e: {age: 8}
+    tax_units:
+      first: {members: [high, a]}
+      second: {members: [employer, b]}
+      third: {members: [insurer, c]}
+      fourth: {members: [low, d]}
+      fifth: {members: [ssdi, e]}
+    spm_units:
+      first: {members: [high, a], spm_unit_cash_assets: 0}
+      second: {members: [employer, b], spm_unit_cash_assets: 0}
+      third: {members: [insurer, c], spm_unit_cash_assets: 0}
+      fourth: {members: [low, d], spm_unit_cash_assets: 0}
+      fifth: {members: [ssdi, e], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [high, a], state_code: IA}
+      second: {members: [employer, b], state_code: IA}
+      third: {members: [insurer, c], state_code: IA}
+      fourth: {members: [low, d], state_code: IA}
+      fifth: {members: [ssdi, e], state_code: IA}
+  output:
+    ia_fip: [0, 1_908, 0, 732, 0]
+
+- name: Workers' compensation leaves exactly the minimum or one cent less
+  # $361 - $351 = $10 paid for 12 months. $361 - $351.01 = $9.99, unpaid.
+  period: 2026
+  input:
+    people:
+      exact: {age: 40, workers_compensation: 4_212}
+      a: {age: 8}
+      over: {age: 40, workers_compensation: 4_212.12}
+      b: {age: 8}
+    tax_units:
+      first: {members: [exact, a]}
+      second: {members: [over, b]}
+    spm_units:
+      first: {members: [exact, a], spm_unit_cash_assets: 0}
+      second: {members: [over, b], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [exact, a], state_code: IA}
+      second: {members: [over, b], state_code: IA}
+  output:
+    ia_fip: [120, 0]
+
+- name: Workers' compensation, employer disability and no income in separate families
+  # ($361 - $250) x 12 = $1,332. $300 x 0.80 x 0.42 = $100.80,
+  # leaving $260.20 paid as $260 x 12 = $3,120. $361 x 12 = $4,332.
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, workers_compensation: 3_000}
+      a: {age: 8}
+      employer: {age: 40, disability_benefits: 3_600, disability_benefits_from_employer_funds: 3_600}
+      b: {age: 8}
+      unpaid: {age: 40}
+      c: {age: 8}
+    tax_units:
+      first: {members: [worker, a]}
+      second: {members: [employer, b]}
+      third: {members: [unpaid, c]}
+    spm_units:
+      first: {members: [worker, a], spm_unit_cash_assets: 0}
+      second: {members: [employer, b], spm_unit_cash_assets: 0}
+      third: {members: [unpaid, c], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [worker, a], state_code: IA}
+      second: {members: [employer, b], state_code: IA}
+      third: {members: [unpaid, c], state_code: IA}
+  output:
+    ia_fip: [1_332, 3_120, 4_332]
+
+- name: Reversing the families keeps each payment with its recipient
+  # $361 x 12, floor($361 - $300 x 0.80 x 0.42) x 12, ($361 - $250) x 12.
+  period: 2026
+  input:
+    people:
+      unpaid: {age: 40}
+      c: {age: 8}
+      employer: {age: 40, disability_benefits: 3_600, disability_benefits_from_employer_funds: 3_600}
+      b: {age: 8}
+      worker: {age: 40, workers_compensation: 3_000}
+      a: {age: 8}
+    tax_units:
+      first: {members: [unpaid, c]}
+      second: {members: [employer, b]}
+      third: {members: [worker, a]}
+    spm_units:
+      first: {members: [unpaid, c], spm_unit_cash_assets: 0}
+      second: {members: [employer, b], spm_unit_cash_assets: 0}
+      third: {members: [worker, a], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [unpaid, c], state_code: IA}
+      second: {members: [employer, b], state_code: IA}
+      third: {members: [worker, a], state_code: IA}
+  output:
+    ia_fip: [4_332, 3_120, 1_332]
+
+- name: Workers' compensation counts under the July 2010 income list
+  # $3,000 / 12 = $250 monthly. ($361 - $250) x 12 = $1,332.
+  period: 2011
+  input:
+    people:
+      parent: {age: 40, workers_compensation: 3_000}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      family: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip: 1_332
+
+- name: A stepparent shares insurer income while the parent's sister has her own return
+  # The stepparent has $1,200 - $365 = $835 left, exceeding $361.
+  # The sister has no child in the grant, leaving $361 x 12 = $4,332.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      step: {age: 35, person_id: 2, disability_benefits: 14_400}
+      child: {age: 8, person_id: 3, parent_1_id: 1}
+      mother: {age: 40, person_id: 4, parent_1_id: 901}
+      niece: {age: 8, person_id: 5, parent_1_id: 4}
+      sister: {age: 35, person_id: 6, parent_1_id: 901, disability_benefits: 14_400}
+    tax_units:
+      first: {members: [parent, step, child]}
+      second: {members: [mother, niece]}
+      separate: {members: [sister]}
+    spm_units:
+      first: {members: [parent, step, child], spm_unit_cash_assets: 0}
+      second: {members: [mother, niece, sister], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [parent, step, child], state_code: IA}
+      second: {members: [mother, niece, sister], state_code: IA}
+  output:
+    ia_fip: [0, 4_332]

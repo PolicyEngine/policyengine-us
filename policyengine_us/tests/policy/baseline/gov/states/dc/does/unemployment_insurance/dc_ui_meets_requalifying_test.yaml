@@ -9884,10 +9884,11 @@
     # the highest quarter is still 3,600 and there are still two quarters. floor(3,600 /
     # 26) = 138, 5,600 is above 1.5 x 3,600 = 5,400, and seven of the eight weeks are
     # paid: 7 x 138 = 966. The fifth lost a dollar and entered what is left: the same
-    # 138. With a dollar lost and a figure blank, the model does not work out what is
-    # left, even where it could, and the claim gets nothing. Nor does it with 3,500 as
-    # the highest quarter of the same total, which would leave more in the other quarter
-    # than was there, or with no total.
+    # 138. So does the seventh without the number of quarters: 5,599 is more than 3,600,
+    # so there are two. With a dollar lost and the highest quarter blank, that quarter
+    # can be 3,600 or 3,599, which the entries don't settle, and the model refuses the
+    # claim. It also does with 3,500 as the highest quarter of the same total, which would
+    # leave more in the other quarter than was there, and with no total.
     dc_ui_meets_requalifying_test:
       - false
       - false
@@ -9906,11 +9907,11 @@
       - true
       - true
       - false
+      - true
       - false
       - false
       - false
-      - false
-    dc_ui: [966, 966, 966, 966, 966, 0, 0, 0, 0, 0]
+    dc_ui: [966, 966, 966, 966, 966, 0, 966, 0, 0, 0]
 
 - name: Case 66, the ceiling of a claim that began last year stays the same.
   period: 2019
@@ -10011,3 +10012,197 @@
     # No earlier weekly amount is entered. The model's schedule starts at 425, which it
     # also uses for the years before: 10 x 425 = 4,250 is enough.
     dc_ui_meets_requalifying_test: [false, true, false, true]
+
+- name: Case 68, a quarter of one cent lost from wages above $131,072.
+  period: 2026
+  input:
+    people:
+      quarter_lost_count_blank:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 300_000
+        dc_ui_base_period_wages_after_removal: 300_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      quarter_lost_both_blank:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 300_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      quarter_lost_all_entered:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 300_000
+        dc_ui_base_period_wages_after_removal: 300_000
+        dc_ui_quarters_with_wages_after_removal: 1
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      high_quarter_lost_a_cent:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 300_000
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      four_quarters_a_cent_lost:
+        dc_ui_high_quarter_wages: 700_000.01
+        dc_ui_base_period_wages: 2_000_000.10
+        dc_ui_quarters_with_wages: 4
+        dc_ui_base_period_wages_after_removal: 2_000_000.09
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_both_blank:
+        dc_ui_high_quarter_wages: 300_000
+        dc_ui_base_period_wages: 300_000.01
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 300_000.01
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - quarter_lost_count_blank
+          - quarter_lost_both_blank
+          - quarter_lost_all_entered
+          - high_quarter_lost_a_cent
+          - four_quarters_a_cent_lost
+          - nothing_lost_both_blank
+        state_code: DC
+  output:
+    # All six fall short of the requalifying test, so the claim rests on the wages left,
+    # and D.C. Code § 51-107(c) asks for wages in at least two quarters.
+    # The first three lost a whole quarter of one cent: one quarter is left, and nothing
+    # is payable, whether or not its number is entered. The next two lost a cent of other
+    # wages and left the highest quarter blank. Two or more quarters are left, by the
+    # number entered or because the total left is more than the highest quarter was. The
+    # last lost nothing. These three get ten weeks at the 444 maximum: 4_440.
+    dc_ui_meets_requalifying_test: [false, false, false, false, false, false]
+    dc_ui_monetarily_eligible: [false, false, false, true, true, true]
+    dc_ui: [0, 0, 0, 4_440, 4_440, 4_440]
+
+- name: Case 69, a blank highest quarter that can be no less than the maximum needs.
+  period: 2026
+  input:
+    people:
+      all_entered:
+        dc_ui_high_quarter_wages: 11_544.06
+        dc_ui_base_period_wages: 17_344.06
+        dc_ui_quarters_with_wages: 2
+        dc_ui_high_quarter_wages_after_removal: 11_544
+        dc_ui_base_period_wages_after_removal: 17_344
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      high_blank:
+        dc_ui_high_quarter_wages: 11_544.06
+        dc_ui_base_period_wages: 17_344.06
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 17_344
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      both_blank:
+        dc_ui_high_quarter_wages: 11_544.06
+        dc_ui_base_period_wages: 17_344.06
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 17_344
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      a_cent_below_high_blank:
+        dc_ui_high_quarter_wages: 11_544.05
+        dc_ui_base_period_wages: 17_344.05
+        dc_ui_quarters_with_wages: 2
+        dc_ui_base_period_wages_after_removal: 17_343.99
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - all_entered
+          - high_blank
+          - both_blank
+          - a_cent_below_high_blank
+        state_code: DC
+  output:
+    # Six cents of the full record were lost. The first three have at least 11,544.06 -
+    # 0.06 = 11,544 = 26 x 444 left in the highest quarter, which gives the maximum, 444,
+    # and 17,344 is more than 11,544.06, so there are two quarters: 10 x 444 = 4,440. The
+    # last can have 11,543.99 left, which gives 443, so the entries don't settle it.
+    dc_ui_meets_requalifying_test: [false, false, false, false]
+    dc_ui_monetarily_eligible: [true, true, true, false]
+    dc_ui: [4_440, 4_440, 4_440, 0]
+
+- name: Case 70, both figures blank, and the law can't have taken all but one quarter.
+  period: 2026
+  input:
+    people:
+      four_quarters:
+        dc_ui_high_quarter_wages: 2_000_000.07
+        dc_ui_base_period_wages: 2_000_000.10
+        dc_ui_quarters_with_wages: 4
+        dc_ui_base_period_wages_after_removal: 2_000_000.07
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      three_quarters_high_reduced:
+        dc_ui_high_quarter_wages: 2_000_000.08
+        dc_ui_base_period_wages: 2_000_000.10
+        dc_ui_quarters_with_wages: 3
+        dc_ui_base_period_wages_after_removal: 2_000_000.07
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      three_quarters_maybe_one_left:
+        dc_ui_high_quarter_wages: 2_000_000.08
+        dc_ui_base_period_wages: 2_000_000.10
+        dc_ui_quarters_with_wages: 3
+        dc_ui_base_period_wages_after_removal: 2_000_000.08
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - four_quarters
+          - three_quarters_high_reduced
+          - three_quarters_maybe_one_left
+        state_code: DC
+  output:
+    # The other quarters hold a cent each. The law takes out pay received between the
+    # earlier base period and the earlier benefit year, which can touch two quarters at
+    # most. So the first has two or more of its four quarters left. The second has less
+    # than its highest quarter was, so that quarter lost at least a cent and at most one
+    # other is gone: two or more are left. Both get 10 x 444 = 4,440. The third can have lost both
+    # its small quarters, so the entries don't settle it, and the model refuses it.
+    dc_ui_meets_requalifying_test: [false, false, false]
+    dc_ui_monetarily_eligible: [true, true, false]
+    dc_ui: [4_440, 4_440, 0]
