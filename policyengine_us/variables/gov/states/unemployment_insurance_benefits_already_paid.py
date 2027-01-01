@@ -20,8 +20,8 @@ class unemployment_insurance_benefits_already_paid(Variable):
         "of the start day; later weeks belong to a new claim. A value set for one "
         "year does not carry over to later years. A direct input that "
         "PolicyEngine cannot derive from annual data. Alaska uses it for "
-        "first and repeat claims (see ak_ui). New Jersey uses it for a claim "
-        "that began in the previous year (see nj_ui)."
+        "first and repeat claims (see ak_ui). New Jersey and Utah use it for a "
+        "claim that began in the previous year (see nj_ui and ut_ui)."
     )
     unit = USD
     definition_period = YEAR
