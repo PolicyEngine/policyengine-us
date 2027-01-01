@@ -183,3 +183,44 @@
     # $14,028 / 12 = $1,169. January to June pay ($631 - $994 / 2) x 55%.
     # July to December count $994 > $631, giving 6 x $73.70 + 6 x $0.
     ky_ktap: 442.20
+
+- name: July election, reemployment, continuous employment and no wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      elected:
+        age: 35
+        tanf_gross_earned_income: {2026-07: 720, 2026-08: 720, 2026-09: 720, 2026-10: 720, 2026-11: 720, 2026-12: 720}
+        ky_ktap_earnings_month: &months {2026-07: 1, 2026-08: 2, 2026-09: 3, 2026-10: 4, 2026-11: 5, 2026-12: 6}
+        ky_ktap_timely_new_job: &job {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ky_ktap_elected_earnings_exclusion: *job
+      restart:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 720, 2026-02: 720, 2026-03: 720, 2026-07: 720, 2026-08: 720, 2026-09: 720, 2026-10: 720, 2026-11: 720, 2026-12: 720}
+        ky_ktap_earnings_month: *months
+        ky_ktap_timely_new_job: *job
+      continuous:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 720, 2026-02: 720, 2026-03: 720, 2026-04: 720, 2026-05: 720, 2026-06: 720, 2026-07: 720, 2026-08: 720, 2026-09: 720, 2026-10: 720, 2026-11: 720, 2026-12: 720}
+      none: {age: 35}
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+    spm_units: &units
+      first: {members: [elected, a]}
+      second: {members: [restart, b]}
+      third: {members: [continuous, c]}
+      fourth: {members: [none, d]}
+    families: *units
+    tax_units: *units
+    households:
+      first: {members: [elected, a], state_code: KY}
+      second: {members: [restart, b], state_code: KY}
+      third: {members: [continuous, c], state_code: KY}
+      fourth: {members: [none, d], state_code: KY}
+  output:
+    # 12 x 293, 3 x 293 + 9 x (552 - 545/2) x 55%,
+    # 6 x (153.725 + 3.85), 12 x 293.
+    ky_ktap: [3516, 2262.525, 945.45, 3516]

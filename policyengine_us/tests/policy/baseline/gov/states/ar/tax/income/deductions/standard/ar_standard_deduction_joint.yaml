@@ -155,3 +155,31 @@
     state_code: AR
   output:
     ar_standard_deduction_joint: 2_470
+
+# https://www.dfa.arkansas.gov/wp-content/uploads/2026_AR1000F_and_AR1000NR_Instructions.pdf#page=16
+- name: Case 10, single filer for 2026.
+  period: 2026
+  input:
+    filing_status: SINGLE
+    is_tax_unit_head: true
+    state_code: AR
+  output:
+    ar_standard_deduction_joint: 2_540
+
+- name: Case 11, joint filer for 2026.
+  period: 2026
+  input:
+    filing_status: JOINT
+    is_tax_unit_head: true
+    state_code: AR
+  output:
+    ar_standard_deduction_joint: 5_080
+
+- name: Case 12, head of household for 2026.
+  period: 2026
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    is_tax_unit_head: true
+    state_code: AR
+  output:
+    ar_standard_deduction_joint: 2_540

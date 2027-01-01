@@ -11,16 +11,24 @@ class wi_chip_premium(Variable):
         "CHIP-eligible children. Per-child monthly premium with no explicit "
         "family cap, but the state applies the federal 5 percent of income "
         "cost-sharing cap at the assistance-group level. Tiered by the tax "
-        "unit's income as a fraction of the federal poverty line."
+        "unit's income as a fraction of the federal poverty line. "
+        "American Indian and Alaska Native children owe no premium under 42 CFR 457.535."
     )
     definition_period = YEAR
     defined_for = StateCode.WI
     reference = (
-        "https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/6/48.1.htm#48.1.1"
+        "https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/6/48.1.htm#48.1.1",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
     )
 
     def formula(tax_unit, period, parameters):
-        n_chip_children = add(tax_unit, period, ["is_chip_eligible_child"])
+        person = tax_unit.members
+        # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
+        # children, whatever the family's income.
+        charged_child = person("is_chip_eligible_child", period) & ~person(
+            "is_american_indian_or_alaska_native_for_chip", period
+        )
+        n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         scale = parameters(period).gov.states.wi.hhs.chip.premium.per_child
         # Match income precision so exact cutoffs like 231% enter the new tier.
