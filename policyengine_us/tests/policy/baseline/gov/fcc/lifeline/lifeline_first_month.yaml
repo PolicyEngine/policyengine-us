@@ -1,0 +1,115 @@
+# 47 CFR 54.409(a)(2), 54.405(a) and 54.403(a)(1), (3).
+- name: Ohio SNAP starts in November
+  period: 2025
+  input: &november
+    age: 39
+    state_code: OH
+    employment_income: 48000
+    broadband_cost: 720
+    receives_snap: {2025-11: true}
+  output:
+    lifeline_first_month: 11
+    lifeline: 18.5000 # 2 x $9.25
+
+- name: Tribal support starts with SNAP
+  period: 2025
+  input: {<<: *november, is_on_tribal_land: true}
+  output:
+    lifeline: 68.5000 # 2 x ($9.25 + $25)
+
+- name: January SNAP or low income qualifies for all twelve months
+  period: 2025
+  input:
+    age: [39, 39, 39]
+    state_code: [OH, OH, OH]
+    employment_income: [48000, 12000, 12000]
+    broadband_cost: [720, 720, 720]
+    takes_up_snap_if_eligible: [false, false, false]
+    receives_snap:
+      2025-01: [true, true, false]
+      2025-11: [true, true, true]
+  output:
+    lifeline_first_month: [1, 1, 1]
+    # $12,000 < 135% of $15,650. Each receives 12 x $9.25.
+    lifeline: [111.0000, 111.0000, 111.0000]
+
+- name: Earlier enrollment can be entered
+  period: 2025
+  input: {<<: *november, lifeline_first_month: 1}
+  output:
+    lifeline: 111.0000 # 12 x $9.25
+
+- name: Annual cost is spread over twelve months
+  period: 2025
+  input: {<<: *november, broadband_cost: 60}
+  output:
+    lifeline: 10.0000 # 2 x ($60 / 12)
+
+- name: Only November and December internet bills count
+  period: 2025
+  input:
+    <<: *november
+    broadband_cost: 72
+    fcc_monthly_broadband_cost:
+      2025-01: 6
+      2025-02: 6
+      2025-03: 6
+      2025-04: 6
+      2025-05: 6
+      2025-06: 6
+      2025-07: 6
+      2025-08: 6
+      2025-09: 6
+      2025-10: 6
+      2025-11: 6
+      2025-12: 6
+  output:
+    lifeline: 12.0000 # 2 x min($6, $9.25)
+
+- name: July SNAP with state discounts and Texas income eligibility
+  period: 2025
+  input:
+    age: [39, 39, 39, 39]
+    state_code: [TX, KS, CA, TX]
+    employment_income: [48000, 48000, 48000, 23000]
+    broadband_cost: [720, 720, 720, 720]
+    phone_cost: [0, 240, 0, 0]
+    receives_snap: {2025-07: [true, true, true, true]}
+  output:
+    lifeline_first_month: [7, 7, 7, 1]
+    # 6 x ($9.25 + $3.50), 6 x ($9.25 + $7.77), 6 x $19.
+    # $23,000 <= 150% of $15,650, so Texas pays 12 x $12.75.
+    lifeline: [76.5000, 102.1200, 114.0000, 153.0000]
+
+- name: July SNAP before monthly internet bills
+  period: 2023
+  input: {<<: *november, receives_snap: {2023-07: true}}
+  output:
+    lifeline: 55.5000 # 6 x $9.25
+
+- name: November SNAP beside one month of May SNAP
+  period: 2025
+  input: &pair
+    people:
+      a: &adult {age: 39, employment_income: 48000}
+      b: *adult
+    households:
+      first: {members: [a], state_code: OH}
+      second: {members: [b], state_code: OH}
+    spm_units:
+      first: {members: [a], broadband_cost: 720, receives_snap: {2025-11: true}}
+      second: {members: [b], broadband_cost: 720, receives_snap: {2025-05: true, 2025-06: false}}
+  output:
+    lifeline_first_month: [11, 5]
+    lifeline: [18.5000, 74.0000] # 2 and 8 x $9.25
+
+- name: May and November SNAP in reverse order
+  period: 2025
+  input:
+    <<: *pair
+    spm_units:
+      first: {members: [a], broadband_cost: 720, receives_snap: {2025-05: true, 2025-06: false}}
+      second: {members: [b], broadband_cost: 720, receives_snap: {2025-11: true}}
+  output:
+    lifeline_first_month: [5, 11]
+    lifeline: [74.0000, 18.5000] # 8 and 2 x $9.25

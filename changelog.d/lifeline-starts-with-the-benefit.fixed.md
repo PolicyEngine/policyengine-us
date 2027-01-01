@@ -1,0 +1,1 @@
+Fixed Lifeline to start in the first qualifying benefit month when no earlier eligibility applies. For example, November SNAP now gives two months of standard support ($18.50 instead of $111 for the year). Enter 1 for lifeline_first_month if already enrolled in January. When one household supplies this input, blanks for other households default to January and can still give $111.

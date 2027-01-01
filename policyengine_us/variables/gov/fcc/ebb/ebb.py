@@ -1,12 +1,25 @@
 from policyengine_us.model_api import *
 
 
+def full_year_lifeline(spm_unit, period):
+    """Keep the monthly Lifeline rate when pricing EBB and ACP service."""
+    amount = spm_unit("lifeline", period).astype(np.float64)
+    if not amount.any() or has_input_for_period(
+        spm_unit.simulation, "lifeline", period
+    ):
+        return amount
+    months = MONTHS_IN_YEAR + 1 - spm_unit("lifeline_first_month", period)
+    return amount * MONTHS_IN_YEAR / months
+
+
 def monthly_broadband_cost(spm_unit, period, month):
-    estimate = (
-        max_(spm_unit("broadband_cost_after_lifeline", period), 0) / MONTHS_IN_YEAR
-    )
     # Count only exact inputs. A carried-forward stock is not another bill.
     simulation = spm_unit.simulation
+    if has_input_for_period(simulation, "broadband_cost_after_lifeline", period):
+        net = spm_unit("broadband_cost_after_lifeline", period)
+    else:
+        net = spm_unit("broadband_cost", period) - full_year_lifeline(spm_unit, period)
+    estimate = max_(net, 0) / MONTHS_IN_YEAR
     variable = "fcc_monthly_broadband_cost"
     entered_total = 0
     entered_count = 0
@@ -27,7 +40,7 @@ def monthly_broadband_cost(spm_unit, period, month):
         return estimate
 
     annual_cost = spm_unit("broadband_cost", period).astype(np.float64)
-    lifeline = spm_unit("lifeline", period).astype(np.float64)
+    lifeline = full_year_lifeline(spm_unit, period)
     # Some homes enter only the yearly cost after Lifeline.
     annual_cost = where(
         (annual_cost <= 0) & (estimate > 0),
@@ -67,7 +80,7 @@ class fcc_monthly_lifeline_limit(Variable):
         p = parameters(period).gov.fcc.lifeline.amount
         tribal = spm_unit.household("is_on_tribal_land", period)
         federal = p.standard + tribal * p.rural_tribal_supplement
-        lifeline = spm_unit("lifeline", period).astype(np.float64)
+        lifeline = full_year_lifeline(spm_unit, period)
         return max_(federal, lifeline / MONTHS_IN_YEAR)
 
 

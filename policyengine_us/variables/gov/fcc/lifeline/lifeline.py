@@ -79,9 +79,12 @@ class lifeline(Variable):
         phone_cost = spm_unit("phone_cost", period)
         # Service type is not represented separately, so standalone
         # voice-only federal discount limits are not modeled here.
-        ks_supplement_amount = min_(phone_cost, ks_supplement * MONTHS_IN_YEAR)
+        first = spm_unit("lifeline_first_month", period)
+        covered = MONTHS_IN_YEAR + 1 - first
+        share = covered / MONTHS_IN_YEAR
+        ks_supplement_amount = min_(phone_cost * share, ks_supplement * covered)
         total_monthly_amount = federal_monthly_amount + tx_supplement
-        max_amount = total_monthly_amount * MONTHS_IN_YEAR + ks_supplement_amount
+        max_amount = total_monthly_amount * covered + ks_supplement_amount
         state_only = np.zeros(spm_unit.count, dtype=bool)
         ca = p.states.ca.fcc.lifeline
         if ca.in_effect and (state_code == "CA").any():
@@ -109,14 +112,18 @@ class lifeline(Variable):
                     covered_bill = np.rint(bill * months / MONTHS_IN_YEAR) / 100
                     state_amount = min_(covered_bill, months * ca.max_amount)
                     max_amount = where(state_only, state_amount, max_amount)
+        phone_broadband_cost = add(spm_unit, period, ["phone_cost", "broadband_cost"])
+        cost_limit = where(state_only, 1, share) * phone_broadband_cost
         if period.start.year >= 2025:
             bills, by_month = monthly_bills(spm_unit, period, phone_cost)
             # Homes that qualify only by California's income limits get a discount
             # for a phone, not internet. Only the internet bill comes by the month.
             by_month = by_month & ~state_only
             if by_month.any():
-                discounts = min_(bills, total_monthly_amount).sum(axis=0)
+                active = np.arange(1, MONTHS_IN_YEAR + 1)[:, None] >= first
+                discounts = where(active, min_(bills, total_monthly_amount), 0).sum(
+                    axis=0
+                )
                 discounts += ks_supplement_amount
                 max_amount = where(by_month, np.round(discounts, 2), max_amount)
-        phone_broadband_cost = add(spm_unit, period, ["phone_cost", "broadband_cost"])
-        return min_(phone_broadband_cost, max_amount)
+        return min_(cost_limit, max_amount)
