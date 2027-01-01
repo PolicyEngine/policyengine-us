@@ -21,6 +21,8 @@ PERSON_FACTS = (
     "is_irs_qualifying_child",
     "is_qualifying_child_dependent",
     "tax_filer_provides_over_half_of_support",
+    "has_ssn_valid_for_work",
+    "meets_ctc_child_identification_requirements",
     "meets_ctc_identification_requirements",
     "ctc_qualifying_child_ignoring_filer_identification",
     "ctc_qualifying_child",
@@ -28,11 +30,15 @@ PERSON_FACTS = (
     "ctc_adult_individual_maximum",
     "ctc_individual_maximum",
     "irs_employment_income",
+    "irs_gross_income",
 )
 TAX_UNIT_FACTS = (
     "adjusted_gross_income",
     "taxable_income",
+    "income_tax_main_rates",
+    "regular_tax_before_credits",
     "income_tax_before_credits",
+    "ctc_tax_liability_after_preceding_credits",
     "ctc_limiting_tax_liability",
     "ctc_maximum",
     "ctc_maximum_with_arpa_addition",
@@ -142,6 +148,14 @@ def return_reads_zero(tax_unit, period):
     for name in PERSON_FACTS:
         if has_input_for_period(simulation, name, period):
             has_value = tax_unit.any(tax_unit.members(name, period) != 0)
+            # A member's own false identification answer hides nothing.
+            if name in (
+                "has_ssn_valid_for_work",
+                "meets_ctc_child_identification_requirements",
+            ):
+                has_value = has_value | tax_unit.any(
+                    reported(tax_unit.members, name, period)
+                )
             reads_zero = reads_zero | ~has_value
     for name in TAX_UNIT_FACTS:
         if has_input_for_period(simulation, name, period):

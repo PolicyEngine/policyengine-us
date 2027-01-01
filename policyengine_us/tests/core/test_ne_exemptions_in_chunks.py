@@ -69,3 +69,77 @@ def test_ne_exemptions_are_equal_in_one_file_and_in_two_chunks(
     whole_file = exemptions([0, 0])
     assert whole_file == [expected, expected]
     assert exemptions([0, 1]) == whole_file
+
+
+def test_ne_exemptions_beside_each_calculated_ctc_input():
+    """A neighbor's entry must not erase a federal credit the home takes."""
+    from policyengine_us import Simulation
+
+    year = 2025
+
+    def simulation(homes, entry=None):
+        people, returns, households = {}, {}, {}
+        for index, (ages, wages, _) in enumerate(homes):
+            home = f"home_{index}"
+            members = [f"{home}_{i}" for i in range(len(ages))]
+            for member, age in zip(members, ages):
+                people[member] = {"age": {year: age}}
+            people[members[0]]["employment_income"] = {year: wages}
+            returns[home] = {"members": members}
+            households[home] = {"members": members, "state_code": {year: "NE"}}
+        if entry is not None:
+            people["neighbor"] = {
+                "age": {year: 36},
+                "employment_income": {year: 20_000},
+            }
+            returns["other"] = {"members": ["neighbor"]}
+            households["other"] = {"members": ["neighbor"], "state_code": {year: "NE"}}
+            target = (
+                people["neighbor"] if entry.entity.key == "person" else returns["other"]
+            )
+            target[entry.name] = {year: True if entry.value_type is bool else 1}
+        return Simulation(
+            situation={"people": people, "tax_units": returns, "households": households}
+        )
+
+    # Nebraska line 18 gives $171 per filer and per federal credit taken.
+    homes = [
+        ((44, 43, 70), 60_000, 513),
+        ((35, 8), 22_000, 342),
+    ]
+    # These limit the credit taken after the calculation of ctc itself.
+    names = {
+        "income_tax_main_rates",
+        "regular_tax_before_credits",
+        "ctc_tax_liability_after_preceding_credits",
+    }
+    for home in homes:
+        alone = simulation([home])
+        alone.trace = True
+        alone.calculate("ctc", year)
+        # Keep nonzero amounts and true flags. Parent row positions are
+        # internal to a simulation and cannot be supplied as inputs.
+        active = set()
+        for node in alone.tracer.browse_trace():
+            if str(node.period) != str(year):
+                continue
+            name = node.name
+            variable = alone.tax_benefit_system.get_variable(name)
+            if variable.entity.key not in ("person", "tax_unit"):
+                continue
+            if not variable.get_formula(year) or hasattr(variable, "possible_values"):
+                continue
+            if name in ("co_resident_parent_1_index", "co_resident_parent_2_index"):
+                continue
+            if node.value is not None and np.any(node.value != 0):
+                active.add(name)
+        assert "ctc" in active
+        names.update(active)
+        assert alone.calculate("ne_exemptions", year)[0] == home[2]
+
+    # Both homes have only age and wages entered. Keep each calculated
+    # entry in a separate simulation so no other entry can mask a failure.
+    expected = [amount for _, _, amount in homes]
+    for name in sorted(names):
+        paired = simulation(homes, alone.tax_benefit_system.get_variable(name))
+        assert paired.calculate("ne_exemptions", year)[:2].tolist() == expected, name

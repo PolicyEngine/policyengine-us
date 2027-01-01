@@ -334,3 +334,170 @@
   output:
     # "plus one for any other return": 1 × $171.
     ne_exemptions: 171
+
+# In either order, two filers and one federal dependent credit taken give
+# 3 × $171 = $513. The neighbor gets one filer's $171.
+- name: Neighbor entry for gross income after the couple
+  period: 2025
+  input:
+    people: &gross_people
+      head: &earner {age: 44, employment_income: 60_000}
+      spouse: &spouse {age: 43}
+      parent: &parent {age: 70}
+      neighbor: &gross_neighbor {age: 36, employment_income: 20_000, irs_gross_income: 20_000}
+    tax_units:
+      joint: &joint {members: [head, spouse, parent]}
+      other: &other {members: [neighbor]}
+    households: &couple_first
+      home: &couple {members: [head, spouse, parent], state_code: NE}
+      next_door: &next_door {members: [neighbor], state_code: NE}
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for gross income before the couple
+  period: 2025
+  input:
+    people:
+      neighbor: *gross_neighbor
+      head: *earner
+      spouse: *spouse
+      parent: *parent
+    tax_units:
+      other: *other
+      joint: *joint
+    households: &couple_last
+      next_door: *next_door
+      home: *couple
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Neighbor entry for main rates after the couple
+  period: 2025
+  input:
+    people: &joint_people
+      head: *earner
+      spouse: *spouse
+      parent: *parent
+      neighbor: &neighbor {age: 36, employment_income: 20_000}
+    tax_units:
+      joint: *joint
+      other: &rates {members: [neighbor], income_tax_main_rates: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for main rates before the couple
+  period: 2025
+  input:
+    people: &joint_people_last
+      neighbor: *neighbor
+      head: *earner
+      spouse: *spouse
+      parent: *parent
+    tax_units:
+      other: *rates
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Neighbor entry for regular tax after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &regular {members: [neighbor], regular_tax_before_credits: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for regular tax before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *regular
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Neighbor entry for remaining liability after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &liability {members: [neighbor], ctc_tax_liability_after_preceding_credits: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for remaining liability before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *liability
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+# One filer and one federal child credit taken give 2 × $171 = $342.
+- name: Neighbor entry for work SSN after the parent
+  period: 2025
+  input:
+    people:
+      adult: &adult {age: 35, employment_income: 22_000}
+      child: &child {age: 8}
+      neighbor: &work {age: 36, employment_income: 20_000, has_ssn_valid_for_work: true}
+    tax_units: &parent_returns
+      family: &family {members: [adult, child]}
+      other: *other
+    households: &parent_first
+      home: &parent_home {members: [adult, child], state_code: NE}
+      next_door: *next_door
+  output:
+    ne_exemptions: [342, 171]
+
+- name: Neighbor entry for work SSN before the parent
+  period: 2025
+  input:
+    people:
+      neighbor: *work
+      adult: *adult
+      child: *child
+    tax_units: &parent_returns_last
+      other: *other
+      family: *family
+    households: &parent_last
+      next_door: *next_door
+      home: *parent_home
+  output:
+    ne_exemptions: [171, 342]
+
+- name: Neighbor entry for child identification after the parent
+  period: 2025
+  input:
+    people:
+      adult: *adult
+      child: *child
+      neighbor: &identification {age: 36, employment_income: 20_000, meets_ctc_child_identification_requirements: true}
+    tax_units: *parent_returns
+    households: *parent_first
+  output:
+    ne_exemptions: [342, 171]
+
+- name: Neighbor entry for child identification before the parent
+  period: 2025
+  input:
+    people:
+      neighbor: *identification
+      adult: *adult
+      child: *child
+    tax_units: *parent_returns_last
+    households: *parent_last
+  output:
+    ne_exemptions: [171, 342]
