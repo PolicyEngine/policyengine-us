@@ -28,7 +28,12 @@ class ct_c4k_member(Variable):
         linked = ((first >= 0) & (units[first] == units)) | (
             (second >= 0) & (units[second] == units)
         )
-        separate_child = linked & (person.tax_unit.nb_persons() == 1)
+        # Filing alone or jointly with a spouse does not turn a linked
+        # adult child into a parent of the minor in another return.
+        couple = person.tax_unit.any(person("is_tax_unit_spouse", year)) & (
+            person.tax_unit.nb_persons() == 2
+        )
+        separate_child = linked & ((person.tax_unit.nb_persons() == 1) | couple)
         # An inferred tax role alone cannot identify a family in an
         # adult-only unit, including a prior year with missing child ages.
         grown = ~minor & (dependent | separate_child) & person.spm_unit.any(minor)
@@ -86,9 +91,9 @@ class ct_c4k_member(Variable):
         protected = (
             parent
             | may_be_parent
-            | spouse
+            | (spouse & ~(linked & couple))
             | cash_member
-            | person("is_household_head", year)
+            | (person("is_household_head", year) & ~separate_child)
             | (person("is_tax_unit_head", year) & ~separate_child)
             | person("ct_c4k_eligible_child", period)
         )

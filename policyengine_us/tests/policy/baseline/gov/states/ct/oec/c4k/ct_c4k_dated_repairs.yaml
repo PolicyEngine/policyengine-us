@@ -39,3 +39,48 @@
     spm_units: {payer: *third, paid: *bill2, free: *bill1}
     households: {payer: *home3, paid: *home2, free: *home1}
   output: {ct_c4k: [4200.0000, 7200.0000, 7200.0000]}
+
+# RCSA 17b-749-03 and -04(e)(2). The grown child's 30,000 farm
+# profit cannot qualify a nonworking parent on a pension. Without a
+# link keep the filer and subtract (24,000 + 30,000) x 5% from 9,600.
+- name: Linked grown household head and joint filer beside an unlinked head
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &farmers
+      a: &retired {age: 48, person_id: 101, pension_income: 24_000}
+      c: &young {<<: *baby, age: 4, parent_1_id: 101}
+      m: &farmer {age: 20, parent_1_id: 101, is_household_head: true, is_tax_unit_head: true, farm_operations_income: 30_000}
+      b: {<<: *retired, person_id: 102}
+      d: {<<: *young, parent_1_id: 102}
+      n: {<<: *farmer, parent_1_id: 102, is_household_head: false}
+      s: {age: 22, is_tax_unit_spouse: true}
+      e: {<<: *retired, person_id: 103}
+      f: {<<: *young, parent_1_id: 103}
+      g: {<<: *farmer, parent_1_id: 0}
+    tax_units: &farm_returns
+      a: {members: [a, c]}
+      m: {members: [m]}
+      b: {members: [b, d]}
+      n: {members: [n, s]}
+      e: {members: [e, f]}
+      g: {members: [g]}
+    spm_units:
+      head: &head {members: [a, c, m], ct_tfa_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      joint: &joint {<<: *head, members: [b, d, n, s]}
+      unknown: &unknown {<<: *head, members: [e, f, g]}
+    households:
+      head: &hh {<<: *home1, members: [a, c, m]}
+      joint: &jh {<<: *home1, members: [b, d, n, s]}
+      unknown: &uh {<<: *home1, members: [e, f, g]}
+  output: {ct_c4k: [0.0000, 0.0000, 6900.0000]}
+
+- name: Unlinked farmer before the joint filer and grown household head
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *farmers
+    tax_units: *farm_returns
+    spm_units: {unknown: *unknown, joint: *joint, head: *head}
+    households: {unknown: *uh, joint: *jh, head: *hh}
+  output: {ct_c4k: [6900.0000, 0.0000, 0.0000]}
