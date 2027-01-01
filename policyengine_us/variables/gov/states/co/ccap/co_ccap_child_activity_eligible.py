@@ -240,7 +240,8 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     counted = (rest > 0) & (rest >= possible)
     # Others on the child's return then don't matter, unless they report a
     # child of their own or an entry makes them the counted parent's spouse.
-    asked = (rest > 0) | (person.marital_unit.any(counted) & ~inferred)
+    counted_spouse = person.marital_unit.any(counted) & ~inferred
+    asked = (rest > 0) | counted_spouse
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     tax_unit = person.tax_unit.members_entity_id
     counted_active = np.zeros_like(has_filer)
@@ -259,7 +260,7 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
         )
         linked_active |= spouse & active[member]
         linked_blocking |= spouse & blocking[member]
-        reports = open_slot & (member >= 0) & counted[member]
+        reports = open_slot & (member >= 0) & (counted | counted_spouse)[member]
         reports &= active[member] & (age[member] >= age + PARENT_AGE_GAP)
         linked_active |= reports
         same_return = tax_unit[member] == tax_unit

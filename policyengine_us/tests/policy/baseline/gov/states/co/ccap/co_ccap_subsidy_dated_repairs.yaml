@@ -1,0 +1,36 @@
+- name: Medically excused claimant with a separately filing student spouse
+  period: 2026
+  input: &married
+    people: &couple
+      a: &excused {age: 35, own_children_in_household: 1, co_ccap_incapacitated: true}
+      b: &student {age: 34, is_full_time_college_student: true}
+      c: &child {age: 3, childcare_hours_per_day: 8}
+    spm_units: {one: &unit {members: [a, b, c], spm_unit_pre_subsidy_childcare_expenses: 8_400}}
+    tax_units: &apart {one: {members: [a, c]}, two: {members: [b]}}
+    marital_units: &marriage {one: {members: [a, b]}, two: {members: [c]}}
+    households: {one: &denver {members: [a, b, c], state_code: CO, county: DENVER_COUNTY_CO}}
+  # 3.111(D): the spouse studies. No income, so 12 x ($700 - $0).
+  output: {co_ccap_subsidy: 8400.0000}
+
+- name: Student spouses with an excused claimant first and an able claimant second
+  period: 2026
+  input: &two_couples
+    people: &six
+      <<: *couple
+      d: &able {age: 35, own_children_in_household: 1}
+      e: *student
+      f: *child
+    spm_units: {one: *unit, two: &second {<<: *unit, members: [d, e, f]}}
+    tax_units: {<<: *apart, three: {members: [d, f]}, four: {members: [e]}}
+    marital_units: {<<: *marriage, three: {members: [d, e]}, four: {members: [f]}}
+    households: &homes {one: *denver, two: {<<: *denver, members: [d, e, f]}}
+  # The first statement cannot excuse the inactive claimant next door.
+  output: {co_ccap_subsidy: [8400.0000, 0.0000]}
+
+- name: Student spouses with an able claimant first and an excused claimant second
+  period: 2026
+  input:
+    <<: *two_couples
+    people: {<<: *six, a: *able, d: *excused}
+  # Only the second claimant is excused for all 12 x $700.
+  output: {co_ccap_subsidy: [0.0000, 8400.0000]}
