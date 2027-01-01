@@ -1,0 +1,224 @@
+# January 2027, 469 NAC 2-009.09(C), (E). The $100 includes deemed income.
+# Where eligible, the modeled payment is $564 - ($100 - $20) = $484.
+- name: A second unmarried adult reports children but neither minor names them
+  period: 2027-01
+  input: &home
+    people:
+      parent: &parent
+        age: {2027: 35}
+        person_id: {2027: 1}
+        employment_income: {2027: 36_000}
+        bank_account_assets: {2027: 5_000}
+        own_children_in_household: {2027: 2}
+      adult: &adult
+        age: {2027: 34}
+        person_id: {2027: 2}
+        bank_account_assets: {2027: 2_500}
+        own_children_in_household: {2027: 2}
+      child: &child
+        age: {2027: 12}
+        person_id: {2027: 3}
+        parent_1_id: {2027: 1}
+        is_blind: {2027: true}
+        ssi: 0
+        ne_aabd_ssi_application_pending: true
+        ne_aabd_monthly_unearned_income: 100
+      sibling: &sibling
+        age: {2027: 9}
+        person_id: {2027: 4}
+        parent_1_id: {2027: 1}
+    marital_units: &separate
+      a: {members: [parent]}
+      b: {members: [adult]}
+      c: {members: [child]}
+      d: {members: [sibling]}
+    tax_units: &family
+      one: {members: [parent, adult, child, sibling]}
+    spm_units: *family
+    households:
+      one: {members: [parent, adult, child, sibling], state_code: NE}
+  output:
+    # Both parents would give $7,500 - $3,025 = $4,475. With incomplete
+    # links keep SSI's $5,000 - $2,000 = $3,000. Both exceed $2,000.
+    ne_aabd_countable_resources: [5000.0000, 2500.0000, 3000.0000, 0]
+    ne_aabd: [0, 0, 0, 0]
+
+- name: Both unmarried parents are named by both children
+  period: 2027-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      adult: *adult
+      child: {<<: *child, parent_2_id: {2027: 2}}
+      sibling: {<<: *sibling, parent_2_id: {2027: 2}}
+  output:
+    # $7,500 - ($3,000 + $25) = $4,475 exceeds $2,000.
+    ne_aabd_countable_resources: [5000.0000, 2500.0000, 4475.0000, 0]
+    ne_aabd: [0, 0, 0, 0]
+
+- name: An unrelated adult reports no children
+  period: 2027-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      adult: {age: {2027: 34}, person_id: {2027: 2}, bank_account_assets: {2027: 2_500}}
+      child: *child
+      sibling: *sibling
+  output:
+    # One parent and one sibling give $5,000 - $3,000 = $2,000.
+    ne_aabd_countable_resources: [5000.0000, 2500.0000, 2000.0000, 0]
+    ne_aabd: [0, 0, 484.0000, 0]
+
+- name: Two blind children share a parent and retain SSI redistribution
+  period: 2027-01
+  input: &single
+    people:
+      parent: &single_parent
+        <<: *parent
+        employment_income: {2027: 0}
+        bank_account_assets: {2027: 5_500}
+      child: *child
+      sibling:
+        <<: *child
+        age: {2027: 9}
+        person_id: {2027: 4}
+        bank_account_assets: {2027: 750}
+    marital_units:
+      a: {members: [parent]}
+      c: {members: [child]}
+      d: {members: [sibling]}
+    tax_units: &three
+      one: {members: [parent, child, sibling]}
+    spm_units: *three
+    households:
+      one: {members: [parent, child, sibling], state_code: NE}
+  output:
+    # SSI splits $5,500 - $2,000. $750 + $1,750 exceeds $2,000,
+    # so the older child is then tested against the entire $3,500.
+    ne_aabd_countable_resources: [5500.0000, 3500.0000, 2500.0000]
+    ne_aabd: [0, 0, 0]
+
+- name: Only one child is blind and the sibling has savings
+  period: 2027-01
+  input:
+    <<: *single
+    people:
+      parent: *single_parent
+      child: *child
+      sibling: {<<: *sibling, bank_account_assets: {2027: 750}}
+  output:
+    # $5,500 - $3,000 = $2,500 exceeds $2,000.
+    ne_aabd_countable_resources: [5500.0000, 2500.0000, 750.0000]
+    ne_aabd: [0, 0, 0]
+
+- name: Married parents and one minor sibling at the savings limit
+  period: 2027-01
+  input: &married
+    <<: *home
+    people: &members
+      parent: &earner {<<: *parent, bank_account_assets: {2027: 5_025}}
+      adult: {<<: *adult, bank_account_assets: {2027: 0}}
+      child: *child
+      sibling: *sibling
+    marital_units:
+      a: {members: [parent, adult]}
+      c: {members: [child]}
+      d: {members: [sibling]}
+  output:
+    # Two parents plus one sibling give $5,025 - ($3,000 + $25) = $2,000.
+    ne_aabd_countable_resources: [5025.0000, 0, 2000.0000, 0]
+    ne_aabd_eligible: [false, false, true, false]
+    ne_aabd: [0, 0, 484.0000, 0]
+
+- name: Married parents one cent below the savings limit
+  period: 2027-01
+  input:
+    <<: *married
+    people:
+      <<: *members
+      parent: {<<: *earner, bank_account_assets: {2027: 5_024.99}}
+  output:
+    # $5,024.99 - $3,025 = $1,999.99.
+    ne_aabd_countable_resources: [5024.9900, 0, 1999.9900, 0]
+    ne_aabd_eligible: [false, false, true, false]
+
+- name: Married parents one cent above the savings limit
+  period: 2027-01
+  input:
+    <<: *married
+    people:
+      <<: *members
+      parent: {<<: *earner, bank_account_assets: {2027: 5_025.01}}
+  output:
+    # $5,025.01 - $3,025 = $2,000.01.
+    ne_aabd_countable_resources: [5025.0100, 0, 2000.0100, 0]
+    ne_aabd_eligible: [false, false, false, false]
+
+- name: A calculated resource override cannot erase another household's savings
+  period: 2027-01
+  input:
+    people:
+      first:
+        bank_account_assets: {2027: 5_000}
+        age: {2027: 75}
+        ssi: 0
+        ne_aabd_ssi_application_pending: true
+        ne_aabd_monthly_unearned_income: 100
+      second:
+        age: {2027: 75}
+        ssi: 0
+        ne_aabd_ssi_application_pending: true
+        ne_aabd_monthly_unearned_income: 100
+        ne_aabd_countable_resources: 0
+    marital_units: &units
+      a: {members: [first]}
+      b: {members: [second]}
+    tax_units: *units
+    spm_units: *units
+    households:
+      a: {members: [first], state_code: NE}
+      b: {members: [second], state_code: NE}
+  output:
+    # The first applicant's $5,000 exceeds the $2,000 individual limit.
+    ne_aabd_eligible: [false, true]
+    ne_aabd: [0, 484.0000]
+
+- name: A 17-year-old reporting one child is still a minor
+  period: 2027-01
+  input: &young
+    <<: *home
+    people: &young_members
+      parent: *parent
+      adult: &young_person
+        <<: *adult
+        age: {2027: 17}
+        own_children_in_household: {2027: 1}
+      child: *child
+      sibling: *sibling
+  output:
+    # Only the linked sibling counts. $5,000 - $3,000 = $2,000.
+    ne_aabd_countable_resources: [5000.0000, 2500.0000, 2000.0000, 0]
+
+- name: An unnamed adult aged 18 reports one child
+  period: 2027-01
+  input:
+    <<: *young
+    people:
+      <<: *young_members
+      adult: {<<: *young_person, age: {2027: 18}}
+  output:
+    # At 18 the open link keeps SSI's $5,000 - $2,000 = $3,000.
+    ne_aabd_countable_resources: [5000.0000, 2500.0000, 3000.0000, 0]
+
+- name: An unnamed adult aged 19 reports one child
+  period: 2027-01
+  input:
+    <<: *young
+    people:
+      <<: *young_members
+      adult: {<<: *young_person, age: {2027: 19}}
+  output:
+    # SSI still counts $5,000 - $2,000 = $3,000.
+    ne_aabd_countable_resources: [5000.0000, 2500.0000, 3000.0000, 0]

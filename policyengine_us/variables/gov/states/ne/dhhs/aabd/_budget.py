@@ -1,6 +1,9 @@
 """Annual cents for Nebraska budget comparisons, before monthly display."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.ssi_resources_deemed_from_ineligible_parent import (
     _ssi_parental_resource_pool,
 )
@@ -70,17 +73,34 @@ def parental_cents(person, period, parameters):
     # 469 NAC 2-009.09(E). Only a shared co-resident parent establishes
     # sibling status. Count a full sibling once even if both parents match.
     minor = each_age_in_month(person, period) < 18
+    # A count without a link may identify another parent. A named
+    # parent's spouse is already included in that child's SSI pool.
+    named = np.zeros(person.count, dtype=bool)
+    for parent in (first, second):
+        named[parent[minor & (parent >= 0)]] = True
+    unlinked_adult = (
+        ~minor & ~named & (person("own_children_in_household", period.this_year) > 0)
+    )
+    spouse = _ssi_spouse_index(person, period)
+    incomplete = np.zeros(person.count, dtype=bool)
     rows = np.arange(person.count)
     siblings = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
+        partner = spouse[member]
+        counted_spouse = (partner >= 0) & ((partner == first) | (partner == second))
+        incomplete |= (member >= 0) & unlinked_adult[member] & ~counted_spouse
         shared = (
             (first >= 0) & ((first == first[member]) | (first == second[member]))
         ) | ((second >= 0) & ((second == first[member]) | (second == second[member])))
         siblings += (member >= 0) & (member != rows) & minor[member] & shared
 
-    total, parents, _ = _ssi_parental_resource_pool(
+    total, parents, pool = _ssi_parental_resource_pool(
         person, period, person("ssi_resources_for_deeming", period)
     )
+    # Nebraska does not specify how to split savings among several
+    # blind or disabled minors. Keep SSI's allocation for the entire pool.
+    children = minor & person("is_ssi_aged_blind_disabled", period.this_year)
+    multiple = np.bincount(pool[children], minlength=person.count)[pool] > 1
     p = parameters(period).gov.states.ne.dhhs.aabd.parental_allowance
     size = parents + siblings
     allowance = (
@@ -97,7 +117,8 @@ def parental_cents(person, period, parameters):
     # the state share, so half a cent is not perturbed by a float ratio.
     divisor = np.rint(federal_excess / where(federal > 0, federal * 100, 1))
     allocated = np.rint(excess / max_(1, divisor))
-    return where(linked & (federal > 0) & (divisor >= 1), allocated, cents(federal))
+    apply_allowance = linked & ~incomplete & ~multiple & (federal > 0) & (divisor >= 1)
+    return where(apply_allowance, allocated, cents(federal))
 
 
 def resources(person, period, parameters):

@@ -11,6 +11,8 @@ metadata:
   period: month
   propagate_metadata_to_children: true
   reference:
+    - title: Nebraska DHHS manual, 2-009.09, Deeming of resources of a parent
+      href: https://public-dhhs.ne.gov/nfocus/Manuals/NAC469/nac469/2_009_09__deeming_of_resources_of_a_parent.htm
     - title: Prior Nebraska Title 469 manual, 2-009.09
       href: https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=73
     - title: 469 NAC Chapter 2, § 009.09(E), June 6, 2022

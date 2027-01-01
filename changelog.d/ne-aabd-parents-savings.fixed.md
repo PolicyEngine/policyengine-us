@@ -1,1 +1,1 @@
-Corrected Nebraska AABD eligibility for blind or disabled children by allowing parents to keep more savings when minor siblings live with them.
+Applied Nebraska's higher AABD savings allowance when a blind or disabled child and minor siblings name a shared parent. The SSI calculation still applies when another adult outside the parental couple reports children but no minor names them, or when several blind or disabled minors share the same parents. If a second parent goes entirely unreported, the model can still pay $5,808 a year for a child who should receive nothing.
