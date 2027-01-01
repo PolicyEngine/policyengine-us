@@ -30,6 +30,30 @@
     # above 1014 monthly. Together each gets 12 x 1491 / 2.
     ssi: [11928, 0, 0, 8568, 11928, 0, 8946, 8946]
 
+- name: A spouse's business loss stays out of the claimant's budget in a month apart and without a residence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      housed: {age: 70, employment_income: 24_000}
+      farmer1: {age: 60, farm_operations_income: -12_000, ssi_household_separation_applies: {2026-04: true}}
+      homeless: {age: 70, employment_income: 24_000}
+      farmer2: {age: 60, farm_operations_income: -12_000}
+    marital_units: &loss_pairs
+      a: {members: [housed, farmer1]}
+      b: {members: [homeless, farmer2]}
+    tax_units: *loss_pairs
+    households:
+      a: {members: [housed, farmer1], state_code: TX}
+      b: {members: [homeless, farmer2], state_code: TX, is_homeless: true}
+  output:
+    # Together: 994 - (2000 - 1000 - 85)/2 = 536.50 (POMS SI 00820.210 B.2.c).
+    # On the claimant's own wages: 994 - (2000 - 85)/2 = 36.50.
+    ssi:
+      2026-03: [536.50, 0, 36.50, 0]
+      2026-04: [36.50, 0, 36.50, 0]
+      2026-05: [536.50, 0, 36.50, 0]
+
 - name: Temporary stay, move, effective separation and reunion
   period: 2026
   input:

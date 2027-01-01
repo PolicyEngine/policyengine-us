@@ -22,6 +22,21 @@
     # GA 9-5-0.111 and 9-4-3.1 give one couple grant less zero income.
     ca_ala_general_assistance: [548.0000, 548.0000]
 
+- name: Oregon takes a spouse's farm loss off the other's wages without a residence
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: {age: 70, employment_income: 6_000, ssi: 0}
+      farmer: {age: 70, farm_operations_income: -2_400, ssi: 0}
+    marital_units:
+      couple: {members: [earner, farmer]}
+    households:
+      home: {members: [earner, farmer], state_code: OR, is_homeless: true}
+  output:
+    # The financial group shares the loss (OAR 461-150-0095(2)): ($6,000 - $2,400) / 12.
+    or_ssp_countable_income: [300, 0]
+
 - name: Wyoming POWER pools both spouses' earnings allowances without a residence
   period: 2026-01
   input:

@@ -8,9 +8,11 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
     _apply_ssi_exclusions,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
-    ssi_earned_in_month,
     ssi_student_earnings,
     ssi_student_exclusion,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    ssi_budget_earned_in_month,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
     _spouse_filing_elsewhere,
@@ -162,7 +164,9 @@ def ssi_parental_deemed_income(
 
     def _earned_for(month):
         if earned_income is None:
-            return ssi_earned_in_month(
+            # SI 00820.210 B.2.c takes a parent's excess business loss off
+            # the earnings of the spouse in the home.
+            return ssi_budget_earned_in_month(
                 person, month, parent_wages=person("ssi_parent_monthly_wages", month)
             )
         if callable(earned_income):
@@ -170,14 +174,15 @@ def ssi_parental_deemed_income(
         return earned_income
 
     def _student_earned_for(month):
+        earned = _earned_for(month)
         if earned_income is None:
-            wages = person("ssi_parent_monthly_wages", month)
-            usual = person("ssi_student_earned_income", month)
-            if not np.any(wages >= 0):
+            usual = min_(person("ssi_student_earned_income", month), max_(0, earned))
+            entered = person("ssi_parent_monthly_wages", month) >= 0
+            if not np.any(entered):
                 return usual
-        counted = ssi_student_earnings(person, month, parameters, _earned_for(month))
+        counted = ssi_student_earnings(person, month, parameters, earned)
         if earned_income is None:
-            return where(wages >= 0, counted, usual)
+            return where(entered, counted, usual)
         return counted
 
     earned = _earned_for(period)

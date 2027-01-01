@@ -48,6 +48,28 @@
     # Housed, both on SSI: $1,582 - ($1,491 - $20) = $111.
     mn_msa: [0, 81, 0, 111, 81, 111]
 
+- name: A homeless couple without SSI takes one spouse's business loss off the other's wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $2,200 a month of wages ends SSI.
+      a1: {age: 70, employment_income: 26_400}
+      # Too many savings for SSI, but not for MSA (256D.425 subd. 2(b)).
+      a2: {age: 70, farm_operations_income: -12_000, bank_account_assets: 2_500}
+    marital_units: &farm_couple
+      a: {members: [a1, a2]}
+    tax_units: *farm_couple
+    spm_units: *farm_couple
+    households:
+      a: {members: [a1, a2], state_code: MN, is_homeless: true}
+  output:
+    ssi: [0, 0]
+    # $2,200 - $1,000 = $1,200 before deductions.
+    mn_msa_gross_income: [1_200, 0]
+    # $1,582 - ($1,200 - $85) / 2 = $1,024.50, half to each spouse.
+    mn_msa_person: [512.25, 512.25]
+
 - name: Homeless couples with one spouse on SSI count the other spouse's own income
   period: 2026-01
   absolute_error_margin: 0.01

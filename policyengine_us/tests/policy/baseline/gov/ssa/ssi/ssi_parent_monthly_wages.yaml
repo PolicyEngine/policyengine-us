@@ -43,6 +43,7 @@
 
 - name: Missing months retain the annual average while explicit wages replace only wages
   period: 2027
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -62,13 +63,45 @@
     households:
       a: {members: [parent, child]}
   output:
-    # 200 support exhausts the first two months. Then 100 premiums
-    # and 100 self-employment offset. (3801 or 2601 - 285)/2 - 1029.
+    # 200 support exhausts the first two months. SSI takes 7.65% off the 1200 of
+    # business profit (42 USC 411(a)(11)), which leaves 92.35 a month.
+    # (3801 or 2601 - 100 premiums + 92.35 - 200 - 85)/2 - 1029.
     ssi_unearned_income_deemed_from_ineligible_parent_monthly:
       2027-01: [0, 0]
       2027-02: [0, 0]
-      2027-03: [0, 729]
-      2027-04: [0, 129]
+      2027-03: [0, 725.175]
+      2027-04: [0, 125.175]
+
+- name: A parent's business loss comes off the month's entered wages of either parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner1: {age: 40, person_id: 1, employment_income: 60_000, ssi_parent_monthly_wages: {2026-01: 6_001, 2026-02: 0}}
+      farmer1: {age: 38, person_id: 2, farm_operations_income: -12_000}
+      child1: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_blind: true}
+      earner2: {age: 40, person_id: 4, employment_income: 60_000}
+      farmer2: {age: 38, person_id: 5, farm_operations_income: -12_000, ssi_parent_monthly_wages: {2026-01: 600}}
+      child2: {age: 10, person_id: 6, parent_1_id: 4, parent_2_id: 5, is_blind: true}
+    marital_units:
+      parents1: {members: [earner1, farmer1]}
+      child1: {members: [child1]}
+      parents2: {members: [earner2, farmer2]}
+      child2: {members: [child2]}
+    tax_units:
+      a: {members: [earner1, farmer1, child1]}
+      b: {members: [earner2, farmer2, child2]}
+    households:
+      a: {members: [earner1, farmer1, child1], state_code: TX}
+      b: {members: [earner2, farmer2, child2], state_code: TX}
+  output:
+    # The loss is 1000 a month (POMS SI 00820.210 B.2.c). The parents keep 1491.
+    # January: (6001 - 1000 - 85)/2 - 1491 = 967, and (5000 - 400 - 85)/2 - 1491.
+    # Without an entry: (5000 - 1000 - 85)/2 - 1491 = 466.50.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-01: [0, 0, 967, 0, 0, 766.50]
+      2026-02: [0, 0, 0, 0, 0, 466.50]
+      2026-03: [0, 0, 466.50, 0, 0, 466.50]
 
 - name: Student parent uses actual monthly wages for the exclusion
   period: 2027

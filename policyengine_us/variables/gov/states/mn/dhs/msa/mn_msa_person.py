@@ -126,7 +126,7 @@ class mn_msa_person(Variable):
             person,
             period.this_year,
             [
-                "ssi_earned_income",
+                "ssi_earned_income_after_spousal_loss",
                 "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
             ],
         )
@@ -144,6 +144,10 @@ class mn_msa_person(Variable):
         # does (256D.435 subd. 1). The couple's total takes one $20 disregard.
         homeless_couple = is_couple & person.household("is_homeless", period.this_year)
         own_fbr = homeless_couple & receives_ssi
+        # SSI keeps one homeless spouse's business loss from the other's earnings.
+        # The couple's total here takes it off.
+        loss = min_(person("ssi_earned_income", period.this_year), 0)
+        annual_earned = annual_earned + where(homeless_couple, loss, 0)
         annual_earned = where(own_fbr, 0, annual_earned)
         annual_unearned = where(own_fbr, ssi_fbr * MONTHS_IN_YEAR, annual_unearned)
         couple_earned = msa_couple_total(person, period.this_year, annual_earned)
