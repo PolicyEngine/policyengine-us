@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_outside_household import (
     is_outside_by_ids,
 )
@@ -117,6 +120,36 @@ def _parent_on_ssi_has_support(spm_unit, period):
     return spm_unit.any(ssi & grown_up & (support > excluded))
 
 
+def _blank_beside_an_entry(spm_unit, period, parameters):
+    """Whether another home's entry leaves this family without an answer it needs.
+
+    Once one home enters nd_tanf_is_stepparent, nd_tanf_stepparent_income or nd_ccap,
+    Core stores 0 for every other home. Then a stepparent's wages, or the payment of
+    CCAP, would count nowhere.
+    """
+    person = spm_unit.members
+    simulation = spm_unit.simulation
+    blank = spm_unit.filled_array(False)
+    if has_input_for_period(simulation, "nd_ccap", period):
+        answer = spm_unit("nd_tanf_ccap_pays_for_care", period)
+        blank = (
+            (spm_unit("nd_tanf_work_child_care_expenses", period) > 0)
+            & (answer == answer.possible_values.NOT_STATED)
+            & ~reported(spm_unit, "nd_ccap", period)
+        )
+    role = has_input_for_period(simulation, "nd_tanf_is_stepparent", period)
+    stored = "nd_tanf_stepparent_income"
+    if not role and not has_input_for_period(simulation, stored, period):
+        return blank
+    lost = is_stepparent_by_ids(person, period, parameters)
+    if not role:
+        left = income_left(person, period, parameters, lost, single_stepchild=True)
+        lost = lost & (left > 0) & (person(stored, period) == 0)
+    # This family's own entry of the stepparent settles the month.
+    entered = spm_unit.any(entered_stepparent(person, period))
+    return blank | (spm_unit.any(lost) & ~entered)
+
+
 def _parent_claim(spm_unit, period, parameters, stepparent, care):
     """Can the grant use the named parent's deduction without guessing a payer?"""
     person = spm_unit.members
@@ -177,6 +210,7 @@ def _payer_of_child_care_is_open(spm_unit, period, parameters):
     """
     person = spm_unit.members
     is_open = spm_unit.filled_array(False)
+    claimed = spm_unit.filled_array(False)
     for month in period.this_year.get_subperiods(MONTH):
         cost = spm_unit("nd_tanf_work_child_care_expenses", month)
         if not np.any(cost > 0):
@@ -193,10 +227,15 @@ def _payer_of_child_care_is_open(spm_unit, period, parameters):
         # An entry of the stepparent shows that the parent pays.
         unknown = unknown & ~spm_unit.any(entered_stepparent(person, month))
         if np.any(unknown):
-            unknown = unknown & ~_parent_claim(
-                spm_unit, month, parameters, stepparent, care
-            )
+            claim = _parent_claim(spm_unit, month, parameters, stepparent, care)
+            claimed = claimed | (unknown & claim)
+            unknown = unknown & ~claim
         is_open = is_open | unknown
+    if np.any(claimed):
+        # One month that another home's entry leaves blank keeps the full budget.
+        for month in period.this_year.get_subperiods(MONTH):
+            blank = _blank_beside_an_entry(spm_unit, month, parameters)
+            is_open = is_open | (claimed & blank)
     return is_open
 
 
@@ -266,6 +305,9 @@ class nd_tanf_budgets_stepfamily(Variable):
         "From April 2026, for wages alone with "
         "no other deductions, confirmation is unnecessary when the stepparent's "
         "excess covers the cost and income passes the test before care. "
+        "Such a family also stays in if another family in the run enters "
+        "nd_tanf_is_stepparent, nd_tanf_stepparent_income or nd_ccap and this one "
+        "doesn't, because the entry sets this family's own amount to 0. "
         "If the stepparent pays, enter what is left in "
         "nd_tanf_stepparent_income and no cost of child care. If the parent pays, "
         "enter nd_tanf_is_stepparent, and nd_tanf_is_left_out_child for a child of "
@@ -294,12 +336,14 @@ class nd_tanf_budgets_stepfamily(Variable):
     def formula_2026_01_01(spm_unit, period, parameters):
         # Establish membership without applying April's uncapped deduction.
         can = _can_leave_people_out_all_year(spm_unit, period, parameters)
-        cost = deductible_child_care(spm_unit, period)
-        if not np.any(cost > 0):
+        bill = spm_unit("nd_tanf_work_child_care_expenses", period)
+        if not np.any(bill > 0):
             return can
+        cost = deductible_child_care(spm_unit, period)
         step = is_stepparent_by_ids(spm_unit.members, period, parameters)
         claim = _parent_claim(spm_unit, period, parameters, step, cost)
-        return can & ((cost <= 0) | claim)
+        blank = _blank_beside_an_entry(spm_unit, period, parameters)
+        return can & ((bill <= 0) | (((cost <= 0) | claim) & ~blank))
 
     def formula_2026_04_01(spm_unit, period, parameters):
         return _can_leave_people_out_all_year(spm_unit, period, parameters)

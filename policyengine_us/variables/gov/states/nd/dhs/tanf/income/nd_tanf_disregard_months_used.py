@@ -19,8 +19,9 @@ class nd_tanf_disregard_months_used(Variable):
         "Months used before this month. Enter 12 or more after exhaustion. "
         "For a year, enter the months used before January. The model counts "
         "on from there. Enter single months if a month didn't count. If wages "
-        "end before six months in a row were used, the count starts again, so "
-        "enter 0 for the first month of the next wages, then 1 and so on. The "
+        "end before six months in a row were used, the count starts again, "
+        "except after quitting without good cause. So enter 0 for the first "
+        "month of the next wages, then 1 and so on. The "
         "months of a parent's spouse who isn't the child's parent change nothing. "
         "Omit or enter -1 to use the calendar month."
     )

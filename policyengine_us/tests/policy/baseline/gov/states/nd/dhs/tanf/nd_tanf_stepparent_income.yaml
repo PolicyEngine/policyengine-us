@@ -1775,3 +1775,152 @@
   output:
     # The model misses three deductions of $200 or $120 in the confirmed cases.
     nd_tanf: [4_128, 4_128, 1_821]
+
+# Another family's entry of nd_tanf_stepparent_income, nd_tanf_is_stepparent or nd_ccap
+# stores 0 for every family without one. A family with a claim then keeps the full budget.
+- name: Another family's entry for a stepfather doesn't take this spouse's wages out of the grant
+  period: 2026-07
+  input:
+    people:
+      mother1: *earns_180_now
+      stepfather1: &left_380 {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 21_096}, nd_tanf_stepparent_income: 380.34}
+      child1: *no_income_of_his
+      p3: &blank_650 {age: {2026: 30}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 7_800}}
+      s3: &blank_1125 {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 13_500}}
+      c3: &blank_child {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+    spm_units:
+      entry: &entry_unit {members: &entry_members [mother1, stepfather1, child1], nd_tanf_work_child_care_expenses: 0, nd_ccap: 0}
+      blank: &blank_unit
+        members: &blank_members [p3, s3, c3]
+        nd_tanf_work_child_care_expenses: {2026: 1_440}
+        nd_tanf_ccap_pays_for_care: {2026-01: PAYS, 2026-02: PAYS, 2026-03: PAYS, 2026-04: PAYS_NOTHING, 2026-05: PAYS_NOTHING, 2026-06: PAYS_NOTHING, 2026-07: PAYS_NOTHING, 2026-08: PAYS_NOTHING, 2026-09: PAYS_NOTHING, 2026-10: PAYS_NOTHING, 2026-11: PAYS_NOTHING, 2026-12: PAYS_NOTHING}
+    tax_units:
+      return_1: &entry_return {members: *entry_members}
+      return_3: &blank_return {members: *blank_members}
+    households:
+      home_1: &entry_home {members: *entry_members, state_code: {2026: ND}}
+      home_3: &blank_home {members: *blank_members, state_code: {2026: ND}}
+  output:
+    # $739 - $380.34. And the full budget: $962 - 65% of ($470 + $821.25) + $120.
+    # By law and alone it is $255: $739 - $298.25 - $305.50 + $120. Without the
+    # spouse's $298.25 it would be $553.
+    nd_tanf: [358, 242]
+
+- name: The spouse's wages also count if the family without an entry comes first
+  period: 2026-07
+  input:
+    people:
+      p3: *blank_650
+      s3: *blank_1125
+      c3: *blank_child
+      mother1: *earns_180_now
+      stepfather1: *left_380
+      child1: *no_income_of_his
+    spm_units: {blank: *blank_unit, entry: *entry_unit}
+    tax_units: {return_3: *blank_return, return_1: *entry_return}
+    households: {home_3: *blank_home, home_1: *entry_home}
+  output:
+    nd_tanf: [242, 358]
+
+- name: Another family's entry in a month without care keeps the full budget for the year
+  period: 2026-08
+  input:
+    people:
+      mother1: *earns_180_now
+      stepfather1: *left_380
+      child1: *no_income_of_his
+      p3: *blank_650
+      s3: *blank_1125
+      c3: *blank_child
+    spm_units:
+      entry: *entry_unit
+      blank:
+        members: *blank_members
+        nd_tanf_work_child_care_expenses: {2026-07: 120}
+        nd_tanf_ccap_pays_for_care: {2026-07: PAYS_NOTHING}
+    tax_units: {return_1: *entry_return, return_3: *blank_return}
+    households: {home_1: *entry_home, home_3: *blank_home}
+  output:
+    # $962 - $839.31, as before the claim. Without the spouse's wages: $433.
+    nd_tanf: [358, 122]
+
+- name: A March bill that CCAP pays in part keeps the full budget beside another family's entry
+  period: 2026-03
+  input:
+    people:
+      mother1: *earns_180_now
+      stepfather1: *left_380
+      child1: *no_income_of_his
+      p3: {age: {2026: 30}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 7_200}}
+      s3: {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 9_600}}
+      c3: *blank_child
+    spm_units:
+      entry: *entry_unit
+      blank:
+        members: *blank_members
+        nd_tanf_work_child_care_expenses: {2026-03: 10}
+        nd_tanf_ccap_pays_for_care: {2026-03: PAYS}
+    tax_units: {return_1: *entry_return, return_3: *blank_return}
+    households: {home_1: *entry_home, home_3: *blank_home}
+  output:
+    # $962 - 50% of ($420 + $584) = $460. Alone and by law $468: $739 - $61 - $210.
+    # Without the spouse's $61 it would be $529.
+    nd_tanf: [358, 460]
+
+- name: The entry of another stepfather doesn't leave the couple's own child out in March
+  period: 2026-03
+  input:
+    people:
+      mother1: *earns_180_now
+      stepfather1: {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 21_096}, nd_tanf_is_stepparent: true, nd_tanf_stepparent_income: 380.34}
+      child1: *no_income_of_his
+      p3: {age: {2026: 30}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 10_800}}
+      s3: {age: {2026: 32}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 12_000}}
+      c3: *blank_child
+      common3: {age: {2026: 3}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    spm_units:
+      entry: *entry_unit
+      blank:
+        members: &blank_four [p3, s3, c3, common3]
+        nd_tanf_work_child_care_expenses: {2026-03: 10}
+        nd_tanf_ccap_pays_for_care: {2026-03: PAYS}
+    tax_units: {return_1: *entry_return, return_3: {members: *blank_four}}
+    households: {home_1: *entry_home, home_3: {members: *blank_four, state_code: {2026: ND}}}
+  output:
+    # All four stay in: $1,175 - 50% of ($657 + $730) = $481. By law $410: $739 - $328.50.
+    # With both spouses in and the younger child out it would be $268.
+    nd_tanf: [358, 481]
+
+- name: CCAP's payment leaves nothing to take off for a stepfamily alone
+  period: 2026-07
+  input: &ccap_pays_modeled
+    people: &ccap_people
+      p3: *blank_650
+      s3: *blank_1125
+      c3: {<<: *blank_child, nd_ccap_provider_type: {2026: CENTER}, childcare_hours_per_week: {2026: 20}}
+    spm_units:
+      blank: &ccap_unit
+        members: *blank_members
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_440}
+        nd_tanf_work_child_care_expenses: {2026-07: 120}
+    tax_units: {return_3: *blank_return}
+    households: {home_3: *blank_home}
+  output:
+    # CCAP would pay the $120. $739 - $298.25 - $305.50.
+    nd_tanf: 135
+
+- name: Another family's CCAP entry of 0 keeps the full budget of a family without one
+  period: 2026-07
+  input:
+    people:
+      <<: *ccap_people
+      parent4: {age: {2026: 30}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 12_000}}
+      child4: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}}
+    spm_units:
+      blank: *ccap_unit
+      entry: {members: &entry_two [parent4, child4], nd_tanf_work_child_care_expenses: 120, nd_ccap: 0}
+    tax_units: {return_3: *blank_return, return_4: {members: *entry_two}}
+    households: {home_3: *blank_home, home_4: {members: *entry_two, state_code: {2026: ND}}}
+  output:
+    # $242 as before the claim, not $255. And $739 - 65% of $730 + $120.
+    nd_tanf: [242, 384]
