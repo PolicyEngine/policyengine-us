@@ -2,6 +2,9 @@ import numpy as np
 from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported as has_entry
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
+    nv_ccdp_child_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -67,7 +70,7 @@ class nv_tanf_dependent_care_deduction(Variable):
         out_of_pocket = childcare
         if childcare.any():
             out_of_pocket = nv_tanf_childcare_after_reimbursement(
-                spm_unit, period, childcare, reported
+                spm_unit, period, parameters, childcare, reported
             )
         adult_care = max_(person("care_expenses", period), 0)
         # A-300 excludes reported SSI recipients even for a qualified bill.
@@ -104,7 +107,9 @@ class nv_tanf_dependent_care_deduction(Variable):
         return deduction
 
 
-def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare, reported):
+def nv_tanf_childcare_after_reimbursement(
+    spm_unit, period, parameters, childcare, reported
+):
     year = period.this_year
     general = has_entry(spm_unit, "child_care_subsidies", year)
     nevada = has_entry(spm_unit, "nv_child_care_subsidies", year)
@@ -128,6 +133,8 @@ def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare, reported)
     # A lower net cost outside CCDP coverage cannot use up Nevada aid.
     # A reported zero can also mean none of the care was necessary.
     covered = person("nv_ccdp_eligible_child", period)
+    if period.start >= instant("2024-07-01"):
+        covered = nv_ccdp_child_in_month(person, period, parameters)
     settled = reported > 0
     reimbursement = np.zeros(spm_unit.count)
     if nevada.any():
@@ -170,6 +177,14 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     adult = person("age_in_month", period) >= adult_age
     passive = max_(person("passive_partnership_s_corp_income", year), 0)
     weekly = person("weekly_hours_worked_before_lsr", year)
+    weekly_answer = has_entry(person, "weekly_hours_worked", year)
+    # The public name also matches pre-response entries. Only read it
+    # when supplied directly, to avoid calculating a labor supply response.
+    if nv_tanf_has_input(person, "weekly_hours_worked", year):
+        direct = weekly_answer & ~has_entry(
+            person, "weekly_hours_worked_before_lsr", year
+        )
+        weekly = where(direct, person("weekly_hours_worked", year), weekly)
     monthly = person("monthly_hours_worked", year)
     program = person("is_in_work_program", period)
     works = (
@@ -188,6 +203,7 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     )
     studies = (
         person("is_full_time_student", year)
+        | person("is_in_k12_school", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)
         | person("is_in_secondary_school", year)
@@ -205,7 +221,7 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     # Missing hours and program participation can hide training. Only
     # this parent's own zero or false answer supports availability.
     answered = (
-        (has_entry(person, "weekly_hours_worked", year) & (weekly == 0))
+        (weekly_answer & (weekly == 0))
         | (has_entry(person, "monthly_hours_worked", year) & (monthly == 0))
         | (has_entry(person, "is_in_work_program", period) & ~program)
     )
@@ -220,13 +236,9 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     # With no links, infer parents only on a return without a third adult.
     tax = person.tax_unit
     couple = person("is_tax_unit_head_or_spouse", year)
-    # A shared return does not override an outside adult's explicit
-    # zero child count and lack of support duty. Parent IDs above control.
-    outside = (
-        person("nv_tanf_exclude_outside_earnings", period)
-        & has_entry(person, "own_children_in_household", year)
-        & (person("own_children_in_household", year) == 0)
-    )
+    # A shared return alone cannot establish parenthood for an outside
+    # adult without a support duty. Parent IDs above control.
+    outside = person("nv_tanf_exclude_outside_earnings", period)
     no_ids = (person("parent_1_id", year) == 0) & (person("parent_2_id", year) == 0)
     by_return = (
         no_ids

@@ -852,7 +852,8 @@
       second: &other120 {<<: *nv120, members: *def}
   # MS 210 excludes age 14. All 120 pays the younger bill. Floor
   # 386 - (390 - 90) + 0.01 to 86 ($1032 yearly). At 12, a net
-  # cent implies 119.99 reimbursed, leaving 119.99 + 0.01 deductible.
+  # cent could also reflect unnecessary care. The estimate assigns
+  # 119.99 of aid to that bill, leaving 119.99 + 0.01 deductible.
   output:
     nv_tanf_dependent_care_deduction: [0.0100, 120.0000]
     nv_tanf: [86, 206]
@@ -914,3 +915,153 @@
   output:
     nv_tanf_dependent_care_deduction: [0.0000, 199.0000]
     nv_tanf: [106, 305]
+
+- name: Care closing - K-12 parent beside a full-time student
+  period: 2026-04
+  input: &school_pair
+    <<: *unknown_activity
+    people:
+      a: {<<: *worker, age: {2026: 21}}
+      b: {<<: *parent, age: {2026: 19}, is_in_k12_school: {2026: true}}
+      c: {<<: *child, age: {2026: 1}}
+      d: *worker
+      e: {<<: *parent, is_full_time_student: {2026: true}}
+      f: *child
+  # A-660.2 requires care during school in either order. C-140 gives
+  # 386 - (4800 / 12 - 90) + 2400 / 12 = 276 per month for both.
+  output: &school_grants
+    nv_tanf_dependent_care_deduction: [200.0000, 200.0000]
+    nv_tanf: [276.0000, 276.0000]
+
+- name: Care closing - full-time student before K-12 parent
+  period: 2026-04
+  input: {<<: *school_pair, spm_units: {second: *unpaid, first: *unit}}
+  output: *school_grants
+
+- name: Care closing - outside adult without a child count beside an available parent
+  period: 2026-04
+  input: &outside_pair
+    <<: *unknown_activity
+    people:
+      a: {age: {2026: 35}, employment_income_before_lsr: {2026: 4620}}
+      b:
+        <<: *parent
+        age: {2026: 33}
+        nv_tanf_is_assistance_unit_member: false
+        nv_tanf_support_status: OUTSIDE_NO_DUTY
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 1620}}
+      d: *worker
+      e: *parent
+      f: *child
+  # A-630 excludes the outside adult. A-660.2 and C-140 give
+  # 320 - (4620 / 12 - 90) + 1620 / 12 = 160 in either order.
+  # An available parent leaves 386 - (4800 / 12 - 90) = 76.
+  output:
+    nv_tanf_dependent_care_deduction: [135.0000, 0.0000]
+    nv_tanf: [160.0000, 76.0000]
+
+- name: Care closing - available parent before outside adult without a child count
+  period: 2026-04
+  input: {<<: *outside_pair, spm_units: {second: *unpaid, first: *unit}}
+  output:
+    nv_tanf_dependent_care_deduction: [0.0000, 135.0000]
+    nv_tanf: [76.0000, 160.0000]
+
+- name: Care closing - one direct weekly hour beside zero pre-response hours
+  period: 2026-04
+  input: &direct_pair
+    <<: *unknown_activity
+    people:
+      a: *worker
+      b: {<<: *blank_parent, weekly_hours_worked: {2026: 1}}
+      c: *child
+      d: *worker
+      e: *parent
+      f: *child
+  # A-660.2 and C-140 in both orders give 386 - (400 - 90) = 76
+  # at zero hours and 76 + 2400 / 12 = 276 for unpaid work.
+  output:
+    nv_tanf_dependent_care_deduction: [200.0000, 0.0000]
+    nv_tanf: [276.0000, 76.0000]
+
+- name: Care closing - zero pre-response hours before one direct weekly hour
+  period: 2026-04
+  input: {<<: *direct_pair, spm_units: {second: *unpaid, first: *unit}}
+  output:
+    nv_tanf_dependent_care_deduction: [0.0000, 200.0000]
+    nv_tanf: [76.0000, 276.0000]
+
+- name: Care closing - thirteenth birthday during certification beside redetermination
+  period: 2026-04
+  input: &certificate_pair
+    people:
+      a: *worker
+      b: &bill160 {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 1920}}
+      c: &certified_birthday
+        <<: *bill160
+        age: {2026: 13}
+        monthly_age: {2026-01: 12}
+        nv_tanf_qualified_dependent_care_expenses: 0
+      d: &older160 {<<: *bill160, age: {2026: 14}}
+      e: *worker
+      f: *bill160
+      g: *certified_birthday
+      h: *older160
+    tax_units:
+      first: {members: &abcd [a, b, c, d]}
+      second: {members: &efgh [e, f, g, h]}
+    households:
+      first: {members: *abcd, state_code: {2026: NV}}
+      second: {members: *efgh, state_code: {2026: NV}}
+    spm_units:
+      first: &continuing {members: *abcd, nv_ccdp_in_certification_period: true, nv_child_care_subsidies: {2026: 3840}}
+      second: &renewal {<<: *continuing, members: *efgh, nv_ccdp_in_certification_period: false}
+  # MS 210 preserves January age 12 during certification. The 3840 / 12
+  # pays two 160 bills. A-660.2 and C-140 leave 452 - 310 + 160 = 302.
+  # At renewal only age 4 is covered. The estimate splits the remaining
+  # 160 equally, leaving 80 at age 14 and 452 - 310 + 80 = 222.
+  output:
+    nv_tanf_dependent_care_deduction: [160.0000, 80.0000]
+    nv_tanf: [302.0000, 222.0000]
+
+- name: Care closing - redetermination before continuing certificate
+  period: 2026-04
+  input: {<<: *certificate_pair, spm_units: {second: *renewal, first: *continuing}}
+  output:
+    nv_tanf_dependent_care_deduction: [80.0000, 160.0000]
+    nv_tanf: [222.0000, 302.0000]
+
+- name: Care closing - annual coverage in June 2024
+  period: 2024-06
+  input: &coverage_change
+    people:
+      a: {age: {2024: 30}, employment_income_before_lsr: {2024: 4800}}
+      b: &bill2024 {age: {2024: 4}, pre_subsidy_childcare_expenses: {2024: 1920}}
+      c:
+        <<: *bill2024
+        age: {2024: 13}
+        monthly_age: {2024-01: 12}
+        nv_tanf_qualified_dependent_care_expenses: 0
+      d: {<<: *bill2024, age: {2024: 14}}
+    tax_units: {joint: {members: *abcd}}
+    households: {home: {members: *abcd, state_code: {2024: NV}}}
+    spm_units:
+      unit:
+        members: *abcd
+        nv_ccdp_in_certification_period: {2024-06: true, 2024-07: true, 2024-08: true}
+        nv_child_care_subsidies: {2024: 3840}
+  # Before July, annual age excludes 13. After paying 160 for age 4,
+  # the estimate leaves 160 - (320 - 160) / 2 = 80 at age 14.
+  output: {nv_tanf_dependent_care_deduction: 80.0000}
+
+- name: Care closing - monthly coverage begins in July 2024
+  period: 2024-07
+  input: *coverage_change
+  # MS 210 keeps age 13 covered in July and August. Both covered bills
+  # use 3840 / 12, leaving 1920 / 12 at age 14 under A-660.2.
+  output: {nv_tanf_dependent_care_deduction: 160.0000}
+
+- name: Care closing - monthly coverage continues in August 2024
+  period: 2024-08
+  input: *coverage_change
+  output: {nv_tanf_dependent_care_deduction: 160.0000}
