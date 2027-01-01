@@ -1,0 +1,190 @@
+# 20 CFR 416.1165(d)-(e). Count parental income through the birthday month.
+# https://www.ssa.gov/oact/cola/SSIamts.html
+- name: High wages prevent payment through June
+  period: 2026
+  input: &home
+    people:
+      parent: &high {age: 43, person_id: 1, employment_income: 60_000}
+      child: &june
+        <<: &child
+          age: 18
+          person_id: 2
+          parent_1_id: 1
+          meets_ssi_disability_criteria: true
+          is_full_time_student: false
+        monthly_age: &ages
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      adult: {members: [parent]}
+      youth: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: NM}
+  output:
+    # (5,000 - 20 - 65) / 2 - 994 - 20 > 994, then 6 x 994.
+    ssi: [0.0000, 5_964.0000]
+
+- name: Partial payment through June with yearly age 18
+  period: 2026
+  input: &partial
+    <<: *home
+    people:
+      parent: &parent {<<: *high, employment_income: 36_000}
+      child: *june
+  output: &six_months
+    # (3,000 - 20 - 65) / 2 - 994 = 463.50. Six months each at 550.50 and 994.
+    ssi: [0.0000, 9_267.0000]
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly:
+      2026-05: [0.0000, 463.5000]
+      2026-06: [0.0000, 463.5000]
+      2026-07: [0.0000, 0.0000]
+
+- name: Same June birthday with yearly age 17
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: &teen {<<: *june, age: 17}
+  output: *six_months
+
+- name: The younger sibling takes the whole share starting in July
+  period: 2026
+  input:
+    people:
+      parent: *high
+      child: *june
+      sibling: {<<: *child, age: 10, person_id: 3}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    marital_units:
+      adult: {members: [parent]}
+      youth: {members: [child]}
+      younger: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NM}
+  output:
+    # Each gets 6 x (994 - 1,463.50 / 2 + 20). Only the older gets 6 x 994 more.
+    ssi: [0.0000, 7_657.5000, 1_693.5000]
+
+- name: Yearly age 18 without monthly ages
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: *parent, child: *child}
+  output: &full
+    ssi: [0.0000, 11_928.0000]  # 12 x 994
+
+- name: Yearly age 17 without monthly ages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, age: 17}
+  output:
+    ssi: [0.0000, 6_606.0000]  # 12 x 550.50
+
+- name: Already 18 in every recorded month
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        monthly_age: {<<: *ages, 2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18}
+  output: *full
+
+- name: Marriage excludes the child from deeming
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *high
+      child: {<<: *june, is_ssi_married: true}
+  output: *full
+
+- name: Home care waiver excludes the child from deeming
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *high
+      child: {<<: *june, ssi_resource_deeming_waiver: true}
+  output: *full
+
+- name: Entered zero deemed income takes precedence
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *june, ssi_unearned_income_deemed_from_ineligible_parent: 0}
+  output: *full
+
+- name: One June birthday alongside a child with yearly age only
+  period: 2026
+  input: &both
+    people:
+      parent: *parent
+      child: *june
+      other: &other {<<: *parent, person_id: 3}
+      younger: &younger {<<: *child, age: 17, person_id: 4, parent_1_id: 3}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other, younger]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other]}
+      d: {members: [younger]}
+    households:
+      first: {members: [parent, child], state_code: NM}
+      second: {members: [other, younger], state_code: NM}
+  output:
+    ssi: [0.0000, 9_267.0000, 0.0000, 6_606.0000]
+
+- name: Yearly age only first, June birthday second
+  period: 2026
+  input:
+    <<: *both
+    people:
+      other: *other
+      younger: *younger
+      parent: *parent
+      child: *june
+    tax_units:
+      first: {members: [other, younger]}
+      second: {members: [parent, child]}
+    households:
+      first: {members: [other, younger], state_code: NM}
+      second: {members: [parent, child], state_code: NM}
+  output:
+    ssi: [0.0000, 6_606.0000, 0.0000, 9_267.0000]
+
+- name: Illinois medically needy parental interest still uses yearly age after June
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 43, person_id: 1, taxable_interest_income: 14_400}
+      child: *teen
+    households:
+      home: {members: [parent, child], state_code: IL}
+  output:
+    # SSI excludes interest. Illinois counts 14,400 / 12 - 20 - 994 - 20.
+    medicaid_medically_needy_ssi_countable_income_monthly:
+      2026-07: [0.0000, 166.0000]

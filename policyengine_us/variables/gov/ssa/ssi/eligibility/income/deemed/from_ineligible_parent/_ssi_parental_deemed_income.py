@@ -29,6 +29,11 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligi
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_eligible_apart_from_means,
+    _ssi_is_married,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.is_ssi_resource_deeming_child import (
+    _aged_18_in_an_earlier_month,
+    _child_by_month,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
@@ -38,10 +43,13 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_
 )
 
 
-def ssi_parental_deeming_recipients(person, period):
+def ssi_parental_deeming_recipients(person, period, *, children=None):
     """Children among whom SSI divides a parent's deemed income."""
+    # Medicaid calls this directly with the yearly child definition.
+    if children is None:
+        children = person("is_child", period)
     # The means tests depend on deeming. Use SSI status before those tests.
-    return _ssi_eligible_apart_from_means(person, period) & person("is_child", period)
+    return _ssi_eligible_apart_from_means(person, period) & children
 
 
 def _child_deeming_limit(person, period, parameters, child_support_excluded=True):
@@ -104,15 +112,36 @@ def ssi_parental_deemed_income(
     per person taken once from the deeming parents' combined earnings.
     """
     federal_recipients = recipients is None and deeming_children is None
-    if recipients is None:
+    year = period.this_year
+    if federal_recipients:
+        # 20 CFR 416.1165 includes the month in which the child reaches 18.
+        children = _child_by_month(person, period)
+        if np.any(children):
+            children = children & ~_aged_18_in_an_earlier_month(person, period)
+        recipients = ssi_parental_deeming_recipients(person, period, children=children)
+        changed = children != person("is_child", year)
+    elif recipients is None:
         recipients = ssi_parental_deeming_recipients(person, period)
     tax_unit = person.tax_unit
-    year = period.this_year
     ineligible_parent = person("is_ssi_ineligible_parent", year)
     federal_children = deeming_children is None
     if federal_children:
+        if federal_recipients and np.any(changed):
+            deeming_children = (
+                children
+                & ~_ssi_is_married(person, year)
+                & ~person("is_household_head", year)
+            )
+            if annual_input(person, period, "is_ssi_ineligible_parent") is None:
+                ineligible_parent = where(
+                    person.household.any(changed),
+                    _ssi_ineligible_parent(person, year, parameters, deeming_children),
+                    ineligible_parent,
+                )
+        else:
+            deeming_children = _ssi_parental_deeming_child(person, year)
         # 42 USC 1382c(f)(2)(B) waives both income and resource deeming.
-        deeming_children = _ssi_parental_deeming_child(person, year) & ~person(
+        deeming_children = deeming_children & ~person(
             "ssi_resource_deeming_waiver", period
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
@@ -128,7 +157,7 @@ def ssi_parental_deemed_income(
             barred = person("ssi_public_institution_exclusion_applies", period)
             ineligible_parent = ineligible_parent & ~barred
             if (
-                np.any(barred)
+                np.any(barred | changed)
                 and annual_input(person, period, "ssi_ineligible_parent_allocation")
                 is None
             ):
@@ -136,7 +165,7 @@ def ssi_parental_deemed_income(
                     person, period, parameters, ineligible_parent
                 )
                 parental_allowance = where(
-                    person.household.any(barred),
+                    person.household.any(barred | changed),
                     tax_unit.sum(allowance) / MONTHS_IN_YEAR,
                     parental_allowance,
                 )
