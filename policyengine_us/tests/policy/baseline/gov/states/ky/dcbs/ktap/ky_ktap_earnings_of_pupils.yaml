@@ -225,7 +225,7 @@
   input: {<<: *home, people: {<<: *people, a: {<<: *out, employment_income: 6_000}}}
   output: {ky_ktap: 2_555.8500}  # 500 - 175 = 325. Pay 6 × 55% × (468.50 + 306).
 
-- name: Everybody has the website's false on secondary school
+- name: Everybody in the home is entered as out of secondary school
   period: 2026
   input:
     <<: *home
@@ -233,7 +233,7 @@
       p: {age: 35, is_in_secondary_school: false}
       a: *out
       b: {age: 8, is_in_secondary_school: false}
-  output: *full  # A false for the whole home is no answer. Pay 12 × 341.
+  output: *reduced  # Count the child's wages. Pay 6 × 55% × (518.50 + 406).
 
 - name: A 16-year-old out of secondary school and a pupil of 17
   period: 2026
@@ -243,7 +243,7 @@
       p: {age: 35, is_in_secondary_school: false}
       a: *out
       b: {age: 17, is_in_secondary_school: true}
-  output: *reduced  # Somebody answered. Pay 6 × 55% × (518.50 + 406).
+  output: *reduced  # Count the first child's wages. Pay 6 × 55% × (518.50 + 406).
 
 - name: A 15-year-old who isn't in secondary school
   period: 2026
@@ -371,3 +371,40 @@
       two: {members: [q, s, d], state_code: KY}
       one: {members: [h, w, k], state_code: KY}
   output: {ky_ktap: [4_092.0000, 3_050.8500]}  # The same two grants.
+
+- name: A parent and a 17-year-old who has left school both answer
+  period: 2026
+  input:
+    people:
+      p: {age: 35, is_in_secondary_school: false}
+      a: {age: 17, employment_income: 13_200, is_in_secondary_school: false}
+    tax_units: {one: {members: [p, a]}}
+    spm_units: {one: {members: [p, a]}}
+    households: {one: {members: [p, a], state_code: KY}}
+  output: {ky_ktap: 0.0000}  # Gross pay of 1,100 a month is over the limit of 1,021 for two.
+
+- name: A home where everybody is out of secondary school before a pupil's home
+  period: 2026
+  input:
+    <<: *both
+    people:
+      p: {age: 35, is_in_secondary_school: false}
+      a: *out
+      b: {age: 8, is_in_secondary_school: false}
+      q: *parent
+      c: *worker
+      d: *young
+  output: {ky_ktap: [3_050.8500, 4_092.0000]}  # Count only the first child's wages.
+
+- name: A pupil's home before a home where everybody is out of secondary school
+  period: 2026
+  input:
+    <<: *both
+    people:
+      p: *parent
+      a: *worker
+      b: *young
+      q: {age: 35, is_in_secondary_school: false}
+      c: *out
+      d: {age: 8, is_in_secondary_school: false}
+  output: {ky_ktap: [4_092.0000, 3_050.8500]}  # Count only the second child's wages.

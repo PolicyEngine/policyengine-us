@@ -23,10 +23,9 @@ class ky_ktap_attends_school(Variable):
     documentation = (
         "A child aged 5 to 17 counts as attending school unless is_in_k12_school "
         "is entered as false or ky_ktap_has_left_school as true. At 16 and 17, "
-        "is_in_secondary_school entered as false says the same, unless everybody "
-        "in the home has false there, as on the website. A minor who is entered "
-        "as the head or spouse of a return or as no child, has a child or is "
-        "the oldest in the home needs an entry."
+        "is_in_secondary_school entered as false says the same. A minor who is "
+        "entered as the head or spouse of a return or as no child, has a child "
+        "or is the oldest in the home needs an entry."
     )
     definition_period = MONTH
     reference = (
@@ -58,12 +57,9 @@ class ky_ktap_attends_school(Variable):
             | (linked_child_count(person, year) > 0)
             | (age == person.spm_unit.max(age))
         )
-        # The website enters false for everybody, so a false on secondary school
-        # is an answer only if somebody in the home has true or no entry.
         secondary = person("is_in_secondary_school", year)
         answered = has_entry(person, "is_in_secondary_school", period)
-        filled_in = person.spm_unit.any(secondary | ~answered)
-        denied = (age >= SECONDARY_SCHOOL_AGE) & answered & ~secondary & filled_in
+        denied = (age >= SECONDARY_SCHOOL_AGE) & answered & ~secondary
         entered = has_entry(person, "is_in_k12_school", period)
         pupil = in_k12_school(person, period) & (entered | ~(caretaker | denied))
         pupil = pupil & ~left_school(person, period)
