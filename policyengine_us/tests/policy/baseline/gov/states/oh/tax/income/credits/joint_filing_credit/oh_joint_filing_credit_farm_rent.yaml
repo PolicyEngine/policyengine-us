@@ -1,0 +1,298 @@
+# R.C. 5747.05(E)(1), Ohio IT 1040 instructions (2021 and 2025), line 12.
+# Each spouse needs $500 excluding rent. For these credits T = AGI - 3,800.
+# 2021 tax = 2,304.4045 + (T - 88,450) * 3.688%.
+# 2022 tax = 2,400.748 + (T - 92,150) * 3.688%.
+
+- name: A. Farm rent alone does not qualify a spouse.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      head: &head {age: 45, employment_income: 100_000}
+      spouse: &rent {age: 45, farm_rent_income: 5_000}
+    tax_units: {couple: {members: [head, spouse]}}
+    households: {home: {members: [head, spouse], state_code: OH}}
+  output:
+    # 5,000 - 5,000 = 0, below 500.
+    oh_joint_filing_credit_qualifying_income: [100_000.0000, 0.0000]
+    oh_joint_filing_credit: 0.0000
+
+- name: A with the farm rent paid to the first spouse.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {head: *rent, spouse: *head}
+  output:
+    # The first spouse has 5,000 - 5,000 = 0.
+    oh_joint_filing_credit: 0.0000
+
+- name: B. Farm rent alongside exempt interest.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      head: &higher {age: 45, employment_income: 102_000}
+      spouse: {age: 45, farm_rent_income: 900, tax_exempt_interest_income: 950}
+  output:
+    # Exempt interest is outside AGI, leaving 900 - 900 = 0.
+    oh_joint_filing_credit: 0.0000
+
+- name: C. Farm rental loss alongside capital gain distributions.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      head: *higher
+      spouse: &distribution {age: 45, employment_income: 1_000, farm_rent_income: -800, non_sch_d_capital_gains: 900}
+  output:
+    # 1,100 + 800 - 900 = 1,000 qualifies. T = 99,300. Credit = 5% of 2,704.5525.
+    oh_joint_filing_credit: 135.2276
+
+- name: D. A deductible farm rental loss leaves wages intact.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &loss_home
+    <<: *home
+    people:
+      head: *head
+      spouse: &loss {age: 45, employment_income: 1_000, farm_rent_income: -800}
+  output:
+    # 200 + 800 = 1,000 qualifies. T = 96,400. Credit = 5% of 2,557.488.
+    oh_joint_filing_credit: 127.8744
+
+- name: Only wages count at the threshold beside positive or negative farm rent.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: *head
+      s1: {<<: *rent, employment_income: 499.99}
+      h2: *head
+      s2: {<<: *rent, employment_income: 500}
+      h3: *head
+      s3: {<<: *rent, employment_income: 500.01}
+      h4: *head
+      s4: {<<: *loss, employment_income: 499.99}
+      h5: *head
+      s5: {<<: *loss, employment_income: 500}
+      h6: *head
+      s6: {<<: *loss, employment_income: 500.01}
+    tax_units:
+      a: &a {members: [h1, s1]}
+      b: &b {members: [h2, s2]}
+      c: &c {members: [h3, s3]}
+      d: &d {members: [h4, s4]}
+      e: &e {members: [h5, s5]}
+      f: &f {members: [h6, s6]}
+    households:
+      a: &ha {<<: *a, state_code: OH}
+      b: &hb {<<: *b, state_code: OH}
+      c: &hc {<<: *c, state_code: OH}
+      d: &hd {<<: *d, state_code: OH}
+      e: {<<: *e, state_code: OH}
+      f: {<<: *f, state_code: OH}
+  output:
+    # At 500, T = 101,700 or 95,900. Take 5% of 2,752.952 or 2,539.048.
+    # One extra cent adds 0.01 * 3.688% * 5%, below 0.00005.
+    oh_joint_filing_credit_eligible: [false, true, true, false, true, true]
+    oh_joint_filing_credit: [0.0000, 137.6476, 137.6476, 0.0000, 126.9524, 126.9524]
+
+- name: Farm rent remains in taxable income when wages qualify.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      head: *head
+      spouse: &both {<<: *rent, employment_income: 5_000}
+  output:
+    # T = 110,000 - 3,800 = 106,200. Credit = 5% of 2,918.912.
+    oh_joint_filing_credit: 145.9456
+
+- name: Two deductible rental losses leave the full wages.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      head: *head
+      spouse: {<<: *loss, rental_income: -400, farm_rent_income: -600}
+  output:
+    # 0 + 400 + 600 = 1,000. T = 96,200. Credit = 5% of 2,550.112.
+    oh_joint_filing_credit_qualifying_income: [100_000.0000, 1_000.0000]
+    oh_joint_filing_credit: 127.5056
+
+- name: Farm rent alone or with other rent shares the section 461(l) limit.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: &high {age: 45, employment_income: 900_000}
+      s1: {age: 45, farm_rent_income: -700_000}
+      h2: *high
+      s2: {age: 45, rental_income: -400_000, farm_rent_income: -300_000}
+    tax_units: {a: *a, b: *b}
+    households: {a: *ha, b: *hb}
+  output:
+    # -540,000 + 540,000 = 0 or -540,000 + 400,000 + 140,000 = 0.
+    oh_joint_filing_credit_qualifying_income: [900_000.0000, 0.0000, 900_000.0000, 0.0000]
+    oh_joint_filing_credit_eligible: [false, false]
+
+- name: Unspecified additions leave the loss added back and farm rent excluded.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: *head
+      s1: {age: 45, employment_income: 5_000, farm_rent_income: -4_900, oh_other_additions: 1}
+      h2: *head
+      s2: {<<: *rent, oh_other_additions: 1}
+      h3: *head
+      s3: *loss
+    tax_units: {a: *a, b: *b, c: *c}
+    households: {a: *ha, b: *hb, c: *hc}
+  output:
+    # 5,000 - 4,900 + 1 + 4,900 = 5,001. T = 100,101 - 3,800 = 96,301. Credit = 5%
+    # of 2,553.83688. 5,001 - 5,000 = 1 fails. D still gets 5% of 2,557.488.
+    oh_joint_filing_credit_eligible: [true, false, true]
+    oh_joint_filing_credit: [127.6918, 0.0000, 127.8744]
+
+- name: Repealing federal deductions leaves no farm rental loss to restore.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *loss_home
+    gov.irs.ald.deductions: []
+  output:
+    # 1,000 wages - 0 deducted + 0 restored = 1,000.
+    oh_joint_filing_credit_qualifying_income: [100_000.0000, 1_000.0000]
+
+- name: A before the first booklet reviewed.
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *home
+  output:
+    # 5,000 exceeds 500. This preserves the older model result before the
+    # reviewed sources begin in 2021 and does not state Ohio's rule.
+    oh_joint_filing_credit_eligible: true
+
+- name: A in the 2025 booklet year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *home
+  output:
+    # 5,000 - 5,000 = 0.
+    oh_joint_filing_credit_eligible: false
+
+- name: A after the 2025 booklet year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *home
+  output:
+    # 5,000 - 5,000 = 0.
+    oh_joint_filing_credit_eligible: false
+
+- name: A, C, D and the qualifying wage and rent couple together.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: *head
+      s1: *rent
+      h2: &first21 {age: {2021: 45}, employment_income: {2021: 102_000}}
+      s2: &second21 {age: {2021: 45}, employment_income: {2021: 1_000}, farm_rent_income: {2021: -800}, non_sch_d_capital_gains: {2021: 900}}
+      h3: *head
+      s3: *loss
+      h4: *head
+      s4: *both
+    tax_units: {a: *a, b: *b, c: *c, d: *d}
+    households: {a: *ha, b: &home21 {<<: *b, state_code: {2021: OH}}, c: *hc, d: *hd}
+  output:
+    # A fails. C receives 5% of 2,704.5525 in 2021. D and the last couple
+    # receive 5% of 2,557.488 and 2,918.912 in 2022.
+    oh_joint_filing_credit:
+      2021: [0.0000, 135.2276, 0.0000, 0.0000]
+      2022: [0.0000, 0.0000, 127.8744, 145.9456]
+
+- name: The same four couples in reverse order.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h4: *head
+      s4: *both
+      h3: *head
+      s3: *loss
+      h2: *first21
+      s2: *second21
+      h1: *head
+      s1: *rent
+    tax_units: {d: *d, c: *c, b: *b, a: *a}
+    households: {d: *hd, c: *hc, b: *home21, a: *ha}
+  output:
+    # 5% of 2,918.912 and 2,557.488 in 2022, 5% of 2,704.5525 in 2021, then zero.
+    oh_joint_filing_credit:
+      2021: [0.0000, 0.0000, 135.2276, 0.0000]
+      2022: [145.9456, 127.8744, 0.0000, 0.0000]
+
+# An unspecified addition may be interest. Interest in Ohio AGI is then at most
+# the taxable interest that isn't from the U.S. government plus the addition.
+- name: Farm rent beside interest and an unspecified addition.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: *high
+      s1: &s1 {age: 45, farm_rent_income: -700_000, taxable_interest_income: 600_000, oh_other_additions: 1}
+      h2: *head
+      s2: &s2 {age: 45, farm_rent_income: -800, taxable_interest_income: 1_000, non_sch_d_capital_gains: 1_000, oh_other_additions: 1}
+      h3: *head
+      s3: &s3 {age: 45, employment_income: 900, farm_rent_income: 800, tax_exempt_interest_income: 800, oh_other_additions: 1}
+      h4: *head
+      s4: &s4 {age: 45, employment_income: 900, farm_rent_income: 800, taxable_interest_income: 800, us_govt_interest_person: 800, oh_other_additions: 1}
+      h5: *head
+      s5: &s5 {age: 45, employment_income: 1_000, farm_rent_income: 5_000, tax_exempt_interest_income: 1_000, oh_other_additions: 200}
+    tax_units: {a: *a, b: *b, c: *c, d: *d, e: *e}
+    households: {a: *ha, b: *hb, c: *hc, d: *hd, e: &he {<<: *e, state_code: OH}}
+  output:
+    # 60,001 - 600,000 + 540,000 = 1 and 1,201 - 1,000 - 1,000 + 800 = 1.
+    # 1,701 - 1 - 800 = 900 with exempt interest. With Treasury interest the law
+    # leaves 901, and the model takes the addition for interest: 900.
+    # T = 101,701 - 3,800 = 97,901.
+    # 6,200 - 200 - 5,000 = 1,000. T = 106,200 - 3,800 = 102,400.
+    # Credits are 5% of 2,612.84488 and 2,778.768.
+    oh_joint_filing_credit_eligible: [false, false, true, true, true]
+    oh_joint_filing_credit: [0.0000, 0.0000, 130.6422, 130.6422, 138.9384]
+
+- name: The same five couples in reverse order.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people: {h5: *head, s5: *s5, h4: *head, s4: *s4, h3: *head, s3: *s3, h2: *head, s2: *s2, h1: *high, s1: *s1}
+    tax_units: {e: *e, d: *d, c: *c, b: *b, a: *a}
+    households: {e: *he, d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    # 5% of 2,778.768, 2,612.84488 twice, then zero twice.
+    oh_joint_filing_credit: [138.9384, 130.6422, 130.6422, 0.0000, 0.0000]
+
+- name: Wages a cent below, at and a cent above 500 beside farm rent, exempt interest and an addition.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: *head
+      s1: {<<: *s3, employment_income: 499.99}
+      h2: *head
+      s2: {<<: *s3, employment_income: 500}
+      h3: *head
+      s3: {<<: *s3, employment_income: 500.01}
+    tax_units: {a: *a, b: *b, c: *c}
+    households: {a: *ha, b: *hb, c: *hc}
+  output:
+    # At 500, 1,301 - 1 - 800 = 500. T = 101,301 - 3,800 = 97,501.
+    # Credit = 5% of 2,598.09288. One extra cent adds less than 0.00005.
+    oh_joint_filing_credit_eligible: [false, true, true]
+    oh_joint_filing_credit: [0.0000, 129.9046, 129.9046]

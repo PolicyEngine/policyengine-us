@@ -154,14 +154,14 @@
       older: &student {age: 19, is_full_time_student: true, military_retirement_pay_survivors: 7800}
       younger: &child {age: 10}
     marital_units: {p: {members: [parent]}, o: {members: [older]}, y: {members: [younger]}}
-  output: *full # Adult student's income stays out. Case size stays three.
+  output: &pair_grant {la_fitap: 4512} # 12 × 376. C-120-FITAP leaves the adult student and the annuity out.
 
 - name: Student aged 19 with a smaller annuity
   period: 2026
   input:
     <<: *student_home
     people: {<<: *family, older: {<<: *student, military_retirement_pay_survivors: 4800}}
-  output: *full # Same exclusion below the grant.
+  output: *pair_grant # Same exclusion below the grant.
 
 - name: Adult child inferred to be the spouse
   period: 2026
@@ -185,7 +185,7 @@
   input:
     <<: *student_home
     people: {parent: *head, older: {age: 19, is_full_time_student: true}, younger: {age: 10, military_retirement_pay_survivors: 3600}}
-  output: *partial # A minor's 3600 counts.
+  output: {la_fitap: 912} # 12 × (376 - 300). A minor's 3600 counts.
 
 - name: Spouse exactly twelve years younger
   period: 2026
@@ -242,14 +242,14 @@
     <<: *both
     people: {<<: *both_people, a: *head, b: *student, c: *child}
     marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}, d: {members: [d]}, e: {members: [e]}, f: {members: [f]}}
-  output: {la_fitap: [5808.0000, 2208.0000]} # Only the second loses 3600.
+  output: {la_fitap: [4512.0000, 2208.0000]} # 12 × 376 without the student. Only the second loses 3600.
 
 - name: Student household second
   period: 2026
   input:
     <<: *mixed
     people: {a: *pay, b: *older, c: *younger, d: *head, e: *student, f: *child}
-  output: {la_fitap: [2208.0000, 5808.0000]} # Only the first loses 3600.
+  output: {la_fitap: [2208.0000, 4512.0000]} # Only the first loses 3600. 12 × 376 without the student.
 
 - name: Aunt raising a niece whose two parents live elsewhere
   period: 2026
@@ -329,3 +329,40 @@
     <<: *home
     people: {<<: *sisters, older: {age: 10, immigration_status: REFUGEE, military_retirement_pay_survivors: 3600}}
   output: *partial # 5808 - 3600
+
+# The parent's rent passes the test for farm rent, the pension the one for pensions.
+- name: Farm rent and retired pay of the same parent both count
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 1200, farm_rent_income: 3600}}
+  output: {la_fitap: 1008} # 12 × (484 - 100 - 300)
+
+# C-120-FITAP, pages 1-3. The child's other parent lives elsewhere.
+- name: Retired pay of a partner who isn't the child's parent stays out
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 1, military_retirement_pay: 3600}
+      child: {age: 10, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      partner: {age: 38, person_id: 3, military_retirement_pay: 9600}
+    tax_units: &partner_home {one: {members: [mother, child, partner]}}
+    marital_units: {m: {members: [mother]}, c: {members: [child]}, p: {members: [partner]}}
+    spm_units: *partner_home
+    households: {one: {members: [mother, child, partner], state_code: LA}}
+  output: {la_fitap: 912} # 12 × (376 - 300) for mother and child
+
+# C-122-FITAP: without the child's SSI the two would have to meet the limit of 376.
+- name: Parent of a child on SSI at the income limit for two
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: &retired {age: 42, military_retirement_pay: 1800}, child: {age: 9, ssi: 7200, social_security_survivors: 2712}}
+  output: {la_fitap: 1128} # 150 + 226 = 376. 12 × (244 - 150) for the parent alone
+
+- name: Parent of a child on SSI a dollar a month above the income limit for two
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: *retired, child: {age: 9, ssi: 7200, social_security_survivors: 2724}}
+  output: {la_fitap: 0} # 150 + 227 = 377 > 376

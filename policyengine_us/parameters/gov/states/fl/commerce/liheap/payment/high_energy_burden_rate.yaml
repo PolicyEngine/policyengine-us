@@ -1,0 +1,10 @@
+description: Florida provides the energy burden supplement when household energy cost exceeds this share of household income under the Low Income Home Energy Assistance Program.
+values:
+  2026-10-01: 0.14
+metadata:
+  unit: /1
+  period: year
+  label: Florida LIHEAP high energy burden rate
+  reference:
+    - title: Florida FY2027 LIHEAP Payment Matrix, additional assistance (energy burden higher than 14%)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf

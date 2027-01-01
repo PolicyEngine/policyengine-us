@@ -13,100 +13,133 @@ metadata:
       href: https://apps.legislature.ky.gov/law/kar/titles/921/002/015/
     - title: KRS 205.245
       href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=7671
+    - title: Kentucky Administrative Register, January 2017, 921 KAR 2:015E Section 9
+      href: https://apps.legislature.ky.gov/law/kar/registers/43Ky_R_2016-17/07_Jan.pdf#page=20
+    - title: Kentucky Administrative Register, February 2018, 921 KAR 2:015E Section 9
+      href: https://apps.legislature.ky.gov/law/kar/registers/44Ky_R_2017-18/08_February.pdf#page=11
+    - title: "Kentucky Administrative Register, February 2019, 921 KAR 2:015E Section 9 #page 34-35"
+      href: https://apps.legislature.ky.gov/law/kar/registers/45Ky_R_2018-19/08_Feb.pdf#page=34
+    - title: "Kentucky Administrative Register, February 2020, 921 KAR 2:015E, effective January 1, 2020 #page 26,28"
+      href: https://apps.legislature.ky.gov/law/kar/registers/46Ky_R_2019-20/08_Feb.pdf#page=26
+    - title: "Kentucky Administrative Register, August 2021, 921 KAR 2:015E, Section 9 and personal care home increase #page 45,47,50"
+      href: https://apps.legislature.ky.gov/law/kar/registers/48Ky_R_2021-22/02_Aug.pdf#page=45
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-561, revised February 1, 2020
+      href: https://web.archive.org/web/20200702034725id_/https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=4
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-573, January 2021 state supplementation standards
+      href: https://web.archive.org/web/20210702041602id_/https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=4
+    - title: "Kentucky CHFS Volume IX, OMTL-593 standards effective January 1, 2022, and OMTL-573 January 2021 MS 1200 standards #page 20,51"
+      href: https://web.archive.org/web/20220628084722id_/https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIX.pdf#page=20
+    - title: Kentucky CHFS Volume IX, OMTL-615, comparison of 2022 and 2023 state supplementation standards
+      href: https://web.archive.org/web/20230713063815id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIX.pdf#page=35
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-615, 2023 state supplementation standards
+      href: https://web.archive.org/web/20230713063757id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-641, 2024 state supplementation standards
+      href: https://web.archive.org/web/20240624153814id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-663, 2025 state supplementation standards
+      href: https://web.archive.org/web/20250623030047id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+    - title: SSA, SSI federal payment amounts, individual and couple
+      href: https://www.ssa.gov/oact/cola/SSIamts.html
     - title: CHFS Division of Family Support Operation Manual, Volume V, MS 1200 — State Supplementation Standards (OMTL-690, R. 3/9/26)
       href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=6
 
+# The July 2021 emergency rule adds $96 to the personal care home
+# standard. OMTL-593 revises all six MS 1200 standards from January 2022.
+# The archived Volume V still shows the prior schedule for that year.
+# The couple standards below store half the published household total.
 PCH:
-  INDIVIDUAL:
-    ONE:
+  INDIVIDUAL: &pch_individual
+    ONE: &pch_standard
       2000-01-01: 0
+      2017-01-01: 1_255
+      2018-01-01: 1_270
+      2019-01-01: 1_291
+      2020-01-01: 1_303
+      2021-01-01: 1_313
+      2021-07-01: 1_409
+      2022-01-01: 1_457
+      2023-01-01: 1_530
+      2024-01-01: 1_559
+      2025-01-01: 1_583
       2026-01-01: 1_610
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_610
-  COUPLE_BOTH_ELIGIBLE:
-    ONE:
-      2000-01-01: 0
-      2026-01-01: 1_610
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_610
-  COUPLE_ONE_ELIGIBLE:
-    ONE:
-      2000-01-01: 0
-      2026-01-01: 1_610
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_610
+    BOTH: *pch_standard
+  COUPLE_BOTH_ELIGIBLE: *pch_individual
+  COUPLE_ONE_ELIGIBLE: *pch_individual
 CIS:
-  INDIVIDUAL:
-    ONE:
+  INDIVIDUAL: &cis_individual
+    ONE: &cis_standard
       2000-01-01: 0
+      2017-01-01: 1_255
+      2018-01-01: 1_270
+      2019-01-01: 1_291
+      2020-01-01: 1_303
+      2021-01-01: 1_313
+      2022-01-01: 1_361
+      2023-01-01: 1_434
+      2024-01-01: 1_463
+      2025-01-01: 1_487
       2026-01-01: 1_514
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_514
-  COUPLE_BOTH_ELIGIBLE:
-    ONE:
-      2000-01-01: 0
-      2026-01-01: 1_514
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_514
-  COUPLE_ONE_ELIGIBLE:
-    ONE:
-      2000-01-01: 0
-      2026-01-01: 1_514
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_514
+    BOTH: *cis_standard
+  COUPLE_BOTH_ELIGIBLE: *cis_individual
+  COUPLE_ONE_ELIGIBLE: *cis_individual
 FCH:
-  INDIVIDUAL:
-    ONE:
+  INDIVIDUAL: &fch_individual
+    ONE: &fch_standard
       2000-01-01: 0
+      2017-01-01: 907
+      2018-01-01: 922
+      2019-01-01: 943
+      2020-01-01: 955
+      2021-01-01: 965
+      2022-01-01: 1_013
+      2023-01-01: 1_086
+      2024-01-01: 1_115
+      2025-01-01: 1_139
       2026-01-01: 1_166
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_166
-  COUPLE_BOTH_ELIGIBLE:
-    ONE:
-      2000-01-01: 0
-      2026-01-01: 1_166
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_166
-  COUPLE_ONE_ELIGIBLE:
-    ONE:
-      2000-01-01: 0
-      2026-01-01: 1_166
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_166
+    BOTH: *fch_standard
+  COUPLE_BOTH_ELIGIBLE: *fch_individual
+  COUPLE_ONE_ELIGIBLE: *fch_individual
 CARETAKER:
-  INDIVIDUAL:
-    ONE:
+  INDIVIDUAL: &caretaker_individual
+    ONE: &caretaker_standard
       2000-01-01: 0
+      2017-01-01: 797
+      2018-01-01: 812
+      2019-01-01: 833
+      2020-01-01: 845
+      2021-01-01: 855
+      2022-01-01: 903
+      2023-01-01: 976
+      2024-01-01: 1_005
+      2025-01-01: 1_029
       2026-01-01: 1_056
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_056
-  # §9(1)(c): couple rates are reduced. Regulation states couple totals
-  # ($1,552 for one-care, $1,606 for both-care); stored here as per-person
-  # (total / 2) so the formula treats every category uniformly.
+    BOTH: *caretaker_standard
+  # Section 9(1)(c) and (2) specify a joint budget, split equally.
   COUPLE_BOTH_ELIGIBLE:
     ONE:
       2000-01-01: 0
+      2017-01-01: 582
+      2018-01-01: 593
+      2019-01-01: 609
+      2020-01-01: 618
+      2021-01-01: 625.5
+      2022-01-01: 661
+      2023-01-01: 716
+      2024-01-01: 738
+      2025-01-01: 755.5
       2026-01-01: 776
     BOTH:
       2000-01-01: 0
+      2017-01-01: 609
+      2018-01-01: 620
+      2019-01-01: 636
+      2020-01-01: 645
+      2021-01-01: 652.5
+      2022-01-01: 688
+      2023-01-01: 743
+      2024-01-01: 765
+      2025-01-01: 782.5
       2026-01-01: 803
-  COUPLE_ONE_ELIGIBLE:
-    ONE:
-      2000-01-01: 0
-      2026-01-01: 1_056
-    BOTH:
-      2000-01-01: 0
-      2026-01-01: 1_056
+  COUPLE_ONE_ELIGIBLE: *caretaker_individual
 NONE:
   INDIVIDUAL:
     ONE:

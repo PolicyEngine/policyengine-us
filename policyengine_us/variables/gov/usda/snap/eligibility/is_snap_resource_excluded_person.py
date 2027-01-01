@@ -14,7 +14,8 @@ class is_snap_resource_excluded_person(Variable):
     label = "SNAP excludes this person's resources"
     documentation = (
         "Whether the person receives SSI or public assistance (including withheld TANF), "
-        "so 7 CFR 273.8(e)(17) excludes their resources."
+        "so 7 CFR 273.8(e)(17) excludes their resources, or lives in an "
+        "institution excluded under 7 CFR 273.11(d)."
     )
     definition_period = MONTH
     reference = "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(e)(17)"
@@ -45,10 +46,11 @@ class is_snap_resource_excluded_person(Variable):
             )
             individually_excluded = receives_ssi | (withheld_adc & covered)
         unit_is_known = tea_unit_is_known(spm_unit, period)
+        resident = person("is_snap_institution_resident", period)
         if not unit_is_known.any():
-            return individually_excluded | unit_receives_tanf
+            return individually_excluded | unit_receives_tanf | resident
         everybody = ~unit_is_known | spm_unit(
             "ar_tea_other_caretaker_would_join", period
         )
         in_tanf_unit = everybody | person("ar_tea_unit_member", period)
-        return individually_excluded | (unit_receives_tanf & in_tanf_unit)
+        return individually_excluded | (unit_receives_tanf & in_tanf_unit) | resident
