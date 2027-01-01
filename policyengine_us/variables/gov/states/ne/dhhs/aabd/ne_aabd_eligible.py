@@ -16,6 +16,7 @@ from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_living_arrangemen
 from policyengine_us.variables.gov.states.ne.dhhs.aabd._budget import (
     liquid_cents,
     cents,
+    resources,
 )
 from policyengine_us.variables.gov.states.ne.dhhs.aabd._essential import extra_resources
 from policyengine_us.variables.gov.states.ne.dhhs.aabd._spouse import separate_budget
@@ -180,7 +181,7 @@ class ne_aabd_eligible(Variable):
     def formula_2021_01_01(person, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.aabd.resource_limit
         year = period.this_year
-        balances = cents(person("ne_aabd_countable_resources", period))
+        balances = cents(resources(person, period, parameters))
         spouse = _ssi_spouse_index(person, year)
         spouse_row = np.maximum(spouse, 0)
         arrangement = person("ne_aabd_living_arrangement", period)
