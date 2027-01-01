@@ -60,3 +60,68 @@
       b: &other {age: 36, person_id: 3, partnership_income: 30000}
   # $30,000 < $30,647.50, so 12 x $653 for the parent living with the child.
   output: {wi_works: [7836.0000, 0.0000]}
+
+- name: Farmer reports zero earnings through September
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a:
+        age: 35
+        farm_operations_income: 25200
+        tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 9000, 2026-11: 9000, 2026-12: 9000}
+      c: *child
+    spm_units: *pair_units
+  # Nine zero reports qualify. $9,000 > $24,886 / 12 for the rest. 9 x $653.
+  output: {wi_works: 5877.0000}
+
+- name: Farmer's reported earnings equal wages until December
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a:
+        age: 35
+        employment_income: 14400
+        farm_operations_income: 14400
+        tanf_gross_earned_income: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 1200, 2026-08: 1200, 2026-09: 1200, 2026-10: 1200, 2026-11: 1200, 2026-12: 15600}
+      c: *child
+    spm_units: *pair_units
+  # $1,200 < $24,322.50 / 12. Only December exceeds $24,886 / 12. 11 x $653.
+  output: {wi_works: 7183.0000}
+
+- name: Wage earner with farm income beside a parent reporting total earnings
+  period: 2026
+  input: &neighbors
+    people:
+      a: &farmer {age: 35, employment_income: 20000, farm_operations_income: 12000}
+      c: *child
+      d: &reporter
+        age: 35
+        farm_operations_income: 48000
+        tanf_gross_earned_income: {2026-01: 1800, 2026-02: 1800, 2026-03: 1800, 2026-04: 1800, 2026-05: 1800, 2026-06: 1800, 2026-07: 1800, 2026-08: 1800, 2026-09: 1800, 2026-10: 1800, 2026-11: 1800, 2026-12: 1800}
+      e: *child
+    marital_units:
+      <<: *single
+      d: {members: [d]}
+      e: {members: [e]}
+    tax_units: &neighbors_units
+      ac: *ac
+      de: &de {members: [d, e]}
+    families: *neighbors_units
+    spm_units: *neighbors_units
+    households:
+      first: *home
+      second: &second {<<: *de, state_code: WI}
+  # $20,000 + $12,000 > $24,886. $1,800 x 12 < $24,322.50 pays 12 x $653.
+  output: {wi_works: [0.0000, 7836.0000]}
+
+- name: Parent reporting total earnings before the wage earner with farm income
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {d: *reporter, e: *child, a: *farmer, c: *child}
+    spm_units: {de: *de, ac: *ac}
+    households: {second: *second, first: *home}
+  # $21,600 qualifies for 12 x $653, while $32,000 exceeds both limits.
+  output: {wi_works: [7836.0000, 0.0000]}

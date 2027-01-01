@@ -35,7 +35,17 @@ def reported_values(person, name, period):
 def earnings_and_profit(person, period, parameters):
     earnings = person("tanf_gross_earned_income", period)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
-    own_total = np.abs(earnings - add(person, period, sources)) >= 0.01
+    wages = add(person, period, sources)
+    reported = np.not_equal(
+        reported_values(person, "tanf_gross_earned_income", period), None
+    )
+    # A monthly report replaces the entire input vector. Restore source
+    # earnings for everyone without a report, including explicit zeros
+    # only in the reporting person's total.
+    if np.any(reported):
+        annual = reported_values(person, "tanf_gross_earned_income", period.this_year)
+        earnings = where(reported | np.not_equal(annual, None), earnings, wages)
+    own_total = reported | (np.abs(earnings - wages) >= 0.01)
     # Manual 3.2.7.4 counts gross receipts. Use positive profits as proxies
     # without offsetting one business's income with another's loss.
     profit = max_(person("farm_operations_income", period), 0) + max_(

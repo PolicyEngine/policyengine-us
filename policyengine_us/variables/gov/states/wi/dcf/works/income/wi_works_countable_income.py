@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    earnings_and_profit,
+)
 
 
 class wi_works_countable_income(Variable):
@@ -33,16 +36,7 @@ class wi_works_countable_income(Variable):
         member = person("wi_works_group_member", year)
         dependent_child = person("wi_works_dependent_child", year)
 
-        earnings = person("tanf_gross_earned_income", period)
-        # A total that differs from the listed sources is already complete.
-        sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
-        own_total = np.abs(earnings - add(person, period, sources)) >= 0.01
-        # W-2 Manual 3.2.7.4 counts gross receipts. Only profits are available,
-        # so a loss in either source cannot offset other income.
-        profit = max_(person("farm_operations_income", period), 0) + max_(
-            person("partnership_s_corp_income", period), 0
-        )
-        profit = where(own_total, 0, profit)
+        earnings, profit = earnings_and_profit(person, period, parameters)
         ssi = person("ssi", period)
         adult = person("is_adult", year)
         unearned = person("tanf_gross_unearned_income", period)
