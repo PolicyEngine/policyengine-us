@@ -7,6 +7,27 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+class child_support_for_beneficiary(Variable):
+    value_type = float
+    dtype = np.float64
+    entity = Person
+    label = "Child support held by another person for this beneficiary"
+    unit = USD
+    definition_period = YEAR
+    documentation = (
+        "Enter the beneficiary's share of child_support_received reported by "
+        "the holder. This share is part of the receipt, not additional income."
+    )
+
+
+class child_support_holder_id(Variable):
+    value_type = int
+    entity = Person
+    label = "Person ID of the holder of this beneficiary's child support"
+    definition_period = YEAR
+    documentation = "Use a nonzero person_id in the same SPM unit, or zero if unknown."
+
+
 class la_fitap_filing_unit_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -41,10 +62,37 @@ class la_fitap_filing_unit_income(Variable):
         theirs = spm_unit.sum(
             where(outside | siblings, earned + unearned - held_for_child, 0)
         )
+        # B-620-8: move only the named share across the filing unit boundary.
+        year = period.this_year
+        share = person("child_support_for_beneficiary", year)
+        if np.any(share > 0):
+            excluded = (outside | siblings) & (held_for_child == 0)
+            beneficiary_out = (
+                outside
+                | ~person("is_citizen_or_legal_immigrant", year)
+                | person("la_fitap_ssi_recipient_excluded", period)
+            )
+            theirs = theirs + spm_unit.sum(
+                _support_adjustment(person, year, share, excluded, beneficiary_out)
+            )
         # Back to cents, so that the subtraction leaves no float digits
         # that would cost a dollar when the deficit is rounded down.
         rest = np.round(countable.astype(np.float64) - theirs, 2)
         return where(theirs != 0, max_(rest, 0), countable)
+
+
+def _support_adjustment(person, year, share, excluded, beneficiary_out):
+    """Change in excluded support, in monthly dollars, by holder."""
+    holder = person("child_support_holder_id", year)
+    ids = person("person_id", year)
+    assigned = np.zeros(person.count)
+    for row in group_member_indices(person.spm_unit):
+        holds = (row >= 0) & (holder[row] != 0) & (holder[row] == ids)
+        crosses = beneficiary_out[row] != excluded
+        assigned += where(holds & crosses, max_(np.rint(share[row] * 100), 0), 0)
+    receipts = person("child_support_received", year).astype(np.float64)
+    cents = min_(assigned, max_(np.rint(receipts * 100), 0))
+    return where(excluded, -cents, cents) / (100 * MONTHS_IN_YEAR)
 
 
 def _has_child_sibling(person, period, parameters):
