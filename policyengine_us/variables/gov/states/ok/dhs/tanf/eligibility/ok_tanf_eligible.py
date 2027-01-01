@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
+    _before_birth,
+)
 
 
 class ok_tanf_eligible(Variable):
@@ -57,6 +60,11 @@ class ok_tanf_eligible(Variable):
             # The monthly child test already applies the attendance rule
             # and honors the pupil's own school requirement entry.
             part_time_extension = part_time_extension & ~known_month
+        else:
+            # A pregnancy can qualify the parent independently of the baby.
+            person_demographic_eligible = person_demographic_eligible & ~_before_birth(
+                person, period
+            )
         cannot_qualify = part_time_extension | (left_out & ~citizen_or_qualified)
         # OAC 340:10-3-56(a): an outside adult cannot qualify the case,
         # but a child receiving SSI can still qualify a parent.
