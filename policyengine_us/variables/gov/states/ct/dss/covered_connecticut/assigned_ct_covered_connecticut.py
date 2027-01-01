@@ -37,6 +37,7 @@ class assigned_ct_covered_connecticut(Variable):
     def formula(tax_unit, period, parameters):
         plan = tax_unit("selected_marketplace_plan_category", period)
         silver = plan == plan.possible_values.SILVER
+        bronze = plan == plan.possible_values.BRONZE
         # Known model limitation in 2026 and 2027. The bronze payment stays
         # because the model blocks similar Temporary Premium Assistance.
         # The statute still requires silver coverage.
@@ -52,6 +53,6 @@ class assigned_ct_covered_connecticut(Variable):
         return (
             tax_unit("ct_covered_connecticut", period)
             * tax_unit("effective_takes_up_aca", period)
-            * (silver | allow_bronze)
+            * (silver | (bronze & allow_bronze))
             * enrolled
         )

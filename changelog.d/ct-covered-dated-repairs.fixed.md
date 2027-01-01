@@ -1,1 +1,1 @@
-Correct Covered Connecticut premium assistance for partial-year Silver coverage at the benchmark price.
+Correct Covered Connecticut payments for partial-year Silver coverage and changing monthly prices. Exclude Gold and Platinum plans. When the federal premium tax credit is abolished, exclude Bronze plans and cover only qualifying members during temporary assistance.

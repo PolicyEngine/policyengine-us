@@ -234,3 +234,39 @@
   output:
     # December costs 282.25. The benchmark leaves 12 x 96.25.
     assigned_ct_covered_connecticut: [282.2500, 1_155.0000]
+
+# Section 19a-754c(b)(1) requires Silver. Its residual is
+# 26,334 x 5.04% + 645 x 1.8876 x 12 x 0.2 = 4,249.2384.
+- name: Gold and Platinum buyers beside a Silver buyer during temporary assistance
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &metals
+    people:
+      a: &buyer {age: 45, employment_income: 26_334}
+      b: *buyer
+      c: *buyer
+    tax_units:
+      first: &gold
+        members: [a]
+        selected_marketplace_plan_category: GOLD
+        selected_marketplace_plan_benchmark_ratio: 1.2
+      second: {<<: *gold, members: [b], selected_marketplace_plan_category: PLATINUM}
+      third: {<<: *gold, members: [c], selected_marketplace_plan_category: SILVER}
+    households:
+      one: {members: [a], state_code: CT}
+      two: {members: [b], state_code: CT}
+      three: {members: [c], state_code: CT}
+  output:
+    assigned_ct_covered_connecticut: [0.0000, 0.0000, 4_249.2384]
+
+- name: Silver buyer first beside Platinum and Gold buyers
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *metals
+    tax_units:
+      first: {<<: *gold, selected_marketplace_plan_category: SILVER}
+      second: {<<: *gold, members: [b], selected_marketplace_plan_category: PLATINUM}
+      third: {<<: *gold, members: [c]}
+  output:
+    assigned_ct_covered_connecticut: [4_249.2384, 0.0000, 0.0000]
