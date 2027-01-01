@@ -96,7 +96,7 @@
     <<: *home
     people: {<<: *people, pupil: *school}
   output:
-    pa_ccw: 766.0000  # 974 + 0 - 208
+    pa_ccw: 818.0000  # 974 + 0 - 156
 
 - name: Pupil charge explicitly zero.
   period: 2026-01
@@ -107,7 +107,7 @@
       <<: *people
       pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 0}
   output:
-    pa_ccw: 766.0000  # 974 + 0 - 208
+    pa_ccw: 818.0000  # 974 + 0 - 156
 
 - name: Toddler attendance omitted.
   period: 2026-01
@@ -118,7 +118,7 @@
       <<: *people
       toddler: {<<: *young, pre_subsidy_childcare_expenses: 14_400}
   output:
-    pa_ccw: 192.0000  # 0 + 400 - 208
+    pa_ccw: 244.0000  # 0 + 400 - 156
 
 - name: Toddler charge at cap.
   period: 2026-01
@@ -129,7 +129,7 @@
       <<: *people
       toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 11_688}
   output:
-    pa_ccw: 1_166.0000  # 11,688 / 12 + 400 - 208
+    pa_ccw: 1_218.0000  # 11,688 / 12 + 400 - 156
 
 - name: Toddler charge one dollar below monthly cap.
   period: 2026-01
@@ -140,7 +140,7 @@
       <<: *people
       toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 11_676}
   output:
-    pa_ccw: 1_165.0000  # 11,676 / 12 + 400 - 208
+    pa_ccw: 1_217.0000  # 11,676 / 12 + 400 - 156
 
 - name: Only mother reports a charge.
   period: 2026-01
@@ -152,7 +152,7 @@
       toddler: *attending
       pupil: *school
   output:
-    pa_ccw: 0.0000  # Mother's cap is zero, max(0 - 208, 0).
+    pa_ccw: 0.0000  # Mother's cap is zero, max(0 - 156, 0).
 
 - name: Only the thirteen-year-old reports a charge.
   period: 2026-01
@@ -164,7 +164,7 @@
       toddler: *attending
       pupil: {<<: *pupil, age: 13}
   output:
-    pa_ccw: 0.0000  # No eligible charge, max(0 - 208, 0).
+    pa_ccw: 0.0000  # No eligible charge, max(0 - 156, 0).
 
 - name: No bills.
   period: 2026-01
@@ -173,7 +173,7 @@
     <<: *home
     people: {mother: *mother, toddler: *attending, pupil: *school}
   output:
-    pa_ccw: 0.0000  # max(0 - 208, 0)
+    pa_ccw: 0.0000  # max(0 - 156, 0)
 
 - name: Only the family total.
   period: 2026-01
@@ -183,14 +183,14 @@
     spm_units: &total
       unit: &billed {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 19_200}
   output:
-    pa_ccw: 1_392.0000  # min(1,600, 974 + 643.60) - 208
+    pa_ccw: 1_444.0000  # min(1,600, 974 + 643.60) - 156
 
 - name: Home E, matching family total.
   period: 2026-01
   absolute_error_margin: 0.001
   input: {<<: *home, spm_units: *total}
   output:
-    pa_ccw: 1_166.0000  # 974 + 400 - 208
+    pa_ccw: 1_218.0000  # 974 + 400 - 156
 
 - name: Home A before the first full month under Chapter 3042.
   period: 2023-12
@@ -304,8 +304,8 @@
       n: &hn {<<: [*n, *erie]}
       o: &ho {<<: *o, state_code: OH}
   output:
-    # A and E get 974 + 400 - 208, total alone gets 1,600 - 208, no bill and Ohio get zero.
-    pa_ccw: [1_166.0000, 1_166.0000, 1_392.0000, 0.0000, 0.0000]
+    # A and E get 974 + 400 - 156, total alone gets 1,600 - 156, no bill and Ohio get zero.
+    pa_ccw: [1_218.0000, 1_218.0000, 1_444.0000, 0.0000, 0.0000]
 
 - name: Independent families in reverse order.
   period: 2026-01
@@ -331,12 +331,15 @@
     spm_units: {o: *o, n: *n, t: *tu, e: *eu, a: *a}
     households: {o: *ho, n: *hn, t: *ht, e: *he, a: *ha}
   output:
-    # Ohio and no bill get zero, then 1,600 - 208 and twice 974 + 400 - 208.
-    pa_ccw: [0.0000, 0.0000, 1_392.0000, 1_166.0000, 1_166.0000]
+    # Ohio and no bill get zero, then 1,600 - 156 and twice 974 + 400 - 156.
+    pa_ccw: [0.0000, 0.0000, 1_444.0000, 1_218.0000, 1_218.0000]
 
 - name: Home A annual household subsidies.
   period: 2026-01
   absolute_error_margin: 0.001
   input: *home
   output:
-    household_child_care_subsidies: {2026: 13_992.0000}  # (974 + 400 - 208) * 12
+    # At $36,000 the May 4 chart row from $35,311.01 gives min(37, 48) weekly.
+    # Month starts use $36 through May and $37 from June.
+    # (974 + 400) * 12 - (5 * 36 + 7 * 37) * 52 / 12 = 14,585.6667.
+    household_child_care_subsidies: {2026: 14_585.6667}

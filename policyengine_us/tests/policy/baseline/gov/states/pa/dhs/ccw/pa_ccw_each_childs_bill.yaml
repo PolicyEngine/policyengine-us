@@ -40,7 +40,7 @@
         state_code: PA
         pa_ccw_region: 1
   output:
-    pa_ccw: 1_166.0000  # min(1,200, 974) + min(400, 643.60) - 208
+    pa_ccw: 1_218.0000  # min(1,200, 974) + min(400, 643.60) - 156
 
 - name: Case 2, pupil listed first.
   period: 2026-01
@@ -54,7 +54,7 @@
     households:
       home: {<<: *erie, members: *swapped}
   output:
-    pa_ccw: 1_166.0000  # 400 + 974 - 208
+    pa_ccw: 1_218.0000  # 400 + 974 - 156
 
 - name: Case 3, toddler at the maximum.
   period: 2026-01
@@ -67,7 +67,7 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 16_488}
   output:
-    pa_ccw: 1_166.0000  # 11,688 / 12 + 400 - 208
+    pa_ccw: 1_218.0000  # 11,688 / 12 + 400 - 156
 
 - name: Case 4, toddler one dollar above the monthly maximum.
   period: 2026-01
@@ -80,7 +80,7 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 16_500}
   output:
-    pa_ccw: 1_166.0000  # min(975, 974) + 400 - 208
+    pa_ccw: 1_218.0000  # min(975, 974) + 400 - 156
 
 - name: Case 5, both charges below the maxima.
   period: 2026-01
@@ -93,7 +93,7 @@
     spm_units:
       unit: &small {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 14_400}
   output:
-    pa_ccw: 992.0000  # 800 + 400 - 208
+    pa_ccw: 1_044.0000  # 800 + 400 - 156
 
 - name: Case 6, both charges above the maxima.
   period: 2026-01
@@ -106,7 +106,7 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 24_000}
   output:
-    pa_ccw: 1_409.6000  # 974 + 643.60 - 208
+    pa_ccw: 1_461.6000  # 974 + 643.60 - 156
 
 - name: Case 7, pupil has a free place.
   period: 2026-01
@@ -119,7 +119,7 @@
     spm_units:
       unit: *small
   output:
-    pa_ccw: 766.0000  # 974 + 0 - 208
+    pa_ccw: 818.0000  # 974 + 0 - 156
 
 - name: Case 8, pupil charge omitted.
   period: 2026-01
@@ -137,7 +137,7 @@
     spm_units:
       unit: *small
   output:
-    pa_ccw: 992.0000  # Family bill 1,200 - 208
+    pa_ccw: 1_044.0000  # Family bill 1,200 - 156
 
 - name: Case 9, family total only.
   period: 2026-01
@@ -149,7 +149,7 @@
       toddler: &unpriced_toddler {<<: *unpriced, age: 1, childcare_hours_per_day: 8}
       pupil: *unpriced
   output:
-    pa_ccw: 1_392.0000  # min(1,600, 1,617.60) - 208
+    pa_ccw: 1_444.0000  # min(1,600, 1,617.60) - 156
 
 - name: Case 10, charges do not match the family total.
   period: 2026-01
@@ -159,7 +159,7 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 20_400}
   output:
-    pa_ccw: 1_409.6000  # min(1,700, 1,617.60) - 208
+    pa_ccw: 1_461.6000  # min(1,700, 1,617.60) - 156
 
 - name: Case 11, mother reports the whole bill.
   period: 2026-01
@@ -170,7 +170,7 @@
       <<: *unitemized
       mother: {<<: *mother, pre_subsidy_childcare_expenses: 19_200}
   output:
-    pa_ccw: 1_392.0000  # 1,600 - 208
+    pa_ccw: 1_444.0000  # 1,600 - 156
 
 - name: Case 12, toddler attendance missing.
   period: 2026-01
@@ -186,7 +186,7 @@
         childcare_hours_per_day: 8
         pre_subsidy_childcare_expenses: 14_400
   output:
-    pa_ccw: 435.6000  # 0 + 643.60 - 208
+    pa_ccw: 487.6000  # 0 + 643.60 - 156
 
 - name: Case 13, sibling aged thirteen with a bill.
   period: 2026-01
@@ -200,7 +200,7 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 12_600}
   output:
-    pa_ccw: 766.0000  # min(1,050, 974) - 208
+    pa_ccw: 818.0000  # min(1,050, 974) - 156
 
 - name: Case 14, four days above the minimum payment.
   period: 2026-01
@@ -332,8 +332,8 @@
       c: &home_c {<<: *erie, members: *c}
       d: &home_d {<<: *erie, members: *d}
   output:
-    # Subtract 208 from 974 + 400, 1,600, 800 + 400 and 1,200 respectively.
-    pa_ccw: [1_166.0000, 1_392.0000, 992.0000, 992.0000]
+    # Subtract 156 from 974 + 400, 1,600, 800 + 400 and 1,200 respectively.
+    pa_ccw: [1_218.0000, 1_444.0000, 1_044.0000, 1_044.0000]
 
 - name: Case 20, reverse the four families.
   period: 2026-01
@@ -356,5 +356,5 @@
     spm_units: {d: *unit_d, c: *unit_c, b: *unit_b, a: *unit_a}
     households: {d: *home_d, c: *home_c, b: *home_b, a: *home_a}
   output:
-    # Subtract 208 from 1,200, 800 + 400, 1,600 and 974 + 400 respectively.
-    pa_ccw: [992.0000, 992.0000, 1_392.0000, 1_166.0000]
+    # Subtract 156 from 1,200, 800 + 400, 1,600 and 974 + 400 respectively.
+    pa_ccw: [1_044.0000, 1_044.0000, 1_444.0000, 1_218.0000]
