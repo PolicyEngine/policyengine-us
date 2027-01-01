@@ -1,0 +1,160 @@
+- &mn
+  name: Minnesota spouses without children file two returns
+  period: 2026
+  input: &home
+    people: &adults
+      a: &a {person_id: 1, age: 40, employment_income: 9000, is_tax_unit_head: true}
+      b: &b {person_id: 2, age: 38, employment_income: 9000, is_tax_unit_head: true}
+    tax_units: &returns
+      a: {members: [a]}
+      b: {members: [b]}
+    marital_units:
+      ab: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MN}
+  output:
+    mn_wfc_eligible: [false, false]
+    # Minn. Stat. 290.0671 adopts IRC 32(d). Neither filed jointly.
+    mn_child_and_working_families_credits: [0.0000, 0.0000]
+
+- <<: *mn
+  name: Minnesota unmarried adults keep both credits
+  input:
+    <<: *home
+    marital_units: *returns
+  output:
+    # Each earns less than the $9,690 cap. 4% x $9,000 = $360.
+    mn_child_and_working_families_credits: [360.0000, 360.0000]
+
+- <<: *mn
+  name: Minnesota treats both adults as unmarried after a separation decree
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, is_separated_under_decree: true}
+      b: *b
+  output:
+    # IRC 7703(a)(2) applies to both. Each gets 4% x $9,000.
+    mn_child_and_working_families_credits: [360.0000, 360.0000]
+
+- <<: *mn
+  name: Minnesota joint filers earn $18,000 and get $387.60
+  input:
+    <<: *home
+    people:
+      a: *a
+      b: {<<: *b, is_tax_unit_head: false, is_tax_unit_spouse: true}
+    tax_units:
+      joint: {members: [a, b]}
+  output:
+    # 4% x min($18,000, $9,690) = $387.60, below the joint phase-out.
+    mn_child_and_working_families_credits: 387.6000
+
+- <<: *mn
+  name: Minnesota gives neither spouse in one home the credits on two returns
+  input:
+    people:
+      a: {<<: *a, employment_income: 30000}
+      b: *b
+      child: {person_id: 3, age: 8, employment_income: 0, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [a, child]}
+      b: {members: [b]}
+    marital_units:
+      ab: {members: [a, b]}
+      child: {members: [child]}
+    households:
+      home: {members: [a, b, child], state_code: MN}
+  output:
+    # Minn. Stat. 290.0671 adopts IRC 32(d). The parent shares the home with the
+    # spouse, so files separately (IRC 2(b)(1)) and isn't a separated spouse.
+    # The other spouse has no qualifying child.
+    mn_child_and_working_families_credits: [0.0000, 0.0000]
+
+- <<: *mn
+  name: Minnesota required joint filing before the 2021 exception
+  period: 2020
+  output:
+    mn_wfc_eligible: [false, false]
+
+- <<: *mn
+  name: DC spouses without children file two returns
+  input: &dc
+    <<: *home
+    households:
+      home: {members: [a, b], state_code: DC}
+  output:
+    # DC Code 47-1806.04(f)(1)(C) retains IRC 32(d), so neither qualifies.
+    dc_eitc_without_qualifying_child: [0.0000, 0.0000]
+
+- <<: *mn
+  name: DC unmarried adults keep both credits
+  input:
+    <<: *dc
+    marital_units: *returns
+  output:
+    # Below phase-out, min($664, 7.65% x $9,000) = $664 each.
+    dc_eitc_without_qualifying_child: [664.0000, 664.0000]
+
+- <<: *mn
+  name: Oklahoma spouses without children file two returns
+  input: &ok
+    <<: *home
+    people:
+      a: {<<: *a, employment_income: 8000}
+      b: {<<: *b, employment_income: 8000}
+    households:
+      home: {members: [a, b], state_code: OK}
+  output:
+    # Under 2020 IRC 32(d) neither qualifies, so 5% x $0 each.
+    ok_eitc: [0.0000, 0.0000]
+
+- <<: *mn
+  name: Oklahoma unmarried adults keep both credits
+  input:
+    <<: *ok
+    marital_units: *returns
+  output:
+    # 5% x min($538, 7.65% x $8,000) = $26.90 each.
+    ok_eitc: [26.9000, 26.9000]
+
+- <<: *mn
+  name: Washington requires a qualifying child for spouses filing apart in 2022
+  period: 2022
+  input: &wa
+    <<: *home
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # WAC 458-20-285 Answer 1A excludes both from the $300 credit.
+    wa_working_families_tax_credit: [0, 0]
+
+- <<: *mn
+  name: Washington waives the separated spouse rule in 2023
+  period: 2023
+  input: *wa
+  output:
+    # $9,000 is below phase-out, so each gets the $315 childless maximum.
+    wa_working_families_tax_credit: [315, 315]
+
+- <<: *mn
+  name: Minnesota spouses in one home do not affect unmarried adults in another
+  input:
+    people:
+      <<: *adults
+      c: {<<: *a, person_id: 3}
+      d: {<<: *b, person_id: 4}
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    households:
+      first: {members: [a, b], state_code: MN}
+      second: {members: [c, d], state_code: MN}
+  output:
+    # IRC 32(d) excludes the spouses. Each unmarried adult gets 4% x $9,000.
+    mn_child_and_working_families_credits: [0.0000, 0.0000, 360.0000, 360.0000]

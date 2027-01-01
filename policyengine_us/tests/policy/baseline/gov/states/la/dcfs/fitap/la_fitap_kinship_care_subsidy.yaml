@@ -1,0 +1,153 @@
+# C-121 and C-122-FITAP (October 2017), LAC 67:III.1229(D).
+# With no countable income, the grant is the monthly flat amount.
+- name: A child with KCSP cannot qualify a caretaker alone, alongside an omitted entry
+  period: 2026
+  input:
+    people:
+      p: &adult {age: 40, tax_unit_role_input: HEAD}
+      c: &subsidized
+        age: 10
+        tax_unit_role_input: DEPENDENT
+        ssi: 7_200
+        la_fitap_receives_kinship_care_subsidy: true
+      q: *adult
+      d: &child {age: 10, tax_unit_role_input: DEPENDENT, ssi: 7_200}
+    tax_units: &units
+      first: &first {members: [p, c]}
+      second: &second {members: [q, d]}
+    spm_units: *units
+    households: &homes
+      first: {<<: *first, state_code: LA}
+      second: {<<: *second, state_code: LA}
+  output:
+    la_fitap: [0, 2_928] # 12 x $244 for the second caretaker.
+
+- name: Reversing families preserves the grant for the child without KCSP
+  period: 2026
+  input:
+    people:
+      p: *adult
+      c: *child
+      q: *adult
+      d: *subsidized
+    tax_units: *units
+    spm_units: *units
+    households: *homes
+  output:
+    la_fitap: [2_928, 0]
+
+- name: An explicit false allows the grant while a July start pays only January through June
+  period: 2026
+  input:
+    people:
+      p: *adult
+      c: {<<: *child, la_fitap_receives_kinship_care_subsidy: false}
+      q: *adult
+      d:
+        <<: *child
+        la_fitap_receives_kinship_care_subsidy:
+          2026-01: false
+          2026-07: true
+    tax_units: *units
+    spm_units: *units
+    households: *homes
+  output:
+    la_fitap: [2_928, 1_464] # 12 and 6 months at $244.
+
+- name: A later KCSP entry in another family cannot end the first child's subsidy
+  period: 2026
+  input:
+    people:
+      p: *adult
+      c: {<<: *child, la_fitap_receives_kinship_care_subsidy: {2025: true}}
+      q: *adult
+      d: {<<: *child, la_fitap_receives_kinship_care_subsidy: {2026: true}}
+    tax_units: *units
+    spm_units: *units
+    households: *homes
+  output:
+    la_fitap: [0, 0]
+
+- name: A child without SSI stops qualifying the family in October 2017
+  period: 2017
+  input: &no_ssi
+    people:
+      p: *adult
+      c: {<<: *subsidized, ssi: 0}
+    tax_units: &pair {family: *first}
+    spm_units: *pair
+    households: &home
+      family: {<<: *first, state_code: LA}
+  output:
+    la_fitap:
+      2017-09: 188 # Two-person grant before January 2022.
+      2017-10: 0
+
+- name: KCSP also excludes a child without SSI in 2026
+  period: 2026
+  input: *no_ssi
+  output:
+    la_fitap: 0
+
+- name: A qualifying sibling retains the two-person grant
+  period: 2026
+  input:
+    people:
+      p: *adult
+      c: *subsidized
+      s: &sibling {age: 6, tax_unit_role_input: DEPENDENT}
+    tax_units: &three
+      family: &members {members: [p, c, s]}
+    spm_units: *three
+    households: &three_home
+      family: {<<: *members, state_code: LA}
+  output:
+    la_fitap: 4_512 # 12 x $376 for the adult and younger child.
+
+- name: Every SSI child must qualify without SSI for the caretaker to qualify alone
+  period: 2026
+  input:
+    people:
+      p: *adult
+      c: *subsidized
+      s: {<<: *sibling, ssi: 7_200}
+    tax_units: *three
+    spm_units: *three
+    households: *three_home
+  output:
+    la_fitap: 0
+
+- name: Pregnancy qualifies the mother independently in month six
+  period: 2026
+  input:
+    people:
+      p: {<<: *adult, is_pregnant: true, current_pregnancy_month: 6}
+      c: *subsidized
+    tax_units: *pair
+    spm_units: *pair
+    households: *home
+  output:
+    la_fitap:
+      2026-01: 244
+
+- name: December 2021 pays the earlier grant only to the caretaker without KCSP
+  period: 2021
+  input: &grant_boundary
+    people:
+      p: *adult
+      c: *subsidized
+      q: *adult
+      d: *child
+    tax_units: *units
+    spm_units: *units
+    households: *homes
+  output:
+    la_fitap:
+      2021-12: [0, 122]
+
+- name: The January 2022 grant increase reaches only the caretaker without KCSP
+  period: 2022
+  input: *grant_boundary
+  output:
+    la_fitap:
+      2022-01: [0, 244]
