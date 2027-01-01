@@ -238,3 +238,120 @@
   output:
     # 290.0682 subd. 2(b): min(2,600 - 10% * 20,000, 100 + 10% * 5,000, 500).
     mn_student_loan_credit: 500.0000
+
+- name: Mixed flags preserve the unnamed spouse's 529 credit
+  period: 2026
+  input: &own_head_flag
+    <<: *spouse_flag
+    people:
+      a1: &other_earner {age: 42, employment_income: 60_000}
+      a2: &other_spouse {age: 39, is_tax_unit_spouse: true}
+      b1: &named_head {age: 42, employment_income: 70_000, is_tax_unit_head: true}
+      b2: &paying_spouse {age: 39, investment_in_529_plan_indv: 1_000}
+      child: *child_b
+  output:
+    # M1529 line 1 includes the spouse's payment. A paid nothing, B gets 50% of $1,000.
+    mn_529_contribution_credit: [0.0000, 500.0000]
+
+- name: Mixed flags preserve the unnamed spouse's 529 credit in reverse order
+  period: 2026
+  input: &own_head_reverse
+    <<: *spouse_flag_reverse
+    people:
+      b1: *named_head
+      b2: *paying_spouse
+      child: *child_b
+      a1: *other_earner
+      a2: *other_spouse
+  output:
+    # B gets 50% of $1,000 and A paid nothing.
+    mn_529_contribution_credit: [500.0000, 0.0000]
+
+- name: Mixed flags preserve the unnamed spouse's 529 subtraction
+  period: 2026
+  input:
+    <<: *own_head_flag
+    tax_units: &elect_ab {a: *pair_a, b: *subtract_b}
+  output:
+    # A paid nothing. B subtracts the spouse's full $1,000 below the cap.
+    mn_529_contribution_subtraction: [0.0000, 1_000.0000]
+
+- name: Mixed flags preserve the unnamed spouse's 529 subtraction in reverse order
+  period: 2026
+  input:
+    <<: *own_head_reverse
+    tax_units: &elect_ba {b: *subtract_b, a: *pair_a}
+  output:
+    # B subtracts the full $1,000 and A paid nothing.
+    mn_529_contribution_subtraction: [1_000.0000, 0.0000]
+
+- name: Mixed flags preserve the unnamed head's 529 subtraction
+  period: 2026
+  input:
+    <<: *spouse_flag
+    people:
+      a1: &other_head {<<: *other_earner, is_tax_unit_head: true}
+      a2: &other_partner {age: 39}
+      b1: &paying_head {age: 42, employment_income: 70_000, investment_in_529_plan_indv: 1_000}
+      b2: *other_spouse
+      child: *child_b
+    tax_units: *elect_ab
+  output:
+    # A paid nothing. B subtracts the head's full $1,000 below the cap.
+    mn_529_contribution_subtraction: [0.0000, 1_000.0000]
+
+- name: Mixed flags preserve the unnamed head's 529 subtraction in reverse order
+  period: 2026
+  input:
+    <<: *spouse_flag_reverse
+    people:
+      b1: *paying_head
+      b2: *other_spouse
+      child: *child_b
+      a1: *other_head
+      a2: *other_partner
+    tax_units: *elect_ba
+  output:
+    # B subtracts the full $1,000 and A paid nothing.
+    mn_529_contribution_subtraction: [1_000.0000, 0.0000]
+
+- name: Mixed flags exclude a dependent couple's 529 payment from the parent's credit
+  period: 2026
+  input:
+    people:
+      a1: *other_earner
+      a2: *other_spouse
+      parent: &named_parent {age: 55, employment_income: 61_000, is_tax_unit_head: true}
+      b1: &young_payer {age: 22, investment_in_529_plan_indv: 1_000}
+      b2: &young_partner {age: 21}
+    marital_units:
+      couple_a: *pair_a
+      single: &single_parent {members: [parent]}
+      couple_b: *pair_b
+    tax_units: &guard_ab
+      a: *pair_a
+      b: &parent_return {members: [parent, b1, b2]}
+    spm_units: *guard_ab
+    households:
+      a: *family_a
+      b: &parent_home {<<: *parent_return, state_code: MN}
+  output:
+    # Neither filer paid anything. M1529 line 1 excludes the dependent couple's $1,000.
+    mn_529_contribution_credit: [0.0000, 0.0000]
+
+- name: Mixed flags exclude the dependent couple's 529 payment in reverse order
+  period: 2026
+  input:
+    people:
+      parent: *named_parent
+      b1: *young_payer
+      b2: *young_partner
+      a1: *other_earner
+      a2: *other_spouse
+    marital_units: {single: *single_parent, couple_b: *pair_b, couple_a: *pair_a}
+    tax_units: &guard_ba {b: *parent_return, a: *pair_a}
+    spm_units: *guard_ba
+    households: {b: *parent_home, a: *family_a}
+  output:
+    # Neither filer paid anything, so both credits are zero.
+    mn_529_contribution_credit: [0.0000, 0.0000]

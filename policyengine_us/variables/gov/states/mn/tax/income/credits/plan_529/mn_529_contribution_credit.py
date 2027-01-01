@@ -25,13 +25,19 @@ def own_dependents(tax_unit, period):
     person = tax_unit.members
     dependent = person("is_tax_unit_dependent", period)
     flags = ("is_tax_unit_head", "is_tax_unit_spouse", "is_tax_unit_dependent")
-    entered = np.any([reported(person, flag, period) for flag in flags], axis=0)
+    entries = [reported(person, flag, period) for flag in flags]
+    entered = np.any(entries, axis=0)
     if not entered.any():
         return dependent
+    # A true head or spouse flag identifies a filer even if the partner is blank.
+    filer = (entries[0] & person("is_tax_unit_head", period)) | (
+        entries[1] & person("is_tax_unit_spouse", period)
+    )
+    named = tax_unit.project(tax_unit.any(filer))
     # Core fills blank flags with false when another return supplies one.
-    # Infer a couple only on returns without any role entries.
+    # Keep explicit roles for anyone outside the named filers.
     blank = (
-        ~tax_unit.project(tax_unit.any(entered))
+        ~tax_unit.project(tax_unit.any(entered & ~filer))
         & ~person.tax_unit("tax_unit_roles_supplied", period)
         & ~person("is_separated", period)
     )
@@ -41,6 +47,7 @@ def own_dependents(tax_unit, period):
         (marital_unit.nb_persons() == 2)
         & (marital_unit.sum(blank) == 2)
         & (marital_unit.min(unit) == marital_unit.max(unit))
+        & (~named | (marital_unit.sum(filer) > 0))
     )
     return dependent & ~couple
 
