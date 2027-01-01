@@ -559,3 +559,176 @@
     # 85% of half of $6,000 is gross income and only the filer's own box counts.
     # It is $25,000 for spouses who live apart all year, so 2 boxes.
     additional_standard_deduction: [1_600, 1_600, 3_200, 1_600, 2_000]
+
+# IRC 63(f), 151(b) and Publication 501 Table 7. The 44-year-old has no
+# box of their own. Each 67-year-old has one age box worth $1,600.
+- name: Separate spouse income from retirement benefits alone
+  period: 2025
+  input: &apart
+    people:
+      filer: *worker
+      spouse: &high_ss {age: 67, social_security_retirement: 60_000}
+    tax_units:
+      first: *eligible
+      second: *second
+    marital_units:
+      pair: &apart_pair {members: [filer, spouse], marital_unit_lived_apart: true}
+    households:
+      one: &one {members: [filer], state_code: MD}
+      two: &two {members: [spouse], state_code: MD}
+  output: &no_spouse_box
+    # IRC 86(a)-(c). Half of $60,000 exceeds $25,000 by $5,000.
+    # Half the excess ($2,500) is gross income, so no spouse box.
+    additional_standard_deduction: [0.0000, 1_600.0000]
+
+- name: Separate spouse income from ordinary dividends alone
+  period: 2025
+  input:
+    <<: *apart
+    people:
+      filer: *worker
+      spouse: &dividends {age: 67, ordinary_dividend_income: 100}
+  # IRC 61(a)(7). All $100 is gross income, so no spouse box.
+  output: *no_spouse_box
+
+# The unrelated 44-year-old has no boxes. Neither their totals nor their
+# position changes either calculation above.
+- name: Separate spouse income from retirement benefits before another total
+  period: 2025
+  input: &before_total
+    people:
+      filer: *worker
+      spouse: *high_ss
+      retiree: &ss_total {age: 44, social_security: 12_000}
+    tax_units:
+      first: *eligible
+      second: *second
+      third: *retirees_return
+    marital_units:
+      pair: *apart_pair
+      alone: &alone {members: [retiree]}
+    households:
+      one: *one
+      two: *two
+      three: &three {members: [retiree], state_code: MD}
+  output: &before_no_box
+    additional_standard_deduction: [0.0000, 1_600.0000, 0.0000]
+
+- name: Separate spouse income from retirement benefits after another total
+  period: 2025
+  input: &after_total
+    people:
+      retiree: *ss_total
+      filer: *worker
+      spouse: *high_ss
+    tax_units:
+      third: *retirees_return
+      first: *eligible
+      second: *second
+    marital_units:
+      alone: *alone
+      pair: *apart_pair
+    households:
+      three: *three
+      one: *one
+      two: *two
+  output: &after_no_box
+    additional_standard_deduction: [0.0000, 0.0000, 1_600.0000]
+
+- name: Separate spouse income from ordinary dividends before another total
+  period: 2025
+  input:
+    <<: *before_total
+    people:
+      filer: *worker
+      spouse: *dividends
+      retiree: &dividend_total {age: 44, dividend_income: 100}
+  output: *before_no_box
+
+- name: Separate spouse income from ordinary dividends after another total
+  period: 2025
+  input:
+    <<: *after_total
+    people:
+      retiree: *dividend_total
+      filer: *worker
+      spouse: *dividends
+  output: *after_no_box
+
+# IRC 86(b)-(c). Half of $10,000 is $5,000, below $25,000. With no
+# taxable benefits the filer can count the spouse's one $1,600 box.
+- name: Separate spouse income below the base before another total
+  period: 2025
+  input:
+    <<: *before_total
+    people:
+      filer: *worker
+      spouse: &low_ss {age: 67, social_security_retirement: 10_000}
+      retiree: *ss_total
+  output:
+    additional_standard_deduction: [1_600.0000, 1_600.0000, 0.0000]
+
+- name: Separate spouse income below the base after another total
+  period: 2025
+  input:
+    <<: *after_total
+    people:
+      retiree: *ss_total
+      filer: *worker
+      spouse: *low_ss
+  output:
+    additional_standard_deduction: [0.0000, 1_600.0000, 1_600.0000]
+
+- name: Separate spouse income with an entered zero benefit
+  period: 2025
+  input:
+    <<: *apart
+    people:
+      filer: *worker
+      spouse: {age: 67, social_security: 0}
+  output: &one_spouse_box
+    # Zero benefits give no gross income, so the age box counts.
+    additional_standard_deduction: [1_600.0000, 1_600.0000]
+
+- name: Separate spouse income with an entered zero overriding a component
+  period: 2025
+  input:
+    <<: *apart
+    people:
+      filer: *worker
+      spouse: {<<: *high_ss, social_security: 0}
+  output: *one_spouse_box
+
+# With $10,000 of benefits, IRC 86(b)(2) adds tax-exempt interest to
+# $5,000. Only combined income strictly above $25,000 taxes any benefit.
+- name: Separate spouse income one cent below the base beside another total
+  period: 2025
+  input:
+    <<: *before_total
+    people:
+      filer: *worker
+      spouse: {<<: *low_ss, tax_exempt_interest_income: 19_999.99}
+      retiree: *ss_total
+  output:
+    additional_standard_deduction: [1_600.0000, 1_600.0000, 0.0000]
+
+- name: Separate spouse income at the base beside another total
+  period: 2025
+  input:
+    <<: *before_total
+    people:
+      filer: *worker
+      spouse: {<<: *low_ss, tax_exempt_interest_income: 20_000}
+      retiree: *ss_total
+  output:
+    additional_standard_deduction: [1_600.0000, 1_600.0000, 0.0000]
+
+- name: Separate spouse income one cent above the base beside another total
+  period: 2025
+  input:
+    <<: *before_total
+    people:
+      filer: *worker
+      spouse: {<<: *low_ss, tax_exempt_interest_income: 20_000.01}
+      retiree: *ss_total
+  output: *before_no_box

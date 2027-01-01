@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 
 # The entries behind the calculated sources of gross income.
 ENTRIES_BEHIND_TOTALS = (
+    "ordinary_dividend_income",
     "qualified_dividend_income",
     "non_qualified_dividend_income",
     "short_term_capital_gains",
@@ -21,8 +22,7 @@ ENTRIES_BEHIND_TOTALS = (
     "military_retirement_pay",
     "military_retirement_pay_survivors",
 )
-SOCIAL_SECURITY = (
-    "social_security",
+SOCIAL_SECURITY_COMPONENTS = (
     "social_security_dependents",
     "social_security_disability",
     "social_security_retirement",
@@ -68,7 +68,28 @@ def has_gross_income(person, period, parameters):
     benefits_are_taxed = lives_with_spouse | (
         person.tax_unit("tax_unit_taxable_social_security", period) > 0
     )
-    has_benefits = add(person, period, SOCIAL_SECURITY) > 0
+    benefits = person("social_security", period)
+    # The annual input marker distinguishes a person's explicit zero from
+    # the blank filled when someone else supplied a total.
+    missing = (benefits == 0) & ~person(
+        "medicaid_ltss_social_security_explicit_marker", period
+    )
+    components = np.zeros(person.count, dtype=np.float64)
+    for name in SOCIAL_SECURITY_COMPONENTS:
+        components += person(name, period)
+    recover = missing & (components > 0)
+    if np.any(recover):
+        # IRC 86(b)(1), (c)(1)(A). For spouses living apart all year,
+        # only a positive excess over the base makes any benefits taxable.
+        p = parameters(period).gov.irs.social_security.taxability
+        magi = person.tax_unit("taxable_ss_magi", period).astype(np.float64)
+        combined = np.round(magi, 2) + p.combined_income_ss_fraction * np.round(
+            components, 2
+        )
+        benefits_are_taxed = benefits_are_taxed | (
+            recover & (combined > p.threshold.base.main.SEPARATE)
+        )
+    has_benefits = (benefits > 0) | recover
     return has_income | (has_benefits & benefits_are_taxed)
 
 
