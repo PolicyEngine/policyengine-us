@@ -66,9 +66,10 @@ def traditional_ira_contributions_without_spousal_rule(person, period, own_limit
     supplied Roth contributions, sharing it with desired Roth contributions in
     proportion. This matches ``traditional_ira_contributions`` for anyone the
     IRC 219(c) spousal rule cannot reach, such as a tax unit dependent, without
-    reading the tax unit's filing status. Here a person who leaves the Roth
-    amount blank keeps the desired one, although Core stores $0 for them once
-    somebody else enters theirs.
+    reading the tax unit's filing status, with one exception. A person who
+    leaves the Roth amount blank keeps the desired one here. Core stores $0 for
+    them once somebody else enters theirs, and ``ira_contribution_scale`` reads
+    that $0.
     """
     supplied = supplied_ira_contributions(person, period)
     supplied_traditional = supplied["traditional_ira_contributions"]
@@ -84,7 +85,8 @@ def traditional_ira_contributions_without_spousal_rule(person, period, own_limit
         available = own_limit
     else:
         own = reported(person, "roth_ira_contributions", period)
-        # An array set after construction has no rows and covers everybody.
+        # An array set after construction covers everybody. If the household
+        # was built with somebody's entry, a $0 set later still reads as blank.
         blank = own.any() & ~own & (supplied_roth == 0)
         generated_desired = desired_traditional + desired_roth * blank
         available = max_(own_limit - max_(supplied_roth, 0), 0)
