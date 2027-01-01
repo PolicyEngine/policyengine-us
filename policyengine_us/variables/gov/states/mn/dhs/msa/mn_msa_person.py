@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     effective_arrangement,
+    is_unsettled_couple,
     receives_ssi_during_stay,
 )
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
@@ -99,6 +100,14 @@ class mn_msa_person(Variable):
         )
         disregard = where(is_medicaid_facility, 0, p.general)
 
+        # In the year of a stay, spouses at home together are one couple (256D.44
+        # subd. 3(b)). If it is open whether they are a separate household, the
+        # aid of each stays as it was, up to half of what a couple alone gets.
+        unsettled_couple = is_unsettled_couple(person, period)
+        standards = parameters(period).gov.states.mn.dhs.msa.assistance_standard
+        couple_standard = where(
+            unsettled_couple, standards.amount.COUPLE_LIVING_ALONE, standard
+        )
         # § 256D.435 subds. 1 and 5. The FBR, less the disregard, replaces an
         # SSI recipient's own other income. When only one spouse gets SSI, the
         # other spouse's unearned income still counts.
@@ -109,8 +118,11 @@ class mn_msa_person(Variable):
             0,
         )
         couple_ssi_supplement = (
-            max_(standard - couple_ssi_countable, 0) / 2
-            + max_(couple_special_needs - max_(couple_ssi_countable - standard, 0), 0)
+            max_(couple_standard - couple_ssi_countable, 0) / 2
+            + max_(
+                couple_special_needs - max_(couple_ssi_countable - couple_standard, 0),
+                0,
+            )
             * special_needs_share
         )
         # CM 0020.21 and 20 CFR 416.414: Minnesota can recognize a
@@ -180,9 +192,11 @@ class mn_msa_person(Variable):
             own_income_only, facility_countable, individual_non_ssi_countable
         )
         couple_non_ssi_supplement = (
-            max_(standard - couple_non_ssi_countable, 0) / 2
+            max_(couple_standard - couple_non_ssi_countable, 0) / 2
             + max_(
-                couple_special_needs - max_(couple_non_ssi_countable - standard, 0), 0
+                couple_special_needs
+                - max_(couple_non_ssi_countable - couple_standard, 0),
+                0,
             )
             * special_needs_share
         )
@@ -197,4 +211,6 @@ class mn_msa_person(Variable):
         use_ssi = receives_ssi_during_stay(
             person, period, state_only_facility, facility_countable, ssi_fbr
         ) & (~state_only_facility | (individual_non_ssi_countable < facility_rate))
-        return where(use_ssi, ssi_track, non_ssi_track)
+        amount = where(use_ssi, ssi_track, non_ssi_track)
+        couple_amount = where(use_ssi, couple_ssi_supplement, couple_non_ssi_supplement)
+        return where(unsettled_couple, min_(amount, couple_amount), amount)

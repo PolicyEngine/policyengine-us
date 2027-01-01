@@ -216,55 +216,104 @@ def household_arrangement(person, period, in_medicaid_facility):
     )
 
 
+def _entered_arrangement(person, period, months):
+    """Each person's newest entry, or the couple arrangement of their spouse.
+
+    An entry leaves everybody without one UNSETTLED in its month. ``months``
+    are the entries to go back through for them, the newest first. Without any
+    entry this is what the formula below reads for ``period``.
+    """
+    rows = np.arange(person.count)
+    # Index the original enum array so comparisons retain the enum type.
+    newest = person("mn_msa_living_arrangement", period)[rows]
+    LA = newest.possible_values
+    spouse = _ssi_spouse_index(person, period)
+    for month in months or [period]:
+        missing = newest == LA.UNSETTLED
+        if not np.any(missing):
+            break
+        entered = person("mn_msa_living_arrangement", month)
+        share = (
+            (spouse >= 0)
+            & (entered == LA.UNSETTLED)
+            & LA.is_couple(entered[max_(spouse, 0)])
+        )
+        newest[missing] = entered[where(share, spouse, rows)][missing]
+    return newest
+
+
 def _in_care(person, period):
     """Whether the month is a stay by any entry, the arrangement included."""
-    own = person("mn_msa_living_arrangement", period)
+    own = _entered_arrangement(person, period, entries_up_to(person, period))
     return in_facility(person, period) | (own == own.possible_values.MEDICAID_FACILITY)
 
 
+def _stay_in_year(person, period):
+    """Whether anybody in the SPM unit is in care in any month of the year."""
+    months = period.this_year.get_subperiods(MONTH)
+    return person.spm_unit.any(
+        np.any([_in_care(person, month) for month in months], axis=0)
+    )
+
+
 def effective_arrangement(person, period):
-    """Resolve a spouse's couple entry or a known stay for payment only."""
-    own = person("mn_msa_living_arrangement", period)
-    LA = own.possible_values
-    unsettled = own == LA.UNSETTLED
-    if not np.any(unsettled):
-        return own
+    """Resolve entries, a spouse's couple entry and a stay for payment only."""
     in_care = _in_care(person, period)
+    stay = _stay_in_year(person, period)
+    # Anybody's entry ends the others' earlier ones, as Core carries them. In
+    # the year of a stay each person's own newest entry counts instead.
+    entries = entries_up_to(person, period)
+    effective = _entered_arrangement(person, period, entries[:1])
+    effective[stay] = _entered_arrangement(person, period, entries)[stay]
+    LA = effective.possible_values
     spouse = _ssi_spouse_index(person, period)
-    safe_spouse = max_(spouse, 0)
-    both_at_home = (spouse >= 0) & ~in_care & ~in_care[safe_spouse]
-    share = both_at_home & unsettled & LA.is_couple(own[safe_spouse])
-    # Index the original enum array so comparisons retain the enum type.
-    effective = own[where(share, spouse, np.arange(person.count))]
+    # Minn. Stat. 256D.44 subd. 3(b) and (d) are for couples "who live
+    # together". A month in care ends their arrangement for both spouses. The
+    # one at home lives alone or with others, as the couple did.
+    apart = (spouse >= 0) & (in_care | in_care[max_(spouse, 0)])
+    couple_apart = apart & LA.is_couple(effective)
+    alone = (effective == LA.COUPLE_LIVING_ALONE) | (
+        effective == LA.COUPLE_LIVING_ALONE_PRE_1994
+    )
+    effective[couple_apart & alone] = LA.INDIVIDUAL_LIVING_ALONE.index
+    effective[couple_apart & ~alone] = LA.INDIVIDUAL_LIVING_WITH_OTHERS.index
     # An entry, even another household's, turns the formula below off. If
     # somebody in the SPM unit is in care in any month of the year, read the
     # arrangement as the formula does, for the months at home too: each month
     # of a stay counts for itself.
-    months = period.this_year.get_subperiods(MONTH)
-    stay = person.spm_unit.any(
-        np.any([_in_care(person, month) for month in months], axis=0)
-    )
-    known = unsettled & stay & ~share
+    known = (effective == LA.UNSETTLED) & stay
     if np.any(known):
         effective[known] = household_arrangement(person, period, in_care)[known]
     return effective
 
 
-def has_entry_up_to(person, period):
-    """Whether an arrangement was entered for this month or an earlier one.
+def is_unsettled_couple(person, period):
+    """Spouses together in an UNSETTLED home in a month of a year with a stay."""
+    at_home = _has_basis(person, period.this_year) & ~_in_care(person, period)
+    arrangement = effective_arrangement(person, period)
+    return (
+        _stay_in_year(person, period)
+        & (arrangement == arrangement.possible_values.UNSETTLED)
+        & (_ssi_couple_total(person, period.this_year, at_home) == 2)
+    )
+
+
+def entries_up_to(person, period):
+    """The months with an entry up to this one, the newest first.
 
     Core stores one person's entry as an entry for everyone, with the default
     for the others, so this can't tell whose arrangement was entered.
     """
-    name = "mn_msa_living_arrangement"
     simulation = person.simulation
     # The answer depends on which months hold an entry. Core has no public
     # method to record that. This is the record it makes when it carries an
     # entry forward, so an entry that a branch adds later, for any month,
     # drops what the branch calculated without it.
-    simulation._get_store_history().record_derived(name, next_sequence_number())
-    entries = simulation.get_holder(name).get_input_periods(simulation.branch_name)
-    return any(entry.start <= period.start for entry in entries)
+    history = simulation._get_store_history()
+    history.record_derived("mn_msa_living_arrangement", next_sequence_number())
+    holder = simulation.get_holder("mn_msa_living_arrangement")
+    entries = holder.get_input_periods(simulation.branch_name)
+    return sorted((e for e in entries if e.start <= period.start), reverse=True)
 
 
 def unsettled_amounts(period, parameters):
@@ -299,7 +348,9 @@ class mn_msa_living_arrangement(Variable):
     default_value = MNMSALivingArrangement.UNSETTLED
     documentation = (
         "An entered arrangement counts from its month until the next entry, "
-        "even one for somebody else in the simulation. "
+        "even one for somebody else in the simulation. For payment in an SPM "
+        "unit with a stay in a Medicaid facility in the year, only an entry for "
+        "the same person, or a couple arrangement for their spouse, ends it. "
         "Without an entry for the month or an earlier one, spouses who live "
         "together are a couple if both are aged, blind or disabled, both are "
         "citizens or qualified noncitizens, and neither is in a Medicaid "
@@ -343,12 +394,16 @@ class mn_msa_living_arrangement(Variable):
         "over. A Medicaid facility stay counts by month. Enter "
         "is_in_medicaid_facility for the months in care or enter "
         "MEDICAID_FACILITY and the home arrangement again on discharge. "
+        "A month in care ends a couple arrangement for both spouses: the one at "
+        "home counts as an individual, alone or with others as the couple did. "
         "Enter ssi_temporary_institutionalization_applies for a certified "
         "stay of at most three months, which keeps the home amount. "
         "If somebody in an SPM unit has a stay in the year, nobody there needs "
-        "a separate arrangement entry. The model reads the arrangement from the "
-        "household as it does without any entry. Other UNSETTLED people keep "
-        "the earlier amounts. "
+        "a separate arrangement entry, unless people of another SPM unit share "
+        "the home. The model reads the arrangement from the household as it does "
+        "without any entry. In such a shared home, spouses who both qualify "
+        "get no more than a couple living alone in the months at home together. "
+        "Other UNSETTLED people keep the earlier amounts. "
         "In 2026 this prevents $1,122 excess aid for a December-only stay "
         "after sharing a home and can restore $1,224 a year for a resident "
         "with a younger spouse at home. The 2023 allowance adds $384 for "
@@ -370,7 +425,7 @@ class mn_msa_living_arrangement(Variable):
     )
 
     def formula(person, period, parameters):
-        if has_entry_up_to(person, period):
+        if entries_up_to(person, period):
             # Without a result, Core carries the latest entry forward, as it
             # does for a variable without a formula.
             return None
