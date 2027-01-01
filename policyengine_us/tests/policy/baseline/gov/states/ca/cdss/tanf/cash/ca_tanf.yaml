@@ -1300,3 +1300,45 @@
     ca_tanf_assistance_unit_size: [2, 2, 3]
     ca_tanf_has_other_adult: [false, false, true]
     ca_tanf: [11_211, 11_211, 14_100]
+
+- name: CA annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67, child_support_received: 12_000}
+      child1: {age: 12, child_support_for_beneficiary: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: CA}
+  output:
+    # CalWORKs omits child support. $809 × 9 + $824 × 3 = $9,753.
+    ca_tanf: 9_753
+
+- name: CA annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67}
+      child1: {age: 12, child_support_received: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: CA}
+  output:
+    # CalWORKs omits child support. $809 × 9 + $824 × 3 = $9,753.
+    ca_tanf: 9_753

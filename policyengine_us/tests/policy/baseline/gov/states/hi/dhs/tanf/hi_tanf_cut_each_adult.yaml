@@ -84,7 +84,7 @@
       <<: *one_student
       spouse: {<<: *teen, is_in_k12_school: false, hi_tanf_work_exempt: true}
   output:
-    hi_tanf: 9_456  # 12 x 788
+    hi_tanf: 11_820  # Only the pupil must work, so 12 x 985.
 
 - name: SSI excludes the spouse from the grant
   period: 2026
@@ -359,7 +359,7 @@
       a: &home_a {<<: *family_a, state_code: HI}
       b: &home_b {<<: *family_b, state_code: HI}
   output:
-    hi_tanf: [9_156, 7_320]  # 12 x [763, 610]
+    hi_tanf: [9_156, 9_156]  # Only the pupils must work, so 12 x 763 each.
 
 - name: The minor head entry stays local in reverse order
   period: 2022
@@ -370,7 +370,7 @@
     tax_units: *families_reversed
     households: {b: *home_b, a: *home_a}
   output:
-    hi_tanf: [7_320, 9_156]  # 12 x [610, 763]
+    hi_tanf: [9_156, 9_156]  # Only the pupils must work, so 12 x 763 each.
 
 # HAR 17-678-3.01(b)(1). A zero for January makes January the first full
 # month, so February is at most the second.

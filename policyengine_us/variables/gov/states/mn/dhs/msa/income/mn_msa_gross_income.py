@@ -6,7 +6,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income 
     ssi_earned_income_before_nese_deduction,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
+    _co_resident_spouse_index,
 )
 
 
@@ -28,7 +28,8 @@ class mn_msa_gross_income(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         earned = ssi_earned_income_before_nese_deduction(person, year, parameters)
-        spouse = _ssi_spouse_index(person, year)
+        # MSA keeps spouses without a residence a couple, as in msa_couple_total.
+        spouse = _co_resident_spouse_index(person, year)
         safe_spouse = np.maximum(spouse, 0)
         spouse_earned = where(spouse >= 0, earned[safe_spouse], 0)
         supplied_earned = annual_input(

@@ -153,7 +153,7 @@ def small_tree():
         data={
             "credit": {"amount": parameter(1), "scale": scale},
             "tax": {"rate": parameter(1)},
-            "categories": {"group": {"parent": parameter(1)}},
+            "categories": {"group": {"parent": parameter(1), "modified": parameter(1)}},
         },
     )
 
@@ -210,6 +210,10 @@ def nodes_of(tree):
     return [tree, *tree.get_descendants()]
 
 
+NAMES_NODES_USE = {"modified", "parent"}
+"""The names that a child in the tree shares with an attribute of its node."""
+
+
 def assert_ancestors_hold(tree):
     """Every edit clears caches up the ``parent`` links, so they have to hold."""
     assert tree.parent is None
@@ -218,8 +222,9 @@ def assert_ancestors_hold(tree):
             assert all(bracket.parent is node for bracket in node.brackets)
         for name, child in getattr(node, "children", {}).items():
             assert child.parent is node
-            if name != "parent":
-                assert getattr(node, name) is child
+            # Core keeps a node's own attribute where a child has its name.
+            is_attribute = getattr(node, name) is child
+            assert is_attribute is (name not in NAMES_NODES_USE)
 
 
 def metadata_of(tree):
@@ -322,6 +327,32 @@ def test_each_tree_interpolates_for_itself():
     interpolate_parameters(copied)
 
     assert copied.tax.rate("2024-01-01") == pytest.approx(0.105)
+
+
+def test_copying_the_nodes_does_not_read_the_values_property(monkeypatch):
+    """Core can give a tree its own copy of each dated value when it is read.
+
+    The copy shares the dated values, so it takes them from where they are kept.
+    """
+    tree = small_tree()
+    values_before = parameter_values(tree)
+    paths_read = []
+    read_values = Parameter.values_list.fget
+
+    def note_read(parameter):
+        paths_read.append(parameter.name)
+        return read_values(parameter)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(
+            Parameter,
+            "values_list",
+            property(note_read, Parameter.values_list.fset),
+        )
+        copied = copy_parameter_nodes(tree)
+
+    assert paths_read == []
+    assert parameter_values(copied) == values_before
 
 
 def test_propagated_metadata_stays_on_its_own_tree():

@@ -4388,3 +4388,41 @@
   output:
     # $30 x 31 days less the resident contribution of $794 SSI minus $106.
     ia_ssa: 242
+
+- name: Case 46 with the parent holding the child's support for in-home care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        person_id: {2026: 1}
+        child_support_received: {2026: 18_000}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        child_support_for_beneficiary: {2026: 18_000}
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        is_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: IA}}
+  output:
+    # SSI pays $994 - ($1,500 - $500 - $20) = $14.
+    ssi: [0, 14]
+    # Iowa counts $1,500 - $500 + $14 once. The child pays $1,014 - $994
+    # toward the $400 cost, leaving $400 - $20 = $380 for Iowa.
+    ia_ssa_care_countable_income: [0, 1_014]
+    ia_ssa_ihhrc_participation: [0, 20]
+    ia_ssa: [0, 380]

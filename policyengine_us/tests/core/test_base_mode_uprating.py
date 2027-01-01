@@ -85,7 +85,8 @@ UT_TAXPAYER = "gov.states.ut.tax.income.credits.taxpayer"
 UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
 # Utah Code 59-10-1018(5)(a) indexes the (4)(a) single and (4)(b) head of
 # household amounts; separate filers have single filing status ((1)(d)(ii)).
-UT_INDEXED_STATUSES = ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD")
+# (5)(c) sets the (4)(c) joint amount, which surviving spouses share
+# ((1)(b)(ii)), at twice the adjusted single one.
 MT_TUITION = "gov.states.mt.tax.income.subtractions.tuition"
 NY_ITEMIZED_PHASE_OUT = "gov.states.ny.tax.income.deductions.itemized.phase_out"
 NY_ITEMIZED_START = f"{NY_ITEMIZED_PHASE_OUT}.start"
@@ -110,9 +111,10 @@ ME_STFC_STATUSES = (
 def test_base_mode_covers_the_statutory_amounts():
     names = set(BASE_MODE_IDS)
     expected = {
-        "gov.irs.deductions.standard.amount.SINGLE",
-        "gov.irs.deductions.standard.amount.SEPARATE",
-        "gov.irs.deductions.standard.amount.HEAD_OF_HOUSEHOLD",
+        *(
+            f"gov.irs.deductions.standard.amount.{status}"
+            for status in ME_STFC_STATUSES
+        ),
         "gov.irs.credits.ctc.amount.base[0].amount",
         "gov.irs.credits.ctc.refundable.individual_max",
         "gov.irs.deductions.standard.dependent.amount",
@@ -134,9 +136,10 @@ def test_base_mode_covers_the_statutory_amounts():
         "gov.states.az.tax.income.deductions.standard.amount.SINGLE",
         "gov.states.az.tax.income.deductions.standard.amount.SEPARATE",
         "gov.states.az.tax.income.deductions.standard.amount.HEAD_OF_HOUSEHOLD",
+        "gov.states.az.tax.income.deductions.standard.amount.JOINT",
         *(f"{ME_STFC_START}.{status}" for status in ME_STFC_STATUSES),
         f"{UT_TAXPAYER}.personal_exemption",
-        *(f"{UT_THRESHOLD}.{status}" for status in UT_INDEXED_STATUSES),
+        *(f"{UT_THRESHOLD}.{status}" for status in ME_STFC_STATUSES),
         f"{MT_TUITION}.cap",
         f"{MT_TUITION}.joint_cap",
         *(f"{NY_ITEMIZED_START}.{status}" for status in ME_STFC_STATUSES),
@@ -289,6 +292,17 @@ SD_SINGLE = Statute(
     "downwards",
     50,
 )
+SD_JOINT = Statute(
+    # 63(c)(2)(A): 200% of the 63(c)(2)(C) amount. Doubling both $15,750 and
+    # the $50 interval gives twice the single amount in every year.
+    "26 U.S.C. 63(c)(2)(A), (7)(A)(ii), (B)(ii)",
+    IRS_UPRATING,
+    2 * 15_750,
+    2025,
+    True,
+    "downwards",
+    2 * 50,
+)
 LTC_INDEX = "gov.irs.indexing.medical_care_c_cpi_u"
 LTC_CITATION = "26 U.S.C. 213(d)(10)(A), (B)"
 NYC_INDEX = f"{NYC_THRESHOLDS}.cpi"
@@ -308,6 +322,8 @@ STATUTE = {
     "gov.irs.deductions.standard.amount.SINGLE": SD_SINGLE,
     # 63(c)(2)(C), "any other case", covers separate returns too.
     "gov.irs.deductions.standard.amount.SEPARATE": SD_SINGLE,
+    "gov.irs.deductions.standard.amount.JOINT": SD_JOINT,
+    "gov.irs.deductions.standard.amount.SURVIVING_SPOUSE": SD_JOINT,
     "gov.irs.deductions.standard.amount.HEAD_OF_HOUSEHOLD": Statute(
         "26 U.S.C. 63(c)(7)(A)(i), (B)(ii)",
         IRS_UPRATING,
@@ -328,12 +344,14 @@ STATUTE = {
             2025,
             True,
             "downwards",
-            50,
+            interval,
         )
-        for status, base in [
-            ("SINGLE", 15_750),
-            ("SEPARATE", 15_750),
-            ("HEAD_OF_HOUSEHOLD", 23_625),
+        for status, base, interval in [
+            ("SINGLE", 15_750, 50),
+            ("SEPARATE", 15_750, 50),
+            ("HEAD_OF_HOUSEHOLD", 23_625, 50),
+            # Twice the single amount, as in 26 U.S.C. 63(c)(2)(A).
+            ("JOINT", 2 * 15_750, 2 * 50),
         ]
     },
     # 24(h)(2) $2,200; 24(i)(2) base year 2024; 24(i)(3) next lowest $100.
@@ -499,7 +517,9 @@ STATUTE = {
     ),
     # 59-10-1018(5)(a)-(b), (d): the (4)(a) $15,095 and (4)(b) $22,643, which
     # the commission shall "increase or decrease" by the percentage difference
-    # between the same two CPIs, so no floor; nearest whole dollar.
+    # between the same two CPIs, so no floor; nearest whole dollar. (5)(c)
+    # sets the joint amount at twice the adjusted single one, so doubling both
+    # the single base and its $1 interval gives it in every year.
     **{
         f"{UT_THRESHOLD}.{status}": Statute(
             "Utah Code 59-10-1018(4)(a)-(b), (5)",
@@ -508,12 +528,14 @@ STATUTE = {
             2021,
             False,
             "nearest",
-            1,
+            interval,
         )
-        for status, base in [
-            ("SINGLE", 15_095),
-            ("SEPARATE", 15_095),
-            ("HEAD_OF_HOUSEHOLD", 22_643),
+        for status, base, interval in [
+            ("SINGLE", 15_095, 1),
+            ("SEPARATE", 15_095, 1),
+            ("HEAD_OF_HOUSEHOLD", 22_643, 1),
+            ("JOINT", 2 * 15_095, 2),
+            ("SURVIVING_SPOUSE", 2 * 15_095, 2),
         ]
     },
     # (g)(1)(A): $2,000, and $3,000 for a household with an elderly or
@@ -554,7 +576,8 @@ STATUTE = {
     # NY Tax Law 615(a) retains pre-TCJA 26 U.S.C. 68(b): 2013 base amounts
     # ($250k single, $275k HoH, $300k joint/surviving spouse) indexed by the
     # 68(b)(2) CPI ratio (floor 1.0), rounded down to the next $50; separate
-    # is half of the adjusted joint threshold (nearest $25 clears float error).
+    # is half of the adjusted joint threshold, so halving both the joint base
+    # and its $50 interval gives it in every year.
     **{
         f"{NY_ITEMIZED_START}.{status}": Statute(
             "NY Tax Law 615(a); pre-TCJA 26 U.S.C. 68(b)",
@@ -574,12 +597,12 @@ STATUTE = {
     },
     f"{NY_ITEMIZED_START}.SEPARATE": Statute(
         "NY Tax Law 615(a); pre-TCJA 26 U.S.C. 68(b)(1)(D)",
-        f"{NY_ITEMIZED_START}.JOINT",
-        None,
-        2026,
-        False,
-        "nearest",
-        25,
+        NY_ITEMIZED_INDEX,
+        300_000 / 2,
+        2013,
+        True,
+        "downwards",
+        50 / 2,
     ),
 }
 # NY Tax Law 1310(h)(1)(B)(iii): each 2025 amount times one plus the
@@ -589,13 +612,6 @@ STATUTE = {
 NYC_STATUTE = Statute(
     "NY Tax Law 1310(h)(1)(B)(iii)", NYC_INDEX, None, 2025, True, None, None
 )
-# The joint and surviving spouse amounts are 200% of the 63(c)(2)(C) amount
-# (63(c)(2)(A)), so they follow SINGLE; rounding to $100 only clears float
-# error, since twice a multiple of $50 is a multiple of $100.
-SD_FOLLOWER_UPRATING = {
-    "parameter": "gov.irs.deductions.standard.amount.SINGLE",
-    "rounding": {"type": "nearest", "interval": 100},
-}
 
 
 def _statute(name):
@@ -625,11 +641,6 @@ def test_the_statute_table_covers_every_base_mode_parameter():
 @pytest.mark.parametrize("parameter", BASE_MODE_PARAMETERS, ids=BASE_MODE_IDS)
 def test_uprating_metadata_matches_the_statute(parameter):
     assert parameter.metadata["uprating"] == _metadata_spec(_statute(parameter.name))
-
-
-@pytest.mark.parametrize("status", ["JOINT", "SURVIVING_SPOUSE"])
-def test_joint_and_surviving_spouse_follow_the_single_amount(status):
-    assert getattr(SD, status).metadata["uprating"] == SD_FOLLOWER_UPRATING
 
 
 def _exact(value):
@@ -1234,14 +1245,6 @@ def test_ut_2027_amounts_follow_the_hand_computation():
         UT.phase_out.threshold.SURVIVING_SPOUSE("2027-01-01")
         == UT_2027["SURVIVING_SPOUSE"]
     )
-
-
-@pytest.mark.parametrize("status", ["JOINT", "SURVIVING_SPOUSE"])
-def test_ut_joint_and_surviving_spouse_follow_the_single_threshold(status):
-    assert getattr(UT.phase_out.threshold, status).metadata["uprating"] == {
-        "parameter": f"{UT_THRESHOLD}.SINGLE",
-        "rounding": {"type": "nearest", "interval": 1},
-    }
 
 
 def test_ut_joint_threshold_is_twice_the_single_threshold_in_every_year():

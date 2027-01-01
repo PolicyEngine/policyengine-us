@@ -8,4 +8,4 @@ class id_additions(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.ID
-    adds = ["id_other_additions"]
+    adds = ["id_other_additions", "net_operating_loss_deduction"]
