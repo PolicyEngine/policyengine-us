@@ -20,162 +20,272 @@ metadata:
   # MACSTATS_Dec2026_WEB-508.pdf file pages 69-71, sha256
   # 2db25da7c34da597a6c43f0a88e5e67f00b20911e4032fb2a2a5392db30289a4).
   # Projected backward from FY 2023 (2013-2022) and forward from FY 2024
-  # (2025-2100) in uprating_extensions.py via unwinding-bridged CMS NHE
+  # (2025-2100) by medicaid_per_enrollee via unwinding-bridged CMS NHE
   # medical-cost growth.
   - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023 | MACPAC #page 69-71"
     href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69
   - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2024 | MACPAC #page 69-71"
     href: https://www.macpac.gov/wp-content/uploads/2026/12/MACSTATS_Dec2026_WEB-508.pdf#page=69
 AK:
-  2023-01-01: 7_565.80
-  2024-01-01: 8_405.12
+  values:
+    2023-01-01: 7_565.80
+    2024-01-01: 8_405.12
+  metadata: &per_enrollee_growth
+    calculated:
+      function: policyengine_us.parameter_calculations.medicare_and_medicaid:medicaid_per_enrollee
+      inputs:
+        - calibration.gov.hhs.cms.medicaid_spending_per_enrollee
+        - calibration.gov.hhs.cms.nhe_per_capita
+      arguments:
+        first_year: 2013
+        last_year: 2100
 AL:
-  2023-01-01: 4_712.06
-  2024-01-01: 5_874.84
+  values:
+    2023-01-01: 4_712.06
+    2024-01-01: 5_874.84
+  metadata: *per_enrollee_growth
 AR:
-  2023-01-01: 5_216.24
-  2024-01-01: 4_897.52
+  values:
+    2023-01-01: 5_216.24
+    2024-01-01: 4_897.52
+  metadata: *per_enrollee_growth
 AZ:
-  2023-01-01: 8_050.32
-  2024-01-01: 7_437.70
+  values:
+    2023-01-01: 8_050.32
+    2024-01-01: 7_437.70
+  metadata: *per_enrollee_growth
 CA:
-  2023-01-01: 5_992.28
-  2024-01-01: 7_261.70
+  values:
+    2023-01-01: 5_992.28
+    2024-01-01: 7_261.70
+  metadata: *per_enrollee_growth
 CO:
-  2023-01-01: 5_728.88
-  2024-01-01: 6_772.79
+  values:
+    2023-01-01: 5_728.88
+    2024-01-01: 6_772.79
+  metadata: *per_enrollee_growth
 CT:
-  2023-01-01: 5_705.53
-  2024-01-01: 6_620.71
+  values:
+    2023-01-01: 5_705.53
+    2024-01-01: 6_620.71
+  metadata: *per_enrollee_growth
 DC:
-  2023-01-01: 8_229.61
-  2024-01-01: 9_116.62
+  values:
+    2023-01-01: 8_229.61
+    2024-01-01: 9_116.62
+  metadata: *per_enrollee_growth
 DE:
-  2023-01-01: 11_114.29
-  2024-01-01: 12_232.32
+  values:
+    2023-01-01: 11_114.29
+    2024-01-01: 12_232.32
+  metadata: *per_enrollee_growth
 FL:
-  2023-01-01: 3_414.96
-  2024-01-01: 3_835.34
+  values:
+    2023-01-01: 3_414.96
+    2024-01-01: 3_835.34
+  metadata: *per_enrollee_growth
 GA:
-  2023-01-01: 6_367.21
-  2024-01-01: 6_038.20
+  values:
+    2023-01-01: 6_367.21
+    2024-01-01: 6_038.20
+  metadata: *per_enrollee_growth
 HI:
-  2023-01-01: 4_915.10
-  2024-01-01: 5_120.25
+  values:
+    2023-01-01: 4_915.10
+    2024-01-01: 5_120.25
+  metadata: *per_enrollee_growth
 IA:
-  2023-01-01: 6_161.27
-  2024-01-01: 10_028.56
+  values:
+    2023-01-01: 6_161.27
+    2024-01-01: 10_028.56
+  metadata: *per_enrollee_growth
 ID:
-  2023-01-01: 7_255.07
-  2024-01-01: 10_318.89
+  values:
+    2023-01-01: 7_255.07
+    2024-01-01: 10_318.89
+  metadata: *per_enrollee_growth
 IL:
-  2023-01-01: 11_040.38
-  2024-01-01: 11_495.35
+  values:
+    2023-01-01: 11_040.38
+    2024-01-01: 11_495.35
+  metadata: *per_enrollee_growth
 IN:
-  2023-01-01: 9_417.30
-  2024-01-01: 12_746.02
+  values:
+    2023-01-01: 9_417.30
+    2024-01-01: 12_746.02
+  metadata: *per_enrollee_growth
 KS:
-  2023-01-01: 6_859.13
-  2024-01-01: 7_280.36
+  values:
+    2023-01-01: 6_859.13
+    2024-01-01: 7_280.36
+  metadata: *per_enrollee_growth
 KY:
-  2023-01-01: 8_794.25
-  2024-01-01: 10_760.55
+  values:
+    2023-01-01: 8_794.25
+    2024-01-01: 10_760.55
+  metadata: *per_enrollee_growth
 LA:
-  2023-01-01: 8_023.75
-  2024-01-01: 10_409.98
+  values:
+    2023-01-01: 8_023.75
+    2024-01-01: 10_409.98
+  metadata: *per_enrollee_growth
 MA:
-  2023-01-01: 6_658.51
-  2024-01-01: 8_800.37
+  values:
+    2023-01-01: 6_658.51
+    2024-01-01: 8_800.37
+  metadata: *per_enrollee_growth
 MD:
-  2023-01-01: 7_152.35
-  2024-01-01: 8_803.40
+  values:
+    2023-01-01: 7_152.35
+    2024-01-01: 8_803.40
+  metadata: *per_enrollee_growth
 ME:
-  2023-01-01: 5_925.38
-  2024-01-01: 6_655.98
+  values:
+    2023-01-01: 5_925.38
+    2024-01-01: 6_655.98
+  metadata: *per_enrollee_growth
 MI:
-  2023-01-01: 8_976.87
-  2024-01-01: 11_854.55
+  values:
+    2023-01-01: 8_976.87
+    2024-01-01: 11_854.55
+  metadata: *per_enrollee_growth
 MN:
-  2023-01-01: 7_555.26
-  2024-01-01: 7_741.28
+  values:
+    2023-01-01: 7_555.26
+    2024-01-01: 7_741.28
+  metadata: *per_enrollee_growth
 MO:
-  2023-01-01: 6_450.90
-  2024-01-01: 7_135.17
+  values:
+    2023-01-01: 6_450.90
+    2024-01-01: 7_135.17
+  metadata: *per_enrollee_growth
 MS:
-  2023-01-01: 5_686.63
-  2024-01-01: 8_383.48
+  values:
+    2023-01-01: 5_686.63
+    2024-01-01: 8_383.48
+  metadata: *per_enrollee_growth
 MT:
-  2023-01-01: 7_453.60
-  2024-01-01: 9_501.06
+  values:
+    2023-01-01: 7_453.60
+    2024-01-01: 9_501.06
+  metadata: *per_enrollee_growth
 NC:
-  2023-01-01: 6_338.13
-  2024-01-01: 9_392.10
+  values:
+    2023-01-01: 6_338.13
+    2024-01-01: 9_392.10
+  metadata: *per_enrollee_growth
 ND:
-  2023-01-01: 5_389.22
-  2024-01-01: 6_152.55
+  values:
+    2023-01-01: 5_389.22
+    2024-01-01: 6_152.55
+  metadata: *per_enrollee_growth
 NE:
-  2023-01-01: 7_574.82
-  2024-01-01: 7_594.51
+  values:
+    2023-01-01: 7_574.82
+    2024-01-01: 7_594.51
+  metadata: *per_enrollee_growth
 NH:
-  2023-01-01: 5_756.14
-  2024-01-01: 6_310.05
+  values:
+    2023-01-01: 5_756.14
+    2024-01-01: 6_310.05
+  metadata: *per_enrollee_growth
 NJ:
-  2023-01-01: 7_350.98
-  2024-01-01: 8_213.83
+  values:
+    2023-01-01: 7_350.98
+    2024-01-01: 8_213.83
+  metadata: *per_enrollee_growth
 NM:
-  2023-01-01: 7_848.74
-  2024-01-01: 7_964.75
+  values:
+    2023-01-01: 7_848.74
+    2024-01-01: 7_964.75
+  metadata: *per_enrollee_growth
 NV:
-  2023-01-01: 5_214.35
-  2024-01-01: 6_313.48
+  values:
+    2023-01-01: 5_214.35
+    2024-01-01: 6_313.48
+  metadata: *per_enrollee_growth
 NY:
-  2023-01-01: 6_742.18
-  2024-01-01: 5_630.59
+  values:
+    2023-01-01: 6_742.18
+    2024-01-01: 5_630.59
+  metadata: *per_enrollee_growth
 OH:
-  2023-01-01: 6_618.59
-  2024-01-01: 7_153.12
+  values:
+    2023-01-01: 6_618.59
+    2024-01-01: 7_153.12
+  metadata: *per_enrollee_growth
 OK:
-  2023-01-01: 6_168.47
-  2024-01-01: 8_074.18
+  values:
+    2023-01-01: 6_168.47
+    2024-01-01: 8_074.18
+  metadata: *per_enrollee_growth
 OR:
-  2023-01-01: 11_522.99
-  2024-01-01: 10_803.76
+  values:
+    2023-01-01: 11_522.99
+    2024-01-01: 10_803.76
+  metadata: *per_enrollee_growth
 PA:
-  2023-01-01: 6_406.17
-  2024-01-01: 6_486.92
+  values:
+    2023-01-01: 6_406.17
+    2024-01-01: 6_486.92
+  metadata: *per_enrollee_growth
 RI:
-  2023-01-01: 3_974.39
-  2024-01-01: 4_356.55
+  values:
+    2023-01-01: 3_974.39
+    2024-01-01: 4_356.55
+  metadata: *per_enrollee_growth
 SC:
-  2023-01-01: 4_864.83
-  2024-01-01: 7_084.78
+  values:
+    2023-01-01: 4_864.83
+    2024-01-01: 7_084.78
+  metadata: *per_enrollee_growth
 SD:
-  2023-01-01: 6_289.88
-  2024-01-01: 8_951.08
+  values:
+    2023-01-01: 6_289.88
+    2024-01-01: 8_951.08
+  metadata: *per_enrollee_growth
 TN:
-  2023-01-01: 4_809.89
-  2024-01-01: 5_751.91
+  values:
+    2023-01-01: 4_809.89
+    2024-01-01: 5_751.91
+  metadata: *per_enrollee_growth
 TX:
-  2023-01-01: 8_769.54
-  2024-01-01: 9_429.84
+  values:
+    2023-01-01: 8_769.54
+    2024-01-01: 9_429.84
+  metadata: *per_enrollee_growth
 UT:
-  2023-01-01: 8_952.40
-  2024-01-01: 11_898.06
+  values:
+    2023-01-01: 8_952.40
+    2024-01-01: 11_898.06
+  metadata: *per_enrollee_growth
 VA:
-  2023-01-01: 5_215.35
-  2024-01-01: 6_324.05
+  values:
+    2023-01-01: 5_215.35
+    2024-01-01: 6_324.05
+  metadata: *per_enrollee_growth
 VT:
-  2023-01-01: 0
-  2024-01-01: 0
+  values:
+    2023-01-01: 0
+    2024-01-01: 0
+  metadata: *per_enrollee_growth
 WA:
-  2023-01-01: 13_036.82
-  2024-01-01: 8_921.76
+  values:
+    2023-01-01: 13_036.82
+    2024-01-01: 8_921.76
+  metadata: *per_enrollee_growth
 WI:
-  2023-01-01: 4_991.11
-  2024-01-01: 5_659.53
+  values:
+    2023-01-01: 4_991.11
+    2024-01-01: 5_659.53
+  metadata: *per_enrollee_growth
 WV:
-  2023-01-01: 6_291.98
-  2024-01-01: 5_847.22
+  values:
+    2023-01-01: 6_291.98
+    2024-01-01: 5_847.22
+  metadata: *per_enrollee_growth
 WY:
-  2023-01-01: 6_110.37
-  2024-01-01: 7_419.88
+  values:
+    2023-01-01: 6_110.37
+    2024-01-01: 7_419.88
+  metadata: *per_enrollee_growth

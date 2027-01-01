@@ -22,6 +22,20 @@ metadata:
   unit: currency-USD
   period: year
   label: MSP individual asset limit
+  # Each year after the last published one raises the year before's limit
+  # by the change in September CPI-U, never lowered, rounded to the
+  # nearest $10 (42 U.S.C. 1396d(p)(1)(C)).
+  uprating:
+    index:
+      parameter: gov.bls.cpi.cpi_u_nsa_september_spliced
+      read:
+        years_before: 0
+    grow_from: previous_rounded_value
+    rounding:
+      type: nearest
+      interval: 10
+    limits:
+      minimum: previous_value
   reference:
     - title: Medicare Savings Programs | Medicare.gov
       href: https://www.medicare.gov/basics/costs/help/medicare-savings-programs

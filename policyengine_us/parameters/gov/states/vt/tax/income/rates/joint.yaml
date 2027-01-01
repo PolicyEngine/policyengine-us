@@ -34,7 +34,21 @@ brackets:
         2025-01-01: 82_500
         2026-01-01: 84_700
       metadata:
-        uprating: null
+        uprating:
+          index:
+            parameter: gov.states.vt.tax.income.cpi
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2018
+              value: 64_600
+          rounding:
+            type: downwards
+            interval: 50
+            applies_to: increase
+          limits:
+            minimum: base
     rate:
       2021-01-01: 0.066
   - threshold:
@@ -46,7 +60,21 @@ brackets:
         2025-01-01: 199_450
         2026-01-01: 204_750
       metadata:
-        uprating: null
+        uprating:
+          index:
+            parameter: gov.states.vt.tax.income.cpi
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2018
+              value: 156_150
+          rounding:
+            type: downwards
+            interval: 50
+            applies_to: increase
+          limits:
+            minimum: base
     rate:
       2021-01-01: 0.076
   - threshold:
@@ -58,6 +86,20 @@ brackets:
         2025-01-01: 304_000
         2026-01-01: 312_050
       metadata:
-        uprating: null
+        uprating:
+          index:
+            parameter: gov.states.vt.tax.income.cpi
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2018
+              value: 237_950
+          rounding:
+            type: downwards
+            interval: 50
+            applies_to: increase
+          limits:
+            minimum: base
     rate:
       2021-01-01: 0.0875

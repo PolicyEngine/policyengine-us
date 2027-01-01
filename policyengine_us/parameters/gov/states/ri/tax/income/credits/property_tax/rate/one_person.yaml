@@ -38,23 +38,55 @@ brackets:
     amount:
       2021-01-01: 0.03
   - threshold:
-      2021-01-01: 6_000
-      2022-01-01: 6_001
+      values:
+        2021-01-01: 6_000
+        2022-01-01: 6_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:rhode_island_property_tax_relief_amount
+          inputs:
+            - gov.bls.cpi.cpi_u
+          arguments:
+            offset: 1
     amount:
       2021-01-01: 0.04
   - threshold:
-      2021-01-01: 9_000
-      2022-01-01: 9_001
+      values:
+        2021-01-01: 9_000
+        2022-01-01: 9_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:rhode_island_property_tax_relief_amount
+          inputs:
+            - gov.bls.cpi.cpi_u
+          arguments:
+            offset: 1
     amount:
       2021-01-01: 0.05
   - threshold:
-      2021-01-01: 12_000
-      2022-01-01: 12_001
+      values:
+        2021-01-01: 12_000
+        2022-01-01: 12_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:rhode_island_property_tax_relief_amount
+          inputs:
+            - gov.bls.cpi.cpi_u
+          arguments:
+            offset: 1
     amount:
       2021-01-01: 0.06
   - threshold:
-      2021-01-01: 30_000
-      2022-01-01: 35_000
+      values:
+        2021-01-01: 30_000
+        2022-01-01: 35_000
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:rhode_island_property_tax_relief_amount
+          inputs:
+            - gov.bls.cpi.cpi_u
+          arguments:
+            offset: 0
     # The highest admitted income band still uses the six-percent rate.
     amount:
       2021-01-01: 0.06

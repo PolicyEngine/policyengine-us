@@ -3,6 +3,14 @@ metadata:
   unit: currency-USD
   period: year
   label: National Medicaid benefit spending per full-benefit other adult FYE enrollee
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:medicaid_per_enrollee
+    inputs:
+      - calibration.gov.hhs.cms.medicaid_spending_per_enrollee
+      - calibration.gov.hhs.cms.nhe_per_capita
+    arguments:
+      first_year: 2013
+      last_year: 2100
   reference:
   # MACPAC MACStats (Feb 2026), Exhibit 22: Medicaid Benefit Spending Per
   # Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023
@@ -16,7 +24,7 @@ metadata:
   # MACSTATS_Dec2026_WEB-508.pdf file pages 69-71, sha256
   # 2db25da7c34da597a6c43f0a88e5e67f00b20911e4032fb2a2a5392db30289a4).
   # Projected backward from FY 2023 (2013-2022) and forward from FY 2024
-  # (2025-2100) in uprating_extensions.py via unwinding-bridged CMS NHE
+  # (2025-2100) by medicaid_per_enrollee via unwinding-bridged CMS NHE
   # medical-cost growth.
   - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023 | MACPAC #page 69-71"
     href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69

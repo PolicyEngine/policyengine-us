@@ -1,4 +1,4 @@
-description: Arkansas tracks cumulative unrounded CPI-U adjustments in this index, with each annual increase capped at three percent. Bound metadata identifies the indexed parameters; the extension adjusts and rounds each preceding bound annually.
+description: Arkansas tracks cumulative unrounded CPI-U adjustments in this index, with each annual increase capped at three percent. Each bracket bound adjusts and rounds its preceding value by the index's growth every year.
 values:
   # PolicyEngine selects 2026 as the first adjustment year under candidate
   # us-ar:first-indexed-year-after-act-1-2026; (a)(5) and (d) name no first year.
@@ -11,6 +11,18 @@ metadata:
   unit: /1
   label: Arkansas income tax uprating index
   economy: false
+  calculated:
+    function: policyengine_us.parameter_calculations.states:arkansas_income_tax_index
+    inputs:
+      - gov.bls.cpi.cpi_u
+    # Copies of the law's values of the policy amounts this starts from, so a
+    # policy that changes one leaves this amount at the law's. Each matches the
+    # amount's file (test_parameter_build.py).
+    arguments:
+      uprating_cap:
+        copy_of: gov.states.ar.tax.income.uprating_cap
+        values:
+          2014-01-01: 0.03
   reference:
   - title: A.C.A. § 26-51-201(d)(2), Act 1459 of 2013, § 2 (CPI-U average for twelve months ending August 31 of the current calendar year, positive increase capped at three percent)
     href: https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2013%2FPublic%2F&file=1459.pdf&ddBienniumSession=2013%2F2013R#page=3

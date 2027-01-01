@@ -8,8 +8,7 @@ metadata:
   # After the last announced year, the thresholds are indexed to CPI-U under
   # 42 U.S.C. 1395r(i)(5) and each adjustment amount is computed from the
   # Medicare Trustees' projected base beneficiary premium under 42 U.S.C.
-  # 1395w-113(a)(7)(B); see extend_medicare_irmaa_thresholds and
-  # extend_medicare_part_d_irmaa_amounts in uprating_extensions.py.
+  # 1395w-113(a)(7)(B) (irmaa_threshold and part_d_irmaa_amount).
   reference:
     - title: 42 U.S.C. § 1395w-113(a)(7) - Part D income-related premium adjustment.
       href: https://www.law.cornell.edu/uscode/text/42/1395w-113#a_7
@@ -65,11 +64,18 @@ metadata:
       href: https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles
 brackets:
   - threshold:
-      2015-01-01: 0
-      2024-01-01: 0
-      2025-01-01: 0
-      2026-01-01: 0
-      2027-01-01: 0
+      values:
+        2015-01-01: 0
+        2024-01-01: 0
+        2025-01-01: 0
+        2026-01-01: 0
+        2027-01-01: 0
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       2015-01-01: 0
       2024-01-01: 0
@@ -77,144 +83,226 @@ brackets:
       2026-01-01: 0
       2027-01-01: 0
   - threshold:
-      2015-01-01: 85_001
-      2016-01-01: 85_001
-      2017-01-01: 85_001
-      2018-01-01: 85_001
-      2019-01-01: 85_001
-      2020-01-01: 87_001
-      2021-01-01: 88_001
-      2022-01-01: 91_001
-      2023-01-01: 97_001
-      2024-01-01: 103_001
-      2025-01-01: 106_001
-      2026-01-01: 109_001
-      2027-01-01: 112_001
+      values:
+        2015-01-01: 85_001
+        2016-01-01: 85_001
+        2017-01-01: 85_001
+        2018-01-01: 85_001
+        2019-01-01: 85_001
+        2020-01-01: 87_001
+        2021-01-01: 88_001
+        2022-01-01: 91_001
+        2023-01-01: 97_001
+        2024-01-01: 103_001
+        2025-01-01: 106_001
+        2026-01-01: 109_001
+        2027-01-01: 112_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
-      2015-01-01: 12.30
-      2016-01-01: 12.70
-      2017-01-01: 13.30
-      2018-01-01: 13.00
-      2019-01-01: 12.40
-      2020-01-01: 12.20
-      2021-01-01: 12.30
-      2022-01-01: 12.40
-      2023-01-01: 12.20
-      2024-01-01: 12.90
-      2025-01-01: 13.70
-      2026-01-01: 14.50
-      2027-01-01: 15.40
+      values:
+        2015-01-01: 12.30
+        2016-01-01: 12.70
+        2017-01-01: 13.30
+        2018-01-01: 13.00
+        2019-01-01: 12.40
+        2020-01-01: 12.20
+        2021-01-01: 12.30
+        2022-01-01: 12.40
+        2023-01-01: 12.20
+        2024-01-01: 12.90
+        2025-01-01: 13.70
+        2026-01-01: 14.50
+        2027-01-01: 15.40
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
+          inputs:
+            - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
+          # Copies of the law's values of the policy amounts this starts from, so a
+          # policy that changes one leaves this amount at the law's. Each matches the
+          # amount's file (test_parameter_build.py).
+          arguments:
+            base_beneficiary_premium_percent: &base_beneficiary_premium_percent
+              copy_of: gov.hhs.medicare.part_d.base_beneficiary_premium_percent
+              values:
+                2006-01-01: 0.255
+                2030-01-01: 0.2
   - threshold:
-      2015-01-01: 107_001
-      2016-01-01: 107_001
-      2017-01-01: 107_001
-      2018-01-01: 107_001
-      2019-01-01: 107_001
-      2020-01-01: 109_001
-      2021-01-01: 111_001
-      2022-01-01: 114_001
-      2023-01-01: 123_001
-      2024-01-01: 129_001
-      2025-01-01: 133_001
-      2026-01-01: 137_001
-      2027-01-01: 141_001
+      values:
+        2015-01-01: 107_001
+        2016-01-01: 107_001
+        2017-01-01: 107_001
+        2018-01-01: 107_001
+        2019-01-01: 107_001
+        2020-01-01: 109_001
+        2021-01-01: 111_001
+        2022-01-01: 114_001
+        2023-01-01: 123_001
+        2024-01-01: 129_001
+        2025-01-01: 133_001
+        2026-01-01: 137_001
+        2027-01-01: 141_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
-      2015-01-01: 31.80
-      2016-01-01: 32.80
-      2017-01-01: 34.20
-      2018-01-01: 33.60
-      2019-01-01: 31.90
-      2020-01-01: 31.50
-      2021-01-01: 31.80
-      2022-01-01: 32.10
-      2023-01-01: 31.50
-      2024-01-01: 33.30
-      2025-01-01: 35.30
-      2026-01-01: 37.50
-      2027-01-01: 39.70
+      values:
+        2015-01-01: 31.80
+        2016-01-01: 32.80
+        2017-01-01: 34.20
+        2018-01-01: 33.60
+        2019-01-01: 31.90
+        2020-01-01: 31.50
+        2021-01-01: 31.80
+        2022-01-01: 32.10
+        2023-01-01: 31.50
+        2024-01-01: 33.30
+        2025-01-01: 35.30
+        2026-01-01: 37.50
+        2027-01-01: 39.70
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
+          inputs:
+            - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent
   - threshold:
-      2015-01-01: 160_001
-      2016-01-01: 160_001
-      2017-01-01: 160_001
-      2018-01-01: 133_501
-      2019-01-01: 133_501
-      2020-01-01: 136_001
-      2021-01-01: 138_001
-      2022-01-01: 142_001
-      2023-01-01: 153_001
-      2024-01-01: 161_001
-      2025-01-01: 167_001
-      2026-01-01: 171_001
-      2027-01-01: 177_001
+      values:
+        2015-01-01: 160_001
+        2016-01-01: 160_001
+        2017-01-01: 160_001
+        2018-01-01: 133_501
+        2019-01-01: 133_501
+        2020-01-01: 136_001
+        2021-01-01: 138_001
+        2022-01-01: 142_001
+        2023-01-01: 153_001
+        2024-01-01: 161_001
+        2025-01-01: 167_001
+        2026-01-01: 171_001
+        2027-01-01: 177_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
-      2015-01-01: 51.30
-      2016-01-01: 52.80
-      2017-01-01: 55.20
-      2018-01-01: 54.20
-      2019-01-01: 51.40
-      2020-01-01: 50.70
-      2021-01-01: 51.20
-      2022-01-01: 51.70
-      2023-01-01: 50.70
-      2024-01-01: 53.80
-      2025-01-01: 57.00
-      2026-01-01: 60.40
-      2027-01-01: 64.00
+      values:
+        2015-01-01: 51.30
+        2016-01-01: 52.80
+        2017-01-01: 55.20
+        2018-01-01: 54.20
+        2019-01-01: 51.40
+        2020-01-01: 50.70
+        2021-01-01: 51.20
+        2022-01-01: 51.70
+        2023-01-01: 50.70
+        2024-01-01: 53.80
+        2025-01-01: 57.00
+        2026-01-01: 60.40
+        2027-01-01: 64.00
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
+          inputs:
+            - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent
   - threshold:
-      2015-01-01: 214_001
-      2016-01-01: 214_001
-      2017-01-01: 214_001
-      2018-01-01: 160_001
-      2019-01-01: 160_001
-      2020-01-01: 163_001
-      2021-01-01: 165_001
-      2022-01-01: 170_001
-      2023-01-01: 183_001
-      2024-01-01: 193_001
-      2025-01-01: 200_001
-      2026-01-01: 205_001
-      2027-01-01: 212_001
+      values:
+        2015-01-01: 214_001
+        2016-01-01: 214_001
+        2017-01-01: 214_001
+        2018-01-01: 160_001
+        2019-01-01: 160_001
+        2020-01-01: 163_001
+        2021-01-01: 165_001
+        2022-01-01: 170_001
+        2023-01-01: 183_001
+        2024-01-01: 193_001
+        2025-01-01: 200_001
+        2026-01-01: 205_001
+        2027-01-01: 212_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
-      2015-01-01: 70.80
-      2016-01-01: 72.90
-      2017-01-01: 76.20
-      2018-01-01: 74.80
-      2019-01-01: 70.90
-      2020-01-01: 70.00
-      2021-01-01: 70.70
-      2022-01-01: 71.30
-      2023-01-01: 70.00
-      2024-01-01: 74.20
-      2025-01-01: 78.60
-      2026-01-01: 83.30
-      2027-01-01: 88.30
+      values:
+        2015-01-01: 70.80
+        2016-01-01: 72.90
+        2017-01-01: 76.20
+        2018-01-01: 74.80
+        2019-01-01: 70.90
+        2020-01-01: 70.00
+        2021-01-01: 70.70
+        2022-01-01: 71.30
+        2023-01-01: 70.00
+        2024-01-01: 74.20
+        2025-01-01: 78.60
+        2026-01-01: 83.30
+        2027-01-01: 88.30
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
+          inputs:
+            - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent
   - threshold:
-      # The 85% tier begins in 2019 (Bipartisan Budget Act of 2018, section 53114).
-      2015-01-01: .inf
-      2016-01-01: .inf
-      2017-01-01: .inf
-      2018-01-01: .inf
-      2019-01-01: 500_000
-      2020-01-01: 500_000
-      2021-01-01: 500_000
-      2022-01-01: 500_000
-      2023-01-01: 500_000
-      2024-01-01: 500_000
-      2025-01-01: 500_000
-      2026-01-01: 500_000
-      2027-01-01: 500_000
+      values:
+        # The 85% tier begins in 2019 (Bipartisan Budget Act of 2018, section 53114).
+        2015-01-01: .inf
+        2016-01-01: .inf
+        2017-01-01: .inf
+        2018-01-01: .inf
+        2019-01-01: 500_000
+        2020-01-01: 500_000
+        2021-01-01: 500_000
+        2022-01-01: 500_000
+        2023-01-01: 500_000
+        2024-01-01: 500_000
+        2025-01-01: 500_000
+        2026-01-01: 500_000
+        2027-01-01: 500_000
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
-      # Before 2019 the threshold is unreachable and the amount repeats the 80% tier.
-      2015-01-01: 70.80
-      2016-01-01: 72.90
-      2017-01-01: 76.20
-      2018-01-01: 74.80
-      2019-01-01: 77.40
-      2020-01-01: 76.40
-      2021-01-01: 77.10
-      2022-01-01: 77.90
-      2023-01-01: 76.40
-      2024-01-01: 81.00
-      2025-01-01: 85.80
-      2026-01-01: 91
-      2027-01-01: 96.40
+      values:
+        # Before 2019 the threshold is unreachable and the amount repeats the 80% tier.
+        2015-01-01: 70.80
+        2016-01-01: 72.90
+        2017-01-01: 76.20
+        2018-01-01: 74.80
+        2019-01-01: 77.40
+        2020-01-01: 76.40
+        2021-01-01: 77.10
+        2022-01-01: 77.90
+        2023-01-01: 76.40
+        2024-01-01: 81.00
+        2025-01-01: 85.80
+        2026-01-01: 91
+        2027-01-01: 96.40
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:part_d_irmaa_amount
+          inputs:
+            - calibration.gov.hhs.cms.medicare_part_d_base_beneficiary_premium_per_enrollee
+          arguments:
+            base_beneficiary_premium_percent: *base_beneficiary_premium_percent

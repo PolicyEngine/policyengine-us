@@ -120,6 +120,19 @@ brackets:
         2024-01-01: 1_174
         2025-01-01: 1_226
         2026-01-01: 1_286
+      metadata:
+        uprating:
+          index:
+            parameter: gov.ssa.nawi
+            read:
+              years_before: 2
+          grow_from:
+            base:
+              period: 1979
+              value: 180
+          rounding:
+            type: nearest
+            interval: 1
     rate:
       1979-01-01: 0.32
   - threshold:
@@ -172,5 +185,18 @@ brackets:
         2024-01-01: 7_078
         2025-01-01: 7_391
         2026-01-01: 7_749
+      metadata:
+        uprating:
+          index:
+            parameter: gov.ssa.nawi
+            read:
+              years_before: 2
+          grow_from:
+            base:
+              period: 1979
+              value: 1_085
+          rounding:
+            type: nearest
+            interval: 1
     rate:
       1979-01-01: 0.15

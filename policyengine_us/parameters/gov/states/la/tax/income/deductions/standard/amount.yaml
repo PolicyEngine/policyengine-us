@@ -4,8 +4,7 @@ metadata:
   unit: currency-USD
   label: Louisiana standard deduction amount
   # Years after the last value below follow R.S. 47:294(B)'s annual CPI-U
-  # adjustment, computed by extend_la_cpi_u_indexed_amounts in
-  # policyengine_us/parameters/uprating_extensions.py.
+  # adjustment; each status names its calculation.
   propagate_metadata_to_children: true
   breakdown:
     - filing_status
@@ -20,23 +19,76 @@ metadata:
       href: https://dam.ldr.la.gov/taxforms/IT540i%20WEB(2025)D11.pdf#page=3
 
 SINGLE:
-  2025-01-01: 12_500
-  # RIB 26-019 applies a 2.7% CPI-U multiplier (BLS reported the December
-  # 2024 to December 2025 increase as 2.7%): 12,500 * 1.027 = 12,837.50,
-  # rounded to 12,838.
-  2026-01-01: 12_838
+  values:
+    2025-01-01: 12_500
+    # RIB 26-019 applies a 2.7% CPI-U multiplier (BLS reported the December
+    # 2024 to December 2025 increase as 2.7%): 12,500 * 1.027 = 12,837.50,
+    # rounded to 12,838.
+    2026-01-01: 12_838
+  metadata:
+    calculated:
+      function: policyengine_us.parameter_calculations.states:louisiana_cpi_u_indexed_amount
+      inputs:
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
 SURVIVING_SPOUSE:
-  2025-01-01: 25_000
-  2026-01-01: 25_676
+  values:
+    2025-01-01: 25_000
+    2026-01-01: 25_676
+  metadata:
+    calculated:
+      function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
+      inputs:
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
+      # Copies of the law's values of the policy amounts this starts from, so a
+      # policy that changes one leaves this amount at the law's. Each matches the
+      # amount's file (test_parameter_build.py).
+      arguments:
+        single: &single_standard_deduction
+          copy_of: gov.states.la.tax.income.deductions.standard.amount.SINGLE
+          values:
+            2026-01-01: 12_838
+        share_of_single: 2
 SEPARATE:
-  2025-01-01: 12_500
-  2026-01-01: 12_838
+  values:
+    2025-01-01: 12_500
+    2026-01-01: 12_838
+  metadata:
+    calculated:
+      function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
+      inputs:
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
+      arguments:
+        single: *single_standard_deduction
+        share_of_single: 1
 # R.S. 47:294(A)(2) sets the head of household, joint and surviving spouse
 # amounts at 200% of the single amount; RIB 26-019 doubles the rounded
 # single amount (2 * 12,838 = 25,676, where 25,000 * 1.027 = 25,675).
 HEAD_OF_HOUSEHOLD:
-  2025-01-01: 25_000
-  2026-01-01: 25_676
+  values:
+    2025-01-01: 25_000
+    2026-01-01: 25_676
+  metadata:
+    calculated:
+      function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
+      inputs:
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
+      arguments:
+        single: *single_standard_deduction
+        share_of_single: 2
 JOINT:
-  2025-01-01: 25_000
-  2026-01-01: 25_676
+  values:
+    2025-01-01: 25_000
+    2026-01-01: 25_676
+  metadata:
+    calculated:
+      function: policyengine_us.parameter_calculations.states:louisiana_multiple_of_single_deduction
+      inputs:
+        - gov.bls.cpi.cpi_u_nsa_december
+        - gov.bls.cpi.cpi_u
+      arguments:
+        single: *single_standard_deduction
+        share_of_single: 2

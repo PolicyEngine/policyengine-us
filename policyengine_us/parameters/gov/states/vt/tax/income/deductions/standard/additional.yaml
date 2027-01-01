@@ -4,7 +4,21 @@ metadata:
   label: Vermont additional aged or blind, head or spouse, standard deduction amount
   period: year
   unit: currency-USD
-  uprating: null
+  uprating:
+    index:
+      parameter: gov.states.vt.tax.income.cpi
+      read:
+        years_before: 0
+    grow_from:
+      base:
+        period: 2018
+        value: 1_000
+    rounding:
+      type: downwards
+      interval: 50
+      applies_to: increase
+    limits:
+      minimum: base
   reference:
     - title: 2021 VERMONT Income Tax Return Form Instructions-Taxable Income Line 4
       href: https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2021.pdf#page=10

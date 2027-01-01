@@ -27,12 +27,22 @@ metadata:
   unit: currency-USD
   period: year
   label: Medicare Part D low-income subsidy couple resource limit
-  # Years after the last value here are projected in
-  # parameters/uprating_extensions.py (extend_part_d_lis_resource_limits): the
+  # Years after the last value here are the
   # previous year's limit times the change in the not seasonally adjusted
   # CPI-U from September two years before to September one year before,
   # never lowered, rounded to the nearest $10, effective January 1. The
   # published September 2026 index gives $34,360 for 2027.
+  uprating:
+    index:
+      parameter: gov.bls.cpi.cpi_u_nsa_september_spliced
+      read:
+        years_before: 0
+    grow_from: previous_rounded_value
+    rounding:
+      type: nearest
+      interval: 10
+    limits:
+      minimum: previous_value
   reference:
     # The statute's alternative resource standard: $20,000 in 2006, raised
     # each year by the September CPI-U and rounded to $10. Before 2024 it was

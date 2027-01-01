@@ -4,12 +4,6 @@ from typing import Any
 
 from policyengine_core.periods import instant
 
-from policyengine_us.parameters.uprating_extensions import (
-    CURRENT_LAW_PAYROLL_CAP_COPIES,
-    extend_social_security_payroll_cap,
-    extend_social_security_wage_indexed_parameters,
-)
-
 
 TRUSTEES_2025_NAWI_ASSUMPTION: dict[str, Any] = {
     "name": "trustees-2025-nawi-v1",
@@ -195,41 +189,15 @@ def apply_trustees_2025_economic_assumptions(
     *,
     end_year: int = 2100,
 ) -> None:
+    """Put the NAWI on the 2025 Trustees' path, and project the SOI income
+    totals from it.
+
+    The amounts that grow from the NAWI follow the path only when this runs
+    as a reform on a system, which core then grows again: on a tree by itself
+    it writes only the path and the totals.
+    """
     apply_trustees_2025_nawi_projection(parameters, end_year=end_year)
     apply_trustees_2025_soi_income_projection(parameters, end_year=end_year)
-    extend_social_security_payroll_cap(
-        parameters,
-        last_projected_year=2035,
-        end_year=end_year,
-    )
-    # Extend each current-law copy on the same rule from its own values, not
-    # from the live cap, so a policy reform's cap can't become a copy's
-    # no-decrease floor, whichever is applied first.
-    for path in CURRENT_LAW_PAYROLL_CAP_COPIES:
-        extend_social_security_payroll_cap(
-            parameters,
-            last_projected_year=2035,
-            end_year=end_year,
-            cap=parameters.get_child(path),
-        )
-    # Extend the benefit wage base on the same rule from its own values
-    # through 2035. The rule reads the wage base's 1994 base, its value for
-    # the year before and the NAWI, but neither the live cap nor a copy, so
-    # a reform that changes only one of those doesn't move the wage base,
-    # whichever is applied first. A reform that means to move it sets the wage
-    # base itself.
-    wage_base = parameters.gov.ssa.social_security.wage_base
-    extend_social_security_payroll_cap(
-        parameters,
-        last_projected_year=2035,
-        end_year=end_year,
-        cap=wage_base,
-    )
-    # The other wage-indexed amounts follow the NAWI, so re-derive them from
-    # the Trustees path as well (#10452). This reads the wage base from
-    # itself, so it rewrites the wage base with its own values.
-    extend_social_security_wage_indexed_parameters(
-        parameters,
-        end_year=end_year,
-        cap=wage_base,
-    )
+    # The payroll cap, its current-law copies, the benefit wage base and the
+    # other wage-indexed amounts declare their growth from the NAWI in their
+    # uprating metadata, so core grows them from this path (#10452).

@@ -8,8 +8,16 @@ metadata:
   # Rev. Proc. 2026-26 section 2 using CMS NHE Projections 2025-2034
   # (calibration.gov.hhs.cms.phi_excluding_medigap_per_enrollee over
   # calibration.gov.hhs.cms.gdp_per_capita) through 2035 and the 2026
-  # Medicare Trustees' long-range excess health cost growth through 2100;
-  # see extend_aca_required_contribution_percentage in uprating_extensions.py.
+  # Medicare Trustees' long-range excess health cost growth through 2100.
+  # Each value is a list of rates, which uprating metadata can't round, so
+  # aca_required_contribution_percentage calculates them.
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:aca_required_contribution_percentage
+    inputs:
+      - calibration.gov.hhs.cms.phi_excluding_medigap_per_enrollee
+      - calibration.gov.hhs.cms.gdp_per_capita
+    arguments:
+      last_year: 2100
   reference:
     - title: 26 U.S.C. 36B(b)(3)(A) - Original 2014 applicable percentages
       href: https://www.govinfo.gov/content/pkg/USCODE-2014-title26/pdf/USCODE-2014-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.pdf#page=1

@@ -38,13 +38,13 @@ from policyengine_us.tools.parameters import (
 from policyengine_us.reforms import create_structural_reforms_from_parameters
 from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
 from policyengine_us.parameters.uprating_extensions import (
-    CURRENT_LAW_PAYROLL_CAP_COPIES,
     set_all_uprating_parameters,
 )
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
 from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
+from .tools.current_law_payroll_cap import add_current_law_payroll_cap_copies
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
@@ -219,15 +219,10 @@ def _copy_current_law_payroll_cap(system) -> None:
 
     Owners' draw can keep this ceiling independently or explicitly select no
     ceiling; the employer payroll tax response holds employer cost at
-    current-law taxes on it.
+    current-law taxes on it. Each copy is made as the parameters load, with the
+    cap's growth block, so core grows it from the NAWI as it grows the cap.
     """
-    for path, label in CURRENT_LAW_PAYROLL_CAP_COPIES.items():
-        copy = system.parameters.gov.irs.payroll.social_security.cap.clone()
-        copy.name = path
-        copy.metadata.update(label=label, economy=False)
-        copy.metadata.pop("uprating", None)
-        parent, _, child = path.rpartition(".")
-        system.parameters.get_child(parent).add_child(child, copy)
+    add_current_law_payroll_cap_copies(system.parameters)
 
 
 def _mark_nothing_as_modified(system) -> None:
@@ -1596,6 +1591,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         ParameterStep(
             "add_spm_calculator_variables", add_spm_calculator_variables, after="load"
         ),
+        # Before the cap grows, so the copies carry its growth block.
+        ParameterStep(
+            "copy_current_law_payroll_cap", _copy_current_law_payroll_cap, after="load"
+        ),
         ParameterStep(
             "set_all_uprating_parameters", _extend_indexes_and_forecasts, after="load"
         ),
@@ -1611,11 +1610,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             after="grow",
         ),
         ParameterStep("add_default_uprating", add_default_uprating, after="grow"),
-        ParameterStep(
-            "copy_current_law_payroll_cap",
-            _copy_current_law_payroll_cap,
-            after="backdate",
-        ),
         ParameterStep(
             "mark_nothing_as_modified",
             _mark_nothing_as_modified,

@@ -4,7 +4,8 @@ La. R.S. 47:294(B) and 47:44.1(A) adjust the standard deduction and the
 age-65 retirement income exemption each year by the prior calendar year's
 CPI-U percentage increase. LDR Revenue Information Bulletin 26-019
 (September 28, 2026) publishes the 2026 amounts, which are encoded in the
-YAML; ``extend_la_cpi_u_indexed_amounts`` projects the later years.
+YAML; the calculated parameters in ``parameter_calculations/states.py``
+project the later years.
 """
 
 from fractions import Fraction
@@ -15,16 +16,23 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.parameters import Parameter
 from policyengine_core.periods import instant
 
+from policyengine_us.parameter_calculations.states import (
+    adjust_louisiana_amount,
+    louisiana_cpi_u_percentage_increase,
+)
 from policyengine_us.parameters.uprating_extensions import (
-    adjust_la_amount_for_inflation,
-    extend_la_cpi_u_indexed_amounts,
-    get_la_cpi_u_percentage_increase,
     get_projected_cpi_u_for_month,
 )
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    data_at,
+    file_data,
+    grown,
+    tree_from_data,
+)
 
 PARAMETERS = system.parameters
 CPI = PARAMETERS.gov.bls.cpi
@@ -32,6 +40,13 @@ LA = PARAMETERS.gov.states.la.tax.income
 STANDARD = LA.deductions.standard.amount
 LAST_PUBLISHED_YEAR = 2026
 END_YEAR = 2100
+LA_FILES = "gov/states/la/tax/income"
+
+
+def get_la_cpi_u_percentage_increase(cpi, year):
+    """The CPI-U percentage increase for calendar ``year`` from the
+    ``gov.bls.cpi`` node ``cpi``."""
+    return louisiana_cpi_u_percentage_increase(cpi.cpi_u_nsa_december, cpi.cpi_u, year)
 
 
 def retirement_cap(parameters, year):
@@ -44,10 +59,10 @@ def test_reproduces_rib_26_019_from_2025_amounts():
     """The projection method recomputes every RIB 26-019 amount."""
     percentage = get_la_cpi_u_percentage_increase(CPI, 2025)
     assert percentage == 2.7
-    single = adjust_la_amount_for_inflation(12_500, percentage)
+    single = adjust_louisiana_amount(12_500, percentage)
     assert single == 12_838
     assert 2 * single == 25_676
-    assert adjust_la_amount_for_inflation(12_000, percentage) == 12_324
+    assert adjust_louisiana_amount(12_000, percentage) == 12_324
     # The encoded 2026 values agree with the computation.
     for status in ("SINGLE", "SEPARATE"):
         assert getattr(STANDARD, status)("2026-01-01") == 12_838
@@ -61,12 +76,12 @@ def test_other_readings_do_not_reproduce_rib_26_019():
     # Unrounded December 2024 to December 2025 change (not seasonally
     # adjusted): $12,835, PolicyEngine's previous self-computed amount.
     unrounded = 100 * (324.054 / 315.605 - 1)
-    assert adjust_la_amount_for_inflation(12_500, round(unrounded, 6)) == 12_835
+    assert adjust_louisiana_amount(12_500, round(unrounded, 6)) == 12_835
     # The 2025 annual-average change, 321.943 / 313.689, rounds to 2.6%.
     assert round(100 * (321.943 / 313.689 - 1), 1) == 2.6
-    assert adjust_la_amount_for_inflation(12_500, 2.6) == 12_825
+    assert adjust_louisiana_amount(12_500, 2.6) == 12_825
     # Adjusting the joint amount on its own gives $25,675, not $25,676.
-    assert adjust_la_amount_for_inflation(25_000, 2.7) == 25_675
+    assert adjust_louisiana_amount(25_000, 2.7) == 25_675
 
 
 def test_percentages_match_bls_published_december_changes():
@@ -238,77 +253,47 @@ def test_february_in_the_last_observed_year_is_never_an_anchor(february):
     )
 
 
-def synthetic_parameters(single_values, retirement_age=65):
-    """A synthetic tree with the structure extend_la_cpi_u_indexed_amounts reads."""
-
-    def doubled(values):
-        return {date: 2 * value for date, value in values.items()}
-
-    published = {"2025-01-01": 12_500, "2026-01-01": 12_838}
-    income = ParameterNode(
-        "income",
-        data={
-            "deductions": {
-                "standard": {
-                    "amount": {
-                        "SINGLE": {"values": single_values},
-                        "SEPARATE": {"values": published},
-                        "JOINT": {"values": doubled(published)},
-                        "HEAD_OF_HOUSEHOLD": {"values": doubled(published)},
-                        "SURVIVING_SPOUSE": {"values": doubled(published)},
-                    }
-                }
-            },
-            "exempt_income": {
-                "retirement": {
-                    "cap": {
-                        "brackets": [
-                            {
-                                "threshold": {"values": {"2021-01-01": 0}},
-                                "amount": {"values": {"2021-01-01": 0}},
-                            },
-                            {
-                                "threshold": {"values": {"2001-01-01": retirement_age}},
-                                "amount": {
-                                    "values": {
-                                        "2001-01-01": 6_000,
-                                        "2025-01-01": 12_000,
-                                        "2026-01-01": 12_324,
-                                    }
-                                },
-                            },
-                        ],
-                        "metadata": {"type": "single_amount"},
-                    }
-                }
-            },
+def synthetic_parameters(single_values):
+    """Louisiana's standard deduction and retirement cap as their files state
+    them, with ``single_values`` as the single deduction's values, under a
+    small CPI-U series, grown."""
+    standard = file_data(f"{LA_FILES}/deductions/standard/amount.yaml")
+    standard["SINGLE"]["values"] = single_values
+    # The other statuses hold one copy of the single deduction's law values,
+    # which a change to its values changes too.
+    copy = standard["JOINT"]["metadata"]["calculated"]["arguments"]["single"]
+    copy["values"] = dict(single_values)
+    cpi = {
+        "cpi_u": {
+            "values": {
+                "2025-12-01": 100,
+                "2026-12-01": 102,
+                "2027-12-01": 105,
+                # Calendar-year 2028 and 2029 projections. December 2028
+                # lies between them, at 108.
+                "2028-02-01": 108,
+                "2029-02-01": 108,
+            }
         },
-    )
-    cpi = synthetic_cpi(
-        {
-            "2025-12-01": 100,
-            "2026-12-01": 102,
-            "2027-12-01": 105,
-            # Calendar-year 2028 projection; December 2028 is past it.
-            "2028-02-01": 108,
-        }
-    )
-    parameters = SimpleNamespace(
-        gov=SimpleNamespace(
-            bls=SimpleNamespace(cpi=cpi),
-            states=SimpleNamespace(
-                la=SimpleNamespace(tax=SimpleNamespace(income=income))
-            ),
+        # The 1900 placeholder December matches no test year.
+        "cpi_u_nsa_december": {"values": {"1900-12-01": 1}},
+    }
+    tree = tree_from_data(
+        data_at(
+            {
+                "gov.bls.cpi": cpi,
+                "gov.states.la.tax.income.deductions.standard.amount": standard,
+                "gov.states.la.tax.income.exempt_income.retirement.cap": file_data(
+                    f"{LA_FILES}/exempt_income/retirement/cap.yaml"
+                ),
+            }
         )
     )
-    return parameters, income
+    return grown(tree).gov.states.la.tax.income
 
 
 def test_extension_chains_from_published_amounts_and_doubles_the_single_amount():
-    parameters, income = synthetic_parameters(
-        {"2025-01-01": 12_500, "2026-01-01": 12_838}
-    )
-    extend_la_cpi_u_indexed_amounts(parameters, 2029)
+    income = synthetic_parameters({"2025-01-01": 12_500, "2026-01-01": 12_838})
     standard = income.deductions.standard.amount
     retirement = income.exempt_income.retirement.cap.brackets[1].amount
     # Published years keep their values.
@@ -330,26 +315,36 @@ def test_extension_chains_from_published_amounts_and_doubles_the_single_amount()
         for status in ("JOINT", "HEAD_OF_HOUSEHOLD", "SURVIVING_SPOUSE"):
             assert getattr(standard, status)(f"{year}-01-01") == 2 * single, year
         assert retirement(f"{year}-01-01") == cap, year
-    # The last projected amounts hold after the end year.
+    # The last projected amounts hold after the last year of CPI-U.
     assert standard.SINGLE("2040-01-01") == 13_866
     assert standard.JOINT("2040-01-01") == 27_732
     assert retirement("2040-01-01") == 13_310
 
 
-def test_extension_requires_the_age_65_retirement_bracket():
-    parameters, _ = synthetic_parameters(
-        {"2025-01-01": 12_500, "2026-01-01": 12_838}, retirement_age=60
-    )
-    with pytest.raises(ValueError, match="age-65 bracket"):
-        extend_la_cpi_u_indexed_amounts(parameters, 2029)
+def test_extension_grows_from_a_law_value_dated_mid_year():
+    """A last law value dated after 1 January is the amount the next year
+    adjusts, as core grows from a last law value on its own date."""
+    income = synthetic_parameters({"2025-01-01": 12_500, "2026-07-01": 12_838})
+    single = income.deductions.standard.amount.SINGLE
+    assert single("2026-07-01") == 12_838
+    # 2027: 102 / 100 = 2.0%. 12,838 x 1.02 = 13,094.76.
+    assert single("2027-01-01") == 13_095
+
+
+def test_only_the_age_65_retirement_bracket_is_calculated():
+    """R.S. 47:44.1(A) indexes the exemption for filers 65 and older, so
+    only that bracket's amount names the calculation."""
+    brackets = file_data(f"{LA_FILES}/exempt_income/retirement/cap.yaml")["brackets"]
+    for bracket in brackets:
+        calculated = "calculated" in bracket["amount"].get("metadata", {})
+        assert calculated == (65 in bracket["threshold"].values())
 
 
 def test_extension_derives_other_statuses_from_an_encoded_single_amount():
     """A later published single amount is kept and the others follow it."""
-    parameters, income = synthetic_parameters(
+    income = synthetic_parameters(
         {"2025-01-01": 12_500, "2026-01-01": 12_838, "2027-01-01": 13_000}
     )
-    extend_la_cpi_u_indexed_amounts(parameters, 2029)
     standard = income.deductions.standard.amount
     assert standard.SINGLE("2027-01-01") == 13_000
     assert standard.SEPARATE("2027-01-01") == 13_000
@@ -370,7 +365,7 @@ def test_projected_standard_deduction_follows_47_294():
     previous = STANDARD.SINGLE(f"{LAST_PUBLISHED_YEAR}-01-01")
     for year in projected_years():
         single = STANDARD.SINGLE(f"{year}-01-01")
-        assert single == adjust_la_amount_for_inflation(
+        assert single == adjust_louisiana_amount(
             previous, get_la_cpi_u_percentage_increase(CPI, year - 1)
         ), year
         assert single == int(single), year
@@ -386,7 +381,7 @@ def test_projected_retirement_cap_follows_47_44_1():
     previous = retirement_cap(PARAMETERS, LAST_PUBLISHED_YEAR)
     for year in projected_years():
         cap = retirement_cap(PARAMETERS, year)
-        assert cap == adjust_la_amount_for_inflation(
+        assert cap == adjust_louisiana_amount(
             previous, get_la_cpi_u_percentage_increase(CPI, year - 1)
         ), year
         assert cap == int(cap), year
@@ -416,7 +411,7 @@ def test_projected_retirement_cap_follows_47_44_1():
     ],
 )
 def test_adjustment_rounds_half_dollars_up_exactly(prior, percentage, adjusted):
-    assert adjust_la_amount_for_inflation(prior, percentage) == adjusted
+    assert adjust_louisiana_amount(prior, percentage) == adjusted
 
 
 # One-decimal percentages, as BLS reports them.
@@ -426,7 +421,7 @@ amounts = st.integers(min_value=0, max_value=1_000_000)
 
 @given(amounts, percentages)
 def test_adjustment_rounds_to_the_nearest_dollar(prior, percentage):
-    adjusted = adjust_la_amount_for_inflation(prior, percentage)
+    adjusted = adjust_louisiana_amount(prior, percentage)
     exact = Fraction(prior) * (1 + Fraction(round(percentage * 10), 1_000))
     assert adjusted == int(adjusted)
     assert abs(Fraction(int(adjusted)) - exact) <= Fraction(1, 2)
@@ -439,14 +434,12 @@ def test_adjustment_rounds_to_the_nearest_dollar(prior, percentage):
 @given(amounts, percentages, percentages)
 def test_adjustment_is_monotone_in_the_percentage(prior, first, second):
     low, high = sorted((first, second))
-    assert adjust_la_amount_for_inflation(prior, low) <= adjust_la_amount_for_inflation(
-        prior, high
-    )
+    assert adjust_louisiana_amount(prior, low) <= adjust_louisiana_amount(prior, high)
 
 
 @given(amounts)
 def test_zero_percentage_keeps_the_amount(prior):
-    assert adjust_la_amount_for_inflation(prior, 0) == prior
+    assert adjust_louisiana_amount(prior, 0) == prior
 
 
 def nsa_cpi(prior_december, december):

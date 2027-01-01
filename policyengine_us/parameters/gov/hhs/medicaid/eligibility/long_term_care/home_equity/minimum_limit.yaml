@@ -13,10 +13,23 @@ metadata:
   unit: currency-USD
   period: year
   label: Medicaid long-term care federal minimum home equity limit
-  # Projected in uprating_extensions.py (extend_medicaid_home_equity_limits)
-  # under 42 USC 1396p(f)(1)(C) using one common cumulative CPI-U ratio from
-  # September 2009 applied to the statutory $500,000 base, rounded once to the
-  # nearest $1,000 (matching RuleSpec us/statutes/42/1396p/f.yaml).
+  # Later years apply 42 USC 1396p(f)(1)(C): one common cumulative CPI-U
+  # ratio from September 2009 applied to the statutory $500,000 base, rounded
+  # once to the nearest $1,000 (matching RuleSpec us/statutes/42/1396p/f.yaml).
+  uprating:
+    index:
+      parameter: gov.bls.cpi.cpi_u_nsa_september_spliced
+      read:
+        years_before: 0
+    grow_from:
+      base:
+        period: 2010
+        value: 500_000
+    rounding:
+      type: nearest
+      interval: 1_000
+    limits:
+      minimum: base
   # The consuming formula caps this minimum at the non-agricultural maximum.
   reference:
     - title: MEPD Handbook F-3600 - Substantial Home Equity

@@ -21,6 +21,12 @@ metadata:
   unit: currency-USD
   period: year
   label: Rhode Island property tax credit maximum amount
+  calculated:
+    function: policyengine_us.parameter_calculations.states:rhode_island_property_tax_relief_amount
+    inputs:
+      - gov.bls.cpi.cpi_u
+    arguments:
+      offset: 0
   reference:
     - title: Property Tax Relief R.I. Gen. Laws § 44-33-9 (2)
       href: https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm

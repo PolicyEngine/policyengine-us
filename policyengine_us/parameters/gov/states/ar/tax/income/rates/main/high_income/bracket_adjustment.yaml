@@ -18,334 +18,367 @@ metadata:
 # nearest $100 like the high-income threshold, which the first row shares.
 # The dollar amounts are not indexed: 26-51-201(d)(1) indexes only bracket
 # bounds, and DFA's 2022-2025 cards kept each Act's $10 steps.
+# Each bound's value is the amount Act 1 of 2026 enacts for 2026, dated 2025:
+# 26-51-201(d) adjusts it from 2026 on (arkansas_bracket_bound), and the first
+# adjustment starts from it.
 brackets:
   - threshold:
       values:
-        2026-01-01: 94_700
+        2025-01-01: 94_700
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 290
   - threshold:
       values:
-        2026-01-01: 94_800
+        2025-01-01: 94_800
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 280
   - threshold:
       values:
-        2026-01-01: 94_900
+        2025-01-01: 94_900
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 270
   - threshold:
       values:
-        2026-01-01: 95_000
+        2025-01-01: 95_000
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 260
   - threshold:
       values:
-        2026-01-01: 95_100
+        2025-01-01: 95_100
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 250
   - threshold:
       values:
-        2026-01-01: 95_200
+        2025-01-01: 95_200
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 240
   - threshold:
       values:
-        2026-01-01: 95_300
+        2025-01-01: 95_300
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 230
   - threshold:
       values:
-        2026-01-01: 95_400
+        2025-01-01: 95_400
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 220
   - threshold:
       values:
-        2026-01-01: 95_500
+        2025-01-01: 95_500
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 210
   - threshold:
       values:
-        2026-01-01: 95_600
+        2025-01-01: 95_600
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 200
   - threshold:
       values:
-        2026-01-01: 95_700
+        2025-01-01: 95_700
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 190
   - threshold:
       values:
-        2026-01-01: 95_800
+        2025-01-01: 95_800
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 180
   - threshold:
       values:
-        2026-01-01: 95_900
+        2025-01-01: 95_900
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 170
   - threshold:
       values:
-        2026-01-01: 96_000
+        2025-01-01: 96_000
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 160
   - threshold:
       values:
-        2026-01-01: 96_100
+        2025-01-01: 96_100
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 150
   - threshold:
       values:
-        2026-01-01: 96_200
+        2025-01-01: 96_200
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 140
   - threshold:
       values:
-        2026-01-01: 96_300
+        2025-01-01: 96_300
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 130
   - threshold:
       values:
-        2026-01-01: 96_400
+        2025-01-01: 96_400
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 120
   - threshold:
       values:
-        2026-01-01: 96_500
+        2025-01-01: 96_500
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 110
   - threshold:
       values:
-        2026-01-01: 96_600
+        2025-01-01: 96_600
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 100
   - threshold:
       values:
-        2026-01-01: 96_700
+        2025-01-01: 96_700
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 90
   - threshold:
       values:
-        2026-01-01: 96_800
+        2025-01-01: 96_800
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 80
   - threshold:
       values:
-        2026-01-01: 96_900
+        2025-01-01: 96_900
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 70
   - threshold:
       values:
-        2026-01-01: 97_000
+        2025-01-01: 97_000
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 60
   - threshold:
       values:
-        2026-01-01: 97_100
+        2025-01-01: 97_100
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 50
   - threshold:
       values:
-        2026-01-01: 97_200
+        2025-01-01: 97_200
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 40
   - threshold:
       values:
-        2026-01-01: 97_300
+        2025-01-01: 97_300
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 30
   - threshold:
       values:
-        2026-01-01: 97_400
+        2025-01-01: 97_400
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 20
   - threshold:
       values:
-        2026-01-01: 97_500
+        2025-01-01: 97_500
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 10
   - threshold:
       values:
-        2026-01-01: 97_600
+        2025-01-01: 97_600
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2026-01-01: 0

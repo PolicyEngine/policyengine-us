@@ -10,9 +10,10 @@ isolation):
   new_adult, disabled, aged, total) and MedPAC-MACPAC non-institutional /
   non-LTSS dual / institutional LTSS parameters.
 - Backward (2013-2022) and forward (2025-2100) projection of
-  ``calibration.gov.hhs.medicaid.per_enrollee`` in ``extend_medicaid_per_enrollee``,
-  preserving authored/mid-year overrides, custom projection horizons without
-  out-of-range writes or None gaps, and atomic validation guards.
+  ``calibration.gov.hhs.medicaid.per_enrollee`` by the calculated parameter
+  ``medicaid_per_enrollee``, preserving authored/mid-year overrides, custom
+  projection horizons without out-of-range writes or None gaps, and
+  validation of authored values.
 - Policy-invariance (#8497):
   - Reclassifying an already-enrolled disabled adult across legal Medicaid
     pathways (``ADULT`` -> ``SSI_RECIPIENT`` via an SSI asset-limit reform)
@@ -61,17 +62,18 @@ import numpy as np
 import pandas as pd
 import pytest
 import yaml
-from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
 from policyengine_core.simulations import CurrentLawValues, PeriodKey
 
 from policyengine_us import Microsimulation, Simulation
 from policyengine_us.data.dataset_schema import US_ENTITIES, USSingleYearDataset
 from policyengine_us.model_api import MONTH, YEAR, Person, Variable
-from policyengine_us.parameters.uprating_extensions import (
-    extend_medicaid_per_enrollee,
-)
 from policyengine_us.system import system
+from policyengine_us.tests.core._parameter_trees import (
+    grown,
+    metadata_in_file,
+    tree_from_data,
+)
 from policyengine_us.tools.calculate_chunked import (
     BASELINE_BRANCH_READER_VARIABLES,
     POPULATION_AGGREGATE_VARIABLES,
@@ -1292,17 +1294,37 @@ def test_sum_by_state_and_group_isolates_cells_and_handles_empty():
     assert empty.size == 0
 
 
-# --- 7. extend_medicaid_per_enrollee override preservation, horizons & atomic guards ---
+# --- 7. medicaid_per_enrollee override preservation, horizons & validation ---
+
+
+PER_ENROLLEE_CALCULATION = metadata_in_file(
+    "calibration/gov/hhs/medicaid/per_enrollee/national/child.yaml"
+)["calculated"]
 
 
 def _minimal_per_enrollee_tree(
     child_nj=None,
     nhe_pc=None,
     medicaid_pe=None,
+    first_year=2022,
+    last_year=2027,
 ):
-    return ParameterNode(
-        "",
-        data={
+    """A small tree of per-enrollee benchmarks, each calculated from
+    ``first_year`` through ``last_year`` as the files state, grown."""
+    calculation = {
+        **PER_ENROLLEE_CALCULATION,
+        "arguments": {"first_year": first_year, "last_year": last_year},
+    }
+
+    def benchmark(values):
+        return {"values": values, "metadata": {"calculated": calculation}}
+
+    return grown(_per_enrollee_data(child_nj, nhe_pc, medicaid_pe, benchmark))
+
+
+def _per_enrollee_data(child_nj, nhe_pc, medicaid_pe, benchmark):
+    return tree_from_data(
+        {
             "calibration": {
                 "gov": {
                     "hhs": {
@@ -1335,28 +1357,22 @@ def _minimal_per_enrollee_tree(
                         "medicaid": {
                             "per_enrollee": {
                                 "child": {
-                                    "NJ": {
-                                        "values": child_nj or {"2023-01-01": 4_200.0}
-                                    }
+                                    "NJ": benchmark(child_nj or {"2023-01-01": 4_200.0})
                                 },
                                 "other_adult": {
-                                    "NJ": {"values": {"2023-01-01": 7_350.0}}
+                                    "NJ": benchmark({"2023-01-01": 7_350.0})
                                 },
-                                "new_adult": {
-                                    "NJ": {"values": {"2023-01-01": 7_250.0}}
-                                },
-                                "disabled": {
-                                    "NJ": {"values": {"2023-01-01": 38_700.0}}
-                                },
-                                "aged": {"NJ": {"values": {"2023-01-01": 28_650.0}}},
-                                "total": {"NJ": {"values": {"2023-01-01": 10_600.0}}},
+                                "new_adult": {"NJ": benchmark({"2023-01-01": 7_250.0})},
+                                "disabled": {"NJ": benchmark({"2023-01-01": 38_700.0})},
+                                "aged": {"NJ": benchmark({"2023-01-01": 28_650.0})},
+                                "total": {"NJ": benchmark({"2023-01-01": 10_600.0})},
                                 "national": {
-                                    "child": {"values": {"2023-01-01": 4_057.0}},
-                                    "other_adult": {"values": {"2023-01-01": 6_817.0}},
-                                    "new_adult": {"values": {"2023-01-01": 8_099.0}},
-                                    "disabled": {"values": {"2023-01-01": 30_436.0}},
-                                    "aged": {"values": {"2023-01-01": 26_484.0}},
-                                    "total": {"values": {"2023-01-01": 9_859.0}},
+                                    "child": benchmark({"2023-01-01": 4_057.0}),
+                                    "other_adult": benchmark({"2023-01-01": 6_817.0}),
+                                    "new_adult": benchmark({"2023-01-01": 8_099.0}),
+                                    "disabled": benchmark({"2023-01-01": 30_436.0}),
+                                    "aged": benchmark({"2023-01-01": 26_484.0}),
+                                    "total": benchmark({"2023-01-01": 9_859.0}),
                                 },
                                 "disabled_non_institutional_factor": {
                                     "values": {"2022-01-01": 0.89}
@@ -1365,31 +1381,30 @@ def _minimal_per_enrollee_tree(
                                     "values": {"2022-01-01": 0.52}
                                 },
                                 "medicare_dual_non_ltss": {
-                                    "medicare_premiums": {
-                                        "values": {"2023-01-01": 1_839.0}
-                                    },
-                                    "acute_wraparound": {
-                                        "values": {"2022-01-01": 4_459.26}
-                                    },
+                                    "medicare_premiums": benchmark(
+                                        {"2023-01-01": 1_839.0}
+                                    ),
+                                    "acute_wraparound": benchmark(
+                                        {"2022-01-01": 4_459.26}
+                                    ),
                                 },
-                                "institutional_ltss": {
-                                    "values": {"2023-01-01": 61_030.0}
-                                },
-                                "hcbs_ltss": {"values": {"2023-01-01": 53_526.0}},
+                                "institutional_ltss": benchmark(
+                                    {"2023-01-01": 61_030.0}
+                                ),
+                                "hcbs_ltss": benchmark({"2023-01-01": 53_526.0}),
                             }
                         },
                     }
                 }
             }
-        },
+        }
     )
 
 
-def test_extend_medicaid_per_enrollee_preserves_overrides_and_backfills():
+def test_medicaid_per_enrollee_preserves_overrides_and_backfills():
     tree = _minimal_per_enrollee_tree(
         child_nj={"2023-01-01": 4_200.0, "2026-01-01": 6_000.0}
     )
-    extend_medicaid_per_enrollee(tree, start_year=2022, end_year=2027)
     ch = tree.calibration.gov.hhs.medicaid.per_enrollee.child.NJ
     assert ch("2022-01-01") == pytest.approx(4_200.0 * (13_689.0 / 14_580.0))
     assert ch("2023-01-01") == 4_200.0
@@ -1412,43 +1427,38 @@ def test_extend_medicaid_per_enrollee_preserves_overrides_and_backfills():
     )
 
 
-def test_extend_medicaid_per_enrollee_custom_horizons_do_not_write_outside_or_gap():
-    # Case 1: start_year=2025 with 2023 anchor must NOT write a 2024 entry.
-    tree_late = _minimal_per_enrollee_tree(child_nj={"2023-01-01": 4_200.0})
-    extend_medicaid_per_enrollee(tree_late, start_year=2025, end_year=2027)
+def test_medicaid_per_enrollee_custom_horizons_do_not_write_outside_or_gap():
+    # Case 1: first_year=2025 with a 2023 anchor must NOT write a 2024 entry.
+    tree_late = _minimal_per_enrollee_tree(
+        child_nj={"2023-01-01": 4_200.0}, first_year=2025
+    )
     ch_late = tree_late.calibration.gov.hhs.medicaid.per_enrollee.child.NJ
     written_dates = {v.instant_str for v in ch_late.values_list}
     assert "2024-01-01" not in written_dates
     assert {"2023-01-01", "2025-01-01", "2026-01-01", "2027-01-01"} <= written_dates
     assert ch_late("2025-01-01") == pytest.approx(4_200.0 * (16_486.0 / 14_580.0))
 
-    # Case 2: end_year=2026 with earliest authored entry on 2027-07-01 must NOT
-    # insert a 2027-01-01 None gap, and a subsequent extension through 2028 succeeds.
-    tree_future = _minimal_per_enrollee_tree(child_nj={"2027-07-01": 5_000.0})
-    extend_medicaid_per_enrollee(tree_future, start_year=2024, end_year=2026)
+    # Case 2: last_year=2026 with the earliest authored entry on 2027-07-01
+    # must NOT insert a 2027-01-01 None gap, and running through 2028 grows
+    # 2028 from the mid-year entry.
+    tree_future = _minimal_per_enrollee_tree(
+        child_nj={"2027-07-01": 5_000.0}, first_year=2024, last_year=2026
+    )
     ch_future = tree_future.calibration.gov.hhs.medicaid.per_enrollee.child.NJ
     assert all(v.value is not None for v in ch_future.values_list)
     assert ch_future("2027-01-01") == pytest.approx(ch_future("2026-01-01"))
     assert ch_future("2027-07-01") == 5_000.0
-    # Re-extending to 2028 succeeds cleanly with zero None errors.
-    extend_medicaid_per_enrollee(tree_future, start_year=2024, end_year=2028)
-    assert ch_future("2028-01-01") == pytest.approx(5_000.0 * (14_266.0 / 13_730.0))
+    tree_2028 = _minimal_per_enrollee_tree(
+        child_nj={"2027-07-01": 5_000.0}, first_year=2024, last_year=2028
+    )
+    ch_2028 = tree_2028.calibration.gov.hhs.medicaid.per_enrollee.child.NJ
+    assert all(v.value is not None for v in ch_2028.values_list)
+    assert ch_2028("2028-01-01") == pytest.approx(5_000.0 * (14_266.0 / 13_730.0))
 
 
-def test_extend_medicaid_per_enrollee_is_atomic_on_invalid_input():
-    tree = _minimal_per_enrollee_tree(child_nj={"2023-01-01": -100.0})
+def test_medicaid_per_enrollee_refuses_a_negative_authored_value():
     with pytest.raises(ValueError, match="non-negative"):
-        extend_medicaid_per_enrollee(tree, start_year=2022, end_year=2027)
-    assert (
-        len(tree.calibration.gov.hhs.medicaid.per_enrollee.other_adult.NJ.values_list)
-        == 1
-    )
-    assert (
-        len(
-            tree.calibration.gov.hhs.medicaid.per_enrollee.institutional_ltss.values_list
-        )
-        == 1
-    )
+        _minimal_per_enrollee_tree(child_nj={"2023-01-01": -100.0})
 
 
 def test_reform_branch_cannot_mutate_or_lock_baseline_relative_index():

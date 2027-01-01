@@ -25,15 +25,17 @@ from policyengine_us.tools.default_uprating import (
 from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.parameters.uprating_extensions import (
     LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
-    adjust_part_d_lis_resource_limit_for_inflation,
     get_average_for_12_months_ending_august,
     get_irs_cola,
     get_irs_cola_denominator,
     get_irs_cpi,
-    get_september_cpi_u_values,
-    round_social_security_amount,
-    round_social_security_payroll_cap,
     set_irs_c_cpi_u_index,
+)
+from policyengine_us.tests.core._parameter_trees import (
+    data_at,
+    grown,
+    metadata_in_file,
+    tree_from_data,
 )
 from policyengine_us.tests.core.parameter_trees import built_tree
 
@@ -467,6 +469,21 @@ def test_annual_reported_amounts_are_unuprated_single_year_flows():
         assert variable.calculate_output is calculate_annual_reported_input, name
 
 
+def round_social_security_amount(amount: float, increment: int) -> float:
+    """Round as SSA rounds an automatic determination: to the nearest
+    ``increment``, with halves rounding up."""
+    quotient = amount / increment
+    floored = math.floor(quotient)
+    if quotient - floored < 0.5:
+        return floored * increment
+    return (floored + 1) * increment
+
+
+def round_social_security_payroll_cap(amount: float) -> float:
+    """42 U.S.C. 430(b): the contribution and benefit base, to $300."""
+    return round_social_security_amount(amount, 300)
+
+
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():
     """Test that the SSA NAWI and payroll cap do not flatten after 2036."""
     parameters = PARAMETERS
@@ -527,11 +544,49 @@ def test_social_security_payroll_cap_formula_matches_known_values():
     assert expected_2027_cap == payroll_cap("2027-01-01")
 
 
-def test_social_security_payroll_cap_rounds_150_ties_up():
-    """42 U.S.C. 430(b): a multiple of $150 (but not of $300) rounds up."""
-    assert round_social_security_payroll_cap(60_450) == 60_600
-    assert round_social_security_payroll_cap(60_150) == 60_300
-    assert round_social_security_payroll_cap(60_449.99) == 60_300
+def _cap_grown_from_1994(nawi_1993):
+    """The payroll cap grown for 1995 by the growth block its file states,
+    from the 1994 base of $60,600 and a NAWI of 404 in 1992 and
+    ``nawi_1993`` in 1993. Core grows the cap in the years NAWI has a value,
+    so NAWI runs to 1995; 1995 reads 1993's."""
+    tree = tree_from_data(
+        data_at(
+            {
+                "gov.ssa.nawi": {
+                    "values": {
+                        "1992-01-01": 404,
+                        "1993-01-01": nawi_1993,
+                        "1994-01-01": 420,
+                        "1995-01-01": 430,
+                    }
+                },
+                "gov.irs.payroll.social_security.cap": {
+                    "values": {"1994-01-01": 60_600},
+                    "metadata": metadata_in_file(
+                        "gov/irs/payroll/social_security/cap.yaml"
+                    ),
+                },
+            }
+        )
+    )
+    return grown(tree).gov.irs.payroll.social_security.cap("1995-01-01")
+
+
+@pytest.mark.parametrize(
+    "nawi_1993, expected",
+    (
+        # 60,600 x 405 / 404 = 60,750, midway between $60,600 and $60,900.
+        (405, 60_900),
+        # 60,600 x 409 / 404 = 61,350, midway between $61,200 and $61,500.
+        (409, 61_500),
+        # 60,600 x 404.99 / 404 = 60,748.50, just under the midpoint.
+        (404.99, 60_600),
+    ),
+)
+def test_social_security_payroll_cap_rounds_150_ties_up(nawi_1993, expected):
+    """42 U.S.C. 430(b): an amount midway between multiples of $300 rounds
+    up, which rounding halves to even would not do for 60,750 or 61,350."""
+    assert _cap_grown_from_1994(nawi_1993) == expected
 
 
 def test_social_security_parameters_include_latest_official_2026_values():
@@ -1684,19 +1739,14 @@ def test_educator_expense_cap_base_mode_rounds_the_base_increase_to_nearest_50()
 def test_msp_asset_limits_follow_september_cpi(kind, published):
     asset = PARAMETERS.gov.hhs.medicare.savings_programs.eligibility.asset
     limit = getattr(asset, kind)
-    cpi = PARAMETERS.gov.bls.cpi
-    previous = limit("2026-01-01")
+    # The value for each year is the CPI-U of the September before it.
+    september = PARAMETERS.gov.bls.cpi.cpi_u_nsa_september_spliced
     # 336.940 / 324.800 gives $10,321.90 and $15,467.29 before rounding.
     # Rounding the growth rate to 3.7% would give the couple only $15,460.
-    assert (
-        adjust_part_d_lis_resource_limit_for_inflation(
-            previous, *get_september_cpi_u_values(cpi, 2027)
-        )
-        == published
-    )
     assert limit("2027-01-01") == published
-    for year in range(2028, 2101):
-        prior, current = get_september_cpi_u_values(cpi, year)
+    for year in range(2027, 2101):
+        prior = september(f"{year - 1}-01-01")
+        current = september(f"{year}-01-01")
         previous = limit(f"{year - 1}-01-01")
         value = limit(f"{year}-01-01")
         assert value >= previous, year

@@ -1,14 +1,17 @@
 import math
 from functools import lru_cache
 
+import pytest
 from policyengine_core.parameters import Parameter
 
 from policyengine_us import CountryTaxBenefitSystem
 from policyengine_us.reforms.ssa import trustees_core_threshold_parameters
 from policyengine_us.reforms.ssa.trustees_core_thresholds import (
     TRUSTEES_CORE_THRESHOLD_ASSUMPTION,
+    _statutory_base,
     create_trustees_core_thresholds_reform,
 )
+from policyengine_us.tests.core._parameter_trees import data_at, tree_from_data
 
 STANDARD = "gov.irs.deductions.standard.amount"
 STANDARD_DEDUCTIONS = tuple(
@@ -328,3 +331,84 @@ def test_every_irs_index_is_wage_indexed_or_excluded():
     selected = set(TRUSTEES_CORE_THRESHOLD_ASSUMPTION["uprating_parameters"])
     assert not selected & EXCLUDED_IRS_INDICES
     assert indices == (selected - {"gov.irs.uprating"}) | EXCLUDED_IRS_INDICES
+
+
+FOUR_PART_IRS_BLOCK = {
+    "index": {"parameter": "gov.irs.uprating"},
+    "rounding": {"type": "downwards", "interval": 50},
+}
+
+
+def test_the_plan_reads_each_form_of_uprating_block():
+    """An IRS amount in the older form (``parameter``) and one in core's
+    four-part block (``index.parameter``) are both re-projected."""
+    tree = tree_from_data(
+        data_at(
+            {
+                "gov.irs.uprating": {"values": {"2030-01-01": 100}},
+                "gov.irs.older_form": {
+                    "values": {"2030-01-01": 1_000},
+                    "metadata": {
+                        "uprating": {
+                            "parameter": "gov.irs.uprating",
+                            "rounding": {"type": "downwards", "interval": 50},
+                        }
+                    },
+                },
+                "gov.irs.four_part": {
+                    "values": {"2030-01-01": 1_000},
+                    "metadata": {"uprating": FOUR_PART_IRS_BLOCK},
+                },
+            }
+        )
+    )
+    names = [parameter.name for parameter in trustees_core_threshold_parameters(tree)]
+    assert names == ["gov.irs.older_form", "gov.irs.four_part"]
+
+
+@pytest.mark.parametrize(
+    "uprating, expected",
+    (
+        # Core's four-part block for 63(c)(7)(B)(ii): the increase over
+        # $23,625 rounds down to a multiple of $50.
+        (
+            {
+                "index": {"parameter": "gov.irs.uprating"},
+                "grow_from": {"base": {"period": 2025, "value": 23_625}},
+                "rounding": {
+                    "type": "downwards",
+                    "interval": 50,
+                    "applies_to": "increase",
+                },
+            },
+            23_625,
+        ),
+        # The older form of the same rule.
+        (
+            {
+                "parameter": "gov.irs.uprating",
+                "base": {"period": 2025, "value": 23_625},
+                "rounding": {"type": "downwards", "interval": 50},
+            },
+            23_625,
+        ),
+        # Growth from a base whose amount, not its increase, is rounded
+        # keeps no base amount.
+        (
+            {
+                "index": {"parameter": "gov.irs.uprating"},
+                "grow_from": {"base": {"period": 2025, "value": 23_625}},
+                "rounding": {"type": "downwards", "interval": 50},
+            },
+            None,
+        ),
+        (FOUR_PART_IRS_BLOCK, None),
+    ),
+    ids=("four-part increase", "older form", "four-part amount", "no base"),
+)
+def test_statutory_base_reads_each_form_of_uprating_block(uprating, expected):
+    parameter = Parameter(
+        "gov.irs.amount",
+        {"values": {"2025-01-01": 23_625}, "metadata": {"uprating": uprating}},
+    )
+    assert _statutory_base(parameter) == expected

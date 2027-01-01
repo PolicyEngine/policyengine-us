@@ -57,15 +57,18 @@ metadata:
   - title: 2026 Indexed Tax Brackets
     href: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1
 
+# Act 1 of 2026 restates the 2025 bounds for 2026. 26-51-201(d) adjusts them
+# from 2026 on (arkansas_bracket_bound), starting from those amounts.
 brackets:
   - threshold:
       values:
         2014-01-01: 0
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2014-01-01: 0.009 
@@ -82,12 +85,12 @@ brackets:
         2023-01-01: 5_300
         2024-01-01: 5_500
         2025-01-01: 5_600
-        2026-01-01: 5_600
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2014-01-01: 0.025
@@ -106,12 +109,12 @@ brackets:
         2023-01-01: 10_600
         2024-01-01: 10_900
         2025-01-01: 11_200
-        2026-01-01: 11_200
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2014-01-01: 0.035
@@ -130,12 +133,12 @@ brackets:
         2023-01-01: 15_100
         2024-01-01: 15_600
         2025-01-01: 16_000
-        2026-01-01: 16_000
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2014-01-01: 0.045
@@ -155,12 +158,12 @@ brackets:
         2023-01-01: 25_000
         2024-01-01: 25_700
         2025-01-01: 26_400
-        2026-01-01: 26_400
       metadata:
-        uprating:
-          parameter: gov.states.ar.tax.income.uprating
-          rounding:
-            type: nearest
+        calculated:
+          function: policyengine_us.parameter_calculations.states:arkansas_bracket_bound
+          inputs:
+            - gov.states.ar.tax.income.uprating
+          arguments:
             interval: 100
     amount:
       2014-01-01: 0.06

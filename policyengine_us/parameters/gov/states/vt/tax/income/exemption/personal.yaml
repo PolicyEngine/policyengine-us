@@ -10,7 +10,21 @@ metadata:
   unit: currency-USD
   period: year
   label: Vermont personal exemption amount
-  uprating: null
+  uprating:
+    index:
+      parameter: gov.states.vt.tax.income.cpi
+      read:
+        years_before: 0
+    grow_from:
+      base:
+        period: 2018
+        value: 4_150
+    rounding:
+      type: downwards
+      interval: 50
+      applies_to: increase
+    limits:
+      minimum: base
   reference:
     # Legal code specifies $4,150. Date unknown.
     - title: Legal Code Titl. 32 V.S.A. § 5811(21)(C)(i)

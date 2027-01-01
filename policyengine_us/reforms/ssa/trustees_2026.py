@@ -29,28 +29,19 @@ never writes the Trustees' levels.
 
 Both paths hold their ``end_year`` value after ``end_year``.
 
-Reach. From those two paths the module re-derives:
-
-- the SOI income totals that age microdata incomes, from 2037, with
-  ``apply_trustees_2025_soi_income_projection``, when ``end_year`` is after
-  2036;
-- the contribution and benefit base from 2028, since SSA last determined it
-  for 2027 and the 2028 to 2036 values in its YAML derive from CBO;
-- each current-law copy of the base in ``CURRENT_LAW_PAYROLL_CAP_COPIES`` (the
-  owners' draw's and the employer payroll tax response's), on the same rule
-  from the copy's own values through 2027, so a policy reform that changes the
-  live base or another copy doesn't reach it;
-- the wage base on the same rule from its own values through 2027, so a
-  policy reform that changes the live base or a copy doesn't reach it;
-- the quarter-of-coverage threshold, earnings-test exempt amounts, PIA bend
-  points and SGA amounts, from 2027;
-- every parameter whose ``uprating`` metadata names either path. Core grows
-  these again only in a system it applies a reform to, so a tree this module is
-  given by itself wouldn't have them. The module derives each again as core
-  would from the new path: its last value stated in YAML times the path's
-  ratio, with the parameter's own rounding, for every year after the path's
-  last unchanged year (2025 for NAWI, 2027 for the uprating index). It raises
-  for a reader that states a value after that year or uprates on a cadence.
+Reach. The module writes only those two paths and the SOI income totals
+that age microdata incomes, which it projects from 2037 with
+``apply_trustees_2025_soi_income_projection`` when ``end_year`` is after
+2036. Everything that grows from either path declares that growth in its
+uprating metadata or reads it as a calculated parameter: the contribution
+and benefit base and its current-law copies (the owners' draw's and the
+employer payroll tax response's), the wage base, the quarter-of-coverage
+threshold, the earnings-test exempt amounts, the PIA bend points, the SGA
+amounts and every parameter whose ``uprating`` metadata names either path.
+Core grows them from the paths this module writes when the module runs as a
+reform on a system (``trustees_2026_economic_assumptions_reform``):
+``apply_trustees_2026_economic_assumptions`` on a tree by itself writes only
+the paths and the totals.
 
 Limits. Table VI.G1 labels the price series "Adjusted CPI" and Table V.B1
 labels it "Consumer Price Index"; neither names the CPI-W. The module treats
@@ -73,39 +64,22 @@ moves the input that reads ``gov.ssa.uprating`` directly,
 ``veterans_benefits``: the index reads 407.218 here at 2036, against 403.287
 by default.
 
-Order with other reforms. The assumption rewrites the parameters above for
-years after their last published values, so list it before any policy reform
-that sets one of them. List it before ``trustees_core_thresholds_reform`` too:
+Order with other reforms. The assumption rewrites the two paths for years
+after their last published values, so list it before any policy reform that
+sets one of them. List it before ``trustees_core_thresholds_reform`` too:
 each reform is applied once, in order, and that one wage-indexes the IRS
-thresholds on the NAWI path it finds. The order rule keeps the parameters a
-later reform overrides directly; it doesn't re-derive their readers. An
-override of ``gov.ssa.uprating`` after the assumption moves
-``veterans_benefits``, which reads the index when it runs, and leaves the SSI
-amounts derived from the index alone.
+thresholds on the NAWI path it finds.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from policyengine_core.parameters.operations.get_parameter import get_parameter
-from policyengine_core.parameters.operations.uprate_parameters import (
-    normalize_uprating_metadata,
-    round_uprated_value,
-)
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import Reform
-from policyengine_us.parameters.uprating_extensions import (
-    CURRENT_LAW_PAYROLL_CAP_COPIES,
-    extend_social_security_payroll_cap,
-    extend_social_security_wage_indexed_parameters,
-)
 from policyengine_us.reforms.ssa.trustees_2025 import (
     apply_trustees_2025_soi_income_projection,
-)
-from policyengine_us.reforms.ssa.trustees_core_thresholds import (
-    _iter_updatable_parameters,
 )
 
 
@@ -130,8 +104,6 @@ TRUSTEES_2026_ECONOMIC_ASSUMPTION: dict[str, Any] = {
 TRUSTEES_2026_LAST_PUBLISHED_NAWI_YEAR = 2025
 # gov.ssa.uprating at 2027-01-01 holds the 2026 third-quarter CPI-W actual.
 TRUSTEES_2026_LAST_ACTUAL_SSA_UPRATING_YEAR = 2027
-# SSA last determined the contribution and benefit base for 2027.
-TRUSTEES_2026_LAST_DETERMINED_CAP_YEAR = 2027
 # The SOI income totals follow CBO's income projections through 2036.
 TRUSTEES_2026_LAST_CBO_SOI_YEAR = 2036
 
@@ -358,104 +330,17 @@ def apply_trustees_2026_price_projection(
     _set_annual_values(uprating, values_by_year)
 
 
-# Each path's last unchanged year: readers keep their values through it.
-TRUSTEES_2026_PATHS: dict[str, int] = {
-    "gov.ssa.nawi": TRUSTEES_2026_LAST_PUBLISHED_NAWI_YEAR,
-    "gov.ssa.uprating": TRUSTEES_2026_LAST_ACTUAL_SSA_UPRATING_YEAR,
-}
-
-# Readers of a path that another step derives, so step 2 leaves them alone.
-_DERIVED_ELSEWHERE = ("gov.irs.payroll.social_security.cap",)
-
-
-def trustees_2026_path_readers(parameters) -> dict[str, list]:
-    """Parameters whose ``uprating`` metadata names each Trustees path."""
-    return {
-        path: [
-            parameter
-            for parameter in _iter_updatable_parameters(
-                parameters, uprating_parameter=path
-            )
-            if parameter.name not in _DERIVED_ELSEWHERE
-        ]
-        for path in TRUSTEES_2026_PATHS
-    }
-
-
-def _rederive_reader(
-    parameter,
-    path,
-    *,
-    last_unchanged_year: int,
-    end_year: int,
-) -> None:
-    """Uprate a reader from the new path as core's ``uprate_parameter`` does.
-
-    Core takes the reader's last value, at instant L, and sets each later
-    year to that value times path(Y) / path(L), rounded as the metadata says.
-    Only values after ``last_unchanged_year`` change; those the YAML states
-    stay as stated.
-    """
-    meta = normalize_uprating_metadata(parameter.metadata["uprating"])
-    if "base" in meta:
-        raise ValueError(
-            f"{parameter.name} uprates by {path.name} from a statutory base "
-            "year, which the SSA Trustees 2026 assumptions don't re-derive."
-        )
-    if "at_defined_interval" in meta or "start_instant" in meta:
-        raise ValueError(
-            f"{parameter.name} uprates by {path.name} on a cadence or from a "
-            "set instant, which the SSA Trustees 2026 assumptions don't "
-            "re-derive."
-        )
-    stated = [
-        value.instant_str
-        for value in parameter.values_list
-        if value.file_path is not None
-    ]
-    if not stated:
-        raise ValueError(f"{parameter.name} has no value from its YAML file.")
-    last_stated = max(stated)
-    if last_stated >= f"{last_unchanged_year + 1}-01-01":
-        raise ValueError(
-            f"{parameter.name} states a value for {last_stated}, after "
-            f"{path.name}'s last unchanged year, {last_unchanged_year}."
-        )
-    value_at_start = parameter(last_stated)
-    path_at_start = path(last_stated)
-    values_by_year = {}
-    for year in range(last_unchanged_year + 1, end_year + 1):
-        # Core's operation order, so an unchanged path gives core's value.
-        value = value_at_start * (path(f"{year}-01-01") / path_at_start)
-        if "rounding" in meta:
-            value = round_uprated_value(meta, value)
-        values_by_year[year] = value
-    _set_annual_values(parameter, values_by_year)
-
-
-def apply_trustees_2026_path_readers(
-    parameters,
-    *,
-    end_year: int = 2100,
-) -> None:
-    """Re-derive the parameters core uprated from the old paths at build."""
-    for path_name, readers in trustees_2026_path_readers(parameters).items():
-        path = get_parameter(parameters, path_name)
-        for parameter in readers:
-            _rederive_reader(
-                parameter,
-                path,
-                last_unchanged_year=TRUSTEES_2026_PATHS[path_name],
-                end_year=end_year,
-            )
-
-
 def apply_trustees_2026_economic_assumptions(
     parameters,
     *,
     end_year: int = 2100,
 ) -> None:
-    """Put Social Security's wage and price paths on the 2026 Trustees'."""
+    """Put Social Security's wage and price paths on the 2026 Trustees'.
+
+    The amounts that grow from the paths follow them only when this runs as a
+    reform on a system, which core then grows again: on a tree by itself it
+    writes only the paths and the SOI income totals.
+    """
     _check_end_year(
         end_year,
         TRUSTEES_2026_LAST_ACTUAL_SSA_UPRATING_YEAR + 1,
@@ -472,42 +357,8 @@ def apply_trustees_2026_economic_assumptions(
             last_projected_year=TRUSTEES_2026_LAST_CBO_SOI_YEAR,
             end_year=end_year,
         )
-    extend_social_security_payroll_cap(
-        parameters,
-        last_projected_year=TRUSTEES_2026_LAST_DETERMINED_CAP_YEAR,
-        end_year=end_year,
-    )
-    # Extend each current-law copy on the same rule from its own values
-    # through 2027, not from the live cap, so a policy reform's cap from 2027
-    # can't become a copy's no-decrease floor, whichever is applied first.
-    for path in CURRENT_LAW_PAYROLL_CAP_COPIES:
-        extend_social_security_payroll_cap(
-            parameters,
-            last_projected_year=TRUSTEES_2026_LAST_DETERMINED_CAP_YEAR,
-            end_year=end_year,
-            cap=parameters.get_child(path),
-        )
-    # Extend the benefit wage base on the same rule from its own values
-    # through 2027. The rule reads the wage base's 1994 base, its value for
-    # the year before and the NAWI, but neither the live cap nor a copy, so
-    # a reform that changes only one of those doesn't move the wage base,
-    # whichever is applied first. A reform that means to move it sets the wage
-    # base itself.
-    wage_base = parameters.gov.ssa.social_security.wage_base
-    extend_social_security_payroll_cap(
-        parameters,
-        last_projected_year=TRUSTEES_2026_LAST_DETERMINED_CAP_YEAR,
-        end_year=end_year,
-        cap=wage_base,
-    )
-    # Reads the wage base from itself, so this rewrites the wage base with its
-    # own values and extends the other wage-indexed amounts on the NAWI.
-    extend_social_security_wage_indexed_parameters(
-        parameters,
-        end_year=end_year,
-        cap=wage_base,
-    )
-    apply_trustees_2026_path_readers(parameters, end_year=end_year)
+    # Core grows the amounts that follow the NAWI or the benefit uprating
+    # index from the paths written above, as their uprating metadata says.
 
 
 def create_trustees_2026_economic_assumptions_reform(

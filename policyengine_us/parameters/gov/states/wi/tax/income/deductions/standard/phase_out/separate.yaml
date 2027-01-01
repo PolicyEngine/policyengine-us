@@ -37,9 +37,19 @@ brackets:
         2025-01-01: 13_390
         2026-01-01: 13_780
       metadata:
-        uprating: null
-        wisconsin_indexing:
-          base: 10_140
-          base_year: 2015
+        uprating:
+          index:
+            parameter: gov.states.wi.tax.income.cpi
+            read:
+              years_before: 0
+          grow_from:
+            base:
+              period: 2016
+              value: 10_140
+          rounding:
+            type: nearest
+            interval: 10
+          limits:
+            minimum: previous_value
     rate:
       2021-01-01: 0.19778

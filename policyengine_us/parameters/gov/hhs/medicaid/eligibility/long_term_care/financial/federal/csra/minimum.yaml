@@ -44,6 +44,31 @@ metadata:
   unit: currency-USD
   period: year
   label: Federal minimum Medicaid LTSS community spouse resource allowance
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:spousal_impoverishment_standard
+    inputs:
+      - gov.bls.cpi.cpi_u_nsa_september
+      - gov.bls.cpi.cpi_u
+    # Copies of the law's values of the policy amounts this starts from, so a
+    # policy that changes one leaves this amount at the law's. Each matches the
+    # amount's file (test_parameter_build.py).
+    arguments:
+      base_year:
+        copy_of: gov.hhs.medicaid.eligibility.long_term_care.financial.federal.indexing.base_year
+        values:
+          1989-01-01: 1988
+      reference_month:
+        copy_of: gov.hhs.medicaid.eligibility.long_term_care.financial.federal.indexing.reference_month
+        values:
+          1989-01-01: 9
+      percentage_rounding_interval:
+        copy_of: gov.hhs.medicaid.eligibility.long_term_care.financial.federal.indexing.percentage_rounding_interval
+        values:
+          1989-01-01: 0
+      base:
+        copy_of: gov.hhs.medicaid.eligibility.long_term_care.financial.federal.csra.minimum_base
+        values:
+          1989-01-01: 12_000
   reference:
     - title: "42 USC § 1396r-5(d)(3)(C), (f)(2)(A) (1989)"
       href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm

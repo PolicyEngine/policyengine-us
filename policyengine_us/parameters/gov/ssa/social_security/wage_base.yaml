@@ -62,10 +62,25 @@ values:
   2024-01-01: 168_600
   2025-01-01: 176_100
   2026-01-01: 184_500
+  2027-01-01: 192_300
 metadata:
   unit: currency-USD
   period: year
   label: Social Security wage base
+  uprating:
+    index:
+      parameter: gov.ssa.nawi
+      read:
+        years_before: 2
+    grow_from:
+      base:
+        period: 1994
+        value: 60_600
+    rounding:
+      type: nearest
+      interval: 300
+    limits:
+      minimum: previous_value
   reference:
     - title: Contribution and Benefit Base
       href: https://www.ssa.gov/OACT/COLA/cbb.html

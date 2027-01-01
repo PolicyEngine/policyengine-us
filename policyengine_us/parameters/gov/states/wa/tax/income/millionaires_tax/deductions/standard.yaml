@@ -7,9 +7,13 @@ metadata:
   period: year
   label: Washington millionaires tax standard deduction
   # Sec. 316 adjusts this amount each odd-numbered October, beginning in 2029,
-  # for the following tax year. This biennial schedule is applied
-  # programmatically in uprating_extensions.py because generic parameter
-  # uprating would incorrectly change the amount every year.
+  # for the following tax year. Uprating metadata grows an amount every
+  # year, so washington_millionaires_standard_deduction calculates this
+  # schedule, which changes the amount every other year.
+  calculated:
+    function: policyengine_us.parameter_calculations.states:washington_millionaires_standard_deduction
+    inputs:
+      - gov.bls.cpi.cpi_w
   reference:
     - title: ESSB 6346, Sec. 314 - One million dollar standard deduction
       href: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=14

@@ -1,0 +1,26 @@
+description: Vermont increases its personal exemption, standard deductions and income tax bracket thresholds by the change in this Consumer Price Index since its 2018 value, under 32 V.S.A. 5811(21)(C)-(D) and 5822(b).
+values:
+  # Calculated (vermont_cpi): for each tax year, the unchained, not
+  # seasonally adjusted CPI-U averaged over the 12 months ending August 31 of
+  # the year before. A window with no observed month takes CBO's projected
+  # level of the national CPI-U average for that window. The 2017 base
+  # window, the 2018 value, is inferred from agency amounts, not expressly
+  # specified in the statute. That window and rounding reproduce published
+  # 2021-2025 deductions and 2024-2026 brackets.
+  2018-01-01: null
+metadata:
+  unit: /1
+  label: Vermont income tax cost-of-living index
+  economy: false
+  calculated:
+    function: policyengine_us.parameter_calculations.indexes:vermont_cpi
+    inputs:
+      - gov.bls.cpi.cpi_u_nsa
+      - gov.bls.cpi.tax_year_projection.cpi_u
+    arguments:
+      first_year: 2018
+  reference:
+    - title: 32 V.S.A. § 5811(21)(C)-(D)
+      href: https://legislature.vermont.gov/statutes/section/32/151/05811
+    - title: 32 V.S.A. § 5822(b)
+      href: https://legislature.vermont.gov/statutes/section/32/151/05822

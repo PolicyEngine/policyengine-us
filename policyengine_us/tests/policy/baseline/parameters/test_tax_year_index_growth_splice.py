@@ -33,7 +33,6 @@ from policyengine_us.parameters.uprating_extensions import (
     get_average_for_12_months_ending_august,
     get_cpi_u_average_for_12_months_ending_august,
     get_irs_cpi,
-    get_vt_cpi,
 )
 from policyengine_us.system import system
 
@@ -373,10 +372,11 @@ def test_vermont_index_takes_cbo_levels_for_windows_without_observations():
         if not value.instant_str.endswith("-02-01")
     )
     last_observed_tax_year = last.year + int(last.month >= 9) + 1
-    assert get_vt_cpi(
-        PARAMETERS, last_observed_tax_year
+    vermont_cpi = PARAMETERS.gov.states.vt.tax.income.cpi
+    assert vermont_cpi(
+        f"{last_observed_tax_year}-01-01"
     ) != cpi.tax_year_projection.cpi_u(f"{last_observed_tax_year}-01-01")
     for tax_year in range(last_observed_tax_year + 1, LAST_CBO_TAX_YEAR + 1):
-        assert get_vt_cpi(PARAMETERS, tax_year) == cpi.tax_year_projection.cpi_u(
+        assert vermont_cpi(f"{tax_year}-01-01") == cpi.tax_year_projection.cpi_u(
             f"{tax_year}-01-01"
         )

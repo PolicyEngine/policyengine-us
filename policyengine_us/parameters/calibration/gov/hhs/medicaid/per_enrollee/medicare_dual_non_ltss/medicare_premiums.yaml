@@ -3,6 +3,14 @@ metadata:
   unit: currency-USD
   period: year
   label: Medicaid Medicare premium buy-in per non-LTSS dual enrollee
+  calculated:
+    function: policyengine_us.parameter_calculations.medicare_and_medicaid:medicaid_per_enrollee
+    inputs:
+      - calibration.gov.hhs.cms.medicaid_spending_per_enrollee
+      - calibration.gov.hhs.cms.nhe_per_capita
+    arguments:
+      first_year: 2013
+      last_year: 2100
   reference:
   # MACPAC MACStats (Feb 2026), Exhibit 19: Medicaid Benefit Spending Per
   # Full-Year Equivalent (FYE) Enrollee by Eligibility Group and Service
@@ -23,7 +31,7 @@ metadata:
   # Aged enrollees are Medicare duals in FY 2024, and $1,895 lies within 10% of
   # the full-year Part B rate ($174.70/mo x 12 = $2,096.40).
   # Projected backward from FY 2023 (2013-2022) and forward from FY 2024
-  # (2025-2100) in uprating_extensions.py via unwinding-bridged CMS NHE
+  # (2025-2100) by medicaid_per_enrollee via unwinding-bridged CMS NHE
   # medical-cost growth.
   - title: "EXHIBIT 19. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by Eligibility Group and Service Category, FY 2023 | MACPAC #page 51,64"
     href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=51

@@ -9,8 +9,7 @@ metadata:
   # follows the Medicare Trustees' projected standard Part B premium: 42
   # U.S.C. 1395r(i)(3)(A) makes each a fixed multiple of the same
   # unsubsidized premium amount. The thresholds are indexed to CPI-U under
-  # 1395r(i)(5); see extend_medicare_irmaa_thresholds in
-  # uprating_extensions.py.
+  # 1395r(i)(5) (irmaa_threshold).
   reference:
     - title: 42 U.S.C. § 1395r(i)
       href: https://www.law.cornell.edu/uscode/text/42/1395r#i
@@ -44,11 +43,18 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf#page=11
 brackets:
   - threshold:
-      2015-01-01: 0
-      2024-01-01: 0
-      2025-01-01: 0
-      2026-01-01: 0
-      2027-01-01: 0
+      values:
+        2015-01-01: 0
+        2024-01-01: 0
+        2025-01-01: 0
+        2026-01-01: 0
+        2027-01-01: 0
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       2015-01-01: 0
       2024-01-01: 0
@@ -56,19 +62,26 @@ brackets:
       2026-01-01: 0
       2027-01-01: 0
   - threshold:
-      2015-01-01: 170_001
-      2016-01-01: 170_001
-      2017-01-01: 170_001
-      2018-01-01: 170_001
-      2019-01-01: 170_001
-      2020-01-01: 174_001
-      2021-01-01: 176_001
-      2022-01-01: 182_001
-      2023-01-01: 194_001
-      2024-01-01: 206_001
-      2025-01-01: 212_001
-      2026-01-01: 218_001
-      2027-01-01: 224_001
+      values:
+        2015-01-01: 170_001
+        2016-01-01: 170_001
+        2017-01-01: 170_001
+        2018-01-01: 170_001
+        2019-01-01: 170_001
+        2020-01-01: 174_001
+        2021-01-01: 176_001
+        2022-01-01: 182_001
+        2023-01-01: 194_001
+        2024-01-01: 206_001
+        2025-01-01: 212_001
+        2026-01-01: 218_001
+        2027-01-01: 224_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       values:
         2015-01-01: 42.00
@@ -91,19 +104,26 @@ brackets:
             type: nearest
             interval: 0.1
   - threshold:
-      2015-01-01: 214_001
-      2016-01-01: 214_001
-      2017-01-01: 214_001
-      2018-01-01: 214_001
-      2019-01-01: 214_001
-      2020-01-01: 218_001
-      2021-01-01: 222_001
-      2022-01-01: 228_001
-      2023-01-01: 246_001
-      2024-01-01: 258_001
-      2025-01-01: 266_001
-      2026-01-01: 274_001
-      2027-01-01: 282_001
+      values:
+        2015-01-01: 214_001
+        2016-01-01: 214_001
+        2017-01-01: 214_001
+        2018-01-01: 214_001
+        2019-01-01: 214_001
+        2020-01-01: 218_001
+        2021-01-01: 222_001
+        2022-01-01: 228_001
+        2023-01-01: 246_001
+        2024-01-01: 258_001
+        2025-01-01: 266_001
+        2026-01-01: 274_001
+        2027-01-01: 282_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       values:
         2015-01-01: 104.90
@@ -126,19 +146,26 @@ brackets:
             type: nearest
             interval: 0.1
   - threshold:
-      2015-01-01: 320_001
-      2016-01-01: 320_001
-      2017-01-01: 320_001
-      2018-01-01: 267_001
-      2019-01-01: 267_001
-      2020-01-01: 272_001
-      2021-01-01: 276_001
-      2022-01-01: 284_001
-      2023-01-01: 306_001
-      2024-01-01: 322_001
-      2025-01-01: 334_001
-      2026-01-01: 342_001
-      2027-01-01: 354_001
+      values:
+        2015-01-01: 320_001
+        2016-01-01: 320_001
+        2017-01-01: 320_001
+        2018-01-01: 267_001
+        2019-01-01: 267_001
+        2020-01-01: 272_001
+        2021-01-01: 276_001
+        2022-01-01: 284_001
+        2023-01-01: 306_001
+        2024-01-01: 322_001
+        2025-01-01: 334_001
+        2026-01-01: 342_001
+        2027-01-01: 354_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       values:
         2015-01-01: 167.80
@@ -161,19 +188,26 @@ brackets:
             type: nearest
             interval: 0.1
   - threshold:
-      2015-01-01: 428_001
-      2016-01-01: 428_001
-      2017-01-01: 428_001
-      2018-01-01: 320_001
-      2019-01-01: 320_001
-      2020-01-01: 326_001
-      2021-01-01: 330_001
-      2022-01-01: 340_001
-      2023-01-01: 366_001
-      2024-01-01: 386_001
-      2025-01-01: 400_001
-      2026-01-01: 410_001
-      2027-01-01: 424_001
+      values:
+        2015-01-01: 428_001
+        2016-01-01: 428_001
+        2017-01-01: 428_001
+        2018-01-01: 320_001
+        2019-01-01: 320_001
+        2020-01-01: 326_001
+        2021-01-01: 330_001
+        2022-01-01: 340_001
+        2023-01-01: 366_001
+        2024-01-01: 386_001
+        2025-01-01: 400_001
+        2026-01-01: 410_001
+        2027-01-01: 424_001
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       values:
         2015-01-01: 230.80
@@ -196,20 +230,27 @@ brackets:
             type: nearest
             interval: 0.1
   - threshold:
-      # The 85% tier begins in 2019 (Bipartisan Budget Act of 2018, section 53114).
-      2015-01-01: .inf
-      2016-01-01: .inf
-      2017-01-01: .inf
-      2018-01-01: .inf
-      2019-01-01: 750_000
-      2020-01-01: 750_000
-      2021-01-01: 750_000
-      2022-01-01: 750_000
-      2023-01-01: 750_000
-      2024-01-01: 750_000
-      2025-01-01: 750_000
-      2026-01-01: 750_000
-      2027-01-01: 750_000
+      values:
+        # The 85% tier begins in 2019 (Bipartisan Budget Act of 2018, section 53114).
+        2015-01-01: .inf
+        2016-01-01: .inf
+        2017-01-01: .inf
+        2018-01-01: .inf
+        2019-01-01: 750_000
+        2020-01-01: 750_000
+        2021-01-01: 750_000
+        2022-01-01: 750_000
+        2023-01-01: 750_000
+        2024-01-01: 750_000
+        2025-01-01: 750_000
+        2026-01-01: 750_000
+        2027-01-01: 750_000
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.medicare_and_medicaid:irmaa_threshold
+          inputs:
+            - gov.bls.cpi.cpi_u
+            - gov.bls.cpi.tax_year_projection.cpi_u
     amount:
       values:
         # Before 2019 the threshold is unreachable and the amount repeats the 80% tier.

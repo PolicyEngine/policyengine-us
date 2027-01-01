@@ -226,11 +226,33 @@ brackets:
     amount: 
       2020-01-01: 0
       2021-01-01: 0
+    # The table's amount is $0, so this bracket doesn't grow: a bracket's
+    # own uprating, here none, takes the place of the table's.
+    metadata:
+      uprating: null
 metadata:
   threshold_unit: currency-USD
   amount_unit: currency-USD
   type: single_amount
   label: New Mexico comprehensive low income tax rebate five exemptions amount
+  # NMSA 7-2-14(F): each amount is the 2021 table's times September CPI-U
+  # over September 2021, rounded down to the whole dollar and never lower
+  # than the year before's (FYI-109 names September 2021 as the base). The
+  # index's 2022 value is September 2021, and on 1 January 2022 the 2021
+  # table is the one in force.
+  uprating:
+    index:
+      parameter: gov.bls.cpi.cpi_u_nsa_september_spliced
+      read:
+        years_before: 0
+    grow_from:
+      base:
+        period: 2022
+    rounding:
+      type: downwards
+      interval: 1
+    limits:
+      minimum: previous_value
   reference:
     - title: New Mexico 2021 HB 291 with its amendments marked, pages 12-13, the table before 2021 in NMSA 7-2-14(D)
       href: https://www.nmlegis.gov/Sessions/21%20Regular/Amendments_In_Context/HB0291.pdf#page=12
