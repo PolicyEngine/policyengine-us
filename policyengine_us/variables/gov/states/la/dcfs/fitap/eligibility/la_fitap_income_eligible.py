@@ -11,6 +11,6 @@ class la_fitap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # Per LAC 67:III.1229.E: Countable income cannot exceed flat grant
-        countable_income = spm_unit("la_fitap_countable_income", period)
+        countable_income = spm_unit("la_fitap_filing_unit_income", period)
         flat_grant = spm_unit("la_fitap_flat_grant", period)
         return countable_income <= flat_grant

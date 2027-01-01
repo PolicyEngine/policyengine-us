@@ -1,0 +1,46 @@
+- name: D.C., 2014, an entered yearly grant of zero shows no TANF receipt
+  period: 2014
+  input: &entered
+    people:
+      parent: {age: 30}
+      child: {age: 7, is_tax_unit_dependent: true}
+    tax_units: &returns
+      unit: &pair {members: [parent, child]}
+    spm_units: {family: {<<: *pair, dc_tanf: 0}}
+    households: {home: {<<: *pair, state_code: DC}}
+  output:
+    is_tanf_recipient_paid_or_withheld: false
+
+- name: D.C., 2014, an entered yearly grant shows TANF receipt
+  period: 2014
+  input:
+    <<: *entered
+    spm_units: {family: {<<: *pair, dc_tanf: 1200}}
+  output:
+    is_tanf_recipient_paid_or_withheld: true
+
+- name: D.C., December 2014, no grant is withheld before the first payment level
+  period: 2014-12
+  input:
+    people:
+      parent: {age: {2014: 30}, pension_income: {2014: 4092}}
+      child: {age: {2014: 7}, is_tax_unit_dependent: {2014: true}}
+    tax_units: *returns
+    spm_units: {family: *pair}
+    households: {home: {<<: *pair, state_code: {2014: DC}}}
+  output:
+    dc_tanf_payment_withheld: false
+
+- name: D.C., January 2015, a grant of five dollars is withheld
+  period: 2015-01
+  input:
+    people:
+      parent: {age: {2015: 30}, pension_income: {2015: 4092}}
+      child: {age: {2015: 7}, is_tax_unit_dependent: {2015: true}}
+    tax_units: *returns
+    spm_units: {family: *pair}
+    households: {home: {<<: *pair, state_code: {2015: DC}}}
+  output:
+    # The model has the level of October 2015, $346 for two, in all of 2015.
+    # 346 - 4,092 / 12 = 5.
+    dc_tanf_payment_withheld: true

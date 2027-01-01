@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
+    entered as has_own_entry,
+)
 
 
 class md_tca_countable_unearned_income(Variable):
@@ -13,6 +16,7 @@ class md_tca_countable_unearned_income(Variable):
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-310&enactments=false",
         "https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2019/19-19-AT-CHILD%20SUPPORT%20PASS-THROUGH%20INITIATIVE.pdf",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.06.aspx",
+        "https://dsd.maryland.gov/regulations/Pages/07.03.03.07.aspx",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0903%20Unearned%20Income%2011.22.doc",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.13.aspx",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0907%20Income%20Calculation%20of%20Ineligible%20Member%20rev%2011.22.doc",
@@ -43,15 +47,42 @@ def countable_unearned(spm_unit, period, parameters, on_ssi, outside):
     # own income. Attribute an SSI parent's receipts to the unit only
     # when no child at home is outside it.
     person = spm_unit.members
-    child = tca_child(person, period)
+    # Pregnancy can confer eligibility without adding a child to the allowance.
+    p = parameters(period).gov.states.md.tca.income
+    year = period.this_year
+    # Full-time status for someone else can mask a pupil's school attendance.
+    student = person("is_in_secondary_school", year) & (
+        person("age", year) < p.child_student_age_limit
+    )
+    child = (
+        (person("is_child", year) | student)
+        & ~person("is_tax_unit_head_or_spouse", year)
+        & ~person("md_tca_excluded_adult_child", period)
+    )
     children = spm_unit.sum(child & ~outside)
     ambiguous = spm_unit.any(child & outside)
     own, adult_support, child_support = monthly_unearned(person, period, parameters)
-    counted = where(on_ssi & spm_unit.project(ambiguous), 0, adult_support)
+    for_self = person("md_tca_support_for_self", period.this_year)
+    counted = where(on_ssi & (for_self | spm_unit.project(ambiguous)), 0, adult_support)
     gross = spm_unit.sum(where(on_ssi, 0, own) + counted)
     # An undocumented child's own support stays in the prorated income.
     support = spm_unit.sum(counted + child_support * ~outside)
     return gross - disregard(children, support, period, parameters)
+
+
+def child_by_age_or_school(person, year, p):
+    # Expected graduation during the year the student turns 19 is unknown.
+    # A pupil without an entry for full-time school counts as full time. An
+    # entry for somebody else makes is_full_time_student false for that pupil.
+    full_time = person("is_full_time_student", year) | ~has_own_entry(
+        person, "is_full_time_student", year
+    )
+    student = (
+        person("is_in_secondary_school", year)
+        & full_time
+        & (person("age", year) < p.child_student_age_limit)
+    )
+    return person("is_child", year) | student
 
 
 def tca_child(person, period):
@@ -96,5 +127,8 @@ def monthly_unearned(person, period, parameters):
                 reported |= person(gross, month) != 0
         total = where(reported, np.trunc(entered), total)
         support = where(reported, max_(0, min_(support, total)), support)
+    include = ~person("md_tca_excluded_adult_child", period)
+    total = where(include, total, 0)
+    support = where(include, support, 0)
     adult_support = support * ~child
     return total - adult_support, adult_support, support * child

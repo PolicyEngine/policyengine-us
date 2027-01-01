@@ -11,15 +11,17 @@ class la_fitap_flat_grant(Variable):
         "https://www.doa.la.gov/media/owxdvnsb/0002.pdf#page=174",
         # Printed pages 15 and 19–20.
         "https://www.doa.la.gov/media/oq1j3hys/67.docx",
+        "https://public.powerdms.com/LADCFS/documents/398424",
     )
     defined_for = StateCode.LA
 
     def formula(spm_unit, period, parameters):
         size = spm_unit("spm_unit_size", period.this_year)
-        ssi_recipients = spm_unit.sum(
-            spm_unit.members("la_fitap_ssi_recipient_excluded", period)
-        ).astype(int)
-        filing_unit_size = size - ssi_recipients
+        person = spm_unit.members
+        left_out = person("la_fitap_ssi_recipient_excluded", period) | person(
+            "la_fitap_outside_filing_unit", period
+        )
+        filing_unit_size = size - spm_unit.sum(left_out).astype(int)
         # The flat grant table starts at one member.
         grant = _flat_grant_for_size(max_(filing_unit_size, 1), period, parameters)
         return where(filing_unit_size > 0, grant, 0)

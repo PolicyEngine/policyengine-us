@@ -265,7 +265,7 @@
     # Separate tax 100 < joint tax 600, but person2's total income is -1 < 0.
     ar_files_separately: false
 
-- name: Spouse partnership loss of $10 forces a joint return that costs more (issue 9680)
+- name: Spouse partnership loss of $10 forces a joint return (issue 9680)
   period: 2024
   input:
     people:
@@ -294,12 +294,16 @@
     # dependents) row $27,801-$27,900: $470 (p.29); the joint additional credit
     # 120 - ceil((27,840 - 25,800) / 100) x 10 phases out to 0, so it nets 470.
     ar_low_income_tax_joint: [470, 0]
-    # Separate (464) < joint (470), but person2's total income is negative.
+    # The filer selects one of the two tables (line 26, p.14). In the regular
+    # table 27,840 - 4,820 = 23,020 is in row $23,000-$23,100: $502 (p.31), and
+    # the net income of 23,020 leaves the whole credit of 120: it nets 382.
+    # Joint (382) < separate (464), and person2's total income is negative.
     ar_files_separately: false
-    ar_income_tax_before_non_refundable_credits_unit: 470
-    # 470 - 2 x 29 personal credits = 412
-    ar_non_refundable_credits: 58
-    ar_income_tax: 412
+    ar_income_tax_before_non_refundable_credits_unit: 502
+    # 2 x 29 personal credits + 120
+    ar_non_refundable_credits: 178
+    # 502 - 178 = 324
+    ar_income_tax: 324
 
 - name: Head partnership loss of $10 also forces a joint return
   period: 2024
@@ -322,11 +326,11 @@
   output:
     ar_gross_income_indiv: [-10, 27_850]
     ar_income_tax_before_non_refundable_credits_indiv: [0, 584]
-    # Same as above with the spouses swapped: joint 470 - 58 = 412.
+    # Same as above with the spouses swapped: joint 502 - 178 = 324.
     ar_files_separately: false
-    ar_income_tax: 412
+    ar_income_tax: 324
 
-- name: Spouse with zero total income can still file separately (regression)
+- name: Spouse with zero total income, where the joint return costs less
   period: 2024
   input:
     people:
@@ -344,12 +348,13 @@
         members: [person1, person2]
         state_code: AR
   output:
-    # Zero is not negative. Separate 584 - 120 = 464 < joint 470 (AGI 27,850,
-    # row $27,801-$27,900), so the couple files separately.
-    ar_files_separately: true
-    ar_income_tax_before_non_refundable_credits_unit: 584
-    # 584 - 58 personal credits - 120 additional credits = 406
-    ar_income_tax: 406
+    # Separate 584 - 120 = 464. Joint, low income table (AGI 27,850, row
+    # $27,801-$27,900): 470 without a credit. Joint, regular table (27,850 -
+    # 4,820 = 23,030, row $23,000-$23,100): 502 - 120 = 382, the lowest.
+    ar_files_separately: false
+    ar_income_tax_before_non_refundable_credits_unit: 502
+    # 502 - 58 personal credits - 120 additional credits = 324
+    ar_income_tax: 324
 
 - name: Both spouses with positive income keep the cheaper separate election (regression)
   period: 2024
@@ -380,10 +385,9 @@
     # 2,110 - 58 = 2,052
     ar_income_tax: 2_052
 
-- name: Spouse partnership loss of $300 files jointly, where the joint and separate paths tie (issue 9680)
-  # The tie already keeps this couple on the joint path (strict <), so this case
-  # passes without the negative-income rule. The $10 loss cases above isolate
-  # the rule.
+- name: Spouse partnership loss of $300 files jointly (issue 9680)
+  # The joint path costs less even without the negative-income rule. The cases
+  # with an entered joint tax at the end of this file isolate the rule.
   period: 2024
   input:
     people:
@@ -405,17 +409,17 @@
     # Joint AGI 28,450 - 300 = 28,150, joint low income table row
     # $28,101-$28,200: $501 (p.29). Separately, person1's 26,040 falls in the
     # regular row $26,000-$26,100: $606 (p.31), less 45 + 60 of additional
-    # credits = 501, a tie, which keeps the joint return; the negative total
-    # income also requires it.
+    # credits = 501. The joint return in the regular table: 28,150 - 4,820 =
+    # 23,330, row $23,300-$23,400: $513 (p.31), less 120 = 393, the lowest.
     ar_low_income_tax_joint: [501, 0]
     ar_income_tax_before_non_refundable_credits_indiv: [606, 0]
     ar_files_separately: false
-    # 501 - 58 = 443
-    ar_income_tax: 443
+    # 513 - 58 - 120 = 335
+    ar_income_tax: 335
 
 - name: Spouse capital loss of $500 files jointly, where the joint path is already cheaper
   # The joint path costs less even without the negative-income rule, so this
-  # case does not isolate the rule. The $10 loss cases above do.
+  # case does not isolate the rule. The cases at the end of this file do.
   period: 2024
   input:
     people:
@@ -443,7 +447,60 @@
     # $27,301-$27,400: $418 (p.29); the joint additional credit
     # 120 - ceil((27,350 - 25,800) / 100) x 10 phases out to 0, so it nets 418.
     ar_low_income_tax_joint: [418, 0]
-    # Joint (418) < separate (464), so the couple files jointly either way.
+    # Joint, regular table: 27,350 - 4,820 = 22,530, row $22,500-$22,600: $485
+    # (p.31), less 120 = 365.
+    # Joint (365) < separate (464), so the couple files jointly either way.
     ar_files_separately: false
-    # 418 - 58 = 360
-    ar_income_tax: 360
+    # 485 - 58 - 120 = 307
+    ar_income_tax: 307
+
+- name: A total loss of $10 requires a joint return although a separate one would cost less (issue 9680)
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 27_850
+        ar_income_tax_before_non_refundable_credits_joint: 700
+      person2:
+        age: 38
+        partnership_s_corp_income: -10
+        ar_income_tax_before_non_refundable_credits_joint: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # Separate 584 - 120 = 464, less than the entered joint tax of 700 after
+    # any additional credit (at most 120).
+    # A spouse with a total negative income must file jointly (p.12).
+    ar_files_separately: false
+
+- name: Zero total income is not negative, so the couple may file separately
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 27_850
+        ar_income_tax_before_non_refundable_credits_joint: 700
+      person2:
+        age: 38
+        ar_income_tax_before_non_refundable_credits_joint: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    # Separate 584 - 120 = 464, less than the entered joint tax of 700 after
+    # any additional credit (at most 120).
+    # Zero is not negative.
+    ar_files_separately: true

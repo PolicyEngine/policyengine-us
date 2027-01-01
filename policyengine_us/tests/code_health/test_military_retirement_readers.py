@@ -51,6 +51,9 @@ RAW = "military_retirement_pay"
 SURVIVORS = "military_retirement_pay_survivors"
 
 ALLOWED_PYTHON_FILES = {
+    "variables/gov/hhs/tanf/cash/income/_military_pension.py": (
+        "adds both parts, because an entered total makes other people's total read zero"
+    ),
     "variables/gov/states/il/dhs/ccap/il_ccap_countable_military_retirement_pay.py": (
         "Illinois CCAP counts retired pay but exempts federal survivor benefits under 01.02.03(27)"
     ),
@@ -61,6 +64,9 @@ ALLOWED_PYTHON_FILES = {
     # The armed forces part, which state tax rules read.
     "variables/household/income/person/retirement/armed_forces_retirement_pay.py": (
         "armed_forces_retirement_pay keeps the retiree's own armed forces pay"
+    ),
+    "variables/gov/states/pa/dhs/tanf/income/pa_tanf_gross_unearned_income.py": (
+        "reads both parts of the total only where the total reads zero, because another family's entry blanks it"
     ),
     # Checks whether each part of the total is entered for last year.
     "variables/gov/states/va/dss/eap/va_eap_last_fall_known.py": (
@@ -252,8 +258,8 @@ PENSION_EXCEPTIONS = {
     ),
     "gov/states/nc/ncdhhs/tanf/income/unearned.yaml": PensionException(
         {"1997-01-01"},
-        "North Carolina WF-114 I excludes a non-parent caretaker's income, which the "
-        "formula counts",
+        "The list before February 2017 stays unchanged because the text of "
+        "the rule for those years has not been reviewed",
     ),
     "gov/states/sc/tanf/income/unearned/sources.yaml": PensionException(
         {"1996-07-01"},
@@ -324,9 +330,11 @@ PENSION_EXCEPTIONS = {
     ),
     "gov/states/tx/tdhca/ceap/income/sources.yaml": PensionException(
         {"2023-10-01"},
-        "42 U.S.C. 8622(5) defines the LIHEAP household as one economic unit that buys "
-        "energy in common, excluding a separately renting sibling's pension, which the "
-        "formula counts",
+        "From 2024, tx_ceap_countable_income_person adds military_retirement_income "
+        "from other_pension_sources.yaml in homes with one tax return. Homes with "
+        "more returns keep sources.yaml alone because 42 U.S.C. 8622(5) defines "
+        "the household as one economic unit buying energy in common, excluding "
+        "a separately renting sibling's pension.",
     ),
     "gov/states/tx/fpp/income/sources/unearned.yaml": PensionException(
         {"2016-07-01"},

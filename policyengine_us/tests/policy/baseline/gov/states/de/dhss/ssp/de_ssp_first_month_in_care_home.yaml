@@ -1,0 +1,186 @@
+- name: July 15 birthday starts both payments in August
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 65
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # August through December give 5 × $140 and 5 × $994.
+    de_ssp: 700.0000
+    ssi: 4_970.0000
+
+- name: The state-only award also starts in August
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 65
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    social_security_retirement: 12_600
+  output:
+    # $12,600 / 12 - $20 = $1,030, exceeding $994 by $36.
+    # No federal payment remains. Delaware pays 5 × ($140 - $36).
+    de_ssp: 520.0000
+    ssi: 0.0000
+
+- name: February 1 birthday means attainment on January 31
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 65
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 2
+    social_security_birth_day: 1
+  output:
+    # February through December give 11 × $140 and 11 × $994.
+    de_ssp: 1_540.0000
+    ssi: 10_934.0000
+
+- name: January 1 birthday means attainment in the previous December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 65
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 1
+    social_security_birth_day: 1
+  output:
+    # January start gives 12 × $140 and 12 × $994.
+    de_ssp: 1_680.0000
+    ssi: 11_928.0000
+
+- name: December 2 birthday puts the first payment in the next year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 65
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+  output:
+    # No payable months in 2026, 0 × $140 and 0 × $994.
+    de_ssp: 0.0000
+    ssi: 0.0000
+
+- name: Missing birth month preserves annual eligibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 65
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+  output:
+    # Full year gives 12 × $140 and 12 × $994.
+    de_ssp: 1_680.0000
+    ssi: 11_928.0000
+
+- name: Disability provides eligibility before the July birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 65
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    is_ssi_disabled: true
+  output:
+    # Disability qualifies all year, 12 × $140 and 12 × $994.
+    de_ssp: 1_680.0000
+    ssi: 11_928.0000
+
+- name: Age 66 qualifies throughout the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 66
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Already 65 last year, 12 × $140 and 12 × $994.
+    de_ssp: 1_680.0000
+    ssi: 11_928.0000
+
+- name: Age 64 does not qualify by age
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 64
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Below the threshold, 0 × $140 and 0 × $994.
+    de_ssp: 0.0000
+    ssi: 0.0000
+
+- name: A joint claim preserves each spouse's share throughout the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 70}
+      younger:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+    marital_units:
+      couple: {members: [older, younger]}
+    tax_units:
+      return: {members: [older, younger]}
+    households:
+      home:
+        members: [older, younger]
+        state_code: DE
+        de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+  output:
+    # Each spouse gets 12 × $448 / 2 and 12 × $1,491 / 2.
+    de_ssp: [2_688.0000, 2_688.0000]
+    ssi: [8_946.0000, 8_946.0000]
+
+- name: Only the first household has a known birth month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      known: {age: 65, social_security_birth_month: 7, social_security_birth_day: 15}
+      blank: {age: 65}
+    tax_units:
+      t1: {members: [known]}
+      t2: {members: [blank]}
+    households:
+      h1: {members: [known], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+      h2: {members: [blank], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+  output:
+    # August and January starts give [5, 12] months × $140 and $994.
+    de_ssp: [700.0000, 1_680.0000]
+    ssi: [4_970.0000, 11_928.0000]
+
+- name: Only the second household has a known birth month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: {age: 65}
+      known: {age: 65, social_security_birth_month: 7, social_security_birth_day: 15}
+    tax_units:
+      t1: {members: [blank]}
+      t2: {members: [known]}
+    households:
+      h1: {members: [blank], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+      h2: {members: [known], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+  output:
+    # January and August starts give [12, 5] months × $140 and $994.
+    de_ssp: [1_680.0000, 700.0000]
+    ssi: [11_928.0000, 4_970.0000]

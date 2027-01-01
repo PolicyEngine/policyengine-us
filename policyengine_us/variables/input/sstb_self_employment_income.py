@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class sstb_self_employment_income(Variable):
     value_type = float
     entity = Person
-    label = "SSTB self-employment income"
+    label = "SSTB self-employment net profit or loss after business costs"
     unit = USD
     documentation = (
         "Self-employment non-farm income from a specified service trade or "
