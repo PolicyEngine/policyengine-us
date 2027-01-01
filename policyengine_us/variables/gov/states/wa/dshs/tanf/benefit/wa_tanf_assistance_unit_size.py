@@ -30,7 +30,7 @@ def get_wa_on_ssi(person, period):
         and entered_by_person(person, "ssi", period)
     ) | (
         has_input_for_period(simulation, "takes_up_ssi_if_eligible", period.this_year)
-        and entered_by_person(person, "takes_up_ssi_if_eligible", period)
+        and entered_by_person(person, "takes_up_ssi_if_eligible", period.this_year)
     )
     amount = person("ssi", period) > 0
     return person("receives_ssi", period) | (amount & entered)
