@@ -1,5 +1,6 @@
 import numpy as np
 
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -55,6 +56,23 @@ def is_parent_of(person, year, children):
     )
 
 
+def inferred_both_parents(person, year):
+    count = np.zeros(person.count, dtype=int)
+    for _, is_parent in child_parents(person, year):
+        count += is_parent
+    return count >= 2
+
+
+def both_parents_home(person, year):
+    """Recover the default where only another child has an explicit answer."""
+    name = "ga_tanf_lives_with_both_parents"
+    answer = person(name, year)
+    entered = has_entry(person, name, year)
+    if entered.any() and not entered.all():
+        return np.where(entered, answer, inferred_both_parents(person, year))
+    return answer
+
+
 def unnamed_second_parent(person, year):
     """Each child's second parent whom no entry names, as a row and a mask.
 
@@ -67,7 +85,7 @@ def unnamed_second_parent(person, year):
     for row, is_parent in child_parents(person, year):
         known = known + is_parent
         parent = np.where(is_parent, row, parent)
-    both_home = person("ga_tanf_lives_with_both_parents", year)
+    both_home = both_parents_home(person, year)
     # Someone who lives with both of their own parents is a child here.
     adult = person("is_adult", year)
     other = adult & ~both_home

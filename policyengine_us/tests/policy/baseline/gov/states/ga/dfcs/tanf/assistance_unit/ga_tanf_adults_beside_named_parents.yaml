@@ -347,3 +347,87 @@
   input: *working
   output:
     ga_tanf: 2_820  # Ignore $1,000, pay 12 x $235.
+
+- name: Named stepparent earning $674 with another adult at home
+  period: 2026
+  input: &named
+    <<: *friends
+    people: &named_people
+      mother: &mom {person_id: 1, age: 35}
+      father: &step {person_id: 3, age: 32, employment_income_before_lsr: 8_088}
+      child: &one_parent {person_id: 2, age: 6, parent_1_id: 1, parent_2_id: 3, ga_tanf_lives_with_both_parents: false}
+      friend: {person_id: 4, age: 36}
+  output:
+    # Section 1622 deems $674 - $250 - $235 = $189.
+    ga_tanf: 2_004  # 12 x ($356 - $189).
+
+- name: Named stepparent earning $515 with another adult at home
+  period: 2026
+  input:
+    <<: *named
+    people:
+      <<: *named_people
+      father: &low_step {<<: *step, employment_income_before_lsr: 6_180}
+  output: *two  # $515 - $250 - $235 = $30. $356 - $30 > $235.
+
+- name: Named stepparent without pay and mother earning $530
+  period: 2026
+  input:
+    <<: *named
+    people:
+      <<: *named_people
+      mother: &paid_mom {<<: *mom, employment_income_before_lsr: 6_360}
+      father: &unpaid {person_id: 3, age: 32}
+  output: *two  # Section 1635 leaves $530 - $250 - $235 = $45. Pay 12 x $235.
+
+- name: Named stepparent families beside two parents without a reported answer
+  period: 2026
+  input: &mixed_parents
+    people: &all_parents
+      <<: *named_people
+      m2: {<<: *mom, person_id: 5}
+      s2: {<<: *low_step, person_id: 6}
+      c2: {<<: *one_parent, person_id: 7, parent_1_id: 5, parent_2_id: 6}
+      m3: {<<: *paid_mom, person_id: 8}
+      s3: {<<: *unpaid, person_id: 9}
+      c3: {<<: *one_parent, person_id: 10, parent_1_id: 8, parent_2_id: 9}
+      m4: {age: 35, person_id: 11}
+      p4: {age: 32, person_id: 12}
+      c4: {age: 6, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+    marital_units:
+      a: {members: [mother, father]}
+      b: {members: [m2, s2]}
+      c: {members: [m3, s3]}
+      d: {members: [m4, p4]}
+      e: {members: [child]}
+      f: {members: [c2]}
+      g: {members: [c3]}
+      h: {members: [c4]}
+      i: {members: [friend]}
+    tax_units:
+      a: {members: [mother, father, child]}
+      b: &b_home {members: [m2, s2, c2]}
+      c: &c_home {members: [m3, s3, c3]}
+      d: &d_home {members: [m4, p4, c4]}
+      e: {members: [friend]}
+    spm_units:
+      a: &a_home {members: [mother, father, child, friend]}
+      b: *b_home
+      c: *c_home
+      d: *d_home
+    households:
+      a: {<<: *a_home, state_code: GA}
+      b: {<<: *b_home, state_code: GA}
+      c: {<<: *c_home, state_code: GA}
+      d: {<<: *d_home, state_code: GA}
+  output:
+    # Same budgets without the friend. Neither parent in d meets Section 1319.
+    ga_tanf: [2_004, 2_820, 2_820, 0]
+
+- name: Named stepparent families after two parents without a reported answer
+  period: 2026
+  input:
+    <<: *mixed_parents
+    spm_units: {d: *d_home, c: *c_home, b: *b_home, a: *a_home}
+  output:
+    ga_tanf: [0, 2_820, 2_820, 2_004]

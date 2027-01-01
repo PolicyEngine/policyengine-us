@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.assistance_unit._allocation import (
     ga_tanf_allocation,
 )
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
+    both_parents_home,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     round_net_income,
     truncate_monthly_amount,
@@ -62,7 +65,7 @@ class ga_tanf_income_eligible(Variable):
             farms = spm_unit.any(parents_farm_profit(person, period) > 0)
             two_parents = spm_unit.any(
                 person("ga_tanf_is_deprived_child", period)
-                & person("ga_tanf_lives_with_both_parents", period.this_year)
+                & both_parents_home(person, period.this_year)
             )
             applicant = ~spm_unit("is_tanf_enrolled", period)
             care = spm_unit("ga_tanf_childcare_deduction", period)

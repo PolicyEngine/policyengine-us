@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
+    both_parents_home,
     child_parents,
     is_parent_of,
     is_second_parent_of,
@@ -28,7 +29,22 @@ def _beside_named_parents(person, period, parameters, child):
 
     parent = person.filled_array(False)
     has_parent = person.filled_array(False)
-    for row in co_resident_parent_indices(person, year):
+    # Chart 1205.1 and Section 1622. For a married pair named on a
+    # one-parent child, the second id is the stepparent. Keep that adult
+    # if another child names them as their own parent.
+    first_row, second_row = co_resident_parent_indices(person, year)
+    marriage = person.marital_unit.reference_entity.members_entity_id
+    step = (
+        both_named
+        & (first_row >= 0)
+        & (second_row >= 0)
+        & (unit[first_row] == unit)
+        & (unit[second_row] == unit)
+        & (marriage[first_row] == marriage[second_row])
+        & (person.marital_unit.nb_persons()[first_row] == 2)
+        & ~both_parents_home(person, year)
+    )
+    for row in (first_row, where(step, -1, second_row)):
         here = dependent_child & (row >= 0) & (unit[row] == unit)
         parent[row[here]] = True
         has_parent |= here & ~receives_ssi[row]

@@ -1,0 +1,1 @@
+Georgia TANF now budgets a married stepparent named by the second parent ID separately when the child is reported to live with only one parent. At $674 a month in stepparent wages, a mother and child with no other income receive $2,004 a year in 2026.
