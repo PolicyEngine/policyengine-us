@@ -105,3 +105,41 @@
       2023-05: [525.0000, 0.0000, 0.0000]
       2023-06: [475.0000, 0.0000, 0.0000]
       2024-06: [475.0000, 0.0000, 0.0000]
+
+- name: NM Works preserves one filer for sisters raising different children before July 2024.
+  period: 2022-01
+  input:
+    people:
+      first: {age: 35, person_id: 1, employment_income_before_lsr: 9_900, tax_unit_role_input: HEAD}
+      second: {age: 24, person_id: 2, tax_unit_role_input: DEPENDENT}
+      older: {age: 5, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      younger: {age: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [first, second, older, younger]}
+    spm_units:
+      family: {members: [first, second, older, younger]}
+    households:
+      family: {members: [first, second, older, younger], state_code: NM}
+  output:
+    # No child names both sisters. 125 + (825 - 125) / 2 = 475.
+    nm_works_earned_income_deduction_person: [475.0000, 0.0000, 0.0000, 0.0000]
+
+- name: NM Works preserves both filers with a minor spouse on a joint return before July 2024.
+  period: 2022-01
+  input:
+    people:
+      first: {age: 19, person_id: 1, employment_income_before_lsr: 9_900, tax_unit_role_input: HEAD}
+      spouse: {age: 17, person_id: 2, tax_unit_role_input: SPOUSE}
+      child: {age: 1, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      couple: {members: [first, spouse]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [first, spouse, child]}
+    spm_units:
+      family: {members: [first, spouse, child]}
+    households:
+      family: {members: [first, spouse, child], state_code: NM}
+  output:
+    # Both spouses file. 225 + (825 - 225) / 2 = 525.
+    nm_works_earned_income_deduction_person: [525.0000, 0.0000, 0.0000]

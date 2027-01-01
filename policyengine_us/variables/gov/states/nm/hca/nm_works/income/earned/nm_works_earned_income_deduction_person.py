@@ -45,14 +45,26 @@ class nm_works_earned_income_deduction_person(Variable):
         )
         first, second = co_resident_parent_indices(person, year)
         units = spm_unit.reference_entity.members_entity_id
-        has_own_parent = ((first >= 0) & member[first] & (units[first] == units)) | (
-            (second >= 0) & member[second] & (units[second] == units)
-        )
+        first_in_case = (first >= 0) & member[first] & (units[first] == units)
+        second_in_case = (second >= 0) & member[second] & (units[second] == units)
+        has_own_parent = first_in_case | second_in_case
         # A pupil may file, and one parent may be on the other's return. So
         # count the parents if everybody else in the case is an eligible child
         # and no parent lives there with their own parent. Otherwise count filers.
         open_role = member & where(parent, has_own_parent, ~child)
         settled = spm_unit.any(parent) & ~spm_unit.any(open_role)
+        if period.start < (2024, 7, 1):
+            # Keep the filer count unless one child identifies both parents
+            # and neither parent is undocumented.
+            status = person("immigration_status", year)
+            undocumented = status == status.possible_values.UNDOCUMENTED
+            settled = settled & spm_unit.any(
+                child
+                & first_in_case
+                & second_in_case
+                & ~undocumented[first]
+                & ~undocumented[second]
+            )
         filers = spm_unit.sum(member & person("is_tax_unit_head_or_spouse", year))
         adult_count = where(settled, spm_unit.sum(parent), filers)
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
