@@ -1,3 +1,24 @@
+## [2.306.0] - 2027-01-01
+
+### Added
+
+- Added an input for the health insurance premiums an S corporation pays for a more-than-2% shareholder (`s_corp_shareholder_health_insurance_premiums`), which stay in income tax wages but leave Social Security, Medicare and federal unemployment tax wages, the state payroll taxes that use those wages, Hawaii temporary disability insurance wages and the earned income that Medicaid long-term care counts.
+
+### Changed
+
+- A merge waits for a test machine only once before its version is made.
+
+### Fixed
+
+- From September 2021, Hawaii child care aid no longer assumes that a caretaker's own parent on a separate return, or that parent's husband or wife, is the child's second parent, unless another adult is a dependent on the caretaker's return or the named parent is entered as a grandparent raising a grandchild. In 2026, a mother earning $38,400 who names her nonworking mother and pays $7,200 for her four-year-old's care can receive $4,512 a year instead of $0. A brother claiming his sister with the same entries also gets $4,512, or up to $7,200 with less pay, but naming their nonworking mother in the sister's parent_1_id restores the correct $0. A grown child who names both parents no longer uses up another adult's count of own children, except that of a stepparent who is married to one of them and at least 15 years older than the grown child.
+- Homes in Chugach, Copper River, Kusilvak, Oglala Lakota and Connecticut's planning regions that enter the current county code now get HUD rents and income limits for years when HUD listed the place under an older code.
+  In 2025, a Hartford-area tenant (09110) with $12,000 in wages and $18,000 in rent for one bedroom gets $12,072 in housing aid instead of $0.
+  In two of Western Connecticut's 18 towns, the lower one-bedroom rent means a tenant can get up to $7,932 too much that year ($22,560 − $14,628) unless they enter the town's rent as `hud_fair_market_rent`.
+- Fixed the Iowa Medicaid income trust check, and the Texas couple budget when Oklahoma households are in the same simulation, to leave out health savings account payroll contributions and employer dependent care benefits, as Medicaid long-term care gross earned income does.
+- Married people filing separately now get the additional standard deduction for a spouse aged 65 or older or a blind spouse who is in the same marital unit, when `separate_filer_spouse_exemption_eligible` indicates that the spouse had no income, files no return and cannot be claimed as a dependent by anyone else. A spouse with gross income in the model doesn't count. If the spouses live together, that includes a spouse with any Social Security benefits. In 2025, a 69-year-old filer with a blind 72-year-old qualifying spouse gets a standard deduction of $20,550 instead of $17,350.
+- Correct two expected amounts in tests of cash aid (TANF): in Virginia for a home with a grandmother and a mother who each have a child, and in D.C. for a parent and a pupil who both work. No calculation changes.
+
+
 ## [2.305.19] - 2027-01-01
 
 ### Fixed
