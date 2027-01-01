@@ -8,18 +8,6 @@ brackets:
       2017-01-01: 1953
     amount:
       2017-01-01: true
-  - threshold:
-      2020-01-01: 1954
-      2021-01-01: 1955
-      2022-01-01: 1956
-      2023-01-01: 1957
-      2024-01-01: 1958
-      2025-01-01: 1959
-      # 2026 is a statutory projection (cutoff = year - 66 under the age-67
-      # rule of MCL 206.30(9)(e)); the TY2026 MI-1040 booklet is not yet published.
-      2026-01-01: 1960
-    amount:
-      2017-01-01: false
 metadata:
   type: single_amount
   amount_unit: bool

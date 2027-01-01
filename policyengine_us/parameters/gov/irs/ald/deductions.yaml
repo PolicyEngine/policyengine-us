@@ -2,6 +2,7 @@ description: Above-the-line deductions from gross income to reach adjusted gross
 values:
   2010-01-01:
     - loss_ald
+    - net_operating_loss_deduction
     - self_employment_tax_ald
     - student_loan_interest_ald
     - early_withdrawal_penalty
@@ -19,6 +20,7 @@ values:
     - puerto_rico_income
   2018-01-01:
     - loss_ald
+    - net_operating_loss_deduction
     - self_employment_tax_ald
     - student_loan_interest_ald
     - early_withdrawal_penalty
@@ -37,6 +39,7 @@ values:
   # for non-itemizers in 2020 only.
   2020-01-01:
     - loss_ald
+    - net_operating_loss_deduction
     - self_employment_tax_ald
     - student_loan_interest_ald
     - early_withdrawal_penalty
@@ -54,6 +57,7 @@ values:
     - charitable_contributions_ald
   2021-01-01:
     - loss_ald
+    - net_operating_loss_deduction
     - self_employment_tax_ald
     - student_loan_interest_ald
     - early_withdrawal_penalty
@@ -69,6 +73,7 @@ values:
     - puerto_rico_income
   2026-01-01:
     - loss_ald
+    - net_operating_loss_deduction
     - self_employment_tax_ald
     - student_loan_interest_ald
     - early_withdrawal_penalty
@@ -86,5 +91,7 @@ metadata:
   unit: list
   label: Above-the-line deductions
   reference:
+    - title: 26 U.S.C. § 172 - Net operating loss deduction
+      href: https://uscode.house.gov/us/usc/t26/s172/
     - title: 26 U.S. Code § 62 - Adjusted gross income defined
       href: https://www.law.cornell.edu/uscode/text/26/62

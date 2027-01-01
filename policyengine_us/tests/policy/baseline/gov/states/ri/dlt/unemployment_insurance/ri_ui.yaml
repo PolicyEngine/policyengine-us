@@ -891,9 +891,11 @@
         unemployment_insurance_benefit_year_start_day: 193
         ri_ui_consecutive_claim_weeks: true
   output:
+    # The spouse's year began July 12, 2026, with a maximum of 777:
+    # 25 x 777 + 7 x floor(25% x 777) = 19,425 + 7 x 194 = 20,783.
     people:
       head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
-      spouse: {ri_ui: 19_927}
+      spouse: {ri_ui: 20_783}
 
 - name: Simultaneous confirmed starts
   period: 2026

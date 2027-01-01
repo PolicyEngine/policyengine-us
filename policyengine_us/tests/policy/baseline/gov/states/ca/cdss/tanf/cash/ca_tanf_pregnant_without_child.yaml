@@ -1,0 +1,466 @@
+- name: Case 1, a couple expecting their first child gets the one-person grant.
+  period: 2026
+  input: &couple
+    people:
+      woman: &woman {age: 30, is_pregnant: true, tax_unit_role_input: HEAD}
+      husband: &husband {age: 32, tax_unit_role_input: SPOUSE}
+    spm_units:
+      family: &family {members: [woman, husband], is_tanf_enrolled: true}
+    tax_units:
+      joint: {members: [woman, husband]}
+    households:
+      home: &home {members: [woman, husband], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-836.1 and 44-315.38. 9 x ($734 + $100) + 3 x ($747 + $100).
+    ca_tanf: 10_047
+
+- name: Case 2, the same limit applies at application.
+  period: 2026
+  input:
+    <<: *couple
+    spm_units:
+      family: {<<: *family, is_tanf_enrolled: false}
+  output:
+    # 9 x $834 + 3 x $847.
+    ca_tanf: 10_047
+
+- name: Case 3, Fresno uses Region 2.
+  period: 2026
+  input:
+    <<: *couple
+    households:
+      home: {<<: *home, county_str: FRESNO_COUNTY_CA}
+  output:
+    # 9 x ($695 + $100) + 3 x ($708 + $100).
+    ca_tanf: 9_579
+
+- name: Case 4, the pregnancy payment and maximum change in different months.
+  period: 2022
+  input: *couple
+  output:
+    # 4 x ($579 + $47) + 5 x ($579 + $100) + 3 x ($707 + $100).
+    ca_tanf: 8_320
+
+- name: Case 5, the husband's wages leave the family grant above both limits.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 10_800}
+  output:
+    # ($900 - $600) / 2 = $150. $1,030 - $150 exceeds both $834 and $847.
+    ca_tanf: 10_047
+
+- name: Case 6, the October increase keeps the later months at the limit too.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 11_880}
+  output:
+    # $195 counts. $1,030 - $195 and $1,047 - $195 exceed the limits.
+    # 9 x $834 + 3 x $847.
+    ca_tanf: 10_047
+
+- name: Case 7, the family grant equals the January limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 11_904}
+  output:
+    # 9 x ($1,030 - $196) + 3 x $847.
+    ca_tanf: 10_047
+
+- name: Case 8, the family grant falls a dollar below the January limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 11_928}
+  output:
+    # 9 x ($1,030 - $197) + 3 x $847.
+    ca_tanf: 10_038
+
+- name: Case 9, the husband earns enough for the family grant to control.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 18_000}
+  output:
+    # 9 x ($1,030 - $450) + 3 x ($1,047 - $450).
+    ca_tanf: 7_011
+
+- name: Case 10, her wages reduce her grant equally with or without a husband.
+  period: 2026
+  input: &controls
+    people:
+      woman: &worker {<<: *woman, employment_income: 12_000}
+      husband: *husband
+      single: *worker
+    spm_units:
+      couple: *family
+      alone: {members: [single], is_tanf_enrolled: true}
+    tax_units:
+      joint: {members: [woman, husband]}
+      alone: {members: [single]}
+    households:
+      couple: *home
+      alone: {<<: *home, members: [single]}
+  output:
+    # MPP 44-133.51. $200 counts. 9 x ($834 - $200) + 3 x ($847 - $200).
+    ca_tanf: [7_647, 7_647]
+
+- name: Case 11, the January grant meets the minimum exactly.
+  period: 2026
+  input:
+    <<: *controls
+    people:
+      woman: &at_minimum {<<: *woman, employment_income: 26_976}
+      husband: *husband
+      single: *at_minimum
+  output:
+    # $824 counts. 9 x $10 + 3 x $23.
+    ca_tanf: [159, 159]
+
+- name: Case 12, only October through December meet the minimum.
+  period: 2026
+  input:
+    <<: *controls
+    people:
+      woman: &below_minimum {<<: *woman, employment_income: 27_000}
+      husband: *husband
+      single: *below_minimum
+  output:
+    # $825 counts. The $9 grant is unpaid, leaving 3 x $22.
+    ca_tanf: [66, 66]
+
+- name: Case 13, her income exceeds both limits.
+  period: 2026
+  input:
+    <<: *controls
+    people:
+      woman: &above_limit {<<: *woman, employment_income: 28_800}
+      husband: *husband
+      single: *above_limit
+  output:
+    # $900 counts, exceeding even October's $847.
+    ca_tanf: [0, 0]
+
+- name: Case 14, a mother on a separate return adds no needs.
+  period: 2026
+  input: &relatives
+    people:
+      daughter: {age: 26, is_pregnant: true}
+      mother: {age: 50}
+    tax_units:
+      first: {members: [daughter]}
+      second: {members: [mother]}
+    spm_units:
+      family: {<<: *family, members: [daughter, mother]}
+    households:
+      home: {<<: *home, members: [daughter, mother]}
+  output:
+    # 9 x $834 + 3 x $847.
+    ca_tanf: 10_047
+
+- name: Case 15, the husband's interest counts along with his needs.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *worker
+      husband: {<<: *husband, taxable_interest_income: 1_200}
+  output:
+    # 9 x ($1,030 - $200 - $100) + 3 x ($1,047 - $200 - $100).
+    ca_tanf: 8_811
+
+- name: Case 16, an undocumented husband doesn't lower her one-person grant.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, immigration_status: UNDOCUMENTED}
+  output:
+    # MPP 82-836.1, 82-832.1(b) and (c), and 44-315.38. She alone is aided.
+    # 9 x ($734 + $100) + 3 x ($747 + $100), as in case 1.
+    ca_tanf: 10_047
+
+- name: Case 17, the couple already has a child.
+  period: 2026
+  input:
+    people:
+      woman: *woman
+      husband: *husband
+      child: &child {age: 5, tax_unit_role_input: DEPENDENT}
+    spm_units:
+      family: {<<: *family, members: [woman, husband, child]}
+    tax_units:
+      joint: {members: [woman, husband, child]}
+    households:
+      home: {<<: *home, members: [woman, husband, child]}
+  output:
+    # 9 x ($1,175 + $100) + 3 x ($1,196 + $100).
+    ca_tanf: 15_363
+
+- name: Case 18, two pregnant sisters keep both pregnancy payments.
+  period: 2026
+  input:
+    people:
+      first: {age: 25, is_pregnant: true}
+      second: {age: 27, is_pregnant: true}
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      family: {<<: *family, members: [first, second]}
+    households:
+      home: {<<: *home, members: [first, second]}
+  output:
+    # 9 x ($930 + $200) + 3 x ($947 + $200).
+    ca_tanf: 13_611
+
+- name: Case 19, the pregnant person meets the child age test herself.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, age: 17}
+      husband: {<<: *husband, age: 20}
+  output:
+    # 9 x ($930 + $100) + 3 x ($947 + $100).
+    ca_tanf: 12_411
+
+- name: Case 20, a husband on SSI is already excluded.
+  period: 2026
+  input:
+    <<: *controls
+    people:
+      woman: *woman
+      husband: {<<: *husband, receives_ssi: true}
+      single: *woman
+  output:
+    # 9 x $834 + 3 x $847 in both homes.
+    ca_tanf: [10_047, 10_047]
+
+- name: Case 21, no child and no pregnancy means no grant.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, is_pregnant: false}
+      husband: *husband
+  output:
+    ca_tanf: 0
+
+- name: Case 22, an entered maximum applies as supplied.
+  period: 2026
+  input:
+    <<: *couple
+    spm_units:
+      family: {<<: *family, ca_tanf_maximum_payment: 12_000}
+  output:
+    # $12,000 + 12 x $100.
+    ca_tanf: 13_200
+
+- name: Case 23, the cap and income deduction apply separately to each home.
+  period: 2026
+  input:
+    people:
+      woman: *woman
+      husband: *husband
+      worker: *worker
+      spouse: *husband
+      parent: &parent {age: 30, tax_unit_role_input: HEAD}
+      child: *child
+    spm_units:
+      couple: *family
+      earned: &earned {<<: *family, members: [worker, spouse]}
+      parent: &with_child {<<: *family, members: [parent, child]}
+    tax_units:
+      couple: &joint {members: [woman, husband]}
+      earned: &working {members: [worker, spouse]}
+      parent: &filing {members: [parent, child]}
+    households:
+      couple: *home
+      earned: &working_home {<<: *home, members: [worker, spouse]}
+      parent: &parent_home {<<: *home, members: [parent, child]}
+  output:
+    # $10,047, then $10,047 - 12 x $200, then 9 x $930 + 3 x $947.
+    ca_tanf: [10_047, 7_647, 11_211]
+
+- name: Case 24, reversing the homes reverses their grants.
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *child
+      worker: *worker
+      spouse: *husband
+      woman: *woman
+      husband: *husband
+    spm_units:
+      parent: *with_child
+      earned: *earned
+      couple: *family
+    tax_units:
+      parent: *filing
+      earned: *working
+      couple: *joint
+    households:
+      parent: *parent_home
+      earned: *working_home
+      couple: *home
+  output:
+    # Same three calculations as case 23 in reverse order.
+    ca_tanf: [11_211, 7_647, 10_047]
+
+- name: Case 25, the husband's wages leave every month at the limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 11_832}
+  output:
+    # $193 counts. $1,030 - $193 exceeds $834, and $1,047 - $193 exceeds $847.
+    # 9 x $834 + 3 x $847.
+    ca_tanf: 10_047
+
+- name: Case 26, the family grant equals the October limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 12_000}
+  output:
+    # $200 counts. 9 x ($1,030 - $200) + 3 x ($1,047 - $200).
+    ca_tanf: 10_011
+
+- name: Case 27, the family grant falls a dollar below the October limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 12_024}
+  output:
+    # $201 counts. 9 x ($1,030 - $201) + 3 x ($1,047 - $201).
+    ca_tanf: 9_999
+
+- name: Case 28, the husband's wages in a year with a larger October increase.
+  period: 2022
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income: 9_600}
+  output:
+    # ($800 - $550) / 2 = $125 through May, then ($800 - $600) / 2 = $100. The family
+    # grant exceeds her own in each month. January $733 - $125 + $47 = $655 > $626.
+    # 4 x ($579 + $47) + 5 x ($579 + $100) + 3 x ($707 + $100).
+    ca_tanf: 8_320
+
+- name: Case 29, her wages rise in July.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman:
+        <<: *woman
+        ca_tanf_earned_income_person: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 3_400, 2026-08: 3_400, 2026-09: 3_400, 2026-10: 3_400, 2026-11: 3_400, 2026-12: 3_400}
+      husband: *husband
+  output:
+    # MPP 44-315.316. ($1,200 - $600) / 2 = $300, then ($3,400 - $600) / 2 = $1,400.
+    # 6 x ($834 - $300) + 6 x $0.
+    ca_tanf: 3_204
+
+- name: Case 30, her wages fall in July with or without a husband.
+  period: 2026
+  input:
+    <<: *controls
+    people:
+      woman: &falling
+        <<: *woman
+        ca_tanf_earned_income_person: {2026-01: 1_400, 2026-02: 1_400, 2026-03: 1_400, 2026-04: 1_400, 2026-05: 1_400, 2026-06: 1_400, 2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 400, 2026-11: 400, 2026-12: 400}
+      husband: *husband
+      single: *falling
+  output:
+    # ($1,400 - $600) / 2 = $400, then $400 < $600 counts nothing.
+    # 6 x ($834 - $400) + 3 x $834 + 3 x $847.
+    ca_tanf: [7_647, 7_647]
+
+- name: Case 31, a cent below the wages at which the January grant ends.
+  period: 2026
+  input:
+    <<: *controls
+    people:
+      woman: &cent_below {<<: *woman, employment_income: 26_999.99}
+      husband: *husband
+      single: *cent_below
+  output:
+    # ($2,249.9992 - $600) / 2 = $824.9996 rounds down to $824. 9 x $10 + 3 x $23.
+    ca_tanf: [159, 159]
+
+- name: Case 32, the husband's business loss doesn't hide his wages.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      woman: *worker
+      husband: {<<: *husband, employment_income: 1_200, self_employment_income: -1_200}
+  output:
+    # His needs count with his wages (MPP 44-133.51 and .514).
+    # 9 x ($1,030 - $200) + 3 x ($1,047 - $200). The loss still lowers the family's
+    # earnings; without that, 9 x ($1,030 - $250) + 3 x ($1,047 - $250) = $9,411.
+    ca_tanf: 10_011
+
+- name: Case 33, the first home's entered total doesn't change the second home.
+  period: 2026
+  input:
+    people:
+      woman: *woman
+      husband: *husband
+      worker: *worker
+      spouse: *husband
+    spm_units:
+      couple: &total {<<: *family, ca_tanf_db_unearned_income: 0}
+      earned: *earned
+    tax_units:
+      couple: *joint
+      earned: *working
+    households:
+      couple: *home
+      earned: *working_home
+  output:
+    # As alone. $10,047, then $10,047 - 12 x $200.
+    ca_tanf: [10_047, 7_647]
+
+- name: Case 34, the second home's entered total doesn't change the first home.
+  period: 2026
+  input:
+    people:
+      worker: *worker
+      spouse: *husband
+      woman: *woman
+      husband: *husband
+    spm_units:
+      earned: *earned
+      couple: *total
+    tax_units:
+      earned: *working
+      couple: *joint
+    households:
+      earned: *working_home
+      couple: *home
+  output:
+    # As alone. $10,047 - 12 x $200, then $10,047.
+    ca_tanf: [7_647, 10_047]

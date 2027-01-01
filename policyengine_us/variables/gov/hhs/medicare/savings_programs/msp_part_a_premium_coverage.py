@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_spouses_separate_this_month,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class msp_part_a_premium_coverage(Variable):
@@ -31,10 +37,17 @@ class msp_part_a_premium_coverage(Variable):
         enrolled = person("medicare_enrolled", period)
         monthly_part_a_premium = person("base_part_a_premium", period) / MONTHS_IN_YEAR
         monthly_coverage = 0
+        spouse = _ssi_spouse_index(person, period)
+        qmb_before = person.filled_array(False)
         for month in period.get_subperiods(MONTH):
             qmb_eligible = person("is_qmb_eligible", month)
+            # QMB starts the month after the decision (42 U.S.C. 1396a(e)(8)).
+            decided_now = ~qmb_before & msp_spouses_separate_this_month(
+                person, month, spouse
+            )
+            qmb_before = qmb_eligible
             monthly_coverage += where(
-                enrolled & qmb_eligible,
+                enrolled & qmb_eligible & ~decided_now,
                 monthly_part_a_premium,
                 0,
             )

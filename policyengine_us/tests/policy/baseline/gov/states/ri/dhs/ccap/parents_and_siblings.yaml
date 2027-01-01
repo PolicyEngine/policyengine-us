@@ -1,0 +1,490 @@
+# The family is the applicant, the other parent of a child in common and the
+# children through 18 (218-RICR-20-00-4 section 4.2(A)(26)). Poverty guidelines
+# for two and three people: $19,720 and $24,860 in 2023, $20,440 and $25,820 in
+# 2024, $21,640 and $27,320 in 2026.
+- name: A grandmother's licensed job does not raise the limit
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &three_generations
+    people: &grandmother_works
+      parent: &daughter {age: 30, person_id: 1, parent_1_id: 3, weekly_hours_worked_before_lsr: 40, employment_income: 58_000}
+      child: &preschooler {age: 4, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_week: 35, ri_ccap_provider_type: LICENSED_CENTER, ri_ccap_star_rating: STAR_1}
+      grandmother: &grandmother {age: 55, person_id: 3, weekly_hours_worked_before_lsr: 25, employment_income: 22_000, ri_ccap_works_in_child_care: true}
+    tax_units: &separate_returns
+      first: {members: [parent, child]}
+      second: {members: [grandmother]}
+    spm_units:
+      family: {members: [parent, child, grandmother], spm_unit_pre_subsidy_childcare_expenses: 12_272}
+    households: &home
+      home: {members: [parent, child, grandmother], state_code: RI}
+  # The grandmother is outside the family. $58,000 exceeds 261% of $21,640,
+  # $56,480.40.
+  output: {ri_ccap: 0}
+
+- name: The parent's own licensed job raises the limit
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *three_generations
+    people:
+      <<: *grandmother_works
+      parent: {<<: *daughter, ri_ccap_works_in_child_care: true}
+      grandmother: {<<: *grandmother, ri_ccap_works_in_child_care: false}
+  # $58,000 is below 300% of $21,640, $64,920. No fee.
+  output: {ri_ccap: 12_272}
+
+- name: A parent on another return whom the child names holds the licensed job
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, person_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 40_000}
+      child: {<<: *preschooler, parent_2_id: 3}
+      grandmother: {age: 33, person_id: 3, weekly_hours_worked_before_lsr: 20, employment_income: 15_000, ri_ccap_works_in_child_care: true}
+    tax_units: *separate_returns
+    spm_units:
+      family: {members: [parent, child, grandmother], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households: *home
+  # Three people. $51,640 < $55,000 <= $77,460. No fee.
+  output: {ri_ccap: 9_600}
+
+# An own-child count that covers everybody who could be the applicant's child
+# settles that a grown child on another return is the younger child's sibling.
+- name: Child care worker above 300 percent whose count covers both children
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &siblings
+    people: &worker_and_student
+      worker: &worker {age: 45, person_id: 1, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 62_000, ri_ccap_works_in_child_care: true}
+      student: &student {age: 20, person_id: 2, parent_1_id: 1, claimed_as_dependent_on_another_return: true, is_full_time_student: true, weekly_hours_worked_before_lsr: 3, employment_income: 2_400}
+      child: &unlinked {age: 4, person_id: 3, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_week: 35, ri_ccap_provider_type: LICENSED_CENTER, ri_ccap_star_rating: STAR_1}
+    tax_units: &sibling_returns
+      first: {members: [worker, child]}
+      second: {members: [student]}
+    spm_units: &sibling_care
+      family: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 11_400}
+    households: &sibling_home
+      home: {members: [worker, student, child], state_code: RI}
+  # Two people. $62,000 > 3 x $20,440 = $61,320.
+  output: {ri_ccap: 0}
+
+- name: Child care worker at 300 percent whose count covers both children
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *siblings
+    people: {<<: *worker_and_student, worker: {<<: *worker, employment_income: 61_320}}
+  output: {ri_ccap: 11_400}
+
+- name: Child care worker one cent above 300 percent whose count covers both children
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *siblings
+    people: {<<: *worker_and_student, worker: {<<: *worker, employment_income: 61_320.01}}
+  output: {ri_ccap: 0}
+
+- name: The count covers only the student, who counts the younger child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *siblings
+    people:
+      worker: {<<: *worker, own_children_in_household: 1}
+      student: {<<: *student, own_children_in_household: 1}
+      child: *unlinked
+  # The student may be the parent, so the whole unit counts. $64,400 is below
+  # 3 x $25,820 = $77,460. No fee.
+  output: {ri_ccap: 11_400}
+
+- name: Licensed job counts from August for a parent whose count covers both children
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    <<: *siblings
+    people:
+      worker: {<<: *worker, employment_income: 41_500}
+      student: {<<: *student, employment_income: 2_000}
+      child: *unlinked
+    spm_units:
+      family: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # $41,500 exceeds 2 x $19,720 through July. Then 5 x $700 without a fee.
+  output: {ri_ccap: 3_500}
+
+- name: Count that covers both children beside the same family without a count
+  period: 2023
+  absolute_error_margin: 0.005
+  input: &both_families
+    people:
+      worker: &parent_of_two {age: 45, person_id: 1, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 35_798.40}
+      student: &busy_student {<<: *student, employment_income: 13_921.60, weekly_hours_worked_before_lsr: 19}
+      child: *unlinked
+      w: &uncounted {age: 45, person_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 35_798.40}
+      s: *busy_student
+      c: *unlinked
+    tax_units:
+      <<: *sibling_returns
+      third: {members: [w, c]}
+      fourth: {members: [s]}
+    spm_units:
+      family: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9_000}
+      other: {members: [w, s, c], spm_unit_pre_subsidy_childcare_expenses: 9_000}
+    households:
+      <<: *sibling_home
+      other: {members: [w, s, c], state_code: RI}
+  # Two people, $9,000 less 7% of $35,798.40 = $6,494.112. Without a count the
+  # student may be the parent, and $49,720 isn't below 2 x $24,860.
+  output: {ri_ccap: [6_494.112, 0]}
+
+- name: Family without a count beside the same family whose count covers both children
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    <<: *both_families
+    people:
+      worker: *uncounted
+      student: *busy_student
+      child: *unlinked
+      w: *parent_of_two
+      s: *busy_student
+      c: *unlinked
+  output: {ri_ccap: [0, 6_494.112]}
+
+# Each parent in a two-parent home needs 20 hours of work or study
+# (section 4.6.2(A)(1)(a)), also one whom the other parent claims.
+- name: Claimed parent at home beside a child care worker
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &claimed_parent
+    people: &two_parents
+      earner: {age: 35, person_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 52_540, ri_ccap_works_in_child_care: true}
+      partner: &partner {age: 30, person_id: 2, is_tax_unit_dependent: true}
+      child: &shared {<<: *unlinked, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      first: {members: [earner]}
+      second: {members: [partner]}
+      third: {members: [child]}
+    tax_units:
+      return: {members: [earner, partner, child]}
+    spm_units:
+      family: {members: [earner, partner, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      home: {members: [earner, partner, child], state_code: RI}
+  output: {ri_ccap: 0}
+
+- name: Claimed parent working 19 hours
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *claimed_parent
+    people: {<<: *two_parents, partner: {<<: *partner, weekly_hours_worked_before_lsr: 19, employment_income: 4_000}}
+  output: {ri_ccap: 0}
+
+- name: Claimed parent working 20 hours
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *claimed_parent
+    people: {<<: *two_parents, partner: {<<: *partner, weekly_hours_worked_before_lsr: 20, employment_income: 4_000}}
+  # $56,540 is below 3 x $25,820 = $77,460. No fee.
+  output: {ri_ccap: 9_600}
+
+- name: Claimed parent studying full time
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *claimed_parent
+    people: {<<: *two_parents, partner: {<<: *partner, is_full_time_student: true}}
+  output: {ri_ccap: 9_600}
+
+- name: Claimed parent at home beside a working teenager
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people:
+      earner: {age: 40, person_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 58_800}
+      partner: *partner
+      child: *shared
+      teen: {age: 16, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true, employment_income: 6_000}
+    marital_units:
+      first: {members: [earner]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      fourth: {members: [teen]}
+    tax_units:
+      return: {members: [earner, partner, child, teen]}
+    spm_units:
+      family: {members: [earner, partner, child, teen], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      home: {members: [earner, partner, child, teen], state_code: RI}
+  # Income passes, $58,800 below 2 x $30,000, but one parent has no activity.
+  output: {ri_ccap: 0}
+
+- name: A grown sibling on another return needs no activity
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    <<: *siblings
+    people:
+      worker: {age: 45, person_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 35_000}
+      student: {age: 20, person_id: 2, parent_1_id: 1, parent_2_id: 99, weekly_hours_worked_before_lsr: 5, employment_income: 3_000}
+      child: {<<: *unlinked, parent_1_id: 1, parent_2_id: 99}
+    spm_units:
+      family: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9_000}
+  # Two people, $9,000 less 7% of $35,000.
+  output: {ri_ccap: 6_550}
+
+# "Through the age of eighteen (18)" lasts until the nineteenth birthday.
+- name: A dependent sibling of 18 and a half
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &senior
+    people: &high_school
+      parent: {age: 45, person_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 60_000}
+      child: *preschooler
+      sibling: &sibling {age: 18.5, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_272}
+    households:
+      home: {members: [parent, child, sibling], state_code: RI}
+  # Three people, $60,000 below $71,305.20. $12,272 less 7% of $60,000.
+  output: {ri_ccap: 8_072}
+
+- name: A dependent sibling just before the nineteenth birthday
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *senior, people: {<<: *high_school, sibling: {<<: *sibling, age: 18.99}}}
+  output: {ri_ccap: 8_072}
+
+- name: A dependent sibling of 19
+  period: 2026
+  absolute_error_margin: 0.005
+  input: {<<: *senior, people: {<<: *high_school, sibling: {<<: *sibling, age: 19}}}
+  # Two people. $60,000 exceeds $56,480.40.
+  output: {ri_ccap: 0}
+
+- name: A sibling of 18 and a half on another return
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    <<: *siblings
+    people:
+      worker: {age: 45, person_id: 1, is_tax_unit_head: true, weekly_hours_worked_before_lsr: 40, employment_income: 45_000}
+      student: {age: 18.5, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head: true, weekly_hours_worked_before_lsr: 6, employment_income: 6_000}
+      child: {<<: *unlinked, parent_1_id: 1, parent_2_id: 99}
+    spm_units:
+      family: {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 9_000}
+  # Three people without the sibling's pay, $9,000 less 7% of $45,000.
+  output: {ri_ccap: 5_850}
+
+# Each person's and each family's last entry holds until their own next one.
+- name: Licensed job entered for January beside another worker's entry for July
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &january_first
+    people: &two_workers
+      a: &january {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 40_880.01, ri_ccap_works_in_child_care: {2024-01: true}}
+      b: *unlinked
+      c: &july {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 45_000, ri_ccap_works_in_child_care: {2024-07: true}}
+      d: *unlinked
+    tax_units: &two_returns
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    spm_units: &two_families
+      first: {members: [a, b], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      second: {members: [c, d], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households: &two_homes
+      first: {members: [a, b], state_code: RI}
+      second: {members: [c, d], state_code: RI}
+  # 12 x $700 and 6 x $700. Both exceed 2 x $20,440 without the job.
+  output: {ri_ccap: [8_400, 4_200]}
+
+- name: Licensed job entered for July beside another worker's entry for January
+  period: 2024
+  absolute_error_margin: 0.005
+  input: {<<: *january_first, people: {<<: *two_workers, a: *july, c: *january}}
+  output: {ri_ccap: [4_200, 8_400]}
+
+- name: Licensed job ends in July in one home and starts in the other
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *january_first
+    people:
+      <<: *two_workers
+      a: {<<: *january, ri_ccap_works_in_child_care: {2024-01: true, 2024-07: false}}
+  # January through June and July through December, 6 x $700 each.
+  output: {ri_ccap: [4_200, 4_200]}
+
+- name: Enrollment entered for January beside another family's entry for July
+  period: 2023
+  absolute_error_margin: 0.005
+  input: &enrolled_first
+    people: &enrolled_people
+      a: &lower_pay {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 39_440.01}
+      b: *unlinked
+      c: &higher_pay {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 43_200}
+      d: *unlinked
+    tax_units: *two_returns
+    spm_units:
+      first: {members: [a, b], spm_unit_pre_subsidy_childcare_expenses: 8_400, ri_ccap_enrolled: {2023-01: true}}
+      second: {members: [c, d], spm_unit_pre_subsidy_childcare_expenses: 8_400, ri_ccap_enrolled: {2023-07: true}}
+    households: *two_homes
+  # New families stop at $39,440, enrolled ones at $59,160. $8,400 less 7% of
+  # $39,440.01 = $5,639.1993. Half of $8,400 less 7% of $43,200 = $2,688.
+  output: {ri_ccap: [5_639.1993, 2_688]}
+
+- name: Enrollment entered for July beside another family's entry for January
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    <<: *enrolled_first
+    people: {<<: *enrolled_people, a: *higher_pay, c: *lower_pay}
+    spm_units:
+      first: {members: [a, b], spm_unit_pre_subsidy_childcare_expenses: 8_400, ri_ccap_enrolled: {2023-07: true}}
+      second: {members: [c, d], spm_unit_pre_subsidy_childcare_expenses: 8_400, ri_ccap_enrolled: {2023-01: true}}
+  output: {ri_ccap: [2_688, 5_639.1993]}
+
+# An own-child count that covers every child who could be theirs also shows that
+# an adult claimed as a dependent is a parent. The family has three people.
+- name: Own-child counts show that a claimed adult at home is the second parent
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &counted_parents
+    <<: *claimed_parent
+    people: &counted
+      earner: &counted_earner {age: 35, person_id: 1, own_children_in_household: 1, weekly_hours_worked_before_lsr: 40, employment_income: 70_640, ri_ccap_works_in_child_care: true}
+      partner: &counted_partner {age: 37, person_id: 2, own_children_in_household: 1, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 2, employment_income: 1_600}
+      child: &one_link {<<: *unlinked, parent_1_id: 1}
+    spm_units:
+      family: {members: [earner, partner, child], spm_unit_pre_subsidy_childcare_expenses: 11_340}
+  # $72,240 is below 3 x $25,820 = $77,460, but one parent has no activity.
+  output: {ri_ccap: 0}
+
+- name: Own-child counts without any parent entry
+  period: 2024
+  absolute_error_margin: 0.005
+  input: {<<: *counted_parents, people: {<<: *counted, child: *unlinked}}
+  output: {ri_ccap: 0}
+
+- name: Second parent shown by the count works 20 hours
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *counted_parents
+    people: {<<: *counted, partner: {<<: *counted_partner, weekly_hours_worked_before_lsr: 20, employment_income: 4_000}}
+  # $74,640 is below $77,460. No fee.
+  output: {ri_ccap: 11_340}
+
+- name: Second parent shown by the count studies full time
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *counted_parents
+    people: {<<: *counted, partner: {<<: *counted_partner, is_full_time_student: true}}
+  output: {ri_ccap: 11_340}
+
+# Without the count nobody says whether that adult is a parent. The higher limit
+# and the fee waiver wait, because an idle second parent would end the aid.
+- name: Child care worker beside an idle adult whose role is open
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &open_role
+    <<: *counted_parents
+    people: &open_people
+      earner: *counted_earner
+      partner: &open_adult {age: 37, person_id: 2, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 2, employment_income: 1_600}
+      child: *one_link
+  # $72,240 exceeds 2 x $25,820 = $51,640.
+  output: {ri_ccap: 0}
+
+- name: Child care worker within the ordinary limit beside an idle adult whose role is open
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *open_role
+    people: {<<: *open_people, earner: {<<: *counted_earner, employment_income: 40_000}}
+  # $11,340 less 7% of $41,600, as without the job.
+  output: {ri_ccap: 8_428}
+
+- name: Child care worker beside a student whose role is open
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *open_role
+    people: {<<: *open_people, partner: {<<: *open_adult, is_full_time_student: true}}
+  output: {ri_ccap: 11_340}
+
+- name: The child's second parent lives elsewhere, so the idle adult is no parent
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &no_parent
+    <<: *open_role
+    people: &no_parent_people
+      earner: &two_person_pay {<<: *counted_earner, employment_income: 60_000}
+      partner: *open_adult
+      child: {<<: *unlinked, parent_1_id: 1, parent_2_id: 99}
+  # Two people. $60,000 is below 3 x $20,440 = $61,320.
+  output: {ri_ccap: 11_340}
+
+- name: A grandmother at home who counts the worker as her child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *no_parent
+    people:
+      earner: *two_person_pay
+      partner: {age: 55, person_id: 2, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: *one_link
+  # Her count covers one of the two who could be her children.
+  output: {ri_ccap: 11_340}
+
+- name: A stepparent of the worker who counts the worker as a child
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *no_parent
+    people:
+      earner: *two_person_pay
+      partner: {age: 44, person_id: 2, own_children_in_household: 1, is_parent_of_filer_or_spouse: true, is_tax_unit_dependent: true}
+      child: *one_link
+  output: {ri_ccap: 11_340}
+
+- name: Second parent shown by the count beside a home whose adult has an open role
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &both_homes
+    people: &both_people
+      earner: *counted_earner
+      partner: *counted_partner
+      child: *one_link
+      e: &ordinary_pay {<<: *counted_earner, employment_income: 40_000}
+      p: *open_adult
+      c: *one_link
+    marital_units:
+      first: {members: [earner]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      fourth: {members: [e]}
+      fifth: {members: [p]}
+      sixth: {members: [c]}
+    tax_units:
+      return: {members: [earner, partner, child]}
+      other: {members: [e, p, c]}
+    spm_units:
+      family: {members: [earner, partner, child], spm_unit_pre_subsidy_childcare_expenses: 11_340}
+      other: {members: [e, p, c], spm_unit_pre_subsidy_childcare_expenses: 11_340}
+    households:
+      home: {members: [earner, partner, child], state_code: RI}
+      other: {members: [e, p, c], state_code: RI}
+  output: {ri_ccap: [0, 8_428]}
+
+- name: Adult with an open role beside a home whose count shows the second parent
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    <<: *both_homes
+    people: {<<: *both_people, earner: *ordinary_pay, partner: *open_adult, e: *counted_earner, p: *counted_partner}
+  output: {ri_ccap: [8_428, 0]}

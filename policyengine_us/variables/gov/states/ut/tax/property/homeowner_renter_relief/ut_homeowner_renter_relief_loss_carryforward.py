@@ -34,7 +34,7 @@ class ut_homeowner_renter_relief_loss_carryforward(Variable):
         "on the head; a tax unit dependent's own return is figured "
         "separately. A short-term carryover "
         "(total_short_term_capital_loss_carryover) is not added back here, and "
-        "no net operating loss carryforward is modeled."
+        "each filer adds back their own net operating loss deduction."
     )
     reference = (
         "https://le.utah.gov/xcode/Title59/Chapter2A/C59-2a_2026010120250507.pdf#page=4",
@@ -47,11 +47,12 @@ class ut_homeowner_renter_relief_loss_carryforward(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.irs
         sources = p.gross_income.sources
+        operating_loss = person("net_operating_loss_deduction_person", period)
         carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         # No carryover reaches adjusted gross income when a reform takes
         # capital gains out of gross income.
         if "capital_gains" not in sources:
-            return 0 * carryover
+            return operating_loss
         # long_term_capital_gains already includes the carryover as a loss, as
         # Schedule D line 15 does. Capital gain distributions net with the
         # year's gains and losses on Schedule D line 13.
@@ -91,4 +92,5 @@ class ut_homeowner_renter_relief_loss_carryforward(Variable):
             loss_limit["SINGLE"],
         )
         dependent_claimed = carryover_claimed(net_gain, carryover, dependent_loss_limit)
-        return where(is_dependent, dependent_claimed, head * return_claimed)
+        capital_loss = where(is_dependent, dependent_claimed, head * return_claimed)
+        return capital_loss + operating_loss

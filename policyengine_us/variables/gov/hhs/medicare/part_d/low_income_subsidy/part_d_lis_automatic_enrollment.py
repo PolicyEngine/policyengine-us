@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
+    facility_medicaid_enrolled,
     full_benefit_medicaid_enrolled,
     reported_msp_participation,
 )
@@ -10,7 +11,8 @@ class part_d_lis_automatic_enrollment(Variable):
     entity = Person
     label = "Current automatic route to Extra Help"
     documentation = (
-        "Full-benefit Title XIX Medicaid enrollment, SSI receipt, or reported "
+        "Full-benefit Title XIX Medicaid enrollment, Medicaid payment for a "
+        "Medicare enrollee's care in a facility, SSI receipt, or reported "
         "participation in the Qualified Medicare Beneficiary, Specified "
         "Low-Income Medicare Beneficiary, or Qualifying Individual program. "
         "Before 2015, supplied Medicaid enrollment stands in for Title XIX "
@@ -26,7 +28,9 @@ class part_d_lis_automatic_enrollment(Variable):
     )
 
     def formula_2006(person, period, parameters):
-        medicaid = full_benefit_medicaid_enrolled(person, period)
+        medicaid = full_benefit_medicaid_enrolled(
+            person, period
+        ) | facility_medicaid_enrolled(person, period)
         ssi = add(person, period, ["ssi"]) > 0
         msp = reported_msp_participation(person, period)
         return medicaid | ssi | msp

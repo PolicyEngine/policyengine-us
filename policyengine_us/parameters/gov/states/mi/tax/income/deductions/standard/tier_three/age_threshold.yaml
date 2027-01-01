@@ -1,6 +1,6 @@
 description: Michigan limits the tier three standard deduction to filers at or above this age threshold.  
 values:
-  2017-01-01: 67
+  2012-01-01: 67
 metadata:
   unit: year
   period: year  
