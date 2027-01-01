@@ -357,7 +357,7 @@
   period: 2019
   input:
     # Two households with the same wages. The first claim began on December 30, 2018,
-    # two days before 2019, and served its waiting week in 2018.
+    # two days before 2019.
     state_code: [UT, UT]
     ut_ui_high_quarter_wages: [18_954, 18_954]
     ut_ui_base_period_wages: [40_500, 40_500]

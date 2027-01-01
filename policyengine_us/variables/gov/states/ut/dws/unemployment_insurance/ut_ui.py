@@ -91,9 +91,10 @@ class ut_ui(Variable):
     - Weekly benefit amounts: the model compares the prior amount entered with
       the new one it computes. Enter the full prior amount, before any cut for
       earnings. If you leave it at zero, the model uses the lower of the new amount
-      and the highest maximum in force before the calendar year in which this
-      claim began, from 2014 on. That is the model's choice, and it can make
-      the test too strict but never too easy. If the state corrected an
+      and the highest maximum in force from 2014 to 52 weeks before this claim
+      began, the latest day on which the earlier one can have begun. That is the
+      model's choice. With the right start day it can make the test too strict
+      but not too easy. If the state corrected an
       amount, enter the corrected one, or the corrected wages behind the new
       one; the law does not settle that case, so this is also the model's
       choice.
