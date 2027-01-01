@@ -612,3 +612,77 @@
     people: {<<: *ma_three_people, oldest: {age: 12, immigration_status: CITIZEN}}
   output:
     ma_chip_premium: 720.0000  # min(3 × $20, $60) × 12
+
+# An entered monthly amount sets the fee of the child who reports it. For three
+# people in 2026, ceil($27,320 x 156% / 12) = $3,552: $52 up to it, $104 above.
+# For six, ceil($44,360 x 156% / 12) = $5,767 and the lower maximum is $156.
+- name: Alabama leaves an exempt child's monthly report out of the fee and the maximum.
+  period: 2026
+  input:
+    people:
+      a0: {age: 35, immigration_status: CITIZEN, employment_income: 60_000}
+      b0: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_000, is_american_indian_or_alaska_native_for_chip: true}
+      c0: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 3_500}
+      a1: {age: 35, immigration_status: CITIZEN, employment_income: 60_000}
+      b1: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_000}
+      c1: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 3_500}
+      a2: {age: 35, immigration_status: CITIZEN, employment_income: 60_000}
+      b2: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_000}
+      c2: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 3_500, is_american_indian_or_alaska_native_for_chip: true}
+      a3: {age: 35, immigration_status: CITIZEN, employment_income: 90_000}
+      b3: {age: 14, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 7_000, is_american_indian_or_alaska_native_for_chip: true}
+      c3: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500}
+      d3: {age: 11, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500}
+      e3: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500}
+      f3: {age: 8, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500}
+    tax_units:
+      u0: {members: [a0, b0, c0]}
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3, d3, e3, f3]}
+    households:
+      h0: {members: [a0, b0, c0], state_code: AL}
+      h1: {members: [a1, b1, c1], state_code: AL}
+      h2: {members: [a2, b2, c2], state_code: AL}
+      h3: {members: [a3, b3, c3, d3, e3, f3], state_code: AL}
+  output:
+    # $52, $104 + $52, $104, min(4 x $52, $156)
+    chip_premium: [52, 156, 104, 156]
+
+# Missouri's July 2026 chart for three people: $32 from $3,415 to $4,212 a month,
+# $256 above $5,123. The July 2025 chart: $31 and $250. $64,000 / 12 = $5,333.
+- name: Missouri leaves an exempt child's monthly report out of the family premium.
+  period: 2026
+  input:
+    people:
+      a0: {age: 35, immigration_status: CITIZEN, employment_income: 64_000}
+      b0: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500, is_american_indian_or_alaska_native_for_chip: true}
+      c0: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 4_000}
+      a1: {age: 35, immigration_status: CITIZEN, employment_income: 64_000}
+      b1: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500}
+      c1: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 4_000}
+      a2: {age: 35, immigration_status: CITIZEN, employment_income: 64_000}
+      b2: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500}
+      c2: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 4_000, is_american_indian_or_alaska_native_for_chip: true}
+      a3: {age: 35, immigration_status: CITIZEN, employment_income: 64_000}
+      b3: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 4_000, is_american_indian_or_alaska_native_for_chip: true}
+      c3: {age: 9, immigration_status: CITIZEN}
+      a4: {age: 35, immigration_status: CITIZEN, employment_income: 64_000}
+      b4: {age: 12, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 5_500, is_american_indian_or_alaska_native_for_chip: true}
+      c4: {age: 9, immigration_status: CITIZEN, medicaid_current_monthly_household_income: 4_000, is_american_indian_or_alaska_native_for_chip: true}
+    tax_units:
+      u0: {members: [a0, b0, c0]}
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+    households:
+      h0: {members: [a0, b0, c0], state_code: MO}
+      h1: {members: [a1, b1, c1], state_code: MO}
+      h2: {members: [a2, b2, c2], state_code: MO}
+      h3: {members: [a3, b3, c3], state_code: MO}
+      h4: {members: [a4, b4, c4], state_code: MO}
+  output:
+    # Six months of each chart: $31 and $32, or $250 and $256. In the fourth
+    # family the other child has no report, so the annual average counts.
+    chip_premium: [378, 3_036, 3_036, 3_036, 0]

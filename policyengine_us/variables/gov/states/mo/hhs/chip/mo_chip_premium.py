@@ -85,6 +85,12 @@ class mo_chip_premium(Variable):
         tier_2_floor = np.ceil(np.round(monthly_fpg * p.fpl_floor.tier_2, 2))
         tier_3_floor = np.ceil(np.round(monthly_fpg * p.fpl_floor.tier_3, 2))
         monthly_income = np.round(income_level * income_fpg / MONTHS_IN_YEAR, 2)
+        # Appendix E charges one household premium. Only CHIP children who
+        # may be charged supply the household amount. Use the highest reported
+        # band if they differ, and the annual average if none reports.
+        reported = person("medicaid_current_monthly_household_income", year)
+        household_report = tax_unit.max(where(charged_child, reported, -1))
+        monthly_income = where(household_report >= 0, household_report, monthly_income)
         monthly_premium = select(
             [
                 monthly_income > tier_3_floor,

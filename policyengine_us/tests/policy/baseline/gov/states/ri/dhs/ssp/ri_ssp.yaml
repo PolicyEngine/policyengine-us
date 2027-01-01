@@ -414,3 +414,65 @@
           2026: RI
   output:
     ri_ssp: [39.69, 39.69, 39.92]
+
+- name: Case 24, Rhode Island facility resident under the earlier Title XIX rate.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # DHS Attachment 1, $50 combined less $30 federal SSI.
+    ri_ssp: 20
+
+- name: Case 25, Rhode Island individual in own home.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 70
+  output:
+    # 218-RICR-20-00-5 Section 5.6, category A.
+    ri_ssp: 39.92
+
+- name: Case 26, Rhode Island adult in certified assisted living.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 70
+    ri_ssp_certified_residential_care: true
+  output:
+    # 218-RICR-20-00-5 Section 5.6, category D.
+    ri_ssp: 332
+
+- name: Case 27, each spouse in a Title XIX facility gets the July 2023 increase.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 78
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 72
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: RI
+  output:
+    # 218-RICR-20-00-5, Section 5.6, $20 then $45 per resident.
+    ri_ssp:
+      2023-06: [20, 20]
+      2023-07: [45, 45]
