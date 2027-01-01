@@ -590,3 +590,232 @@
     # 1,517 - 1,516.51 = 0.49 -> 0, under the $1 minimum.
     nc_sa_eligible: false
     nc_sa: 0
+
+- name: Case 43, North Carolina basic facility with full SSI in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,182 + 46 - 735.
+    nc_sa: 493
+
+- name: Case 44, North Carolina enhanced facility with full SSI in 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # SA rate plus personal needs less federal SSI, 1,515 + 46 - 750.
+    nc_sa: 811
+
+- name: Case 45, North Carolina basic facility with full SSI in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,182 + 46 - 771.
+    nc_sa: 457
+
+- name: Case 46, North Carolina enhanced facility with full SSI in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # SA rate plus personal needs less federal SSI, 1,515 + 70 - 841.
+    nc_sa: 744
+
+- name: Case 47, North Carolina basic facility with full SSI in 2023.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,285 + 70 - 914.
+    nc_sa: 441
+
+- name: Case 48, North Carolina enhanced facility with full SSI in 2024.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # SA rate plus personal needs less federal SSI, 1,700 + 70 - 943.
+    nc_sa: 827
+
+- name: Case 49, North Carolina basic facility with full SSI in 2025.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+  output:
+    # SA rate plus personal needs less federal SSI, 1,359 + 70 - 967.
+    nc_sa: 462
+
+- name: Case 50, adult care home with $1228 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+    social_security_retirement: 14_976
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 24
+
+- name: Case 51, adult care home with $1229 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: ADULT_CARE_HOME
+    social_security_retirement: 14_988
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 0
+
+- name: Case 52, special care unit with $1561 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+    social_security_retirement: 18_972
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 24
+
+- name: Case 53, special care unit with $1562 countable income in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+    social_security_retirement: 18_984
+  output:
+    # SL 2021-180 Section 9A.2, income after $20 exclusion must meet the separate limit.
+    nc_sa: 0
+
+- name: North Carolina delays the 2017 in-home SSI increase until April.
+  period: 2017-01
+  input:
+    state_code: {2017: NC}
+    age: {2017: 70}
+    nc_sa_care_setting: {2017-01: IN_HOME, 2017-04: IN_HOME}
+  output:
+    # DAAS 17-03. Subtract the prior $733 through March and $735 from April.
+    ssi: {2017-01: 735, 2017-04: 735}
+    nc_sa_countable_income: {2017-01: 733, 2017-04: 735}
+    nc_sa: {2017-01: 495, 2017-04: 493}
+
+- name: North Carolina counts the current SSI amount for in-home care in April 2015.
+  period: 2015-04
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2015: NC}
+    age: {2015: 70}
+    nc_sa_care_setting: IN_HOME
+  output:
+    # $1,182 + $46 - $733.
+    nc_sa: 495
+
+- name: North Carolina defers the 2020 SSI increase only for in-home payments.
+  period: 2020-01
+  input:
+    people:
+      community:
+        age: 70
+        nc_sa_care_setting: IN_HOME
+      resident:
+        age: 70
+        nc_sa_care_setting: ADULT_CARE_HOME
+    marital_units:
+      a: {members: [community]}
+      b: {members: [resident]}
+    households:
+      a: {members: [community], state_code: NC}
+      b: {members: [resident], state_code: NC}
+  output:
+    # DAAS 19-10. The resident's January budget uses the current federal rate.
+    nc_sa_countable_income: [771, 783]
+    nc_sa: [457, 445]
+
+- name: North Carolina paid the adult care home rate for in-home dementia care before 2023.
+  period: 2022-12
+  input:
+    state_code: {2022: NC}
+    age: {2022: 70}
+    nc_sa_care_setting: IN_HOME_ENHANCED
+  output:
+    # Former G.S. 108A-47.1(a). $1,182 + $70 - $841.
+    nc_sa_rate: 1_182
+    nc_sa: 411
+
+- name: North Carolina extends the enhanced rate to home care in 2023.
+  period: 2023-01
+  input:
+    state_code: NC
+    age: 70
+    nc_sa_care_setting: IN_HOME_ENHANCED
+  output:
+    # G.S. 108A-42.1(b). $1,647 + $70 - $914.
+    nc_sa_rate: 1_647
+    nc_sa: 803
+
+- name: North Carolina uses the prior SSI amount for March 2021 in-home care.
+  period: 2021-03
+  input:
+    state_code: {2021: NC}
+    age: {2021: 70}
+    nc_sa_care_setting: IN_HOME
+  output:
+    # DAAS 02-2021. The $1,228 maintenance amount less $783 leaves $445.
+    ssi: 794
+    nc_sa_countable_income: 783
+    nc_sa: 445
+
+- name: North Carolina raises the allowance before counting the 2022 in-home COLA.
+  period: 2022-01
+  input:
+    state_code: {2022: NC}
+    age: {2022: 70}
+    nc_sa_care_setting: {2022-01: IN_HOME, 2022-04: IN_HOME}
+  output:
+    # DAAS 06-2022. $1,182 + $70 less $794 through March, then $841.
+    nc_sa_countable_income: {2022-01: 794, 2022-04: 841}
+    nc_sa: {2022-01: 458, 2022-04: 411}
+
+- name: North Carolina defers the 2022 increase for an in-home recipient of Social Security and SSI.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2022: NC}
+    age: {2022: 70}
+    social_security_retirement: {2022: 6_000}
+    nc_sa_care_setting: {2022-01: IN_HOME, 2022-04: IN_HOME}
+  output:
+    # $500 - $20 leaves $361 of the $841 SSI rate. The budget counts last
+    # year's $794 rate through March. $1,182 + $70 - $794, then - $841.
+    ssi: {2022-01: 361, 2022-04: 361}
+    nc_sa_countable_income: {2022-01: 794, 2022-04: 841}
+    nc_sa: {2022-01: 458, 2022-04: 411}

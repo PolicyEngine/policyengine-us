@@ -15,6 +15,8 @@ class nc_sa_countable_income(Variable):
     unit = USD
     defined_for = StateCode.NC
     reference = (
+        "https://policies.ncdhhs.gov/wp-content/uploads/daas-17-03.pdf#page=1",
+        "https://policies.ncdhhs.gov/wp-content/uploads/2020-cola-_daas-administrative-letter_.pdf#page=1",
         # 10A NCAC 71P .0905
         "http://reports.oah.state.nc.us/ncac/title%2010a%20-%20health%20and%20human%20services/chapter%2071%20-%20adult%20and%20family%20support/subchapter%20p/subchapter%20p%20rules.pdf#page=16",
         # PDF pages 168, 185-196, 204
@@ -119,4 +121,17 @@ class nc_sa_countable_income(Variable):
             max_(federal, max_(individual_fbr - other_income, 0)),
             federal,
         )
-        return other_income + federal
+        income = other_income + federal
+        if parameters(period).gov.states.nc.ncdhhs.sa.in_home.cola_deferred:
+            # DAAS leaves the new year's benefit increase out of in-home budgets
+            # through March. When SSI fills income up to the federal rate, that
+            # increase is the change in the rate. Without SSI the model counts
+            # the current benefit, because last year's amount is unknown.
+            at_home = (setting == settings.IN_HOME) | (
+                setting == settings.IN_HOME_ENHANCED
+            )
+            last_year = period.this_year.last_year
+            previous_fbr = parameters(last_year).gov.ssa.ssi.amount.individual
+            at_federal_rate = (federal > 0) & (np.round(income, 2) == individual_fbr)
+            return where(at_home & at_federal_rate, previous_fbr, income)
+        return income

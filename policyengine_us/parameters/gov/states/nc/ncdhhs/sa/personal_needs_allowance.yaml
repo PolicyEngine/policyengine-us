@@ -1,5 +1,6 @@
 description: North Carolina provides this amount as the monthly personal needs allowance under the State-County Special Assistance program.
 values:
+  2017-01-01: 46
   2022-01-01: 70
 
 metadata:
@@ -7,5 +8,11 @@ metadata:
   period: month
   label: North Carolina SA personal needs allowance
   reference:
+    - title: SSA State Assistance Programs for SSI Recipients, North Carolina Table 1 (2011)
+      href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/nc.html
+    - title: North Carolina Session Law 2021-180, Section 9A.2(a)
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2021-2022/SL2021-180.html
+    - title: NC DHHS, Special Assistance personal needs allowance increase and income limits
+      href: https://www.ncdhhs.gov/daas042022dcdl-pna-change21822pdf-3/open#page=2
     - title: North Carolina Special Assistance Manual SA-3220 II.C
       href: https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=205

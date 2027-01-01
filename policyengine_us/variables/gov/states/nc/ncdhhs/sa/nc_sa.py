@@ -29,4 +29,6 @@ class nc_sa(Variable):
         daily_cents = np.floor(rate_cents / period.days + 0.5)
         allowance_cents = np.floor(p.personal_needs_allowance * 100 + 0.5)
         partial = np.floor((daily_cents * days + allowance_cents) / 100 + 0.5)
+        # NOTE: before January 2023 a county case manager could approve less than
+        # this for in-home care (former G.S. 108A-47.1). The model pays the standard.
         return where(partial_month, partial, person("nc_sa_full_month_amount", period))
