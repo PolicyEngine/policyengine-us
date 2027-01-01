@@ -11,6 +11,7 @@ class ca_marin_general_relief_personal_property_limit(Variable):
     definition_period = MONTH
     quantity_type = STOCK
     label = "Limit for the Marin County General Relief personal property requirements"
+    documentation = has_married_case.__doc__
     defined_for = "in_marin"
     reference = (
         "https://marin.granicus.com/MetaViewer.php?clip_id=12591&meta_id=1377147&view_id=33#page=22",

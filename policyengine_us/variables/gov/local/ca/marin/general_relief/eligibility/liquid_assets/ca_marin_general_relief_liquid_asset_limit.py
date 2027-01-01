@@ -4,9 +4,11 @@ from policyengine_us.model_api import *
 def has_married_case(spm_unit, period):
     """Whether the General Relief case of this home is a married couple's.
 
-    Both spouses must live here this month, one must be able to apply, and
-    nobody outside the couple may be an applicant too: that person has a
-    case of their own with the limit for one.
+    Use the spouses' residence this month when only they can apply.
+    With another applicant the shared limit still follows tax filing.
+    In 2026, if that adult owns $700, joint filers and the adult can
+    receive $6,138 instead of $3,816. Separate filers with another
+    applicant still face the single limit even if the spouses own it.
     """
     person = spm_unit.members
     year = period.this_year
@@ -28,9 +30,17 @@ def has_married_case(spm_unit, period):
         & (marital_unit.max(household_id) == household_id)
         & ~apart
     )
-    spouse = (marital_unit.nb_persons() == 2) & (marital_unit.sum(here) == 2)
+    paired = marital_unit.nb_persons() == 2
+    spouse = paired & (marital_unit.sum(here) == 2)
     applicant = person("ca_marin_general_relief_eligible_person", period)
-    return spm_unit.any(spouse & applicant) & ~spm_unit.any(applicant & ~spouse)
+    other_applicant = spm_unit.any(
+        paired & (person.spm_unit.sum(applicant) > marital_unit.sum(applicant))
+    )
+    return where(
+        other_applicant,
+        spm_unit("spm_unit_is_married", year),
+        spm_unit.any(spouse & applicant),
+    )
 
 
 class ca_marin_general_relief_liquid_asset_limit(Variable):
@@ -40,6 +50,7 @@ class ca_marin_general_relief_liquid_asset_limit(Variable):
     definition_period = MONTH
     quantity_type = STOCK
     label = "Limit for the Marin County General Relief liquid asset requirements"
+    documentation = has_married_case.__doc__
     defined_for = "in_marin"
     reference = (
         "https://marin.granicus.com/MetaViewer.php?clip_id=12591&meta_id=1377147&view_id=33#page=22",
