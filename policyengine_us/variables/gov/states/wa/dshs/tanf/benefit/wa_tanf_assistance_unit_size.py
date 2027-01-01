@@ -25,13 +25,16 @@ def get_wa_on_ssi(person, period):
     takes_up_ssi_if_eligible is entered.
     """
     simulation = person.simulation
-    entered = (
-        has_input_for_period(simulation, "ssi", period)
-        and entered_by_person(person, "ssi", period)
-    ) | (
-        has_input_for_period(simulation, "takes_up_ssi_if_eligible", period.this_year)
-        and entered_by_person(person, "takes_up_ssi_if_eligible", period.this_year)
+    entered = has_input_for_period(simulation, "ssi", period) and entered_by_person(
+        person, "ssi", period
     )
+    if has_input_for_period(simulation, "takes_up_ssi_if_eligible", period.this_year):
+        take_up = entered_by_person(
+            person, "takes_up_ssi_if_eligible", period.this_year
+        )
+        # An annual array supplied after building the household has no
+        # individual entries in the original situation. It covers everyone.
+        entered = entered | take_up | ~np.any(take_up)
     amount = person("ssi", period) > 0
     return person("receives_ssi", period) | (amount & entered)
 
