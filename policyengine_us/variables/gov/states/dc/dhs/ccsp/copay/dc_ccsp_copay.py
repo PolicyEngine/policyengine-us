@@ -52,8 +52,11 @@ def family_fees(spm_unit, period, parameters, fees):
         | ((child | caregiver) & person("is_experiencing_domestic_violence", year))
         | (caregiver & person("is_in_substance_use_treatment_program", period))
     )
-    dependent_adult = person("is_tax_unit_dependent", period) & ~child & ~caregiver
-    separate = (person.spm_unit.sum(caregiver) > 1) | person.spm_unit.any(
+    # A dependent caregiver and their children already belong to the
+    # applicant's family under §2.5.5, even in a three-generation home.
+    dependent = person("is_tax_unit_dependent", period)
+    dependent_adult = dependent & ~child & ~caregiver
+    separate = (person.spm_unit.sum(caregiver & ~dependent) > 1) | person.spm_unit.any(
         dependent_adult
     )
     if not (reported | separate).any():
