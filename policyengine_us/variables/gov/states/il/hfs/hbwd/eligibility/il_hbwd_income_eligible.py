@@ -31,6 +31,15 @@ def adult_budget(person, year, minor, child, earned, other):
         spouse = where(partner, row, spouse)
 
     first, second = co_resident_parent_indices(person, year)
+    # A separate return alone doesn't establish independence under 120.510(f).
+    # Keep linked children when claimability is unknown or another parent claims them.
+    claimable = "claimable_as_dependent_on_another_return"
+    independent = (
+        person("is_tax_unit_head", year)
+        & reported(person, claimable, year)
+        & ~person(claimable, year)
+        & ~person("claimed_as_dependent_on_another_return", year)
+    )
     income = earned + other + where(spouse >= 0, earned[spouse] + other[spouse], 0)
     size = 1 + (spouse >= 0)
     for row in group_member_indices(person.spm_unit):
@@ -42,7 +51,7 @@ def adult_budget(person, year, minor, child, earned, other):
             & (row != applicant)
             & (row != spouse)
             & minor[row]
-            & (linked | dependent)
+            & ((linked & ~independent[row]) | dependent)
         )
         income += where(include, other[row], 0)
         size += include

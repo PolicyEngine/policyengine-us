@@ -1,0 +1,39 @@
+- name: A self-supporting teen files separately beside a child claimed by an absent parent
+  period: 2025
+  input: &separate
+    people:
+      worker: &worker {age: 40, person_id: 1, is_disabled: true, immigration_status: CITIZEN, employment_income: 59000, il_aabd_expense_exemption_person: 0}
+      teen: &teen {age: 17, parent_1_id: 1, employment_income: 36000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      relative: &relative {age: 66, employment_income: 84000}
+      parent: *worker
+      child: &child {age: 5, parent_1_id: 1, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      a: {members: [worker]}
+      b: {members: [teen]}
+      c: {members: [relative]}
+      d: {members: [parent]}
+      e: {members: [child]}
+    families: &separate_groups
+      a: {members: [worker, teen, relative]}
+      b: {members: [parent, child]}
+    spm_units: *separate_groups
+    households:
+      a: {members: [worker, teen, relative], state_code: IL}
+      b: {members: [parent, child], state_code: IL}
+  output:
+    # 120.510(f): floor(59000 / 12) - 75 = 4841 exceeds 15650 x 3.5 / 12
+    # but fits 21150 x 3.5 / 12 with the dependent. $119 x 12 = $1428.
+    il_hbwd_premium: [0.0000, 0.0000, 0.0000, 1428.0000, 0.0000]
+
+- name: A child claimed elsewhere precedes a self-supporting teen on a separate return
+  period: 2025
+  input:
+    <<: *separate
+    people:
+      parent: *worker
+      child: *child
+      worker: *worker
+      teen: *teen
+      relative: *relative
+  output:
+    il_hbwd_premium: [1428.0000, 0.0000, 0.0000, 0.0000, 0.0000]
