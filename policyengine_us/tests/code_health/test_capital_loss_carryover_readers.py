@@ -30,6 +30,13 @@ PARTS = {
         "own_short_term_capital_loss_carryover",
         "estate_or_trust_short_term_capital_loss_carryover",
     },
+    # The totals share this helper. It looks for the inputs in which a spouse
+    # enters what is left of a loss, of either holding period.
+    f"{CAPITAL_GAINS}/_carryover_entries.py": {
+        "long_term_capital_loss_carryover",
+        "own_long_term_capital_loss_carryover",
+        "own_short_term_capital_loss_carryover",
+    },
 }
 INPUTS = set().union(*PARTS.values())
 

@@ -126,3 +126,21 @@
   output:
     # 3,775.08 + 500.
     total_short_term_capital_loss_carryover: 4_275.08
+
+- name: No more carries over than the year's net loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one_home:
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+        short_term_capital_gains:
+          2024: -1_000
+    tax_units:
+      one_home: {members: [one_home]}
+    households:
+      one_home: {members: [one_home]}
+  output:
+    # The net loss of 1,000 projects to 1,258.36.
+    total_short_term_capital_loss_carryover: 1_258.36

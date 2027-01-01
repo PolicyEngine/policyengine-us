@@ -2,9 +2,6 @@ import numpy as np
 from policyengine_core.periods import YEAR
 
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
-    filer_schedule_d_lines,
-)
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
@@ -21,6 +18,12 @@ from policyengine_us.variables.household.income.person.capital_gains._entered_ce
 TOTAL = "capital_gains"
 SHORT_TERM = "short_term_capital_gains"
 LONG_TERM = "long_term_capital_gains"
+# Where a person enters what is left of an earlier loss.
+LEFT = [
+    "long_term_capital_loss_carryover",
+    "own_long_term_capital_loss_carryover",
+    "own_short_term_capital_loss_carryover",
+]
 
 
 def carryover_from_entries(person, period, gains, own, trust):
@@ -38,8 +41,13 @@ def carryover_from_entries(person, period, gains, own, trust):
        after the first year (26 U.S.C. 642(h)(1) and 1212(b)(1)). A later entry
        in `trust` is another loss, so it replaces only an earlier one in
        `trust`.
-    2. A year without a net loss uses the loss up: 26 U.S.C. 1212(b)(1) carries
-       over only the excess of the year's losses over its gains.
+    2. No more carries over than the year's net loss: the excess of its losses,
+       the carryover among them, over its gains (26 U.S.C. 1212(b)(1)). Spouses
+       who file together carry over their return's loss (26 CFR
+       1.1212-1(c)(1)(ii)). If one spouse's own gains took their carryover up,
+       what is left comes from the other's loss. The earlier amount stands for
+       it until either of them enters what is left. The deduction of up to
+       $3,000 doesn't come off, because it depends on taxable income.
     3. A loss drops out with the gains that include it. Core sets blank gains to
        zero once another person enters some, and it doesn't project a
        capital_gains total.
@@ -53,20 +61,23 @@ def carryover_from_entries(person, period, gains, own, trust):
     if not any(np.any(amount) for amount in amounts.values()):
         return np.zeros(person.count)
     entered = {part: _has_amount(person, part, period) for part in parts}
-    projects = {part: np.ones(person.count, dtype=bool) for part in parts}
+    shares = {part: np.ones(person.count) for part in parts}
     # Without a projected amount, the earlier years don't matter.
     if household_entries(person) and any(
         np.any(amount[~entered[part]]) for part, amount in amounts.items()
     ):
-        projects = _projecting_parts(person, period, gains, own, trust)
-    counts = _with_later_entries(projects, entered, own)
-    return sum(np.where(counts[part], amount, 0) for part, amount in amounts.items())
+        shares = _shares_left(person, period, gains, own, trust)
+    shares = _with_later_entries(shares, entered, own)
+    return sum(shares[part] * amount for part, amount in amounts.items())
 
 
-def _with_later_entries(counts, entered, own):
-    """Which parts count once the entries of a later year are added."""
+def _with_later_entries(shares, entered, own):
+    """The shares that count once the entries of a later year are added."""
     enters_own = np.any([entered[part] for part in own], axis=0)
-    return {part: entered[part] | (counts[part] & ~enters_own) for part in counts}
+    return {
+        part: np.where(entered[part], 1, np.where(enters_own, 0, share))
+        for part, share in shares.items()
+    }
 
 
 def net_gains_from_entries(person, period):
@@ -87,27 +98,45 @@ def net_gains_from_entries(person, period):
     )
 
 
-def _projecting_parts(person, period, gains, own, trust):
-    """For each part, whether an earlier year's entry still counts."""
+def _shares_left(person, period, gains, own, trust):
+    """For each part, the share of the projected amount that can still be there."""
     parts = [*own, trust]
-    counts = {part: np.zeros(person.count, dtype=bool) for part in parts}
+    shares = {part: np.zeros(person.count) for part in parts}
+    taken_up = {part: np.zeros(person.count, dtype=bool) for part in parts}
     gains_follow = {part: np.ones(person.count, dtype=bool) for part in parts}
     gains_entered_before = np.zeros(person.count, dtype=bool)
-    for year in _entry_years(person, period, [*parts, SHORT_TERM, LONG_TERM, TOTAL]):
+    names = [*parts, *LEFT, SHORT_TERM, LONG_TERM, TOTAL]
+    for year in _entry_years(person, period, names):
         enters_gains = _entered(person, gains, year)
         enters_total = _entered(person, TOTAL, year)
         set_to_zero = enters_gains.any() & gains_entered_before & ~enters_gains
+        enters_left = np.any([_has_amount(person, name, year) for name in LEFT], axis=0)
+        left_is_entered = _on_return(person, enters_left, year) > 0
+        shares = {
+            part: np.where(taken_up[part] & left_is_entered, 0, share)
+            for part, share in shares.items()
+        }
         if year == period:
             return {
-                part: counts[part]
-                & (enters_gains | enters_total | gains_follow[part] & ~set_to_zero)
-                for part in parts
+                part: share
+                * (enters_gains | enters_total | gains_follow[part] & ~set_to_zero)
+                for part, share in shares.items()
             }
         entered = {part: _has_amount(person, part, year) for part in parts}
-        remains = ~_used_up(person, year)
-        counts = {
-            part: counted & remains
-            for part, counted in _with_later_entries(counts, entered, own).items()
+        shares = _with_later_entries(shares, entered, own)
+        amounts = {part: entered_amount(person(part, year)) for part in parts}
+        carryover = sum(shares[part] * amounts[part] for part in parts)
+        net_gains, enters_any_gains = _net_gains_of_year(person, year)
+        share_left = _share_within_loss(
+            carried=_on_return(person, carryover, year),
+            net_gains=_on_return(person, net_gains, year),
+            enters_gains=_on_return(person, enters_any_gains, year) > 0,
+        )
+        shares = {part: share * share_left for part, share in shares.items()}
+        taken_up = {
+            part: taken_up[part] & ~entered[part]
+            | enters_any_gains & (np.round(net_gains, 2) >= 0)
+            for part in parts
         }
         gains_entered_before |= enters_gains
         gains_follow = {
@@ -117,25 +146,30 @@ def _projecting_parts(person, period, gains, own, trust):
         }
 
 
-def _used_up(person, year):
-    """Whether the person's or their return's gains took up every loss.
+def _share_within_loss(carried, net_gains, enters_gains):
+    """The share of a return's carryover that its net loss of the year covers.
 
-    Spouses who file together combine their gains and losses (26 CFR
-    1.1212-1(c)). Without an entry of gains, the year doesn't tell.
+    Without an entry of gains, the year doesn't tell.
     """
+    loss = np.maximum(0, -np.round(net_gains, 2))
+    covered = np.round(loss - carried, 2) >= 0
+    return np.where(enters_gains & ~covered, loss / np.where(covered, 1, carried), 1)
+
+
+def _net_gains_of_year(person, year):
+    """A person's net gain or loss with distributions, and who entered any gains."""
     enters_gains = np.any(
         [_entered(person, name, year) for name in [SHORT_TERM, LONG_TERM, TOTAL]],
         axis=0,
     )
     distributions = np.maximum(0, person("non_sch_d_capital_gains", year))
-    own = net_gains_from_entries(person, year) + distributions
+    return net_gains_from_entries(person, year) + distributions, enters_gains
+
+
+def _on_return(person, amount, year):
+    """Spouses' amounts together, and a dependent's own."""
     filer = person("is_tax_unit_head_or_spouse", year)
-    # person.tax_unit gives each member the return's amount.
-    line_16 = filer_schedule_d_lines(person.tax_unit, year).line_16
-    return_enters_gains = person.tax_unit.any(filer & enters_gains)
-    return (enters_gains & (np.round(own, 2) >= 0)) | (
-        filer & return_enters_gains & (np.round(line_16, 2) >= 0)
-    )
+    return np.where(filer, person.tax_unit.sum(filer * amount), amount)
 
 
 def _entry_years(person, period, names):
