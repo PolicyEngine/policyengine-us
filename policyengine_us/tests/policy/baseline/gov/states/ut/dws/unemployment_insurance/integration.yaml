@@ -445,9 +445,10 @@
     ut_ui_maximum_benefit_amount: [9_324, 9_324, 8_866, 0]
     ut_ui: [0, 5_439, 5_642, 0]
 
-# Claims from March 2, 2025, day 61 of 2025 and day -305 of 2026, the last from January 4,
-# 2026. 22,100 / 26 - 5 = 845, above the maximums. .27 x 34,800 = 9,396: 12 weeks of 777 = 9,324
-# at most in 2025, and 11 weeks of 806 = 8,866 in 2026.
+# Claims from March 2, 2025, day 61 of 2025 and day -305 of 2026. The last claimant has a
+# new one from March 1, 2026, day 60, 52 weeks later. 22,100 / 26 - 5 = 845, above the
+# maximums. .27 x 34,800 = 9,396: 12 weeks of 777 = 9,324 at most in 2025, and 11 weeks of
+# 806 = 8,866 in 2026.
 - name: A claim that runs past January 1, with last year's weeks entered
   period: 2026
   absolute_error_margin: 0
@@ -482,7 +483,7 @@
         ut_ui_base_period_wages: {2025: 34_800, 2026: 34_800}
         ut_ui_quarters_with_wages: {2025: 2, 2026: 2}
         weeks_unemployed: {2025: 13, 2026: 8}
-        unemployment_insurance_benefit_year_start_day: {2025: 61, 2026: 4}
+        unemployment_insurance_benefit_year_start_day: {2025: 61, 2026: 60}
         unemployment_insurance_received_in_prior_benefit_year: {2025: false, 2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 0, 2026: 4_700}
     households:
@@ -549,7 +550,7 @@
 
 # Claims from November 2, 2025. The test for a second benefit year asks for at most 6 x
 # 746 = 4,476.
-# - The first earned 800 in its week of 2025, more than the 777 a week pays.
+# - The first earned 800 in each of its three weeks of 2025, more than the 777 a week pays.
 # - The second had 1,000 of pay since in 2025 and 4,476 in 2026.
 # - The third enters the earlier paid year for 2026 only, so the model takes it to have met
 #   the test in 2025.
@@ -619,3 +620,21 @@
   output:
     # 6 x 660 = 3,960.
     ut_ui: {2022: [0], 2023: [3_960]}
+
+# November 2, 2014 is 60 days before 2015. 13,000 / 26 - 5 = 495, above 2014's maximum of
+# 487, and .27 x 24,000 = 6,480 is 13 weeks. The model doesn't use 2014's weeks, so the
+# first gets a waiting week: 3 x 487 = 1,461, while the law gives 4 x 487 = 1,948. The
+# second enters the 2 x 487 = 974 paid in 2014.
+- name: A claim from 2014 in 2015, the first year that the model computes
+  period: 2015
+  absolute_error_margin: 0
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [13_000, 13_000]
+    ut_ui_base_period_wages: [24_000, 24_000]
+    ut_ui_quarters_with_wages: [2, 2]
+    weeks_unemployed: [4, 4]
+    unemployment_insurance_benefit_year_start_day: [-60, -60]
+    unemployment_insurance_benefits_already_paid: [-1, 974]
+  output:
+    ut_ui: [1_461, 1_948]

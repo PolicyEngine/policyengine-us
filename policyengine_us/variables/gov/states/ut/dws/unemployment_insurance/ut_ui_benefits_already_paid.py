@@ -19,7 +19,8 @@ class ut_ui_benefits_already_paid(Variable):
     is the model's own benefit for the year before, when that year's inputs describe
     the same claim: Utah as the state, start days less than 52 weeks apart and
     weeks_unemployed above zero. Otherwise it is zero, and the claim gets a whole
-    maximum.
+    maximum. The first year that the model computes is 2015, so for a claim from 2014
+    it doesn't use 2014's inputs. Enter the amount paid.
     """
 
     value_type = float

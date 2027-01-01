@@ -19,7 +19,8 @@ class ut_ui_waiting_weeks(Variable):
       could be paid.
     Otherwise it is 1. An amount of zero in unemployment_insurance_benefits_already_paid
     doesn't show whether the week was served, so if it was, enter last year's weeks too,
-    and the claim's history for both years.
+    and the claim's history for both years. In 2015 only an amount above zero shows it,
+    because the model doesn't use 2014's inputs.
     """
 
     value_type = int

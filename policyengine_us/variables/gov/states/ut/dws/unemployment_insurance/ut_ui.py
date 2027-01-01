@@ -183,7 +183,8 @@ class ut_ui(Variable):
       years. If last year leaves it out, the model takes the claim to have met
       the test for a later benefit year then.
     - Someone who lived in another state last year needs the amount entered: the
-      model works out Utah benefits only for a year with Utah as the state.
+      model works out Utah benefits only for a year with Utah as the state. So
+      does a claim from 2014 in 2015, the first year that the model computes.
     - If neither is entered, the model charges a waiting week and gives the whole
       maximum benefit, which can be too little or too much. Zero as the amount
       paid doesn't show whether the waiting week was served. Then the model
