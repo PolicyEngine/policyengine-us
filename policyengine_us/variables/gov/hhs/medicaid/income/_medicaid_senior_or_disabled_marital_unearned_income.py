@@ -8,7 +8,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
-    ssi_earned_in_month,
     ssi_student_exclusion,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
@@ -18,11 +17,15 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_su
     SSIInKindSupportMonth,
     _support_periods,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    ssi_student_budget_earnings,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
     _ssi_couple_total,
     _ssi_spouse_index,
     ssi_abd_couple,
+    ssi_separate_budgets,
 )
 
 
@@ -58,8 +61,17 @@ def medicaid_marital_earned_income(person, period, parameters, couple):
     """Apply a single student exclusion to the same spouses' combined wages."""
     earned = monthly_input(person, period, "ssi_marital_earned_income")
     if earned is None:
-        earned = _ssi_couple_income(
-            person, period, "ssi_earned_income", couple_computation=couple
+        # As in ssi_marital_earned_income, a spouse's excess business loss comes
+        # off (POMS SI 00820.210 B.2.c), except in a month with separate budgets.
+        earned = where(
+            ssi_separate_budgets(person, period),
+            max_(person("ssi_earned_income", period), 0),
+            _ssi_couple_income(
+                person,
+                period,
+                "ssi_earned_income_after_spousal_loss",
+                couple_computation=couple,
+            ),
         )
     name = "ssi_blind_or_disabled_working_student_exclusion_monthly"
     eligible = person(
@@ -78,9 +90,7 @@ def medicaid_marital_earned_income(person, period, parameters, couple):
             person,
             period,
             parameters,
-            lambda month: where(
-                eligible, max_(0, ssi_earned_in_month(person, month)), 0
-            ),
+            lambda month: ssi_student_budget_earnings(person, month),
             couple_test=ssi_abd_couple,
         )
         exclusion = where(

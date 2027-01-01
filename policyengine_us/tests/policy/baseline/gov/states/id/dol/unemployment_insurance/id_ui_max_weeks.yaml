@@ -97,9 +97,9 @@
     id_ui_forecasted_unemployment_rate: [0.05, 0.07]
   output:
     id_ui_max_weeks: [23, 25]
-- name: Wages that single precision turns into a cent less, exactly at two table rows
+- name: Wages that single precision turns into a cent less, at and just past two table rows
   # 1.25 * $52,428.84 = $65,536.05, the 10-week row, and 1.6001 * $40,957.47 =
-  # $65,536.0478, which $65,536.05 reaches, the 11-week row. In single precision, 100
+  # $65,536.0477, which $65,536.05 reaches, the 11-week row. In single precision, 100
   # times $65,536.05 is 6,553,604.
   period: 2026
   input:
@@ -201,3 +201,14 @@
     id_ui_forecasted_unemployment_rate: [0.08, 0.08]
   output:
     id_ui_max_weeks: [10, 12]
+
+- name: Base-period wages of exactly 1.6001 times the high quarter, and a cent less
+  # 1.6001 * $2,000 = $3,200.20, the 11-week row.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [2_000, 2_000]
+    id_ui_base_period_wages: [3_200.20, 3_200.19]
+    id_ui_forecasted_unemployment_rate: [0.085, 0.085]
+  output:
+    id_ui_max_weeks: [11, 10]

@@ -11,8 +11,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
     monthly_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclusion import (
-    ssi_earned_in_month,
     ssi_student_exclusion,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    ssi_student_budget_earnings,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
@@ -73,14 +75,11 @@ def ca_capi_student_exclusion(person, period, parameters, couple_test):
         is not None
     ):
         return own
-    eligible = person(
-        "is_ssi_blind_or_disabled_working_student_exclusion_eligible", period.this_year
-    )
     shared = ssi_student_exclusion(
         person,
         period,
         parameters,
-        lambda month: where(eligible, max_(0, ssi_earned_in_month(person, month)), 0),
+        lambda month: ssi_student_budget_earnings(person, month),
         couple_test=couple_test,
     )
     return where(couple_test(person, period), shared, own).astype(own.dtype)
@@ -94,7 +93,8 @@ def ca_capi_income_budgets(
     The first budget is the person's own, with their own student exclusion.
     The second is the couple's.
     """
-    wages = person("ssi_earned_income", period)
+    # SSI's wages, less a spouse's excess business loss (SI 00820.210 B.2.c).
+    wages = person("ssi_earned_income_after_spousal_loss", period)
     student_exclusion = person(
         "ssi_blind_or_disabled_working_student_exclusion_monthly", period
     )

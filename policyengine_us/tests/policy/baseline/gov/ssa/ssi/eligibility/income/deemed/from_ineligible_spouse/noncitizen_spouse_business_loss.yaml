@@ -1,0 +1,92 @@
+# One spouse's business loss beyond their own earnings comes off the other's earnings (POMS
+# SI 00820.210 B.2.c), unless a facility separates the two budgets (20 CFR 416.414(b)(3)).
+# Monthly amounts for 2026: wages of 1,000 and a farm loss of 500, so 500 counts in a shared
+# budget. SSI then counts (500 - 20 - 65) / 2 = 207.50, or (1,000 - 20 - 65) / 2 = 457.50
+# from the full wages.
+- name: A spouse's farm loss comes off wages once in the SSI, Medicaid and CAPI budgets.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 70, employment_income: 12_000}
+      farmer1: {age: 50, farm_operations_income: -6_000}
+      worker2: {age: 70, employment_income: 12_000}
+      farmer2: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, farm_operations_income: -6_000}
+      worker3: {age: 70, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, employment_income: 12_000}
+      farmer3: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, farm_operations_income: -6_000}
+    marital_units:
+      m1: {members: [worker1, farmer1]}
+      m2: {members: [worker2, farmer2]}
+      m3: {members: [worker3, farmer3]}
+    tax_units:
+      t1: {members: [worker1, farmer1]}
+      t2: {members: [worker2, farmer2]}
+      t3: {members: [worker3, farmer3]}
+    households:
+      h1: {members: [worker1, farmer1], state_code: CA}
+      h2: {members: [worker2, farmer2], state_code: CA}
+      h3: {members: [worker3, farmer3], state_code: CA}
+  output:
+    # The first two workers are paid alone: 994 - 207.50.
+    ssi: [786.50, 0, 786.50, 0, 0, 0]
+    # A farmer of 50 has no budget. Two spouses of 65 or older take half each.
+    medicaid_medically_needy_ssi_countable_income_monthly: [207.50, 0, 103.75, 103.75, 103.75, 103.75]
+    # CAPI for a couple: 2,098.83 - 207.50 = 1,891.33. Beside a citizen, SSI of 786.50 and the
+    # state supplement of 239.94 come off.
+    ca_capi_person: [0, 0, 0, 864.89, 945.665, 945.665]
+
+- name: A spouse's farm loss stays out of the worker's budget while a facility separates them.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 70, employment_income: 12_000}
+      farmer: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, farm_operations_income: -6_000, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      couple: {members: [worker, farmer]}
+    tax_units:
+      couple: {members: [worker, farmer]}
+    households:
+      home: {members: [worker, farmer], state_code: TX}
+  output:
+    # 994 - 457.50.
+    ssi: [536.50, 0]
+    medicaid_medically_needy_ssi_countable_income_monthly: [457.50, 0]
+
+- name: A spouse's farm loss spreads a student's yearly exclusion over more months.
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      student: {age: 21, is_blind: true, is_full_time_student: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0, employment_income: 24_000}
+      farmer: {age: 30, is_blind: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0, farm_operations_income: -12_000}
+    marital_units:
+      couple: {members: [student, farmer]}
+    tax_units:
+      couple: {members: [student, farmer]}
+    households:
+      home: {members: [student, farmer], state_code: CA}
+  output:
+    # POMS SI 00820.510: wages of 2,000 less the loss of 1,000 leave 1,000 a month. Five months
+    # use 5,000 of the 9,730 for the year, so June's 1,000 stays out as well. Without the
+    # loss, the exclusion would have run out in May.
+    medicaid_medically_needy_ssi_countable_income_monthly: [0, 0]
+    ca_capi_countable_income: [0, 0]
+
+- name: Kentucky counts nothing from a noncitizen spouse whom a facility separates.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      citizen: {age: 70}
+      spouse: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 36_000, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+    tax_units:
+      couple: {members: [citizen, spouse]}
+    households:
+      home: {members: [citizen, spouse], state_code: KY}
+  output:
+    # 20 CFR 416.1160(a)(1) and 416.414(b)(3): the citizen has no income of their own.
+    ssi: [994, 0]
+    ky_ssp_countable_income: [0, 0]

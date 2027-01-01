@@ -10,12 +10,33 @@ def medicare_status_allowed(person, period, status, allowed_statuses):
     )
 
 
+def medicare_before_age(person, period, parameters):
+    """Check the independent routes before the age-based start month."""
+    p = parameters(period).gov.hhs.medicare.eligibility
+    gets_ssdi = person("social_security_disability", period) > 0
+    months = person("months_receiving_social_security_disability", period)
+    # 42 U.S.C. 426(h) waives the 24-month waiting period for a person with
+    # ALS who is entitled to disability benefits.
+    is_disability_eligible = gets_ssdi & (
+        (months >= p.min_months_receiving_social_security_disability)
+        | person("has_als", period)
+    )
+    # 42 U.S.C. 426-1: end-stage renal disease is a route of its own.
+    is_esrd_eligible = person("meets_medicare_esrd_entitlement", period)
+    return is_disability_eligible | is_esrd_eligible
+
+
 class is_medicare_eligible(Variable):
     value_type = bool
     entity = Person
     label = "Person is eligible for Medicare"
     definition_period = YEAR
     documentation = (
+        "Annual eligibility means eligible in at least one month. Monthly "
+        "Medicaid exclusions apply the independent Medicare routes before "
+        "age entitlement begins. Under 42 CFR 406.10(b)(1), "
+        "age-based Part A entitlement starts in the month the person attains "
+        "65 if otherwise qualified.\n"
         "CMS, Original Medicare (Part A and B) Eligibility and Enrollment\n"
         "https://www.cms.gov/medicare/enrollment-renewal/health-plans/original-part-a-b\n"
         "Above link includes the following text:\n"
@@ -44,16 +65,6 @@ class is_medicare_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicare.eligibility
         is_age_eligible = person("age", period) >= p.min_age
-        gets_ssdi = person("social_security_disability", period) > 0
-        months = person("months_receiving_social_security_disability", period)
-        # 42 U.S.C. 426(h) waives the 24-month waiting period for a person with
-        # ALS who is entitled to disability benefits.
-        is_disability_eligible = gets_ssdi & (
-            (months >= p.min_months_receiving_social_security_disability)
-            | person("has_als", period)
-        )
-        # 42 U.S.C. 426-1: end-stage renal disease is a route of its own.
-        is_esrd_eligible = person("meets_medicare_esrd_entitlement", period)
         status = person("immigration_status", period)
         statuses = status.possible_values
         # 42 U.S.C. 1395mmm(a) limits Medicare to the statuses listed from 2027, with
@@ -83,5 +94,5 @@ class is_medicare_eligible(Variable):
             | (allowed & has_part_a_work_history)
         )
         return (is_age_eligible & can_enroll_at_age) | (
-            (is_disability_eligible | is_esrd_eligible) & allowed
+            medicare_before_age(person, period, parameters) & allowed
         )

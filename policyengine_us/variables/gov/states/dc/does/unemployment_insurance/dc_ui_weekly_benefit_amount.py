@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
+from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
 
 
 class dc_ui_weekly_benefit_amount(Variable):
@@ -29,15 +30,18 @@ class dc_ui_weekly_benefit_amount(Variable):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
         # A claimant who falls short of the requalifying test keeps only some wages.
         meets_test = person("dc_ui_meets_requalifying_test", period)
+        total_left, high_left = read_wages_left(
+            person, period, "dc_ui_base_period_wages", "dc_ui_high_quarter_wages"
+        )
         high_quarter_wages = where(
             meets_test,
             person("dc_ui_high_quarter_wages", period),
-            person("dc_ui_high_quarter_wages_after_removal", period),
+            high_left,
         )
         base_period_wages = where(
             meets_test,
             person("dc_ui_base_period_wages", period),
-            person("dc_ui_base_period_wages_after_removal", period),
+            total_left,
         )
         # D.C. Code § 51-107(h) rounds the weekly benefit down.
         weekly_benefit = min_(
