@@ -557,7 +557,7 @@
     # a parent or relative: $1,233.94 - ($351.33 - $20) = $902.61.
     ca_capi_person: 902.61
 
-- name: Months on the $30 rate do not lower a parent's income in Maryland's other months
+- name: Months on the $30 rate do not lower a parent's income in other months, and Maryland counts the child's own
   # The child is in a medical facility from January to June and in assisted
   # living in August.
   period: 2026-08
@@ -580,9 +580,12 @@
     households:
       home: {members: [child, parent], state_code: {2026: MD}}
   output:
-    # ($5,000 - $85) / 2 - $994 = $1,463.50 deemed, less $20 = $1,443.50.
+    # SSI counts August's own amount: ($5,000 - $85) / 2 - $994 = $1,463.50.
+    # That leaves no SSI, and without a federal payment Maryland pays nothing.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [1_463.50, 0]
+    # COMAR 07.03.07.07 and .08 count a person's own income. The child has none.
     # The parent's own: ($5,000 - $85) / 2 = $2,457.50.
-    md_paa_countable_income: [1_443.50, 2_457.50]
+    md_paa_countable_income: [0, 2_457.50]
     md_paa: [0, 0]
 
 - name: California applies the blind supplement before the limit and reallocates deeming at home

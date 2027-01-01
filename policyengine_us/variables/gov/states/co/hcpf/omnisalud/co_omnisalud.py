@@ -28,11 +28,13 @@ class co_omnisalud(Variable):
     ]
     documentation = """
     Colorado OmniSalud provides a premium subsidy (SilverEnhanced Savings)
-    assuming a place in the program. The model uses the second-lowest-cost
-    silver plan as a premium proxy. An entered premium is the price for the
-    Marketplace enrollees on the return. If another member is one, the
-    eligible members' price follows from it by age. Starting in 2027 each
-    enrollee pays a monthly contribution.
+    to people with a place in the program. A place is assumed for undocumented
+    adults, visa holders and work-authorized asylum applicants, and must be
+    entered for the other lawful statuses that lose the federal premium credit.
+    The model uses the second-lowest-cost silver plan as a premium proxy. An
+    entered premium is the price for the Marketplace enrollees on the return.
+    If another member is one, the eligible members' price follows from it by
+    age. Starting in 2027 each enrollee pays a monthly contribution.
     """
 
     def formula(tax_unit, period, parameters):

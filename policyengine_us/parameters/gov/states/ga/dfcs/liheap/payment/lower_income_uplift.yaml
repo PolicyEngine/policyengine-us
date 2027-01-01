@@ -1,7 +1,7 @@
 description: Georgia provides this additional heating payment to households in income Level I under the Low Income Home Energy Assistance Program.
-# Inferred: every printed Level I heating amount is the Level II amount plus
-# $100 on the FY2025 and FY2026 matrices; the matrices print both columns,
-# not this rule. Encode the printed Level I column if a matrix breaks the pattern.
+# The FY2027 workbook computes each Level I heating amount as the Level II
+# amount plus $100. The amounts printed on the FY2025 and FY2026 matrices
+# follow the same rule.
 values:
   2024-10-01: 100
 metadata:
@@ -13,3 +13,5 @@ metadata:
       href: https://liheapch.acf.gov/docs/2025/benefits-matricies/GA_BenefitMatrix_2025.pdf
     - title: Georgia Benefit Matrix, FY2026 income guidelines, step 2 (difference between Level I and Level II heating amounts)
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/GA_BenefitMatrix_Heat-Cool_2026.pdf
+    - title: Georgia Benefit Matrix, FY2027 income guidelines, MATRIX sheet step 2 formulas
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx

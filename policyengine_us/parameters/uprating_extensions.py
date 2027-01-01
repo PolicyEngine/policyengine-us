@@ -1135,6 +1135,39 @@ def get_september_cpi_u_values(cpi: ParameterNode, year: int) -> Tuple[float, fl
     )
 
 
+def extend_nm_cpi_u_indexed_amounts(parameters: ParameterNode, end_year: int) -> None:
+    """Project the New Mexico rebate and child credit under NMSA 7-2-14(F)
+    and 7-2-18.34(D). FYI-109 (October 2026), pp. 2-3, identifies the
+    respective September CPI-U bases as 2021 and 2022.
+    """
+    tax = parameters.gov.states.nm.tax.income
+    cpi = parameters.gov.bls.cpi
+    # Use the original table each year. Only the minimum depends on the
+    # preceding amount. Keep exact ratios through the whole-dollar floor.
+    septembers = {}
+    schedules = (
+        (tax.rebates.low_income.amount.children.values(), 2021, 2021, end_year),
+        ((tax.credits.ctc.amount,), 2023, 2022, min(end_year, 2031)),
+    )
+    for scales, table_year, base_year, last_year in schedules:
+        base = Fraction(str(cpi.cpi_u_nsa_september(f"{base_year}-09-01")))
+        for scale in scales:
+            for bracket in scale.brackets:
+                amount = bracket.amount
+                original = amount(f"{table_year}-01-01")
+                if not original:
+                    continue
+                published = max(int(v.instant_str[:4]) for v in amount.values_list)
+                previous = amount(f"{published}-01-01")
+                for year in range(published + 1, last_year + 1):
+                    if year not in septembers:
+                        _, current = get_september_cpi_u_values(cpi, year)
+                        septembers[year] = Fraction(str(current))
+                    projected = original * septembers[year] // base
+                    previous = max(previous, projected)
+                    amount.update(start=instant(f"{year}-01-01"), value=previous)
+
+
 def get_cms_cpi_u_percentage_increase(cpi: ParameterNode, year: int) -> float:
     """The CPI-U percentage increase CMS applies to ``year``'s home equity limits.
 
@@ -3271,6 +3304,7 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     extend_nsa_cpi_u_projections(parameters)
     extend_vt_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
     extend_wi_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
+    extend_nm_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
     extend_ri_property_tax_relief(parameters, end_year=END_YEAR)
 
     # Louisiana's standard deduction and age-65 retirement income exemption
