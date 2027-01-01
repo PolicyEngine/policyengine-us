@@ -83,6 +83,14 @@ class sd_cca(Variable):
         # Family expenses pool the per-child ceilings. Both eras subtract the
         # co-payment after applying the billed-expense ceiling.
         actual_expenses = covered_expenses(spm_unit, period, is_eligible_child)
+        # The regular bill excludes separate after-school charges. Use the
+        # DSS school-age band and keep the family's existing authorized cap.
+        year = period.this_year
+        school_age = person("age", year) >= p.hourly.age_group.preschool_age_limit
+        after_school = max_(person("after_school_expenses", year), 0)
+        actual_expenses = actual_expenses + spm_unit.sum(
+            after_school * school_age * is_eligible_child
+        ) / MONTHS_IN_YEAR
         capped_expenses = min_(actual_expenses, max_reimbursement)
         copay = spm_unit("sd_cca_copay", period)
         return max_(capped_expenses - copay, 0)

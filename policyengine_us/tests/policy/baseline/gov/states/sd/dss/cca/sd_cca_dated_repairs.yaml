@@ -1,0 +1,55 @@
+# $67,300 * 96% / 12 = $5,384. At 5% over 170% of FPG the fee
+# floors to $48 through February and $41 from March.
+- name: Two working parents pay separately for a seven-year-old after school.
+  period: 2025
+  input: &school
+    people: &pupils
+      parent: &worker {age: 35, is_tax_unit_head: true, employment_income: 33_650, weekly_hours_worked: 30}
+      spouse: &spouse {age: 35, is_tax_unit_spouse: true, employment_income: 33_650, weekly_hours_worked: 30}
+      toddler: &toddler {age: 2, is_tax_unit_dependent: true, childcare_hours_per_week: 34, receives_or_needs_protective_services: true}
+      child: &pupil {age: 7, is_tax_unit_dependent: true, after_school_expenses: 60}
+    tax_units:
+      first: &four {members: [parent, spouse, toddler, child]}
+    spm_units:
+      first: &bill {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      first: &county {<<: *four, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # $4,800 + $60 - 2 * $48 - 10 * $41.
+    sd_cca: 4_354.0000
+
+- name: Only the first seven-year-old has after-school care.
+  period: 2025
+  input: &school_pair
+    people:
+      <<: *pupils
+      parent2: *worker
+      spouse2: *spouse
+      toddler2: *toddler
+      child2: &home {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      first: *four
+      second: &four2 {members: [parent2, spouse2, toddler2, child2]}
+    spm_units:
+      first: *bill
+      second: {<<: *four2, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      first: *county
+      second: {<<: *four2, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # Only protected care in the second family, so 12 * $400.
+    sd_cca: [4_354.0000, 4_800.0000]
+
+- name: Only the second seven-year-old has after-school care.
+  period: 2025
+  input:
+    <<: *school_pair
+    people:
+      <<: *pupils
+      child: *home
+      parent2: *worker
+      spouse2: *spouse
+      toddler2: *toddler
+      child2: *pupil
+  output:
+    sd_cca: [4_800.0000, 4_354.0000]
