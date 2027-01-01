@@ -458,3 +458,55 @@
     # https://www.medicaid.gov/medicaid/spa/downloads/ME-25-0016.pdf
     # The couple remains $15 / 2 = $7.50 each; the third adult gets $49.
     me_ssp: [7.5, 7.5, 49]
+
+- name: Maine pays the published individual amount for each living arrangement from 2017 through 2024.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2017: ME, 2018: ME, 2019: ME, 2020: ME, 2021: ME, 2022: ME, 2023: ME, 2024: ME}
+    age: {2017: 70, 2018: 71, 2019: 72, 2020: 73, 2021: 74, 2022: 75, 2023: 76, 2024: 77}
+    me_ssp_living_arrangement:
+      2017-01: LIVING_ALONE_OR_WITH_OTHERS
+      2018-01: HOUSEHOLD_OF_ANOTHER
+      2019-01: ADULT_FOSTER_HOME
+      2020-01: FLAT_RATE_BOARDING_HOME
+      2021-01: ADULT_FAMILY_CARE_HOME
+      2022-01: COST_REIMBURSED_BOARDING_HOME
+      2023-01: MEDICAID_FACILITY
+      2024-01: RESIDENTIAL_CARE_FACILITY
+  output:
+    # MaineCare Chart 3.6, one arrangement per year.
+    me_ssp: {2017-01: 10, 2018-01: 8, 2019-01: 49, 2020-01: 217, 2021-01: 234, 2022-01: 234, 2023-01: 10, 2024-01: 10}
+
+- name: A Maine residential care resident loses the extra disregard after the September 2018 correction.
+  period: 2018-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: ME}
+    age: {2018: 70}
+    me_ssp_living_arrangement: {2018-09: RESIDENTIAL_CARE_FACILITY, 2018-10: RESIDENTIAL_CARE_FACILITY}
+    social_security_retirement: {2018: 9_480}
+  output:
+    # $790 less the $20 federal exclusion is $770, $20 above the $750 SSI rate.
+    # The $55 disregard covers the $20 in September. In October nothing does,
+    # and $20 is more than the $10 supplement.
+    me_ssp: {2018-09: 10, 2018-10: 0}
+
+- name: A Maine couple at home gets twice the individual amount from August 2026.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: {2026: 70}}
+      second: {age: {2026: 72}}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      unit: {members: [first, second]}
+    households:
+      household: {members: [first, second], state_code: {2026: ME}}
+  output:
+    # Chapter 753 took effect July 29. $15 for two becomes $10 + $10.
+    me_ssp:
+      2026-07: [7.5, 7.5]
+      2026-08: [10, 10]

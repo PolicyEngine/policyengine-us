@@ -138,7 +138,7 @@
   output:
     me_ssp_couple: [318, 318]
 
-- name: Case 7, code I Medicaid facility couple each gets half of $20 (federal Title XIX 2x rule).
+- name: Case 7, code H Medicaid facility couple each gets half of $20 (federal Title XIX 2x rule).
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -161,7 +161,7 @@
   output:
     me_ssp_couple: [10, 10]
 
-- name: Case 8, code H residential care facility couple each gets half of $15.
+- name: Case 8, code I residential care facility couple each gets half of $15.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -282,7 +282,7 @@
     # $100 - $40 = $60 adjusted excess > $7.50 share -> $0.
     me_ssp_couple: [0, 0]
 
-- name: Case 13, SS-only code I Medicaid facility couple with $5/mo per-person excess uses $40 disregard.
+- name: Case 13, SS-only code H Medicaid facility couple with $5/mo per-person excess uses $40 disregard.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -304,5 +304,53 @@
         members: [person1, person2]
         state_code: ME
   output:
-    # $5 - $40 = $0 adjusted excess; fixed code I pays full $10 share.
+    # $5 - $40 = $0 adjusted excess; fixed code H pays full $10 share.
     me_ssp_couple: [10, 10]
+
+- name: Maine couple amounts from August 2026 rise outside the four care home types.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: ME}
+    age: {2026: 70}
+    me_ssp_living_arrangement:
+      2026-07: HOUSEHOLD_OF_ANOTHER
+      2026-08: HOUSEHOLD_OF_ANOTHER
+      2026-09: RESIDENTIAL_CARE_FACILITY
+      2026-10: ADULT_FOSTER_HOME
+      2026-11: FLAT_RATE_BOARDING_HOME
+      2026-12: ADULT_FAMILY_CARE_HOME
+  output:
+    # Half of the couple amount. $12 becomes $16 and $15 becomes $20.
+    # The care homes stay at $273, $590 and $636.
+    me_ssp_couple:
+      2026-07: 6
+      2026-08: 8
+      2026-09: 10
+      2026-10: 136.5
+      2026-11: 295
+      2026-12: 318
+
+- name: The $80 couple disregard moves from code I to code H after the September 2018 correction.
+  period: 2018-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      medical:
+        is_ssi_eligible: {2018: true}
+        uncapped_ssi: {2018-09: -20, 2018-10: -20}
+        me_ssp_living_arrangement: {2018-09: MEDICAID_FACILITY, 2018-10: MEDICAID_FACILITY}
+      residential:
+        is_ssi_eligible: {2018: true}
+        uncapped_ssi: {2018-09: -20, 2018-10: -20}
+        me_ssp_living_arrangement: {2018-09: RESIDENTIAL_CARE_FACILITY, 2018-10: RESIDENTIAL_CARE_FACILITY}
+    households:
+      household:
+        members: [medical, residential]
+        state_code: {2018: ME}
+  output:
+    # Each spouse is $20 over the SSI rate, more than the $10 or $7.50 share
+    # alone allows. Half of the $80 disregard covers it.
+    me_ssp_couple:
+      2018-09: [0, 7.5]
+      2018-10: [10, 0]

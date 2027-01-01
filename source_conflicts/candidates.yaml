@@ -14923,6 +14923,81 @@ candidates:
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
+- id: us-me:ssp-care-home-couple-amounts-2026
+  program: ssi-state-supplement
+  years:
+    from: 2026
+    type: calendar
+  question: Since July 29, 2026, do couples in adult foster, flat rate boarding, adult family care and cost reimbursed
+    boarding homes get twice the individual amount, which is less than before?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. §3271(2), as amended by Public Law 2025, chapter 753, §1
+    url: https://legislature.maine.gov/statutes/22/title22sec3271.html
+  - kind: statute
+    citation: 22 M.R.S. §3273(1)(B)
+    url: https://legislature.maine.gov/statutes/22/title22sec3273.html
+  - kind: guidance
+    citation: LD 840 (132nd Legislature), bill summary, PDF page 3
+    url: https://legislature.maine.gov/bills/getPDF.asp?paper=SP0373&item=1&snum=132#page=3
+  - kind: guidance
+    citation: LD 840 (132nd Legislature), final fiscal note
+    url: https://legislature.maine.gov/legis/bills/bills_132nd/fiscalnotes/FN084005.htm
+  - kind: manual
+    citation: MaineCare Eligibility Manual, Chart 3.6, archived July 8, 2026
+    url: https://web.archive.org/web/20260708003622id_/https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-App.-2025-101%20NSC_0.docx
+  readings:
+    statute: Section 3271(2) sets couple benefits at the sum of the two individual benefits. Chapter 753 also struck
+      its exception for section 3273(1)(B), so a couple in one of these homes gets twice the individual amount.
+    other: Keep the chart's couple amounts. Section 3273(1)(B) still has the state pay each resident enough to meet
+      the home's rate. The bill summary describes raising couples from 150% to 200% of the individual benefit, and
+      the fiscal note shows only a cost. Couples in these homes already got more than 200%.
+  example: In August 2026 a couple with full SSI in a flat rate boarding home gets $434 (two times $217) under section
+    3271(2) and $590 under the chart.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/ssp/amount/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14154
+  state: open
+  note: PE-US keeps the four chart amounts ($273, $590, $636 and $636) until Maine publishes a new Chart 3.6. The newest
+    copy found predates the law's effective date. Other couples get twice the individual amount from August 2026.
+- id: us-me:ssp-residential-disregard-before-mc287
+  program: ssi-state-supplement
+  years:
+    from: 2017
+    to: 2018
+    type: calendar
+  question: Before the September 9, 2018 correction, did the extra income disregard apply to a residential care
+    facility resident (I) or a medical institution resident (H)?
+  sources:
+  - kind: manual
+    citation: MaineCare Eligibility Manual, October 2016 edition, Part 7 §§3.1 step IX and 4.1(I)
+    url: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+  - kind: manual
+    citation: MaineCare Eligibility Manual, October 2016 edition, Part 7 §2.1.4 note, Part 11 §5 and Part 12 §1
+    url: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+  - kind: rulemaking
+    citation: Maine Secretary of State, adopted rule 2018-182, MC Rule 287, effective September 9, 2018
+    url: https://web.archive.org/web/20201022065151id_/https://www.maine.gov/sos/cec/rules/notices/2018/091218.html
+  readings:
+    statute: The specific budgeting step IX excluded arrangements D, E, F, G and H until the effective date of
+      MC Rule 287. It allowed the extra $55 for an individual or $80 for an eligible couple in arrangement I.
+    other: The general note excludes all residential care arrangements in Part 12 §1, including I. Applying
+      the note and treating H as a drafting error would give the disregard to H instead throughout.
+  example: In 2017 an individual in I with a $775 monthly pension had $755 left after the $20 federal exclusion.
+    The $55 disregard reduces income below the $745 standard and yields $10. Without it the payment is zero.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/ssp/disregard/individual.yaml
+    - policyengine_us/parameters/gov/states/me/dhhs/ssp/disregard/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14154
+  state: unreviewed
+  note: The model uses the explicit list in step IX in force at the start of each month. The adoption notice
+    corrects H to I without stating that it applies retroactively. Actual practice before the correction is unverified.
 - id: us-me:529-subtraction-income-limit
   program: income-tax
   years:

@@ -233,7 +233,7 @@
     # $30 - $55 disregard = $0 adjusted; fixed C pays full $8.
     me_ssp_individual: 8
 
-- name: Case 15, SS-only code H (Medicaid facility) gets no state disregard.
+- name: Case 15, SS-only code H (Medicaid facility) with small excess absorbed by the $55 disregard.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -249,5 +249,28 @@
         members: [person1]
         state_code: ME
   output:
-    # $20 excess > $10 supplement (no disregard for H) -> $0.
-    me_ssp_individual: 0
+    # $20 excess - $55 disregard = $0 adjusted; fixed H pays full $10.
+    me_ssp_individual: 10
+
+- name: Case 16, the $55 disregard moves from code I to code H after the September 2018 correction.
+  period: 2018-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      medical:
+        is_ssi_eligible: {2018: true}
+        uncapped_ssi: {2018-09: -20, 2018-10: -20}
+        me_ssp_living_arrangement: {2018-09: MEDICAID_FACILITY, 2018-10: MEDICAID_FACILITY}
+      residential:
+        is_ssi_eligible: {2018: true}
+        uncapped_ssi: {2018-09: -20, 2018-10: -20}
+        me_ssp_living_arrangement: {2018-09: RESIDENTIAL_CARE_FACILITY, 2018-10: RESIDENTIAL_CARE_FACILITY}
+    households:
+      household:
+        members: [medical, residential]
+        state_code: {2018: ME}
+  output:
+    # Each is $20 over the SSI rate, more than the $10 supplement alone allows.
+    me_ssp_individual:
+      2018-09: [0, 10]
+      2018-10: [10, 0]

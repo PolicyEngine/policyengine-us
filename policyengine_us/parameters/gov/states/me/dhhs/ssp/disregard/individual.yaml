@@ -7,6 +7,14 @@ metadata:
   breakdown:
     - me_ssp_payment_category
   reference:
+    - title: MaineCare Eligibility Manual, Part 7 §§3.1 and 4.1, October 2016 edition
+      href: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+    - title: Maine adopted rule 2018-182, MC Rule 287, Part 7 §3.1 step IX, effective September 9, 2018
+      href: https://web.archive.org/web/20201022065151id_/https://www.maine.gov/sos/cec/rules/notices/2018/091218.html
+    - title: MaineCare Eligibility Manual, Part 7 §§3.1 and 4.1, May 2021 edition
+      href: https://web.archive.org/web/20220518183836id_/https://www.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.docx
+    - title: MaineCare Eligibility Manual, Part 7 §§3.1 and 4.1, February 2025 archive
+      href: https://web.archive.org/web/20250208114502id_/https://www.maine.gov/sos/cec/rules/10/144/144c332.docx
     - title: 10-144 C.M.R. ch. 332, Part 7, § 3.1 SSI-Related Budgets for an Individual
       href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-7-3
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Maine, Table 1
@@ -24,9 +32,14 @@ ADULT_FAMILY_CARE_HOME:
   2011-01-01: 0
 COST_REIMBURSED_BOARDING_HOME:
   2011-01-01: 0
+# Step IX leaves some arrangements out of this disregard. MC Rule 287 corrected
+# its list, replacing H (Medicaid facility) with I (residential care). The
+# change starts in October 2018, the first full month.
 MEDICAID_FACILITY:
   2011-01-01: 0
+  2018-09-09: 55
 RESIDENTIAL_CARE_FACILITY:
   2011-01-01: 55
+  2018-09-09: 0
 NONE:
   2011-01-01: 0
