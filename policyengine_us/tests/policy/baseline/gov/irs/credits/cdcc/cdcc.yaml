@@ -285,3 +285,36 @@
     recovery_rebate_credit: 5_600
     # Federal income tax: $8,590 - $6,600 - $3,500 - $5,600 = -$7,110.
     income_tax: -7_110
+
+- name: Texas care credit for separated filers with a spouse present, absent or presumed absent
+  period: 2026
+  input:
+    people:
+      first: {age: 36, employment_income: 60000, is_separated: true}
+      child1: {age: 5}
+      second: {age: 36, employment_income: 60000, is_separated: true}
+      child2: {age: 5}
+      third: {age: 36, employment_income: 60000, is_separated: true}
+      child3: {age: 5}
+    tax_units:
+      present:
+        members: [first, child1]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: false
+        tax_unit_childcare_expenses: 3000
+      absent:
+        members: [second, child2]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+        tax_unit_childcare_expenses: 3000
+      omitted:
+        members: [third, child3]
+        filing_status: SEPARATE
+        tax_unit_childcare_expenses: 3000
+    households:
+      a: {members: [first, child1], state_code: TX}
+      b: {members: [second, child2], state_code: TX}
+      c: {members: [third, child3], state_code: TX}
+  output:
+    # IRC 21(e)(2), (4)(B). Only the last two qualify for $3,000 x 35%.
+    cdcc: [0.0000, 1050.0000, 1050.0000]
