@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.oh.tax.income.credits.joint_filing_credit.oh_joint_filing_credit_agi_subtractions import (
+    _exclusions_are_known,
+)
 
 
 class oh_joint_filing_credit_qualifying_income(Variable):
@@ -26,6 +29,9 @@ class oh_joint_filing_credit_qualifying_income(Variable):
             max_(person("capital_gains", period), 0),
         )
         excluded = person("oh_joint_filing_credit_agi_subtractions", period)
-        # Prevent negative subtractions from acting as additions
-        subtractions = max_(0, excluded - deducted_gain)
-        return agi - subtractions
+        subtractions = excluded - deducted_gain
+        # A deducted loss is a negative exclusion: taking it out adds it back, so
+        # wages count in full. Where an unspecified adjustment may be interest,
+        # the exclusion never turns into an addition.
+        known = _exclusions_are_known(person, period)
+        return agi - where(known, subtractions, max_(0, subtractions))

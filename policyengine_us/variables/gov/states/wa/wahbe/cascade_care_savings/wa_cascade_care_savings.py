@@ -25,8 +25,6 @@ def state_premium(tax_unit, period, parameters):
     reprice &= ~tax_unit.any(members & (coverage > 0))
     category = tax_unit("selected_marketplace_plan_category", period)
     bronze = category == category.possible_values.BRONZE
-    if not p.bronze_plan_qualifies:
-        reprice &= ~bronze
     if not reprice.any():
         return federal
 
@@ -108,13 +106,12 @@ class wa_cascade_care_savings(Variable):
         "when the return's annual benchmark is zero and immigration status "
         "bars an eligible member from the federal credit does Washington "
         "price all eligible members together for all twelve months. It keeps "
-        "the federal benchmark if any eligible member has other coverage, "
-        "the return selects bronze before it qualifies, or anyone in the "
-        "simulation supplies pays_aca_premium for the year. An entered annual "
+        "the federal benchmark if any eligible member has other coverage or "
+        "anyone in the simulation supplies pays_aca_premium for the year. An entered annual "
         "plan price or, in its absence, twelve entered monthly prices further "
         "limit aid. The cap subtracts the federal credit from the lower price "
-        "and floors the result at zero. Prices, credit and aid leave out "
-        "reported months of family Medicaid. "
+        "and floors the result at zero. If all buyers report the same number "
+        "of family Medicaid months, prices, credit and aid leave them out. "
         "The Cascade "
         "standard-plan enrollment requirement is treated as met by any "
         "otherwise-eligible Marketplace enrollee (a takeup-style "

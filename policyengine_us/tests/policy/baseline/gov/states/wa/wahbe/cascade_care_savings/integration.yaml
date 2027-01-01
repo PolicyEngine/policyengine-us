@@ -1006,10 +1006,10 @@
 
 - name: Three months of family Medicaid leave nine months of aid.
   # The age-40 benchmark is 12 * $357 * 1.6706 = $7,156.85. $35,000 is 1.65
-  # times $21,150, so the credit is $7,156.85 - $35,000 * 0.04913 = $5,437.30
-  # a year and $4,077.98 for nine months. first: $4,950 - $4,077.98 = $872.02
-  # exceeds 9 * $55 = $495. second: 0.75 * $7,156.85 - $4,077.98 = $1,289.66
-  # does, too. third: twelve months, $6,600 - $5,437.30 = $1,162.70 exceeds
+  # times $21,150, so the credit is $7,156.85 - $35,000 * 0.0491 = $5,438.35
+  # a year and $4,078.76 for nine months. first: $4,950 - $4,078.76 = $871.24
+  # exceeds 9 * $55 = $495. second: 0.75 * $7,156.85 - $4,078.76 = $1,288.88
+  # does, too. third: twelve months, $6,600 - $5,438.35 = $1,161.65 exceeds
   # 12 * $55 = $660. The child has Apple Health and doesn't buy a plan.
   period: 2026
   absolute_error_margin: 0.01
@@ -1121,3 +1121,35 @@
   absolute_error_margin: 0.01
   input: {<<: *bronze, selected_marketplace_plan_benchmark_ratio: 0.125}
   output: {wa_cascade_care_savings: 2_220}
+
+- name: A tribal member without federal subsidies gets a state price on bronze in 2026.
+  # PY2026 definition 15 allows any exchange plan for the member. 12 * $250 =
+  # $3,000 is below 12 * $420 * 1.5974.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *bronze, is_american_indian_or_alaska_native_for_chip: true}
+  output: {wa_cascade_care_savings: 3_000}
+
+- name: Family Medicaid months also count for a parent on Medicaid through a spend-down.
+  # The blind parent's ($36,000 - $1,020) / 2 = $17,490 is above 12 * $994 =
+  # $11,928 until $14,000 of medical costs come off. So the parent can buy a
+  # plan in the nine months without family Medicaid, for 9 * $55 = $495.
+  # Nine months of the $36,000 * 5.15% that the credit leaves cost more.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 38, immigration_status: CITIZEN, is_tax_unit_head: true, is_blind: true, is_medicare_eligible: false, employment_income: 36_000, other_medical_expenses: 14_000, medicaid_transitional_coverage_months: 3}
+      child: {age: 4, immigration_status: CITIZEN, is_tax_unit_dependent: true, medicaid_transitional_coverage_months: 3}
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: WA, slcsp_age_0: 4_284}
+  output:
+    is_medicaid_eligible: [true, true]
+    is_aca_marketplace_enrollee: [true, false]
+    marketplace_share_of_year_outside_family_medicaid: 0.75
+    wa_cascade_care_savings: 495
