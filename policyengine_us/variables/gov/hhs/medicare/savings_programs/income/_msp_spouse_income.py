@@ -70,6 +70,22 @@ def msp_spouses_test_separately(
     )
 
 
+def msp_spouses_separate_this_month(
+    person: Population, period: Period, spouse: ArrayLike
+) -> ArrayLike:
+    # Whether entries show that the two are tested alone from this month on.
+    # Someone who only then gets into QMB gets its payments from the next month,
+    # after the decision (42 U.S.C. 1396a(e)(8)). January shows no move, because
+    # last year's entries aren't read here.
+    if period.start.month == 1:
+        return person.filled_array(False)
+    return (
+        (spouse >= 0)
+        & msp_spouses_test_separately(person, period, spouse)
+        & ~msp_spouses_test_separately(person, period.last_month, spouse)
+    )
+
+
 def msp_spouses_combine_income(
     person: Population, period: Period, spouse: ArrayLike
 ) -> ArrayLike:

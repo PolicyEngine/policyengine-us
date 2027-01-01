@@ -6,9 +6,16 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has
     facility_care_closes_qi,
     only_joint_test_gives_medicaid,
     other_medicaid_buy_in,
+    resident_waits_for_buy_in,
+)
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_spouses_separate_this_month,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
     msp_tier_limits,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
 )
 
 
@@ -18,6 +25,8 @@ def covered_premium(
     """Standard premium of the months in which a savings program pays it.
 
     ``excludes_qi`` marks people whose other Medicaid closes the QI group.
+    Medicaid that pays for facility care closes it where ``care_excludes_qi`` is
+    true, and elsewhere until the state's payment for all Medicaid groups starts.
     """
     enrolled = person("medicare_enrolled", period)
     monthly_standard_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
@@ -25,6 +34,8 @@ def covered_premium(
     # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
     # applies. State-funded Medicaid coverage does not open it.
     monthly_coverage = 0
+    spouse = _ssi_spouse_index(person, period)
+    paid_before = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
         immigration_eligible = federal_medicaid_immigration_status_eligible(
             person, month, parameters
@@ -40,7 +51,8 @@ def covered_premium(
                 person, month, parameters
             )
         qi_is_closed = qi_is_closed | (
-            care_excludes_qi & facility_care_closes_qi(person, month)
+            facility_care_closes_qi(person, month)
+            & (care_excludes_qi | resident_waits_for_buy_in(person, month, parameters))
         )
         eligible_for_coverage = (
             enrolled
@@ -49,6 +61,10 @@ def covered_premium(
             & immigration_eligible
             & ~(qi_is_closed & in_qi_band)
         )
+        # QMB starts the month after the decision (42 U.S.C. 1396a(e)(8)).
+        decided_now = qmb & msp_spouses_separate_this_month(person, month, spouse)
+        eligible_for_coverage &= paid_before | ~decided_now
+        paid_before = eligible_for_coverage
         monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
     return monthly_coverage
 
@@ -77,8 +93,13 @@ class msp_part_b_premium_coverage(Variable):
     Medicaid payment for nursing home care closes QI in Illinois too, whose
     SMIB program lists no group that fits these residents. States that pay
     Part B for all Medicaid groups also pay it for them, so there the coverage
-    stays up to the QI limit. medicaid_part_b_buy_in_premium_coverage holds
+    stays up to the QI limit, except in the months before that payment starts
+    (42 CFR 407.47(d)(1)). medicaid_part_b_buy_in_premium_coverage holds
     what such a state pays at any income.
+
+    If a move to a facility brings a spouse into QMB, its payment starts in the
+    next month, unless a savings program paid already (42 U.S.C. 1396a(e)(8)).
+    msp_category names the group from the month of the decision.
 
     The coverage amount is capped at the standard Part B premium. Any IRMAA amount
     above the standard premium remains the enrollee's responsibility.

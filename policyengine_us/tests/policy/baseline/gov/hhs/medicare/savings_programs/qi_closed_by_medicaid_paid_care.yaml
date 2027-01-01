@@ -221,11 +221,12 @@
       together: {members: [third, fourth], state_code: PA}
   output:
     # Together, 27,000 - 240 = 26,760 is between 25,968 and 29,214, and the medical
-    # bills' Medicaid closes QI. Alone, 1,230 and 980 a month are below 1,330, so QMB
-    # pays April through June: 3 x 202.90 = 608.70 of each 2,434.80.
+    # bills' Medicaid closes QI. Alone, 1,230 and 980 a month are below 1,330, which is
+    # QMB from April. It pays from the month after the decision (42 U.S.C.
+    # 1396a(e)(8)), May and June: 2 x 202.90 = 405.80 of each 2,434.80.
     msp_tests_as_couple:
       2026-03: [true, true, true, true]
       2026-05: [false, false, true, true]
       2026-07: [true, true, true, true]
-    msp_part_b_premium_coverage: [608.70, 608.70, 0, 0]
-    medicare_part_b_premium: [1_826.10, 1_826.10, 2_434.80, 2_434.80]
+    msp_part_b_premium_coverage: [405.80, 405.80, 0, 0]
+    medicare_part_b_premium: [2_029.00, 2_029.00, 2_434.80, 2_434.80]

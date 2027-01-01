@@ -6,9 +6,14 @@ from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     spouses_split_by_facility,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_countable_amounts,
     msp_spouse_lives_in_facility,
+    msp_spouse_value,
     msp_spouses_combine_income,
     msp_spouses_test_separately,
+)
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
+    msp_tier_limits,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
@@ -105,6 +110,14 @@ def only_joint_test_gives_medicaid(person, month, parameters):
     return added_up & (np.round(own_income, 2) > np.round(own_limit, 2))
 
 
+def medicaid_entered_for_year(person, year):
+    """Whether an entry says that the person has Medicaid in this year."""
+    entered = person("receives_medicaid", year)
+    if has_input_for_period(person.simulation, "medicaid_enrolled", year):
+        entered = entered | person("medicaid_enrolled", year)
+    return entered
+
+
 def medicaid_pays_facility_care(person, month):
     """Whether Medicaid pays for a person's care in a facility this month.
 
@@ -113,14 +126,56 @@ def medicaid_pays_facility_care(person, month):
     entered as enrolled in Medicaid or as receiving it has it too. A missing
     entry also reads as false, so a false entry says nothing.
     """
-    year = month.this_year
-    pays = person("ssi_medicaid_pays_majority_of_care", month) | person(
-        "receives_medicaid", year
-    )
-    if has_input_for_period(person.simulation, "medicaid_enrolled", year):
-        pays = pays | person("medicaid_enrolled", year)
+    pays = person(
+        "ssi_medicaid_pays_majority_of_care", month
+    ) | medicaid_entered_for_year(person, month.this_year)
     resident = person("ssi_lives_in_medical_treatment_facility", month)
     return (resident & pays) | person("is_in_medicaid_facility", month)
+
+
+def medicaid_shown_by_entry(person, month):
+    """Whether an entry shows that the person has Medicaid this month."""
+    return medicaid_pays_facility_care(person, month) | medicaid_entered_for_year(
+        person, month.this_year
+    )
+
+
+def savings_program_covers(person, month):
+    """Whether QMB, SLMB or QI covers the person this month.
+
+    Medicaid that pays for care in a facility closes QI, but not the other two.
+    """
+    any_group = person("msp_income_eligible", month) & person(
+        "msp_asset_eligible", month
+    )
+    return (
+        person("is_qmb_eligible", month)
+        | person("is_slmb_eligible", month)
+        | (any_group & ~medicaid_pays_facility_care(person, month))
+    )
+
+
+def savings_program_covers_couple(person, month, parameters):
+    """Whether two Medicare spouses get help when they are tested together."""
+    year = month.this_year
+    spouse = _ssi_spouse_index(person, year)
+    on_medicare = person("is_medicare_eligible", year)
+    _, _, income = msp_countable_amounts(person, month, parameters, spouse)
+    fpg = parameters(month).gov.hhs.fpg
+    group = person.household("state_group_str", month)
+    fpg_for_two = fpg.first_person[group] + fpg.additional_person[group]
+    qmb, slmb, qi = msp_tier_limits(
+        person,
+        month,
+        parameters,
+        test=(income / MONTHS_IN_YEAR, fpg_for_two / MONTHS_IN_YEAR),
+    )
+    return (
+        on_medicare
+        & msp_spouse_value(on_medicare, spouse)
+        & (qmb | slmb | qi)
+        & person("msp_asset_eligible", month)
+    )
 
 
 def state_pays_resident_premium(person, month, parameters):
@@ -129,6 +184,13 @@ def state_pays_resident_premium(person, month, parameters):
     An all-groups state pays it for everybody on Medicaid, whatever the income
     (CMS manual for state payment of Medicare premiums, chapter 1, section
     1.6.3). The list of states starts in 2024 and stands in for earlier years.
+
+    The payment starts in the second month after the first month on Medicaid
+    (42 U.S.C. 1395v(h)(2), 42 CFR 407.47(d)(1)): July for care from May. A
+    payment that a savings program has started runs on, because it ends only
+    when the person leaves all Medicaid groups (42 CFR 407.48(c)). Last year's
+    income may not be entered. So last year counts by its Medicaid entries, and
+    for a couple by this year's income, tested together as before the move.
     """
     pays = medicaid_pays_facility_care(person, month)
     if not pays.any():
@@ -137,11 +199,45 @@ def state_pays_resident_premium(person, month, parameters):
     state = person.household("state_code_str", year)
     start = f"{max(month.start.year, 2024)}-01-01"
     buy_in = parameters(start).gov.hhs.medicare.part_b.buy_in
-    return (
+    pays = (
         pays
         & buy_in.covers_all_medicaid_groups[state].astype(bool)
         & person("is_federal_medicaid_immigration_status_eligible", year)
     )
+    if not pays.any():
+        return pays
+    last = month.last_month
+    before = last.last_month
+
+    def helped(earlier):
+        if earlier.this_year == year:
+            return savings_program_covers(person, earlier)
+        return savings_program_covers_couple(person, year.first_month, parameters)
+
+    return pays & (
+        helped(last)
+        | (
+            medicaid_shown_by_entry(person, last)
+            & (medicaid_shown_by_entry(person, before) | helped(before))
+        )
+    )
+
+
+def resident_waits_for_buy_in(person, month, parameters):
+    """Whether entries show that the state doesn't pay a resident's premium yet.
+
+    Care since January doesn't show when it began. January and February then
+    keep the help that the income gives.
+    """
+    first_month = month.this_year.first_month
+    if month == first_month:
+        return person.filled_array(False)
+    waits = medicaid_pays_facility_care(person, month) & ~state_pays_resident_premium(
+        person, month, parameters
+    )
+    if month.last_month == first_month:
+        waits = waits & ~medicaid_shown_by_entry(person, first_month)
+    return waits
 
 
 def facility_care_closes_qi(person, month):

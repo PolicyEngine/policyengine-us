@@ -20,6 +20,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
         "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(5)",
         "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)(i)",
+        "https://www.ecfr.gov/current/title-42/section-407.47#p-407.47(d)(1)",
         "https://www.ecfr.gov/current/title-42/section-408.28",
         "https://secure.ssa.gov/poms.nsf/lnx/0600815001",
     )
@@ -46,9 +47,9 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "this calculation. As with Medicare Savings Program "
         "coverage, any income-related monthly adjustment amount stays with "
         "the enrollee. In all-group states a month also counts if Medicaid "
-        "pays for the person's care in a facility, whatever the income. The "
-        "model pays from the first month of such care. 42 CFR 407.47(d) "
-        "starts later, in the second month on Medicaid."
+        "pays for the person's care in a facility, whatever the income, from "
+        "the second month after the first month on Medicaid (42 CFR "
+        "407.47(d)(1)), or at once if a savings program paid until then."
     )
 
     def formula(person, period, parameters):

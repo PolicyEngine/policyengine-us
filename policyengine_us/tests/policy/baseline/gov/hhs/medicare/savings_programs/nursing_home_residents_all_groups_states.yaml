@@ -1,7 +1,10 @@
 # Nursing home residents in states that pay the Part B premium for everybody on
 # Medicaid (CMS manual for state payment of Medicare premiums, chapter 1, section
 # 1.6.3 and appendix 1.D). 2026: 12 x $202.90 = $2,434.80. The QI limit is $21,546
-# for one person and $29,214 for two.
+# for one person and $29,214 for two. The payment starts in the second month after
+# the first month on Medicaid (42 CFR 407.47(d)(1)), or goes on if a savings program
+# paid before. An entry for 2026 alone doesn't show care before January, so a single
+# resident above the limits owes January and February, 2 x $202.90 = $405.80.
 
 # Alone $23,000 - $240 = $22,760 is above $21,546. The spouse at home has $4,760,
 # which is QMB, and $9,000 in the bank, which rule out SSI and other Medicaid.
@@ -72,8 +75,9 @@
   output: *resident_owes
 
 # January to June the two are tested together, $27,760, which is QI. From July
-# Florida pays through Medicaid. Each part is 6 x $202.90 = $1,217.40. By 42 CFR
-# 407.47(d) the second part starts later, in the second month on Medicaid.
+# Florida pays through Medicaid. Each part is 6 x $202.90 = $1,217.40. The payment
+# runs on without a gap, because it ends only when somebody leaves all Medicaid
+# groups (42 CFR 407.48(c)).
 - name: Medicaid-paid care from July adds to the help before it
   period: 2026
   absolute_error_margin: 0.001
@@ -146,10 +150,11 @@
       nj: {members: [nj], state_code: NJ}
       wa: {members: [wa], state_code: WA}
   output:
-    medicare_part_b_premium: [0.0000, 2434.8000, 0.0000, 2434.8000, 0.0000, 2434.8000, 0.0000, 0.0000]
+    medicare_part_b_premium: [405.8000, 2434.8000, 405.8000, 2434.8000, 405.8000, 2434.8000, 405.8000, 405.8000]
 
 # $21,786 - $240 = $21,546 is the QI limit for one person. On Medicaid Florida
-# pays on both sides of it. Without Medicaid only the lower one is QI.
+# pays on both sides of it, above it from March. Without Medicaid only the lower
+# one is QI.
 - name: One dollar apart at the limit for one person in Florida
   period: 2026
   absolute_error_margin: 0.001
@@ -173,7 +178,7 @@
       private_below: {members: [private_below], state_code: FL}
       private_at: {members: [private_at], state_code: FL}
   output:
-    medicare_part_b_premium: [0.0000, 0.0000, 0.0000, 2434.8000]
+    medicare_part_b_premium: [0.0000, 405.8000, 0.0000, 2434.8000]
 
 # The wages of the spouse don't count, and $60,000 in the bank are above the
 # limit of the savings programs. Medicaid is entered in three other ways.
@@ -198,7 +203,7 @@
       b: {members: [receives], state_code: FL}
       c: {members: [enrolled], state_code: FL}
   output:
-    medicare_part_b_premium: [0.0000, 0.0000, 0.0000, 0.0000]
+    medicare_part_b_premium: [405.8000, 0.0000, 405.8000, 405.8000]
 
 - name: The Florida couple beside a Texas couple with the same entries
   period: 2026
