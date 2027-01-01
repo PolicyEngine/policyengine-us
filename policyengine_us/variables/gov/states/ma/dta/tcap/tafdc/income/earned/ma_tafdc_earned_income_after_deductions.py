@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deductions.ma_tafdc_dependent_care_payer import (
+    care_payers,
+)
 
 
 class ma_tafdc_earned_income_after_deductions(Variable):
@@ -20,9 +23,12 @@ class ma_tafdc_earned_income_after_deductions(Variable):
         # Earnings and deductions are the month's amounts, for the members in
         # that month's unit: per 106 CMR 704.236, the earned income of a teen
         # parent's parents and their other dependents is not counted in the
-        # months the teen parent has their own assistance unit.
+        # months the teen parent has their own assistance unit. An unrelated
+        # child's is not counted in the months the child is outside the unit.
         person = spm_unit.members
-        in_unit = ~person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        )
         gross_earned_income = person("ma_tcap_gross_earned_income", period)
         work_related_expense_deduction = person(
             "ma_tafdc_work_related_expense_deduction", period
@@ -35,16 +41,16 @@ class ma_tafdc_earned_income_after_deductions(Variable):
         dependent_care_deduction = spm_unit("ma_tafdc_dependent_care_deduction", period)
         # Per 106 CMR 704.275(B)(3), the dependent care deduction is not
         # applied to income from a renter, roomer, or boarder. It reduces only
-        # the unit members' other earned income, after each member's
-        # work-related expense deduction.
+        # each payer's other earnings after their work expense. As in the
+        # grant, named co-payers share the bill equally.
         other_earned_income = gross_earned_income - person(
             "ma_tcap_roomer_and_boarder_income", period
         )
-        deductible_earned_income = spm_unit.sum(
-            max_(other_earned_income - work_related_expense_deduction, 0) * in_unit
-        )
-        applied_dependent_care_deduction = min_(
-            dependent_care_deduction, deductible_earned_income
+        payer = care_payers(person, period)
+        per_payer = dependent_care_deduction / max_(1, spm_unit.sum(payer))
+        available = max_(other_earned_income - work_related_expense_deduction, 0)
+        applied_dependent_care_deduction = spm_unit.sum(
+            min_(spm_unit.project(per_payer), available) * payer
         )
         return max_(
             spm_unit.sum(gross_earned_income * in_unit)

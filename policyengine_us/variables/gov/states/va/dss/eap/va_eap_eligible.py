@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.eap.va_eap_last_fall_known import (
     _entered,
+    va_eap_lived_elsewhere_last_fall,
 )
 
 
@@ -70,6 +71,9 @@ class va_eap_eligible(Variable):
         "excess-usage-only subsidized arrangement have no inputs and are not "
         "modeled. Under A.9, B.5 and D.1 use reported housing at application "
         "when last fall is known, with benefit-year proxies for missing facts. "
+        "From benefit year 2018 a home entered as living outside Virginia the "
+        "year before gets no fuel assistance (B.8.a). A home that moved to "
+        "Virginia before it applied enters Virginia for that year. "
         "There is no asset test."
     )
     reference = (
@@ -98,8 +102,13 @@ class va_eap_eligible(Variable):
         # subsidized heat in rent and homelessness, but B.5.c.1.c allows
         # a subsidized tenant who pays a separate bill.
         pays_for_heat = direct | heat_in_rent
+        # A.9 and B.8.a apply from the fall 2017 application period.
+        lived_elsewhere = spm_unit.filled_array(False)
+        if period.start.year >= 2018:
+            lived_elsewhere = va_eap_lived_elsewhere_last_fall(spm_unit, period)
         return (
             has_eligible_member
+            & ~lived_elsewhere
             & income_eligible
             & eligible_fuel
             & pays_for_heat

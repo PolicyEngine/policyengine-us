@@ -499,3 +499,129 @@
     co_state_addback: 0
     # 16,100 - 1,000
     co_federal_deduction_addback: 15_100
+
+- name: Only the filer who identifies conservation in other additions receives the offset
+  period: 2025
+  input:
+    people:
+      donor: {age: 40}
+      neighbor: {age: 40}
+    tax_units:
+      donor_return:
+        members: [donor]
+        adjusted_gross_income: 320_000
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 20_000
+        co_state_addback: 0
+        co_other_additions: 3_000
+        co_conservation_easement_addback: 3_000
+      neighbor_return:
+        members: [neighbor]
+        adjusted_gross_income: 320_000
+        tax_unit_itemizes: true
+        itemized_taxable_income_deductions: 20_000
+        co_state_addback: 0
+        co_other_additions: 3_000
+    households:
+      first:
+        members: [donor]
+        state_code: CO
+      second:
+        members: [neighbor]
+        state_code: CO
+  output:
+    # Rule 39-22-104(3)(p.5)(3)(a)(ii): 20,000 - 12,000 less only
+    # the donor's 3,000. Both returns still add the full line 9 once.
+    co_federal_deduction_addback: [5_000, 8_000]
+    co_additions: [8_000, 11_000]
+
+- name: Zero conservation leaves the full excess at the AGI threshold
+  period: 2025
+  input:
+    state_code: CO
+    adjusted_gross_income: 300_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 20_000
+    co_state_addback: 0
+    co_conservation_easement_addback: 0
+  output:
+    # AGI equals the inclusive limit. 20,000 - 12,000 - 0 = 8,000.
+    co_federal_deduction_addback_required: true
+    co_federal_deduction_addback: 8_000
+
+- name: Conservation covers exactly the excess
+  period: 2025
+  input:
+    state_code: CO
+    adjusted_gross_income: 320_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 20_000
+    co_state_addback: 0
+    co_other_additions: 8_000
+    co_conservation_easement_addback: 8_000
+  output:
+    # 20,000 - 12,000 - 8,000 = 0.
+    co_federal_deduction_addback: 0
+    co_additions: 8_000
+
+- name: Conservation above the excess cannot create a subtraction
+  period: 2025
+  input:
+    state_code: CO
+    adjusted_gross_income: 320_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 20_000
+    co_state_addback: 0
+    co_other_additions: 9_000
+    co_conservation_easement_addback: 9_000
+  output:
+    # max(0, 20,000 - 12,000 - 9,000) = 0. Line 9 stays intact.
+    co_federal_deduction_addback: 0
+    co_additions: 9_000
+
+- name: The offset cannot include bond interest and stacks with the state tax offset
+  period: 2023
+  input:
+    state_code: CO
+    adjusted_gross_income: 320_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 20_000
+    co_state_addback: 1_000
+    co_taxable_state_local_bond_interest: 2_000
+    co_other_additions: 5_000
+    co_conservation_easement_addback: 4_000
+  output:
+    # The entry of 4,000 is too high on purpose: at most 5,000 - 2,000 = 3,000
+    # was already added for conservation.
+    # 20,000 - 12,000 - 1,000 - 3,000 = 4,000.
+    co_federal_deduction_addback: 4_000
+    co_additions: 10_000
+
+- name: The 2022 addback of itemized deductions is reduced by the conservation deduction too
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 456_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 48_000
+    co_state_addback: 0
+    co_other_additions: 5_000
+    co_conservation_easement_addback: 5_000
+  output:
+    # Rule 39-22-104(3)(p)(3)(a)(ii): 48,000 - 30,000 - 5,000 = 13,000.
+    co_federal_deduction_addback: 13_000
+    co_additions: 18_000
+
+- name: A 2022 return without a conservation entry keeps the whole addback
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 456_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 48_000
+    co_state_addback: 0
+    co_other_additions: 5_000
+  output:
+    # 48,000 - 30,000 = 18,000, with the 5,000 counted once more on its own line.
+    co_federal_deduction_addback: 18_000
+    co_additions: 23_000

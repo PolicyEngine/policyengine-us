@@ -226,3 +226,91 @@
   output:
     # Adult care only: min($100, 1 participant x $175) = $100
     vt_reach_up_dependent_care_deduction: 100
+
+- name: Vermont caps each participant's claim against their own earnings
+  period: 2026-01
+  input:
+    people:
+      a: {age: 35, vt_reach_up_countable_earned_income_person: 300, vt_reach_up_claimed_care_expenses: 350}
+      b: {age: 36, vt_reach_up_countable_earned_income_person: 0, vt_reach_up_claimed_care_expenses: 175}
+      c: &full {age: 35, vt_reach_up_countable_earned_income_person: 300, vt_reach_up_claimed_care_expenses: 175}
+      d: *full
+      e: {age: 35, vt_reach_up_countable_earned_income_person: 300, vt_reach_up_claimed_care_expenses: 200}
+      f: {age: 36, vt_reach_up_countable_earned_income_person: 300, vt_reach_up_claimed_care_expenses: 50}
+      g: {age: 36, vt_reach_up_countable_earned_income_person: 300, care_expenses: 1200}
+    spm_units:
+      single: {members: [a, b]}
+      double: {members: [c, d]}
+      unused: {members: [e, f]}
+      blank: {members: [g]}
+    tax_units:
+      single: {members: [a, b]}
+      double: {members: [c, d]}
+      unused: {members: [e, f]}
+      blank: {members: [g]}
+    households:
+      single: {members: [a, b], state_code: VT}
+      double: {members: [c, d], state_code: VT}
+      unused: {members: [e, f], state_code: VT}
+      blank: {members: [g], state_code: VT}
+  output:
+    # 175 + 0, 175 + 175, 175 + 50 and the original 1200 / 12.
+    vt_reach_up_dependent_care_deduction: [175, 350, 225, 100]
+    vt_reach_up_countable_earned_income: [125, 250, 375, 200]
+
+- name: Vermont drops cents after the participant cap and before the grant minimum
+  period: 2026-01
+  input:
+    state_code: [VT, VT]
+    vt_reach_up_eligible: [true, true]
+    vt_reach_up_payment_standard: [134.99, 135]
+    vt_reach_up_countable_earned_income_person: [300, 300]
+    vt_reach_up_countable_unearned_income: [0, 0]
+    vt_reach_up_claimed_care_expenses: [350, 350]
+  output:
+    # Subtract 300 - 175 = 125. Drop cents from 9.99 and 10.
+    vt_reach_up_before_minimum: [9, 10]
+    vt_reach_up: [0, 10]
+
+- name: A Vermont claim of zero speaks only for the person who enters it
+  period: 2026-01
+  input:
+    people:
+      # The second person earns and pays the care, but enters no claim.
+      a: &no_claim {age: 35, vt_reach_up_countable_earned_income_person: 0, vt_reach_up_claimed_care_expenses: 0}
+      b: &payer {age: 36, vt_reach_up_countable_earned_income_person: 300, care_expenses: 2_100}
+      # Both say zero.
+      c: *no_claim
+      d: {<<: *payer, vt_reach_up_claimed_care_expenses: 0}
+      # A positive claim beside a blank replaces the estimate.
+      e: {<<: *payer, vt_reach_up_claimed_care_expenses: 100}
+      f: {age: 36, vt_reach_up_countable_earned_income_person: 0}
+      # A single parent says zero. The dependent adult has nothing to say.
+      g: {<<: *payer, vt_reach_up_claimed_care_expenses: 0}
+      h: {age: 30, vt_reach_up_countable_earned_income_person: 0, is_tax_unit_dependent: true}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units: &claim_units
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      gh: {members: [g, h]}
+    spm_units:
+      ab: &grant {members: [a, b], vt_reach_up_eligible: true, vt_reach_up_payment_standard: 135, vt_reach_up_countable_unearned_income: 0}
+      cd: {<<: *grant, members: [c, d]}
+      ef: {<<: *grant, members: [e, f]}
+      gh: {<<: *grant, members: [g, h]}
+    households:
+      ab: {members: [a, b], state_code: VT}
+      cd: {members: [c, d], state_code: VT}
+      ef: {members: [e, f], state_code: VT}
+      gh: {members: [g, h], state_code: VT}
+  output:
+    # min(2,100 / 12, 2 x 175) = 175, then 0, 100 and 0.
+    vt_reach_up_dependent_care_deduction: [175, 0, 100, 0]
+    # 135 - (300 - 175) = 10. The others count 300, 200 and 300.
+    vt_reach_up_before_minimum: [10, 0, 0, 0]

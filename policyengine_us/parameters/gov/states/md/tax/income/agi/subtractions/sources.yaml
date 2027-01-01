@@ -8,7 +8,7 @@ values:
     - md_two_income_subtraction
     - md_military_retirement_subtraction
     - md_529_deduction
-    - salt_refund_income
+    - tax_unit_salt_refund_income
     - md_other_subtractions
   2020-01-01:
     - us_govt_interest
@@ -30,7 +30,7 @@ values:
     - md_hundred_year_subtraction
     - md_military_retirement_subtraction
     - md_529_deduction
-    - salt_refund_income
+    - tax_unit_salt_refund_income
     - md_other_subtractions
 
 metadata:
