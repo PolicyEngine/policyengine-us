@@ -9,7 +9,10 @@ class md_529_contribution_from_head(Variable):
         "Enter the annual amount the head contributed for this beneficiary "
         "across all eligible accounts. Report each beneficiary separately. "
         "These amounts break down the head's own 529 contribution. "
-        "Unlisted gifts count toward one more beneficiary unless you enter a count."
+        "Unlisted gifts count toward one more beneficiary unless you enter a count. "
+        "With a joint total and only one spouse's total, the model assigns "
+        "the balance to the other spouse unless you enter that spouse's "
+        "beneficiary count to specify how many beneficiaries to use."
     )
     unit = USD
     definition_period = YEAR
