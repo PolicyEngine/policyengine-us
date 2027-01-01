@@ -1,3 +1,14 @@
+## [2.306.17] - 2027-01-01
+
+### Fixed
+
+- Pennsylvania TANF now excludes people receiving SSI from the family size and leaves out their income. In Philadelphia, a parent on SSI with two children gets $3,792 a year instead of $4,836, a difference of $1,044. If the parent also receives $500 a month in Social Security, the family gets $3,792 a year instead of $0.
+- Treat spouses without a residence as individuals for SSI and exclude parental income and resource deeming for children without a residence. State supplements, Medicaid and Medicare help that use SSI's test for couples follow it. Minnesota and New Hampshire still count these spouses as couples for their supplements, and New York and New Jersey apply their own rules for homeless people.
+  Allow either spouse to report months when SSI treats the spouses as living apart in any state. In these months the model takes a child to stay with their own parent, and a stepparent's children from another relationship to leave with the stepparent. A stepparent's income then doesn't count for the child, nothing is set aside for the children who leave, and the child's parent keeps the allowance for one parent. Of two parents on separate returns, the one whose return lists the child counts. On a joint return both still count. If the children live otherwise, leave the entry out. The child's SSI then stays as for a family together.
+  Use reported monthly parental wages for SSI deeming and retain annual averages for missing months.
+  Preserve cents in SSI resource totals.
+
+
 ## [2.306.16] - 2027-01-01
 
 ### Fixed

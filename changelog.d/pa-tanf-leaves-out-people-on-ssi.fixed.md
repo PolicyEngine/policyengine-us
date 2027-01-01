@@ -1,1 +1,0 @@
-Pennsylvania TANF now excludes people receiving SSI from the family size and leaves out their income. In Philadelphia, a parent on SSI with two children gets $3,792 a year instead of $4,836, a difference of $1,044. If the parent also receives $500 a month in Social Security, the family gets $3,792 a year instead of $0.
