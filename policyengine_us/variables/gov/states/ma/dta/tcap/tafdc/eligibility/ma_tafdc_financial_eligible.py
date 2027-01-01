@@ -6,12 +6,22 @@ class ma_tafdc_financial_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC) due to income"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-260"
+    reference = (
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-260",
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-281",
+    )
     defined_for = StateCode.MA
 
     def formula(spm_unit, period, parameters):
-        total_countable_income = spm_unit(
-            "ma_tafdc_applicable_income_for_financial_eligibility", period
+        # 106 CMR 704.260(B)(1)(c) excludes income disregarded under
+        # 704.270, 704.275, 704.280 and 704.281. Section 704.281 applies
+        # to clients, so use the grant's countable income for them.
+        # Section 704.280 applies to applicants.
+        enrolled = spm_unit("is_tanf_enrolled", period)
+        total_countable_income = where(
+            enrolled,
+            spm_unit("ma_tafdc_applicable_income_grant_amount", period),
+            spm_unit("ma_tafdc_applicable_income_for_financial_eligibility", period),
         )
         # PolicyEngine's payment standard is built from the TAFDC income-limit
         # (Need Standard) tables, so it is the applicable Need Standard for this

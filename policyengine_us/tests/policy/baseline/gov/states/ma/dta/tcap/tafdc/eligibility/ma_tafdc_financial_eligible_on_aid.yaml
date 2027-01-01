@@ -1,0 +1,189 @@
+# 106 CMR 704.260(B)(1)(c) and 704.281. Private housing throughout.
+- name: A client gets six full and six partial months of earned income disregard
+  period: 2026
+  input: &client
+    people: &family
+      parent: {age: 35, employment_income_before_lsr: 21_600}
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units:
+      tax: {members: &members [parent, older, younger]}
+    spm_units:
+      unit: {members: *members, is_tanf_enrolled: true}
+    households:
+      home: {members: *members, state_code: MA}
+  output:
+    # (1,800 - 200) / 2 for six months, zero for six, averages 400.
+    ma_tafdc_applicable_income_grant_amount: 4_800.0000
+    ma_tafdc_potential_main_benefit: 6_012.0000  # (901 - 400) * 12
+    ma_tafdc: 7_012.0000  # 6,012 + 2 * 500 in September
+
+- name: An applicant with no enrollment entry fails the income test
+  period: 2026
+  input:
+    <<: *client
+    spm_units:
+      unit: {members: *members}
+  output:
+    # Even subtracting 200 for each of three members leaves 1,200 > 901.
+    ma_tafdc: 0.0000
+
+- name: An explicit false enrollment entry keeps the applicant test
+  period: 2026
+  input:
+    <<: *client
+    spm_units:
+      unit: {members: *members, is_tanf_enrolled: false}
+  output:
+    ma_tafdc: 0.0000  # 1,800 - 3 * 200 > 901
+
+- name: After the full disregard expires, countable income one cent below the standard
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent: &worker
+        age: 35
+        ma_tafdc_full_disregard_months: 0
+        employment_income_before_lsr: 24_023.76
+  output:
+    # (24,023.76 / 12 - 200) / 2 = 900.99
+    ma_tafdc_applicable_income_grant_amount: {2026-09: 900.9900}
+    ma_tafdc_financial_eligible: {2026-09: true}
+    ma_tafdc: {2026-09: 1_000.0100}  # 901 - 900.99 + 2 * 500
+
+- name: At the standard a client still receives the clothing allowance
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent: {<<: *worker, employment_income_before_lsr: 24_024}
+  output:
+    # (24,024 / 12 - 200) / 2 = 901
+    ma_tafdc_applicable_income_grant_amount: {2026-09: 901.0000}
+    ma_tafdc_financial_eligible: {2026-09: true}
+    ma_tafdc: {2026-09: 1_000.0000}  # 901 - 901 + 2 * 500
+
+- name: One cent above the standard excludes even the clothing allowance
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent: {<<: *worker, employment_income_before_lsr: 24_024.24}
+  output:
+    # (24,024.24 / 12 - 200) / 2 = 901.01 > 901
+    ma_tafdc_applicable_income_grant_amount: {2026-09: 901.0100}
+    ma_tafdc_financial_eligible: {2026-09: false}
+    ma_tafdc: {2026-09: 0.0000}
+
+- name: Unearned income counts in full for clients
+  period: 2026
+  input: &unearned
+    <<: *client
+    people:
+      <<: *family
+      parent: {age: 35}
+    spm_units:
+      unit: {members: *members, is_tanf_enrolled: true, ma_tafdc_countable_unearned_income: 4_800}
+  output:
+    ma_tafdc: 7_012.0000  # (901 - 4,800 / 12) * 12 + 2 * 500
+
+- name: Unearned income counts in full for applicants
+  period: 2026
+  input:
+    <<: *unearned
+    spm_units:
+      unit: {members: *members, ma_tafdc_countable_unearned_income: 4_800}
+  output:
+    ma_tafdc: 7_012.0000  # (901 - 400) * 12 + 2 * 500
+
+- name: Enrollment starting in July changes only the last six months
+  period: 2026
+  input:
+    <<: *client
+    spm_units:
+      unit:
+        members: *members
+        is_tanf_enrolled:
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    # Applicant income exceeds 901. The model spreads the disregard
+    # over the year, so July onward counts (1,800 - 200) / 4 = 400.
+    ma_tafdc:
+      2026-06: 0.0000
+      2026-07: 501.0000
+      2026: 4_006.0000  # 6 * 501 + 2 * 500
+
+- name: Two parents and three children on aid with one earner
+  period: 2026
+  input:
+    people:
+      first: {age: 35, employment_income_before_lsr: 26_000}
+      second: {age: 36}
+      oldest: {age: 8}
+      middle: {age: 5}
+      youngest: {age: 3}
+    tax_units:
+      tax: {members: &five [first, second, oldest, middle, youngest]}
+    marital_units:
+      couple: {members: [first, second]}
+    spm_units:
+      unit: {members: *five, is_tanf_enrolled: true}
+    households:
+      home: {members: *five, state_code: MA}
+  output:
+    # (26,000 - 12 * 200) / 4 = 5,900 annually.
+    ma_tafdc_applicable_income_grant_amount: 5_900.0000
+    ma_tafdc: 9_880.0000  # 12 * 1,190 - 5,900 + 3 * 500
+
+- name: Above twice the poverty guideline only the partial disregard applies
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent: {age: 35, employment_income_before_lsr: 96_000}
+  output:
+    # (96,000 / 12 - 200) / 2 = 3,900 > 901
+    ma_tafdc_applicable_income_grant_amount: {2026-09: 3_900.0000}
+    ma_tafdc: {2026-09: 0.0000}
+
+- name: Client followed by unrelated applicant with no enrollment entry
+  period: 2026
+  input: &pair
+    people:
+      <<: *family
+      other: {age: 35, employment_income_before_lsr: 21_600}
+      big: {age: 8}
+      small: {age: 5}
+    tax_units:
+      first: {members: *members}
+      second: {members: &others [other, big, small]}
+    spm_units:
+      client: {members: *members, is_tanf_enrolled: true}
+      applicant: {members: *others}
+    households:
+      first: {members: *members, state_code: MA}
+      second: {members: *others, state_code: MA}
+  output:
+    # Client gets 12 * (901 - 400) + 1,000. Applicant income exceeds 901.
+    ma_tafdc: [7_012.0000, 0.0000]
+
+- name: Applicant followed by unrelated client
+  period: 2026
+  input:
+    <<: *pair
+    spm_units:
+      applicant: {members: *others}
+      client: {members: *members, is_tanf_enrolled: true}
+  output:
+    # Applicant fails. Client still gets 12 * (901 - 400) + 1,000.
+    ma_tafdc: [0.0000, 7_012.0000]
