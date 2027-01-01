@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.doe.high_efficiency_electric_home_rebate._home_cap import (
+    within_home_cap,
+)
 
 
 class capped_electric_stove_cooktop_range_or_oven_rebate(Variable):
@@ -19,4 +22,4 @@ class capped_electric_stove_cooktop_range_or_oven_rebate(Variable):
         cap = parameters(
             period
         ).gov.doe.high_efficiency_electric_home_rebate.cap.electric_stove_cooktop_range_or_oven
-        return min_(expenditures * percent_covered, cap)
+        return within_home_cap(tax_unit, min_(expenditures * percent_covered, cap), cap)

@@ -31,3 +31,220 @@
     md_famli_employer_pickup: [225, 0]
     payroll_tax_gross_wages: [225, 0]
     irs_gross_income: [225, 0]
+
+- name: Colorado pickup enters payroll wages and employer cost once in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    state_code: CO
+    employment_income: 100_000
+    employer_headcount: 10
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # 100,000 * 0.44% = 440 is taxable for both purposes.
+    co_famli_employer_pickup: 440.0000
+    payroll_tax_gross_wages: 100_440.0000
+    irs_gross_income: 100_440.0000
+    # 100,440 + 100,440 * 7.65% + 880 + 7,000 * 0.6% + 30,600 * 3.05%
+    # less the 440 already in wages and the state premium = 109,538.96.
+    employer_cost_of_employment: 109_538.9600
+
+- name: Colorado pickup enters income only during 2025 payroll relief
+  period: 2025
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    state_code: CO
+    employment_income: 100_000
+    employer_headcount: 10
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # 100,000 * 0.45% = 450 increases income only.
+    co_famli_employer_pickup: 450.0000
+    payroll_tax_gross_wages: 100_000.0000
+    irs_gross_income: 100_450.0000
+    # 100,000 + 7,650 + 900 + 7,000 * 0.6% + 27,200 * 3.05% = 109,421.60.
+    employer_cost_of_employment: 109_421.6000
+
+- name: Colorado pickup stays taxable when tips exceed pay in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    state_code: CO
+    employment_income: 50_000
+    tip_income: 60_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # max(50,000 - 60,000, 0) + 50,000 * 0.44% = 220.
+    co_famli_employer_pickup: 220.0000
+    payroll_tax_gross_wages: 220.0000
+    irs_gross_income: 220.0000
+
+- name: Colorado pickup stays in income when tips exceed pay in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    state_code: CO
+    employment_income: 50_000
+    tip_income: 60_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # Tips exhaust pay. Only income includes 50,000 * 0.45% = 225.
+    co_famli_employer_pickup: 225.0000
+    payroll_tax_gross_wages: 0.0000
+    irs_gross_income: 225.0000
+
+- name: Colorado has no federal pickup before 2025
+  period: 2024
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    state_code: CO
+    employment_income: 50_000
+    tip_income: 60_000
+    employer_headcount: 14
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # Before the ruling, max(50,000 - 60,000, 0) = 0 for both taxes.
+    co_famli_employer_pickup: 0.0000
+    payroll_tax_gross_wages: 0.0000
+    irs_gross_income: 0.0000
+
+- name: Colorado pickup survives tips below, at and above pay
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    people:
+      below:
+        employment_income: 50_000
+        tip_income: 49_999
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+      equal:
+        employment_income: 50_000
+        tip_income: 50_000
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+      above:
+        employment_income: 50_000
+        tip_income: 50_001
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+    tax_units:
+      t1: {members: [below]}
+      t2: {members: [equal]}
+      t3: {members: [above]}
+    households:
+      h1: {members: [below], state_code: CO}
+      h2: {members: [equal], state_code: CO}
+      h3: {members: [above], state_code: CO}
+  output:
+    # Add 50,000 * 0.44% = 220 to the remaining pay of 1, 0 and 0.
+    payroll_tax_gross_wages: [221.0000, 220.0000, 220.0000]
+    irs_gross_income: [221.0000, 220.0000, 220.0000]
+
+- name: Colorado pickup for the first worker leaves the second at the default
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    people:
+      pickup:
+        employment_income: 50_000
+        tip_income: 60_000
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+      withheld:
+        employment_income: 50_000
+        tip_income: 60_000
+        employer_headcount: 14
+    tax_units:
+      t1: {members: [pickup]}
+      t2: {members: [withheld]}
+    households:
+      h1: {members: [pickup], state_code: CO}
+      h2: {members: [withheld], state_code: CO}
+  output:
+    # No pay remains. Only the first employer pays 50,000 * 0.44% = 220.
+    payroll_tax_gross_wages: [220.0000, 0.0000]
+    irs_gross_income: [220.0000, 0.0000]
+
+- name: Colorado pickup for the second worker leaves the first at the default
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.tax_exempt.tax_exempt_reform.tax_exempt_reform
+  input:
+    gov.contrib.tax_exempt.in_effect: true
+    gov.contrib.tax_exempt.overtime.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.overtime.income_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.payroll_tax_exempt: true
+    gov.contrib.tax_exempt.tip_income.income_tax_exempt: true
+    gov.simulation.employer_payroll_tax_incidence.employee_share: 0
+    people:
+      withheld:
+        employment_income: 50_000
+        tip_income: 60_000
+        employer_headcount: 14
+      pickup:
+        employment_income: 50_000
+        tip_income: 60_000
+        employer_headcount: 14
+        employer_state_payroll_premium_deduction_share: 0
+    tax_units:
+      t1: {members: [withheld]}
+      t2: {members: [pickup]}
+    households:
+      h1: {members: [withheld], state_code: CO}
+      h2: {members: [pickup], state_code: CO}
+  output:
+    # No pay remains. Only the second employer pays 50,000 * 0.44% = 220.
+    payroll_tax_gross_wages: [0.0000, 220.0000]
+    irs_gross_income: [0.0000, 220.0000]

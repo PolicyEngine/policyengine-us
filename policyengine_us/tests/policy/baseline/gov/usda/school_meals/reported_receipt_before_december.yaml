@@ -509,8 +509,9 @@
         <<: *ga_unit
         receives_snap: *through_may
         school_meal_categorical_eligibility_months: 3
-  # October through December overlap July through December, 6 * 89.85.
-  output: {<<: *income, school_meal_categorical_eligibility_months: 3}
+  # SNAP from January ends the 2024 limits, whatever months are entered, and
+  # $38,471 is below the July 2025 limit, 12 * 89.85.
+  output: {<<: *bridge, school_meal_categorical_eligibility_months: 3}
 
 - <<: *ga
   name: Georgia without an entry for prior approval.
@@ -686,9 +687,9 @@
     households:
       h1: {members: [p1, c1], state_code: GA}
       h2: {members: [p2, c2], state_code: GA}
-  # July through December by income, 6 * 89.85. March through June by SNAP and
-  # July through December by income, (4 + 6) * 89.85.
-  output: {school_meal_net_subsidy: [539.10, 898.50]}
+  # SNAP from January ends the 2024 limits, 12 * 89.85. March through June by SNAP
+  # and July through December by income, (4 + 6) * 89.85.
+  output: {school_meal_net_subsidy: [1078.20, 898.50]}
 
 - <<: *oh
   name: Months entered for one Ohio family leave two others' 2024 discounts alone.
@@ -713,3 +714,33 @@
       h3: {members: [p3, c3], state_code: OH}
   # No receipt, receipt after the freeze, and January: 4 * $30 + $14.
   output: {acp: [0, 0, 134]}
+
+- <<: *fl
+  name: Florida entered months take the place of spring SNAP.
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, receives_snap: *through_may, school_meal_categorical_eligibility_months: 3}
+  # 3 entered months * 89.85.
+  output: {school_meal_net_subsidy: 269.55}
+
+- <<: *fl
+  name: Florida families between two years' income limits with January SNAP, or May and August TANF.
+  input:
+    people:
+      p1: &between {age: 39, employment_income: 38_600}
+      c1: *child
+      p2: *between
+      c2: *child
+    spm_units:
+      u1: {<<: *ga_unit, members: [p1, c1], receives_snap: *january}
+      u2:
+        <<: *ga_unit
+        members: [p2, c2]
+        receives_tanf: {<<: *never, 2025-05: true, 2025-08: true}
+    households: {h1: *h1, h2: *h2}
+  # Above $37,814 through June, below $39,128 from July: reduced-price meals are
+  # (2.07 + 4.03 - 0.81) * 15 = 79.35 a month. SNAP through June, then reduced,
+  # 6 * 89.85 + 6 * 79.35. Nothing through April, TANF in May, June and August
+  # through December, reduced in July, 7 * 89.85 + 79.35.
+  output: {school_meal_net_subsidy: [1015.20, 708.30]}

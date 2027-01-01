@@ -47,6 +47,16 @@ def sc_liheap_award(spm_unit, period, parameters, amounts, fuel_amount):
     # energy in the form of rent", so the energy part of the rent counts too.
     cost = add(spm_unit, period, p.energy_cost_sources)
     high_burden = (cost > 0) & (cost >= income * p.burden_rate)
+    if period.start.year >= 2026:
+        # "20% or more of income": whole cents, so that exactly 20% counts.
+        bills = [
+            np.rint(spm_unit(source, period).astype(np.float64) * 100)
+            for source in p.energy_cost_sources
+        ]
+        cost_cents = np.sum(bills, axis=0)
+        income_cents = np.rint(income.astype(np.float64) * 100)
+        rate = np.rint(p.burden_rate * 1_000_000)
+        high_burden = (cost_cents > 0) & (cost_cents * 1_000_000 >= income_cents * rate)
     a = amounts
     amount = (
         a.base

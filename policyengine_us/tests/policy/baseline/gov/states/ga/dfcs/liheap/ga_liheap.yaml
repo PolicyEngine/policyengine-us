@@ -897,7 +897,7 @@
     ga_liheap: [500, 0, 0, 0]
 
 # FY2027 (period 2027). A size 1 kerosene household with $13,000 income is in Level I
-# (FY2026 matrix step 1: $0 - $13,589, carried into FY2027 with no newer matrix).
+# (FY2027 matrix step 1: $0 - $14,127).
 # Step 2 OIL pays $810, and kerosene takes the OIL amount (Tallatoona CAP lists
 # kerosene as an eligible primary heating source). The kerosene bill is read from
 # fuel_oil_expense. FY2027 plan item 2.1 (page 8) sets the limit at 60% of state
