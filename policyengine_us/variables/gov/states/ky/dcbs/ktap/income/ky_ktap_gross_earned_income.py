@@ -1,7 +1,29 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
+)
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+
+
+def is_clear_member(person, year):
+    """Count income for the head and the spouse in a clear case.
+
+    Everyone else keeps the earlier result, such as a pupil, whose earnings
+    are disregarded, and the whole household when a grown child could have
+    been classified as the spouse.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    possible_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    return (head | spouse) & ~home.any(possible_child)
 
 
 class ky_ktap_gross_earned_income(Variable):
@@ -11,7 +33,8 @@ class ky_ktap_gross_earned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=155",
+        # PDF pages 151, 155
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=151",
         # PDF pages 8, 13-14
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8",
         # PDF pages 8, 13-14
@@ -40,6 +63,15 @@ class ky_ktap_gross_earned_income(Variable):
                 "sstb_self_employment_income_before_lsr",
             ),
         )
+        # MS 2770, revised September 1, 2021: farming is self-employment.
+        if period.start >= (2021, 9, 1):
+            profit = farm_and_partnership_profit(person, period.this_year)
+            if np.any(profit > 0):
+                # An entered monthly total already holds the profit.
+                counted = is_clear_member(person, period.this_year) & ~reported(
+                    person, "tanf_gross_earned_income", period
+                )
+                earnings = earnings + where(counted, profit, 0) / MONTHS_IN_YEAR
         # The TANF input is a monthly estimate. Round before adding members' earnings.
         return where(member & ~excluded, np.floor(earnings + 0.5), 0)
 

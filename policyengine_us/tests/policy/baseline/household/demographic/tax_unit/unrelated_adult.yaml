@@ -23,7 +23,7 @@
     is_tax_unit_spouse: [false, false]
     is_tax_unit_dependent: [false, true]
     filing_status: SINGLE
-    ca_eitc: 208.08  # 3200 * 7.65% * 85%
+    ca_eitc: 206  # FTB 3514 table, $3,151 to $3,200: 3,175.50 * 7.65% * 85% = 206.49
 
 # Texas, 2025. Single tax = 1192.50 + (40000 - 15750 - 11925) * 12%
 # = 2671.50. The other dependent credit reduces it by 500 to 2171.50.
@@ -127,7 +127,7 @@
     is_tax_unit_spouse: [false, true]
     is_tax_unit_dependent: [false, false]
     filing_status: JOINT
-    ca_eitc: 289.10  # (3200 + 1246) * 7.65% * 85%
+    ca_eitc: 288  # FTB 3514 table, $4,401 to $4,450: 4,425.50 * 7.65% * 85% = 287.77
 
 - name: A - Both marked related
   period: 2026
