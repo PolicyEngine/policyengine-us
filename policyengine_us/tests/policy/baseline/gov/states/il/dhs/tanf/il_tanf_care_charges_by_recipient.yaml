@@ -969,11 +969,11 @@
     <<: *mixed_pair
     people:
       parent: *parent
-      younger: {<<: *sharing_child, age: {2026: 12}}
-      older: {<<: *sharing_child, age: {2026: 13}}
+      younger: {<<: *young, shares_childcare_bill: {2026: true}, age: {2026: 12}}
+      older: {<<: *young, shares_childcare_bill: {2026: true}, age: {2026: 13}}
       other_parent: *parent
-      other_younger: *sharing_child
-      other_older: {<<: *sharing_child, age: {2026: 14}}
+      other_younger: {<<: *young, shares_childcare_bill: {2026: true}}
+      other_older: {<<: *teen_without_charge, shares_childcare_bill: {2026: true}}
     spm_units:
       first: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2026: 4199.76}}
       second: {<<: *unit, members: *others, spm_unit_pre_subsidy_childcare_expenses: {2026: 4200.24}}
