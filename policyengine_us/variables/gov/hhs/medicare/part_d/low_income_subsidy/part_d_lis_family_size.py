@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+from policyengine_us.variables.household.demographic.person._support_figures import (
+    support_figures,
+)
 
 
 class part_d_lis_family_size(Variable):
@@ -11,9 +17,21 @@ class part_d_lis_family_size(Variable):
     documentation = (
         "The person, a spouse living with them, and relatives living with "
         "them who depend on the person or spouse for at least half of their "
-        "support, approximated by the dependents on the couple's tax "
-        "returns: a joint return's dependents count once, and when the "
-        "spouses file separately, the dependents on both returns count."
+        "support. Tax dependents on either spouse's return approximate "
+        "support, except that a dependent whose support costs or share are "
+        "entered counts only if the filer pays at least half. On separate "
+        "returns the model has no entry for what the other spouse pays. "
+        "Identified nonrelatives and dependents living apart from the head "
+        "of the return are excluded, even if they live with the head's "
+        "spouse. A cousin entered as unrelated for tax purposes is excluded "
+        "too, although this rule counts one. Known exclusions reduce an "
+        "entered dependent count to no less than zero. Unlisted dependents "
+        "remain with the filer. A child at home who is nobody's dependent, "
+        "such as one who files their own return, counts when "
+        "parent_provides_over_half_of_support is true: for the parent in "
+        "parent_1_id, or the one in parent_2_id if the first lives elsewhere. "
+        "To override the estimate, supply the family size for everyone in "
+        "the simulation. Core fills omitted entries with zero."
     )
     definition_period = YEAR
     reference = (
@@ -22,10 +40,42 @@ class part_d_lis_family_size(Variable):
     )
 
     def formula(person, period, parameters):
-        # Each tax unit's dependents count once, through the unit's head: on a
-        # joint return the couple has one head, and spouses who file
-        # separately each head their own return.
         head = person("is_tax_unit_head", period)
+        dependent = person("is_tax_unit_dependent", period)
+        related = person("is_related_to_head_or_spouse", period)
+        household = person.household.reference_entity.members_entity_id
+        unique_head = person.tax_unit.sum(head) == 1
+        head_home = person.tax_unit.sum(where(head, household, 0))
+        # Assign each dependent once, even on a joint return. Keep any
+        # unitemized dependent count with the head of the return.
         dependents = person.tax_unit("tax_unit_dependents", period)
-        size = _ssi_couple_total(person, period, 1 + where(head, dependents, 0))
+        # Exactly half is enough. Without support figures a dependent counts.
+        p = parameters(period).gov.hhs.medicare.part_d.low_income_subsidy.eligibility
+        share = person(
+            "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
+        )
+        _, support_costs, _ = support_figures(person, period)
+        under_supported = ((share > 0) | (support_costs > 0)) & (
+            share < p.min_support_share
+        )
+        excluded = dependent & ((household != head_home) | ~related | under_supported)
+        supported = where(
+            head & unique_head, max_(0, dependents - person.tax_unit.sum(excluded)), 0
+        )
+        # Not modeled: counting a relative for the head's spouse when those two
+        # live together in a second home.
+
+        # Assign a supported child who is nobody's dependent to one parent at
+        # home, so a couple counts the child once.
+        first, second = co_resident_parent_indices(person, period)
+        parent = where(first >= 0, first, second)
+        supported_child = (
+            person("parent_provides_over_half_of_support", period)
+            & ~dependent
+            & (parent >= 0)
+        )
+        supported = supported + np.bincount(
+            parent[supported_child], minlength=person.count
+        )
+        size = _ssi_couple_total(person, period, 1 + supported)
         return size.astype(int)

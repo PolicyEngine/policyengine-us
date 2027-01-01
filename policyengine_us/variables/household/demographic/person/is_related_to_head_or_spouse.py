@@ -27,11 +27,18 @@ class is_related_to_head_or_spouse(Variable):
     Benefit programs that read this variable have their own lists of
     relatives. Montana's TANF rule, for example, counts a first cousin. Set
     the value for the program being studied.
+
+    Medicare Extra Help counts relatives by blood, adoption or marriage,
+    including a supported cousin at home. When modeling taxes as well, keep
+    the tax relationship here and supply part_d_lis_family_size for every
+    person if the Extra Help definition gives a different family size.
     """
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/152#c_2",
         "https://www.law.cornell.edu/uscode/text/26/152#d_2",
         "https://www.law.cornell.edu/uscode/text/26/152#f_1",
+        "https://secure.ssa.gov/poms.nsf/lnx/0603010038",
+        "https://www.law.cornell.edu/uscode/text/26/2#b_3",
         # ARM 37.78.103, "specified caretaker relative".
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.103",
     )

@@ -1,0 +1,13 @@
+description: Medicare uses this share as the minimum support for counting a relative in family size under the Part D Low-Income Subsidy program.
+values:
+  2006-01-01: 0.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Medicare Part D low-income subsidy minimum support share
+  reference:
+    - title: 42 CFR § 423.772 - Definitions (Family size)
+      href: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.772
+    - title: SSA POMS HI 03020.055.C.1 - Family size
+      href: https://secure.ssa.gov/poms.nsf/lnx/0603020055

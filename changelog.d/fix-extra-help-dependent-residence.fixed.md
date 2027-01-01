@@ -1,0 +1,1 @@
+Exclude known nonresident and unrelated tax dependents when estimating Medicare Extra Help family size. Exclude dependents whose entered support is under half, and count a supported child at home who files their own return.
