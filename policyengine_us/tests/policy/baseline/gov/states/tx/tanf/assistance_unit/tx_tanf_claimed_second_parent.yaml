@@ -86,8 +86,9 @@
       <<: *people
       a: &earner {<<: *head, employment_income: 3600}
   output:
-    # (300 - 120) * 0.67 = 120.60. 9 * 297.40 + 3 * 304.40
-    tx_regular_tanf: 3589.8000
+    # 300 - 120 = 180. Part A counts 120 < 206. Under § 372.409(a)(2),
+    # Part B counts 18 for four months, then 180.
+    tx_regular_tanf: 3525.0000  # 4 * (418 - 18) + 5 * (418 - 180) + 3 * (425 - 180)
 
 - name: First head earns 300 monthly, separate returns
   absolute_error_margin: 0.001
@@ -98,7 +99,8 @@
       <<: *filers
       a: *earner
   output:
-    tx_regular_tanf: 3589.8000  # After 120.60 monthly, 9 * 297.40 + 3 * 304.40
+    # 300 - 120 = 180. Part A counts 120 < 206.
+    tx_regular_tanf: 3525.0000  # 4 * (418 - 18) + 5 * (418 - 180) + 3 * (425 - 180)
 
 - name: Claimed parent earns 300 monthly
   absolute_error_margin: 0.001
@@ -109,7 +111,8 @@
       <<: *people
       b: {<<: *claimed, employment_income: 3600}
   output:
-    tx_regular_tanf: 3589.8000  # (300 - 120) * 0.67 = 120.60. 9 * 297.40 + 3 * 304.40
+    # 300 - 120 = 180. Part A counts 120 < 206.
+    tx_regular_tanf: 3525.0000  # 4 * (418 - 18) + 5 * (418 - 180) + 3 * (425 - 180)
 
 - name: Second head earns 300 monthly, separate returns
   absolute_error_margin: 0.001
@@ -120,7 +123,8 @@
       <<: *filers
       b: {<<: *second_head, employment_income: 3600}
   output:
-    tx_regular_tanf: 3589.8000  # After 120.60 monthly, 9 * 297.40 + 3 * 304.40
+    # 300 - 120 = 180. Part A counts 120 < 206.
+    tx_regular_tanf: 3525.0000  # 4 * (418 - 18) + 5 * (418 - 180) + 3 * (425 - 180)
 
 - name: Head earns 428 monthly, just below the need limit
   absolute_error_margin: 0.001
@@ -131,8 +135,8 @@
       <<: *people
       a: &near_limit {<<: *head, employment_income: 5136}
   output:
-    # (428 - 120) * 2/3 = 205.33 < 824/4. Grant counts 308 * 0.67 = 206.36.
-    tx_regular_tanf: 2560.6800  # 9 * 211.64 + 3 * 218.64
+    # 428 - 120 = 308. Part A counts 205.33 < 206.
+    tx_regular_tanf: 1552.0000  # 4 * (418 - 30), then 308 > 206
 
 - name: First head earns 428 monthly, separate returns
   absolute_error_margin: 0.001
@@ -143,7 +147,8 @@
       <<: *filers
       a: *near_limit
   output:
-    tx_regular_tanf: 2560.6800  # 205.33 < 206. After 206.36, 9 * 211.64 + 3 * 218.64
+    # 428 - 120 = 308. Part A counts 205.33 < 206.
+    tx_regular_tanf: 1552.0000  # 4 * (418 - 30), then 308 > 206
 
 - name: Head earns 429 monthly, exactly at the need limit
   period: 2026
@@ -155,7 +160,7 @@
   output:
     tx_regular_tanf: 0.0000  # (429 - 120) * 2/3 = 206, which fails the strict limit.
 
-- name: Head earns 350 monthly, deduction timing remains open under issue 12900
+- name: Head earns 350 monthly
   absolute_error_margin: 0.001
   period: 2026
   input:
@@ -164,10 +169,8 @@
       <<: *people
       a: {<<: *head, employment_income: 4200}
   output:
-    # Model counts 230 * 0.67 = 154.10. 9 * 263.90 + 3 * 270.90.
-    # In the 326 to 363.75 band this is further from the legal grant than 2137.80.
-    # Law gives 4 * (418 - 23) = 1580, then 230 exceeds 206 from May.
-    tx_regular_tanf: 3187.8000
+    # 350 - 120 = 230. Part A counts 153.33 < 206.
+    tx_regular_tanf: 1580.0000  # 4 * (418 - 23), then 230 > 206
 
 - name: Neither parent ID supplied
   period: 2026
