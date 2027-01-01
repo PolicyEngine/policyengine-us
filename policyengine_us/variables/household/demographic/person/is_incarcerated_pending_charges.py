@@ -12,6 +12,8 @@ class is_incarcerated_pending_charges(Variable):
         "through an Exchange."
     )
     definition_period = MONTH
+    # Count reported months without carrying a true input into later months.
+    calculate_output = calculate_output_add
     reference = (
         "https://uscode.house.gov/us/usc/t42/s18032/#f-1-B",
         "https://www.ecfr.gov/current/title-45/section-155.305#p-155.305(a)(2)",
