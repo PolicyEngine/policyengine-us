@@ -125,6 +125,7 @@ jobs:
           python-version: 3.14
       - name: Test guard without importing the country model
         if: steps.head.outputs.current == 'true'
+        timeout-minutes: 10
         env:
           RELEASE_LOCK_REAL_UV: "1"
         run: python -m unittest discover -s .github/tests -p 'test_release_*.py' -v
