@@ -70,7 +70,15 @@ class md_529_deduction(Variable):
 
         # IRC 152(c)(3), (d)(1)(B). When neither adult can be a qualifying
         # child, only the one below the income limit can be a dependent.
-        inferred = ~joint & ~tax_unit("tax_unit_roles_supplied", period)
+        # An entered role or head flag says who files instead.
+        role = members("tax_unit_role_input", period)
+        has_role = tax_unit.any(role != role.possible_values.UNSPECIFIED)
+        # Flags that name the filers don't need everybody's role. A return
+        # whose flags name no filer still does, and stops without them.
+        named = tax_unit.any(first) & (~joint | tax_unit.any(second))
+        if (has_role & ~named).any():
+            tax_unit("tax_unit_roles_supplied", period)
+        inferred = ~joint & ~has_role
         if has_input_for_period(members.simulation, "is_tax_unit_head", period):
             inferred = inferred & ~tax_unit.any(first)
         candidates = head_or_spouse_candidates(members, period)
@@ -82,10 +90,16 @@ class md_529_deduction(Variable):
         possible_child = (members("age", period) < age_limit) | members(
             "is_permanently_and_totally_disabled", period
         )
+        # The filer's parent, or somebody who isn't related to the filer, isn't
+        # the filer. Such an entry for one of the two says that the other files.
+        not_filer = members("is_parent_of_filer_or_spouse", period) | ~members(
+            "is_related_to_head_or_spouse", period
+        )
+        shown = tax_unit.sum(candidates & not_filer) == 1
         check_income = (
             inferred
             & (tax_unit.sum(candidates) == 2)
-            & ~tax_unit.any(candidates & possible_child)
+            & (shown | ~tax_unit.any(candidates & possible_child))
         )
         if check_income.any():
             below = meets_qualifying_relative_income_test(
@@ -98,8 +112,9 @@ class md_529_deduction(Variable):
             )
             identified = check_income & (tax_unit.sum(candidates & below) == 1)
             use_income = tax_unit.project(identified)
-            head = where(use_income, candidates & ~below, head)
-            counts = where(use_income & candidates & below, 0, counts)
+            dependent = where(tax_unit.project(shown), not_filer, below)
+            head = where(use_income, candidates & ~dependent, head)
+            counts = where(use_income & candidates & dependent, 0, counts)
 
         # Section 10-208(o)(2)(i) assigns the subtraction to the contributor.
         # Only remove a dependent's contribution from an unexplained total
