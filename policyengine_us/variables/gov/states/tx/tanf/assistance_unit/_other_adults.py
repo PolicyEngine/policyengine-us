@@ -46,6 +46,7 @@ def other_adults(person, period, parameters):
     # rules out parenthood, and a named parent still takes precedence.
     count_entered = has_answer(person, "own_children_in_household", year)
     parent_entered = has_answer(person, "is_parent", year)
+    reported_parent = parent_entered & person("is_parent", year)
     blank = ~count_entered & ~parent_entered
     no_children = ((own_children == 0) & count_entered) | (
         ~count_entered & parent_entered & ~person("is_parent", year)
@@ -112,9 +113,8 @@ def other_adults(person, period, parameters):
             & available
         )
 
-    partner = person.spm_unit.any(
-        person("is_unmarried_partner_of_household_head", year)
-    )
+    individual_partner = person("is_unmarried_partner_of_household_head", year)
+    partner = person.spm_unit.any(individual_partner)
     claims_child = np.zeros(person.count, dtype=bool)
     is_named = np.zeros(person.count, dtype=bool)
     open_child = np.zeros(person.count, dtype=bool)
@@ -152,7 +152,11 @@ def other_adults(person, period, parameters):
         older_filer = youngest[member] - age[member] >= CO_PARENT_AGE_GAP
         young = (years_older < CO_PARENT_AGE_GAP) & older_filer
         too_young = (years_older < PARENT_AGE_GAP) | (
-            young & (youngest[member] - age >= CO_PARENT_AGE_GAP) & (own_children <= 0)
+            young
+            & (youngest[member] - age >= CO_PARENT_AGE_GAP)
+            & (own_children <= 0)
+            & ~reported_parent
+            & ~individual_partner
         )
         grandparent = (
             (age - oldest[member] >= GRANDPARENT_AGE_GAP)

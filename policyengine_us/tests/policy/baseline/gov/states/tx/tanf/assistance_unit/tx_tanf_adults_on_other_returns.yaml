@@ -680,3 +680,48 @@
     # A-221, H1101 Part A and C-111. (250 + 1000 - 240)×2/3 > 206.
     tx_regular_tanf: 0.0000
     tx_tanf_outside_adult: {2026-01: [false, false, false]}
+
+- name: Parent evidence from a partner 15 years older than the child
+  period: 2026
+  input: &young_pair
+    <<: *home
+    people: &young_people
+      parent: {age: 40, person_id: 1, employment_income: 2880, is_parent: true}
+      child: {<<: *child, age: 7}
+      adult: {age: 22, employment_income: 10800, is_parent: true, is_unmarried_partner_of_household_head: true}
+  output:
+    # A-221 and H1101 Part A. (240 + 900 - 240)×2/3 = 600 > 206.
+    tx_regular_tanf: 0.0000
+    tx_tanf_outside_adult: {2026-01: [false, false, false]}
+
+- name: Parent evidence cannot override an age gap of 11
+  period: 2026
+  input:
+    <<: *young_pair
+    people:
+      <<: *young_people
+      child: {<<: *child, age: 11}
+  output:
+    tx_tanf_outside_adult: {2026-01: [false, false, true]}
+
+- name: Parent evidence from is_parent alone at an age gap of 12
+  period: 2026
+  input:
+    <<: *young_pair
+    people:
+      <<: *young_people
+      child: {<<: *child, age: 10}
+      adult: {age: 22, employment_income: 10800, is_parent: true}
+  output:
+    tx_tanf_outside_adult: {2026-01: [false, false, false]}
+
+- name: Parent evidence from the partner flag alone at an age gap of 13
+  period: 2026
+  input:
+    <<: *young_pair
+    people:
+      <<: *young_people
+      child: {<<: *child, age: 9}
+      adult: {age: 22, employment_income: 10800, is_unmarried_partner_of_household_head: true}
+  output:
+    tx_tanf_outside_adult: {2026-01: [false, false, false]}
