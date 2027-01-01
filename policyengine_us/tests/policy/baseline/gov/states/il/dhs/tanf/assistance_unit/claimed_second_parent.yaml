@@ -2202,3 +2202,51 @@
     households: {first: *cook, second: *alone_house}
   output:
     il_tanf: {2018-09: [218.0000, 0.0000]}
+
+# PM 10-04-04: 1,700 + 1,100 - 994 - 3 x 456 = 438 is above the child's 342,
+# and from October 408 is above 350. Nothing is left.
+- name: Hidden disability benefit counts toward parent liability before the entered total
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &liable_parent {<<: *filer, age: 45, social_security_disability_reported: 20400, taxable_private_pension_income: 13200}
+      child: *five
+      other: *ss_total
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+- name: Hidden disability benefit counts toward parent liability after the entered total
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *ss_total, filer: *liable_parent, child: *five}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+# 1,700 + 762 - 994 - 1,368 = 100 through September and 70 from October:
+# 9 x (342 - 100) + 3 x (350 - 70) = 3,018.
+- name: Hidden disability benefit counts once toward a small parent liability
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: {<<: *liable_parent, taxable_private_pension_income: 9144}
+      child: *five
+      other: *ss_total
+  output:
+    il_tanf: [3018.0000, 0.0000]
+
+# Both parents are outside: 2,600 + 500 is below 2 x 994 + 3 x 617. The hidden
+# benefit of the claimed parent leaves the case open, so nothing comes back.
+- name: Hidden disability benefits of both parents leave no parent liability
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: {<<: *filer, age: 35, meets_ssi_disability_criteria: true, social_security_disability_reported: 31200}
+      partner: {<<: *claimed_partner, social_security_disability_reported: 6000}
+      child: *shared_five
+      other: *ss_total
+  output:
+    il_tanf: [4128.0000, 0.0000]
