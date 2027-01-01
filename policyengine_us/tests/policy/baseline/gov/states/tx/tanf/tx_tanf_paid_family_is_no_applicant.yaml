@@ -364,3 +364,108 @@
   output:
     # 244×10% = 24.40. 331 + 4×(331 - 24) + 4×331 + 3×336.
     tx_regular_tanf: 3891
+
+# A-1425.3 and C-111. With aid continuing in 2025, four uses leave
+# 364 - 120 = 244 > 163 in February through May. 5×331 + 3×336 = 2663.
+# The other home has no wages, so receives 9×331 + 3×336 = 3987.
+- name: Own count from November 2024 alone.
+  period: 2026
+  input: &prior_home
+    <<: *home
+    people:
+      parent: &nov24
+        <<: *through_november
+        tx_tanf_disregard_months_used: {2024-11: 4}
+      child: *young
+    spm_units:
+      one: {members: [parent, child], is_tanf_enrolled: {2025: true}}
+  output:
+    tx_regular_tanf: 2663
+
+- name: Own count from December 2024 alone.
+  period: 2026
+  input:
+    <<: *prior_home
+    people:
+      parent: &dec24 {<<: *nov24, tx_tanf_disregard_months_used: {2024-12: 4}}
+      child: *young
+  output:
+    tx_regular_tanf: 2663
+
+- name: Own count from November 2024 before another family's zero.
+  period: 2026
+  input: &prior_first
+    people: &prior_people {p1: *nov24, c1: *young, p2: *december_zero, c2: *child}
+    spm_units: {one: &enrolled {<<: *one, is_tanf_enrolled: {2025: true}}, two: *two}
+    tax_units: {one: *one, two: *two}
+    households: {one: *h1, two: *h2}
+  output:
+    tx_regular_tanf: [2663, 3987]
+
+- name: Own count from November 2024 after another family's zero.
+  period: 2026
+  input: &prior_last
+    people: &reverse_people {p2: *december_zero, c2: *child, p1: *nov24, c1: *young}
+    spm_units: {two: *two, one: *enrolled}
+    tax_units: {two: *two, one: *one}
+    households: {two: *h2, one: *h1}
+  output:
+    tx_regular_tanf: [3987, 2663]
+
+- name: Own count from December 2024 before another family's zero.
+  period: 2026
+  input:
+    <<: *prior_first
+    people: {<<: *prior_people, p1: *dec24}
+  output:
+    tx_regular_tanf: [2663, 3987]
+
+- name: Own count from December 2024 after another family's zero.
+  period: 2026
+  input:
+    <<: *prior_last
+    people: {<<: *reverse_people, p1: *dec24}
+  output:
+    tx_regular_tanf: [3987, 2663]
+
+- name: Own count exactly 24 months before January still counts.
+  period: 2026
+  input:
+    <<: *prior_first
+    people:
+      <<: *prior_people
+      p1: {<<: *nov24, tx_tanf_disregard_months_used: {2024-01: 4}}
+  output:
+    tx_regular_tanf: [2663, 3987]
+
+- name: Own count 23 months before January still counts.
+  period: 2026
+  input:
+    <<: *prior_first
+    people:
+      <<: *prior_people
+      p1: {<<: *nov24, tx_tanf_disregard_months_used: {2024-02: 4}}
+  output:
+    tx_regular_tanf: [2663, 3987]
+
+- name: Own count 25 months before January falls outside the history.
+  period: 2026
+  input:
+    <<: *prior_first
+    people:
+      <<: *prior_people
+      p1: {<<: *nov24, tx_tanf_disregard_months_used: {2023-12: 4}}
+  output:
+    # With four deductions, 3987 - 4×floor(244×10%) = 3891.
+    tx_regular_tanf: [3891, 3987]
+
+- name: Own count reset to zero by the same worker starts a new period.
+  period: 2026
+  input:
+    <<: *prior_last
+    people:
+      <<: *reverse_people
+      p1: {<<: *nov24, tx_tanf_disregard_months_used: {2024-12: 4, 2025-11: 0}}
+  output:
+    # 3987 - 4×24 = 3891.
+    tx_regular_tanf: [3987, 3891]

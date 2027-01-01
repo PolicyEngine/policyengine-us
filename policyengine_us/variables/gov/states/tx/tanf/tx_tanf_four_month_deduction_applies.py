@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class tx_tanf_four_month_deduction_applies(Variable):
@@ -9,8 +10,8 @@ class tx_tanf_four_month_deduction_applies(Variable):
     defined_for = StateCode.TX
     documentation = (
         "True in a month with wages above the work expense if nobody in the "
-        "unit reports used months of the 90% deduction from January of last year "
-        "through next January, TANF receipt is the same in all twelve months, "
+        "unit has a positive last count in the two preceding years or reports "
+        "used months this year or next January, TANF receipt is the same in all twelve months, "
         "everybody with such wages is in the certified group or an adult outside "
         "it (tx_tanf_outside_adult), and no other filer is unlikely to be a parent "
         "(tx_tanf_has_unsettled_adult)."
@@ -30,16 +31,17 @@ class tx_tanf_four_month_deduction_applies(Variable):
             "tx_tanf_eligible_parent", period
         )
         months = period.this_year.get_subperiods(MONTH)
-        # A blank count and a zero count look alike, so only a positive one
-        # shows used months. December's use shows in next January's count. A
-        # count of last year can still matter in January: the fixed period
-        # lasts twelve months, and four used months bar the deduction until
-        # twelve months after the aid is denied. Read every month, because an
-        # entry of somebody else stores zero for all who leave that month out.
+        # A-1425.3: four uses can bar the deduction until twelve months
+        # after denial. Only the worker's own zero starts a new period.
         name = "tx_tanf_disregard_months_used"
-        counted = person(name, months[-1].offset(1)) > 0
-        for back in range(1, MONTHS_IN_YEAR + 1):
-            counted = counted | (person(name, months[0].offset(-back)) > 0)
+        counted = np.zeros(person.count, dtype=bool)
+        for back in range(2 * MONTHS_IN_YEAR, 0, -1):
+            prior = months[0].offset(-back)
+            entered = reported(person, name, prior)
+            if entered.any():
+                counted = where(entered, person(name, prior) > 0, counted)
+        # December's use shows in next January's count.
+        counted = counted | (person(name, months[-1].offset(1)) > 0)
         received = np.zeros(spm_unit.count)
         for month in months:
             counted = counted | (person(name, month) > 0)
