@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.sc.dss.ccap._reported_person_input import (
     reported_person_input,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class sc_ccap(Variable):
@@ -26,7 +30,15 @@ class sc_ccap(Variable):
         reported = reported_person_input(person, "pre_subsidy_childcare_expenses", year)
         expenses = max_(person("pre_subsidy_childcare_expenses", year), 0)
         in_care = person("sc_ccap_in_care", period)
-        payer = person("is_tax_unit_head_or_spouse", year) & ~in_care
+        # An unpriced child can name a parent claimed on the other parent's
+        # return. A dependent unable to care for themselves reports own care.
+        linked_parent = is_parent_of_child_in_spm_unit(
+            person, year, in_care & ~reported & has_parent_ids(person, year)
+        )
+        payer = (
+            person("is_tax_unit_head_or_spouse", year)
+            | (linked_parent & ~person("is_incapable_of_self_care", year))
+        ) & ~in_care
         payer_bill = spm_unit.sum(where(payer & reported, expenses, 0))
         reported = reported & ~payer
 

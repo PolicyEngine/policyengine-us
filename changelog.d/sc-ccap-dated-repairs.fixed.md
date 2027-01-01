@@ -1,0 +1,1 @@
+South Carolina child care scholarships count a family bill paid by a dependent parent whom the child identifies.
