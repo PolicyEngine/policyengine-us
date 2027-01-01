@@ -234,6 +234,19 @@
   output:
     dc_self_employment_loss_addition: [0, 0, 0, 0, 0, 15_000]
 
+- name: One spouse enters zero and the other enters a counted rental loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      first: {age: 45, employment_income: 80_000, self_employment_income: -21_000, dc_d30_deducted_loss: 0}
+      second: {age: 45, rental_income: -9_000, dc_d30_deducted_loss: 9_000}
+  output:
+    dc_self_employment_loss_addition: [0, 9_000]
+    # 80,000 - 21,000 and -9,000 + 9,000.
+    dc_agi: [59_000, 0]
+
 - name: A landlord beside a family that enters its limited business loss
   period: 2025
   absolute_error_margin: 0.01

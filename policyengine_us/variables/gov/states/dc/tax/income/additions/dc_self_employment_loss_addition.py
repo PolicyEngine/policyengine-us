@@ -47,7 +47,8 @@ class dc_self_employment_loss_addition(Variable):
             person.tax_unit("limited_business_loss", period), loss_ald
         )
         # Net income alone cannot establish D-30 liability. Keep this estimate
-        # until every filer with a net loss has reported qualifying losses.
+        # until every filer with a net self-employment loss has an entry. Any other
+        # loss left blank adds nothing.
         effective_loss = min_(loss_taxunit, business_loss_in_ald)
         p = parameters(period).gov.states.dc.tax.income.additions
         addition_taxunit = max_(0, effective_loss - p.self_employment_loss.threshold)
