@@ -1038,7 +1038,7 @@
     # 3 × $21,640 = $64,920. Renewal uses 85% × 68% × $198,211 = $114,565.958.
     dc_ccsp_income_eligible: {2026-01: [true, false, true, false]}
 
-- name: The 151 percent fee step with and without an excluded pension
+- name: Incomes around 151 percent pay the fee of the row above 150 percent
   period: 2026
   absolute_error_margin: 0.02
   input:
@@ -1089,8 +1089,9 @@
       home5: {members: [mother5, baby5, older5, grandma5], state_code: DC}
       home6: {members: [mother6, baby6, older6, grandma6], state_code: DC}
   output:
-    # 120 × ($98.65 + $63), less 120 × ($1.85 + $1.92) from 151% of $27,320.
-    dc_child_care_subsidies: [19398, 18945.6, 18945.6, 19398, 18945.6, 18945.6]
+    # Even $41,253.19 exceeds 150% of $27,320 ($40,980), excluding pensions.
+    # 120 × ($98.65 + $63) − 120 × ($1.85 + $1.92) = $19,398 − $452.40.
+    dc_child_care_subsidies: [18945.6, 18945.6, 18945.6, 18945.6, 18945.6, 18945.6]
 
 - name: Free, omitted, negative zero and paid pupil places beside an excluded pension
   period: 2026

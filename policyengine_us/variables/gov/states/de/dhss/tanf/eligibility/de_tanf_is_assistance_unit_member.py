@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 # These gaps in age stand in for a relationship that wasn't entered. They aren't
@@ -102,18 +103,22 @@ def on_ssi(person, period):
 def unit_places(person, period, parameters):
     """Who is outside the assistance unit, and whose place the entries leave open.
 
-    The first result is who is left out: a person on SSI and a grown child.
+    The first result identifies people outside the unit, including SSI recipients
+    and grown children. Beside a parent on SSI, when both parent ids are known
+    for each child, an unmarried partner who parents only a grown child is out.
 
     The second is whose place is open. An adult's place is open when the family
     has another adult and nothing shows this one as a parent of somebody in the
     home, as the spouse of somebody less than 12 years older or younger, or as a
     woman whose baby is due. The person can be the child's other parent or
     somebody whom DSSM 3028.1 leaves out, such as a partner, an aunt or a grown
-    child. When the only child gets SSI, every adult's place is open, because the
-    unit is one caretaker (DSSM 3028.2(6)).
+    child. When the only child gets SSI, a second adult leaves a place open
+    unless both parent ids identify just one unmarried parent at home (DSSM
+    3028.2(6)). With another child in the unit, an open place alone cannot
+    bring a child on SSI back into the unit.
 
     The third is which open places can turn the result around when there is
-    income. Without a child in the unit, it is every adult's. Beside a grown child
+    income. Without a child in the unit, it is every open place. Beside a grown child
     who is left out, it is that of a person of 19 or older whose parent could be in
     the family, and that of an adult who isn't a parent because every child has
     two parent ids that name others.
@@ -177,15 +182,35 @@ def unit_places(person, period, parameters):
     is_no_parent = ~unit.any(~is_adult & ~has_both_ids)
     # DSSM 3028.1: an unrelated adult isn't a second caretaker when
     # the child's own parent receives SSI and both parents are known.
+    # Only a child who stays in the unit makes an adult its parent.
+    stays_in = ~is_adult & ~receives_ssi
+    is_parent_here = linked_child_count(person, year, stays_in) > 0
     unrelated = (
-        is_open
+        is_adult
+        & ~left_out
+        & has_another_adult
         & is_no_parent
         & has_child
+        & ~is_parent_here
         & ~is_married
+        & ~due_soon
         & unit.any(receives_ssi & is_parent)
     )
     left_out |= unrelated
     is_open &= ~unrelated
+    # DSSM 3028.2(6): with an only child on SSI, one caretaker gets TANF. Two
+    # parent ids that name one unmarried adult here settle who that is.
+    named = is_adult & ~left_out & (linked_child_count(person, year, ~is_adult) > 0)
+    one_caretaker = (
+        ~has_child
+        & unit.any(~is_adult)
+        & is_no_parent
+        & ~unit.any(due_soon)
+        & (unit.sum(named) == 1)
+        & ~unit.any(named & is_married)
+    )
+    left_out |= one_caretaker & is_adult & ~named
+    is_open &= ~one_caretaker
     may_mislead = is_open & (
         ~has_child | ((could_be_grown_child | is_no_parent) & beside_grown_child)
     )
@@ -251,6 +276,7 @@ def calculated_member(person, period, parameters):
     )
     # DSSM 4004.2(4) uses care as paid. Charges before subsidies can't
     # allocate a smaller family payment between members and nonmembers.
+    shared_payment = np.zeros(person.count, dtype=bool)
     year = period.this_year
     if has_input_for_period(person.simulation, "pre_subsidy_childcare_expenses", year):
         charges = person("pre_subsidy_childcare_expenses", year)
@@ -264,10 +290,16 @@ def calculated_member(person, period, parameters):
         )
         if has_payment and np.any(shared):
             paid = unit("childcare_expenses", year)
-            everybody_counts |= (
+            shared_payment = (
                 shared & (paid > 0) & (np.round(unit.sum(charges) - paid, 2) > 0)
             )
-    return ~left_out | everybody_counts
+    # DSSM 3028.1: SSI keeps a child out also while an adult's place is open.
+    # With no other child, the limits for everybody stay until an entry settles it.
+    has_other_child = unit.any(
+        person("de_tanf_is_dependent_child", period) & ~on_ssi(person, period)
+    )
+    stays_out = child_on_ssi & has_other_child
+    return ~left_out | shared_payment | (everybody_counts & ~stays_out)
 
 
 def entered_or_calculated(population, variable, period, parameters, calculated):
@@ -335,14 +367,18 @@ class de_tanf_is_assistance_unit_member(Variable):
         "enter the same parent id for both of them, or an "
         "own_children_in_household of the parent that counts both. A parent who "
         "is less than 15 years older than the child may need an entry: the child's "
-        "parent id, or an own_children_in_household of the parent. Everybody "
-        "else counts except an unmarried nonparent beside a parent on SSI "
-        "when both parents of every child are identified. Otherwise a partner, a "
-        "grandparent or an aunt counts. Enter is_unmarried_partner_of_household_head "
-        "for a partner on the same tax return. When the entries leave a place in "
-        "the unit open (see de_tanf_unit_is_unsettled), everybody in the family "
-        "can count, also a person on SSI and a grown child, and their income "
-        "counts too."
+        "parent id, or an own_children_in_household of the parent. Beside a "
+        "parent on SSI, when both parents of each child are identified, an "
+        "unmarried partner outside the pregnancy exception counts only as a "
+        "parent of a child in the unit. Parenting only a grown child doesn't "
+        "qualify. Enter is_unmarried_partner_of_household_head for a partner "
+        "on the same tax return. When the only child gets SSI, a second adult "
+        "leaves a place open unless both parent ids identify just one unmarried "
+        "parent at home. Then that parent alone counts. An open place (see "
+        "de_tanf_unit_is_unsettled) can bring excluded people back into the "
+        "unit, except a child on SSI when another child is in the unit. An "
+        "indivisible care payment can still make everybody count. The income "
+        "of everybody who counts then counts too."
     )
     definition_period = MONTH
     default_value = -1

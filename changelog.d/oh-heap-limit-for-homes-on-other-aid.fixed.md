@@ -2,4 +2,4 @@ In 2023 and 2024, Ohio energy aid keeps the state's printed income limit for hou
 
 SSI for a child who lives with a parent doesn't count, and neither does SSI reduced for a medical stay or by one third in another person's home. A child's SSI counts only if both parent IDs are entered and neither parent lives in the home. Without a monthly age, the year's age holds in every month.
 
-A household's own answers and amounts decide. A yearly entry counts for every month. Without an entry, the model works out the aid.
+A household's own answers and amounts decide. A yearly entry counts for every month. Without an entry, the model works out the aid. It doesn't if another household in the same calculation enters a variable that the model would otherwise work out and this household leaves it blank.
