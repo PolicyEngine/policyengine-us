@@ -45,22 +45,36 @@ def pooled_deduction(spm_unit, period, full_time_cap, recipients):
     return min_(costs, spm_unit.sum(full_time_cap * recipients))
 
 
-def child_bill_balance(spm_unit, year, child):
+def care_recipients(person, period):
+    incapacitated_adult = person("is_adult", period) & person(
+        "is_incapable_of_self_care", period.this_year
+    )
+    dependent = person("is_tax_unit_dependent", period)
+    eligible = person("va_tanf_is_dependent_child", period) & ~incapacitated_adult
+    # A minor filing with a dependent of their own can be a caretaker.
+    separate = eligible & ~person.tax_unit.any(dependent)
+    child = (eligible & dependent) | separate
+    return child, separate, dependent, incapacitated_adult
+
+
+def child_bill_balance(spm_unit, year):
     # Count missing recipient-months before pooling across the unit. Adult
     # care is separate, and even the part above a cap consumes the total.
     person = spm_unit.members
     blanks = np.zeros(person.count, dtype=int)
     paid = np.zeros(person.count, dtype=np.float64)
     for month in year.get_subperiods(MONTH):
+        child, _, _, _ = care_recipients(person, month)
         bills = person("va_tanf_dependent_care_expenses", month).astype(np.float64)
-        blanks += bills < 0
-        paid += np.rint(max_(bills, 0) * 100)
+        blanks += child & (bills < 0)
+        paid += child * np.rint(max_(bills, 0) * 100)
     total = spm_unit("childcare_expenses", year).astype(np.float64)
-    balance = np.rint(total * 100) - spm_unit.sum(child * paid)
-    missing = spm_unit.sum(child * blanks)
+    spent = spm_unit.sum(paid)
+    balance = np.rint(total * 100) - spent
+    missing = spm_unit.sum(blanks)
     # One blank month takes what is left. If the bills make up the whole total,
     # nothing is left for any blank month.
-    used_up = (balance == 0) & (spm_unit.sum(child * paid) > 0)
+    used_up = (balance == 0) & (spent > 0)
     known = ((missing == 1) & (balance >= 0)) | ((missing > 0) & used_up)
     return spm_unit.project(known), spm_unit.project(balance / 100)
 
@@ -85,14 +99,9 @@ class va_tanf_childcare_deduction(Variable):
         person = spm_unit.members
         year = period.this_year
         age = person("age_in_month", period)
-        incapacitated_adult = person("is_adult", period) & person(
-            "is_incapable_of_self_care", year
+        child, separate, dependent, incapacitated_adult = care_recipients(
+            person, period
         )
-        dependent = person("is_tax_unit_dependent", period)
-        eligible = person("va_tanf_is_dependent_child", period) & ~incapacitated_adult
-        # A minor filing with a dependent of their own can be a caretaker.
-        separate = eligible & ~person.tax_unit.any(dependent)
-        child = (eligible & dependent) | separate
         adult = ~(child | incapacitated_adult)
 
         monthly_hours = person("va_tanf_dependent_care_monthly_hours", period)
@@ -167,7 +176,7 @@ class va_tanf_childcare_deduction(Variable):
         )
 
         costs = person("va_tanf_dependent_care_expenses", period)
-        known, balance = child_bill_balance(spm_unit, year, child)
+        known, balance = child_bill_balance(spm_unit, year)
         costs = where(child & (costs < 0) & known, balance, costs)
         itemized = costs >= 0
         itemized_cost = max_(costs, 0)
@@ -177,9 +186,10 @@ class va_tanf_childcare_deduction(Variable):
         adult_deduction = spm_unit.sum(
             where(incapacitated_adult, min_(adult_cost, cap), 0)
         )
+        unit_member = person("va_tanf_unit_member", period)
         itemized_child = child & itemized
         child_deduction = spm_unit.sum(
-            where(itemized_child, min_(itemized_cost, cap), 0)
+            where(itemized_child & unit_member, min_(itemized_cost, cap), 0)
         )
 
         # Apply the pooled childcare input to children with no itemized costs.
@@ -187,7 +197,7 @@ class va_tanf_childcare_deduction(Variable):
         remaining_cost = max_(
             spm_unit("childcare_expenses", period) - reported_child_cost, 0
         )
-        remaining_cap = spm_unit.sum(where(child & ~itemized, cap, 0))
+        remaining_cap = spm_unit.sum(where(child & unit_member & ~itemized, cap, 0))
         individual = (
             adult_deduction + child_deduction + min_(remaining_cost, remaining_cap)
         )

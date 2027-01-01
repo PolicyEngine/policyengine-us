@@ -217,3 +217,26 @@
     # undocumented adult receives no qualifying benefit (Manual 3.3.1 item
     # 2(d)). Without the citizenship condition every member would count.
     wi_wheap_categorically_eligible: false
+
+- name: A medical facility resident does not interrupt FoodShare coverage at home.
+  period: 2026
+  input:
+    people:
+      parent: {age: 31, employment_income: 22_000}
+      child1: {age: 7}
+      child2: {age: 3}
+      resident:
+        age: 68
+        ssi: 0
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    spm_units:
+      unit:
+        members: [parent, child1, child2, resident]
+        heating_type: NATURAL_GAS
+        snap: 3_600
+        tanf: 0
+    households:
+      home: {members: [parent, child1, child2, resident], state_code: WI}
+  output:
+    wi_wheap_categorically_eligible: true

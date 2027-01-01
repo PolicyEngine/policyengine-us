@@ -1,13 +1,14 @@
 # Kansas TANF maximum benefit (payment standard) test
 # Per the Kansas TANF State Plan (FFY 2024-2026) p.29 and K.A.R. 30-4-101: the
 # combined payment standard depends on assistance unit size, county group, and
-# living arrangement, plus $61 per additional person above size 4.
+# living arrangement, plus $61 per additional person above size 4 (above size 8
+# for shared living, KEESM Appendix F-5).
 # Non-shared family of 3: Group I=386, II=391, III=403, IV=429.
 # Shared family of 3:     Group I=349, II=352, III=359, IV=375.
 # Groups I, II, III are listed; Group IV (Douglas, Harvey, Johnson) is the
 # default. A household with no county specified resolves to a Group I county.
-# SSI recipients are excluded from the assistance unit size; is_shared_living
-# (default false) selects the shared standard.
+# SSI recipients are excluded from the assistance unit size. The shared standard
+# applies when is_shared_living is true or an excluded SSI recipient lives there.
 
 # --- County tiers, family of 3 (basic $294) ---
 - name: Case 1, family of 3, Group I rural county (no county specified).
@@ -219,8 +220,8 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    # Counted size = 3 - 1 SSI = 2; 217 + 92 = 309
-    ks_tanf_maximum_benefit: 309
+    # Counted size = 3 - 1 SSI = 2. Table II, Group I: 217 + 50% of 92 = 263
+    ks_tanf_maximum_benefit: 263
 
 - name: Case 10, SSI recipient excluded, Group IV (Johnson).
   period: 2025-01
@@ -245,8 +246,8 @@
         state_code: KS
         county: JOHNSON_COUNTY_KS
   output:
-    # Counted size = 4 - 1 SSI = 3; 294 + 135 = 429
-    ks_tanf_maximum_benefit: 429
+    # Counted size = 4 - 1 SSI = 3. Table II, Group IV: 294 + 60% of 135 = 375
+    ks_tanf_maximum_benefit: 375
 
 - name: Case 11, family of 8, Group I, multiple additional persons.
   period: 2025-01
@@ -330,7 +331,7 @@
     # Shared living, Group IV, size 3
     ks_tanf_maximum_benefit: 375
 
-- name: Case 14, family of 5, shared living, Group I, additional person.
+- name: Case 14, family of 5, shared living, Group I.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -354,5 +355,331 @@
         state_code: KS
         is_shared_living: true
   output:
-    # Shared living, Group I: 421 + 61 = 482
-    ks_tanf_maximum_benefit: 482
+    # Table II, Group I: 362 + 61 + 70% of 92 in whole dollars (64) = 487
+    ks_tanf_maximum_benefit: 487
+
+- name: Table II for eight people in Johnson County
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      c1: {age: {2026: 4}}
+      c2: {age: {2026: 5}}
+      c3: {age: {2026: 6}}
+      c4: {age: {2026: 7}}
+      c5: {age: {2026: 8}}
+      c6: {age: {2026: 9}}
+      c7: {age: {2026: 10}}
+    spm_units:
+      unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+    households:
+      home:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        state_code: {2026: KS}
+        county: {2026: JOHNSON_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # 362 + 4 * 61 + 80% of 135 = 714.
+    ks_tanf_maximum_benefit: 714
+
+- name: A ninth person in shared living adds $61
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: KS}
+    county: {2026: JOHNSON_COUNTY_KS}
+    is_shared_living: {2026: true}
+    ks_tanf_monthly_assistance_unit_size: 9
+  output:
+    # 714 + 61 = 775.
+    ks_tanf_maximum_benefit: 775
+
+- name: A ninth person without shared living adds $61 to the size-four standard
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: KS}
+    county: {2026: JOHNSON_COUNTY_KS}
+    ks_tanf_monthly_assistance_unit_size: 9
+  output:
+    # 362 + 135 + 5 * 61 = 802.
+    ks_tanf_maximum_benefit: 802
+
+- name: Table II for five to eight people, Group II
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {}
+      p1: {}
+      p2: {}
+      p3: {}
+    spm_units:
+      u0: {members: [p0], ks_tanf_monthly_assistance_unit_size: 5}
+      u1: {members: [p1], ks_tanf_monthly_assistance_unit_size: 6}
+      u2: {members: [p2], ks_tanf_monthly_assistance_unit_size: 7}
+      u3: {members: [p3], ks_tanf_monthly_assistance_unit_size: 8}
+    households:
+      h0: {members: [p0], state_code: {2026: KS}, county: {2026: FRANKLIN_COUNTY_KS}, is_shared_living: {2026: true}}
+      h1: {members: [p1], state_code: {2026: KS}, county: {2026: FRANKLIN_COUNTY_KS}, is_shared_living: {2026: true}}
+      h2: {members: [p2], state_code: {2026: KS}, county: {2026: FRANKLIN_COUNTY_KS}, is_shared_living: {2026: true}}
+      h3: {members: [p3], state_code: {2026: KS}, county: {2026: FRANKLIN_COUNTY_KS}, is_shared_living: {2026: true}}
+  output:
+    # Appendix F-5, sizes 5, 6, 7 and 8.
+    ks_tanf_maximum_benefit: [490, 561, 622, 683]
+
+- name: Table II for five to eight people, Group III
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {}
+      p1: {}
+      p2: {}
+      p3: {}
+    spm_units:
+      u0: {members: [p0], ks_tanf_monthly_assistance_unit_size: 5}
+      u1: {members: [p1], ks_tanf_monthly_assistance_unit_size: 6}
+      u2: {members: [p2], ks_tanf_monthly_assistance_unit_size: 7}
+      u3: {members: [p3], ks_tanf_monthly_assistance_unit_size: 8}
+    households:
+      h0: {members: [p0], state_code: {2026: KS}, county: {2026: SEDGWICK_COUNTY_KS}, is_shared_living: {2026: true}}
+      h1: {members: [p1], state_code: {2026: KS}, county: {2026: SEDGWICK_COUNTY_KS}, is_shared_living: {2026: true}}
+      h2: {members: [p2], state_code: {2026: KS}, county: {2026: SEDGWICK_COUNTY_KS}, is_shared_living: {2026: true}}
+      h3: {members: [p3], state_code: {2026: KS}, county: {2026: SEDGWICK_COUNTY_KS}, is_shared_living: {2026: true}}
+  output:
+    # Appendix F-5, sizes 5, 6, 7 and 8.
+    ks_tanf_maximum_benefit: [499, 571, 632, 693]
+
+- name: Table II for five to eight people, Group I
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {}
+      p1: {}
+      p2: {}
+      p3: {}
+    spm_units:
+      u0: {members: [p0], ks_tanf_monthly_assistance_unit_size: 5}
+      u1: {members: [p1], ks_tanf_monthly_assistance_unit_size: 6}
+      u2: {members: [p2], ks_tanf_monthly_assistance_unit_size: 7}
+      u3: {members: [p3], ks_tanf_monthly_assistance_unit_size: 8}
+    households:
+      h0: {members: [p0], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}, is_shared_living: {2026: true}}
+      h1: {members: [p1], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}, is_shared_living: {2026: true}}
+      h2: {members: [p2], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}, is_shared_living: {2026: true}}
+      h3: {members: [p3], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}, is_shared_living: {2026: true}}
+  output:
+    # Appendix F-5, sizes 5, 6, 7 and 8.
+    ks_tanf_maximum_benefit: [487, 557, 618, 679]
+
+- name: Table II for five to eight people, Group IV
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {}
+      p1: {}
+      p2: {}
+      p3: {}
+    spm_units:
+      u0: {members: [p0], ks_tanf_monthly_assistance_unit_size: 5}
+      u1: {members: [p1], ks_tanf_monthly_assistance_unit_size: 6}
+      u2: {members: [p2], ks_tanf_monthly_assistance_unit_size: 7}
+      u3: {members: [p3], ks_tanf_monthly_assistance_unit_size: 8}
+    households:
+      h0: {members: [p0], state_code: {2026: KS}, county: {2026: JOHNSON_COUNTY_KS}, is_shared_living: {2026: true}}
+      h1: {members: [p1], state_code: {2026: KS}, county: {2026: JOHNSON_COUNTY_KS}, is_shared_living: {2026: true}}
+      h2: {members: [p2], state_code: {2026: KS}, county: {2026: JOHNSON_COUNTY_KS}, is_shared_living: {2026: true}}
+      h3: {members: [p3], state_code: {2026: KS}, county: {2026: JOHNSON_COUNTY_KS}, is_shared_living: {2026: true}}
+  output:
+    # Appendix F-5, sizes 5, 6, 7 and 8.
+    ks_tanf_maximum_benefit: [517, 592, 653, 714]
+
+- name: The five-person shared-living standard in September 1999
+  period: 1999-09
+  absolute_error_margin: 0.001
+  input:
+    state_code: {1999: KS}
+    county: {1999: ALLEN_COUNTY_KS}
+    is_shared_living: {1999: true}
+    ks_tanf_monthly_assistance_unit_size: 5
+  output:
+    # K.A.R. 30-4-100 did not change between March 1997 and May 2019.
+    # The table starts in March 1997. The county group is yearly, so a county
+    # gives a standard from 1998, the first full year.
+    ks_tanf_maximum_benefit: 487
+
+- name: The only person left out has the one-third SSI reduction, so Table I applies
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      grandparent: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent]
+    households:
+      home:
+        members: [parent, child, grandparent]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # Two people, Table I (Appendix F-4, item 2): 217 + 92 = 309.
+    ks_tanf_maximum_benefit: 309
+
+- name: Two people left out, so the one-third reduction exception does not apply
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      grandparent: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+      uncle: {age: {2026: 50}, ssi: {2026-02: 600}}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent, uncle]
+    households:
+      home:
+        members: [parent, child, grandparent, uncle]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # Two people, Table II: 217 + 50% of 92 = 263.
+    ks_tanf_maximum_benefit: 263
+
+- name: A reported Table I exception keeps the non-shared standard
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      grandparent: {age: {2026: 67}, ssi: {2026-02: 600}}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent]
+        ks_tanf_non_shared_living_exception: {2026-02: true}
+    households:
+      home:
+        members: [parent, child, grandparent]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # Two people, Table I: 217 + 92 = 309.
+    ks_tanf_maximum_benefit: 309
+
+- name: One SSI recipient leaves five people on the published Table II standard
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      c1: {age: {2026: 4}}
+      c2: {age: {2026: 5}}
+      c3: {age: {2026: 6}}
+      c4: {age: {2026: 7}}
+      c5: {age: {2026: 4}, ssi: {2026-02: 100}}
+    spm_units:
+      unit:
+        members: [parent, c1, c2, c3, c4, c5]
+    households:
+      home:
+        members: [parent, c1, c2, c3, c4, c5]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # Five people, Table II, Group I: 487.
+    ks_tanf_maximum_benefit: 487
+
+- name: SSI reported from December leaves the January standard alone
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}, receives_ssi: {2026-12: true}}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # Two people, Table I: 217 + 92 = 309.
+    ks_tanf_maximum_benefit: 309
+
+- name: The one-third reduction exception holds when shared living is entered
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      grandparent: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent]
+    households:
+      home:
+        members: [parent, child, grandparent]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # Two people, Table I (Appendix F-4, item 2): 217 + 92 = 309.
+    ks_tanf_maximum_benefit: 309
+
+- name: A roommate outside the unit ends the one-third reduction exception
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      grandparent: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+      roommate: {age: {2026: 40}}
+    spm_units:
+      unit:
+        members: [parent, child, grandparent]
+      other_unit: {members: [roommate]}
+    households:
+      home:
+        members: [parent, child, grandparent, roommate]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # The grandparent isn't the only one outside the plan. Two people, Table II:
+    # 217 + 50% of 92 = 263. One person, Table II, for the roommate: 168.
+    ks_tanf_maximum_benefit: [263, 168]
+
+- name: The one-third reduction exception holds for an SSI recipient in another unit
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 8}}
+      host: {age: {2026: 67}, ssi: {2026-02: 600}, ssi_federal_living_arrangement: {2026-02: ANOTHER_PERSONS_HOUSEHOLD}}
+    spm_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [host]}
+    households:
+      home:
+        members: [parent, child, host]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+        is_shared_living: {2026: true}
+  output:
+    # Two people, Table I (Appendix F-4, item 2): 217 + 92 = 309. The SSI
+    # recipient is in no assistance unit.
+    ks_tanf_maximum_benefit: [309, 0]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility.mi_ccap_child_income_waived import (
+    _filing_apart,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -17,7 +20,7 @@ class mi_ccap_is_outside_program_group(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mi.mdhhs.ccap.eligibility
-        if not p.child_specific_payments:
+        if not p.program_group_is_limited:
             return np.zeros(person.count, dtype=bool)
 
         year = period.this_year
@@ -62,11 +65,15 @@ class mi_ccap_is_outside_program_group(Variable):
 
         # A parent or grown child of a group parent can still be needed
         # as a parent in their own right.
+        # Trace relatives through an identified spouse as well.
+        couple = person.marital_unit
+        inferred = couple("is_couple_inferred_from_ages", year)
+        trace_parent = parent | (couple.any(parent) & ~inferred)
         relative = np.zeros(person.count, dtype=bool)
         for index in (first, second):
             same_unit = (index >= 0) & (unit_id[index] == unit_id)
-            relative |= same_unit & parent[index]
-            relative[index[parent & same_unit]] = True
+            relative |= same_unit & trace_parent[index]
+            relative[index[trace_parent & same_unit]] = True
         # So is a relative's grown child, such as the parent's brother or
         # sister, and the spouse of a relative who isn't needed as a parent,
         # unless only their ages suggest a couple.
@@ -77,10 +84,7 @@ class mi_ccap_is_outside_program_group(Variable):
             ],
             axis=0,
         )
-        couple = person.marital_unit
-        relative |= couple.any(relative & ~parent) & ~couple(
-            "is_couple_inferred_from_ages", year
-        )
+        relative |= couple.any(relative & ~parent) & ~inferred
         outside_relative = (
             ~unit.any(child & ~has_parent) & ~parent & relative & (own <= linked)
         )
@@ -88,9 +92,8 @@ class mi_ccap_is_outside_program_group(Variable):
         # Without parent links, the head and spouse of the child's tax unit
         # stand for the parents. A group parent's spouse belongs too. Without
         # marital units, ages alone can pair someone with their own parent.
-        group_parent |= person("is_tax_unit_head_or_spouse", year) & (
-            person.tax_unit.any(in_care & ~has_parent)
-        )
+        head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+        group_parent |= head_or_spouse & person.tax_unit.any(in_care & ~has_parent)
         couple_id = couple.reference_entity.members_entity_id
         names_partner = np.any(
             [
@@ -99,11 +102,59 @@ class mi_ccap_is_outside_program_group(Variable):
             ],
             axis=0,
         )
-        belongs = group_parent | (couple.any(group_parent) & ~couple.any(names_partner))
+        # A shared parent in the unit identifies siblings when ages alone
+        # paired the adults. Either parent slot can name that parent.
+        row = np.arange(person.count)
+        first_member = couple.value_from_first_person(row)
+        shared_parent = np.any(
+            [
+                (index >= 0)
+                & (unit_id[index] == unit_id)
+                & ((index == first[first_member]) | (index == second[first_member]))
+                for index in (first, second)
+            ],
+            axis=0,
+        )
+        siblings = (
+            inferred
+            & ~person.tax_unit("cohabitating_spouses", year)
+            & couple.any(
+                (row != first_member)
+                & (unit_id == unit_id[first_member])
+                & shared_parent
+            )
+        )
+        belongs = group_parent | (
+            couple.any(group_parent)
+            & ~couple.any(names_partner)
+            & ~(siblings & outside_relative)
+        )
+        filing_apart = _filing_apart(person, year, head_or_spouse, first, second)
+        belongs |= filing_apart & unit.any(filing_apart & group_parent)
+
+        # BEM 205 pp. 1-2. A guardian can file for a child without being
+        # the child's parent. Resolve every child before dropping the filer.
+        adult = age >= 18
+        grandparent = (
+            head_or_spouse
+            & person("is_grandparent_raising_grandchild", year)
+            & (unit.sum(adult) == couple.sum(adult))
+        )
+        both_named = (person("parent_1_id", year) != 0) & (
+            person("parent_2_id", year) != 0
+        )
+        settled = (
+            (first < 0) & (second < 0) & (both_named | person.tax_unit.any(grandparent))
+        )
+        guardian_group = unit.any(child) & ~unit.any(
+            (child & ~settled) | (adult & (own > linked))
+        )
         leaves = ~child & ~belongs & (older_sibling | outside_relative)
 
         # Leaving out one relative while another stays with their income can
         # move the group further from BEM 205 than counting everyone. So
         # nobody leaves unless each adult who stays is a parent or stepparent
         # of a child in care, or a parent of that child's brother or sister.
-        return leaves & ~unit.any(~(child | belongs | leaves))
+        return (guardian_group & ~child) | (
+            leaves & ~unit.any(~(child | belongs | leaves))
+        )

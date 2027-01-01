@@ -16,7 +16,8 @@ class mn_homestead_credit_refund_property_taxes(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2026-03/m1prsr-25.pdf#page=1",
     )
 
-    def formula_2025(tax_unit, period, parameters):
+    def formula_2023(tax_unit, period, parameters):
+        # Minn. Stat. § 290A.03, subd. 13 uses taxes payable the following year.
         qualified = tax_unit(
             "mn_homestead_credit_refund_qualified_property_taxes", period
         )

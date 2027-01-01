@@ -48,12 +48,10 @@ class ca_yctc(Variable):
         # ... ... (B)(ii): net losses within the threshold. FTB 3514 line 23b
         # measures the net loss from Form 540 line 17 without utilization
         # limitations, so the capital loss limit does not apply. AGI carries
-        # loss_limited_net_capital_gains, which already includes capital gain
-        # distributions (they net against losses on Schedule D line 13), so the
-        # unlimited amount adds them back to net_capital_gains as well.
-        limited_capital_gains = tax_unit("loss_limited_net_capital_gains", period)
-        distributions = tax_unit.sum(max_(0, person("non_sch_d_capital_gains", period)))
-        unlimited_capital_gains = tax_unit("net_capital_gains", period) + distributions
+        # only the filers' limited amount. Their Schedule D line 16 already
+        # includes distributions and leaves out dependents' own returns.
+        limited_capital_gains = tax_unit("filer_loss_limited_net_capital_gains", period)
+        unlimited_capital_gains = filer_schedule_d_lines(tax_unit, period).line_16
         # Only the filers’ Schedule D limit changes on a recalculated return.
         federal = tax_unit("filing_status", period)
         separate = federal.possible_values.SEPARATE
@@ -63,14 +61,12 @@ class ca_yctc(Variable):
             & (tax_unit("ca_federal_agi_adjustment", period) != 0)
         )
         limits = parameters(period).gov.irs.ald.loss.capital.max
-        gain = filer_schedule_d_lines(tax_unit, period).line_16
+        gain = unlimited_capital_gains
         difference = max_(-limits.SEPARATE, gain) - max_(-limits[federal], gain)
         limited_capital_gains = limited_capital_gains + where(
             recalculated, difference, 0
         )
-        total_income = (
-            tax_unit("ca_agi", period) - limited_capital_gains + unlimited_capital_gains
-        )
+        total_income = tax_unit("ca_agi", period) - limited_capital_gains + gain
         total_net_loss = max_(0, -total_income)
         has_limited_losses = total_net_loss <= p.loss_threshold
         # ... ... (B)(iii): wages, salaries, tips, and other employee

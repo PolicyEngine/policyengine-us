@@ -12,13 +12,10 @@ share up and gives the spouse the remainder, so exchanging labels can change
 the tax.
 
 On main these depended on the label:
-- Arkansas, Delaware, Iowa, Mississippi and Montana put the dependents' income
-  the model counts on the head's column before taxing each column separately.
-  In Delaware and Montana it now goes on the column of the spouse with the
-  greater income of their own, and an exact tie splits it
-  (move_dependent_amounts_to_filer). Arkansas, Iowa and Mississippi now leave
-  a dependent's income off the filers' columns altogether, since it belongs
-  on the dependent's own return (PolicyEngine/policyengine-us#9814).
+- Delaware puts a dependent's amounts that it counts on the column of
+  the spouse with more income of their own. It splits the amounts on
+  a tie (move_dependent_amounts_to_filer). Arkansas, Iowa, Mississippi
+  and Montana leave the amounts off both filers' columns.
 - Delaware's combined separate return routed the EITC and the dependent care
   credit by label on equal incomes and split the dependent personal credits
   with a heuristic. They are now chosen together to minimise tax.
@@ -28,8 +25,8 @@ On main these depended on the label:
   deduction accepted an incapacitated spouse but not an incapacitated head.
 - Missouri's property tax credit tested the survivor pathway, and Oklahoma's
   the disability pathway, on the head only.
-- Oregon's working family household and dependent care credit excluded a
-  disabled head as a qualifying spouse and counted only the head's earnings.
+- Oregon's working family household and dependent care credit counted only
+  the head's earnings in its employment test.
 - Mississippi's health savings account and self-employed adjustments put a
   tax-unit deduction with no per-person split on the head's column.
 

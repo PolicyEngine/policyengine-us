@@ -1,0 +1,11 @@
+description: Colorado requires this monthly premium contribution from each OmniSalud SilverEnhanced Savings enrollee.
+metadata:
+  unit: currency-USD
+  period: month
+  label: Colorado OmniSalud monthly premium contribution
+  reference:
+    - title: Connect for Health Colorado - OmniSalud SilverEnhanced Savings for 2027
+      href: https://connectforhealthco.com/new-customers/omnisalud/
+values:
+  2020-01-01: 0
+  2027-01-01: 15

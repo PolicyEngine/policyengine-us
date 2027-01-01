@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.la_general_relief_spouse_case import (
+    SCHEDULE_START,
+)
 
 
 class la_general_relief_housing_subsidy_base_amount_eligible(Variable):
@@ -16,6 +19,11 @@ class la_general_relief_housing_subsidy_base_amount_eligible(Variable):
         p = parameters(
             period
         ).gov.local.ca.la.general_relief.housing_subsidy.rent_contribution
-        married = add(spm_unit, period, ["is_married"])
+        # DPSS 46-103 and PA 6182 use the GR 44-203 participant count.
+        married = (
+            spm_unit("la_general_relief_spouse_case", period)
+            if period.start.date >= SCHEDULE_START
+            else add(spm_unit, period, ["is_married"])
+        )
         rent_contribution = where(married, p.married, p.single)
         return gr_base_amount >= rent_contribution

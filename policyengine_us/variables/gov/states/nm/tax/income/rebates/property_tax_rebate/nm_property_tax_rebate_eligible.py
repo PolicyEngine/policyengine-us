@@ -10,7 +10,7 @@ class nm_property_tax_rebate_eligible(Variable):
     label = "Eligible for the New Mexico property tax rebate"
     definition_period = YEAR
     reference = (
-        # PDF pages 17-18, 21: NMSA 1978, Section 7-2-18(A), (E), (H).
+        # PDF pages 17-18, 21: NMSA 1978, Section 7-2-18(A), (D), (E), (H).
         "https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/HB0282.pdf#page=17",
         # 2023 PIT-RC instructions, PDF pages 81-82: modified gross income
         # includes both spouses on separate returns; age and income tests.
@@ -22,16 +22,22 @@ class nm_property_tax_rebate_eligible(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nm.tax.income.rebates.property_tax
-        # NMSA 7-2-18 allows the rebate to a resident 65 or over "who is not
-        # a dependent of another individual", so the same filer must meet
-        # both tests; on a joint return either spouse may.
+        # Under NMSA 7-2-18(A) and (D), either spouse may qualify, but
+        # the same filer must meet the age, dependency and custody tests.
+        person = tax_unit.members
+        months = person("is_incarcerated", period, options=[ADD])
+        barred = months > p.max_inmate_months
         age_head = tax_unit("age_head", period)
         age_spouse = tax_unit("age_spouse", period)
-        head_eligible = (age_head >= p.age_eligibility) & ~tax_unit(
-            "head_is_dependent_elsewhere", period
+        head_eligible = (
+            (age_head >= p.age_eligibility)
+            & ~tax_unit("head_is_dependent_elsewhere", period)
+            & ~tax_unit.any(person("is_tax_unit_head", period) & barred)
         )
-        spouse_eligible = (age_spouse >= p.age_eligibility) & ~tax_unit(
-            "spouse_is_dependent_elsewhere", period
+        spouse_eligible = (
+            (age_spouse >= p.age_eligibility)
+            & ~tax_unit("spouse_is_dependent_elsewhere", period)
+            & ~tax_unit.any(person("is_tax_unit_spouse", period) & barred)
         )
         age_eligible = head_eligible | spouse_eligible
         income = property_rebate_income(tax_unit, period, parameters)

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
     gross_capital_gains,
 )
 
@@ -132,15 +133,20 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         marital_unit = person.marital_unit
         household_id = person.household.reference_entity.members_entity_id
         tax_unit_id = tax_unit.members_entity_id
-        living_together = (
+        same_household_couple = (
             (marital_unit.nb_persons() == 2)
             & marital_unit.any(head)
             & (marital_unit.min(household_id) == marital_unit.max(household_id))
-            & ~marital_unit("marital_unit_lived_apart", period)
         )
         same_return = marital_unit.min(tax_unit_id) == marital_unit.max(tax_unit_id)
-        joint_spouse = living_together & same_return & head_or_spouse & ~head
-        linked_across_returns = living_together & ~same_return
+        # Joint returns already include both incomes. Use the spouse's
+        # timing entries even when the couple lived apart all year.
+        joint_spouse = same_household_couple & same_return & head_or_spouse & ~head
+        linked_across_returns = (
+            same_household_couple
+            & ~same_return
+            & ~marital_unit("marital_unit_lived_apart", period)
+        )
         cross_return_head = linked_across_returns & head
 
         # Remove while-apart business income or loss before flooring line 10.
@@ -158,7 +164,18 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         business_adjustment = (
             max_(0, business_income - business_while_apart) - countable_business
         )
-        adjustment_while_together = business_adjustment - max_(0, income_while_apart)
+        # PA-1000 line 8 floors each owner's net result after excluding
+        # sales while apart. A loss cannot offset another income category.
+        capital_gains = person("capital_gains", period)
+        sales_while_apart = person(
+            "pa_property_tax_or_rent_rebate_property_sales_while_apart", period
+        )
+        sales_adjustment = max_(0, capital_gains - sales_while_apart) - max_(
+            0, capital_gains
+        )
+        adjustment_while_together = (
+            business_adjustment + sales_adjustment - max_(0, income_while_apart)
+        )
         death_benefits_while_together = max_(
             0,
             death_payments
@@ -187,12 +204,16 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         if np.any(nonfiling_spouse):
             nonfiler_income = (
                 person("dependent_gross_income", period)
+                # Pennsylvania counts compensation excluded under IRC 85(c).
+                + dependent_uc_exclusion(person, period, parameters)
                 - person("dependent_taxable_social_security", period)
+                # Lines 9 and 10 take net rental and business income.
+                - person("dependent_gross_income_expense_add_back", period)
                 # Line 8 nets one owner's gains and losses, but a net loss
                 # there can't reduce other income. The dependent's gross
                 # income counts gains before losses.
                 - gross_capital_gains(person, period)
-                + max_(0, person("capital_gains", period))
+                + max_(0, capital_gains)
                 # Section 1303 counts "All income from whatever source
                 # derived". The dependent's gross income leaves out these
                 # benefits. A filer's are in adjusted_gross_income.

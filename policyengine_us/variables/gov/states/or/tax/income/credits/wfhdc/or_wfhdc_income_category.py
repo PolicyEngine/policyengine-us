@@ -14,7 +14,7 @@ class or_wfhdc_income_category(Variable):
         # Get the household income, considered the larger of Federal and Oregon AGI.
         household_income = tax_unit("or_wfhdc_household_income", period)
         # The credit percentage is based on the percentage of the tax unit fpg
-        fpg = tax_unit("tax_unit_fpg", period)
+        fpg = tax_unit("or_wfhdc_fpg", period)
         fpg_rate = household_income / fpg
         # The rate can not drop below 0%.
         floored_fpg_rate = max_(fpg_rate, 0)

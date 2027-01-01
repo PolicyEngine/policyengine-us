@@ -267,9 +267,15 @@ follow it and `is_tax_unit_dependent` covers everyone else. Explicitly set
 still take precedence.
 
 In household situations, an input for one person affects everyone in that
-year, even in another household. The model fills two gaps before Core applies
+year, even in another household. The model fills gaps before Core applies
 defaults. A null value leaves a gap. An explicit false settles only that flag.
 
+- For an explicitly listed return with complete roles, the model fills each
+  missing positive head, spouse or dependent flag if anyone entered that kind
+  of flag that year. A spouse flag alone is enough to activate this rule for
+  spouses. Enter `DEPENDENT` for a supported sibling and `SPOUSE` for a minor
+  spouse, with roles for everyone on that return. All `UNSPECIFIED` entries
+  leave the fallback rules in place.
 - If anyone supplies `is_tax_unit_head`, the only adult in a unit without a
   head becomes its head if their head flag is missing, they are not marked
   as a spouse and nobody in the unit has a specified `tax_unit_role_input`.
@@ -290,10 +296,12 @@ defaults. A null value leaves a gap. An explicit false settles only that flag.
 - Identify a spouse under 18 with `is_tax_unit_spouse: true` or a supplied
   two-person marital unit. A `JOINT` return with fewer than two adults also
   suppresses completion. With an adult dependent on a joint return, a person
-  under 18 without role entries becomes a dependent, so enter the spouse flag
-  for a spouse. If fewer than two adults on a joint return aren't marked as
-  dependents, a $0 entry doesn't end earlier pay.
-- `cohabitating_spouses` does not identify a spouse under 18. Enter
+  under 18 without role entries becomes a dependent only when no pay counts
+  or both filer flags are false. If fewer than two adults on the joint return are
+  nondependents, a $0 entry doesn't end earlier pay.
+- `cohabitating_spouses` includes separate returns. Family-level `is_married`
+  and joint filing in the year of a spouse's death also cannot identify a
+  particular teenager. Ended wages alone cannot establish support. Enter
   `is_tax_unit_head: true` and `is_tax_unit_spouse: true` for the couple and
   `is_tax_unit_dependent: true` for each dependent.
 
@@ -319,8 +327,16 @@ model leaves a missing head unresolved when another unit supplies a head.
 Supply the roles of both adults, including any spouse. These rules skip
 datasets, flat inputs and sweeps over age, monthly age, child status or roles.
 A person whose pay is swept counts as having pay.
-They do not restore complete `tax_unit_role_input` roles overridden by another
-unit's head or dependent flags.
+
+For the 2021 recovery rebate, a joint return can recover a missing filer
+flag when the remaining related nondependents exactly fill the open places.
+The model checks listed filers individually using work-valid SSNs as a proxy.
+Section 6428B(e)(2)(D) allows any qualifying SSN. With one identified filer
+and no other candidate, enter `rrc_absent_joint_filer_eligible: "YES"` if the
+absent spouse qualifies, including the SSN requirement. `"NO"`, `UNSPECIFIED`
+and omission add nothing. The answer applies only to that year. Supply each
+return's filing status if another household enters one, since its input can
+suppress status inference.
 
 Without supplied roles, a unit falls back to age ordering. The oldest adult is
 the head, skipping adults input as tax-unit dependents unless every adult in

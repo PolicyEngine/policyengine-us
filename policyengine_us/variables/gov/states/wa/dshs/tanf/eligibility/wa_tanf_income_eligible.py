@@ -4,6 +4,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_income_left_out,
+    get_wa_left_out_for_school,
     get_wa_left_out_for_ssi,
     get_wa_left_out_for_status,
     get_wa_on_ssi,
@@ -13,6 +14,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
     get_wa_ssi_income_left_out,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_earnings_exempt import (
+    _is_minor_for_pupil_wages,
     _is_unit_caretaker,
     get_wa_pupil_wages_left_out,
 )
@@ -93,7 +95,16 @@ def _support_and_care_costs(spm_unit, period):
     care = spm_unit.sum(
         _monthly_exact_f64(person, "pre_subsidy_childcare_expenses", period)
     )
-    return support, where(spm_unit("is_tanf_enrolled", period), 0, care)
+    after_approval = spm_unit("is_tanf_enrolled", period)
+    # A statement about this month's expenses must not carry into later
+    # months. Only the units that confirmed timing lose the open deduction.
+    if np.any(care > 0) and has_input_for_period(
+        spm_unit.simulation, "wa_cash_care_after_approval", period
+    ):
+        after_approval = after_approval | spm_unit(
+            "wa_cash_care_after_approval", period
+        )
+    return support, where(after_approval, 0, care)
 
 
 def _unit_is_clear(spm_unit, period, parameters):
@@ -146,6 +157,17 @@ def _support_comes_off(spm_unit, period, parameters):
 
 
 def get_wa_loss_keeps_grant(spm_unit, period, parameters):
+    """wa_tanf_loss_keeps_grant, which is worked out once a month for all who ask.
+
+    An entry for one home reads as false in all others, so entries don't count.
+    """
+    stored = "wa_tanf_loss_keeps_grant"
+    if has_input_for_period(spm_unit.simulation, stored, period):
+        return loss_keeps_grant(spm_unit, period, parameters)
+    return spm_unit(stored, period)
+
+
+def loss_keeps_grant(spm_unit, period, parameters):
     """Whether a family with a business loss keeps the grant for everybody.
 
     A loss doesn't lower a person's other earnings (WAC 388-450-0085(4)). Somebody on
@@ -183,7 +205,7 @@ def _income_of_somebody_else(person, period, parameters, has_wages):
     school is entered.
     """
     has_income = has_wages | (person("tanf_gross_unearned_income", period) > 0)
-    is_minor = person("is_child", period.this_year)
+    is_minor = _is_minor_for_pupil_wages(person, period, parameters)
     pupil = get_wa_pupil_wages_left_out(person, period, parameters)
     minor_with_wages = is_minor & has_wages & ~pupil
     is_child = is_minor | (pupil & _has_age_of_child(person, period, parameters))
@@ -443,8 +465,8 @@ def get_wa_student_makes_up_for_status(spm_unit, period, parameters):
     Somebody without a status for TANF or SFA isn't in the unit, and the
     difference between the payment standards with and without that person comes
     off the adults' income (WAC 388-450-0106(3)). This now happens for people
-    entered as undocumented. For others, such as people with DACA, the model
-    still counts them and the grant can be too high while adults' income is below
+    entered as undocumented. Others without a status for TANF or SFA still count
+    in the model, and the grant can be too high while adults' income is below
     the difference. The wages of a student of 19 or 20 don't count by the rules.
     Where they count, they make up for this and can bring out the right grant. So
     they go on counting as long as somebody without a status counts in the unit.
@@ -560,9 +582,11 @@ def _wa_cash_income_eligible(
     # An entered total can be a loss, which doesn't offset another person's
     # earnings (WAC 388-450-0085(4)).
     member_earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
-    earnings_exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
-        person, period, parameters
-    )
+    # WAC 388-450-0165(1)(a) includes the excluded student in the gross test.
+    earnings_exempt = (
+        student_earnings_exempt
+        & ~get_wa_left_out_for_school(person, period, parameters)
+    ) | get_wa_ssi_income_left_out(person, period, parameters)
     support_off = _support_off_gross_earnings(spm_unit, period, parameters)
     gross_earned = np.round(
         max_(
