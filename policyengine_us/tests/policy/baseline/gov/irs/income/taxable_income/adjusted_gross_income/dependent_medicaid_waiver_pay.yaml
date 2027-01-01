@@ -1,10 +1,10 @@
 # Qualified Medicaid waiver pay isn't income (IRC 131, IRS Notice 2014-7). These
 # cases check every amount on a dependent's own return that reads the income.
 
-# IRC 408(o)(5) and IRS Pub. 4491, page 17-7: the pay supports nondeductible
-# contributions, "to their traditional or Roth IRA". IRC 219(b)(1)(B) limits the
-# deduction to pay that counts as income.
-- name: Waiver pay covers the Roth contribution and taxable pay the traditional one
+# IRC 219(b)(1)(B) limits the deduction to pay that counts as income, and IRC
+# 408A(c)(2) ties the Roth limit to the same maximum. IRC 408(o)(5) lets waiver
+# pay raise only the limit for nondeductible contributions.
+- name: A Roth contribution as large as the taxable pay leaves nothing to deduct
   period: 2025
   input: &mixed
     people:
@@ -23,11 +23,12 @@
     households:
       home: {members: [parent, student], state_code: TX}
   output:
-    # min(2,000 requested, 4,000 - 2,000 paid into the Roth IRA, 4,000 - 2,000 taxable).
-    dependent_traditional_ira_deduction: [0, 2_000]
-    dependent_adjusted_gross_income: [0, 0]
+    # 4,000 - 2,000 of waiver pay - 2,000 paid into the Roth IRA = 0.
+    # AGI = 4,000 - 2,000.
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 2_000]
 
-- name: One more dollar in the Roth IRA leaves one dollar less to deduct
+- name: One more dollar in the Roth IRA still leaves nothing to deduct
   period: 2025
   input:
     <<: *mixed
@@ -35,11 +36,11 @@
       parent: *parent
       student: {<<: *mixed_student, roth_ira_contributions: 2_001}
   output:
-    # 4,000 - 2,001. AGI = 4,000 - 2,000 - 1,999.
-    dependent_traditional_ira_deduction: [0, 1_999]
-    dependent_adjusted_gross_income: [0, 1]
+    # 2,000 - 2,001, held at zero. AGI = 4,000 - 2,000.
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 2_000]
 
-- name: One dollar less in the Roth IRA leaves the deduction at the taxable pay
+- name: One dollar less in the Roth IRA leaves one dollar to deduct
   period: 2025
   input:
     <<: *mixed
@@ -47,11 +48,11 @@
       parent: *parent
       student: {<<: *mixed_student, roth_ira_contributions: 1_999, traditional_ira_contributions_desired: 2_001}
   output:
-    # 4,000 - 1,999 = 2,001 can be paid in, and 2,000 of it deducted.
-    dependent_traditional_ira_deduction: [0, 2_000]
-    dependent_adjusted_gross_income: [0, 0]
+    # 2,000 - 1,999. AGI = 4,000 - 2,000 - 1.
+    dependent_traditional_ira_deduction: [0, 1]
+    dependent_adjusted_gross_income: [0, 1_999]
 
-- name: Requests for both accounts give the same deduction
+- name: Requests for both accounts share the taxable pay
   period: 2025
   input:
     <<: *mixed
@@ -67,8 +68,9 @@
         roth_ira_contributions_desired: 2_000
         traditional_ira_contributions_desired: 2_000
   output:
-    dependent_traditional_ira_deduction: [0, 2_000]
-    dependent_adjusted_gross_income: [0, 0]
+    # 2,000 / 2 = 1,000 each. AGI = 4,000 - 2,000 - 1,000.
+    dependent_traditional_ira_deduction: [0, 1_000]
+    dependent_adjusted_gross_income: [0, 1_000]
 
 - name: The dollar limit still covers both accounts
   period: 2025
@@ -119,8 +121,9 @@
       home: {members: [parent, student], state_code: TX}
       other_home: {members: [other_parent, other_student], state_code: TX}
   output:
-    dependent_traditional_ira_deduction: [0, 2_000, 0, 2_000]
-    dependent_adjusted_gross_income: [0, 0, 0, 2_000]
+    # The first student's Roth contribution uses up the taxable pay.
+    dependent_traditional_ira_deduction: [0, 0, 0, 2_000]
+    dependent_adjusted_gross_income: [0, 2_000, 0, 2_000]
 
 - name: The same two families in the other order
   period: 2025
@@ -132,8 +135,8 @@
       other_parent: *parent
       other_student: *mixed_student
   output:
-    dependent_traditional_ira_deduction: [0, 2_000, 0, 2_000]
-    dependent_adjusted_gross_income: [0, 2_000, 0, 0]
+    dependent_traditional_ira_deduction: [0, 2_000, 0, 0]
+    dependent_adjusted_gross_income: [0, 2_000, 0, 2_000]
 
 # IRC 219(g)(3)(A): the phaseout reads adjusted gross income, so not the pay.
 # IRS Pub. 590-A, Table 1-2, 2025: single, from 79,000 to 89,000.

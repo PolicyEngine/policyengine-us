@@ -1799,7 +1799,7 @@
     dependent_traditional_ira_deduction: [0, 4_000]
     dependent_adjusted_gross_income: [0, 0]
 
-- name: Equal IRA requests split all 5,000 of pay equally
+- name: Equal IRA requests split the 4,000 of taxable pay equally
   period: 2025
   input:
     <<: *student_return
@@ -1810,13 +1810,14 @@
         traditional_ira_contributions_desired: 3_000
         roth_ira_contributions_desired: 3_000
   output:
-    # IRC 408(o)(5): the 1,000 of waiver pay supports part of the Roth
-    # contribution. 5,000 / 2 = 2,500 each, below the 4,000 of taxable pay.
-    # AGI = 5,000 - 1,000 - 2,500.
-    dependent_traditional_ira_deduction: [0, 2_500]
-    dependent_adjusted_gross_income: [0, 1_500]
+    # IRC 408A(c)(2) ties the Roth limit to the IRC 219(b)(1) maximum, which
+    # counts only includible pay. IRC 408(o)(5) lets the 1,000 of waiver pay
+    # raise only the nondeductible limit. 4,000 / 2 = 2,000 each.
+    # AGI = 5,000 - 1,000 - 2,000.
+    dependent_traditional_ira_deduction: [0, 2_000]
+    dependent_adjusted_gross_income: [0, 2_000]
 
-- name: A paid Roth contribution uses the waiver pay first
+- name: A paid Roth contribution uses up the taxable pay
   period: 2025
   input:
     <<: *student_return
@@ -1829,10 +1830,10 @@
         traditional_ira_contributions_desired: 3_500
         roth_ira_contributions: 2_000
   output:
-    # 3,500 - 2,000 paid into the Roth IRA leaves 1,500, below the 2,000 of
-    # taxable pay. AGI = 3,500 - 1,500 - 1,500.
-    dependent_traditional_ira_deduction: [0, 1_500]
-    dependent_adjusted_gross_income: [0, 500]
+    # 3,500 - 1,500 of waiver pay - 2,000 paid into the Roth IRA = 0.
+    # AGI = 3,500 - 1,500 - 0.
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 2_000]
 
 - name: Prior compensation and unanswered line 26 preserve the full deduction
   period: 2025
@@ -1922,3 +1923,21 @@
   output:
     dependent_traditional_ira_deduction: [0, 4_000, 0, 0, 3_000, 0]
     dependent_adjusted_gross_income: [0, 1_000, 0, 0, 0, 0]
+
+# IRC 408(o)(5) didn't exist yet, so waiver pay supported no contribution.
+- name: In 2018 a Roth contribution of 1,000 leaves 1,000 of taxable pay
+  period: 2018
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student:
+        <<: *worker
+        employment_income: 4_000
+        qualified_medicaid_waiver_payments: 2_000
+        traditional_ira_contributions_desired: 2_000
+        roth_ira_contributions: 1_000
+  output:
+    # 4,000 - 2,000 - 1,000 = 1,000. AGI = 4,000 - 2,000 - 1,000.
+    dependent_traditional_ira_deduction: [0, 1_000]
+    dependent_adjusted_gross_income: [0, 1_000]

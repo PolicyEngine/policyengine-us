@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     dependent_income_and_deductions,
-    waiver_pay_outside_dependent_agi,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
@@ -44,19 +43,14 @@ def dependent_traditional_ira_deduction_amount(
             else ira_compensation_without_line_1e(person, period)
         )
         compensation = where(is_open, previous, compensation)
-    # IRC 408(o)(5) lets excluded waiver pay support nondeductible contributions,
-    # those to a Roth IRA included (IRS Pub. 4491, page 17-7). So it counts for
-    # what can be paid in. IRC 219(b)(1)(B) keeps it out of the limit below.
-    payable = compensation
-    if supplied_amount(person, "ira_compensation", period) is None:
-        payable = compensation + waiver_pay_outside_dependent_agi(
-            person, period, parameters
-        )
+    # Both kinds of IRA share the taxable pay. IRC 408A(c)(2) ties the Roth
+    # limit to the IRC 219(b)(1) maximum, and IRC 408(o)(5) lets excluded
+    # waiver pay raise only the limit for nondeductible contributions.
     # The spousal rule never reaches a dependent, so their contributions
     # are figured on their own limit. This avoids the filer's filing
     # status, which itself depends on who is a dependent.
     contributions = traditional_ira_contributions_without_spousal_rule(
-        person, period, min_(dollar_limit, payable)
+        person, period, min_(dollar_limit, compensation)
     )
     active = person("ira_active_participant", period)
     lives_with_spouse = person("dependent_lives_with_spouse", period)
@@ -139,6 +133,8 @@ class dependent_traditional_ira_deduction(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/219#b_1",
         "https://www.law.cornell.edu/uscode/text/26/219#g",
+        "https://www.law.cornell.edu/uscode/text/26/408#o_5",
+        "https://www.law.cornell.edu/uscode/text/26/408A#c_2",
         "https://www.irs.gov/publications/p590a",
     )
 
