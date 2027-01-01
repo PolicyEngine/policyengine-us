@@ -51,15 +51,15 @@ def eligible_for_child_chip_except_medicaid(
     immigration_eligible = person("is_chip_immigration_status_eligible", period)
 
     # Check if family income is below CHIP threshold
-    income_eligible = medicaid_income_eligible(
-        person, period, parameters, income_limit, chip=True
-    )
     # For New York's additional state-funded statuses, the modeled
     # enrollment ceiling applies before rounding up to a monthly dollar.
-    ny_state_funded = person("is_ny_chip_state_funded_immigration_status", period)
-    income_level = person("chip_income_level", period)
-    income_eligible = income_eligible & (
-        ~ny_state_funded | (income_level <= income_limit.astype(income_level.dtype))
+    income_eligible = medicaid_income_eligible(
+        person,
+        period,
+        parameters,
+        income_limit,
+        chip=True,
+        unrounded=person("is_ny_chip_state_funded_immigration_status", period),
     )
 
     coverage = "has_chip_disqualifying_health_coverage"

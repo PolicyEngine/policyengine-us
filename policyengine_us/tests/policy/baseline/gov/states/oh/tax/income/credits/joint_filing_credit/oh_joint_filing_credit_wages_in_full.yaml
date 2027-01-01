@@ -197,27 +197,31 @@
     # -12,000 + 12,000 = 0.
     oh_joint_filing_credit: 0
 
-- name: Unspecified subtraction keeps the floor for its owner.
+- name: An unspecified subtraction leaves the deducted loss added back.
   period: 2022
+  absolute_error_margin: 0.001
   input:
     <<: *exempt
     people:
       head: *head
       spouse: &unknown {<<: *loss_spouse, oh_other_subtractions: 1}
   output:
-    # 3,000 - 3,000 - 1 = -1 < 500.
-    oh_joint_filing_credit: 0
+    # 3,000 - 3,000 - 1 + 3,000 = 2,999. T = 99,999 - 3,800 = 96,199.
+    # Tax 2,550.07512 * 5%.
+    oh_joint_filing_credit: 127.5038
 
-- name: Unspecified addition keeps the original interest exclusion.
+- name: An unspecified addition of 1 excludes at most 1 of the exempt interest.
   period: 2022
+  absolute_error_margin: 0.001
   input:
     <<: *exempt
     people:
       head: *head
       spouse: {<<: *exempt_spouse, oh_other_additions: 1}
   output:
-    # 5,000 + 1 - 5,000 = 1 < 500.
-    oh_joint_filing_credit: 0
+    # 5,000 + 1 - 1 = 5,000. T = 105,001 - 3,800 = 101,201.
+    # Tax 2,734.54888 * 5%.
+    oh_joint_filing_credit: 136.7274
 
 - name: Only the deductible part of a section 461(l) rental loss comes back.
   period: 2022
@@ -255,8 +259,8 @@
       c: &hc {<<: *c, state_code: OH}
       d: &hd {<<: *d, state_code: OH}
   output:
-    # 5% of 2,734.512, 2,550.112, zero (ineligible), 2,918.912.
-    oh_joint_filing_credit: [136.7256, 127.5056, 0, 145.9456]
+    # 5% of 2,734.512, 2,550.112, 2,550.07512, 2,918.912.
+    oh_joint_filing_credit: [136.7256, 127.5056, 127.5038, 145.9456]
 
 - name: The same couples in reverse order.
   period: 2022
@@ -274,8 +278,8 @@
     tax_units: {d: *d, c: *c, b: *b, a: *a}
     households: {d: *hd, c: *hc, b: *hb, a: *ha}
   output:
-    # 5% of 2,918.912, zero (ineligible), 2,550.112, 2,734.512.
-    oh_joint_filing_credit: [145.9456, 0, 127.5056, 136.7256]
+    # 5% of 2,918.912, 2,550.07512, 2,550.112, 2,734.512.
+    oh_joint_filing_credit: [145.9456, 127.5038, 127.5056, 136.7256]
 
 # Each year both wages (100,000 and 5,000) exceed 500 after excluding
 # zero interest from Ohio AGI.

@@ -1548,3 +1548,97 @@
     # Same age and income as the DACA child, also state-funded.
     people:
       child: {is_chip_eligible_child: true, chip_federal_share: 0}
+
+- name: New York DACA child exceeds the enrollment limit by one cent
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      parent: {<<: *ny_parent, employment_income: 130_207.51}
+  output:
+    # $32,150 x 4.05 = $130,207.50. The citizen sibling has the monthly limit
+    # of $10,851, or $130,212 a year.
+    people:
+      child: {is_chip_eligible_child: false}
+      sibling: {is_chip_eligible_child: true}
+
+# An income level that another home enters is stored as zero for this family.
+- name: New York DACA child stays over the limit beside a home with an entered level
+  period: 2025
+  input:
+    people: &over_people
+      parent: &over_parent {<<: *ny_parent, employment_income: 130_208.50}
+      spouse: {age: 40}
+      child: {<<: *ny_child, age: 18}
+      sibling: {age: 17, immigration_status: CITIZEN}
+      adult: &level_adult {age: 40, employment_income: 63_450}
+      pupil: &level_child {age: 17, immigration_status: CITIZEN, chip_income_level: 3}
+    marital_units: &pair_marriages
+      couple: {members: [parent, spouse]}
+      first: {members: [child]}
+      second: {members: [sibling]}
+      third: {members: [adult]}
+      fourth: {members: [pupil]}
+    tax_units: &pair_units
+      unit: {members: [parent, spouse, child, sibling]}
+      other: {members: [adult, pupil]}
+    households: &pair_homes
+      home: {members: [parent, spouse, child, sibling], state_code: NY}
+      other: {members: [adult, pupil], state_code: NY}
+  output:
+    # $130,208.50 > $130,207.50. The other home's $63,450 is 300% of $21,150.
+    is_chip_eligible_child: [false, false, false, true, false, true]
+
+- name: New York DACA child stays over the limit after a home with an entered level
+  period: 2025
+  input:
+    people:
+      adult: *level_adult
+      pupil: *level_child
+      parent: *over_parent
+      spouse: {age: 40}
+      child: {<<: *ny_child, age: 18}
+      sibling: {age: 17, immigration_status: CITIZEN}
+    marital_units:
+      third: {members: [adult]}
+      fourth: {members: [pupil]}
+      couple: {members: [parent, spouse]}
+      first: {members: [child]}
+      second: {members: [sibling]}
+    tax_units:
+      other: {members: [adult, pupil]}
+      unit: {members: [parent, spouse, child, sibling]}
+    households:
+      other: {members: [adult, pupil], state_code: NY}
+      home: {members: [parent, spouse, child, sibling], state_code: NY}
+  output:
+    # As in the case before.
+    is_chip_eligible_child: [false, true, false, false, false, true]
+
+- name: New York DACA child stays at the limit beside a home with an entered level
+  period: 2025
+  input:
+    people:
+      <<: *over_people
+      parent: {<<: *over_parent, employment_income: 130_207.50}
+    marital_units: *pair_marriages
+    tax_units: *pair_units
+    households: *pair_homes
+  output:
+    # $32,150 x 4.05 = $130,207.50.
+    is_chip_eligible_child: [false, false, true, true, false, true]
+
+- name: New York DACA child's own entered level decides
+  period: 2025
+  input:
+    people:
+      <<: *over_people
+      child: {<<: *ny_child, age: 18, chip_income_level: 4}
+      sibling: {age: 17, immigration_status: DACA, chip_income_level: 4.06}
+    marital_units: *pair_marriages
+    tax_units: *pair_units
+    households: *pair_homes
+  output:
+    # 400% <= 405% < 406%.
+    is_chip_eligible_child: [false, false, true, false, false, true]

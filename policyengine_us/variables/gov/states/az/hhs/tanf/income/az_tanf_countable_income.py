@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.az.hhs.tanf.eligibility.az_tanf_income
     annual_cents,
     gross_cents,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 
 
 class az_tanf_child_only_applicant(Variable):
@@ -17,7 +20,12 @@ class az_tanf_child_only_applicant(Variable):
         "marital units counts for them. If any qualifying child has no adult "
         "on their return, all adults' support counts. Enter support for another "
         "child at home on that child. Otherwise support on a possible payee "
-        "with an unmarked minor at home disables the child-only rules."
+        "with an unmarked minor at home disables the child-only rules. "
+        "Monthly unearned income reports with no other listed income count "
+        "as support. If they exceed annual support in total, each month "
+        "counts up to one level, at which the months add up to annual "
+        "support. Reports with other listed income count up to average "
+        "support, with residual support spread over blank months."
     )
     definition_period = MONTH
     reference = "https://www.azleg.gov/ars/46/00292.htm"
@@ -169,14 +177,25 @@ def monthly_support(person, period, parameters, support, unearned):
 
     known = np.zeros(person.count)
     other_months = np.full(person.count, MONTHS_IN_YEAR)
+    reports = []
     for month in months:
-        report = np.rint(person(name, month).astype(np.float64) * 100) / 100
+        cents = annual_cents(person, name, month)
+        reports.append(max_(cents, 0))
+        report = cents / 100
         known += where(only_support, max_(report, 0), clip(report, 0, support))
         other_months -= report > 0
     rest = np.round(max_(support * MONTHS_IN_YEAR - known, 0), 6)
 
+    # Reports above the year's support hold other income that wasn't entered. Each
+    # month then counts up to the level at which the months add up to the support.
+    # Less even support would give a larger grant, except near the smallest one paid.
+    reports = np.sort(reports, axis=0)
+    left = np.rint(support * MONTHS_IN_YEAR * 100) - np.cumsum(reports, axis=0)
+    months_left = np.arange(len(months), 0, -1)[:, None]
+    level = np.max((left + reports) / months_left, axis=0) / 100
+
     amount = max_(unearned, 0)
-    amount = where(only_support, amount, min_(support, amount))
+    amount = min_(where(only_support, level, support), amount)
     reported_now = person(name, period) > 0 if period in months else False
     amount = where(reported_now, amount, rest / max_(other_months, 1))
     reported = other_months < MONTHS_IN_YEAR
@@ -207,6 +226,21 @@ class az_tanf_countable_income(Variable):
                 100 * MONTHS_IN_YEAR
             )
             unearned = where(spm_unit.project(floor_grant), precise, unearned)
+        # Core fills other families with zeros when one relative reports.
+        # Preserve the annual sources for families without a monthly entry.
+        name = "tanf_gross_unearned_income"
+        if np.any(children) and period in person.get_holder(name).get_input_periods(
+            person.simulation.branch_name
+        ):
+            missing = ~spm_unit.any(entered_by_person(person, name, period))
+            if missing.any():
+                sources = parameters(period).gov.hhs.tanf.cash.income.sources
+                annual = np.zeros(person.count)
+                for source in getattr(sources, "unearned", ()):
+                    annual += annual_cents(person, source, period.this_year)
+                unearned = where(
+                    spm_unit.project(missing), annual / (100 * MONTHS_IN_YEAR), unearned
+                )
         earned = spm_unit("az_tanf_countable_earned_income", period)
         if not np.any(children):
             return earned + spm_unit.sum(unearned)
