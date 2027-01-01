@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wv.dhhr.ccap.wv_ccap_countable_income import (
+    EARNED_SOURCES,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+)
 
 
 class wv_ccap(Variable):
@@ -7,8 +14,14 @@ class wv_ccap(Variable):
     unit = USD
     label = "West Virginia CCAP benefit amount"
     definition_period = MONTH
-    defined_for = "wv_ccap_eligible"
+    defined_for = StateCode.WV
+    documentation = (
+        "When both foster and own children attend care, wv_ccap_eligible "
+        "tests the parents' own family. Foster children with a shared "
+        "parent ID are tested as one family."
+    )
     reference = (
+        "https://bfa.wv.gov/media/6766/download?inline#page=29",
         "https://bfa.wv.gov/media/6766/download?inline#page=80",
         "https://bfa.wv.gov/media/39915/download?inline#page=41",
     )
@@ -51,6 +64,72 @@ class wv_ccap(Variable):
             pre_subsidy_per_child,
             where(in_monthly_range, monthly_rate_maximum, per_day_maximum),
         )
-        total_reimbursement = spm_unit.sum(per_child_reimbursement)
+        # Manual §§3.2.4.3-4: foster children attending alongside an own
+        # child have separate financial eligibility and no fee.
+        foster_family = (
+            person("wv_ccap_eligible_child", period)
+            & person("is_in_foster_care", period)
+            & (monthly_care_days > 0)
+            & ~person("wv_ccap_family_member", period)
+        )
+        own = spm_unit.sum(where(foster_family, 0, per_child_reimbursement))
         copay = spm_unit("wv_ccap_copay", period)
-        return max_(total_reimbursement - copay, 0)
+        own_benefit = where(
+            spm_unit("wv_ccap_eligible", period), max_(own - copay, 0), 0
+        )
+        if not np.any(foster_family):
+            return own_benefit
+
+        # Compare unearned income with Appendix A's rounded limit in annual
+        # cents. SSI is the only monthly source.
+        sources = [
+            s for s in p.income.countable_income.sources if s not in EARNED_SOURCES
+        ]
+        year = period.this_year
+        income = np.zeros(person.count, dtype=np.float64)
+        for source in sources:
+            monthly = source == "ssi"
+            amount = person(source, period if monthly else year)
+            cents = np.rint(amount.astype(np.float64) * 100)
+            income += cents * MONTHS_IN_YEAR if monthly else cents
+
+        # Manual §3.2.4.3: count a foster sibling once even if both IDs match.
+        parents = (person("parent_1_id", year), person("parent_2_id", year))
+        rows = np.arange(person.count)
+        family_income = income.copy()
+        family_size = np.ones(person.count)
+        for other in group_member_indices(person.spm_unit):
+            shared = np.zeros(person.count, dtype=bool)
+            for parent in parents:
+                shared |= (parent != 0) & (
+                    (parent == parents[0][other]) | (parent == parents[1][other])
+                )
+            sibling = (
+                (other >= 0)
+                & (other != rows)
+                & foster_family
+                & foster_family[other]
+                & shared
+            )
+            family_income += where(sibling, income[other], 0)
+            family_size += sibling
+
+        group = person.household("state_group_str", year)
+        guideline = fpg(
+            family_size,
+            group,
+            period,
+            parameters,
+            year_lag=p.income.fpg_year_lag,
+        )
+        limit = np.floor(
+            np.round(guideline / MONTHS_IN_YEAR * p.income.fpl_limit, 2) + 0.5
+        )
+        paid = foster_family & (family_income <= limit * MONTHS_IN_YEAR * 100)
+        shared_tests = spm_unit("wv_ccap_activity_eligible", period) & spm_unit(
+            "is_ccdf_asset_eligible", year
+        )
+        foster_benefit = where(
+            shared_tests, spm_unit.sum(where(paid, per_child_reimbursement, 0)), 0
+        )
+        return own_benefit + foster_benefit

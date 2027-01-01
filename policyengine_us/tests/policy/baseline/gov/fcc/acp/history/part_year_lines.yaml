@@ -1,0 +1,191 @@
+# Each Washington household has a parent and a child. Hold eligibility fixed.
+- name: Zero bills leave the annual balance for July through December
+  period: 2023
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      other_parent: {age: 30}
+      other_child: {age: 5}
+    spm_units:
+      summer:
+        members: [parent, child]
+        is_acp_eligible: true
+        broadband_cost: 180
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+      annual:
+        members: [other_parent, other_child]
+        is_acp_eligible: true
+        broadband_cost: 360
+        lifeline: 0
+    households:
+      first: {members: [parent, child], state_code: WA}
+      second: {members: [other_parent, other_child], state_code: WA}
+  output:
+    # Six months at $180 / 6 and twelve months at $360 / 12.
+    acp: [180, 360]
+    acp_monthly:
+      2023-06: [0, 30]
+      2023-07: [30, 30]
+
+- name: July through December bills exhaust the annual cost
+  period: 2023
+  input:
+    people: &family
+      parent: {age: 30}
+      child: {age: 5}
+    households: &home
+      home: {members: [parent, child], state_code: WA}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_acp_eligible: true
+        broadband_cost: 180
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2023-07: 30
+          2023-08: 30
+          2023-09: 30
+          2023-10: 30
+          2023-11: 30
+          2023-12: 30
+  output:
+    # $180 - 6 × $30 leaves $0 for the first six months.
+    acp: 180
+
+- name: Entered bills above annual cost leave zero for blank months
+  period: 2023
+  input:
+    people: *family
+    households: *home
+    spm_units:
+      family:
+        members: [parent, child]
+        is_acp_eligible: true
+        broadband_cost: 120
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2023-01: 30
+          2023-02: 30
+          2023-03: 30
+          2023-04: 30
+          2023-05: 30
+          2023-06: 30
+  output:
+    # 6 × $30 + max($120 - $180, 0).
+    acp: 180
+
+- name: EBB covers all six months of service starting in July
+  period: 2021
+  input:
+    people: *family
+    households: *home
+    spm_units:
+      family:
+        members: [parent, child]
+        is_acp_eligible: true
+        is_ebb_eligible: true
+        broadband_cost: 270
+        lifeline: 0
+        fcc_monthly_broadband_cost:
+          2021-01: 0
+          2021-02: 0
+          2021-03: 0
+          2021-04: 0
+          2021-05: 0
+          2021-06: 0
+  output:
+    # 6 × $45, below the $50 monthly ceiling.
+    ebb: 270
+
+- name: Lifeline on cheap and capped lines with six or twelve service months
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 30}
+      c1: {age: 5}
+      p2: {age: 30}
+      c2: {age: 5}
+      p3: {age: 30}
+      c3: {age: 5}
+      p4: {age: 30}
+      c4: {age: 5}
+    households:
+      h1: {members: [p1, c1], state_code: WA}
+      h2: {members: [p2, c2], state_code: WA}
+      h3: {members: [p3, c3], state_code: WA}
+      h4: {members: [p4, c4], state_code: WA}
+    spm_units:
+      cheap:
+        members: [p1, c1]
+        is_acp_eligible: true
+        is_lifeline_eligible: true
+        broadband_cost: 59.70
+        fcc_monthly_broadband_cost:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 9.95
+          2023-08: 9.95
+          2023-09: 9.95
+          2023-10: 9.95
+          2023-11: 9.95
+          2023-12: 9.95
+      full:
+        members: [p2, c2]
+        is_acp_eligible: true
+        is_lifeline_eligible: true
+        broadband_cost: 119.40
+        fcc_monthly_broadband_cost:
+          2023-01: 9.95
+          2023-02: 9.95
+          2023-03: 9.95
+          2023-04: 9.95
+          2023-05: 9.95
+          2023-06: 9.95
+          2023-07: 9.95
+          2023-08: 9.95
+          2023-09: 9.95
+          2023-10: 9.95
+          2023-11: 9.95
+          2023-12: 9.95
+      capped:
+        members: [p3, c3]
+        is_acp_eligible: true
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        fcc_monthly_broadband_cost:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 50
+          2023-08: 50
+          2023-09: 50
+          2023-10: 50
+          2023-11: 50
+          2023-12: 50
+      annual:
+        members: [p4, c4]
+        is_acp_eligible: true
+        is_lifeline_eligible: true
+        broadband_cost: 360
+        fcc_monthly_broadband_cost:
+          2023-01: -1
+  output:
+    # 6 × ($9.95 - $9.25), 12 × $0.70, 6 × min($50 - $9.25, $30),
+    # and $360 - 12 × $9.25 with no monthly bills.
+    acp: [4.20, 8.40, 180, 249]

@@ -1,0 +1,331 @@
+# R.C. 5747.05(E)(1) and 2025 IT 1040 instructions, line 12.
+# Each spouse needs $500 after removing only amounts included in Ohio AGI.
+# For these 2022 credits subtract $1,900 per exemption from AGI to get T.
+# Tax through $92,150 = 26,050 * 1.385% + 20,050 * 2.765% + 46,050 * 3.226%
+# = 2,400.748. Credit = 5% * (2,400.748 + (T - 92,150) * 3.688%).
+
+- name: Exempt interest leaves all wages qualifying.
+  period: 2022
+  absolute_error_margin: 0.001
+  input: &exempt
+    people:
+      head: &head {age: 45, employment_income: 100_000}
+      spouse: &exempt_spouse {age: 45, employment_income: 5_000, tax_exempt_interest_income: 5_000}
+    tax_units: {couple: {members: [head, spouse]}}
+    households: {home: {members: [head, spouse], state_code: OH}}
+  output:
+    # 105,000 - 3,800 = 101,200. Tax 2,734.512 * 5%.
+    oh_joint_filing_credit: 136.7256
+
+- name: A deductible capital loss leaves all wages qualifying.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: &loss_spouse {age: 45, employment_income: 3_000, long_term_capital_gains: -10_000}
+  output:
+    # 103,000 - 3,000 - 3,800 = 96,200. Tax 2,550.112 * 5%.
+    oh_joint_filing_credit: 127.5056
+
+- name: Ohio already removed the US government interest.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: {age: 45, employment_income: 5_000, taxable_interest_income: 5_000, us_govt_interest_person: 5_000}
+  output:
+    # 110,000 - 5,000 - 3,800 = 101,200. Tax 2,734.512 * 5%.
+    oh_joint_filing_credit: 136.7256
+
+- name: A rental loss larger than wages leaves the wages qualifying.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: {age: 45, employment_income: 8_000, rental_income: -12_000}
+  output:
+    # 108,000 - 12,000 - 3,800 = 92,200. Tax 2,402.592 * 5%.
+    oh_joint_filing_credit: 120.1296
+
+- name: A spouse's loss offsets the other spouse's gain plus 3,000.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people:
+      head: {<<: *head, long_term_capital_gains: 5_000}
+      spouse: {age: 45, employment_income: 2_000, long_term_capital_gains: -8_000}
+  output:
+    # 102,000 + 5,000 - 8,000 - 3,800 = 95,200. Tax 2,513.232 * 5%.
+    loss_ald_person: [0, 8_000]
+    oh_joint_filing_credit: 125.6616
+
+- name: Wages a cent below, at and a cent above 500 beside losses and exempt interest.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h1: *head
+      s1: {<<: *loss_spouse, employment_income: 499.99}
+      h2: *head
+      s2: {<<: *loss_spouse, employment_income: 500}
+      h3: *head
+      s3: {<<: *loss_spouse, employment_income: 500.01}
+      h4: *head
+      s4: {<<: *exempt_spouse, employment_income: 499.99}
+      h5: *head
+      s5: {<<: *exempt_spouse, employment_income: 500}
+      h6: *head
+      s6: {<<: *exempt_spouse, employment_income: 500.01}
+    tax_units:
+      a: {members: [h1, s1]}
+      b: {members: [h2, s2]}
+      c: {members: [h3, s3]}
+      d: {members: [h4, s4]}
+      e: {members: [h5, s5]}
+      f: {members: [h6, s6]}
+    households:
+      a: {members: [h1, s1], state_code: OH}
+      b: {members: [h2, s2], state_code: OH}
+      c: {members: [h3, s3], state_code: OH}
+      d: {members: [h4, s4], state_code: OH}
+      e: {members: [h5, s5], state_code: OH}
+      f: {members: [h6, s6], state_code: OH}
+  output:
+    # At 500, T = 100,500 - 3,800 less 3,000 or zero. Taxes are
+    # 2,457.912 and 2,568.552. One cent adds 0.01 * 3.688% * 5%.
+    oh_joint_filing_credit_eligible: [false, true, true, false, true, true]
+    oh_joint_filing_credit: [0, 122.8956, 122.8956, 0, 128.4276, 128.4276]
+
+- name: The loss limit splits in proportion to each spouse's losses.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people: &split
+      head: {<<: *head, long_term_capital_gains: -10_000}
+      spouse: &double_loss {age: 45, employment_income: 500, long_term_capital_gains: -20_000}
+  output:
+    # 3,000 * (1/3, 2/3) comes back out of each spouse's AGI.
+    # T = 100,500 - 3,000 - 3,800 = 93,700. Tax 2,457.912 * 5%.
+    loss_ald_person: [1_000, 2_000]
+    oh_joint_filing_credit_qualifying_income: [100_000, 500]
+    oh_joint_filing_credit: 122.8956
+
+- name: Splitting the loss cannot lift 499.99 to 500.
+  period: 2022
+  input:
+    <<: *exempt
+    people:
+      <<: *split
+      spouse: {<<: *double_loss, employment_income: 499.99}
+  output:
+    # 499.99 - 2,000 + 2,000 < 500.
+    oh_joint_filing_credit: 0
+
+- name: Capital gain distributions alone do not qualify.
+  period: 2022
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: &distribution {age: 45, non_sch_d_capital_gains: 5_000}
+  output:
+    # 5,000 - 5,000 = 0.
+    oh_joint_filing_credit: 0
+
+- name: A loss against distributions cannot create qualifying income.
+  period: 2022
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: {<<: *distribution, long_term_capital_gains: -8_000}
+  output:
+    # (5,000 - 8,000) - (5,000 - 8,000) = 0.
+    oh_joint_filing_credit_qualifying_income: [100_000, 0]
+    oh_joint_filing_credit: 0
+
+- name: Taxable interest raises tax but leaves wages qualifying.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: &taxable {age: 45, employment_income: 5_000, taxable_interest_income: 5_000}
+  output:
+    # 110,000 - 3,800 = 106,200. Tax 2,918.912 * 5%.
+    oh_joint_filing_credit: 145.9456
+
+- name: Taxable interest alone is excluded.
+  period: 2022
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: {age: 45, taxable_interest_income: 5_000}
+  output:
+    # 5,000 - 5,000 = 0.
+    oh_joint_filing_credit: 0
+
+- name: Exempt interest alone is outside AGI.
+  period: 2022
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: {age: 45, tax_exempt_interest_income: 5_000}
+  output:
+    # 0 - 0 = 0.
+    oh_joint_filing_credit: 0
+
+- name: A rental loss alone leaves zero.
+  period: 2022
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: {age: 45, rental_income: -12_000}
+  output:
+    # -12,000 + 12,000 = 0.
+    oh_joint_filing_credit: 0
+
+- name: An unspecified subtraction leaves the deducted loss added back.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: &unknown {<<: *loss_spouse, oh_other_subtractions: 1}
+  output:
+    # 3,000 - 3,000 - 1 + 3,000 = 2,999. T = 99,999 - 3,800 = 96,199.
+    # Tax 2,550.07512 * 5%.
+    oh_joint_filing_credit: 127.5038
+
+- name: An unspecified addition of 1 excludes at most 1 of the exempt interest.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt
+    people:
+      head: *head
+      spouse: {<<: *exempt_spouse, oh_other_additions: 1}
+  output:
+    # 5,000 + 1 - 1 = 5,000. T = 105,001 - 3,800 = 101,201.
+    # Tax 2,734.54888 * 5%.
+    oh_joint_filing_credit: 136.7274
+
+- name: Only the deductible part of a section 461(l) rental loss comes back.
+  period: 2022
+  input:
+    <<: *exempt
+    people:
+      head: {age: 45, employment_income: 900_000}
+      spouse: {age: 45, rental_income: -700_000}
+  output:
+    # Deducted loss less the same negative exclusion = 0.
+    oh_joint_filing_credit_qualifying_income: [900_000, 0]
+    oh_joint_filing_credit_eligible: false
+
+- name: One unspecified adjustment leaves the other three couples unaffected.
+  period: 2022
+  absolute_error_margin: 0.001
+  input: &batch
+    people:
+      h1: *head
+      s1: *exempt_spouse
+      h2: *head
+      s2: *loss_spouse
+      h3: *head
+      s3: *unknown
+      h4: *head
+      s4: *taxable
+    tax_units:
+      a: &a {members: [h1, s1]}
+      b: &b {members: [h2, s2]}
+      c: &c {members: [h3, s3]}
+      d: &d {members: [h4, s4]}
+    households:
+      a: &ha {<<: *a, state_code: OH}
+      b: &hb {<<: *b, state_code: OH}
+      c: &hc {<<: *c, state_code: OH}
+      d: &hd {<<: *d, state_code: OH}
+  output:
+    # 5% of 2,734.512, 2,550.112, 2,550.07512, 2,918.912.
+    oh_joint_filing_credit: [136.7256, 127.5056, 127.5038, 145.9456]
+
+- name: The same couples in reverse order.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h4: *head
+      s4: *taxable
+      h3: *head
+      s3: *unknown
+      h2: *head
+      s2: *loss_spouse
+      h1: *head
+      s1: *exempt_spouse
+    tax_units: {d: *d, c: *c, b: *b, a: *a}
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    # 5% of 2,918.912, 2,550.07512, 2,550.112, 2,734.512.
+    oh_joint_filing_credit: [145.9456, 127.5038, 127.5056, 136.7256]
+
+# Each year both wages (100,000 and 5,000) exceed 500 after excluding
+# zero interest from Ohio AGI.
+- name: Exempt interest in 2021.
+  period: 2021
+  input: *exempt
+  output: {oh_joint_filing_credit_eligible: true}
+
+- name: Exempt interest in 2024.
+  period: 2024
+  input: *exempt
+  output: {oh_joint_filing_credit_eligible: true}
+
+- name: Exempt interest in 2025.
+  period: 2025
+  input: *exempt
+  output: {oh_joint_filing_credit_eligible: true}
+
+- name: Exempt interest in 2026.
+  period: 2026
+  input: *exempt
+  output: {oh_joint_filing_credit_eligible: true}
+
+- name: Entering roles for everyone settles the unmarried parents' filing status.
+  period: 2022
+  input: &parents
+    people:
+      first: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD}
+      second: {<<: *exempt_spouse, age: 38, tax_unit_role_input: DEPENDENT}
+      child: {age: 8, tax_unit_role_input: DEPENDENT}
+    tax_units: {family: {members: [first, second, child]}}
+    households: {home: {members: [first, second, child], state_code: OH}}
+  output:
+    # No spouse means no joint credit.
+    oh_joint_filing_credit: 0
+
+- name: Without roles the model treats unmarried parents as joint filers.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *parents
+    people:
+      first: {age: 40, employment_income: 100_000}
+      second: {<<: *exempt_spouse, age: 38}
+      child: {age: 8}
+  output:
+    # By law zero. Inferred joint return gives 105,000 - 5,700 = 99,300,
+    # tax 2,664.44 * 5%. Entering all three roles above settles it.
+    oh_joint_filing_credit: 133.2220

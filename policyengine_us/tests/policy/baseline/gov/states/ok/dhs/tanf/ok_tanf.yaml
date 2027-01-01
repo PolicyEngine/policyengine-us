@@ -219,3 +219,97 @@
     ok_tanf_countable_earned_income: 0
     ok_tanf_countable_income: 0
     ok_tanf: 104
+
+- name: OK annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67, child_support_received: 12_000}
+      child1: {age: 12, child_support_for_beneficiary: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: OK}
+  output:
+    # The child's $12,000 / 12 = $1,000 per month exceeds the payment standard.
+    ok_tanf: 0
+
+- name: OK annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67}
+      child1: {age: 12, child_support_received: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: OK}
+  output:
+    # The child's $12,000 / 12 = $1,000 per month exceeds the payment standard.
+    ok_tanf: 0
+
+- name: Oklahoma counts support only once when the parent leaves the case in October 2015
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 66
+        receives_ssi: {"2015-09": true, "2015-10": true}
+        child_support_received: 1_200
+      child:
+        age: 12
+        child_support_for_beneficiary: 1_200
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OK}
+  output:
+    # $1,200 / 12 = $100. In September it counts with the parent.
+    # In October the same $100 enters through outside-case income alone.
+    ok_tanf_income_from_outside_case: {"2015-09": 0, "2015-10": 100}
+    ok_tanf_countable_income: {"2015-09": 100, "2015-10": 100}
+
+- name: Oklahoma counts the included child's support with a sibling on SSI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 66}
+        receives_ssi: true
+        child_support_received: {2026: 3_600}
+      included:
+        age: {2026: 12}
+        child_support_for_beneficiary: {2026: 1_200}
+      sibling:
+        age: {2026: 8}
+        receives_ssi: true
+        child_support_for_beneficiary: {2026: 2_400}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [included]}
+      second: {members: [sibling]}
+    tax_units:
+      unit: {members: [parent, included, sibling]}
+    households:
+      home: {members: [parent, included, sibling], state_code: OK}
+  output:
+    # $3,600 / 12 less the excluded sibling's $2,400 / 12 = $100.
+    ok_tanf_income_from_outside_case: 0
+    ok_tanf_countable_income: 100
