@@ -212,8 +212,10 @@
     <<: *separate
     tax_units:
       return: {members: [grandfather, parent, older, younger]}
-  # Known ambiguity. The filer is presumed a parent and 2,500 - 90 > 488.
-  output: {de_tanf: 0}
+  # Neither adult is identified as the parent. Keep the four-person grant
+  # of 9 * 407 + 3 * 488 = 5,127. DSSM 3028.1 excludes a nonparent
+  # grandfather, which would give 9 * 338 + 3 * 405 = 4,257 for three.
+  output: {de_tanf: 5_127.0000}
 
 - name: Grandmother raising two grandchildren
   period: 2026
@@ -236,7 +238,7 @@
   # Child earnings count as zero. 9 * 338 + 3 * 405 = 4,257.
   output: {de_tanf: 4_257}
 
-- name: Entered total includes all earnings
+- name: Entered total overrides inconsistent farm profit
   period: 2026
   input:
     <<: *home
@@ -258,6 +260,7 @@
           2026-10: 400
           2026-11: 400
           2026-12: 400
+  # The entered 400 replaces the calculated 48,000 / 12 = 4,000.
   # 400 - 90 = 310 < 338, so the full grant applies.
   output: {de_tanf: 4_257}
 
@@ -549,3 +552,168 @@
   output:
     # The same amounts in the other order: 2,410 > 488, and 5,127.
     de_tanf: [0, 5_127]
+
+- name: Farm relationships - grandfather counts his identified grown daughter
+  period: 2026
+  input: &shared_return
+    <<: *separate
+    people: &identified
+      parent: &daughter {age: 35, person_id: 1, parent_1_id: 4, own_children_in_household: 2}
+      older: &eight_unlinked {age: 8, person_id: 2}
+      younger: &six_unlinked {age: 6, person_id: 3}
+      grandfather: &granddad {age: 63, person_id: 4, own_children_in_household: 1, farm_operations_income: 30_000}
+    tax_units:
+      return: {members: [grandfather, parent, older, younger]}
+  # One child less one identified adult leaves zero. DSSM 3028.1 gives
+  # three people 9 * 338 + 3 * 405 = 4,257. The existing size of four
+  # still gives 9 * 407 + 3 * 488 = 5,127 under DSSM 4008.
+  output: {de_tanf: 5_127.0000}
+
+- name: Farm relationships - uncle reports zero and mother reports two
+  period: 2026
+  input:
+    <<: *shared_return
+    people:
+      <<: *identified
+      parent: &two_children {age: 35, person_id: 1, own_children_in_household: 2}
+      grandfather: &uncle {age: 40, person_id: 4, own_children_in_household: 0, farm_operations_income: 30_000}
+  # No parental profit. As above, four get 9 * 407 + 3 * 488 = 5,127
+  # instead of the three-person 9 * 338 + 3 * 405 = 4,257.
+  output: {de_tanf: 5_127.0000}
+
+- name: Farm relationships - a separate filer could count the unlinked adult
+  period: 2026
+  input:
+    <<: *separate
+    people: &uncertain
+      <<: *half_named
+      grandfather: *granddad
+  # The children name only their mother. The count of one could refer
+  # to her. Keep 9 * 407 + 3 * 488 = 5,127 until a link settles it.
+  output: {de_tanf: 5_127.0000}
+
+- name: Farm relationships - aunt beside a mother on SSI
+  period: 2026
+  input:
+    <<: *shared_return
+    people:
+      <<: *identified
+      parent: {age: 35, receives_ssi: true}
+      grandfather: {age: 40, farm_operations_income: 30_000}
+  # The model excludes the SSI recipient but keeps the aunt, so 9 * 338
+  # + 3 * 405 = 4,257. The two children alone get 9 * 270 + 3 * 324 = 3,402.
+  output: {de_tanf: 4_257.0000}
+
+- name: Farm relationships - lone farming parent without a count
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: &working {age: 35, farm_operations_income: 30_000}}
+  # 30,000 / 12 - 90 = 2,410 exceeds 338 and 405.
+  output: {de_tanf: 0.0000}
+
+- name: Farm relationships - grandfather and uncle beside a farming parent
+  period: 2026
+  input:
+    people:
+      a: *granddad
+      a1: *daughter
+      a2: *eight_unlinked
+      a3: *six_unlinked
+      b: *uncle
+      b1: *two_children
+      b2: *eight_unlinked
+      b3: *six_unlinked
+      c: *working
+      c1: *eight
+      c2: *six
+    marital_units: &singles
+      ma: {members: [a]}
+      ma1: {members: [a1]}
+      ma2: {members: [a2]}
+      ma3: {members: [a3]}
+      mb: {members: [b]}
+      mb1: {members: [b1]}
+      mb2: {members: [b2]}
+      mb3: {members: [b3]}
+      mc: {members: [c]}
+      mc1: {members: [c1]}
+      mc2: {members: [c2]}
+    tax_units: {ta: *wa, tb: *wb, tc: *tc}
+    spm_units: {ua: *wa, ub: *wb, uc: *tc}
+    households: {ha: *za, hb: *zb, hc: &farm_home {<<: *tc, state_code: DE}}
+  # Twice 9 * 407 + 3 * 488 per four-person unit, then 2,410 > 405.
+  output: {de_tanf: [5_127.0000, 5_127.0000, 0.0000]}
+
+- name: Farm relationships - farming parent beside uncle and grandfather
+  period: 2026
+  input:
+    people:
+      c: *working
+      c1: *eight
+      c2: *six
+      b: *uncle
+      b1: *two_children
+      b2: *eight_unlinked
+      b3: *six_unlinked
+      a: *granddad
+      a1: *daughter
+      a2: *eight_unlinked
+      a3: *six_unlinked
+    marital_units: *singles
+    tax_units: {tc: *tc, tb: *wb, ta: *wa}
+    spm_units: {uc: *tc, ub: *wb, ua: *wa}
+    households: {hc: *farm_home, hb: *zb, ha: *za}
+  # 2,410 > 405, then each four-person unit gets 9 * 407 + 3 * 488.
+  output: {de_tanf: [0.0000, 5_127.0000, 5_127.0000]}
+
+- name: Farm relationships - eleven years older than the named mother
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *uncertain
+      grandfather: {<<: *granddad, age: 46}
+  # 46 - 35 < 12, so the model assigns the count to a child with an
+  # open parent slot. 30,000 / 12 - 90 = 2,410 > 488.
+  output: {de_tanf: 0.0000}
+
+- name: Farm relationships - twelve years older than the named mother
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *uncertain
+      grandfather: {<<: *granddad, age: 47}
+  # At the model's 12-year gap the count can refer to the mother.
+  # Keep 9 * 407 + 3 * 488 = 5,127.
+  output: {de_tanf: 5_127.0000}
+
+- name: Farm relationships - thirteen years older than the named mother
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *uncertain
+      grandfather: {<<: *granddad, age: 48}
+  # 48 - 35 > 12. The same ambiguity leaves 9 * 407 + 3 * 488 = 5,127.
+  output: {de_tanf: 5_127.0000}
+
+- name: Farm relationships - count exceeds the one grown child
+  period: 2026
+  input:
+    <<: *shared_return
+    people:
+      <<: *identified
+      grandfather: {<<: *granddad, own_children_in_household: 2}
+  # 2 - 1 = 1 dependent child, so 30,000 / 12 - 90 = 2,410 > 488.
+  output: {de_tanf: 0.0000}
+
+- name: Farm relationships - explicit zero without another adult
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: *uncle}
+  # The zero rules out the filer. The current three-person unit receives
+  # 9 * 338 + 3 * 405 = 4,257.
+  output: {de_tanf: 4_257.0000}

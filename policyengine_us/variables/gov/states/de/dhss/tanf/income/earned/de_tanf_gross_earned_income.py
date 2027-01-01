@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
+    PARENT_AGE_GAP,
     family_ties,
     is_unit_member,
     on_ssi,
@@ -9,6 +10,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
     has_parent_ids,
     linked_child_count,
 )
@@ -18,23 +20,46 @@ def _parents_farm_profit(person, period):
     year = period.this_year
     child = person("de_tanf_is_dependent_child", period)
     adult = ~child & ~person("is_grandparent_raising_grandchild", year)
-    # Infer parenthood from the return only for children without parent IDs.
-    unlinked_child = person.tax_unit.any(child & ~has_parent_ids(person, year))
-    # A grandparent's count may already be explained by a grown child. It shows
-    # no parent once every child in the family names two others.
-    grown = linked_child_count(person, year, ~child)
+    age = person("age_in_month", period)
+    possible, _, paired_with_parent = family_ties(person, period, age)
+    # A parent and grown child can be paired when marital units are omitted.
+    couple = ~person.marital_unit.any(paired_with_parent)
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    has_ids = has_parent_ids(person, year)
+    linked = linked_child_count(person, year, child) > 0
+    own = person("own_children_in_household", year)
+    entered = reported(person, "own_children_in_household", year)
+    ruled_out = reported(person, "is_parent", year) & ~person("is_parent", year)
     names_two = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
     open_slot = person.spm_unit.any(child & ~names_two)
-    parent = adult & (
-        (linked_child_count(person, year, child) > 0)
-        | (open_slot & (person("own_children_in_household", year) > grown))
-        | (person("is_tax_unit_head_or_spouse", year) & unlinked_child)
+    # A count can refer to a grown child who is the children's parent, even
+    # when that adult's own parent IDs are missing.
+    grown = linked_child_count(person, year, ~child)
+    candidate = adult & (
+        linked | (~ruled_out & ((own > grown) | (possible & ~entered)))
     )
-    # Without entered marital units, a parent and a grown child on one return can
-    # be paired. They are no couple.
-    age = person("age_in_month", period)
-    paired_with_parent = family_ties(person, period, age)[2]
-    couple = ~person.marital_unit.any(paired_with_parent)
+    indices = np.arange(person.count)
+    other_parent = np.zeros(person.count, dtype=bool)
+    possible_grown = np.zeros(person.count, dtype=int)
+    for other in group_member_indices(person.spm_unit):
+        outside_couple = (marital_unit != marital_unit[other]) | (
+            ~couple & (other != indices)
+        )
+        alternative = (other >= 0) & outside_couple & candidate[other]
+        other_parent |= alternative
+        possible_grown += (
+            alternative & (age - age[other] >= PARENT_AGE_GAP) & ~has_ids[other]
+        )
+    # A return alone cannot override an entered zero or settle which of
+    # several unrelated adults is the parent.
+    fallback = (
+        person("is_tax_unit_head_or_spouse", year)
+        & person.tax_unit.any(child & ~has_ids)
+        & ~entered
+        & ~other_parent
+    )
+    counted = open_slot & (own > grown + possible_grown)
+    parent = adult & (linked | (~ruled_out & (counted | fallback)))
     # DSSM 4006(4): the income of a person on SSI doesn't count.
     counts = (parent | (adult & couple & person.marital_unit.any(parent))) & ~on_ssi(
         person, period
