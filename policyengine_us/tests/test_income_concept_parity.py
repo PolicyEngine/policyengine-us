@@ -437,7 +437,8 @@ FORMULA_READS = {
     "co_state_supplement": OFFSET,
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
-    "de_ssp": SPLITS,
+    "dc_ossp": RECEIPT,
+    "de_ssp": f"{SPLITS} and {RECEIPT}",
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
         "holds employer cost fixed, with employer tax names used to check "
@@ -608,6 +609,8 @@ RULED_READS = {
     },
     # The helper these supplements share reads entered SSI to tell an older claim
     # from one based on age (_ssi_age_attainment.py).
+    "dc_ossp": {"ssi"},
+    "de_ssp": {"ssi"},
     "mt_ssp": {"ssi"},
     "nj_ssp": {"ssi"},
     "nv_oss": {"ssi"},
@@ -765,6 +768,8 @@ READS_BY_COMPUTED_NAME = {
     # They look up entered SSI through monthly_input and payment_allocation, to
     # tell an older claim from one based on age (_ssi_age_attainment.py).
     "ca_state_supplement_person",
+    "dc_ossp",
+    "de_ssp",
     "ia_ssa_federal",
     "mt_ssp",
     "nj_ssp",
