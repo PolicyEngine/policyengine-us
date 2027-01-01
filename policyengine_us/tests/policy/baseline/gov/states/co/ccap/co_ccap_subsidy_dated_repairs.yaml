@@ -108,3 +108,33 @@
       e: {<<: *mother, person_id: 5, parent_1_id: 4}
   # Only the second family receives 12 x ($600 - $10).
   output: {co_ccap_subsidy: [0.0000, 7080.0000]}
+
+- name: Worker with $6000 wages and $15000 profit without box 14 earnings
+  period: 2026
+  input:
+    <<: *job
+    people:
+      a: &partner {<<: *worker, employment_income: 6_000, partnership_income: 15_000}
+      c: *child
+  # 3.111(G): combined hours. $21,000 / 12 = $1,750 below both guidelines.
+  # 12 x ($600 - floor(1% x $1,750)) = $6,996.
+  output: {co_ccap_subsidy: 6996.0000}
+
+- name: Worker with $15000 nonpassive profit beside one with passive profit
+  period: 2026
+  input:
+    <<: *jobs
+    people:
+      <<: *workers
+      a: *partner
+      d: &investor {<<: *partner, passive_partnership_s_corp_income: 15_000}
+  # $6,000 alone falls below $15,080 for the passive investor.
+  output: {co_ccap_subsidy: [6996.0000, 0.0000]}
+
+- name: Worker with $15000 passive profit beside one with nonpassive profit
+  period: 2026
+  input:
+    <<: *jobs
+    people: {<<: *workers, a: *investor, d: *partner}
+  # The second worker alone receives 12 x $583.
+  output: {co_ccap_subsidy: [0.0000, 6996.0000]}
