@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple,
     ui_wage_record_fits,
@@ -34,15 +35,15 @@ class wy_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wy.dws.unemployment_insurance.eligibility
         wage_record_fits = ui_wage_record_fits(
-            person("wy_ui_base_period_wages", period),
-            person("wy_ui_high_quarter_wages", period),
+            claim_wages(person)("wy_ui_base_period_wages", period),
+            claim_wages(person)("wy_ui_high_quarter_wages", period),
         )
         # Compare whole cents: float32 dollars can land on the wrong side of a limit.
         base_period_cents = whole_cents(
-            max_(person("wy_ui_base_period_wages", period), 0)
+            max_(claim_wages(person)("wy_ui_base_period_wages", period), 0)
         )
         high_quarter_cents = whole_cents(
-            max_(person("wy_ui_high_quarter_wages", period), 0)
+            max_(claim_wages(person)("wy_ui_high_quarter_wages", period), 0)
         )
 
         # W.S. 27-3-402(c): "A monetary determination at the beginning of a
