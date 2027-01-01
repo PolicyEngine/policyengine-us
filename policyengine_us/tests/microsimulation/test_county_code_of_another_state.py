@@ -244,3 +244,20 @@ def test_state_fips_without_a_state_name_keeps_the_county(reverse):
 def test_county_code_from_before_a_move_to_puerto_rico():
     sim = Microsimulation(dataset=_flat_dataset("36081", state_fips__2024=72))
     assert sim.calculate("county_str", YEAR).tolist() == ["ADJUNTAS_MUNICIPIO_PR"]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("code", [3, 7, 14, 43, 52])
+def test_state_fips_that_no_state_has_keeps_the_county(code, reverse):
+    # The county can be read beside such a code, though the state's name can't.
+    order = slice(None, None, -1 if reverse else 1)
+    sim = _two_filers(["36081", "28049"][order], state_fips__2024=[code, 28][order])
+    counties = sim.calculate("county_str", YEAR).tolist()
+    assert counties == ["QUEENS_COUNTY_NY", "HINDS_COUNTY_MS"][order]
+
+
+@pytest.mark.parametrize("code", [3, 7, 14, 43, 52])
+def test_state_fips_that_no_state_has_gives_no_city_credit_elsewhere(code):
+    # Only New York City residents get the credit (Form IT-201, line 69).
+    sim = Microsimulation(dataset=_flat_dataset("28049", state_fips__2024=code))
+    assert sim.calculate("nyc_school_tax_credit_fixed_amount", YEAR).tolist() == [0]

@@ -54,8 +54,9 @@
     households:
       home: {members: [parent, pupil], state_code: WY}
   output:
-    # 10,374 - 12 * (100 + 0.01).
-    wy_power: 9173.8800
+    # January to June: 6 * (847 - 100.01) = 4,481.94. From July, section 1101(F)(7)
+    # rounds 882 - 100.01 = 781.99 down to 781, and 6 * 781 = 4,686.
+    wy_power: 9167.9400
 
 - name: The pupil earns a dollar above the monthly allowance.
   period: 2026

@@ -13580,6 +13580,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11453
   state: ruled
   note: The July advisory directs providers to use FY 2026 rates for services before July 1, 2026. The original chart publishes the rate for those services. The motion sets the new rate beginning July 1, 2026.
+- id: us-ma:tafdc-first-cousin-once-removed
+  program: tafdc
+  years:
+    from: 2005
+    type: calendar
+  question: Does a first cousin once removed qualify as a TAFDC caretaker?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 118, section 1, definition of parent
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118/Section1
+  - kind: regulation
+    citation: 106 CMR 703.310(A)(1)(a)
+    url: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-310
+  readings:
+    statute: A narrow reading of first cousins excludes first cousins once removed.
+    other: The regulation treats removal by one generation as consistent with first cousin status. The project lead adopted this permissible reading. Second and third cousins do not qualify.
+  example: A six-year-old living with a first cousin once removed meets the TAFDC relationship test and cannot qualify the cousin as an unrelated EAEDC caretaker.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/is_tafdc_related_to_head_or_spouse.py
+    prs: []
+  state: ruled
 - id: us-ma:claim-of-right-federal-deduction-eligibility
   program: income-tax
   years:
@@ -46227,3 +46250,58 @@ candidates:
     prs: []
   state: unreviewed
   note: In 2025 a single 45-year-old with no children, $18,000 of wages and $3,000 of interest gets $1,794 under Schedule CT or $1,513.50 using adjusted gross income.
+- id: us-ca:child-care-full-time-weekly-hours
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective no later than March 1, 2024. An agency could adopt the definition earlier, and the model starts it on that date.
+  question: How many certified hours a week make subsidized child care full-time, 25 or 30?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 10213.5(al)(1)-(4)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=10213.5.&lawCode=WIC
+  - kind: regulation
+    citation: 5 CCR section 18075(c)-(f)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, pages 1 and 2 (PDF pages 2 and 3)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3
+  readings:
+    statute: Care certified for 25 or more hours a week is full-time no later than March 1, 2024.
+    regulation: Care certified for 30 hours or more a week is full-time.
+  example: A two-year-old in a Los Angeles County center for 25 hours a week in 2026 has a weekly ceiling of $309.93 as full-time care and $227.58 as part-time care.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ca/cdss/tanf/child_care/child_care_time/weekly_care/weekly_child_care_hours_threshold.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin says the regulation conflicts with the statute and applies the statute's definitions to every listed program, CalWORKs Stages One, Two and Three and the Alternative Payment Program among them. The statute lets the department implement the definitions by bulletin until it adopts regulations.
+- id: us-ca:child-care-hours-beyond-52-5
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Care from March 1, 2024, when the bulletin's definitions apply.
+  question: Can an hourly provider still be paid by the hour for care beyond 52.5 hours a week?
+  sources:
+  - kind: regulation
+    citation: 5 CCR section 18075(a)(3)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, page 3 (PDF page 4)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=4
+  readings:
+    regulation: The hourly rate covers the certified need beyond 52.5 hours a week that the provider's full-time rate leaves out.
+    bulletin: Hourly care may only be used for fewer than 25 hours a week or an unplanned need. The list leaves out care beyond 52.5 hours.
+  example: A child of three in a Los Angeles County center for 60 hours a week in 2026, billed by the hour, has a ceiling of $1,801.61 a month under the regulation and $1,343.03 under the bulletin.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/child_care/reimbursement/ca_calworks_child_care_payment.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin restates the definitions to change 30 hours to 25 and doesn't say that it ends this use.

@@ -96,8 +96,11 @@ class county(Variable):
             ) or (
                 None not in newest.values()
                 and newest["state_fips"] >= newest["county_fips"]
-                # state_name can't read other codes, such as Guam's 66.
-                and np.isin(household("state_fips", period), [*range(1, 57), 72]).all()
+                # state_name can't read other codes, such as 3 or Guam's 66.
+                and np.isin(
+                    household("state_fips", period),
+                    [*{*range(1, 57), 72} - {3, 7, 14, 43, 52}],
+                ).all()
             )
         if state_entered:
             # A blank state string on one row says nothing about that row.
