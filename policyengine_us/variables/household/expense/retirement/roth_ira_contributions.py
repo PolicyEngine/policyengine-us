@@ -41,11 +41,10 @@ class roth_ira_contributions(Variable):
         contribution = desired * scale
         if not np.any(contribution > 0):
             return contribution
-        excluded = person("excluded_medicaid_waiver_payments", period) * ~reported(
-            person, "ira_compensation", period
-        )
+        excluded = person("excluded_medicaid_waiver_payments", period)
         if not np.any(excluded > 0):
             return contribution
+        excluded = excluded * ~reported(person, "ira_compensation", period)
         taxable = max_(0, person("ira_compensation", period) - excluded)
         traditional = max_(0, person("traditional_ira_contributions", period))
         room = max_(0, taxable - traditional)
