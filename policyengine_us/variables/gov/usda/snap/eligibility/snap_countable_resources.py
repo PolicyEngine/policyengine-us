@@ -40,8 +40,8 @@ class snap_countable_resources(Variable):
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
         student = person("is_snap_ineligible_student", period)
-        # One family's entry leaves false for everybody else. Work out a missing
-        # answer from the person's own job, program, disability and age. TANF
+        # Use each person's own work or program answer first. For missing
+        # answers, check their job, program, disability and age. TANF
         # recipients' savings stay out either way (7 CFR 273.8(e)(17)).
         answers = (
             ("meets_snap_non_parent_student_exception", period),
@@ -57,11 +57,22 @@ class snap_countable_resources(Variable):
                 p = parameters(period).gov.usda.snap.student
                 hours = person("weekly_hours_worked_before_lsr", year)
                 age = person("age_in_month", period)
-                exempt = (
+                work = where(
+                    reported(person, "meets_snap_work_exception", year),
+                    person("meets_snap_work_exception", year),
                     (hours >= p.working_hours_threshold)
-                    | person("is_federal_work_study_participant", year)
-                    | person("is_snap_employment_training_student", year)
-                    | person("is_snap_work_incentive_student", year)
+                    | person("is_federal_work_study_participant", year),
+                )
+                program_name = "is_snap_employment_training_or_work_incentive_student"
+                program = where(
+                    reported(person, program_name, year),
+                    person(program_name, year),
+                    person("is_snap_employment_training_student", year)
+                    | person("is_snap_work_incentive_student", year),
+                )
+                exempt = (
+                    work
+                    | program
                     | person("is_disabled", year)
                     | person("is_usda_disabled", year)
                     | p.age_threshold.calc(age).astype(bool)
