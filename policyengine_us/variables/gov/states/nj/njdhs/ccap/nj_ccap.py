@@ -39,13 +39,16 @@ class nj_ccap(Variable):
         maximum = person("nj_ccap_maximum_monthly_benefit", period) * in_care
         family_bill = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period.this_year
-        )
+        ).astype(np.float64)
         # An automatic split of the family bill is not a reported charge.
         reported = reports_childcare_charge(person, period.this_year)
-        charges = person("pre_subsidy_childcare_expenses", period.this_year)
+        charges = person("pre_subsidy_childcare_expenses", period.this_year).astype(
+            np.float64
+        )
         receiving_care = maximum > 0
         active = person("nj_ccap_child_in_active_authorization", period)
-        protected_only = spm_unit.any(active) & ~meets_activity_requirements(
+        has_authorization = spm_unit.any(active)
+        protected_only = has_authorization & ~meets_activity_requirements(
             spm_unit, period, parameters
         )
         # A shared bill cannot price the protected place when neither
@@ -57,18 +60,44 @@ class nj_ccap(Variable):
         )
         itemized = spm_unit.any(reported & in_care)
         eligible_child = person("nj_ccap_eligible_child", period)
-        # Keep the pooled estimate if a larger bill covers unpriced care.
-        incomplete = (
-            spm_unit.any(receiving_care & ~reported)
-            & (family_bill > spm_unit.sum(charges))
-        ) | (
-            spm_unit.any(eligible_child & reported & (charges > 0) & ~in_care)
-            & (family_bill > spm_unit.sum(where(in_care, max_(charges, 0), 0)))
+        # A charge for an excluded sibling is outside the benefit even
+        # without a schedule. A parent's entry can represent the family bill.
+        sibling = person("is_child", period.this_year) | person(
+            "is_tax_unit_dependent", period.this_year
+        )
+        excluded = sibling & (
+            ~eligible_child | (spm_unit.project(has_authorization) & ~active)
         )
         uncovered_charges = spm_unit.sum(
-            where(reported & in_care & ~receiving_care, max_(charges, 0), 0)
+            where(
+                reported & ~receiving_care & (in_care | excluded),
+                max_(charges, 0),
+                0,
+            )
         )
         remaining_bill = max_(family_bill - uncovered_charges, 0)
+        # Only one unpriced covered place can take the balance. Keep the
+        # pooled estimate when another eligible schedule is unresolved.
+        missing = receiving_care & ~reported
+        missing_count = spm_unit.sum(missing)
+        balance = family_bill - spm_unit.sum(charges)
+        missing_schedule = spm_unit.any(
+            eligible_child & ~excluded & reported & (charges > 0) & ~in_care
+        ) & (family_bill > spm_unit.sum(where(in_care, max_(charges, 0), 0)))
+        assign_balance = (
+            (missing_count == 1)
+            & spm_unit.any(receiving_care & reported)
+            & (balance > 0)
+            & ~spm_unit.any(in_care & ~receiving_care & ~reported)
+        )
+        charges = where(
+            missing & spm_unit.project(assign_balance),
+            spm_unit.project(balance),
+            charges,
+        )
+        incomplete = missing_schedule | (
+            (missing_count > 0) & (balance > 0) & ~assign_balance
+        )
         # CC-230 leaves each provider's excess with the parent. Apply the
         # family copayment once after capping each child's monthly charge.
         capped_expenses = where(
