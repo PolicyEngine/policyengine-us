@@ -1,0 +1,1 @@
+HUD's child care deduction now counts the months before a child turns 13 when monthly ages are entered. A family with $2,400 in care spread over the year for a child who turns 13 in July gets $360 more housing assistance a year.
