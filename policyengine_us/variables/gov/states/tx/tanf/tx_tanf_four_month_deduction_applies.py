@@ -10,8 +10,9 @@ class tx_tanf_four_month_deduction_applies(Variable):
     defined_for = StateCode.TX
     documentation = (
         "True in a month with wages above the work expense if nobody in the "
-        "unit has a positive last own count since October 2015 or reports "
-        "used months this year or next January, TANF receipt is the same in all twelve months, "
+        "unit has a positive last reported count from October 2015 through "
+        "the previous December or a positive count this year or next January, "
+        "TANF receipt is the same in all twelve months, "
         "everybody with such wages is in the certified group or an adult outside "
         "it (tx_tanf_outside_adult), and no other filer is unlikely to be a parent "
         "(tx_tanf_has_unsettled_adult)."

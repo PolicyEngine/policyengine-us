@@ -725,3 +725,50 @@
       adult: {age: 22, employment_income: 10800, is_unmarried_partner_of_household_head: true}
   output:
     tx_tanf_outside_adult: {2026-01: [false, false, false]}
+
+- name: Parent evidence from a partner does not extend to the grandmother
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      adult: {age: 34, person_id: 2, is_unmarried_partner_of_household_head: true}
+      grandmother: {age: 56, employment_income: 12000}
+      child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      <<: *single
+      fourth: {members: [grandmother]}
+    tax_units:
+      <<: *returns
+      third: {members: [grandmother]}
+    spm_units:
+      unit: {members: &three_adults [parent, adult, grandmother, child]}
+    households:
+      home: {members: *three_adults, state_code: TX}
+  output:
+    # A-221 and § 372.403 exclude the grandmother. C-111 gives 9×418 + 3×425.
+    tx_regular_tanf: 5037.0000
+    tx_tanf_outside_adult: {2026-01: [false, false, true, false]}
+
+- name: Parent evidence from one family's parent flag leaves the other family alone
+  period: 2026
+  input:
+    people:
+      parent: &counted_worker {<<: *worker, own_children_in_household: 1}
+      child: *nine
+      adult: {age: 42, employment_income: 3132, is_parent: true}
+      p2: *counted_worker
+      c2: *nine
+      a2: {age: 42, employment_income: 3132}
+    marital_units: *six_single
+    tax_units: *four_returns
+    spm_units:
+      one: {members: *all}
+      two: {members: *others}
+    households:
+      one: {members: *all, state_code: TX}
+      two: {members: *others, state_code: TX}
+  output:
+    # A-1425.3 and C-111. 90 + 141 = 231 > 206 after 4×(418 - 23).
+    # The blank family keeps the earlier 9×418 + 3×425 - 12×231×0.67.
+    tx_regular_tanf: [1580.0000, 3179.7600]
+    tx_tanf_has_unsettled_adult: {2026-01: [false, true]}

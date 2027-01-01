@@ -113,8 +113,7 @@ def other_adults(person, period, parameters):
             & available
         )
 
-    individual_partner = person("is_unmarried_partner_of_household_head", year)
-    partner = person.spm_unit.any(individual_partner)
+    partner = person("is_unmarried_partner_of_household_head", year)
     claims_child = np.zeros(person.count, dtype=bool)
     is_named = np.zeros(person.count, dtype=bool)
     open_child = np.zeros(person.count, dtype=bool)
@@ -156,7 +155,7 @@ def other_adults(person, period, parameters):
             & (youngest[member] - age >= CO_PARENT_AGE_GAP)
             & (own_children <= 0)
             & ~reported_parent
-            & ~individual_partner
+            & ~partner
         )
         grandparent = (
             (age - oldest[member] >= GRANDPARENT_AGE_GAP)
@@ -173,7 +172,7 @@ def other_adults(person, period, parameters):
         # a second parent from an unrelated partner. Keep the existing
         # age rules for young filers and adults a generation apart.
         unknown = blank & older_filer & ~age_gap
-        reports_none = (own_children <= 0) & (reported[member] > 0)
+        reports_none = (own_children <= 0) & (reported[member] > 0) & ~reported_parent
         is_named |= elsewhere & names
         open_child |= elsewhere & ~names & ~shown
         unlikely |= (
