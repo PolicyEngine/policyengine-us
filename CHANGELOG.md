@@ -1,3 +1,18 @@
+## [2.305.1] - 2027-01-01
+
+### Fixed
+
+- D.C. TANF and POWER now allow the higher savings limit for a disability only when a benefit or a veteran's total rating is entered for that member, or when unlisted savings may belong to somebody on SSI. Social Security Disability Insurance or a total rating is enough by itself. A parent with a disability, a child, $3,853 in savings and no such entry receive $0 instead of $7,548 in 2026.
+- An adult whom the IDs of every child in the case rule out as a parent, because both name other people, gets no Illinois TANF disregard for a disability payment and has no parent liability. That adult leaves the case because of the payment only if no parent is at home. A grandparent raising a child whose IDs name two parents elsewhere still receives $4,146 in 2026 on $275 a month in disability payments. A stepparent's payment beside the child's parent counts as before. Without those IDs, these adults count as parents, and that grandparent receives $7,446.
+- From October 2018, Illinois TANF disregards a parent's own Social Security or railroad disability payment up to the SSI level and excludes the parent if the payment exceeds the difference between the payment levels with and without that parent.
+  For parents excluded because of disability benefits or SSI, only parent liability counts toward the family's income.
+  Illinois TANF still uses a parent's calculated SSI when another family reports an SSI amount.
+  In 2026, a parent receiving $994 a month in Social Security disability benefits with one child gets $4,128 instead of $0. Unmarried parents on separate returns get the disregard only if the child's parent IDs name them.
+- South Dakota unemployment claims that run past January 1 keep one maximum benefit and aren't charged a second waiting week, if the inputs show a payment or an eligible week before January 1.
+- The list of conflicting sources now includes Georgia's low income credit for filers aged 65 or older, and no amount changes.
+- Use New Mexico’s older low-income rebate table for 2015 to 2020, with nothing above $22,000 of income. A couple aged 66 with $8,500 of modified gross income gets $240 instead of $700 in 2020.
+
+
 ## [2.305.0] - 2027-01-01
 
 ### Added
