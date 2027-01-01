@@ -33,7 +33,11 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # count (13 CSR 40-2.310(1)(F); DSS Manual 0210.005.10). Their
         # resources are excluded in mo_tanf_countable_resources when assets
         # are attributed at the person level.
-        excluding_benefit = person("mo_tanf_receives_excluding_benefit", period)
+        # DSS Manual 0210.005.05 also excludes the second parent and shared
+        # children when the family fails an income test and splits.
+        excluding_benefit = person(
+            "mo_tanf_receives_excluding_benefit", period
+        ) | person("mo_tanf_is_left_out_with_common_child", period)
         dependent_child = person("mo_tanf_dependent_child", period)
         eligible_child = dependent_child & ~excluding_benefit
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
