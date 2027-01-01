@@ -461,3 +461,53 @@
     md_paa_imputed_federal_ssi: 30
     # PAA = the 102 personal needs allowance less 30 = 72.
     md_paa: 72
+
+- name: Maryland counts prospective federal SSI separately from the claimant's PAA income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        md_paa_living_arrangement: CARE_HOME_LEVEL_C
+      spouse:
+        age: 40
+        farm_operations_income: 24_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      home:
+        members: [applicant, spouse]
+        state_code: MD
+  output:
+    # PAA counts $0 for the claimant and ($2,000 − $85)/2 for the spouse.
+    md_paa_countable_income: [0, 957.50]
+    # SSI counts $24,000 × 0.9235 / 12 = $1,847 before exclusions.
+    # $1,491 − ($1,847 − $85)/2 = $610, below the $994 individual cap.
+    md_paa_imputed_federal_ssi: [610, 0]
+
+- name: Receipt alone establishes SSI for a Level C resident under 65.
+  period: 2026-01
+  input:
+    state_code: MD
+    age: 45
+    receives_ssi: true
+    md_paa_living_arrangement: CARE_HOME_LEVEL_C
+  output:
+    md_paa_imputed_federal_ssi: 994
+    # COMAR 07.03.07.09. $1,173 + $106 - $994.
+    md_paa: 285
+
+- name: A reported payment including zero controls when only receipt establishes the category.
+  period: 2026-01
+  input:
+    state_code: [MD, MD]
+    age: [45, 45]
+    receives_ssi: [true, true]
+    ssi: [800, 0]
+    md_paa_living_arrangement: [CARE_HOME_LEVEL_C, CARE_HOME_LEVEL_C]
+    md_paa_total_cost_of_care: [1_500, 1_500]
+  output:
+    md_paa_imputed_federal_ssi: [800, 0]
+    md_paa: [700, 1_500]

@@ -1,0 +1,850 @@
+- name: Only citizen children qualify when both parents are undocumented
+  period: 2026
+  input: &mixed
+    people: &mixed_people
+      head: &worker {age: 40, tax_unit_role_input: HEAD, employment_income: 50_000, immigration_status: UNDOCUMENTED}
+      spouse: &spouse {age: 38, tax_unit_role_input: SPOUSE, immigration_status: UNDOCUMENTED}
+      child1: &older {age: 10, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      child2: &younger {age: 8, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+    tax_units: {family: {members: &four [head, spouse, child1, child2]}}
+    spm_units: {family: &off {members: *four, snap: 0}}
+    households: {family: &home {members: *four, state_code: ID}}
+  output:
+    # Section 63-3024A(7) excludes the parents. Two children x $155 = $310.
+    id_grocery_credit_qualified_months: [0, 0, 12, 12]
+    id_grocery_credit: 310
+
+- name: Citizen filer with undocumented spouse
+  period: 2026
+  input: &couple
+    people:
+      head: &citizen {<<: *worker, immigration_status: CITIZEN}
+      spouse: *spouse
+    tax_units: {couple: {members: &pair [head, spouse]}}
+    spm_units: {couple: {members: *pair, snap: 0}}
+    households: {couple: {members: *pair, state_code: ID}}
+  output:
+    # Only the filer qualifies. 1 x $155 = $155.
+    id_grocery_credit: 155
+
+- name: Permanent resident parents two years after entry with children on SNAP
+  period: 2026
+  input: &waiting
+    people: &residents
+      parent1: &first {age: 40, tax_unit_role_input: HEAD, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      parent2: &second {age: 38, tax_unit_role_input: SPOUSE, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      kid1: *older
+      kid2: *younger
+    tax_units: {parents: {members: &group [parent1, parent2, kid1, kid2]}}
+    spm_units: {parents: &on {members: *group, snap: 0, receives_snap: true}}
+    households: {parents: &residence {members: *group, state_code: ID}}
+  output:
+    # Only the children receive SNAP. Two parents x $155 = $310.
+    id_grocery_credit_qualified_months: [12, 12, 0, 0]
+    id_grocery_credit: 310
+
+- name: Permanent resident parents during the wait in 2022
+  period: 2022
+  input: *waiting
+  output:
+    # Two parents outside SNAP x $100 = $200.
+    id_grocery_credit_qualified_months: [12, 12, 0, 0]
+    id_grocery_credit: 200
+
+- name: Permanent resident parents at five years
+  period: 2026
+  input:
+    <<: *waiting
+    people:
+      <<: *residents
+      parent1: {<<: *first, years_since_us_entry: 5}
+      parent2: {<<: *second, years_since_us_entry: 5}
+  output:
+    # All four receive SNAP. 4 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: Permanent resident parents at four years
+  period: 2026
+  input:
+    <<: *waiting
+    people:
+      <<: *residents
+      parent1: {<<: *first, years_since_us_entry: 4}
+      parent2: {<<: *second, years_since_us_entry: 4}
+  output:
+    # Both parents still wait. 2 x $155 = $310.
+    id_grocery_credit: 310
+
+- name: Full-time college student without a SNAP exemption
+  period: 2026
+  input: &college
+    people:
+      parent: &parent {age: 45, tax_unit_role_input: HEAD}
+      student: &student {age: 20, tax_unit_role_input: DEPENDENT, is_full_time_college_student: true}
+    tax_units: {family: {members: &two [parent, student]}}
+    spm_units: {family: {members: *two, snap: 0, receives_snap: true}}
+    households: {family: {members: *two, state_code: ID}}
+  output:
+    # Only the parent receives SNAP. One student x $155 = $155.
+    id_grocery_credit: 155
+
+- name: Dependent outside college receives SNAP
+  period: 2026
+  input:
+    <<: *college
+    people:
+      parent: *parent
+      student: {<<: *student, is_full_time_college_student: false}
+  output:
+    # Both receive SNAP. 2 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: Student reports twenty hours of work a week
+  period: 2026
+  input:
+    <<: *college
+    people:
+      parent: *parent
+      student: {<<: *student, weekly_hours_worked_before_lsr: 20}
+  output:
+    # The exemption includes the student in SNAP. 2 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: Student reports work-study
+  period: 2026
+  input:
+    <<: *college
+    people:
+      parent: *parent
+      student: {<<: *student, is_federal_work_study_participant: true}
+  output:
+    # The exemption includes the student in SNAP. 2 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: Children receive SNAP from January through June
+  period: 2026
+  input:
+    <<: *waiting
+    spm_units:
+      parents:
+        members: *group
+        snap: 0
+        receives_snap:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  output:
+    # Two parents x $155 + two children x $155 x 6/12 = $465.
+    id_grocery_credit_qualified_months: [12, 12, 6, 6]
+    id_grocery_credit: 465
+
+- name: Undocumented couple in 2021
+  period: 2021
+  input: &undocumented
+    <<: *couple
+    people:
+      head: {age: 40, tax_unit_role_input: HEAD, immigration_status: UNDOCUMENTED}
+      spouse: *spouse
+  output:
+    # Section 63-3024A has excluded both since 2008. 0 x $100 = $0.
+    id_grocery_credit: 0
+
+- name: Undocumented couple in 2022
+  period: 2022
+  input: *undocumented
+  output:
+    # Form 40 line 43 excludes both. 0 x $100 = $0.
+    id_grocery_credit: 0
+
+- name: Citizen family without SNAP
+  period: 2026
+  input: &citizens
+    <<: *mixed
+    people:
+      <<: *mixed_people
+      head: *citizen
+      spouse: {<<: *spouse, immigration_status: CITIZEN}
+  output:
+    # Four citizens x $155 = $620.
+    id_grocery_credit: 620
+
+- name: Citizen family on SNAP
+  period: 2026
+  input:
+    <<: *citizens
+    spm_units: {family: {<<: *off, receives_snap: true}}
+  output:
+    # All four receive SNAP. 4 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: Undocumented parents with citizen children on SNAP
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units: {family: {<<: *off, receives_snap: true}}
+  output:
+    # Parents excluded by status and children by SNAP. 0 x $155 = $0.
+    id_grocery_credit: 0
+
+- name: DACA recipient without SNAP
+  period: 2026
+  input: &single
+    people:
+      adult: {age: 40, tax_unit_role_input: HEAD, immigration_status: DACA}
+    tax_units: {single: {members: [adult]}}
+    spm_units: {single: {members: [adult], snap: 0}}
+    households: {single: {members: [adult], state_code: ID}}
+  output:
+    # DACA retains the credit. 1 x $155 = $155.
+    id_grocery_credit: 155
+
+- name: Student alone reports SNAP
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {<<: *student, tax_unit_role_input: HEAD}
+    spm_units: {single: {members: [adult], snap: 0, receives_snap: true}}
+  output:
+    # Nobody else could receive SNAP. 1 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: Citizen incarcerated throughout the year
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, tax_unit_role_input: HEAD, immigration_status: CITIZEN, is_incarcerated: true}
+  output:
+    # No months outside custody. 1 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: Undocumented parents first and permanent resident parents second
+  period: 2026
+  input:
+    people: {<<: [*residents, *mixed_people]}
+    tax_units: {family: {members: *four}, parents: {members: *group}}
+    spm_units: {family: *off, parents: *on}
+    households: {family: *home, parents: *residence}
+  output:
+    # Two children x $155 = $310 and two parents x $155 = $310.
+    id_grocery_credit: [310, 310]
+
+- name: Permanent resident parents first and undocumented parents second
+  period: 2026
+  input:
+    people: {<<: [*mixed_people, *residents]}
+    tax_units: {parents: {members: *group}, family: {members: *four}}
+    spm_units: {parents: *on, family: *off}
+    households: {parents: *residence, family: *home}
+  output:
+    # Two parents x $155 = $310 and two children x $155 = $310.
+    id_grocery_credit: [310, 310]
+
+- name: SNAP membership reported for a college student
+  period: 2026
+  input: &college_on
+    <<: *college
+    people: &college_people
+      parent: *parent
+      student: &included {<<: *student, is_snap_excluded_member: false}
+  output:
+    # Both receive SNAP. 2 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: SNAP membership explicitly excludes a college student
+  period: 2026
+  input:
+    <<: *college
+    people:
+      parent: *parent
+      student: {<<: *student, is_snap_excluded_member: true}
+  output:
+    # Only the student qualifies. 1 x $155 = $155.
+    id_grocery_credit: 155
+
+- name: SNAP membership reported all year for both refugee parents
+  period: 2025
+  input: &refugees
+    <<: *mixed
+    people: &refugee_people
+      head: &refugee_head {<<: *worker, immigration_status: REFUGEE, is_snap_excluded_member: false}
+      spouse: &refugee_spouse {<<: *spouse, immigration_status: REFUGEE, is_snap_excluded_member: false}
+      child1: *older
+      child2: *younger
+    spm_units: {family: {<<: *off, receives_snap: true}}
+  output:
+    # All four receive SNAP. 4 x $155 x 0/12 = $0.
+    id_grocery_credit_qualified_months: [0, 0, 0, 0]
+    id_grocery_credit: 0
+
+- name: SNAP membership inferred for refugee parents
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &refugees_default
+    <<: *refugees
+    people: &refugees_default_people
+      <<: *mixed_people
+      head: {<<: *worker, immigration_status: REFUGEE}
+      spouse: {<<: *spouse, immigration_status: REFUGEE}
+  output:
+    # August through December outside SNAP. 2 x $155 x 5/12 = $129.1667.
+    id_grocery_credit_qualified_months: [5, 5, 0, 0]
+    id_grocery_credit: 129.1667
+
+- name: SNAP membership continues until refugee parents renew in September
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *refugees
+    people:
+      <<: *refugee_people
+      head: {<<: *refugee_head, is_snap_excluded_member: &renewal {2025-08: false, 2025-09: false}}
+      spouse: {<<: *refugee_spouse, is_snap_excluded_member: *renewal}
+  output:
+    # October through December outside SNAP. 2 x $155 x 3/12 = $77.5000.
+    id_grocery_credit_qualified_months: [3, 3, 0, 0]
+    id_grocery_credit: 77.5000
+
+- name: SNAP membership reported for only the first refugee parent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *refugees_default
+    people: {<<: *refugees_default_people, head: *refugee_head}
+  output:
+    # Only the second parent qualifies. 1 x $155 x 5/12 = $64.5833.
+    id_grocery_credit_qualified_months: [0, 5, 0, 0]
+    id_grocery_credit: 64.5833
+
+- name: SNAP membership reported by a student living alone
+  period: 2026
+  input:
+    <<: *single
+    people: {adult: {<<: *included, tax_unit_role_input: HEAD}}
+    spm_units: {single: {members: [adult], snap: 0, receives_snap: true}}
+  output:
+    # The student receives SNAP. 1 x $155 x 0/12 = $0.
+    id_grocery_credit: 0
+
+- name: SNAP membership entry without household benefits
+  period: 2026
+  input:
+    <<: *college_on
+    spm_units: {family: {members: *two, snap: 0}}
+  output:
+    # Neither receives SNAP. 2 x $155 = $310.
+    id_grocery_credit: 310
+
+- name: SNAP membership entered in the first home only
+  period: 2026
+  input:
+    people: {<<: [*residents, *college_people]}
+    tax_units: {family: {members: *two}, parents: {members: *group}}
+    spm_units: {family: &student_snap {members: *two, snap: 0, receives_snap: true}, parents: *on}
+    households: {family: &student_home {members: *two, state_code: ID}, parents: *residence}
+  output:
+    # 2 x $155 x 0/12 = $0. Both waiting parents keep 2 x $155 = $310.
+    id_grocery_credit: [0, 310]
+
+- name: SNAP membership entered in the second home only
+  period: 2026
+  input:
+    people: {<<: [*college_people, *residents]}
+    tax_units: {parents: {members: *group}, family: {members: *two}}
+    spm_units: {parents: *on, family: *student_snap}
+    households: {parents: *residence, family: *student_home}
+  output:
+    # Both waiting parents keep 2 x $155 = $310. 2 x $155 x 0/12 = $0.
+    id_grocery_credit: [310, 0]
+
+- name: Undocumented couple in 2015
+  keywords: [historical_eligibility]
+  period: 2015
+  input: *undocumented
+  output:
+    # Both excluded since 2008. 0 x $100 = $0.
+    id_grocery_credit: 0
+
+- name: Undocumented parents with two citizen children in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input: *mixed
+  output:
+    # Only the children qualify. 2 x $100 = $200.
+    id_grocery_credit: 200
+
+- name: Undocumented parent with a citizen child on SNAP in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input:
+    people: {head: *worker, child1: *older}
+    tax_units: {family: {members: &parent_child [head, child1]}}
+    spm_units: {family: {members: *parent_child, snap: 0, receives_snap: true}}
+    households: {family: {members: *parent_child, state_code: ID}}
+  output:
+    # Status excludes the parent and SNAP excludes the child. 0 x $100 = $0.
+    id_grocery_credit: 0
+
+- name: DACA recipient without SNAP in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input: *single
+  output:
+    # DACA is outside the exclusion. 1 x $100 = $100.
+    id_grocery_credit: 100
+
+- name: Citizen couple without SNAP in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input:
+    <<: *couple
+    people:
+      head: *citizen
+      spouse: {<<: *spouse, immigration_status: CITIZEN}
+  output:
+    # Both citizens qualify. 2 x $100 = $200.
+    id_grocery_credit: 200
+
+- name: Eligible status entered for one parent of a citizen family on SNAP
+  period: 2026
+  input:
+    people: &citizen_people
+      adult1: &checked {age: 35, tax_unit_role_input: HEAD, is_snap_immigration_status_eligible: true}
+      adult2: {age: 34, tax_unit_role_input: SPOUSE}
+      son: {age: 9, tax_unit_role_input: DEPENDENT}
+    tax_units: {citizens: {members: &trio [adult1, adult2, son]}}
+    spm_units: {citizens: &trio_snap {members: *trio, snap: 0, receives_snap: true}}
+    households: {citizens: &trio_home {members: *trio, state_code: ID}}
+  output:
+    # All three receive SNAP. 3 x $155 x 0/12 = $0.
+    id_grocery_credit_qualified_months: [0, 0, 0]
+    id_grocery_credit: 0
+
+- name: Ineligible status entered for one parent of a family on SNAP
+  period: 2026
+  input:
+    people: {<<: *citizen_people, adult1: {<<: *checked, is_snap_immigration_status_eligible: false}}
+    tax_units: {citizens: {members: *trio}}
+    spm_units: {citizens: *trio_snap}
+    households: {citizens: *trio_home}
+  output:
+    # Only the parent with the entry is outside SNAP. 1 x $155 = $155.
+    id_grocery_credit_qualified_months: [12, 0, 0]
+    id_grocery_credit: 155
+
+- name: Eligible status entered in the first home only
+  period: 2026
+  input:
+    people:
+      <<: *citizen_people
+      neighbor: &neighbor {age: 41, tax_unit_role_input: HEAD}
+      daughter: &daughter {age: 7, tax_unit_role_input: DEPENDENT}
+    tax_units: {citizens: {members: *trio}, next: {members: &duo [neighbor, daughter]}}
+    spm_units: {citizens: *trio_snap, next: &duo_snap {members: *duo, snap: 0, receives_snap: true}}
+    households: {citizens: *trio_home, next: &duo_home {members: *duo, state_code: ID}}
+  output:
+    # Everybody in both homes receives SNAP. 5 x $155 x 0/12 = $0.
+    id_grocery_credit: [0, 0]
+
+- name: Eligible status entered in the second home only
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      daughter: *daughter
+      <<: *citizen_people
+    tax_units: {next: {members: *duo}, citizens: {members: *trio}}
+    spm_units: {next: *duo_snap, citizens: *trio_snap}
+    households: {next: *duo_home, citizens: *trio_home}
+  output:
+    # Everybody in both homes receives SNAP. 5 x $155 x 0/12 = $0.
+    id_grocery_credit: [0, 0]
+
+- name: Parent left out of SNAP by the work rules
+  period: 2026
+  input:
+    people:
+      neighbor: {<<: *neighbor, is_snap_excluded_member: true}
+      daughter: *daughter
+    tax_units: {next: {members: *duo}}
+    spm_units: {next: *duo_snap}
+    households: {next: *duo_home}
+  output:
+    # The entry leaves out the parent alone. 1 x $155 = $155.
+    id_grocery_credit_qualified_months: [12, 0]
+    id_grocery_credit: 155
+
+- name: Two students with one of them entered as the SNAP member
+  period: 2026
+  input:
+    people:
+      member: {<<: *included, tax_unit_role_input: HEAD}
+      outsider: {<<: *student, tax_unit_role_input: SPOUSE, is_snap_excluded_member: true}
+    tax_units: {students: {members: &students [member, outsider]}}
+    spm_units: {students: {members: *students, snap: 0, receives_snap: true}}
+    households: {students: {members: *students, state_code: ID}}
+  output:
+    # Only the second student is outside SNAP. 1 x $155 = $155.
+    id_grocery_credit_qualified_months: [0, 12]
+    id_grocery_credit: 155
+
+- name: Dependent leaves SNAP on starting college in August
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *college
+    people:
+      parent: *parent
+      student:
+        <<: *student
+        age: 19
+        is_snap_excluded_member:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+  output:
+    # August through December outside SNAP. 1 x $155 x 5/12 = $64.5833.
+    id_grocery_credit_qualified_months: [0, 5]
+    id_grocery_credit: 64.5833
+
+- name: Undocumented parent whose dependent leaves SNAP for college in August
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &unlisted {<<: *parent, immigration_status: UNDOCUMENTED}
+      student: &freshman {<<: *student, age: 19}
+    tax_units: {family: {members: *two}}
+    spm_units:
+      family: &until_july
+        members: *two
+        snap:
+          2024-01: 100
+          2024-02: 100
+          2024-03: 100
+          2024-04: 100
+          2024-05: 100
+          2024-06: 100
+          2024-07: 100
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+    households: {family: &two_home {members: *two, state_code: ID}}
+  output:
+    # Status excludes the parent. The dependent received SNAP until July.
+    # 1 x $120 x 5/12 = $50.
+    id_grocery_credit_qualified_months: [0, 5]
+    id_grocery_credit: 50
+
+- name: Undocumented parent and new student before a home with an entered status
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *unlisted
+      student: *freshman
+      neighbor: &entered {<<: *neighbor, is_snap_immigration_status_eligible: true}
+    tax_units: {family: {members: *two}, next: {members: &one [neighbor]}}
+    spm_units: {family: *until_july, next: &one_snap {members: *one, receives_snap: true}}
+    households: {family: *two_home, next: &one_home {members: *one, state_code: ID}}
+  output:
+    # The first home keeps 1 x $120 x 5/12 = $50. The neighbor receives SNAP
+    # all year: 1 x $120 x 0/12 = $0.
+    id_grocery_credit: [50, 0]
+
+- name: Undocumented parent and new student after a home with an entered status
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: *entered
+      parent: *unlisted
+      student: *freshman
+    tax_units: {next: {members: *one}, family: {members: *two}}
+    spm_units: {next: *one_snap, family: *until_july}
+    households: {next: *one_home, family: *two_home}
+  output:
+    # 1 x $120 x 0/12 = $0 and 1 x $120 x 5/12 = $50.
+    id_grocery_credit: [0, 50]
+
+- name: Permanent resident parents at four years before a home with an entered status
+  period: 2026
+  input:
+    people:
+      parent1: &fourth1 {<<: *first, years_since_us_entry: 4}
+      parent2: &fourth2 {<<: *second, years_since_us_entry: 4}
+      kid1: *older
+      kid2: *younger
+      neighbor: *entered
+    tax_units: {parents: {members: *group}, next: {members: *one}}
+    spm_units: {parents: *on, next: *one_snap}
+    households: {parents: *residence, next: *one_home}
+  output:
+    # Both parents still wait: 2 x $155 = $310. The neighbor receives SNAP: $0.
+    id_grocery_credit: [310, 0]
+
+- name: Permanent resident parents at four years after a home with an entered status
+  period: 2026
+  input:
+    people:
+      neighbor: *entered
+      parent1: *fourth1
+      parent2: *fourth2
+      kid1: *older
+      kid2: *younger
+    tax_units: {next: {members: *one}, parents: {members: *group}}
+    spm_units: {next: *one_snap, parents: *on}
+    households: {next: *one_home, parents: *residence}
+  output:
+    # The neighbor receives SNAP: $0. Both parents still wait: 2 x $155 = $310.
+    id_grocery_credit: [0, 310]
+
+- name: Permanent resident parents at five years before a home with an entered status
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *first, years_since_us_entry: 5}
+      parent2: {<<: *second, years_since_us_entry: 5}
+      kid1: *older
+      kid2: *younger
+      neighbor: *entered
+    tax_units: {parents: {members: *group}, next: {members: *one}}
+    spm_units: {parents: *on, next: *one_snap}
+    households: {parents: *residence, next: *one_home}
+  output:
+    # The wait is over and everybody receives SNAP. 5 x $155 x 0/12 = $0.
+    id_grocery_credit: [0, 0]
+
+- name: Refugee parents before a home with an entered status
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *refugees_default_people
+      neighbor: *entered
+    tax_units: {family: {members: *four}, next: {members: *one}}
+    spm_units: {family: {<<: *off, receives_snap: true}, next: *one_snap}
+    households: {family: *home, next: *one_home}
+  output:
+    # The parents are outside SNAP from August through December:
+    # 2 x $155 x 5/12 = $129.1667. The neighbor receives SNAP: $0.
+    id_grocery_credit: [129.1667, 0]
+
+- name: Eligible status entered for only one of two waiting parents
+  period: 2026
+  input:
+    <<: *waiting
+    people:
+      <<: *residents
+      parent1: {<<: *first, is_snap_immigration_status_eligible: true}
+  output:
+    # The first parent receives SNAP by the entry. The second still waits.
+    # 1 x $155 = $155.
+    id_grocery_credit_qualified_months: [0, 12, 0, 0]
+    id_grocery_credit: 155
+
+- name: Individual SNAP receipt for citizens before a neighbor with a waiting period entry
+  period: 2026
+  input:
+    people:
+      <<: *citizen_people
+      neighbor: &waited {<<: *neighbor, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, meets_snap_qualified_alien_waiting_period: true}
+    tax_units: {citizens: {members: *trio}, next: {members: *one}}
+    spm_units: {citizens: *trio_snap, next: *one_snap}
+    households: {citizens: *trio_home, next: *one_home}
+  output:
+    # Citizens have no wait. All four receive SNAP, so 4 x $155 x 0/12 = $0.
+    id_grocery_credit: [0.0000, 0.0000]
+
+- name: Individual SNAP receipt for citizens after a neighbor with a waiting period entry
+  period: 2026
+  input:
+    people:
+      neighbor: *waited
+      adult1: *checked
+      adult2: {age: 34, tax_unit_role_input: SPOUSE}
+      son: {age: 9, tax_unit_role_input: DEPENDENT}
+    tax_units: {next: {members: *one}, citizens: {members: *trio}}
+    spm_units: {next: *one_snap, citizens: *trio_snap}
+    households: {next: *one_home, citizens: *trio_home}
+  output:
+    # Reversing the homes leaves all four on SNAP for all twelve months.
+    id_grocery_credit: [0.0000, 0.0000]
+
+- name: Individual SNAP receipt with separate status and waiting period entries
+  period: 2026
+  input:
+    <<: *waiting
+    people:
+      <<: *residents
+      parent1: {<<: *first, is_snap_immigration_status_eligible: false}
+      parent2: {<<: *second, meets_snap_qualified_alien_waiting_period: true}
+  output:
+    # Only the first parent is outside SNAP. 1 x $155 x 12/12 = $155.
+    id_grocery_credit_qualified_months: [12, 0, 0, 0]
+    id_grocery_credit: 155.0000
+
+- name: Individual SNAP receipt for a parent with a waiting period entry and citizen children
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *first, meets_snap_qualified_alien_waiting_period: true}
+      kid1: *older
+      kid2: *younger
+    tax_units: {family: {members: &three [parent1, kid1, kid2]}}
+    spm_units: {family: {members: *three, snap: 0, receives_snap: true}}
+    households: {family: {members: *three, state_code: ID}}
+  output:
+    # All three receive SNAP. 3 x $155 x 0/12 = $0.
+    id_grocery_credit_qualified_months: [0, 0, 0]
+    id_grocery_credit: 0.0000
+
+- name: Individual SNAP receipt for two students with one entered member
+  period: 2026
+  input:
+    people:
+      member: {<<: *included, tax_unit_role_input: HEAD}
+      outsider: {<<: *student, tax_unit_role_input: SPOUSE}
+    tax_units: {students: {members: *students}}
+    spm_units: {students: {members: *students, snap: 0, receives_snap: true}}
+    households: {students: {members: *students, state_code: ID}}
+  output:
+    # Only the second student is outside SNAP. 1 x $155 x 12/12 = $155.
+    id_grocery_credit_qualified_months: [0, 12]
+    id_grocery_credit: 155.0000
+
+- name: Individual SNAP receipt before the first modeled year
+  period: 2014
+  input: &worker_home
+    people: {worker: {age: 35, employment_income: 25_000}}
+    households: {home: {members: [worker], state_code: ID}}
+  output:
+    # No incarceration or SNAP in any of the twelve months.
+    id_grocery_credit_qualified_months: 12
+
+- name: Individual SNAP receipt in the first modeled year
+  period: 2015
+  input: *worker_home
+  output:
+    # No incarceration or SNAP in any of the twelve months.
+    id_grocery_credit_qualified_months: 12
+
+- name: Individual SNAP receipt one year after the first modeled year
+  period: 2016
+  input: *worker_home
+  output:
+    # No incarceration or SNAP in any of the twelve months.
+    id_grocery_credit_qualified_months: 12
+
+- name: Individual SNAP receipt for waiting parents before a neighbor with a waiting period entry
+  period: 2026
+  input:
+    people: {<<: *residents, neighbor: *waited}
+    tax_units: {parents: {members: *group}, next: {members: *one}}
+    spm_units: {parents: *on, next: *one_snap}
+    households: {parents: *residence, next: *one_home}
+  output:
+    # Only the two parents wait. 2 x $155 = $310. The neighbor receives SNAP.
+    id_grocery_credit: [310.0000, 0.0000]
+
+- name: Individual SNAP receipt for waiting parents after a neighbor with a waiting period entry
+  period: 2026
+  input:
+    people: {neighbor: *waited, parent1: *first, parent2: *second, kid1: *older, kid2: *younger}
+    tax_units: {next: {members: *one}, parents: {members: *group}}
+    spm_units: {next: *one_snap, parents: *on}
+    households: {next: *one_home, parents: *residence}
+  output:
+    # The neighbor receives SNAP. Only the parents qualify, 2 x $155 = $310.
+    id_grocery_credit: [0.0000, 310.0000]
+
+- name: Individual SNAP receipt for refugees before a neighbor with a waiting period entry
+  period: 2025
+  input:
+    people:
+      head: &ref_head {<<: *worker, immigration_status: REFUGEE}
+      spouse: &ref_spouse {<<: *spouse, immigration_status: REFUGEE}
+      child1: *older
+      child2: *younger
+      neighbor: *waited
+    tax_units: {family: {members: *four}, next: {members: *one}}
+    spm_units: {family: &ref_snap {<<: *off, receives_snap: true}, next: *one_snap}
+    households: {family: *home, next: *one_home}
+  output:
+    # Only the parents qualify from August through December. 2 x $155 x 5/12 = $129.1667.
+    id_grocery_credit: [129.1667, 0.0000]
+
+- name: Individual SNAP receipt for refugees after a neighbor with a waiting period entry
+  period: 2025
+  input:
+    people: {neighbor: *waited, head: *ref_head, spouse: *ref_spouse, child1: *older, child2: *younger}
+    tax_units: {next: {members: *one}, family: {members: *four}}
+    spm_units: {next: *one_snap, family: *ref_snap}
+    households: {next: *one_home, family: *home}
+  output:
+    # The neighbor receives SNAP. The parents qualify for 2 x $155 x 5/12 = $129.1667.
+    id_grocery_credit: [0.0000, 129.1667]
+
+- name: Individual SNAP receipt for a new student before a neighbor with a waiting period entry
+  period: 2024
+  input:
+    people: {parent: *unlisted, student: *freshman, neighbor: *waited}
+    tax_units: {family: {members: *two}, next: {members: *one}}
+    spm_units: {family: *until_july, next: *one_snap}
+    households: {family: *two_home, next: *one_home}
+  output:
+    # Only the student qualifies after July. $120 x 5/12 = $50.
+    id_grocery_credit: [50.0000, 0.0000]
+
+- name: Individual SNAP receipt for a new student after a neighbor with a waiting period entry
+  period: 2024
+  input:
+    people: {neighbor: *waited, parent: *unlisted, student: *freshman}
+    tax_units: {next: {members: *one}, family: {members: *two}}
+    spm_units: {next: *one_snap, family: *until_july}
+    households: {next: *one_home, family: *two_home}
+  output:
+    # The neighbor receives SNAP. Only the student qualifies for $120 x 5/12 = $50.
+    id_grocery_credit: [0.0000, 50.0000]
+
+- name: Individual SNAP receipt at four, five and six years with a child's waiting period entry
+  period: 2026
+  input:
+    <<: *waiting
+    people:
+      parent1: *fourth1
+      parent2: {<<: *second, years_since_us_entry: 5}
+      kid1: {age: 22, tax_unit_role_input: DEPENDENT, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 6}
+      kid2: {<<: *younger, meets_snap_qualified_alien_waiting_period: true}
+  output:
+    # The wait ends at five years. Only the first parent qualifies, 1 x $155 = $155.
+    id_grocery_credit_qualified_months: [12, 0, 0, 0]
+    id_grocery_credit: 155.0000
+
+- name: Individual SNAP receipt and incarceration before SNAP status parameters in 2007
+  period: 2007
+  input:
+    people:
+      worker: {age: 35, is_incarcerated: {2007-03: true}}
+    spm_units:
+      unit: {members: [worker], snap: {2007-01: 100}, receives_snap: {2007-02: true, 2007-03: false}}
+    households: {home: {members: [worker], state_code: ID}}
+  output:
+    # January allotment, February reported receipt and March incarceration leave 12 - 3 = 9.
+    id_grocery_credit_qualified_months: 9

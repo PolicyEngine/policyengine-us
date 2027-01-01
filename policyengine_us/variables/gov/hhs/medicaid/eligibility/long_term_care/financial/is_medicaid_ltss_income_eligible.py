@@ -7220,6 +7220,20 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 )
 
+        ut_institutional_mn_eligible = np.zeros(person.count, dtype=bool)
+        if np.any(state == states.UT):
+            ut_contribution = np.asarray(
+                person("ut_medicaid_ltss_cost_of_care_contribution", period),
+                dtype=np.float64,
+            )
+            ut_rate = np.asarray(
+                person("medicaid_ltss_cost_of_care", period), dtype=np.float64
+            )
+            # R414-304-11(15) allows equality with the private-pay rate.
+            ut_institutional_mn_eligible = (state == states.UT) & (
+                np.round(ut_contribution, 2) <= np.round(ut_rate, 2)
+            )
+
         return (
             (pathway == pathways.SPECIAL_INCOME)
             & (special_income_eligible | ri_ssi_income_exempt)
@@ -7238,5 +7252,6 @@ class is_medicaid_ltss_income_eligible(Variable):
                 | mi_institutional_mn_eligible
                 | wi_institutional_mn_eligible
                 | ri_institutional_mn_eligible
+                | ut_institutional_mn_eligible
             )
         )

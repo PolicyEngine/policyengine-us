@@ -1,0 +1,368 @@
+- name: Joint wages of $450,000 eliminate the credit and rebate
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &high
+    people: &family
+      head: &head {age: 45, is_tax_unit_head: true, employment_income: 300_000}
+      spouse: {age: 43, is_tax_unit_spouse: true, employment_income: 150_000}
+      first: &eight {age: 8, is_tax_unit_dependent: true}
+      second: &eleven {age: 11, is_tax_unit_dependent: true}
+      third: &fourteen {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &joint {members: &members [head, spouse, first, second, third], filing_status: JOINT}
+    households:
+      home: &home {members: *members, state_code: AZ}
+  output:
+    # A.R.S. 43-1073.01(C) reduces $300 by min(50 x 5%, 100%).
+    # Sec. 3(A), (D) removes 3 x $250, raising tax from $15,929.0293.
+    az_families_tax_rebate: 0.0000
+    az_income_tax: 16_679.0293
+
+- name: Joint income at the start of the phaseout
+  period: 2021
+  input:
+    <<: *high
+    people: &one_earner
+      <<: *family
+      head: {<<: *head, employment_income: 400_000}
+      spouse: &spouse {age: 43, is_tax_unit_spouse: true}
+  output:
+    # No reduction leaves 3 x $100 of credit and 3 x $250 of rebate.
+    az_families_tax_rebate: 750.0000
+
+- name: Joint income at the last dollar of positive credit
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *one_earner
+      head: {<<: *head, employment_income: 419_000}
+  output:
+    # $300 x (1 - 19 x 5%) = $15, so all 3 x $250 remain.
+    az_families_tax_rebate: 750.0000
+
+- name: One more dollar completes the joint phaseout
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *one_earner
+      head: {<<: *head, employment_income: 419_001}
+  output:
+    # $19,001 rounds up to 20 increments. 20 x 5% leaves no credit.
+    az_families_tax_rebate: 0.0000
+
+- name: Head of household at the last dollar of positive credit
+  period: 2021
+  input: &two_children
+    people: &two
+      head: {<<: *head, employment_income: 219_000}
+      first: *eight
+      second: {age: 15, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [head, first, second], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [head, first, second], state_code: AZ}
+  output:
+    # $200 x (1 - 19 x 5%) = $10, so the rebate is 2 x $250.
+    az_families_tax_rebate: 500.0000
+
+- name: One more dollar completes the head of household phaseout
+  period: 2021
+  input:
+    <<: *two_children
+    people:
+      <<: *two
+      head: {<<: *head, employment_income: 219_001}
+  output:
+    # The fractional twentieth increment reduces $200 by 100%.
+    az_families_tax_rebate: 0.0000
+
+- name: An older dependent alone cannot qualify after phaseout
+  period: 2021
+  input: &one_child
+    people:
+      head: {<<: *head, employment_income: 230_000}
+      first: &older {age: 18, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [head, first], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [head, first], state_code: AZ}
+  output:
+    # 30 x 5% exhausts the $25 credit, eliminating the $100 rebate.
+    az_families_tax_rebate: 0.0000
+
+- name: A partial credit preserves both age groups
+  period: 2021
+  input:
+    <<: *two_children
+    people:
+      head: {<<: *head, employment_income: 210_000}
+      first: *eight
+      second: *older
+  output:
+    # ($100 + $25) x 50% = $62.50, so the rebate is $250 + $100.
+    az_families_tax_rebate: 350.0000
+
+- name: Separate filers use the nonjoint threshold
+  period: 2021
+  input:
+    <<: *one_child
+    people:
+      head: {<<: *head, employment_income: 250_000}
+      first: *eight
+    tax_units:
+      unit: {members: [head, first], filing_status: SEPARATE}
+  output:
+    # $50,000 above $200,000 gives 50 steps and no credit or rebate.
+    az_families_tax_rebate: 0.0000
+
+- name: Only the second family retains its credit
+  period: 2021
+  input: &both
+    people:
+      <<: *family
+      other_head: &low_head {<<: *head, employment_income: 80_000}
+      other_spouse: *spouse
+      child_a: *eight
+      child_b: *eleven
+      child_c: *fourteen
+    tax_units:
+      unit: *joint
+      other: &low_unit {members: &others [other_head, other_spouse, child_a, child_b, child_c], filing_status: JOINT}
+    households:
+      home: *home
+      other_home: &low_home {members: *others, state_code: AZ}
+  output:
+    # $450,000 leaves $0 credit. $80,000 leaves $300 and 3 x $250.
+    az_families_tax_rebate: [0.0000, 750.0000]
+
+- name: Only the first family retains its credit
+  period: 2021
+  input:
+    <<: *both
+    tax_units:
+      other: *low_unit
+      unit: *joint
+    households:
+      other_home: *low_home
+      home: *home
+  output:
+    # $80,000 gets 3 x $250. $450,000 gets 3 x $0.
+    az_families_tax_rebate: [750.0000, 0.0000]
+
+- name: Before 2019 the standalone calculation retains its original result
+  period: 2018
+  absolute_error_margin: 0.001
+  input: *high
+  output:
+    # Before the credit began, 3 x $250 standalone subtracts $0 from tax.
+    az_families_tax_rebate: 750.0000
+    az_income_tax: 16_793.8008
+
+- name: After 2021 the standalone phaseout does not affect tax
+  period: 2022
+  absolute_error_margin: 0.001
+  input: *high
+  output:
+    # 50 steps leave $0 credit. Tax still subtracts $0 outside 2021.
+    az_families_tax_rebate: 0.0000
+    az_income_tax: 12_391.7686
+
+- name: Joint wages below the phaseout
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *one_earner
+      head: *low_head
+  output:
+    # $80,000 leaves the full credit and 3 x $250.
+    az_families_tax_rebate: 750.0000
+
+- name: An exempt parent adds nothing to the child's rebate
+  period: 2021
+  input:
+    people:
+      head: *low_head
+      spouse: *spouse
+      first: *eight
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 6_000
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [head, spouse, first, parent], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, first, parent], state_code: AZ}
+  output:
+    # Support exceeds half the cost, so only the child counts ($250 + $0).
+    az_families_tax_rebate: 250.0000
+
+- name: Joint filers without dependents
+  period: 2021
+  input:
+    people:
+      head: *head
+      spouse: {age: 43, is_tax_unit_spouse: true, employment_income: 150_000}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: AZ}
+  output:
+    # No dependents means 0 x $250.
+    az_families_tax_rebate: 0.0000
+
+- name: California residents receive no Arizona rebate
+  period: 2021
+  input:
+    <<: *high
+    households:
+      home: {members: *members, state_code: CA}
+  output:
+    # No Arizona residency means $0 for all three children.
+    az_families_tax_rebate: 0.0000
+
+- name: Credits eliminate the required dollar of tax
+  period: 2021
+  input:
+    <<: *one_child
+    people:
+      head: {age: 25, is_tax_unit_head: true, employment_income: 19_824.22}
+      first: {age: 10, is_tax_unit_dependent: true}
+  output:
+    # Tax after credits is below $1, so the child generates $0.
+    az_families_tax_rebate: 0.0000
+
+- name: A couple without a filing status before a couple with one
+  period: 2021
+  input:
+    people: &without_status
+      <<: *family
+      head: &blank_head {<<: *head, employment_income: 300_000}
+      spouse: *spouse
+      other_head: &high_head {<<: *head, employment_income: 450_000}
+      other_spouse: *spouse
+      child_a: *eight
+      child_b: *eleven
+      child_c: *fourteen
+    tax_units:
+      unit: &blank_unit {members: *members}
+      other: *low_unit
+    households:
+      home: *home
+      other_home: *low_home
+  output:
+    # $300,000 is below $400,000, so 3 x $250. $450,000 leaves no credit.
+    az_families_tax_rebate: [750.0000, 0.0000]
+
+- name: A couple without a filing status after a couple with one
+  period: 2021
+  input:
+    people:
+      other_head: *high_head
+      other_spouse: *spouse
+      child_a: *eight
+      child_b: *eleven
+      child_c: *fourteen
+      head: *blank_head
+      spouse: *spouse
+      first: *eight
+      second: *eleven
+      third: *fourteen
+    tax_units:
+      other: *low_unit
+      unit: *blank_unit
+    households:
+      other_home: *low_home
+      home: *home
+  output:
+    # $450,000 leaves no credit. $300,000 gives 3 x $250.
+    az_families_tax_rebate: [0.0000, 750.0000]
+
+- name: The joint limit for a couple without a filing status beside another return
+  period: 2021
+  input:
+    people:
+      <<: *without_status
+      head: {<<: *head, employment_income: 419_001}
+      other_head: *low_head
+    tax_units:
+      unit: *blank_unit
+      other: *low_unit
+    households:
+      home: *home
+      other_home: *low_home
+  output:
+    # $19,001 above $400,000 gives 20 steps x 5% = 100%. $80,000 gives 3 x $250.
+    az_families_tax_rebate: [0.0000, 750.0000]
+
+- name: Three amounts with cents add up to the last dollar of positive credit
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *family
+      head: {<<: *head, employment_income: 300_000.11, taxable_interest_income: 99.93}
+      spouse: {<<: *spouse, employment_income: 118_899.96}
+  output:
+    # $300,000.11 + $118,899.96 + $99.93 = $419,000.00 leaves $300 x 5% = $15.
+    az_families_tax_rebate: 750.0000
+
+- name: Less than 50 cents above the joint limit rounds down
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *one_earner
+      head: {<<: *head, employment_income: 419_000.25}
+  output:
+    # The return shows $419,000, 19 steps x 5% = 95%.
+    az_families_tax_rebate: 750.0000
+
+- name: Fifty cents above the joint limit rounds up
+  period: 2021
+  input:
+    <<: *high
+    people:
+      <<: *one_earner
+      head: {<<: *head, employment_income: 419_000.5}
+  output:
+    # The return shows $419,001, 20 steps x 5% = 100%.
+    az_families_tax_rebate: 0.0000
+
+- name: Another family's entered credit leaves this family's rebate alone
+  period: 2021
+  input: &entered_credit
+    people:
+      <<: *family
+      other_head: *low_head
+      other_spouse: *spouse
+      child_a: *eight
+      child_b: *eleven
+      child_c: *fourteen
+    tax_units:
+      unit: &credit_unit {<<: *joint, az_dependent_tax_credit_potential: 0}
+      other: *low_unit
+    households:
+      home: *home
+      other_home: *low_home
+  output:
+    # $450,000 leaves no credit. $80,000 gives 3 x $250.
+    az_families_tax_rebate: [0.0000, 750.0000]
+
+- name: Another family's entered credit in the other order
+  period: 2021
+  input:
+    <<: *entered_credit
+    tax_units:
+      other: *low_unit
+      unit: *credit_unit
+    households:
+      other_home: *low_home
+      home: *home
+  output:
+    # $80,000 gives 3 x $250. $450,000 leaves no credit.
+    az_families_tax_rebate: [750.0000, 0.0000]

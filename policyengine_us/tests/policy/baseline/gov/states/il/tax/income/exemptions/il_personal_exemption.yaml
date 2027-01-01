@@ -139,3 +139,24 @@
     il_personal_exemption: 2_850
     il_is_exemption_eligible: false
     il_total_exemptions: 0
+
+# https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html
+- name: 2026 joint filers get two exemptions of $2,925
+  period: 2026
+  input:
+    people:
+      person_a: {age: 40, is_tax_unit_head: true}
+      person_b: {age: 40, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+        il_base_income: 50_000
+        adjusted_gross_income: 50_000
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: IL
+  output:
+    # 2 x $2,925.
+    il_personal_exemption: 5_850
