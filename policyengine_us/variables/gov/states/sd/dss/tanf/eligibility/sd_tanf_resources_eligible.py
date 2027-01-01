@@ -6,6 +6,9 @@ from policyengine_us.tools.shared_household_amounts import (
 from policyengine_us.variables.gov.states.sd.dss.tanf.eligibility.sd_tanf_reported_real_estate_equity import (
     latest_reported_real_estate_equity,
 )
+from policyengine_us.variables.gov.states.sd.dss.tanf.sd_tanf_parent_of_dependent_child import (
+    grandparent_may_be_parent,
+)
 
 
 class sd_tanf_resources_eligible(Variable):
@@ -47,6 +50,8 @@ class sd_tanf_resources_eligible(Variable):
             ~member,
             ["bank_account_assets", "stock_assets", "bond_assets"],
         )
-        resources = where(no_parent, member_cash + equity, cash_assets + equity)
+        # A parent's savings count, and a grandparent may be one too.
+        members_only = no_parent & ~grandparent_may_be_parent(spm_unit, period)
+        resources = where(members_only, member_cash + equity, cash_assets + equity)
         # Compare the combined amount to the limit in whole cents.
         return np.round(resources, 2) <= limit

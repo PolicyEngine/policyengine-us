@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    entered,
+    filed_in_dollars,
+    separate_returns,
     uses_earlier_year,
     whole_dollars,
 )
@@ -17,7 +20,7 @@ class pell_grant_worksheet_in_whole_dollars(Variable):
     documentation = (
         "True when pell_grant_uses_second_preceding_tax_year applies and the "
         "tax on that year's return is known. A return can be in cents or in "
-        "whole dollars, and no entry says which one was filed. When the Tax "
+        "whole dollars. Without a known filing choice, when the Tax "
         "Table gives the two returns different taxes, this is false: the tax "
         "stays at the rates themselves, the steps keep their cents and the "
         "earlier contribution table stays. A tax or a taxable income that is "
@@ -34,32 +37,41 @@ class pell_grant_worksheet_in_whole_dollars(Variable):
         if not np.any(applies):
             return applies
         year = period.offset(-2, "year")
-        entered = {name: year for name in [*TAX_LINES, "taxable_income"]}
-        entered["pell_grant_head_income_tax_paid"] = period
-        if any(
-            has_input_for_period(tax_unit.simulation, name, when)
-            for name, when in entered.items()
-        ):
+        known = filed_in_dollars(tax_unit, period, year, parameters) | entered(
+            tax_unit, "pell_grant_head_income_tax_paid", period
+        )
+        for name in [*TAX_LINES, "taxable_income"]:
+            known |= entered(tax_unit, name, year)
+        if np.all(known | ~applies):
             return applies
-        p = parameters(year).gov.irs
-
-        def rounding(line):
-            line = np.round(np.asarray(line, dtype=float), 2)
-            return whole_dollars(line) - line
-
-        # A return in whole dollars rounds the total of each line.
-        in_cents = tax_table_income(tax_unit, year)
-        in_dollars = in_cents - rounding(
-            tax_unit("capital_gains_excluded_from_taxable_income", year)
+        same_row = separate_returns(
+            tax_unit,
+            year,
+            ["adjusted_gross_income", "taxable_income"],
+            lambda unit: same_tax(unit, year, parameters),
         )
-        person = tax_unit.members
-        not_dependent = ~person("is_tax_unit_dependent", year)
-        for source in p.gross_income.sources:
-            amount = max_(0, add(person, year, [source]))
-            in_dollars = in_dollars + rounding(tax_unit.sum(not_dependent * amount))
-        in_dollars = max_(0, whole_dollars(in_dollars))
-        filing_status = tax_unit("filing_status", year)
-        return applies & (
-            tax_in_table(in_cents, filing_status, p.income)
-            == tax_in_table(in_dollars, filing_status, p.income)
-        )
+        return applies & (known | same_row)
+
+
+def same_tax(tax_unit, year, parameters):
+    p = parameters(year).gov.irs
+
+    def rounding(line):
+        line = np.round(np.asarray(line, dtype=float), 2)
+        return whole_dollars(line) - line
+
+    # A return in whole dollars rounds the total of each line.
+    in_cents = tax_table_income(tax_unit, year)
+    in_dollars = in_cents - rounding(
+        tax_unit("capital_gains_excluded_from_taxable_income", year)
+    )
+    person = tax_unit.members
+    not_dependent = ~person("is_tax_unit_dependent", year)
+    for source in p.gross_income.sources:
+        amount = max_(0, add(person, year, [source]))
+        in_dollars = in_dollars + rounding(tax_unit.sum(not_dependent * amount))
+    in_dollars = max_(0, whole_dollars(in_dollars))
+    filing_status = tax_unit("filing_status", year)
+    return tax_in_table(in_cents, filing_status, p.income) == tax_in_table(
+        in_dollars, filing_status, p.income
+    )

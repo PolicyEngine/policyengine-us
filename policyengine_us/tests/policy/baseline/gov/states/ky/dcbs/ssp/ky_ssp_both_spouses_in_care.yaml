@@ -1,0 +1,136 @@
+# 921 KAR 2:015 section 9(1)(c)2 and 3: an eligible couple has one standard with "one
+# (1) requiring care" and a higher one with "both requiring care". In 2026 they are
+# $1,552 and $1,606 (MS 1200), or $776 and $803 for each spouse. SSI is $1,491.
+- name: A couple who both receive caretaker services beside a couple with one recipient
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &side_by_side
+    people: &side_by_side_people
+      a: &recipient {age: 70, ky_ssp_category: CARETAKER}
+      b: *recipient
+      c: *recipient
+      d: &at_home {age: 70}
+    marital_units: &two_couples
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households: &two_homes
+      first: {members: [a, b], state_code: KY}
+      second: {members: [c, d], state_code: KY}
+  output:
+    ssi: [745.50, 745.50, 745.50, 745.50]
+    ky_ssp_payment_standard: [803, 803, 1_552, 0]
+    # ($1,606 - $1,491) / 2 = $57.50 each. $1,552 - $1,491 = $61 for the recipient.
+    ky_ssp: [57.50, 57.50, 61, 0]
+
+- name: A couple with one recipient beside a couple who both receive caretaker services
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *side_by_side
+    people: {a: *at_home, b: *recipient, c: *recipient, d: *recipient}
+  output:
+    ky_ssp_payment_standard: [0, 1_552, 803, 803]
+    ky_ssp: [0, 61, 57.50, 57.50]
+
+- name: An entry of the first couple leaves the second couple's standard alone
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *side_by_side
+    people:
+      a: &enters_one {<<: *recipient, ky_ssp_care_receivers: ONE}
+      b: *enters_one
+      c: *recipient
+      d: *recipient
+  output:
+    # An entry of ONE stands: ($1,552 - $1,491) / 2 = $30.50 each. The second couple
+    # entered nothing: ($1,606 - $1,491) / 2 = $57.50 each.
+    ky_ssp: [30.50, 30.50, 57.50, 57.50]
+
+- name: An entry of the second couple leaves the first couple's standard alone
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *side_by_side
+    people: {a: *recipient, b: *recipient, c: *enters_one, d: *enters_one}
+  output:
+    ky_ssp: [57.50, 57.50, 30.50, 30.50]
+
+- name: An entry of BOTH for one couple beside a couple without an entry
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *side_by_side
+    people:
+      a: &enters_both {<<: *recipient, ky_ssp_care_receivers: BOTH}
+      b: *recipient
+      c: *recipient
+      d: *recipient
+  output:
+    # One spouse's entry counts for the couple. ($1,606 - $1,491) / 2 = $57.50 each.
+    ky_ssp_payment_standard: [803, 803, 803, 803]
+    ky_ssp: [57.50, 57.50, 57.50, 57.50]
+
+- name: Only one of two caretaker spouses takes up SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *side_by_side
+    people:
+      a: *recipient
+      b: &without_ssi {<<: *recipient, takes_up_ssi_if_eligible: false}
+      c: *recipient
+      d: *recipient
+  output:
+    ssi: [745.50, 0, 745.50, 745.50]
+    # Section 3(3) makes an application for SSI mandatory. Someone who could have SSI and
+    # gets none leaves the couple at $1,552: ($1,552 - $745.50) / 2 = $403.25 each.
+    ky_ssp: [403.25, 403.25, 57.50, 57.50]
+
+- name: An entry of BOTH counts for a couple in which one spouse doesn't take up SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *side_by_side
+    people: {a: *enters_both, b: *without_ssi, c: *recipient, d: *without_ssi}
+  output:
+    # ($1,606 - $745.50) / 2 = $430.25 each, and ($1,552 - $745.50) / 2 = $403.25 each.
+    ky_ssp: [430.25, 430.25, 403.25, 403.25]
+
+- name: An SSI amount entered for somebody else leaves the couple at the lower standard
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 70, ky_ssp_category: PCH, ssi: 994}
+      a: *recipient
+      b: *recipient
+    marital_units:
+      single: {members: [single]}
+      couple: {members: [a, b]}
+    households:
+      single: {members: [single], state_code: KY}
+      couple: {members: [a, b], state_code: KY}
+  output:
+    # $1,610 - $994 = $616. The couple's SSI then reads zero although they could have
+    # $1,491 (https://github.com/PolicyEngine/policyengine-core/issues/810): $1,552 / 2.
+    ssi: [994, 0, 0]
+    ky_ssp: [616, 776, 776]
+
+- name: A caretaker recipient whose spouse lives in a personal care home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *recipient
+      b: {age: 70, ky_ssp_category: PCH}
+    marital_units:
+      pair: {members: [a, b]}
+    households:
+      pair: {members: [a, b], state_code: KY}
+  output:
+    # Only one of them receives caretaker services.
+    ky_ssp_care_receivers: [ONE, ONE]
+    ky_ssp_payment_standard: [776, 1_610]
+    # ($776 + $1,610 - $1,491) / 2 = $447.50 each.
+    ky_ssp: [447.50, 447.50]

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_parent_entries,
+    dc_tanf_unrelated_child,
 )
 
 
@@ -22,7 +23,7 @@ class dc_tanf_is_possible_relative(Variable):
         # or a parent id shows a parent.
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
-        related_child = child & ~person("dc_gac_eligible_child", period)
+        related_child = child & ~dc_tanf_unrelated_child(person, period)
         _, parent, _, _ = dc_tanf_parent_entries(person, period, related_child)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         claims = head_or_spouse & person.tax_unit.any(related_child)

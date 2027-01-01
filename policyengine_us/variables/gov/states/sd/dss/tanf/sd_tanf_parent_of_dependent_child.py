@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    linked_child_count,
 )
 
 
@@ -10,6 +11,24 @@ def adult_candidates(person, year, child):
         (person("age", year) >= 18)
         & ~child
         & ~person("is_grandparent_raising_grandchild", year)
+    )
+
+
+def grandparent_may_be_parent(spm_unit, period):
+    """Whether a grandparent raising a grandchild may be another child's parent.
+
+    own_children_in_household doesn't say which child is the grandparent's own. It
+    can be one whose ids leave a parent open, unless the unit has one child only.
+    """
+    year = period.this_year
+    person = spm_unit.members
+    child = person("sd_tanf_dependent_child", period)
+    blank = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    own = person("own_children_in_household", year) > linked_child_count(person, year)
+    return (
+        spm_unit.any(person("is_grandparent_raising_grandchild", year) & own)
+        & spm_unit.any(child & blank)
+        & (spm_unit.sum(child) > 1)
     )
 
 
