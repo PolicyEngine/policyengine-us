@@ -228,9 +228,10 @@ class va_tanf_childcare_deduction(Variable):
         # §305.3 B.5.c. Without individual bills, a separate filer cannot
         # increase the pooled deduction when a child is excluded.
         excluded_child = spm_unit.any(child & ~unit_member)
-        # Remove excluded adults' costs as well as their limits, even
-        # when an adult is also a tax dependent (§305.3 B.5.c).
+        # Remove excluded adults' bills. Bound the old pooled limit by
+        # the limits of included recipients, including separate filers.
         excluded_adult = incapacitated_adult & ~unit_member
+        excluded = excluded_child | spm_unit.any(excluded_adult)
         pooled_costs = spm_unit("childcare_expenses", period) + spm_unit.sum(
             where(excluded_adult, 0, person("care_expenses", period))
         )
@@ -238,14 +239,14 @@ class va_tanf_childcare_deduction(Variable):
             spm_unit,
             pooled_costs,
             full_time_cap,
-            (dependent | incapacitated_adult) & ~excluded_adult,
+            dependent | incapacitated_adult,
         )
-        if np.any(unresolved & excluded_child):
+        if np.any(unresolved & excluded):
             included = pooled_deduction(
                 spm_unit,
                 pooled_costs,
                 full_time_cap,
                 (child | incapacitated_adult) & unit_member,
             )
-            pooled = where(excluded_child, min_(pooled, included), pooled)
+            pooled = where(excluded, min_(pooled, included), pooled)
         return where(unresolved, pooled, individual)
