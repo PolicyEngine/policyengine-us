@@ -27,8 +27,8 @@ values:
     - interest_income
     - dividend_income
     # Counted except means-tested veterans pensions under
-    # 38 U.S.C. 1315, 1521, 1541, and 1542, which we don't
-    # track separately
+    # 38 U.S.C. 1315, 1521, 1541, and 1542, identified by
+    # receives_veterans_pension
     - veterans_benefits
     # Temporary Assistance for Needy Families benefits are counted
     # at the SPM unit level in tx_ceap_countable_income

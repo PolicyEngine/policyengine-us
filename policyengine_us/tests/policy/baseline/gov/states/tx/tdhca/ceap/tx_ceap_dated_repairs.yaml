@@ -159,8 +159,11 @@
     tx_ceap_eligible: [true, false]
     tx_ceap: [1_200.0000, 0.0000]
 
-# FY 2026 plan §1.4. A qualified pension recipient bypasses the
-# $23,940 income test. $26,700 exceeds 75% of FPG, so (e) caps aid at $1,200.
+# FY 2024–26 plans §§1.4 and 1.9, 10 TAC 6.307(b)(2) and 6.309(e).
+# A qualified recipient qualifies the household regardless of income.
+# $26,700 - $26,700 = $0, so the lowest income tier pays the lesser
+# of $3,000 and $1,800 in 2025–27. Without a report, $26,700 exceeds
+# the 2026 one-person limit of $23,940, in either household order.
 - name: CEAP qualification - reported veterans pension
   period: 2026
   input: &pension_home
@@ -172,7 +175,7 @@
       ab: &electric_ab {members: [a, b], electricity_expense: 3_000, snap: 0}
     households: {ab: *abh}
   output:
-    tx_ceap: 1_200.0000
+    tx_ceap: 1_800.0000
 
 - name: CEAP qualification - veterans benefits without pension report
   period: 2026
@@ -195,7 +198,7 @@
     spm_units: {ab: *electric_ab, cd: *electric_cd}
     households: {ab: *abh, cd: *cdh}
   output:
-    tx_ceap: [1_200.0000, 0.0000]
+    tx_ceap: [1_800.0000, 0.0000]
 
 - name: CEAP qualification - pension recipient last
   period: 2026
@@ -205,19 +208,19 @@
     spm_units: {cd: *electric_cd, ab: *electric_ab}
     households: {cd: *cdh, ab: *abh}
   output:
-    tx_ceap: [0.0000, 1_200.0000]
+    tx_ceap: [0.0000, 1_800.0000]
 
-- name: CEAP qualification - before the pension rule
+- name: CEAP qualification - reported veterans pension in 2025
   period: 2025
   input: *pension_home
   output:
-    tx_ceap: 0.0000
+    tx_ceap: 1_800.0000
 
 - name: CEAP qualification - pension rule continues
   period: 2027
   input: *pension_home
   output:
-    tx_ceap: 1_200.0000
+    tx_ceap: 1_800.0000
 
 - name: CEAP qualification - unqualified spouse reports pension
   period: 2026
@@ -374,3 +377,39 @@
     households: {ab: *abh}
   output:
     tx_ceap: 2_200.0000
+
+# FY 2024 plan §1.9. Zero income gives the $2,400 maximum in 2024.
+- name: CEAP own entry - reported veterans pension in 2024
+  period: 2024
+  input: *pension_home
+  output:
+    tx_ceap: 2_400.0000
+
+# FY 2025 plan §1.4. Wages alone exceed 150% of $15,650. Pension
+# receipt still qualifies the household at the above-75% cap.
+- name: CEAP own entry - pension qualifies a household above the 2025 wage limit
+  period: 2025
+  input:
+    people:
+      a: {<<: *veteran, employment_income: 34_000}
+      b: *partner
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 1_200.0000
+
+# FY 2026 plan §1.9 and 10 TAC 6.309(e). Only the recipient's $14,000
+# is excluded. Zero income gives $1,800 and 87.7% of FPG gives $1,200.
+- name: CEAP own entry - single veterans with and without a pension report
+  period: 2026
+  input:
+    people:
+      a: {<<: *veteran, veterans_benefits: 14_000}
+      b: {<<: *no_report, veterans_benefits: 14_000}
+    tax_units: {a: *ta, b: *tb}
+    spm_units: {a: *sa, b: *sb}
+    households: {a: *ha, b: *hb}
+  output:
+    tx_ceap_countable_income: [0.0000, 14_000.0000]
+    tx_ceap: [1_800.0000, 1_200.0000]

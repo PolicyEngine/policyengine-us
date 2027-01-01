@@ -57,9 +57,17 @@ class tx_ceap_countable_income_person(Variable):
             max_(premium, 0),
             max_(person("social_security", period), 0),
         )
+        # State plans §1.9 exclude means-tested VA pensions. The receipt
+        # flag identifies the recipient, with no separate pension amount.
+        veterans_pension = where(
+            person("receives_veterans_pension", period),
+            person("veterans_benefits", period),
+            0,
+        )
         total = (
             add(person, period, p.sources)
             - medicare_deduction
+            - veterans_pension
             + (other_pensions + survivor) * one_return
         )
         for source in p.business_sources:
