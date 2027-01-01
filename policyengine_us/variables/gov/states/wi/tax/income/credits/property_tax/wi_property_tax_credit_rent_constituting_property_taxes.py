@@ -40,10 +40,14 @@ class wi_property_tax_credit_rent_constituting_property_taxes(Variable):
             + max_(without_heat, 0) * p.rent_fraction_without_heat
         )
         rent = person("rent", period)
-        # Rent without heat counts on its own when it covers all of the
+        # One kind of rent entered alone counts when it covers all of the
         # person's rent, to the cent. Any other partial entry uses the fallback.
+        stated_rent = np.round(rent, 2)
         only_without_heat = (with_heat == -1) & (without_heat >= 0)
-        covers_rent = only_without_heat & (without_heat >= np.round(rent, 2))
+        only_with_heat = (without_heat == -1) & (with_heat >= 0)
+        covers_rent = (only_without_heat & (without_heat >= stated_rent)) | (
+            only_with_heat & (with_heat >= stated_rent)
+        )
         fallback = max_(rent, 0) * p.rent_fraction
         rent_property_taxes = where(complete | covers_rent, classified, fallback)
         payers = school_credit_rent_payers(tax_unit, period)

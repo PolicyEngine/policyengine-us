@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.la.ldoe.ccap.eligibility._work_hours import (
     has_unclear_hours,
 )
@@ -80,7 +83,24 @@ class la_ccap_activity_eligible(Variable):
         is_head_or_spouse = (
             role == role.possible_values.HEAD_OR_SPOUSE
         ) | possible_spouse
-        student = person("is_full_time_student", year)
+        # Once anybody enters is_full_time_student, Core stores false for everybody
+        # without an entry. Their school and college entries still count.
+        attends = (
+            person("is_full_time_college_student", year)
+            | person("is_in_secondary_school", year)
+            | person("is_in_k12_school", year)
+        )
+        entered_student = reported(person, "is_full_time_student", year)
+        # The same false can make a grown child in college the filer's spouse. Keep
+        # the stored answer for that person, unless an entry names the spouse.
+        misplaced = (
+            person("is_tax_unit_spouse", year)
+            & (person("age", year) < gov.irs.dependent.ineligible_age.student)
+            & ~reported(person, "is_tax_unit_spouse", year)
+        )
+        student = person("is_full_time_student", year) | (
+            attends & ~entered_student & ~misplaced
+        )
         disabled = person("is_disabled", year)
         # LAC 28:CLXV.509.A.5.d reduces the hours requirement for households
         # that qualify for special needs child care (§103).

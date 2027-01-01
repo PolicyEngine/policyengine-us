@@ -372,6 +372,7 @@
     heating_expense: 405
   output:
     wa_liheap: 365
+# 0.90 * 1,388 = 1,249.20 rounds up to 1,250.
 - name: Case 38, Annual heating cost 1388 applies the minimum, maximum and final cost cap.
   period: 2026
   input:
@@ -381,7 +382,7 @@
     heating_type: ELECTRICITY
     heating_expense: 1388
   output:
-    wa_liheap: 1249
+    wa_liheap: 1250
 - name: Case 39, Annual heating cost 1389 applies the minimum, maximum and final cost cap.
   period: 2026
   input:
@@ -1028,13 +1029,13 @@
     wa_liheap: 740
 
 # FY2027 end-to-end cases. The accepted FY2027 plan keeps the $250 minimum
-# and $1,250 maximum (section 2.6, page 10). No FY2027 benefit matrix is
-# posted, so the FY2026 worksheet constants carry forward. The FY2027 limit
-# for one person is 150% of the 2026 guideline, 15,960 * 1.5 = 23,940.
+# and $1,250 maximum (section 2.6, page 10), and the FY2027 benefit matrix
+# workbook sets the constants 3,133.40, 715.20 and 1.13. The FY2027 limit for
+# one person is 150% of the 2026 guideline, 15,960 * 1.5 = 23,940.
 
 # Countable: 12,000 * 0.80 = 9,600. Monthly 9,600 / 12 = 800.00; denominator
-# 3,648.10 - 800.00 = 2,848.10. 1,460.80 / 2,848.10 = 0.51290 rounds to .51;
-# (1.30 - .51) * 1,000 = 790.
+# 3,133.40 - 800.00 = 2,333.40. 715.20 / 2,333.40 = 0.30651 rounds to .31;
+# (1.13 - .31) * 1,000 = 820.
 - name: Case 72, FY2027 wage earner with a gas bill receives the worksheet award.
   period: 2027
   absolute_error_margin: 0.01
@@ -1051,7 +1052,7 @@
     wa_liheap_income_limit: 23_940
     wa_liheap_countable_income: 9_600
     wa_liheap_eligible: true
-    wa_liheap: 790
+    wa_liheap: 820
 
 # Heat in rent with a known fuel and no reported cost pays the $250 minimum
 # (plan sections 2.6 and 9.1, pages 10 and 24). The surrogate heat cost
@@ -1075,8 +1076,8 @@
 
 # Boundary: wages of 29,925 give countable income 29,925 * 0.80 = 23,940,
 # exactly the FY2027 limit, which is inclusive. Monthly 23,940 / 12 =
-# 1,995.00; denominator 3,648.10 - 1,995.00 = 1,653.10. 1,460.80 / 1,653.10 =
-# 0.88367 rounds to .88; (1.30 - .88) * 1,000 = 420.
+# 1,995.00; denominator 3,133.40 - 1,995.00 = 1,138.40. 715.20 / 1,138.40 =
+# 0.62825 rounds to .63; (1.13 - .63) * 1,000 = 500.
 - name: Case 74, FY2027 countable income exactly at the limit is eligible.
   period: 2027
   absolute_error_margin: 0.01
@@ -1092,7 +1093,7 @@
     wa_liheap_income_limit: 23_940
     wa_liheap_countable_income: 23_940
     wa_liheap_eligible: true
-    wa_liheap: 420
+    wa_liheap: 500
 
 # Wages of 29,930 give countable income 23,944, four dollars over the limit.
 - name: Case 75, FY2027 countable income just above the limit is ineligible.
@@ -1111,7 +1112,7 @@
     wa_liheap_eligible: false
     wa_liheap: 0
 
-# No income: 1,460.80 / 3,648.10 = 0.40043 rounds to .40; multiplier .90.
+# No income: 715.20 / 3,133.40 = 0.22825 rounds to .23; multiplier .90.
 # 0.90 * 2,000 = 1,800, held to the $1,250 FY2027 maximum.
 - name: Case 76, FY2027 award is held to the maximum benefit.
   period: 2027
@@ -1165,3 +1166,62 @@
     wa_liheap_countable_income: 36_000
     wa_liheap_eligible: false
     wa_liheap: 0
+
+# The FY2027 workbook's two worked examples use one person and a $400 heat cost.
+# The Rounded sheet prints 280 at $1,463 of monthly income (17,556 a year). The
+# Calculation Worksheet prints 200 at $1,990 (23,880 a year), which the plan's
+# $250 minimum raises to 250.
+- name: Case 79, FY2027 workbook examples pay 280 and the plan minimum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WA, WA]
+    wa_liheap_household_size: [1, 1]
+    wa_liheap_countable_income: [17_556, 23_880]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    heating_expense: [400, 400]
+  output:
+    wa_liheap: [280, 250]
+
+# FY2027 workbook adjusters for sizes 1 to 24, from the published table rather than
+# the model parameters. Each income pays a different award under the size's FY2026
+# adjuster, or under an adjuster 0.01 lower where the two years match. For five
+# people: 37,200 / 12 / 2.42 = 1,280.99; 715.20 / 1,852.41 rounds to .39;
+# (1.13 - .39) * 1,000 = 740. The FY2026 adjuster of 2.43 would pay 750.
+- name: Case 80, all 24 published FY2027 household adjusters apply.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA, WA,
+      WA, WA, WA, WA, WA, WA]
+    wa_liheap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+      17, 18, 19, 20, 21, 22, 23, 24]
+    wa_liheap_countable_income: [16_800, 26_400, 24_000, 36_000, 37_200, 31_200, 48_000,
+      49_200, 61_200, 56_400, 67_200, 66_000, 74_400, 75_600, 80_400, 85_200, 90_000,
+      94_800, 104_400, 104_400, 109_200, 124_800, 124_800, 129_600]
+    heating_type: [ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY, ELECTRICITY,
+      ELECTRICITY]
+    heating_expense: [1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+      1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+      1_000, 1_000, 1_000, 1_000]
+  output:
+    wa_liheap: [720, 660, 770, 710, 740, 800, 750, 760, 730, 770, 750, 770, 760, 770,
+      770, 770, 770, 770, 760, 770, 770, 750, 760, 760]
+
+# 0.90 * 1,197 = 1,077.30. The workbook rounds the award up to a whole dollar.
+- name: Case 81, FY2027 award rounds up to a whole dollar.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_197
+  output:
+    wa_liheap_countable_income: 0
+    wa_liheap: 1_078

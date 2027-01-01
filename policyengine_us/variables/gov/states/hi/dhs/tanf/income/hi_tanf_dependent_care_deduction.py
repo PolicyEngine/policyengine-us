@@ -17,7 +17,8 @@ class hi_tanf_dependent_care_deduction(Variable):
     defined_for = StateCode.HI
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.hi.dhs.tanf.deductions.dependent_care
+        tanf = parameters(period).gov.states.hi.dhs.tanf
+        p = tanf.deductions.dependent_care
 
         # Per HAR 17-676-54.1(c)(4) and (d)(4) and the HAR 17-676-2
         # definition, the deduction covers only the cost of care for each
@@ -36,16 +37,22 @@ class hi_tanf_dependent_care_deduction(Variable):
         ).astype(np.float64)
         adult_care_expenses = np.floor(np.rint(annual * 100) / 1_200) * eligible_care
 
-        # Determine rate based on MAX of adult hours
-        # If either parent works full-time, use full-time rate
+        # Keep the adult-hours estimate when the applicant is unknown.
+        claimant = is_adult & person("hi_tanf_care_claimant", period)
+        identified = spm_unit.sum(claimant) == 1
+        worker = where(spm_unit.project(identified), claimant, is_adult)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
-        # Only consider adult hours (children get 0)
-        adult_hours = where(is_adult, hours, 0)
-        max_adult_hours = spm_unit.max(adult_hours)
-
-        # Full-time = 32+ hours/week
-        # Rate is $175 (full-time) or $165 (part-time) per person
-        rate = p.amount.calc(max_adult_hours)
+        # HAR 17-676-2 permits either the weekly or monthly hours test.
+        weekly = spm_unit.max(where(worker, hours, 0))
+        if len(p.amount.thresholds):
+            monthly = person("hi_tanf_monthly_hours_worked", period)
+            full_month = spm_unit.any(
+                claimant & (monthly >= tanf.eligibility.full_time_monthly_hours)
+            )
+            weekly = where(
+                identified & full_month, tanf.eligibility.full_time_weekly_hours, weekly
+            )
+        rate = p.amount.calc(weekly)
 
         # Deduct each disabled adult's actual cost up to the rate
         return spm_unit.sum(min_(adult_care_expenses, spm_unit.project(rate)))

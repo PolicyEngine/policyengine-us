@@ -1,0 +1,523 @@
+# PM 04-01-02 and PM 04-01-04. All are citizens (the default).
+# MR 25.39 and MR 26.25 give 9 x 617 + 3 x 631 = 7,446 for two,
+# 9 x 777 + 3 x 797 = 9,384 for three and 9 x 938 + 3 x 963 = 11,331 for four.
+- name: One reported child is the caretaker, a second could be in the case
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 42, person_id: 1, parent_1_id: 2, own_children_in_household: 2}
+      child: &child {age: 4, parent_1_id: 1}
+      older: &older {age: 8, parent_1_id: 1}
+      grandparent: {age: 62, person_id: 2, own_children_in_household: 1}
+      parent2: *parent
+      child2: *child
+      older2: *older
+      grandparent2: {age: 62, person_id: 2, own_children_in_household: 2}
+    tax_units:
+      family: {members: [parent, child, older]}
+      separate: {members: [grandparent]}
+      family2: {members: [parent2, child2, older2]}
+      separate2: {members: [grandparent2]}
+    spm_units:
+      first:
+        members: [parent, child, older, grandparent]
+        is_tanf_enrolled: &enrolled
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      second: {members: [parent2, child2, older2, grandparent2], is_tanf_enrolled: *enrolled}
+    households:
+      first: {members: [parent, child, older, grandparent], state_code: IL}
+      second: {members: [parent2, child2, older2, grandparent2], state_code: IL}
+  output:
+    il_tanf: [9384, 11331]
+
+# Neither grandparent's $500 a month belongs in the two-person budget.
+- name: Reported caretaker beside a household without own-child counts
+  period: 2026
+  input:
+    people:
+      parent: &one {age: 42, person_id: 1, parent_1_id: 2, own_children_in_household: 1}
+      child: *child
+      grandparent: {age: 62, person_id: 2, own_children_in_household: 1, social_security: 6000}
+      parent2: {age: 42, person_id: 1, parent_1_id: 2}
+      child2: *child
+      grandparent2: {age: 62, person_id: 2, social_security: 6000}
+    tax_units:
+      family: &family {members: [parent, child]}
+      separate: &separate {members: [grandparent]}
+      family2: &family2 {members: [parent2, child2]}
+      separate2: &separate2 {members: [grandparent2]}
+    spm_units:
+      first: &first {members: [parent, child, grandparent], is_tanf_enrolled: *enrolled}
+      second: &second {members: [parent2, child2, grandparent2], is_tanf_enrolled: *enrolled}
+    households:
+      first: &home {members: [parent, child, grandparent], state_code: IL}
+      second: &home2 {members: [parent2, child2, grandparent2], state_code: IL}
+  output:
+    il_tanf: [7446, 7446]
+
+- name: Household without counts comes first
+  period: 2026
+  input:
+    people:
+      parent2: {age: 42, person_id: 1, parent_1_id: 2}
+      child2: *child
+      grandparent2: {age: 62, person_id: 2, social_security: 6000}
+      parent: *one
+      child: *child
+      grandparent: {age: 62, person_id: 2, own_children_in_household: 1, social_security: 6000}
+    tax_units:
+      family2: *family2
+      separate2: *separate2
+      family: *family
+      separate: *separate
+    spm_units: {second: *second, first: *first}
+    households: {second: *home2, first: *home}
+  output:
+    il_tanf: [7446, 7446]
+
+- name: Grandmother and husband with no income
+  period: 2026
+  input: &couple
+    people: &people
+      parent: *one
+      child: *child
+      grandmother: &grandmother {age: 67, person_id: 2, ssi: 0}
+      husband: &husband {age: 69, ssi: 0}
+    tax_units:
+      family: *family
+      joint: &joint {members: [grandmother, husband], filing_status: JOINT}
+    marital_units:
+      single: {members: [parent]}
+      minor: {members: [child]}
+      married: {members: [grandmother, husband]}
+    spm_units: &units
+      unit: {members: [parent, child, grandmother, husband], is_tanf_enrolled: *enrolled}
+    households: &households
+      home: {members: [parent, child, grandmother, husband], state_code: IL}
+  output:
+    il_tanf: 7446
+
+- name: Grandmother's husband receives Social Security
+  period: 2026
+  input:
+    <<: *couple
+    people: &social
+      <<: *people
+      husband: {<<: *husband, social_security: 6000}
+  output:
+    il_tanf: 7446
+
+- name: Grandmother's husband earns $1500 monthly while family is enrolled
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *people
+      husband: {<<: *husband, employment_income: 18000}
+  output:
+    il_tanf: 7446
+
+- name: Grandmother's husband earns $1200 monthly when family applies
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *people
+      husband: {<<: *husband, employment_income: 14400}
+    spm_units:
+      unit: {members: [parent, child, grandmother, husband], is_tanf_enrolled: &applying {
+        2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+        2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+        2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+  output:
+    il_tanf: 7446
+
+# Without evidence of marriage or with an unexplained child, keep the adult.
+# Three-person level less 12 x $500 = $3,384.
+- name: Ages alone do not establish a grandparent's marriage
+  period: 2026
+  input:
+    people: *social
+    tax_units:
+      family: *family
+      other: {members: [grandmother, husband]}
+    spm_units: *units
+    households: *households
+  output:
+    il_tanf: 3384
+
+- name: Grandmother's husband reports a child without a link
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *people
+      husband: {<<: *husband, social_security: 6000, own_children_in_household: 1}
+  output:
+    il_tanf: 3384
+
+- name: Neither grandparent linked to the caretaker
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *people
+      parent: &unlinked {age: 42, person_id: 1, own_children_in_household: 1}
+  output:
+    il_tanf: 11331
+
+- name: Stepfather married to the caretaker stays in the case
+  period: 2026
+  input:
+    people:
+      parent: *unlinked
+      stepfather: {age: 44}
+      child: *child
+    tax_units:
+      family: {members: [parent, stepfather, child], filing_status: JOINT}
+    marital_units:
+      married: {members: [parent, stepfather]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {members: [parent, stepfather, child], is_tanf_enrolled: *enrolled}
+    households:
+      home: {members: [parent, stepfather, child], state_code: IL}
+  output:
+    il_tanf: 9384
+
+# PM 10-01-02 requires at least $1 below the level. Jan-Feb: 901 - 265
+# exceeds 616. Mar-Sep (WAG 25-06-18): 901 - 285 = 616. Round grants down:
+# 7 x floor(617 - 225.25) + 3 x floor(631 - 225.25) = 3,952.
+- name: Applicant earning $901 monthly qualifies from March
+  period: 2026
+  input:
+    people:
+      parent: {<<: *unlinked, employment_income: 10812}
+      child: *child
+    tax_units: {family: *family}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: *applying}
+    households:
+      home: {members: [parent, child], state_code: IL}
+  output:
+    il_tanf:
+      2026-02: 0
+      2026-03: 391
+      2026-10: 405
+      2026: 3952
+
+# MR 25.39: 881 - 265 = 616 qualifies for floor(617 - 220.25) = 396.
+# 882 - 265 = 617 leaves no dollar of need.
+- name: November 2025 applicants at and above the earnings limit
+  period: 2025
+  input:
+    people:
+      parent: {<<: *unlinked, employment_income: 10572}
+      child: *child
+      parent2: {<<: *unlinked, employment_income: 10584}
+      child2: *child
+    tax_units: {family: *family, family2: *family2}
+    spm_units:
+      first: {members: [parent, child], is_tanf_enrolled: {2025-11: false}}
+      second: {members: [parent2, child2], is_tanf_enrolled: {2025-11: false}}
+    households:
+      first: {members: [parent, child], state_code: IL}
+      second: {members: [parent2, child2], state_code: IL}
+  output:
+    il_tanf:
+      2025-11: [396, 0]
+
+# In the next homes the grandparent reports the caretaker as an own child.
+# PM 04-01-02 and 04-01-04 give a partner, a spouse and a spouse's grown
+# child no role in the case: 9 x 617 + 3 x 631 = 7,446 without their income.
+- name: Applicants with a grandparent's spouse and the spouse's working grown child
+  period: 2026
+  input: &blended
+    people: &blended_people
+      parent: *one
+      child: *child
+      grandparent: &reporting {age: 62, person_id: 2, own_children_in_household: 1, ssi: 0}
+      spouse: &stepgrandparent {age: 64, person_id: 3, own_children_in_household: 1, social_security: 1920, ssi: 0}
+      grown: &grown {age: 24, person_id: 4, parent_1_id: 3, employment_income: 15600}
+    tax_units: &blended_returns
+      family: *family
+      joint: &blended_joint {members: [grandparent, spouse], filing_status: JOINT}
+      own: {members: [grown]}
+    marital_units: &blended_marriages
+      single: {members: [parent]}
+      minor: {members: [child]}
+      married: {members: [grandparent, spouse]}
+      unmarried: {members: [grown]}
+    spm_units:
+      unit: {members: [parent, child, grandparent, spouse, grown], is_tanf_enrolled: *applying}
+    households: &blended_home
+      home: {members: [parent, child, grandparent, spouse, grown], state_code: IL}
+  output:
+    il_tanf: 7446
+
+- name: Enrolled family with $490 of Social Security for that spouse
+  period: 2026
+  input: &blended_enrolled
+    <<: *blended
+    people:
+      <<: *blended_people
+      spouse: {<<: *stepgrandparent, social_security: 5880}
+      grown: {<<: *grown, employment_income: 0}
+    spm_units: &blended_units
+      unit: {members: [parent, child, grandparent, spouse, grown], is_tanf_enrolled: *enrolled}
+  output:
+    il_tanf: 7446
+
+- name: Enrolled family with $1,940 of monthly wages for that spouse
+  period: 2026
+  input:
+    <<: *blended_enrolled
+    people:
+      <<: *blended_people
+      spouse: {<<: *stepgrandparent, social_security: 0, employment_income: 23280}
+      grown: {<<: *grown, employment_income: 0}
+  output:
+    il_tanf: 7446
+
+- name: Spouse's 20-year-old student is on the grandparents' return
+  period: 2026
+  input:
+    <<: *blended_enrolled
+    people:
+      <<: *blended_people
+      spouse: {<<: *stepgrandparent, social_security: 6120}
+      grown: {age: 20, person_id: 4, parent_1_id: 3, is_full_time_student: true}
+    tax_units:
+      family: *family
+      joint: {members: [grandparent, spouse, grown], filing_status: JOINT}
+  output:
+    il_tanf: 7446
+
+# The husband reports one child too. His wife's only child is the caretaker.
+- name: Both grandparents report the caretaker, who names only one of them
+  period: 2026
+  input: &both
+    <<: *couple
+    people:
+      parent: *one
+      child: *child
+      grandmother: {<<: *grandmother, own_children_in_household: 1}
+      husband: &reporting_husband {<<: *husband, own_children_in_household: 1, social_security: 6120}
+  output:
+    il_tanf: 7446
+
+- name: Both grandparents report the caretaker and the unnamed one works
+  period: 2026
+  input:
+    <<: *both
+    people:
+      parent: *one
+      child: *child
+      grandmother: {<<: *grandmother, own_children_in_household: 1}
+      husband: {<<: *reporting_husband, social_security: 0, employment_income: 16800}
+  output:
+    il_tanf: 7446
+
+# The husband reports a second child who could be in the case, so he stays.
+# 9 x (777 - 510) + 3 x (797 - 510) = 3,264.
+- name: Husband reports one child more than the caretaker
+  period: 2026
+  input:
+    <<: *both
+    people:
+      parent: *one
+      child: *child
+      grandmother: {<<: *grandmother, own_children_in_household: 1}
+      husband: {<<: *reporting_husband, own_children_in_household: 2}
+  output:
+    il_tanf: 3264
+
+- name: Applicants with a grandparent's unmarried partner who works
+  period: 2026
+  input:
+    people:
+      parent: *one
+      child: *child
+      grandparent: *reporting
+      partner: &partner {age: 60, employment_income: 15552}
+    tax_units: &partner_returns
+      family: *family
+      separate: *separate
+      other: {members: [partner]}
+    marital_units: &partner_singles
+      single: {members: [parent]}
+      minor: {members: [child]}
+      unmarried: {members: [grandparent]}
+      partner: {members: [partner]}
+    spm_units:
+      unit: {members: [parent, child, grandparent, partner], is_tanf_enrolled: *applying}
+    households: &partner_home
+      home: {members: [parent, child, grandparent, partner], state_code: IL}
+  output:
+    il_tanf: 7446
+
+# In the second home the partner reports a child without a link and may be
+# the other parent. In the third nobody of the older adults enters own
+# children, so the partner may be too. $1,296 leaves 1,296 - 972 = 324:
+# 9 x (777 - 324) + 3 x (797 - 324) = 5,496.
+- name: Three partners, only the first is sure to have no child in the case
+  period: 2026
+  input:
+    people:
+      parent: *one
+      child: *child
+      grandparent: *reporting
+      partner: *partner
+      parent2: *one
+      child2: *child
+      grandparent2: *reporting
+      partner2: &partner_with_child {<<: *partner, own_children_in_household: 1}
+      parent3: *one
+      child3: *child
+      grandparent3: &silent {age: 62, person_id: 2, ssi: 0}
+      partner3: *partner
+    tax_units:
+      a1: &a1 {members: [parent, child]}
+      a2: &a2 {members: [grandparent]}
+      a3: &a3 {members: [partner]}
+      b1: &b1 {members: [parent2, child2]}
+      b2: &b2 {members: [grandparent2]}
+      b3: &b3 {members: [partner2]}
+      c1: &c1 {members: [parent3, child3]}
+      c2: &c2 {members: [grandparent3]}
+      c3: &c3 {members: [partner3]}
+    spm_units:
+      a: &unit_a {members: [parent, child, grandparent, partner], is_tanf_enrolled: *enrolled}
+      b: &unit_b {members: [parent2, child2, grandparent2, partner2], is_tanf_enrolled: *enrolled}
+      c: &unit_c {members: [parent3, child3, grandparent3, partner3], is_tanf_enrolled: *enrolled}
+    households:
+      a: &home_a {members: [parent, child, grandparent, partner], state_code: IL}
+      b: &home_b {members: [parent2, child2, grandparent2, partner2], state_code: IL}
+      c: &home_c {members: [parent3, child3, grandparent3, partner3], state_code: IL}
+  output:
+    il_tanf: [7446, 5496, 5496]
+
+- name: The same three homes in reverse order
+  period: 2026
+  input:
+    people:
+      parent3: *one
+      child3: *child
+      grandparent3: *silent
+      partner3: *partner
+      parent2: *one
+      child2: *child
+      grandparent2: *reporting
+      partner2: *partner_with_child
+      parent: *one
+      child: *child
+      grandparent: *reporting
+      partner: *partner
+    tax_units: {c1: *c1, c2: *c2, c3: *c3, b1: *b1, b2: *b2, b3: *b3, a1: *a1, a2: *a2, a3: *a3}
+    spm_units: {c: *unit_c, b: *unit_b, a: *unit_a}
+    households: {c: *home_c, b: *home_b, a: *home_a}
+  output:
+    il_tanf: [5496, 5496, 7446]
+
+# PM 04-01-02 and 04-01-04: both parents belong in the case. The
+# grandmother and her $2,400 do not. MR 25.39 and MR 26.25 give
+# 9 x 777 + 3 x 797 = 9,384 for three in 2026.
+- name: Parent entry identifies a father who files separately
+  period: 2026
+  input: &father_home
+    people:
+      parent: &mother {<<: *one, age: 30}
+      child: *child
+      grandparent: &grandma {age: 62, person_id: 2, own_children_in_household: 1, social_security: 2400}
+      partner: &father {age: 32, is_parent: true}
+    tax_units: *partner_returns
+    marital_units: *partner_singles
+    spm_units: {a: *unit_a}
+    households: *partner_home
+  output:
+    il_tanf: 9384.0000
+
+# Without evidence of another parent, only the mother and child count.
+# The same applies to the grandmother's working partner. For two,
+# 9 x 617 + 3 x 631 = 7,446.
+- name: Parent entry absent for a separate filer
+  period: 2026
+  input:
+    <<: *father_home
+    people:
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: &unmarked {age: 32}
+  output:
+    il_tanf: 7446.0000
+
+- name: Parent entry absent for the grandmother's working partner
+  period: 2026
+  input:
+    <<: *father_home
+    people:
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: *partner
+  output:
+    il_tanf: 7446.0000
+
+# Each home keeps its own three- or two-person grant in either order.
+- name: Parent entry in the first home only
+  period: 2026
+  input:
+    people:
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: *father
+      parent2: *mother
+      child2: *child
+      grandparent2: *grandma
+      partner2: *unmarked
+    tax_units: {a1: *a1, a2: *a2, a3: *a3, b1: *b1, b2: *b2, b3: *b3}
+    marital_units:
+      a1: &m1 {members: [parent]}
+      a2: &m2 {members: [child]}
+      a3: &m3 {members: [grandparent]}
+      a4: &m4 {members: [partner]}
+      b1: &n1 {members: [parent2]}
+      b2: &n2 {members: [child2]}
+      b3: &n3 {members: [grandparent2]}
+      b4: &n4 {members: [partner2]}
+    spm_units: {a: *unit_a, b: *unit_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    il_tanf: [9384.0000, 7446.0000]
+
+- name: Parent entry in the second home only
+  period: 2026
+  input:
+    people:
+      parent2: *mother
+      child2: *child
+      grandparent2: *grandma
+      partner2: *unmarked
+      parent: *mother
+      child: *child
+      grandparent: *grandma
+      partner: *father
+    tax_units: {b1: *b1, b2: *b2, b3: *b3, a1: *a1, a2: *a2, a3: *a3}
+    marital_units: {b1: *n1, b2: *n2, b3: *n3, b4: *n4, a1: *m1, a2: *m2, a3: *m3, a4: *m4}
+    spm_units: {b: *unit_b, a: *unit_a}
+    households: {b: *home_b, a: *home_a}
+  output:
+    il_tanf: [7446.0000, 9384.0000]

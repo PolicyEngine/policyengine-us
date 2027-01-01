@@ -10,7 +10,8 @@ class wi_property_tax_credit_rent_with_heat(Variable):
     defined_for = StateCode.WI
     default_value = -1
     # Each person supplies their own paid, legally attributed qualified amount.
-    # Zero is known zero; both heat categories must be known to replace rent.
+    # Zero is known zero. One amount alone is enough if it covers all of
+    # the person's rent.
     reference = (
         "https://docs.legis.wisconsin.gov/2021/statutes/statutes/71.pdf#page=48",
         "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=18",
