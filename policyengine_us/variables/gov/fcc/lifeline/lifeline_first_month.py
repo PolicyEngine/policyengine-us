@@ -5,6 +5,10 @@ from policyengine_us.variables.gov.fcc._first_qualifying_month import (
     NO_MONTH,
     first_month_of_lifeline_programs,
 )
+from policyengine_us.variables.gov.fcc.lifeline.is_lifeline_income_eligible import (
+    california_months,
+    lifeline_ratio,
+)
 
 
 class lifeline_first_month(Variable):
@@ -36,6 +40,23 @@ class lifeline_first_month(Variable):
             return january
         # Includes the Texas and California income tests.
         all_year |= spm_unit("is_lifeline_income_eligible", period)
+        # Core fills blank rows with false when another home reports eligibility.
+        if has_input_for_period(
+            spm_unit.simulation, "is_lifeline_income_eligible", period
+        ):
+            blank = ~reported(spm_unit, "is_lifeline_income_eligible", period)
+            if blank.any():
+                gov = parameters(period).gov
+                ratio, supplied = lifeline_ratio(spm_unit, period)
+                limit = where(
+                    spm_unit.household("state_code_str", period) == "TX",
+                    gov.states.tx.uct.lifeline.fpg_limit,
+                    gov.fcc.lifeline.fpg_limit,
+                ).astype(np.float32)
+                months = california_months(
+                    spm_unit, period, parameters, ratio, supplied
+                )
+                all_year |= blank & ((ratio <= limit) | (months > 0))
         if all_year.all():
             return january
         first = first_month_of_lifeline_programs(spm_unit, period, parameters)
