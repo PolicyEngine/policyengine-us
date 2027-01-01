@@ -1,0 +1,10 @@
+description: New Mexico allows a low income comprehensive tax rebate claimant to spend at most this many months as an inmate of a public institution during the tax year.
+values:
+  2025-01-01: 6
+metadata:
+  unit: month
+  period: year
+  label: New Mexico low income comprehensive tax rebate maximum months as an inmate
+  reference:
+    - title: 2025 New Mexico PIT-RC instructions, Section 1, Statement D
+      href: https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf#page=2
