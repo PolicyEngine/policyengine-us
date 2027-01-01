@@ -1975,3 +1975,73 @@
   output:
     # Dividends also add $96/12 to $51.33 excess, leaving 12 x $1.
     al_ssp: [12.0000, 0.0000]
+
+- name: Alabama SSP excludes small interest and quarterly dividends through $80
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    people:
+      a: &alone
+        <<: *march_member
+        social_security_retirement: 12408
+      b: &small_interest
+        <<: *alone
+        interest_income: 6
+      c: &small_dividend
+        <<: *alone
+        dividend_income: 60
+      d: &at_limit
+        <<: *alone
+        dividend_income: 80
+      e: &over_limit
+        <<: *alone
+        dividend_income: 80.04
+    marital_units: &single_units
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+    tax_units: *single_units
+    households: &single_homes
+      a: {members: [a], state_code: AL}
+      b: {members: [b], state_code: AL}
+      c: {members: [c], state_code: AL}
+      d: {members: [d], state_code: AL}
+      e: {members: [e], state_code: AL}
+  output:
+    # $1,034 - $20 - $994 = $20 excess, 12 x $40 = $480.
+    # For e, $20 + $80.04 / 12 = $26.67, rounded to $27, 12 x $33 = $396.
+    al_ssp: [480.0000, 480.0000, 480.0000, 480.0000, 396.0000]
+
+- name: Alabama SSP quarterly dividends and small interest in reverse order
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    people:
+      a: *over_limit
+      b: *at_limit
+      c: *small_dividend
+      d: *small_interest
+      e: *alone
+    marital_units: *single_units
+    tax_units: *single_units
+    households: *single_homes
+  output:
+    # The first member gets 12 x $33 and the others get 12 x $40.
+    al_ssp: [396.0000, 480.0000, 480.0000, 480.0000, 480.0000]
+
+- name: Alabama SSP excludes an ineligible spouse's infrequent dividends
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    <<: *spouse_shelter
+    people:
+      member: *helped_member
+      spouse:
+        <<: *helped_spouse
+        dividend_income: 60
+  output:
+    # 12125(A)(2)(g) does not deem the spouse's infrequent income, so
+    # $557 = $497 + $60 leaves nothing to deem. 12 x ($60 - $37) = $276.
+    al_ssp: [276.0000, 0.0000]

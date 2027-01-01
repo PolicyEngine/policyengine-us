@@ -10,6 +10,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 from policyengine_us.variables.gov.states.al.dhr.ssp.al_ssp_non_ssi import receives_ssi
 
+QUARTERS_IN_YEAR = 4
+
 
 def _annual_cents(amount):
     return np.rint(np.asarray(amount, dtype=np.float64) * 100)
@@ -67,10 +69,19 @@ def _income_cents(person, period, parameters):
     unearned = 0
     for name in sources.unearned:
         unearned = unearned + cents(name)
-    # Alabama counts interest and dividends under the budget's single
-    # general exclusion. Add them only when SSI omits them from its list.
+    # DHR 12225(E) and (G) count interest and dividends. 12205(C)(2) leaves
+    # out amounts received once a quarter of $20 or less a month, 4 x $20 a
+    # year, and 12230(D)(8) leaves out less than a dollar a month. The entries
+    # don't show how often a source pays, so a year's total up to $80 stays out.
+    investment = 0
     for name in income.exclusions.unearned_sources:
-        unearned = unearned + cents(name)
+        investment = investment + cents(name)
+    limit = (
+        parameters(period).gov.states.al.dhr.ssp.infrequent_unearned_income_limit
+        * QUARTERS_IN_YEAR
+        * 100
+    )
+    unearned = unearned + where(investment > limit, investment, 0)
 
     # Core fills omitted rows of a supplied total with zero. Keep those
     # people's source budgets, including annual cents at the strict limits.
