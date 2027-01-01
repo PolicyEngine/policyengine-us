@@ -374,3 +374,98 @@
     # 48,110.01. min(380, 20% x 6,000) = 380.
     pa_property_tax_or_rent_rebate_income: [48_109.99, 48_110, 48_110.01]
     pa_property_tax_or_rent_rebate: [380, 380, 0]
+
+- name: Another renter's entered gross income leaves a renter's rebate alone.
+  period: 2025
+  input:
+    people:
+      before: &benefits_entered
+        age: 68
+        employment_income: 26_000
+        social_security_retirement: 41_000
+        taxable_social_security: 15_125
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      enters:
+        age: 68
+        social_security_retirement: 10_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      after: {<<: *benefits_entered}
+    tax_units:
+      before: {members: [before]}
+      enters: {members: [enters], tax_unit_taxable_social_security: 8_500}
+      after: {members: [after]}
+    marital_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+    households:
+      before: {members: [before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      after: {members: [after], state_code: PA}
+  output:
+    # Wages and half the benefits count: 26,000 + 20,500 = 46,500 for the first
+    # and the last, 51,500 - 8,500 + 5,000 = 48,000 for the one between them.
+    # The limit of 2025 is 48,110, and min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate: [380, 380, 380]
+
+- name: A couple's gross income entered for one spouse loses both spouses' taxable benefits.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: 68
+        social_security_retirement: 6_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      spouse: {age: 67, social_security_retirement: 4_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      joint: {members: [head, spouse], tax_unit_taxable_social_security: 8_500}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # 51,500 - 8,500 + 3,000 + 2,000 = 48,000. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [48_000]
+    pa_property_tax_or_rent_rebate: [380]
+
+- name: A nonfiling spouse's 2020 unemployment pay and Social Security count to the cent.
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_head: true, employment_income: 12_000.10, ssi: 0, pa_ssp: 0}
+      spouse:
+        age: 68
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        unemployment_compensation: 10_500.37
+        social_security_retirement: 4_000.10
+        ssi: 0
+        pa_ssp: 0
+      grown_child: {age: 46, is_tax_unit_head: true, employment_income: 65_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      claim: {members: [claimant]}
+      other: {members: [grown_child, spouse]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      single: {members: [grown_child]}
+    families:
+      family: {members: [claimant, spouse, grown_child]}
+    spm_units:
+      unit: {members: [claimant, spouse, grown_child]}
+    households:
+      home: {members: [claimant, spouse, grown_child], state_code: PA}
+  output:
+    # The spouse's federal gross income is 10,500.37 - 10,200 + 85% x 4,000.10 =
+    # 3,700.455, below 4,300. Pennsylvania counts all of the unemployment pay and
+    # half the benefits: 12,000.10 + 10,500.37 + 2,000.05 = 24,500.52.
+    pa_property_tax_or_rent_rebate_income: [24_500.52, 65_000]

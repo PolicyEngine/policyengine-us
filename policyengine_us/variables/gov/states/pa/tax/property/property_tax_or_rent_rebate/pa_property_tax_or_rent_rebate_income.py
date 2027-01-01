@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
     gross_capital_gains,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
@@ -45,6 +46,9 @@ def _gross_income_without_social_security(tax_unit, period, parameters):
         shares = tax_unit.sum(person("taxable_social_security", period))
         benefits = tax_unit("tax_unit_taxable_social_security", period)
         gross -= max_(0, _cents(benefits - shares))
+        # Gross income includes its taxable benefits, so the rest can't be
+        # negative. A zero left by another home's entry must not make it so.
+        gross = max_(0, gross)
     if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
         gross += _cents(tax_unit("filer_basic_income", period))
     return gross
@@ -250,6 +254,8 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             nonfiler_income = (
                 _cents(
                     person("dependent_gross_income", period).astype(np.float64)
+                    # Pennsylvania counts compensation excluded under IRC 85(c).
+                    + dependent_uc_exclusion(person, period, parameters)
                     - person("dependent_taxable_social_security", period)
                 )
                 # Lines 9 and 10 take net rental and business income.

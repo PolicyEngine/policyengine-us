@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 from policyengine_us.variables.gov.states.ky.dcbs.ktap.income.ky_ktap_gross_earned_income import (
+    gross_without_losses,
     stored_cents,
 )
 
@@ -16,11 +17,16 @@ class ky_ktap_attributed_income(Variable):
         "Mark ky_ktap_stepparent_without_common_child on the person even when "
         "entering the group's surplus, or wages may also count. Enter the net "
         "Section 7 amount, including zero, for other income or deductions. "
-        "The estimate assumes one marked wage earner with only personal needs."
+        "The estimate assumes one marked wage earner with only personal needs. "
+        "From 2016, unless ky_ktap_attributed_income is entered, the estimate "
+        "excludes recipients of SSI or state supplementation and uses the "
+        "month's tanf_gross_earned_income when entered."
     )
     definition_period = MONTH
     reference = (
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=6",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/10142/document.engrossed.pdf#page=8",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=10",
     )
     defined_for = StateCode.KY
@@ -36,17 +42,35 @@ def wage_surplus(spm_unit, period, parameters):
         return np.zeros(spm_unit.count)
     gov = parameters(period).gov
     p = gov.states.ky.dcbs.ktap
-    wages = stored_cents(person("employment_income_before_lsr", period.this_year))
-    monthly = wages / (100 * MONTHS_IN_YEAR)
+    sources = gov.hhs.tanf.cash.income.sources
+    if "earned" not in sources or "unearned" not in sources:
+        return np.zeros(spm_unit.count)
+    # The oldest text read for both rules took effect on November 18, 2015.
+    if period.start.year >= 2016:
+        # Section 5(2)(bb) and (dd) exclude the income of these recipients.
+        receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        supplement = person("ky_ktap_receives_state_supplementation", period)
+        marked = marked & ~receives_ssi & ~supplement
+        # Read the month's earnings as the group's own are read.
+        monthly = gross_without_losses(
+            person,
+            period,
+            "earned",
+            sources,
+            (
+                "self_employment_income_before_lsr",
+                "sstb_self_employment_income_before_lsr",
+            ),
+        )
+    else:
+        wages = stored_cents(person("employment_income_before_lsr", period.this_year))
+        monthly = wages / (100 * MONTHS_IN_YEAR)
     # Section 7 uses earnings before the member exclusion. Other income,
     # dependants and multiple stepparents require a reported surplus.
     simple = (spm_unit.sum(marked) == 1) & (
         spm_unit.sum(~spm_unit.members("ky_ktap_benefit_group_member", period)) == 1
     )
     if not (marked & (monthly > 0)).any():
-        return np.zeros(spm_unit.count)
-    sources = gov.hhs.tanf.cash.income.sources
-    if "earned" not in sources or "unearned" not in sources:
         return np.zeros(spm_unit.count)
     for source in (*sources.earned, *sources.unearned):
         if source != "employment_income_before_lsr":

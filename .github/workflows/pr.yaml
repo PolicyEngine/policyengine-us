@@ -145,12 +145,10 @@ jobs:
         run: bash ./update_itemization.sh
       - name: Run Household API Partners YAML tests
         run: uv run --no-sync make test-yaml-no-structural-other-partners
-  # Contrib starts once Baseline passes. A Baseline failure skips Contrib, and
-  # re-running the failed Baseline group then runs Contrib for the first time:
-  # no finished Contrib work is repeated.
+  # Start both YAML suites after validation, even if Baseline later fails.
   Contrib:
     name: Contrib tests
-    needs: [ReleaseLock, Baseline]
+    needs: ReleaseLock
     uses: ./.github/workflows/contrib-tests.yaml
   PythonTests:
     name: Python tests
