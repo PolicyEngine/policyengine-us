@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class ok_tanf_is_dependent_child(Variable):
@@ -12,11 +15,20 @@ class ok_tanf_is_dependent_child(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         age_limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        student = person("ok_tanf_child_meets_school_requirement", period)
+        requirement = "ok_tanf_child_meets_school_requirement"
+        student = person(requirement, period)
+        # Once somebody has an entry, everybody without one reads as false or zero.
+        if has_input_for_period(person.simulation, requirement, period):
+            student = where(
+                reported(person, requirement, period),
+                student,
+                person("is_in_secondary_school", year),
+            )
         age_limit = where(student, age_limits.student, age_limits.non_student)
         age = person("age", year)
         birth_month = person("ok_tanf_birth_month", year)
         birth_year = person("birth_year", year)
+        birth_year = where(birth_year > 0, birth_year, year.start.year - age)
         age_months = (
             12 * (period.start.year - birth_year) + period.start.month - birth_month
         )

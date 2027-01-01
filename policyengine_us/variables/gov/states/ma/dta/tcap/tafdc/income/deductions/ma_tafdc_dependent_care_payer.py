@@ -15,7 +15,11 @@ def care_payers(person, period):
             payer,
             default_care_payer(person, period),
         )
-    return payer & ~person("ma_tafdc_excluded_from_teen_parent_unit", period)
+    return (
+        payer
+        & person("ma_tafdc_assistance_unit_member", period)
+        & ~person("ma_tafdc_excluded_from_teen_parent_unit", period)
+    )
 
 
 class ma_tafdc_dependent_care_payer(Variable):
@@ -62,5 +66,7 @@ def default_care_payer(person, period):
     earnings = person("ma_tcap_gross_earned_income", period) - person(
         "ma_tcap_roomer_and_boarder_income", period
     )
+    # An unrelated child outside the unit cannot be the payer either.
+    candidate = candidate & person("ma_tafdc_assistance_unit_member", period)
     rank = person.get_rank(person.spm_unit, -earnings, candidate)
     return candidate & (rank == 0)

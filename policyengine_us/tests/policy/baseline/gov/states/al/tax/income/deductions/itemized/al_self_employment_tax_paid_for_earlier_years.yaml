@@ -1,0 +1,288 @@
+# Alabama Form 40, Schedule A line 6
+# https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=19
+- name: A closed business generates a payment for the previous year
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 4_238.87
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 30,000 * 92.35% * 15.3% paid to the cent.
+    al_payroll_tax_deduction: 7_298.8700
+    # 110 + 5% * (40,000 - 7,298.87 - 4,000 - 3,000).
+    al_income_tax: 1_395.0565
+
+- name: Only the parent's payment counts even when the child has a business
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 50_000}
+      child: {age: 16, self_employment_income: 4_000}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 565.18
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 50,000 * 7.65% + 565.18 paid for 2024. Exclude the child's 565.182.
+    al_payroll_tax_deduction: 4_390.1800
+    # Federal deduction = 2,825 - 2,200 - (4,328 - 15.98% * 26,650) = 555.67.
+    # 110 + 5% * (50,000 - 4,390.18 - 4,000 - 555.67 - 3,000).
+    al_income_tax: 2_012.7075
+
+- name: A new business without a payment entry uses current tax
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child: {age: 16}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 4,000 * 92.35% * 15.3%.
+    al_payroll_tax_deduction: 3_625.1820
+
+- name: A zero payment excludes current business tax from Schedule A
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 0
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 0. Federal tax remains 4,000 * 92.35% * 15.3%.
+    al_payroll_tax_deduction: 3_060.0000
+    self_employment_tax: [565.1820, 0.0000]
+    # Alabama includes all wages and profit.
+    al_agi: 44_000.0000
+
+- name: A prior payment replaces current business tax
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 4_238.87
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 4,238.87, excluding this year's 565.182.
+    al_payroll_tax_deduction: 7_298.8700
+
+- name: Joint filers without a payment entry include the spouse's business tax
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 36, employment_income: 30_000}
+      spouse: {age: 35, employment_income: 10_000, self_employment_income: 4_000}
+    tax_units:
+      joint: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: AL}
+  output:
+    # (30,000 + 10,000) * 7.65% + 4,000 * 92.35% * 15.3%.
+    al_payroll_tax_deduction: 3_625.1820
+
+- name: Joint filers deduct a single combined payment
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 36, employment_income: 30_000}
+      spouse: {age: 35, employment_income: 10_000, self_employment_income: 4_000}
+    tax_units:
+      joint:
+        members: [head, spouse]
+        al_self_employment_tax_paid_for_earlier_years: 1_000
+    households:
+      home: {members: [head, spouse], state_code: AL}
+  output:
+    # (30,000 + 10,000) * 7.65% + 1,000 stays below the joint standard deduction.
+    al_payroll_tax_deduction: 4_060.0000
+    al_standard_deduction: 5_000.0000
+
+- name: One cent is a payment
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 0.01
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 0.01.
+    al_payroll_tax_deduction: 3_060.0100
+
+- name: Minus one means no entry
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: -1
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + zero current business tax.
+    al_payroll_tax_deduction: 3_060.0000
+
+- name: Abolishing employee payroll tax leaves earlier years' payments
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    gov.contrib.ubi_center.flat_tax.abolish_payroll_tax: true
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 4_238.87
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # Zero wage tax + 4,238.87 paid for 2024.
+    al_payroll_tax_deduction: 4_238.8700
+
+- name: Abolishing current self-employment tax leaves earlier years' payments
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    gov.contrib.ubi_center.flat_tax.abolish_self_emp_tax: true
+    people:
+      parent: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 4_238.87
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 4,238.87 paid for 2024.
+    al_payroll_tax_deduction: 7_298.8700
+
+- name: A payment in 2022 also increases the deduction
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16}
+    tax_units:
+      unit:
+        members: [parent, child]
+        al_self_employment_tax_paid_for_earlier_years: 1_000
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 1,000.
+    al_payroll_tax_deduction: 4_060.0000
+
+- name: Each household uses its own payment or fallback
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40_000}
+      child1: {age: 16}
+      parent2: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child2: {age: 16}
+      parent3: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child3: {age: 16}
+      head: {age: 36, employment_income: 30_000}
+      spouse: {age: 35, employment_income: 10_000, self_employment_income: 4_000}
+    tax_units:
+      closed:
+        members: [parent1, child1]
+        al_self_employment_tax_paid_for_earlier_years: 4_238.87
+      missing: {members: [parent2, child2]}
+      zero:
+        members: [parent3, child3]
+        al_self_employment_tax_paid_for_earlier_years: 0
+      joint: {members: [head, spouse]}
+    households:
+      home1: {members: [parent1, child1], state_code: AL}
+      home2: {members: [parent2, child2], state_code: AL}
+      home3: {members: [parent3, child3], state_code: AL}
+      home4: {members: [head, spouse], state_code: AL}
+  output:
+    # 40,000 * 7.65% each + [4,238.87, 4,000 * 92.35% * 15.3%, 0, 565.182].
+    al_payroll_tax_deduction: [7_298.8700, 3_625.1820, 3_060.0000, 3_625.1820]
+
+- name: Reversing the households preserves each payment and fallback
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 36, employment_income: 30_000}
+      spouse: {age: 35, employment_income: 10_000, self_employment_income: 4_000}
+      parent3: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child3: {age: 16}
+      parent2: {age: 35, employment_income: 40_000, self_employment_income: 4_000}
+      child2: {age: 16}
+      parent1: {age: 35, employment_income: 40_000}
+      child1: {age: 16}
+    tax_units:
+      joint: {members: [head, spouse]}
+      zero:
+        members: [parent3, child3]
+        al_self_employment_tax_paid_for_earlier_years: 0
+      missing: {members: [parent2, child2]}
+      closed:
+        members: [parent1, child1]
+        al_self_employment_tax_paid_for_earlier_years: 4_238.87
+    households:
+      home4: {members: [head, spouse], state_code: AL}
+      home3: {members: [parent3, child3], state_code: AL}
+      home2: {members: [parent2, child2], state_code: AL}
+      home1: {members: [parent1, child1], state_code: AL}
+  output:
+    # 40,000 * 7.65% each + [565.182, 0, 4,000 * 92.35% * 15.3%, 4,238.87].
+    al_payroll_tax_deduction: [3_625.1820, 3_060.0000, 3_625.1820, 7_298.8700]
+
+- name: Schedule A line 6 excludes an April payment before a July move to Alabama
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 40_000
+    # Form 40 instructions, page 19. The $6,000 paid before residency
+    # leaves no earlier-year payment to enter for July through December.
+    al_self_employment_tax_paid_for_earlier_years: 0
+  output:
+    # All wages were earned after the move. 40,000 * 7.65% + 0 = 3,060.
+    al_payroll_tax_deduction: 3_060.0000

@@ -1,6 +1,16 @@
 from policyengine_us.model_api import *
 
 
+def turns_down_federal_credit(tax_unit, period, parameters):
+    # A reform that abolishes the credit leaves no advance credit to accept.
+    ab = getattr(parameters(period).gov, "abolitions", None)
+    if ab is not None and "aca_ptc" in ab and bool(ab["aca_ptc"]):
+        return np.zeros(tax_unit.count, dtype=bool)
+    status = tax_unit("filing_status", period)
+    joint = status == status.possible_values.JOINT
+    return joint & tax_unit("aca_joint_return_refund_only", period)
+
+
 class aca_joint_return_refund_only(Variable):
     value_type = bool
     entity = TaxUnit
