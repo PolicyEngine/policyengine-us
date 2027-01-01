@@ -452,6 +452,9 @@ class Backend:
                 self.ids = np.array([1])
                 self.members_entity_id = np.array([0])
 
+            def has_holder(self, name):
+                return name in self._holders
+
             def get_holder(self, name):
                 if not self.entity.is_person:
                     raise ValueError("All fixture variables belong to people")
@@ -665,6 +668,9 @@ class Backend:
                 self.input_buffer = {}
                 self.entity_counts = {}
                 self.memberships = {}
+                # From core #786, the records that supplied each input, which
+                # the fixture's one-person populations always do.
+                self._supplied_records = {}
 
             def explicit_singular_entities(self, system, values):
                 return values
@@ -852,6 +858,41 @@ class Backend:
                 "_input_kind_and_branch",
                 "_input_storage_period",
                 "_record_stored_input_tier",
+                # From the Core release with partial inputs (core #786),
+                # Holder's routes keep what only some records supplied.
+                "_check_mask_length",
+                "_checked_input_values",
+                "_forget_partial_inputs",
+                "_forget_replaced_supply",
+                "_full_input_values",
+                "_ignore_neutralized_input",
+                "_partial_input_values",
+                "_pending_partial_inputs",
+                "_refuse_over_partial_inputs",
+                "_refuse_partial_read",
+                "_replace_spread",
+                "_restore_spread",
+                "_set_partial_input",
+                "_set_spread_partial_input",
+                "_split_supplied",
+                "_spread_records",
+                "_supply_masks",
+                "check_partial_input",
+                "fallback_input_period",
+                "get_input_mask",
+                "get_partial_input",
+                "get_partial_input_periods",
+                "input_subperiods",
+                "note_spread",
+                "set_input_mask",
+                "spread_from",
+                "spread_source",
+                "supplied",
+                "value_source",
+                "warn_if_partial_input_not_carried",
+                "_check_storable",
+                "_run_custom_handler",
+                "mark_supplied",
             )
             if hasattr(core_holder.Holder, name)
         )
@@ -958,6 +999,9 @@ class Backend:
                 "_clear_holder_storages",
                 "_replay_preserved_user_inputs",
                 "_bind_populations_to_system",
+                # From core #786 build_from_dataset stores inputs some
+                # records supplied through it.
+                "_set_dataset_partial_input",
             )
             if hasattr(core_simulation.Simulation, name)
         )
@@ -973,10 +1017,18 @@ class Backend:
             "finalize_variables_init",
         )
         # Later Core releases move build_from_entities' check of the entity
-        # names into this method.
+        # names into the first of these; core #786 adds and finalizes root
+        # populations in the others.
         builder_methods = builder_methods + tuple(
             name
-            for name in ("_refuse_unknown_entities",)
+            for name in (
+                "_refuse_unknown_entities",
+                "_add_group_entities",
+                "_add_empty_group_entity",
+                "_record_supplied",
+                "_add_roots",
+                "_finalize_roots",
+            )
             if hasattr(core_builder.SimulationBuilder, name)
         )
         for name, method in execute_core_members(
@@ -1007,6 +1059,10 @@ class Backend:
             # theirs.
             _restore_count=lambda *args: None,
         )
+        # Later Core releases add helpers and constants to these routes.
+        # Take any the fixture doesn't replace from the installed Core.
+        for name, value in vars(core_dumper_module).items():
+            dumper.__dict__.setdefault(name, value)
         execute(
             Path(core_dumper_module.__file__),
             (
