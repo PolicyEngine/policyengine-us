@@ -1,0 +1,1 @@
+Since October 2020, Louisiana child care assistance counts approved training and other qualifying activities that a family reports with `meets_ccdf_activity_test`. In 2026, a parent without income who reports approved training and pays at least $8,316 for a four-year-old's full-time care in a Type III early learning center receives $8,316 a year instead of $0.

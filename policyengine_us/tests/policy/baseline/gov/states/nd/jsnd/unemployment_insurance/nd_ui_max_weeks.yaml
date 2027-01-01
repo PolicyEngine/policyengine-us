@@ -22,3 +22,53 @@
       p22: {nd_ui_max_weeks: 22}
       p24: {nd_ui_max_weeks: 24}
       p26: {nd_ui_max_weeks: 26}
+
+- name: The 2.3 line to the cent
+  period: 2026
+  input:
+    state_code: [ND, ND, ND, ND]
+    nd_ui_high_quarter_wages: [10_000, 10_000, 100_000.10, 100_000.10]
+    nd_ui_second_high_quarter_wages: [10_000, 10_000, 100_000, 100_000]
+    nd_ui_third_high_quarter_wages: [3_000, 2_999.99, 30_000.13, 30_000.12]
+    nd_ui_base_period_wages: [23_000, 22_999.99, 230_000.23, 230_000.22]
+    nd_ui_quarters_with_wages: [3, 3, 3, 3]
+  output:
+    # 2.3 x 10,000 = 23,000 and 2.3 x 100,000.10 = 230,000.23.
+    nd_ui_max_weeks: [14, 12, 14, 12]
+
+- name: Wages that carry into 2027 keep their weeks and their eligibility
+  period: 2027
+  input:
+    people:
+      weeks_below:
+        nd_ui_high_quarter_wages: {2026: 8_502.83}
+        nd_ui_second_high_quarter_wages: {2026: 7_500}
+        nd_ui_third_high_quarter_wages: {2026: 3_553.67}
+        nd_ui_base_period_wages: {2026: 19_556.50}
+        nd_ui_quarters_with_wages: {2026: 3}
+      weeks_at:
+        nd_ui_high_quarter_wages: {2026: 8_502.90}
+        nd_ui_second_high_quarter_wages: {2026: 7_500}
+        nd_ui_third_high_quarter_wages: {2026: 3_553.77}
+        nd_ui_base_period_wages: {2026: 19_556.67}
+        nd_ui_quarters_with_wages: {2026: 3}
+      eligible_at:
+        nd_ui_high_quarter_wages: {2026: 60_000.14}
+        nd_ui_second_high_quarter_wages: {2026: 30_000.07}
+        nd_ui_base_period_wages: {2026: 90_000.21}
+        nd_ui_quarters_with_wages: {2026: 2}
+      eligible_below:
+        nd_ui_high_quarter_wages: {2026: 200_000.02}
+        nd_ui_second_high_quarter_wages: {2026: 100_000}
+        nd_ui_base_period_wages: {2026: 300_000.02}
+        nd_ui_quarters_with_wages: {2026: 2}
+    households:
+      household:
+        members: [weeks_below, weeks_at, eligible_at, eligible_below]
+        state_code: {2026: ND, 2027: ND}
+  output:
+    # The amounts all grow by the same factor, so their ratios stay the same. 2.3 x
+    # 8,502.83 = 19,556.509 is not reached, and 2.3 x 8,502.90 = 19,556.67 is. 1.5 x
+    # 60,000.14 = 90,000.21 is reached, and 1.5 x 200,000.02 = 300,000.03 is not.
+    nd_ui_monetarily_eligible: [true, true, true, false]
+    nd_ui_max_weeks: [12, 14, 12, 0]

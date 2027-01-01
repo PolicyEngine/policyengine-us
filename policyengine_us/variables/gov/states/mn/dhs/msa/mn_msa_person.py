@@ -66,8 +66,14 @@ class mn_msa_person(Variable):
         # While the arrangement is unsettled, that rate and the recipient's other
         # income still count, so that the aid stays as it was (unsettled_amounts).
         unsettled = effective_arrangement(person, period) == LA.UNSETTLED
+        # Beside a spouse in care it is always the rate for one person (20 CFR
+        # 416.414(b)(3)).
+        spouse_in_care = (
+            _ssi_couple_total(person, period.this_year, is_medicaid_facility)
+            > is_medicaid_facility
+        )
         ssi_fbr = where(
-            ~unsettled
+            (~unsettled | spouse_in_care)
             & (~is_couple | person("is_ssi_spousal_deeming_applies_monthly", period)),
             ssi_living_arrangement_amount(
                 person,
@@ -130,7 +136,7 @@ class mn_msa_person(Variable):
             person,
             period.this_year,
             [
-                "ssi_earned_income",
+                "ssi_earned_income_after_spousal_loss",
                 "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
             ],
         )
@@ -166,8 +172,12 @@ class mn_msa_person(Variable):
             )
             / MONTHS_IN_YEAR
         )
+        # Nor does either spouse's business loss lower the other's pay.
+        own_income_only = (
+            _ssi_couple_total(person, period.this_year, state_only_facility) > 0
+        )
         individual_non_ssi_countable = where(
-            state_only_facility, facility_countable, individual_non_ssi_countable
+            own_income_only, facility_countable, individual_non_ssi_countable
         )
         couple_non_ssi_supplement = (
             max_(standard - couple_non_ssi_countable, 0) / 2

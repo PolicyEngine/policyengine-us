@@ -3,6 +3,7 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_absent_spouse_total,
     _ssi_couple_total,
     _ssi_spouse_index,
 )
@@ -87,8 +88,16 @@ def effective_arrangement(person, period):
     no_others = person.household.nb_persons() == 1 + (spouse >= 0)
     basis = _has_basis(person, period.this_year)
     waits = ~no_others & (person.spm_unit.sum(basis) > basis)
-    resident = (own == LA.UNSETTLED) & in_facility(person, period) & ~waits
+    in_care = in_facility(person, period)
+    resident = (own == LA.UNSETTLED) & in_care & ~waits
     effective[resident] = LA.INDIVIDUAL_LIVING_ALONE.index
+    # While one spouse is in care, the other one alone at home has the standard
+    # (Combined Manual 0020.21) and the SSI rate (20 CFR 416.414(b)(3)) for one
+    # person.
+    in_care = in_care | (own == LA.MEDICAID_FACILITY)
+    spouse_in_care = (spouse >= 0) & in_care[max_(spouse, 0)]
+    at_home = (own == LA.UNSETTLED) & ~in_care & spouse_in_care & no_others
+    effective[at_home] = LA.INDIVIDUAL_LIVING_ALONE.index
     return effective
 
 
@@ -188,7 +197,8 @@ class mn_msa_living_arrangement(Variable):
         "Enter ssi_temporary_institutionalization_applies for a certified "
         "stay of at most three months, which keeps the home amount. "
         "A resident needs no separate arrangement entry unless an aged, blind "
-        "or disabled relative lives in a home with others. Other UNSETTLED "
+        "or disabled relative lives in a home with others. A spouse left "
+        "alone at home needs none either. Other UNSETTLED "
         "people keep the earlier amounts. "
         "In 2026 this prevents $1,122 excess aid for a December-only stay "
         "after sharing a home and can restore $1,224 a year for a resident "
@@ -290,6 +300,11 @@ class mn_msa_living_arrangement(Variable):
             shares_home = shares_home & ~(
                 ((homeless | displaced) & receives_ssi) | child_without_ssi
             )
+        # A spouse who lived apart all year isn't in the home.
+        away = _ssi_absent_spouse_total(person, period.this_year, at_home)
+        shares_home = shares_home & (
+            person.household.sum(at_home) - away > self_and_spouse
+        )
         in_anothers_home = (
             federal_arrangement
             == federal_arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD

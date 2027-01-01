@@ -1,0 +1,20 @@
+description: Minnesota reduces the maximum 529 contribution credit by this share of excess adjusted gross income.
+metadata:
+  propagate_metadata_to_children: true
+  unit: /1
+  label: Minnesota 529 credit reduction rate
+  breakdown:
+    - filing_status
+  reference:
+    - title: Minnesota Statutes 290.0684, subd. 2(c)-(d)
+      href: https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2
+JOINT:
+  2017-01-01: 0.01
+SINGLE:
+  2017-01-01: 0.02
+HEAD_OF_HOUSEHOLD:
+  2017-01-01: 0.02
+SEPARATE:
+  2017-01-01: 0.02
+SURVIVING_SPOUSE:
+  2017-01-01: 0.02
