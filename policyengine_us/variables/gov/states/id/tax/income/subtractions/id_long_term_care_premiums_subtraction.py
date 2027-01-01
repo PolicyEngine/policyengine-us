@@ -112,17 +112,16 @@ def long_term_care_amounts(tax_unit, period, parameters):
         # Line 12 is line 6 less line 1 (Schedule A health premiums), floored at zero.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
         health = health_premiums_line_8(tax_unit, period)
-        # A subtotal without its exclusion doesn't show whether Schedule A held
-        # premiums deducted on Schedule 1; keep them off line 1.
-        qualifying = "id_qualified_health_insurance_premiums"
-        missing_exclusion = (
-            reported(tax_unit, "itemized_medical_expenses", period)
-            & ~reported(tax_unit, "itemized_medical_expenses_applied_exclusion", period)
-            & ~reported(tax_unit, qualifying, period)
+        # Schedule A cannot hold health premiums that Schedule 1 deducted.
+        # Unless the return reports its exclusion, keep them off line 1.
+        filer_premiums = tax_unit_non_dep_sum(
+            "medical_expense_health_insurance_premiums", tax_unit, period
         )
-        health = where(
-            missing_exclusion, min_(health, tax_unit(qualifying, period)), health
-        )
+        left = max_(0, filer_premiums - (deduction - filer_care))
+        capped = ~reported(
+            tax_unit, "itemized_medical_expenses_applied_exclusion", period
+        ) & (filer_premiums > 0)
+        health = where(capped, min_(health, left), health)
         available = max_(0, paid - deducted_elsewhere)
         overlap = min_(schedule_a_care, max_(0, medical - health))
         return available, min_(available, overlap)
