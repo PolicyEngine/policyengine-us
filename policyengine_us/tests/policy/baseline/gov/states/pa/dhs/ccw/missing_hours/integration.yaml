@@ -92,7 +92,7 @@
     pa_ccw_income_eligible: true
     is_ccdf_asset_eligible: true
     pa_ccw_eligible: true
-    # May 6, 2024 chart, size 2 at $24,000: $23/week below the $32 cap.
+    # May 6, 2024 chart, size 2 at $24,000: $23/week, $9 below the $32 cap.
     # 23 * 52 / 12 = 99.67
     pa_ccw_copay: 99.67
     pa_ccw_market_rate:
