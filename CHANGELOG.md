@@ -1,3 +1,33 @@
+## [2.305.0] - 2027-01-01
+
+### Added
+
+- Added annual reported inputs for Railroad Retirement benefit repayments, gross business income, gross farm income, a person's Form 2555 line 43, and Idaho's retirement disability classification, and a yearly input for the part of a public pension that Idaho's retirement deduction doesn't cover.
+
+### Fixed
+
+- From model year 2026, Alaska unemployment insurance no longer pays a dependent allowance for a married 16- or 17-year-old if both spouses are at least 16 and at most three years apart. A marital unit of the two shows the marriage, unless one of them is entered as a dependent or as the other's parent. Two people who share a parent ID count as spouses only if each files alone or the two file one return with nobody else on it. Otherwise cohabitating_spouses can show the couple on two single-person returns in one home, or on a two-person return if no other return in the home gives the same answer and the return isn't entered as married filing separately. In every year, somebody under 18 who files a return entered as married filing separately counts as married. In claims for every year, a claimant's own_children_in_household can now count children on another return in homes with parent IDs too. Children who name the claimant and other children in that count add up, unless a child in the home names only a parent who lives elsewhere or the count could mean a grown child there. A grown child matters for that only if at least 12 years younger than the claimant or a spouse whom the entries show. If they don't show the spouse, a stepchild's baby can be counted by mistake. For 20 paid weeks in 2026, the rule on marriages removes up to $480 for one married minor and $960 for two, and the own-child count can add up to $1,440. An unmarried ward of 16 or 17 can be taken for the spouse if only the guardian's return says that spouses live together. Marital units prevent that.
+- From October 2024, D.C. families receiving child care subsidies no longer count the price above the District's rate as their own cost, unless one total bill could also cover another child young enough for care and no `shares_childcare_bill` entry splits it, a monthly `dc_ccsp` payment is entered, or an entered yearly subsidy differs from the calculated one by a dollar or more. In 2026, a parent earning $30,000 whose center charges $14,400 a year for a one-year-old now has $0 in annual child care costs instead of $2,562.
+- DC TANF and POWER now disregard eligible children's earnings when they attend school full time or attend part time and work less than full time. The model assumes children aged 5 to 17 attend full time unless told otherwise. For a 16- or 17-year-old who left school, enter `is_in_k12_school: false` or set `dc_pap_full_time_secondary_student` to 0 for the month. Without that information, a two-person POWER applicant household with only the teenager's $9,360 in wages gets $7,548 in 2026, $1,500 more than the parent alone is due.
+- From 2025, Idaho deducts military retired pay within one cap for all retirement benefits only if the retiree is disabled, is at least 62 or earns enough from work to have to file a federal return.
+  A single retiree of 45 with $40,000 of retired pay and no job goes from receiving $145 to owing $885 in 2025.
+  Net Railroad Retirement benefits lower the cap, and tax-exempt pensions are no longer deducted.
+  The model uses a Social Security disability award or VA payments to qualify military retired pay only, so public pensions still require a separate disability determination at ages 62 to 64.
+- The help text for Louisiana's job-search entry now explains how to enter an approval that touches four calendar months.
+- Massachusetts child care parent fees now use the child's reported part-time or full-time authorization from June 2026. Fees still follow daily hours and school schedules when the authorization is unknown.
+- Fixed Maryland Temporary Cash Assistance overpayments when yearly earnings entered as a total lost a dollar in the weekly calculation. In 2026, a new applicant with two children and $12,584 of wages now receives $0 instead of $2,340 a year, and one with one child and $2,080 of wages receives $6,192 instead of $6,228.
+- Count a married student's wages for Maine TANF when the couple shares a marital unit and files one tax return for their child. In 2026, this lowers the annual grant from $13,956 to $13,032 for a family of four with $7,200 in student wages.
+- Maine TANF now pays $0 to a nonpregnant minor living alone, down from $3,141 in 2026 with no income or rent. For a child-only grant in a specified relative's home, include the relative in the household even if they have a separate benefit unit. Keep a child temporarily away at school in that household.
+- From April 2026, Michigan child care aid uses the work hours of a parent claimed as a dependent, if the parent IDs of every child in care name the same parents at home, in place of the hours of the relative who claims them and is outside the program group. With an infant in a five-star center, a mother working 5 hours a week whose mother works 40 and claims her receives $11,232 instead of $22,464 in 2026, and with their hours exchanged she receives $18,720 instead of $7,488.
+- From April 2026, Michigan child care aid no longer counts the work hours of an adult at home who has no tie to the children, if both parent IDs of every child in care are entered. With an infant in a five-star center, a mother who works 5 hours a week and lives with a brother who works 40 receives $11,232 instead of $22,464 in 2026. A legal guardian or foster parent who files alone still counts if `mi_ccap_is_outside_program_group` is entered as false for that person.
+- Put the check for a person's or home's own entry into one shared helper. A chart that varies an input now counts it as entered, so Kentucky and Arizona cash aid follow the varied earnings.
+- Corrected Pennsylvania Child Care Works copayments for families of up to 12 from June 2024 using the state's annual charts. A family of three with $36,000 in adjusted annual income, aid in every month of 2026 and enough eligible care costs receives $593.67 more that year.
+
+### Removed
+
+- Removed Idaho's separate military retirement deduction and its applicability parameter as military pay moved into the shared retirement benefits deduction.
+
+
 ## [2.304.20] - 2027-01-01
 
 ### Fixed
