@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.ca_foster_care_minor_dependent import (
     dependent_status,
-    each_age_in_month,
 )
 from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
     effective_placement,
@@ -10,6 +9,9 @@ from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type impor
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
     born_child_count,
     unborn_children,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
 )
 
 

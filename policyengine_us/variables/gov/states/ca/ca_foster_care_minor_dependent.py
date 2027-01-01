@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type impor
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ca_foster_care_minor_dependent(Variable):
@@ -30,15 +33,6 @@ class ca_foster_care_minor_dependent(Variable):
 
     def formula(person, period, parameters):
         return dependent_by_placement(person, period, parameters)
-
-
-def each_age_in_month(person, period):
-    """Keep entered monthly ages, including zero, and fill missing rows."""
-    age = person("age_in_month", period)
-    entered = reported(person, "age_in_month", period)
-    if not entered.any() or entered.all():
-        return age
-    return where(entered, age, person("age", period.this_year))
 
 
 def dependent_by_placement(person, period, parameters):
