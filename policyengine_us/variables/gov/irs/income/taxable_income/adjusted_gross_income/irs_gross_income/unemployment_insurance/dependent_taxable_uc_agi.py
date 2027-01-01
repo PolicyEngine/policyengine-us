@@ -66,11 +66,14 @@ class dependent_taxable_uc_agi(Variable):
             deducted = add(person, period, deductions)
             agi = income + taxable_ss - deducted
             # IRC 85(c)(1) requires strictly less than $150,000. Preserve
-            # the entered amounts through the comparison. When a calculated
-            # amount was already stored in float32, retain the original
-            # precision rather than interpreting its residue as income.
-            calculated = (taxable_ss != 0) | (deducted != 0)
-            return where(calculated, agi.astype(np.float32), np.round(agi, 9))
+            # the entered fractions when both adjustments are exact cents.
+            # Otherwise retain the precision of the calculated adjustments.
+            taxable_ss = np.float64(taxable_ss)
+            deducted = np.float64(deducted)
+            exact = (taxable_ss == np.round(taxable_ss, 2)) & (
+                deducted == np.round(deducted, 2)
+            )
+            return where(exact, np.round(agi, 9), agi.astype(np.float32))
 
         agi = exclusion_agi(with_line_1e=True)
         is_open = care_benefits_are_open(person, period, parameters)
