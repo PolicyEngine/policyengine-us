@@ -1,0 +1,62 @@
+- name: A high-income couple is outside the HIP expansion group.
+  period: 2019
+  input:
+    people:
+      first: {age: 40, employment_income: 50_000}
+      second: {age: 40, employment_income: 50_000}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: IN}
+  output:
+    is_hip_eligible_adult: [false, false]
+    in_hip_power_account_contribution: 0
+
+- name: Collection stops in March at the $20 tier.
+  period: 2020
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+  output:
+    in_hip_power_account_contribution: 40  # 2 x $20
+
+- name: Collection stops in March at the $15 tier.
+  period: 2020
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 10_000
+  output:
+    in_hip_power_account_contribution: 30  # 2 x $15
+
+- name: A full year of collection at the $15 tier.
+  period: 2019
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 10_000
+  output:
+    in_hip_power_account_contribution: 180  # 12 x $15
+
+- name: An eligible adult who declines Medicaid pays nothing.
+  period: 2019
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    takes_up_medicaid_if_eligible: false
+  output:
+    is_hip_eligible_adult: false
+    in_hip_power_account_contribution: 0
+
+- name: Only age determines adult status before HIP contributions begin.
+  keywords: [indiana_family]
+  period: 2014
+  input:
+    state_code: IN
+    age: 35
+    employment_income: 9_700
+  output: {is_hip_eligible_adult: true}

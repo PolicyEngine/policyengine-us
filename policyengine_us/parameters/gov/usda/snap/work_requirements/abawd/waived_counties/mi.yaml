@@ -176,7 +176,7 @@ values:
     - WAYNE_COUNTY_MI # FIPS 26163
     - WEXFORD_COUNTY_MI # FIPS 26165
   # FY2026 waiver (unemployment over 10 percent): 15 counties plus six cities
-  # and eight reservation areas (sub-county, not modeled), 2025-11-01
+  # (see waived_cities/mi.yaml) and eight unmodeled reservation areas, 2025-11-01
   # through 2026-10-31 (FNS response, November 20, 2025).
   2026-03-01:
     - ALCONA_COUNTY_MI # FIPS 26001

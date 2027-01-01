@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
     _sum_test,
-    reaches_multiple,
+    reaches_multiple_as_stored,
     ui_wage_record_fits,
     whole_cents,
 )
@@ -57,12 +57,8 @@ class nd_ui_monetarily_eligible(Variable):
     once the full total is about $12,000 or more, or about $5,000 after growth
     if a quarter disappears. Larger wages can be further off.
 
-    The 1.5-times test has no allowance. When a total is above $131,072, a
-    claimant within a few cents of the line can land on either side of it: a
-    cent or two just above $131,072, about 20 cents at $2 million. Wages of any
-    size that carry into a later year can also land on either side if they are
-    within about a cent of the line, because the test reads each grown amount
-    to its nearest cent. So enter them again for that year.
+    The 1.5-times test is exact to the cent. Wages that carry into a later year
+    all grow by the same factor, so they stay on the same side of the line.
     """
 
     value_type = bool
@@ -91,11 +87,9 @@ class nd_ui_monetarily_eligible(Variable):
         high, second, third, total, quarters = nd_ui_wages_used(person, period, *names)
         wba = person("nd_ui_weekly_benefit_amount", period)
         raw_wba = nd_ui_unbounded_weekly_amount(high, second, third, p.wba.divisor)
-        high_cents = whole_cents(high)
         third_cents = whole_cents(third)
-        total_cents = whole_cents(total)
-        meets_multiplier = reaches_multiple(
-            total_cents, p.eligibility.high_quarter_multiplier, high_cents
+        meets_multiplier = reaches_multiple_as_stored(
+            total, p.eligibility.high_quarter_multiplier, high
         )
         # Check the entries of a claimant who falls short: whether the wages left, which
         # are then the wages used, are a real record and can come from the full one.

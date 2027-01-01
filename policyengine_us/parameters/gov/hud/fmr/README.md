@@ -30,6 +30,9 @@ loader uses the median FMR-area value as a lossy county-level fallback.
   county/bedroom row is absent from the preferred fiscal year, such as legacy
   Connecticut counties in FY2026, `hud_fair_market_rent` falls back to the most
   recent earlier bundled year with a matching row rather than returning zero.
+  For years before FY2026, the loader gives each planning region the median
+  rent for its own towns under their former county codes, by bedroom count.
+  No rows were added to the CSV.
   **TODO**: this fallback depends on FY2025 remaining in the bundle. Migrate
   the `County` enum to Connecticut's planning regions (tracked in #8803)
   before FY2025 rows are ever dropped, or legacy CT counties will silently

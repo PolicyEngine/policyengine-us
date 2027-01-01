@@ -1,0 +1,131 @@
+# 20 USC 1070a(a)(2)(D), (b)(1) and IRC 2(b)(1)(A)(i). With SAI $8,000 only the
+# maximum of $7,395 and the minimum of $740 apply. For one person in 2026, $15,060
+# times 225%/175% gives $33,885/$26,355. At $30,000 a single parent gets $7,395
+# and anybody else $740. $54,000 is above 350% ($52,710), so only a single
+# parent, up to 400% ($60,240), gets $740.
+- name: A partner's baby and a grown child's own report can explain the student's count
+  period: 2026
+  input:
+    people:
+      # The student's one child is the baby, whom the partner claims. The
+      # five-year-old is the partner's, claimed by a father elsewhere.
+      student1: &student
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      partner1: &partner {person_id: 2, age: 29, is_tax_unit_head: true, own_children_in_household: 2}
+      baby1: &baby {person_id: 3, age: 1, is_tax_unit_dependent: true}
+      older1: &older {person_id: 4, age: 5, parent_1_id: 5, is_tax_unit_dependent: true}
+      father1: &father {person_id: 5, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      # The baby's IDs name the partner and somebody else, so the student's
+      # one child is the five-year-old.
+      student2: {<<: *student, person_id: 6}
+      partner2: {<<: *partner, person_id: 7, own_children_in_household: 1}
+      baby2: {<<: *baby, person_id: 8, parent_1_id: 7, parent_2_id: 99}
+      older2: {<<: *older, person_id: 9, parent_1_id: 10}
+      father2: {<<: *father, person_id: 10}
+      # Home 1 with the tax year of 2024, when the baby wasn't born.
+      student3:
+        <<: *student
+        person_id: 11
+        age: {2024: 38, 2026: 40}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+      partner3: {<<: *partner, person_id: 12}
+      baby3: {<<: *baby, person_id: 13}
+      older3: {<<: *older, person_id: 14, parent_1_id: 15}
+      father3: {<<: *father, person_id: 15}
+      # Home 1 without parent IDs and with a partner 13 years younger, who
+      # reports two children but claims one.
+      student4: {<<: *student, person_id: 16}
+      partner4: {<<: *partner, person_id: 17, age: 27}
+      baby4: {<<: *baby, person_id: 18}
+      older4: {person_id: 19, age: 5, is_tax_unit_dependent: true}
+      father4: {<<: *father, person_id: 20}
+      # The housemate 13 years younger claims the one child whom they report.
+      student5: {<<: *student, person_id: 21}
+      housemate5: {<<: *partner, person_id: 22, age: 27, own_children_in_household: 1}
+      toddler5: {<<: *baby, person_id: 23, age: 3}
+      child5: {person_id: 24, age: 7, is_tax_unit_dependent: true}
+      father5: {<<: *father, person_id: 25}
+      # The four-year-old is the daughter's, whom she reports.
+      student6: {<<: *student, person_id: 26, age: 46}
+      daughter6: &daughter {person_id: 27, age: 33, is_tax_unit_head: true, own_children_in_household: 1}
+      child6: {<<: *older, person_id: 28, age: 4, parent_1_id: 29}
+      father6: {<<: *father, person_id: 29}
+      student7: {<<: *student, person_id: 30, age: 46, employment_income: 54000}
+      daughter7: {<<: *daughter, person_id: 31}
+      child7: {<<: *older, person_id: 32, age: 4, parent_1_id: 33}
+      father7: {<<: *father, person_id: 33}
+      # 12 years younger can be the grown child, 11 years younger can't.
+      student8: {<<: *student, person_id: 34, age: 46}
+      daughter8: {<<: *daughter, person_id: 35, age: 34}
+      child8: {<<: *older, person_id: 36, age: 4, parent_1_id: 37}
+      father8: {<<: *father, person_id: 37}
+      student9: {<<: *student, person_id: 38, age: 46}
+      partner9: {<<: *daughter, person_id: 39, age: 35}
+      child9: {<<: *older, person_id: 40, age: 4, parent_1_id: 41}
+      father9: {<<: *father, person_id: 41}
+    tax_units:
+      s1: {members: [student1]}
+      p1: {members: [partner1, baby1]}
+      f1: {members: [father1, older1]}
+      s2: {members: [student2]}
+      p2: {members: [partner2, baby2]}
+      f2: {members: [father2, older2]}
+      s3: {members: [student3], pell_grant_uses_second_preceding_tax_year: true}
+      p3: {members: [partner3, baby3]}
+      f3: {members: [father3, older3]}
+      s4: {members: [student4]}
+      p4: {members: [partner4, baby4]}
+      f4: {members: [father4, older4]}
+      s5: {members: [student5]}
+      h5: {members: [housemate5, toddler5]}
+      f5: {members: [father5, child5]}
+      s6: {members: [student6]}
+      d6: {members: [daughter6]}
+      f6: {members: [father6, child6]}
+      s7: {members: [student7]}
+      d7: {members: [daughter7]}
+      f7: {members: [father7, child7]}
+      s8: {members: [student8]}
+      d8: {members: [daughter8]}
+      f8: {members: [father8, child8]}
+      s9: {members: [student9]}
+      p9: {members: [partner9]}
+      f9: {members: [father9, child9]}
+    households:
+      home1: {members: [student1, partner1, baby1, older1], state_name: &ca {2024: CA, 2026: CA}}
+      away1: {members: [father1], state_name: *ca}
+      home2: {members: [student2, partner2, baby2, older2], state_name: *ca}
+      away2: {members: [father2], state_name: *ca}
+      home3: {members: [student3, partner3, baby3, older3], state_name: *ca}
+      away3: {members: [father3], state_name: *ca}
+      home4: {members: [student4, partner4, baby4, older4], state_name: *ca}
+      away4: {members: [father4], state_name: *ca}
+      home5: {members: [student5, housemate5, toddler5, child5], state_name: *ca}
+      away5: {members: [father5], state_name: *ca}
+      home6: {members: [student6, daughter6, child6], state_name: *ca}
+      away6: {members: [father6], state_name: *ca}
+      home7: {members: [student7, daughter7, child7], state_name: *ca}
+      away7: {members: [father7], state_name: *ca}
+      home8: {members: [student8, daughter8, child8], state_name: *ca}
+      away8: {members: [father8], state_name: *ca}
+      home9: {members: [student9, partner9, child9], state_name: *ca}
+      away9: {members: [father9], state_name: *ca}
+  output:
+    people:
+      student1: {pell_grant: 740}
+      student2: {pell_grant: 7395}
+      student3: {pell_grant: 740}
+      student4: {pell_grant: 740}
+      student5: {pell_grant: 7395}
+      student6: {pell_grant: 740}
+      student7: {pell_grant: 0}
+      student8: {pell_grant: 740}
+      student9: {pell_grant: 7395}

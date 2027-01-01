@@ -8,6 +8,8 @@ Part II adjustments:
 
 - loss_ald: business, rental and capital losses, which are income items
   (lines 16, 17 and 19);
+- net_operating_loss_deduction: losses of other years, Schedule 1 line 8a in
+  Part I. MCL 206.508(4)(c) adds a carryforward back to household resources;
 - us_bonds_for_higher_ed, qualified_adoption_assistance_expense,
   specified_possession_income and puerto_rico_income: income that IRC 135,
   137, 931 and 933 exclude from gross income. Total household resources are
@@ -25,7 +27,7 @@ Invariants checked by the parameter test and household grid:
    adjustments named in SCHEDULE_1_ADJUSTMENTS below, plus a Michigan input
    for the qualifying amount on line 14 from 2025. Every federal above-the-line
    deduction from 2021 on is either a modeled Part II adjustment or one of the
-   five items above, never both.
+   six items above, never both.
 2. mi_household_resources = max(0, wages + all interest + max(0, Schedule C)
    - Schedule 1 adjustments - premiums), where the adjustments are the
    SCHEDULE_1_ADJUSTMENTS the federal list deducts. Their amounts are read
@@ -87,6 +89,7 @@ SCHEDULE_1_ADJUSTMENTS = {
 # adjustments.
 NOT_SCHEDULE_1_ADJUSTMENTS = {
     "loss_ald",
+    "net_operating_loss_deduction",
     "us_bonds_for_higher_ed",
     "qualified_adoption_assistance_expense",
     "specified_possession_income",

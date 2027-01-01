@@ -1,0 +1,101 @@
+- name: New York restores only the loss above federal taxable income
+  period: 2025
+  input:
+    state_code: NY
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_before_2018: 40_000
+  output:
+    # 40,000 - (50,000 - 15,750).
+    ny_net_operating_loss_addition: 5_750.0000
+    ny_agi: 15_750.0000
+
+- name: The section 199A deduction does not reduce the federal limit
+  period: 2025
+  input:
+    state_code: NY
+    age: 40
+    self_employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 30_000
+  output:
+    # Both the federal limit and pre-loss taxable income are
+    # .8 * (50,000 - .5 * 50,000 * .9235 * .153 - 15,750).
+    ny_net_operating_loss_addition: 0.0000
+    self_employment_tax: 7_064.7750
+    # 10% of .8 * .2 times the pre-QBI base.
+    income_tax: 491.4818
+
+- name: Iowa restores losses only above the federal floor
+  period: 2025
+  input:
+    state_code: IA
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_before_2018: 40_000
+  output:
+    ia_additions_consolidated: 34_250.0000
+
+- name: South Carolina starts with taxable income in 2025
+  period: 2025
+  input:
+    state_code: SC
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_before_2018: 40_000
+  output:
+    sc_net_operating_loss_addition: 34_250.0000
+    # Restore the $750 federal standard deduction increase too.
+    sc_taxable_income: 35_000.0000
+
+- name: South Carolina starts with AGI in 2026
+  period: 2026
+  input:
+    state_code: SC
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_before_2018: 40_000
+  output:
+    sc_net_operating_loss_addition: 40_000.0000
+
+- name: Indiana respects a reported add-back
+  period: 2025
+  input:
+    state_code: IN
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+    in_nol_add_back: 500
+  output:
+    in_nol_add_back: 500.0000
+    net_operating_loss_deduction: 10_000.0000
+
+- name: Nebraska tests earnings plus loss against the rounded one-child endpoint
+  period: 2025
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 40_433
+        net_operating_loss_carryforward_after_2017: 10_000
+      child1:
+        age: 10
+      second:
+        age: 40
+        employment_income: 40_434
+        net_operating_loss_carryforward_after_2017: 10_000
+      child2:
+        age: 10
+    tax_units:
+      below:
+        members: [first, child1]
+      at:
+        members: [second, child2]
+    households:
+      below:
+        members: [first, child1]
+        state_code: NE
+      at:
+        members: [second, child2]
+        state_code: NE
+  output:
+    # 10% * (4,328 - .1598 * (40,433 - 23,350)), then zero at $50,434.
+    ne_eitc: [159.8137, 0.0000]

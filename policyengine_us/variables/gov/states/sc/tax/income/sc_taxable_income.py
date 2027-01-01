@@ -23,7 +23,11 @@ class sc_taxable_income(Variable):
             # deductions taken after AGI (state tax, QBI, OBBBA) no longer
             # apply, but other additions to income (SC1040 line e) still do.
             agi = tax_unit("adjusted_gross_income", period)
-            other_additions = tax_unit("sc_other_additions", period)
+            other_additions = add(
+                tax_unit,
+                period,
+                ["sc_other_additions", "sc_net_operating_loss_addition"],
+            )
             return max_(0, agi + other_additions - subtractions)
         else:
             # Traditional calculation from federal taxable income

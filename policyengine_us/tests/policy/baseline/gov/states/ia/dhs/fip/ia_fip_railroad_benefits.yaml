@@ -1,0 +1,201 @@
+- name: Iowa FIP counts gross railroad retirement once and applies the minimum grant
+  # Iowa HHS Employees' Manual 4-E, page 29, revised December 5, 2025.
+  # https://hhs.iowa.gov/media/3970/download#page=34
+  # $6,000 / 12 = $500 including withheld Medicare premiums. Adding
+  # $1,200 / 12 gives $600. Both exceed the $361 two-person standard.
+  # $4,212 / 12 = $351 leaves exactly $10. $4,224 / 12 = $352 leaves
+  # $9, below the $10 minimum. Zero benefits leave the full $361.
+  # The family with Social Security alone keeps $361 - $100 = $261.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 45, railroad_benefits: 6_000}
+      child1: {age: 6}
+      parent2: {age: 45, railroad_benefits: 6_000, social_security_disability: 1_200}
+      child2: {age: 6}
+      parent3: {age: 45, railroad_benefits: 4_212}
+      child3: {age: 6}
+      parent4: {age: 45, railroad_benefits: 4_224}
+      child4: {age: 6}
+      parent5: {age: 45, railroad_benefits: 0}
+      child5: {age: 6}
+      parent6: {age: 45, social_security_disability: 1_200}
+      child6: {age: 6}
+    tax_units:
+      t1: {members: [parent1, child1]}
+      t2: {members: [parent2, child2]}
+      t3: {members: [parent3, child3]}
+      t4: {members: [parent4, child4]}
+      t5: {members: [parent5, child5]}
+      t6: {members: [parent6, child6]}
+    spm_units:
+      s1: {members: [parent1, child1]}
+      s2: {members: [parent2, child2]}
+      s3: {members: [parent3, child3]}
+      s4: {members: [parent4, child4]}
+      s5: {members: [parent5, child5]}
+      s6: {members: [parent6, child6]}
+    households:
+      h1: {members: [parent1, child1], state_code: IA}
+      h2: {members: [parent2, child2], state_code: IA}
+      h3: {members: [parent3, child3], state_code: IA}
+      h4: {members: [parent4, child4], state_code: IA}
+      h5: {members: [parent5, child5], state_code: IA}
+      h6: {members: [parent6, child6], state_code: IA}
+  output:
+    ia_fip_nonexempt_unearned_income_person: [500, 0, 600, 0, 351, 0, 352, 0, 0, 0, 100, 0]
+    ia_fip_countable_income: [500, 600, 351, 352, 0, 100]
+    ia_fip: [0, 0, 10, 0, 361, 261]
+
+- name: Iowa FIP counts railroad retirement in December 2025 too
+  # The July 2010 and January 2026 editions of rule 441-41.27(1) both count "any
+  # income in cash that is not gained by labor or service". December 5, 2025 is
+  # only the date of the manual's revision. $6,000 / 12 = $500 is more than the
+  # $361 standard for two people, so there is no grant.
+  period: 2025-12
+  input:
+    people:
+      parent1: {age: {2025: 45}, railroad_benefits: {2025: 6_000}}
+      child1: {age: {2025: 6}}
+    tax_units:
+      t1: {members: [parent1, child1]}
+    spm_units:
+      s1: {members: [parent1, child1]}
+    households:
+      h1: {members: [parent1, child1], state_code: {2025: IA}}
+  output:
+    ia_fip_nonexempt_unearned_income_person: [500, 0]
+    ia_fip_countable_income: 500
+    ia_fip: 0
+
+- name: Iowa FIP counts railroad retirement in July 2010, the first month of the list
+  # https://www.legis.iowa.gov/docs/iac/chapter/07-14-2010.441.41.pdf#page=20
+  # Family 1: $4,212 / 12 = $351. $361 - $351 = $10, the smallest grant.
+  # Family 2: $4,212.12 / 12 = $351.01. $361 - $351.01 = $9.99, so no grant.
+  # Family 3: $6,000 / 12 = $500, above $361, so no grant.
+  # Family 4, Social Security alone: $1,200 / 12 = $100. $361 - $100 = $261.
+  period: 2010-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: {2010: 45}, railroad_benefits: {2010: 4_212}}
+      child1: {age: {2010: 6}}
+      parent2: {age: {2010: 45}, railroad_benefits: {2010: 4_212.12}}
+      child2: {age: {2010: 6}}
+      parent3: {age: {2010: 45}, railroad_benefits: {2010: 6_000}}
+      child3: {age: {2010: 6}}
+      parent4: {age: {2010: 45}, social_security_disability: {2010: 1_200}}
+      child4: {age: {2010: 6}}
+    tax_units:
+      t1: {members: [parent1, child1]}
+      t2: {members: [parent2, child2]}
+      t3: {members: [parent3, child3]}
+      t4: {members: [parent4, child4]}
+    spm_units:
+      s1: {members: [parent1, child1]}
+      s2: {members: [parent2, child2]}
+      s3: {members: [parent3, child3]}
+      s4: {members: [parent4, child4]}
+    households:
+      h1: {members: [parent1, child1], state_code: {2010: IA}}
+      h2: {members: [parent2, child2], state_code: {2010: IA}}
+      h3: {members: [parent3, child3], state_code: {2010: IA}}
+      h4: {members: [parent4, child4], state_code: {2010: IA}}
+  output:
+    ia_fip_countable_income: [351, 351.01, 500, 100]
+    ia_fip: [10, 0, 0, 261]
+
+- name: Iowa FIP counts the withheld Medicare premium, and only in the family that has it
+  # Family 1: $3,600 / 12 = $300, of which $200 is withheld for Medicare.
+  # $361 - $300 = $61.
+  # Family 2, wages alone: $4,200 / 12 = $350. $350 x 0.8 = $280 and
+  # $280 x 0.42 = $117.60. $361 - $117.60 = $243.40, paid as $243.
+  # Family 3, the same wages and $1,200 / 12 = $100 of railroad benefits:
+  # $117.60 + $100 = $217.60. $361 - $217.60 = $143.40, paid as $143.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 45, railroad_benefits: 3_600, railroad_benefits_medicare_premium_withheld: 2_400}
+      child1: {age: 6}
+      parent2: {age: 45, employment_income_before_lsr: 4_200}
+      child2: {age: 6}
+      parent3: {age: 45, employment_income_before_lsr: 4_200, railroad_benefits: 1_200}
+      child3: {age: 6}
+    tax_units:
+      t1: {members: [parent1, child1]}
+      t2: {members: [parent2, child2]}
+      t3: {members: [parent3, child3]}
+    spm_units:
+      s1: {members: [parent1, child1]}
+      s2: {members: [parent2, child2]}
+      s3: {members: [parent3, child3]}
+    households:
+      h1: {members: [parent1, child1], state_code: IA}
+      h2: {members: [parent2, child2], state_code: IA}
+      h3: {members: [parent3, child3], state_code: IA}
+  output:
+    ia_fip_countable_income: [300, 117.6, 217.6]
+    ia_fip: [61, 243, 143]
+
+- name: Iowa FIP gives the same three families the same grants in the other order
+  # The arithmetic is in the case above.
+  period: 2026-01
+  input:
+    people:
+      parent3: {age: 45, employment_income_before_lsr: 4_200, railroad_benefits: 1_200}
+      child3: {age: 6}
+      parent2: {age: 45, employment_income_before_lsr: 4_200}
+      child2: {age: 6}
+      parent1: {age: 45, railroad_benefits: 3_600, railroad_benefits_medicare_premium_withheld: 2_400}
+      child1: {age: 6}
+    tax_units:
+      t3: {members: [parent3, child3]}
+      t2: {members: [parent2, child2]}
+      t1: {members: [parent1, child1]}
+    spm_units:
+      s3: {members: [parent3, child3]}
+      s2: {members: [parent2, child2]}
+      s1: {members: [parent1, child1]}
+    households:
+      h3: {members: [parent3, child3], state_code: IA}
+      h2: {members: [parent2, child2], state_code: IA}
+      h1: {members: [parent1, child1], state_code: IA}
+  output:
+    ia_fip_countable_income: [217.6, 117.6, 300]
+    ia_fip: [143, 243, 61]
+
+- name: Iowa FIP, railroad benefits one cent past the smallest grant and at the standard of need
+  # Family 1: $4,212.12 / 12 = $351.01. $361 - $351.01 = $9.99, below the $10
+  # minimum. At $351 the grant is $10, as in the first case.
+  # Families 2 and 3 earn $9,600 / 12 = $800. An applicant's income after the
+  # 20% deduction, $640, must be below the $719 standard of need with the
+  # railroad benefits (441-41.27(2)).
+  # Family 2: $947.88 / 12 = $78.99. $640 + $78.99 = $718.99 is below $719.
+  # $640 x 0.42 = $268.80. $361 - $268.80 - $78.99 = $13.21, paid as $13.
+  # Family 3: $948 / 12 = $79. $640 + $79 = $719 isn't below $719: no grant.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: 45, railroad_benefits: 4_212.12}
+      child1: {age: 6}
+      parent2: {age: 45, employment_income_before_lsr: 9_600, railroad_benefits: 947.88}
+      child2: {age: 6}
+      parent3: {age: 45, employment_income_before_lsr: 9_600, railroad_benefits: 948}
+      child3: {age: 6}
+    tax_units:
+      t1: {members: [parent1, child1]}
+      t2: {members: [parent2, child2]}
+      t3: {members: [parent3, child3]}
+    spm_units:
+      s1: {members: [parent1, child1]}
+      s2: {members: [parent2, child2]}
+      s3: {members: [parent3, child3]}
+    households:
+      h1: {members: [parent1, child1], state_code: IA}
+      h2: {members: [parent2, child2], state_code: IA}
+      h3: {members: [parent3, child3], state_code: IA}
+  output:
+    ia_fip_countable_income: [351.01, 347.79, 347.8]
+    ia_fip_net_income_eligible: [true, true, false]
+    ia_fip: [0, 13, 0]

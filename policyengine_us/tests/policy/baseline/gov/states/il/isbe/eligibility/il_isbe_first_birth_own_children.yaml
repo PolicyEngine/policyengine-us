@@ -1,0 +1,224 @@
+# $16,500 < $23,000 < $33,000 gives 25 income points. Item 7 adds
+# 25 for a qualifying parent. At 50 points full/half days pay $8,500/$3,900.
+- name: A linked stepchild eleven years younger uses the entire count
+  period: 2026
+  input: &home
+    people: &one
+      head: &head {age: 44, person_id: 1, is_tax_unit_head: true, employment_income: 23000}
+      daughter: &daughter {age: 22, person_id: 2, is_tax_unit_dependent: true, own_children_in_household: 1}
+      child: &linked {age: 11, person_id: 3, parent_1_id: 2}
+      brother: &brother {age: 3, person_id: 4}
+    households:
+      h: &house {members: &four [head, daughter, child, brother], state_code: IL}
+    spm_units:
+      s: &unit {members: *four, il_tanf: 0}
+    tax_units:
+      t: &tax {members: *four, filing_status: HEAD_OF_HOUSEHOLD}
+  output: &none
+    # 1 - 1 = 0 leaves no evidence of a teenage first birth.
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: A linked child exactly twelve years younger uses the count
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *one, child: {<<: *linked, age: 10}}
+  # 22 - 10 = 12 qualifies, but the brother has only 25 points.
+  output: *none
+
+- name: A second counted child remains after subtracting the stepchild
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *one, daughter: {<<: *daughter, own_children_in_household: 2}}
+  output:
+    # 2 - 1 = 1 covers the three-year-old. 22 - 3 = 19 gives 50 points.
+    il_pfae: [0, 0, 0, 8500]
+    il_pfa: [0, 0, 0, 3900]
+
+- name: Only the two-year-old can be the fifteen-year-old's child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      head: *head
+      daughter: {<<: *daughter, age: 15}
+      child: {age: 2, person_id: 3}
+      brother: &four_year_old {<<: *brother, age: 4}
+  output:
+    # 15 - 4 = 11 excludes the brother. 15 - 2 = 13 qualifies for
+    # item 33, giving 25 + 25 + 10 + 10 + 10 = 80, above 50.
+    <<: *none
+    il_pi_priority_score: [0, 0, 80, 0]
+    il_pi: [0, 0, 13379, 0]
+
+- name: Only the four-year-old meets the age gap
+  period: 2026
+  input: &five
+    <<: *home
+    people: &siblings
+      head: *head
+      daughter: &teen {<<: *daughter, age: 16}
+      child: &child {age: 4, person_id: 3}
+      brother: &older {age: 5, person_id: 4}
+  output: &own
+    # 16 - 4 = 12 gives 50 points. 16 - 5 = 11 leaves 25.
+    il_pfae: [0, 0, 8500, 0]
+    il_pfa: [0, 0, 3900, 0]
+
+- name: One count cannot identify one of two four-year-olds
+  period: 2026
+  input:
+    <<: *home
+    people: &two {<<: *siblings, brother: *four_year_old}
+  # 1 < 2 possible children, leaving 25 points each.
+  output: *none
+
+- name: One four-year-old names the mother and uses her only count
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *two, child: &named {<<: *child, parent_1_id: 2}}
+  # 16 - 4 = 12 gives this child 50. No count remains for the other.
+  output: *own
+
+- name: The brother and daughter name the same parent
+  period: 2026
+  input:
+    <<: *home
+    people: &related
+      head: *head
+      daughter: {age: 22, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1}
+      child: *named
+      brother: &shared {<<: *brother, parent_1_id: 1}
+  # 22 - 4 = 18 gives 50 to her child. Her sibling keeps 25.
+  output: *own
+
+- name: Without an identifying link the brother could be hers
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *related, brother: *brother}
+  output: &both
+    # Neither age gap rules her out, so both receive 25 + 25.
+    il_pfae: [0, 0, 8500, 8500]
+    il_pfa: [0, 0, 3900, 3900]
+
+- name: The two-year-old sibling loses the ten first-birth points
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *related, brother: {<<: *shared, age: 2}}
+  output:
+    <<: *own
+    # 25 + 10 + 10 = 45 falls short of 50.
+    il_pi_priority_score: [0, 0, 0, 45]
+    il_pi: [0, 0, 0, 0]
+
+- name: A grandparent's first birth supplies no secondary factor
+  period: 2026
+  input: &generations
+    people: &three
+      grandparent: &grandparent {age: 47, person_id: 1, employment_income: 33000, is_tax_unit_head: true}
+      parent: &parent {age: 30, person_id: 2, parent_1_id: 1, employment_income: 21000, is_tax_unit_head: true}
+      child: *named
+    households:
+      h: {<<: *house, members: &members [grandparent, parent, child]}
+    spm_units:
+      s: {<<: *unit, members: *members}
+    tax_units:
+      g: {members: [grandparent], filing_status: SINGLE}
+      p: {<<: *tax, members: [parent, child]}
+  output:
+    # A grandparent's $33,000 isn't a parent's income, and $13,660 <
+    # $21,000 < $27,320 gives everybody one factor. Only 47 - 30 = 17
+    # qualifies, not 30 - 4 = 26, so the child has no second one.
+    il_pfae_secondary_priority_factor_count: [2, 2, 1]
+    il_pfae: [0, 0, 0]
+
+- name: Income alone cannot qualify a grandchild
+  period: 2026
+  input:
+    <<: *generations
+    people: &low {<<: *three, grandparent: {<<: *grandparent, employment_income: 0}}
+  output:
+    # $13,660 < $21,000 < $27,320 gives 25. The parent was 26.
+    il_pfae: [0, 0, 0]
+
+- name: The child's own parent first gave birth at nineteen
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *low, parent: {<<: *parent, age: 23}}
+  output:
+    # 23 - 4 = 19 adds 25 to 25.
+    il_pfae: [0, 0, 8500]
+
+- name: A true unit answer gives both children 50 points
+  period: 2026
+  input:
+    <<: *five
+    spm_units:
+      s: {<<: *unit, il_isbe_was_teen_parent_at_first_birth: true}
+  output: *both
+
+- name: A false unit answer leaves both children at 25 points
+  period: 2026
+  input:
+    <<: *five
+    spm_units:
+      s: {<<: *unit, il_isbe_was_teen_parent_at_first_birth: false}
+  output: *none
+
+- name: Entering the defaults preserves the twelve-year gap result
+  period: 2026
+  input:
+    <<: *home
+    people:
+      head: {<<: [*head, &defaults {parent_1_id: 0, parent_2_id: 0, il_isbe_reported_age_at_first_birth: -1, own_children_in_household: 0}]}
+      daughter: {<<: [*teen, *defaults]}
+      child: {<<: [*child, *defaults]}
+      brother: {<<: [*older, *defaults]}
+  output: *own
+
+- name: The eligible preschool child comes before the unrelated stepfamily
+  period: 2026
+  input:
+    people:
+      <<: *siblings
+      adult: &adult {<<: *head, person_id: 5}
+      mother: &mother {<<: *daughter, person_id: 6}
+      stepchild: &stepchild {<<: *linked, person_id: 7, parent_1_id: 6}
+      sibling: &sibling {<<: *brother, person_id: 8}
+    households:
+      h: *house
+      b: &b {<<: *house, members: &others [adult, mother, stepchild, sibling]}
+    spm_units:
+      s: *unit
+      u: &u {<<: *unit, members: *others}
+    tax_units:
+      t: *tax
+      v: &v {<<: *tax, members: *others}
+  output:
+    # Only 16 - 4 qualifies. The other count is 1 - 1 = 0.
+    il_pfae: [0, 0, 8500, 0, 0, 0, 0, 0]
+
+- name: The unrelated stepfamily comes first
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      mother: *mother
+      stepchild: *stepchild
+      sibling: *sibling
+      head: *head
+      daughter: *teen
+      child: *child
+      brother: *older
+    households: {b: *b, h: *house}
+    spm_units: {u: *u, s: *unit}
+    tax_units: {v: *v, t: *tax}
+  output:
+    # The same 50 points follow the four-year-old.
+    il_pfae: [0, 0, 0, 0, 0, 0, 8500, 0]

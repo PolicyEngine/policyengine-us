@@ -1,0 +1,314 @@
+# Under 7 U.S.C. 2014(e)(6)(C)(iv)(I), $20.01 in the current month or
+# preceding 12 months counts as true. Exactly $20 counts as false.
+# January: 1,400 - 209 = 1,191. Shelter deduction 800 + 445 - 595.50
+# = 649.50. Net 541.50 rounds to 542, so SNAP is 298 - 163 = 135.
+# October: 1,400 - 217 = 1,183. Deduct 800 + 464 - 591.50 = 672.50.
+# Net 510.50 rounds to 511, so 306 - 154 = 152. Annual SNAP is
+# 9 x 135 + 3 x 152 = 1,671, or the minimum 9 x 24 + 3 x 25 = 291.
+- name: Texas reads qualifying assistance separately for true, false and unknown
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, TX, TX]
+    age: [70, 70, 70]
+    weekly_hours_worked_before_lsr: [0, 0, 0]
+    social_security_retirement: [16_800, 16_800, 16_800]
+    rent: [9_600, 9_600, 9_600]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    has_snap_qualifying_energy_assistance: [true, false, -1]
+  output:
+    snap:
+      2026-01: [135, 24, 24]
+      2026-12: [152, 25, 25]
+      2026: [1_671, 291, 291]
+
+- name: Texas keeps the minimum when the renter omits the entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    social_security_retirement: 16_800
+    rent: 9_600
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+  output:
+    snap:
+      2026-01: 24
+      2026-12: 25
+      2026: 291
+
+# 452 + 445 - 595.50 = 301.50. Net 889.50 rounds to 890, giving 298 - 267.
+# From October deduct 324.50. Net 858.50 rounds to 859, giving 306 - 258.
+# 9 x 31 + 3 x 48 = 423.
+- name: Texas rent of 452 puts SNAP just above the minimum with assistance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, TX]
+    age: [70, 70]
+    weekly_hours_worked_before_lsr: [0, 0]
+    social_security_retirement: [16_800, 16_800]
+    rent: [5_424, 5_424]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    has_snap_qualifying_energy_assistance: [true, false]
+  output:
+    snap:
+      2026-01: [31, 24]
+      2026-12: [48, 25]
+      2026: [423, 291]
+
+# Water alone gives the limited allowance of 400 then 417, so 9 x 121 + 3 x 138.
+# Phone alone gives 62 then 64, so 9 x 24 + 3 x 32. Assistance replaces either.
+- name: Texas gives the heating allowance in place of the limited or phone allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, TX, TX, TX]
+    age: [70, 70, 70, 70]
+    weekly_hours_worked_before_lsr: [0, 0, 0, 0]
+    social_security_retirement: [16_800, 16_800, 16_800, 16_800]
+    rent: [9_600, 9_600, 9_600, 9_600]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true, true]
+    water_expense: [480, 480, 0, 0]
+    phone_expense: [0, 0, 600, 600]
+    has_snap_qualifying_energy_assistance: [true, false, true, false]
+  output:
+    snap:
+      2026-01: [135, 121, 135, 24]
+      2026-12: [152, 138, 152, 32]
+      2026: [1_671, 1_503, 1_671, 312]
+
+# Disability meets the member condition with the same unearned income as above.
+- name: A Texas renter of 40 receiving Social Security disability qualifies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, TX]
+    age: [40, 40]
+    weekly_hours_worked_before_lsr: [0, 0]
+    social_security_disability: [16_800, 16_800]
+    rent: [9_600, 9_600]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    has_snap_qualifying_energy_assistance: [true, false]
+  output:
+    snap: [1_671, 291]
+
+- name: The SNAP elderly member condition starts at age 60
+  period: 2026
+  input:
+    state_code: [TX, TX]
+    age: [59, 60]
+    weekly_hours_worked_before_lsr: [20, 20]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    has_snap_qualifying_energy_assistance: [true, true]
+  output:
+    snap_utility_allowance_type:
+      2026-08: [NONE, SUA]
+
+# July 4 falls after the July observation. August first applies the condition.
+# Worker: 1,200 - 240 - 204 = 756. 800 + 434 - 378 exceeds the 712 cap.
+# Net 44 gives 292 - 14 = 278. Without SUA, net 334 gives 292 - 101 = 191.
+# Retiree: 1,196 - (800 + 434 - 598) = 560, giving 292 - 168 = 124.
+- name: Texas first requires an elderly or disabled member in August 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, TX]
+    age: [40, 70]
+    weekly_hours_worked_before_lsr: [30, 0]
+    employment_income: [14_400, 0]
+    social_security_retirement: [0, 16_800]
+    rent: [9_600, 9_600]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    has_snap_qualifying_energy_assistance: [true, true]
+  output:
+    snap_utility_allowance_type:
+      2025-07: [SUA, SUA]
+      2025-08: [NONE, SUA]
+    snap_utility_allowance:
+      2025-07: [434, 434]
+      2025-08: [0, 434]
+    snap:
+      2025-06: [278, 124]
+      2025-08: [191, 124]
+
+# October starts coverage in the model. Emergency allotments do not affect the SUA.
+- name: Texas starts reading the entry in October 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    social_security_retirement: 16_800
+    rent: 9_600
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    has_snap_qualifying_energy_assistance: true
+  output:
+    snap_utility_allowance_type:
+      2021-09: NONE
+      2021-10: SUA
+    snap_utility_allowance:
+      2021-09: 0
+      2021-10: 367
+
+# 3 x 135 + 6 x 24 + 3 x 25 = 624. The missing April entry ends coverage.
+- name: A March 2025 payment counts through March 2026 in Texas
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    social_security_retirement: 16_800
+    rent: 9_600
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    has_snap_qualifying_energy_assistance:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+  output:
+    snap:
+      2026-03: 135
+      2026-04: 24
+      2026: 624
+
+# Only the reporting renter gets 1,671. The neighbor keeps the 291 minimum.
+- name: Only the first Texas household reports assistance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 16_800, rent: 9_600}
+      b: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 16_800, rent: 9_600}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units:
+      first:
+        members: [a]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: true
+      second: {members: [b], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true}
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b], state_code: TX}
+  output:
+    snap: [1_671, 291]
+
+- name: Only the second Texas household reports assistance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 16_800, rent: 9_600}
+      b: {age: 70, weekly_hours_worked_before_lsr: 0, social_security_retirement: 16_800, rent: 9_600}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    spm_units:
+      first: {members: [a], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true}
+      second:
+        members: [b]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: true
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b], state_code: TX}
+  output:
+    snap: [291, 1_671]
+
+# Ohio drops cents: 800 + 766 - 595.50 becomes 970, net 221, SNAP 298 - 67.
+# 800 + 793 - 591.50 becomes 1,001, net 182, SNAP 306 - 55.
+# North Carolina's one-person standards of 637 and 659 give rounded net
+# incomes of 350 and 316, so 298 - 105 and 306 - 95. Multiply by 9 and 3.
+- name: Ohio and North Carolina apply their own standards and rounding
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [OH, OH, NC, NC]
+    age: [70, 70, 70, 70]
+    weekly_hours_worked_before_lsr: [0, 0, 0, 0]
+    social_security_retirement: [16_800, 16_800, 16_800, 16_800]
+    rent: [9_600, 9_600, 9_600, 9_600]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true, true]
+    has_snap_qualifying_energy_assistance: [true, false, true, false]
+  output:
+    snap:
+      2026-01: [231, 24, 193, 24]
+      2026-12: [251, 25, 211, 25]
+      2026: [2_832, 291, 2_370, 291]
+
+# A separate heating bill already gives the same 9 x 135 + 3 x 152.
+- name: Texas heating bills qualify with either answer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [TX, TX]
+    age: [70, 70]
+    weekly_hours_worked_before_lsr: [0, 0]
+    social_security_retirement: [16_800, 16_800]
+    rent: [9_600, 9_600]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    has_heating_expense: [true, true]
+    has_snap_qualifying_energy_assistance: [true, false]
+  output:
+    snap: [1_671, 1_671]
+
+- name: A Texas heating bill qualifies without an answer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    social_security_retirement: 16_800
+    rent: 9_600
+    heating_type: NATURAL_GAS
+    has_heating_expense: true
+  output:
+    snap: 1_671
+
+# California gives elderly households SUA under always_standard. Hawaii
+# has no modeled SUA. The Texas renter of 40 lacks a qualifying member.
+- name: A report leaves automatic coverage and eligibility limits intact
+  period: 2026
+  input:
+    state_code: [CA, CA, HI, TX]
+    age: [70, 70, 70, 40]
+    weekly_hours_worked_before_lsr: [0, 0, 0, 0]
+    social_security_retirement: [16_800, 16_800, 16_800, 0]
+    rent: [9_600, 9_600, 9_600, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true, true]
+    has_snap_qualifying_energy_assistance: [true, false, true, true]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [SUA, SUA, NONE, NONE]
+
+- name: California gives an elderly renter SUA without an answer
+  period: 2026
+  input:
+    state_code: CA
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    social_security_retirement: 16_800
+    rent: 9_600
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+  output:
+    snap_utility_allowance_type:
+      2026-01: SUA

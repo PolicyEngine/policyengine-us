@@ -1,0 +1,479 @@
+# MCA 15-30-2337(4) counts every member's income, including nonfilers.
+- name: An unrelated partner's wages put the household over $45,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input: &home
+    people:
+      owner: &owner {age: 70, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, is_related_to_head_or_spouse: true, taxable_pension_income: 34_506, real_estate_taxes: 3_400}
+      partner: &partner {age: 60, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, employment_income: 10_890}
+    marital_units:
+      m1: {members: [owner]}
+      m2: {members: [partner]}
+    tax_units:
+      unit: {members: [owner, partner]}
+    households:
+      home: {members: [owner, partner], state_name: MT}
+  output: &over_limit
+    # $34,506 + $10,890 = $45,396. MCA 15-30-2340 gives a zero multiplier.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_506, 10_890]
+    mt_elderly_homeowner_or_renter_credit: [0, 0]
+
+- name: The same partner's full wages count in 2018
+  period: 2018
+  absolute_error_margin: 0.004
+  input: *home
+  output: *over_limit
+
+- name: Partner wages increase the reduction below the credit cap
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *home
+    people:
+      owner: {<<: *owner, taxable_pension_income: 19_000, real_estate_taxes: 1_100}
+      partner: {<<: *partner, employment_income: 8_200}
+  output:
+    # $1,100 - 5% x ($27,200 - $12,600) = $370.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [19_000, 8_200]
+    mt_elderly_homeowner_or_renter_credit: [370, 0]
+
+- name: The reduction with partner wages exceeds property tax
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *home
+    people:
+      owner: {<<: *owner, taxable_pension_income: 19_800, real_estate_taxes: 440}
+      partner: {<<: *partner, employment_income: 9_900}
+  output:
+    # 5% x ($29,700 - $12,600) = $855, more than $440.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [19_800, 9_900]
+    mt_elderly_homeowner_or_renter_credit: [0, 0]
+
+- name: Partner wages at and one cent either side of $45,000 and $35,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      a: {<<: *owner, taxable_pension_income: 34_109.99}
+      pa: *partner
+      b: {<<: *owner, taxable_pension_income: 34_110}
+      pb: *partner
+      c: {<<: *owner, taxable_pension_income: 34_110.01}
+      pc: *partner
+      d: {<<: *owner, taxable_pension_income: 24_109.99}
+      pd: *partner
+      e: {<<: *owner, taxable_pension_income: 24_110}
+      pe: *partner
+      f: {<<: *owner, taxable_pension_income: 24_110.01}
+      pf: *partner
+    marital_units:
+      ma: {members: [a]}
+      mpa: {members: [pa]}
+      mb: {members: [b]}
+      mpb: {members: [pb]}
+      mc: {members: [c]}
+      mpc: {members: [pc]}
+      md: {members: [d]}
+      mpd: {members: [pd]}
+      me: {members: [e]}
+      mpe: {members: [pe]}
+      mf: {members: [f]}
+      mpf: {members: [pf]}
+    tax_units:
+      ta: {members: [a, pa]}
+      tb: {members: [b, pb]}
+      tc: {members: [c, pc]}
+      td: {members: [d, pd]}
+      te: {members: [e, pe]}
+      tf: {members: [f, pf]}
+    households:
+      ha: {members: [a, pa], state_name: MT}
+      hb: {members: [b, pb], state_name: MT}
+      hc: {members: [c, pc], state_name: MT}
+      hd: {members: [d, pd], state_name: MT}
+      he: {members: [e, pe], state_name: MT}
+      hf: {members: [f, pf], state_name: MT}
+  output:
+    # The $1,150 cap applies before the multipliers of 10/0/0 and 100/40/40 percent.
+    mt_elderly_homeowner_or_renter_credit: [115, 0, 0, 0, 0, 0, 1_150, 0, 460, 0, 460, 0]
+
+- name: Partner wages and a student's taxable care benefits reach $35,000 together
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: {<<: *owner, taxable_pension_income: 20_000}
+      partner: {<<: *partner, employment_income: 10_200}
+      student: {age: 20, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true, is_full_time_student: true, employment_income: 4_800, dependent_care_employer_benefits: 1_300}
+    marital_units:
+      m1: {members: [owner]}
+      m2: {members: [partner]}
+      m3: {members: [student]}
+    tax_units:
+      unit: {members: [owner, partner, student], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, partner, student], state_name: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [20_000, 10_200, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 0]
+
+- name: A dependent heading a separate return keeps the deduction based on box 1
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: {age: 70, is_tax_unit_dependent: false, taxable_pension_income: 39_000, real_estate_taxes: 3_400}
+      student: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_800, dependent_care_employer_benefits: 1_300, traditional_ira_contributions: 4_800}
+    tax_units:
+      t1: {members: [owner], income_tax_refundable_credits: 0}
+      t2: {members: [student], income_tax_refundable_credits: 0}
+    households:
+      home: {members: [owner, student], state_name: MT}
+  output:
+    # The return omits the student's wages but deducts $3,500, leaving $35,500.
+    # Counting both wages and the full IRA would leave $39,000 and a $345 credit.
+    is_tax_unit_head: [true, true]
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [39_000, -3_500]
+    mt_elderly_homeowner_or_renter_credit: [460, 0]
+
+- name: The unrelated partner's household comes before the student's household
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: *owner
+      partner: *partner
+      parent: &parent {<<: *owner, taxable_pension_income: 27_537}
+      student: &student {age: 17, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true, employment_income: 9_131, dependent_care_employer_benefits: 2_132}
+    marital_units:
+      m1: {members: [owner]}
+      m2: {members: [partner]}
+      m3: {members: [parent]}
+      m4: {members: [student]}
+    tax_units:
+      t1: {members: [owner, partner], income_tax_refundable_credits: 0}
+      t2: {members: [parent, student], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner, partner], state_name: MT}
+      h2: {members: [parent, student], state_name: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit: [0, 0, 460, 0]
+
+- name: The student's household comes before the unrelated partner's household
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      parent: *parent
+      student: *student
+      owner: *owner
+      partner: *partner
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [student]}
+      m3: {members: [owner]}
+      m4: {members: [partner]}
+    tax_units:
+      t1: {members: [parent, student], income_tax_refundable_credits: 0}
+      t2: {members: [owner, partner], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [parent, student], state_name: MT}
+      h2: {members: [owner, partner], state_name: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 0, 0]
+
+- name: A partner's wages count alongside SSI at $45,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    <<: *home
+    people:
+      owner: {<<: *owner, taxable_pension_income: 34_000}
+      partner: {<<: *partner, employment_income: 5_000, ssi: 6_000}
+  output:
+    # $34,000 + $5,000 + $6,000 reaches the zero multiplier.
+    mt_elderly_homeowner_or_renter_credit: [0, 0]
+
+- name: A partner's desired IRA contribution keeps a student's care benefits out
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: &ira_owner {<<: *owner, taxable_pension_income: 25_000}
+      partner1: &ira_partner {<<: *partner, employment_income: 6_000, traditional_ira_contributions_desired: 3_000}
+      student1: &ira_student {<<: *student, age: 20, employment_income: 4_800, dependent_care_employer_benefits: 1_300}
+      owner2: &ira_below {<<: *owner, taxable_pension_income: 25_499.99}
+      partner2: *ira_partner
+      student2: *ira_student
+      owner3: &ira_at {<<: *owner, taxable_pension_income: 25_500}
+      partner3: *ira_partner
+      student3: *ira_student
+      owner4: *ira_owner
+      partner4: {<<: *partner, employment_income: 6_000}
+      student4: *ira_student
+    marital_units:
+      m1: {members: [owner1]}
+      m2: {members: [partner1]}
+      m3: {members: [student1]}
+      m4: {members: [owner2]}
+      m5: {members: [partner2]}
+      m6: {members: [student2]}
+      m7: {members: [owner3]}
+      m8: {members: [partner3]}
+      m9: {members: [student3]}
+      m10: {members: [owner4]}
+      m11: {members: [partner4]}
+      m12: {members: [student4]}
+    tax_units:
+      t1: {members: [owner1, partner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, partner2, student2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, partner3, student3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, partner4, student4], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, partner1, student1], state_name: MT}
+      h2: {members: [owner2, partner2, student2], state_name: MT}
+      h3: {members: [owner3, partner3, student3], state_name: MT}
+      h4: {members: [owner4, partner4, student4], state_name: MT}
+  output:
+    # The partner's 6,000 counts without the IRA deduction, so the student has
+    # 4,800 - 1,300 = 3,500. By law it is 3,000 and 4,800. The first three homes
+    # have 34,500, 34,999.99 and 35,000, by law 32,800, 33,299.99 and 33,300,
+    # so the third gets 1,150. The last partner has no IRA: 35,800.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [25_000, 6_000, 3_500, 25_499.99, 6_000, 3_500, 25_500, 6_000, 3_500, 25_000, 6_000, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 0, 1_150, 0, 0, 460, 0, 0, 460, 0, 0]
+
+- name: A partner's entered IRA contribution keeps a student's care benefits out
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner: *ira_owner
+      partner: &paid_partner {<<: *partner, employment_income: 6_000, traditional_ira_contributions: 3_000}
+      student: *ira_student
+    marital_units:
+      m1: {members: [owner]}
+      m2: {members: [partner]}
+      m3: {members: [student]}
+    tax_units:
+      t1: {members: [owner, partner, student], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner, partner, student], state_name: MT}
+  output:
+    # 25,000 + 6,000 + 3,500 = 34,500, by law 32,800.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [25_000, 6_000, 3_500]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 0]
+
+- name: A home with a partner's desired IRA contribution comes before a family that enters one
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *ira_owner
+      partner1: *ira_partner
+      student1: *ira_student
+      owner2: &other_owner {<<: *owner, taxable_pension_income: 30_200}
+      student2: &other_student {<<: *ira_student, traditional_ira_contributions: 500}
+    marital_units:
+      m1: {members: [owner1]}
+      m2: {members: [partner1]}
+      m3: {members: [student1]}
+      m4: {members: [owner2]}
+      m5: {members: [student2]}
+    tax_units:
+      t1: {members: [owner1, partner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, student2], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, partner1, student1], state_name: MT}
+      h2: {members: [owner2, student2], state_name: MT}
+  output:
+    # The second student has 3,500 - 500 = 3,000, by law 4,800 - 500 = 4,300.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [25_000, 6_000, 3_500, 30_200, 3_000]
+    # 34,500 and 33,200, by law 32,800 and 34,500.
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 0, 1_150, 0]
+
+- name: A home with a partner's desired IRA contribution comes after a family that enters one
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *other_owner
+      student1: *other_student
+      owner2: *ira_owner
+      partner2: *ira_partner
+      student2: *ira_student
+    marital_units:
+      m1: {members: [owner1]}
+      m2: {members: [student1]}
+      m3: {members: [owner2]}
+      m4: {members: [partner2]}
+      m5: {members: [student2]}
+    tax_units:
+      t1: {members: [owner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, partner2, student2], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, student1], state_name: MT}
+      h2: {members: [owner2, partner2, student2], state_name: MT}
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_200, 3_000, 25_000, 6_000, 3_500]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 0]
+
+- name: A partner's other deductions keep a student's care benefits out
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: &aid_owner {<<: *owner, taxable_pension_income: 15_400}
+      partner1: &aide_partner {<<: *partner, employment_income: 15_000, educator_expense: 300}
+      student1: &aid_student {<<: *student, age: 20, employment_income: 4_800, dependent_care_employer_benefits: 300}
+      owner2: {<<: *owner, taxable_pension_income: 15_499.99}
+      partner2: *aide_partner
+      student2: *aid_student
+      owner3: {<<: *owner, taxable_pension_income: 15_500}
+      partner3: *aide_partner
+      student3: *aid_student
+      owner4: *aid_owner
+      partner4: {<<: *partner, employment_income: 15_000, student_loan_interest: 300}
+      student4: *aid_student
+      owner5: *aid_owner
+      partner5: {<<: *partner, employment_income: 15_000, health_savings_account_ald_person: 300}
+      student5: *aid_student
+      owner6: *aid_owner
+      partner6: {<<: *partner, employment_income: 0, self_employment_income: 15_000}
+      student6: *aid_student
+      owner7: *aid_owner
+      partner7: {<<: *partner, employment_income: 15_000}
+      student7: *aid_student
+    marital_units:
+      m1: {members: [owner1]}
+      m2: {members: [partner1]}
+      m3: {members: [student1]}
+      m4: {members: [owner2]}
+      m5: {members: [partner2]}
+      m6: {members: [student2]}
+      m7: {members: [owner3]}
+      m8: {members: [partner3]}
+      m9: {members: [student3]}
+      m10: {members: [owner4]}
+      m11: {members: [partner4]}
+      m12: {members: [student4]}
+      m13: {members: [owner5]}
+      m14: {members: [partner5]}
+      m15: {members: [student5]}
+      m16: {members: [owner6]}
+      m17: {members: [partner6]}
+      m18: {members: [student6]}
+      m19: {members: [owner7]}
+      m20: {members: [partner7]}
+      m21: {members: [student7]}
+    tax_units:
+      t1: {members: [owner1, partner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, partner2, student2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, partner3, student3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, partner4, student4], income_tax_refundable_credits: 0}
+      t5: {members: [owner5, partner5, student5], income_tax_refundable_credits: 0}
+      t6: {members: [owner6, partner6, student6], income_tax_refundable_credits: 0}
+      t7: {members: [owner7, partner7, student7], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, partner1, student1], state_name: MT}
+      h2: {members: [owner2, partner2, student2], state_name: MT}
+      h3: {members: [owner3, partner3, student3], state_name: MT}
+      h4: {members: [owner4, partner4, student4], state_name: MT}
+      h5: {members: [owner5, partner5, student5], state_name: MT}
+      h6: {members: [owner6, partner6, student6], state_name: MT}
+      h7: {members: [owner7, partner7, student7], state_name: MT}
+  output:
+    # The partner's 15,000 counts without the deduction and the student has 4,800 -
+    # 300 = 4,500. By law it is 15,000 - 300 = 14,700 and 4,800, the same sum. The
+    # first three homes have 34,900, 34,999.99 and 35,000. The self-employed partner
+    # has 15,000 - 15,000 x 0.9235 x 0.153 / 2 = 13,940.2838 by law, and the home
+    # 34,140.2838. The last partner deducts nothing: 35,200.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [15_400, 15_000, 4_500, 15_499.99, 15_000, 4_500, 15_500, 15_000, 4_500, 15_400, 15_000, 4_500, 15_400, 15_000, 4_500, 15_400, 15_000, 4_500, 15_400, 15_000, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 0, 1_150, 0, 0, 460, 0, 0, 1_150, 0, 0, 1_150, 0, 0, 1_150, 0, 0, 460, 0, 0]
+
+- name: 2020 a partner's gift keeps a student's care benefits out
+  period: 2020
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: &gift_owner {<<: *owner, taxable_pension_income: 13_600}
+      partner1: {<<: *partner, employment_income: 15_000, charitable_cash_donations: 300}
+      student1: *aid_student
+      owner2: *gift_owner
+      partner2: {<<: *partner, employment_income: 15_000}
+      student2: *aid_student
+    marital_units:
+      m1: {members: [owner1]}
+      m2: {members: [partner1]}
+      m3: {members: [student1]}
+      m4: {members: [owner2]}
+      m5: {members: [partner2]}
+      m6: {members: [student2]}
+    tax_units:
+      t1: {members: [owner1, partner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, partner2, student2], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, partner1, student1], state_name: MT}
+      h2: {members: [owner2, partner2, student2], state_name: MT}
+  output:
+    # 13,600 and 1,200 + 600 = 1,800 of recovery rebates. 34,900, by law 15,400 +
+    # 14,700 + 4,800, the same. The second partner gave nothing: 35,200.
+    # 3,400 - 5% x (35,200 - 6,300) = 1,955, capped at 1,000. 40% of that is 400.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [15_400, 15_000, 4_500, 15_400, 15_000, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [1_000, 0, 0, 400, 0, 0]
+
+- name: A partner's deduction that is entered directly keeps a student's care benefits out
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *ira_owner
+      partner1: &entered_partner {<<: *partner, employment_income: 6_000, traditional_ira_deduction: 3_000}
+      student1: *ira_student
+      owner2: *ira_below
+      partner2: *entered_partner
+      student2: *ira_student
+      owner3: *ira_at
+      partner3: *entered_partner
+      student3: *ira_student
+      owner4: *aid_owner
+      partner4: {<<: *partner, employment_income: 15_000, student_loan_interest_ald: 300}
+      student4: *aid_student
+      owner5: *ira_owner
+      partner5: {<<: *partner, employment_income: 6_000}
+      student5: *ira_student
+    marital_units:
+      m1: {members: [owner1]}
+      m2: {members: [partner1]}
+      m3: {members: [student1]}
+      m4: {members: [owner2]}
+      m5: {members: [partner2]}
+      m6: {members: [student2]}
+      m7: {members: [owner3]}
+      m8: {members: [partner3]}
+      m9: {members: [student3]}
+      m10: {members: [owner4]}
+      m11: {members: [partner4]}
+      m12: {members: [student4]}
+      m13: {members: [owner5]}
+      m14: {members: [partner5]}
+      m15: {members: [student5]}
+    tax_units:
+      t1: {members: [owner1, partner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, partner2, student2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, partner3, student3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, partner4, student4], income_tax_refundable_credits: 0}
+      t5: {members: [owner5, partner5, student5], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, partner1, student1], state_name: MT}
+      h2: {members: [owner2, partner2, student2], state_name: MT}
+      h3: {members: [owner3, partner3, student3], state_name: MT}
+      h4: {members: [owner4, partner4, student4], state_name: MT}
+      h5: {members: [owner5, partner5, student5], state_name: MT}
+  output:
+    # The partner's wages count without the deduction. The first three homes have
+    # 6,000 + 3,500 beside the pension: 34,500, 34,999.99 and 35,000, by law 32,800,
+    # 33,299.99 and 33,300, so the third gets 1,150. The fourth has 15,400 + 15,000 +
+    # 4,500 = 34,900, by law the same. The last partner deducts nothing: 35,800.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [25_000, 6_000, 3_500, 25_499.99, 6_000, 3_500, 25_500, 6_000, 3_500, 15_400, 15_000, 4_500, 25_000, 6_000, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 0, 1_150, 0, 0, 460, 0, 0, 1_150, 0, 0, 460, 0, 0]
