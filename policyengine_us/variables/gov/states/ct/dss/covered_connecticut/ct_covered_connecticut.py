@@ -143,7 +143,25 @@ class ct_covered_connecticut(Variable):
             # from that month's benchmark. Preserve the annual filing gate
             # and a reform that removes the credit.
             contribution = (slcsp_annual - aca_ptc) / MONTHS_IN_YEAR
-            credit = where(aca_ptc > 0, max_(0, benchmark - contribution), 0)
+            has_credit = aca_ptc > 0
+            missing_month = (benchmark == 0).any(axis=0)
+            if (partial & missing_month).any():
+                # A short benchmark history can exhaust the annual credit
+                # even when a covered month has a positive credit.
+                required = max_(0, tax_unit("aca_magi", period)) * tax_unit(
+                    "aca_required_contribution_percentage", period
+                )
+                contribution = where(
+                    missing_month, required / MONTHS_IN_YEAR, contribution
+                )
+                if not federal_credit_abolished(parameters, period):
+                    has_credit |= (
+                        missing_month
+                        & (aca_ptc == 0)
+                        & (slcsp_annual <= required)
+                        & tax_unit("files_return_for_aca_ptc", period)
+                    )
+            credit = where(has_credit, max_(0, benchmark - contribution), 0)
             # Keep the quoted cents when the plan matches the benchmark.
             quoted = use_months & (price_ratio == 1) & (entered >= 0)
             price = where(quoted, entered, benchmark * price_ratio)
@@ -152,8 +170,18 @@ class ct_covered_connecticut(Variable):
             # Undated Medicaid months can only reduce the months left.
             count = covered.sum(axis=0)
             share_outside = min_(1, outside * MONTHS_IN_YEAR / max_(1, count))
+            # A benchmark entered for another household can leave this
+            # household with zero in a covered month. Keep the annual
+            # estimate when the covered months cannot all be priced.
+            priced = (~covered | (benchmark > 0)).all(axis=0)
+            fraction = where(price_ratio == 1, 1, (entered != 0).mean(axis=0))
+            annual = max_(0, slcsp_annual * price_ratio - aca_ptc) * min_(
+                fraction, outside
+            )
             plan_residual = where(
-                partial, monthly.sum(axis=0) * share_outside, plan_residual
+                partial,
+                where(priced, monthly.sum(axis=0) * share_outside, annual),
+                plan_residual,
             )
         person = tax_unit.members
         has_credit = person("is_aca_ptc_eligible", period)

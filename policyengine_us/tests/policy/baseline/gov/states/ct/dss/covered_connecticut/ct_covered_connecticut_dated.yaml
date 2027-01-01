@@ -305,3 +305,115 @@
   output:
     # 12 x 1,000 and 3 x 4,075.24.
     assigned_ct_covered_connecticut: [12_000.0000, 12_225.7200]
+
+# IRC 36B(b)(2): 25,000 x 4.62% / 12 = 96.25 per month.
+# At age 40 the monthly benchmark is 558 x 1.6706 = 932.1948.
+- name: Dated Silver ratio from October with a modeled benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &alone
+    people:
+      b: &forty {age: 40, employment_income: 25_000}
+    tax_units:
+      buyer: &ratio_plan
+        members: [b]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        monthly_selected_marketplace_plan_premium_proxy: &quote
+          <<: *fall
+          2026-10: 1_118.63
+          2026-11: 1_118.63
+          2026-12: 1_118.63
+    households:
+      two: {members: [b], state_code: CT}
+  output:
+    # 3 x (96.25 + 0.2 x 932.1948).
+    ct_covered_connecticut: 848.0669
+
+- name: Dated Silver family premium from October with a modeled benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *alone
+    tax_units:
+      buyer: &family_plan
+        members: [b]
+        monthly_enrolled_coverage_family_premium: *quote
+  output:
+    # 3 x (1,118.63 - 932.1948 + 96.25).
+    ct_covered_connecticut: 848.0556
+
+# Only the adult entering a benchmark has prices for all covered months
+# in these pairs. That adult owes 12 x 96.25 before state assistance.
+- name: Dated Silver benchmark entry before the buyer with a ratio
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people: {a: *adult, b: *forty}
+    tax_units:
+      reporter: &reporter
+        members: [a]
+        slcsp: &autumn {2026-10: 930, 2026-11: 930, 2026-12: 930}
+      buyer: *ratio_plan
+    households:
+      one: &one {members: [a], state_code: CT}
+      two: &two {members: [b], state_code: CT}
+  output: &reporter_result
+    tax_units:
+      reporter:
+        ct_covered_connecticut: 1_155.0000
+
+- name: Dated Silver benchmark entry after the buyer with a ratio
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &reversed_pair
+    people: {b: *forty, a: *adult}
+    tax_units: {buyer: *ratio_plan, reporter: *reporter}
+    households: {two: *two, one: *one}
+  output: *reporter_result
+
+- name: Dated Silver benchmark entry before the buyer with a family premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {reporter: *reporter, buyer: *family_plan}
+  output: *reporter_result
+
+- name: Dated Silver benchmark entry after the buyer with a family premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *reversed_pair
+    tax_units: {buyer: *family_plan, reporter: *reporter}
+  output: *reporter_result
+
+- name: Dated Silver December credit despite a zero annual credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &december_only
+    <<: *adult
+    state_code: CT
+    selected_marketplace_plan_benchmark_ratio: 1.2
+    slcsp: &last_month
+      <<: *fall
+      2026-10: 0
+      2026-11: 0
+      2026-12: 930
+    monthly_selected_marketplace_plan_premium_proxy: {<<: *last_month, 2026-12: 1_116}
+  output:
+    # 1,116 - (930 - 96.25).
+    ct_covered_connecticut: 282.2500
+
+- name: Dated Silver October coverage with the three months of credit entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult
+    state_code: CT
+    selected_marketplace_plan_benchmark_ratio: 1
+    slcsp: &three_months {<<: [*autumn, *fall]}
+    monthly_selected_marketplace_plan_premium_proxy: *three_months
+    aca_ptc: 2_501.25
+  output:
+    # 3 x 930 - 2,501.25 = 3 x 96.25.
+    ct_covered_connecticut: 288.7500
