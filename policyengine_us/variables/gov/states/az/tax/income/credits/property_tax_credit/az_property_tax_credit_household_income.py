@@ -33,4 +33,8 @@ class az_property_tax_credit_household_income(Variable):
         person = household.members
         head = person("is_tax_unit_head", period)
         unit_income = person.tax_unit("az_property_tax_credit_income", period)
-        return household.sum(unit_income * head)
+        income = household.sum(unit_income * head)
+        # The credit's schedules start and end at whole dollars, and single
+        # precision can leave a sum of cents just under one, so line J is in
+        # whole cents.
+        return np.round(income.astype(np.float64), 2)

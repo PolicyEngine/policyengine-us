@@ -1,0 +1,484 @@
+# Wis. Stat. 49.145(3) and W-2 Manual 3.2.7.2 and 3.3.4 count the family's income
+# and savings. A full year at zero to nine hours pays 12 x $653 = $7,836.
+# A is the applicant, B the other parent, C their child, G A's mother.
+# Family of three: $22,000 for C or B < $30,647.50 (January) and $31,418.
+- name: The applicant's own bank account counts, not her mother's
+  period: 2026
+  input: &pair
+    people: &pair_people
+      a: &a {age: 36, person_id: 1, parent_1_id: 4, bank_account_assets: 3000}
+      b: &b {age: 35, person_id: 2, employment_income: 22000, weekly_hours_worked_before_lsr: 40}
+      c: &c {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      g: &g {age: 62, person_id: 4, survivor_benefits: 17000}
+    marital_units: &single
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      g: {members: [g]}
+    tax_units: &tax
+      a: {members: [a]}
+      bc: {members: [b, c]}
+      g: {members: [g]}
+    families:
+      f: {members: [a, b, c, g]}
+    spm_units: &pair_units
+      ag: {members: [a, g]}
+      bc: {members: [b, c]}
+    households:
+      h: {members: [a, b, c, g], state_code: WI}
+  output:
+    wi_works: [0, 0]  # $3,000 > $2,500
+
+- name: The applicant's own bank account at the limit
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *pair_people, a: {<<: *a, bank_account_assets: 2500}}
+  output:
+    wi_works: [7836, 0]  # $2,500 is allowed
+
+- name: The applicant's own bank account a cent over the limit
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *pair_people, a: {<<: *a, bank_account_assets: 2500.01}}
+  output:
+    wi_works: [0, 0]  # $2,500.01 > $2,500
+
+- name: The applicant's own real estate
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      a: {<<: *a, bank_account_assets: 0, wi_works_available_other_real_estate_equity: 3200}
+  output:
+    wi_works: [0, 0]  # $3,200 > $2,500
+
+- name: The applicant's bank account and real estate together at the limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      a: {<<: *a, bank_account_assets: 1000, wi_works_available_other_real_estate_equity: 1500}
+  output:
+    wi_works: [7836, 0]  # $1,000 + $1,500 = $2,500
+
+- name: Savings of the applicant's mother stay out of the family's
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      a: {<<: *a, bank_account_assets: 1500}
+      g: {<<: *g, bank_account_assets: 1500}
+  output:
+    wi_works: [7836, 0]  # $1,500 for the family, $1,500 for G's own test
+
+- name: A vehicle above the exclusion counts with the applicant's savings
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *pair_people, a: {<<: *a, bank_account_assets: 1500}}
+    households:
+      h: {members: [a, b, c, g], state_code: WI, household_vehicles_value: 11000.01}
+  output:
+    wi_works: [0, 0]  # $1,500 + $11,000.01 - $10,000 = $2,500.01
+
+- name: Unit cash of another family leaves the applicant's account in place
+  period: 2026
+  input: &two_families
+    people: &two_people
+      <<: *pair_people
+      n: {age: 30, person_id: 5}
+      m: {age: 6, person_id: 6, parent_1_id: 5}
+    marital_units: {<<: *single, n: {members: [n]}, m: {members: [m]}}
+    tax_units: {<<: *tax, nm: {members: [n, m]}}
+    families:
+      f: {members: [a, b, c, g]}
+      nm: {members: [n, m]}
+    spm_units:
+      <<: *pair_units
+      nm: {members: [n, m], spm_unit_cash_assets: 500}
+    households:
+      h: {members: [a, b, c, g], state_code: WI}
+      nm: {members: [n, m], state_code: WI}
+  output:
+    wi_works: [0, 0, 7836]  # $3,000 > $2,500 > $500
+
+- name: The same two families in the other order
+  period: 2026
+  input:
+    people:
+      n: {age: 30, person_id: 5}
+      m: {age: 6, person_id: 6, parent_1_id: 5}
+      a: *a
+      b: *b
+      c: *c
+      g: *g
+    marital_units: {n: {members: [n]}, m: {members: [m]}, <<: *single}
+    tax_units: {nm: {members: [n, m]}, <<: *tax}
+    families:
+      nm: {members: [n, m]}
+      f: {members: [a, b, c, g]}
+    spm_units:
+      nm: {members: [n, m], spm_unit_cash_assets: 500}
+      ag: {members: [a, g]}
+      bc: {members: [b, c]}
+    households:
+      nm: {members: [n, m], state_code: WI}
+      h: {members: [a, b, c, g], state_code: WI}
+  output:
+    wi_works: [7836, 0, 0]  # $500 < $2,500 < $3,000
+
+# C has $22,000 and B $2,600: $24,600 < $30,647.50. O isn't family.
+- name: The child's account in the other parent's unit with an outsider
+  period: 2026
+  input: &outsider
+    people: &outsider_people
+      a: &poor_a {age: 36, person_id: 1, parent_1_id: 4}
+      b: {age: 35, person_id: 2, employment_income: 2600, weekly_hours_worked_before_lsr: 5}
+      c: &rich_c {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 2, survivor_benefits: 22000, bank_account_assets: 3300}
+      g: *g
+      o: {age: 40, person_id: 5, bank_account_assets: 5000}
+    marital_units: {<<: *single, o: {members: [o]}}
+    tax_units: {<<: *tax, o: {members: [o]}}
+    families:
+      f: {members: [a, b, c, g]}
+      o: {members: [o]}
+    spm_units:
+      ag: {members: [a, g]}
+      bco: {members: [b, c, o]}
+    households:
+      h: {members: [a, b, c, g, o], state_code: WI}
+  output:
+    wi_works: [0, 0]  # $3,300 > $2,500
+
+- name: The child's account at the limit beside the outsider's own
+  period: 2026
+  input:
+    <<: *outsider
+    people: {<<: *outsider_people, c: {<<: *rich_c, bank_account_assets: 2500}}
+  output:
+    wi_works: [7836, 0]  # $2,500 is allowed and O's $5,000 isn't family savings
+
+- name: The child's account a cent over the limit beside the outsider's own
+  period: 2026
+  input:
+    <<: *outsider
+    people: {<<: *outsider_people, c: {<<: *rich_c, bank_account_assets: 2500.01}}
+  output:
+    wi_works: [0, 0]  # $2,500.01 > $2,500
+
+- name: The child's real estate in a third unit
+  period: 2026
+  input: &three_units
+    people: &three_people
+      a: *poor_a
+      b: &idle_b {age: 35, person_id: 2}
+      c: {<<: *rich_c, bank_account_assets: 0, wi_works_available_other_real_estate_equity: 3300}
+      g: *g
+    marital_units: *single
+    tax_units: *tax
+    families:
+      f: {members: [a, b, c, g]}
+    spm_units:
+      ag: {members: [a, g]}
+      b: {members: [b]}
+      c: {members: [c]}
+    households:
+      h: {members: [a, b, c, g], state_code: WI}
+  output:
+    wi_works: [0, 0, 0]  # $3,300 > $2,500
+
+- name: The child's account and real estate in a third unit at the limit
+  period: 2026
+  input:
+    <<: *three_units
+    people:
+      <<: *three_people
+      c: {<<: *rich_c, bank_account_assets: 1000, wi_works_available_other_real_estate_equity: 1500}
+  output:
+    wi_works: [7836, 0, 0]  # $1,000 + $1,500 = $2,500
+
+- name: The other parent's SSI counts
+  period: 2026
+  input:
+    <<: *three_units
+    people:
+      <<: *three_people
+      b: {<<: *idle_b, ssi: 9840}
+      c: {<<: *rich_c, bank_account_assets: 0}
+  output:
+    wi_works: [0, 0, 0]  # $22,000 + 12 x $820 = $31,840 > $31,418
+
+- name: The other parent's SSI at the income limit from February
+  period: 2026
+  input:
+    <<: *three_units
+    people:
+      <<: *three_people
+      b: {<<: *idle_b, ssi: 9418}
+      c: {<<: *rich_c, bank_account_assets: 0}
+  output:
+    wi_works: {2026-02: [653, 0, 0], 2026-12: [653, 0, 0]}  # $22,000 + $9,418 = $31,418
+
+- name: The other parent's SSI a cent over the income limit
+  period: 2026
+  input:
+    <<: *three_units
+    people:
+      <<: *three_people
+      b: {<<: *idle_b, ssi: 9418.01}
+      c: {<<: *rich_c, bank_account_assets: 0}
+  output:
+    wi_works: [0, 0, 0]  # $22,000 + $9,418.01 = $31,418.01 > $31,418
+
+- name: A child's SSI doesn't count
+  period: 2026
+  input:
+    <<: *three_units
+    people:
+      <<: *three_people
+      c: {<<: *rich_c, bank_account_assets: 0, ssi: 9840}
+  output:
+    wi_works: [7836, 0, 0]  # Only the $22,000 counts
+
+- name: The other parent's SSI without a grandmother
+  period: 2026
+  input:
+    people:
+      a: {age: 36, person_id: 1, employment_income: 20000, weekly_hours_worked_before_lsr: 5}
+      b: {age: 35, person_id: 2, ssi: 11928}
+      c: *c
+    marital_units: &two_single
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units: &two_units
+      ac: {members: [a, c]}
+      b: {members: [b]}
+    families:
+      f: {members: [a, b, c]}
+    spm_units: *two_units
+    households:
+      h: {members: [a, b, c], state_code: WI}
+  output:
+    wi_works: [0, 0]  # $20,000 + $11,928 = $31,928 > $31,418
+
+- name: Unit income entered as one total for each month
+  period: 2026
+  input: &total
+    people: &total_people
+      a: {age: 36, person_id: 1}
+      b: &working_b {age: 35, person_id: 2, employment_income: 19200, weekly_hours_worked_before_lsr: 32}
+      c: *c
+    marital_units: *two_single
+    tax_units: *two_units
+    families:
+      f: {members: [a, b, c]}
+    spm_units: &total_units
+      ac:
+        members: [a, c]
+        wi_works_countable_income: &monthly {2026-01: 1350, 2026-02: 1350, 2026-03: 1350, 2026-04: 1350, 2026-05: 1350, 2026-06: 1350, 2026-07: 1350, 2026-08: 1350, 2026-09: 1350, 2026-10: 1350, 2026-11: 1350, 2026-12: 1350}
+      b: {members: [b]}
+    households:
+      h: {members: [a, b, c], state_code: WI}
+  output:
+    wi_works: [0, 0]  # 12 x $1,350 + $19,200 = $35,400 > $31,418
+
+- name: Entered unit income at the family limit from February
+  period: 2026
+  input:
+    <<: *total
+    people: {<<: *total_people, b: {<<: *working_b, employment_income: 15218}}
+  output:
+    wi_works: {2026-02: [653, 0], 2026-12: [653, 0]}  # $16,200 + $15,218 = $31,418
+
+- name: Entered unit income a cent over the family limit
+  period: 2026
+  input:
+    <<: *total
+    people: {<<: *total_people, b: {<<: *working_b, employment_income: 15218.01}}
+  output:
+    wi_works: [0, 0]  # $16,200 + $15,218.01 = $31,418.01 > $31,418
+
+# The second family earns the same $16,200 + $19,200 = $35,400, entered by person.
+- name: A family with a unit total before a family with wages
+  period: 2026
+  input:
+    people:
+      <<: *total_people
+      d: &d {age: 36, person_id: 5, employment_income: 16200, weekly_hours_worked_before_lsr: 5}
+      e: &e {age: 35, person_id: 6, employment_income: 19200, weekly_hours_worked_before_lsr: 32}
+      k: &k {age: 8, person_id: 7, parent_1_id: 5, parent_2_id: 6}
+    marital_units: {<<: *two_single, d: {members: [d]}, e: {members: [e]}, k: {members: [k]}}
+    tax_units: {<<: *two_units, dk: {members: [d, k]}, e: {members: [e]}}
+    families:
+      f: {members: [a, b, c]}
+      s: {members: [d, e, k]}
+    spm_units: {<<: *total_units, dk: {members: [d, k]}, e: {members: [e]}}
+    households:
+      h: {members: [a, b, c], state_code: WI}
+      s: {members: [d, e, k], state_code: WI}
+  output:
+    wi_works: [0, 0, 0, 0]  # $35,400 > $31,418 in both
+
+- name: A family with wages before a family with a unit total
+  period: 2026
+  input:
+    people:
+      d: *d
+      e: *e
+      k: *k
+      a: {age: 36, person_id: 1}
+      b: *working_b
+      c: *c
+    marital_units: {d: {members: [d]}, e: {members: [e]}, k: {members: [k]}, <<: *two_single}
+    tax_units: {dk: {members: [d, k]}, e: {members: [e]}, <<: *two_units}
+    families:
+      s: {members: [d, e, k]}
+      f: {members: [a, b, c]}
+    spm_units:
+      dk: {members: [d, k]}
+      e: {members: [e]}
+      ac: {members: [a, c], wi_works_countable_income: *monthly}
+      b: {members: [b]}
+    households:
+      s: {members: [d, e, k], state_code: WI}
+      h: {members: [a, b, c], state_code: WI}
+  output:
+    wi_works: [0, 0, 0, 0]  # $35,400 > $31,418 in both
+
+- name: A unit total that doesn't say whose income it is counts in full
+  period: 2026
+  input:
+    <<: *three_units
+    people:
+      <<: *three_people
+      c: {<<: *rich_c, bank_account_assets: 0}
+      g: {age: 62, person_id: 4}
+    spm_units:
+      ag:
+        members: [a, g]
+        wi_works_countable_income: {2026-01: 1450, 2026-02: 1450, 2026-03: 1450, 2026-04: 1450, 2026-05: 1450, 2026-06: 1450, 2026-07: 1450, 2026-08: 1450, 2026-09: 1450, 2026-10: 1450, 2026-11: 1450, 2026-12: 1450}
+      b: {members: [b]}
+      c: {members: [c]}
+  output:
+    wi_works: [0, 0, 0]  # 12 x $1,450 + $22,000 = $39,400 > $31,418
+
+# D is B's child and lives in A's unit. Manual 3.2.7: a child's wages don't count.
+- name: Wages of the spouse's child in the applicant's unit stay out
+  period: 2026
+  input: &stepchild
+    people: &step_people
+      a: {age: 36, person_id: 1}
+      b: &step_b {age: 35, person_id: 2, employment_income: 29000, weekly_hours_worked_before_lsr: 40}
+      c: {age: 8, person_id: 3, parent_1_id: 1}
+      d: {age: 16, person_id: 4, parent_1_id: 2, employment_income: 10000, weekly_hours_worked_before_lsr: 15}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      f: {members: [a, b, c, d]}
+    families:
+      f: {members: [a, b, c, d]}
+    spm_units:
+      acd: {members: [a, c, d]}
+      b: {members: [b]}
+    households:
+      h: {members: [a, b, c, d], state_code: WI}
+  output:
+    wi_works: [7836, 0]  # $29,000 < $36,972.50 (January) and $37,950 for four
+
+- name: The spouse's own wages a cent over the limit for four
+  period: 2026
+  input:
+    <<: *stepchild
+    people: {<<: *step_people, b: {<<: *step_b, employment_income: 37950.01}}
+  output:
+    wi_works: [0, 0]  # $37,950.01 > $37,950
+
+# Without parent IDs the count of one is the mother herself, not the child.
+# $20,000 < $30,647.50. Manual 7.4.1.5: 5 hours pay 12 x $653, 30 pay $0.
+- name: A mother who reports being a parent comes before the grandmother's count
+  period: 2026
+  input: &declared
+    people: &declared_people
+      mother: &mother {age: 30, is_parent: true, employment_income: 2600, weekly_hours_worked_before_lsr: 5}
+      grandmother: &grandmother {age: 52, own_children_in_household: 1, employment_income: 17400, weekly_hours_worked_before_lsr: 30}
+      child: &child {age: 8}
+    marital_units: &declared_single
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      child: {members: [child]}
+    tax_units: &declared_tax
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother, child]}
+    families:
+      f: {members: [mother, grandmother, child]}
+    spm_units:
+      f: {members: [mother, grandmother, child]}
+    households:
+      h: {members: [mother, grandmother, child], state_code: WI}
+  output:
+    wi_works: 7836
+
+- name: The reporting mother's own thirty hours end the grant
+  period: 2026
+  input:
+    <<: *declared
+    people:
+      <<: *declared_people
+      mother: {<<: *mother, weekly_hours_worked_before_lsr: 30}
+      grandmother: {<<: *grandmother, weekly_hours_worked_before_lsr: 5}
+  output:
+    wi_works: 0
+
+- name: A reporting mother before a family known only from a count
+  period: 2026
+  input:
+    people:
+      <<: *declared_people
+      parent: &count_parent {age: 34, own_children_in_household: 1}
+      relative: &relative {age: 65, ssi: 8400}
+      young: &young {age: 5}
+    marital_units: {<<: *declared_single, parent: {members: [parent]}, relative: {members: [relative]}, young: {members: [young]}}
+    tax_units: {<<: *declared_tax, parent: {members: [parent]}, relative: {members: [relative, young]}}
+    families:
+      f: {members: [mother, grandmother, child]}
+      s: {members: [parent, relative, young]}
+    spm_units:
+      f: {members: [mother, grandmother, child]}
+      s: {members: [parent, relative, young]}
+    households:
+      h: {members: [mother, grandmother, child], state_code: WI}
+      s: {members: [parent, relative, young], state_code: WI}
+  output:
+    wi_works: [7836, 7836]
+
+- name: A family known only from a count before a reporting mother
+  period: 2026
+  input:
+    people:
+      parent: *count_parent
+      relative: *relative
+      young: *young
+      mother: *mother
+      grandmother: *grandmother
+      child: *child
+    marital_units: {parent: {members: [parent]}, relative: {members: [relative]}, young: {members: [young]}, <<: *declared_single}
+    tax_units: {parent: {members: [parent]}, relative: {members: [relative, young]}, <<: *declared_tax}
+    families:
+      s: {members: [parent, relative, young]}
+      f: {members: [mother, grandmother, child]}
+    spm_units:
+      s: {members: [parent, relative, young]}
+      f: {members: [mother, grandmother, child]}
+    households:
+      s: {members: [parent, relative, young], state_code: WI}
+      h: {members: [mother, grandmother, child], state_code: WI}
+  output:
+    wi_works: [7836, 7836]
