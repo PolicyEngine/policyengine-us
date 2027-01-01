@@ -1,5 +1,6 @@
 # OAC 340:10-3-33(3)(B), amended June 1, 2013.
 # https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-33
+# Below 20 hours a week, the work expense is $120 (OAC 340:10-3-33(1)).
 # ($910 - $120) / 2 = $395 before care. For three people, the annual
 # payment is 12 times the difference between $292 and countable income.
 - name: A sibling in free care contributes no additional limit
@@ -9,7 +10,7 @@
       parent: &parent
         age: 30
         employment_income_before_lsr: 10_920
-        weekly_hours_worked_before_lsr: 25
+        weekly_hours_worked_before_lsr: 19
       younger: &paid {age: 3, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 4_200}
       older: &free {age: 7, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
     tax_units:
@@ -224,7 +225,7 @@
         age: 30
         is_tax_unit_dependent: false
         employment_income_before_lsr: 10_560
-        weekly_hours_worked_before_lsr: 25
+        weekly_hours_worked_before_lsr: 19
       younger: *three_hundred
       older: {<<: *older, pre_subsidy_childcare_expenses: 1_800}
     spm_units: {family: {<<: *unit, child_care_subsidies: 1_800}}
