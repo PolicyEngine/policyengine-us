@@ -1255,3 +1255,38 @@
   output:
     # A-323 would pay zero. Ordinary C-140 fallback is 7 x $320 + 5 x $254.
     nv_tanf: 3510
+
+- name: Two distinct absent parents below the relative age gap
+  keywords: [payee_rules, absent_parents]
+  period: 2026
+  input:
+    people: &absent_people
+      r: &relative50 {age: 50, receives_ssi: true}
+      a: {age: 6, parent_1_id: 81, parent_2_id: 82}
+      s: *relative50
+      b: {age: 6, parent_1_id: 83}
+      t: *relative50
+      c: {age: 6, parent_1_id: 84, parent_2_id: 84}
+    spm_units:
+      a: &abs_a {members: [r, a]}
+      b: &abs_b {members: [s, b]}
+      c: &abs_c {members: [t, c]}
+    households:
+      a: &ha_a {<<: *abs_a, state_code: NV}
+      b: &ha_b {<<: *abs_b, state_code: NV}
+      c: &ha_c {<<: *abs_c, state_code: NV}
+  output:
+    # A-332(1b) and C-140: 12 x $418 for a relative. One distinct ID leaves
+    # the parent assumption at gap 44, so only the child gets 12 x $254.
+    nv_tanf: [5016, 3048, 3048]
+
+- name: Two distinct absent parents below the relative age gap in reverse
+  keywords: [payee_rules, absent_parents]
+  period: 2026
+  input:
+    people: *absent_people
+    spm_units: {c: *abs_c, b: *abs_b, a: *abs_a}
+    households: {c: *ha_c, b: *ha_b, a: *ha_a}
+  output:
+    # C-140: 12 x ($254, $254, $418).
+    nv_tanf: [3048, 3048, 5016]

@@ -12,6 +12,7 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
 )
 
@@ -168,7 +169,6 @@ def nv_tanf_relative_raises_children(person, period, parameters):
         years_older >= RELATIVE_AGE_GAP
     )
     identified_parent = nv_tanf_identified_parent(person, period)
-    relative &= ~child & ~identified_parent
     # A minor can be a parent too. Missing counts cannot rule that out.
     year = period.this_year
     no_children = reported(person, "own_children_in_household", year) & (
@@ -177,6 +177,13 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     first = person("parent_1_id", year)
     second = person("parent_2_id", year)
     complete = (first != 0) & (second != 0) & (first != second)
+    # A-332(1b): two absent parents for every child establish that the
+    # adult on SSI is a payee even below the imputed grandparent age gap.
+    parent_1, parent_2 = co_resident_parent_indices(person, period)
+    absent = complete & (parent_1 < 0) & (parent_2 < 0)
+    all_absent = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~absent)
+    relative |= all_absent & nv_tanf_on_ssi(person, period)
+    relative &= ~child & ~identified_parent
     other_parents = ~person.spm_unit.any(
         child & ~complete
     ) & ~is_parent_of_child_in_spm_unit(person, period, child)
