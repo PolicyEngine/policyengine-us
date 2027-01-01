@@ -84,8 +84,10 @@ class vt_ccfap_outside_family(Variable):
         spouse = kept | (has_spouse & kept[spouse_row])
         shown &= ~(needs_spouse_check & spouse)
 
-        # A minor caretaker may apply through a guardian. A reported
-        # role overrides inference, and families may include dependents.
+        # CDD.1110 A.1.a.ii includes a resident spouse even without a
+        # caretaker role. A pairing inferred from ages alone is insufficient.
+        stays = named_parent | (has_spouse & ~guessed & kept[spouse_row])
+        # A minor caretaker may apply through a guardian.
         by_ids = shown & ~named_parent & ~person.spm_unit.any(minor_caretaker)
-        outside = ~child & ~reported & ~dependent & (excluded | by_ids)
+        outside = ~child & ~reported & ~dependent & ((excluded & ~stays) | by_ids)
         return outside & person.spm_unit.any(~child & ~outside)
