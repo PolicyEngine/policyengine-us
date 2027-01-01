@@ -2,6 +2,9 @@ from datetime import date
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_childcare_bill,
 )
@@ -155,13 +158,18 @@ def il_tanf_monthly_charge(annual):
 
 
 def il_tanf_recipient_charges(spm_unit, period):
-    """Parents report family bills. A calculated split names no recipient."""
+    """A calculated split names no recipient."""
     person = spm_unit.members
     year = period.this_year
-    charge = max_(
-        person("pre_subsidy_childcare_expenses", year), 0
-    ) * reports_childcare_charge(person, year)
-    recipient = person("is_tax_unit_dependent", period) & ~person("is_parent", year)
+    reported_charge = reports_childcare_charge(person, year)
+    charge = max_(person("pre_subsidy_childcare_expenses", year), 0) * reported_charge
+    # A dependent parent's charge may cover a child with no entry.
+    # A reported zero settles that child's bill, just like a positive charge.
+    linked = linked_child_count(person, year)
+    missing = linked_child_count(person, year, ~reported_charge) > 0
+    young_missing = person.spm_unit.any((person("age", year) < 13) & ~reported_charge)
+    reporter = missing | (person("is_parent", year) & (linked == 0) & young_missing)
+    recipient = person("is_tax_unit_dependent", period) & ~reporter
     charge = il_tanf_monthly_charge(charge) * recipient
     entered = reported(person, "shares_childcare_bill", year)
     if not entered.any():
