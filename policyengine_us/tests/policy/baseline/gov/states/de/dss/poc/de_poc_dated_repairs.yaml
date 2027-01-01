@@ -1,0 +1,65 @@
+- name: Delaware toddler and schoolchild both attend forty hours over five days
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &care
+    people: &weekly
+      p: &worker {age: 35, employment_income: 24000}
+      t: &toddler {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5}
+      s: &school {<<: *toddler, age: 8}
+    tax_units:
+      first: &first {members: [p, t, s]}
+    spm_units:
+      first: &bill {<<: *first, spm_unit_pre_subsidy_childcare_expenses: 28000}
+    households:
+      first: &de {<<: *first, state_code: DE}
+  # 40 / 5 >= 4. ($290 + $190) x 52 / 12, then ($319 + $190) x 52 / 12.
+  output:
+    de_poc: {2026-09: 2080.0000, 2026-10: 2205.6667}
+
+- name: Weekly schedule beside a Delaware schoolchild reporting three hours daily
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people:
+      <<: *weekly
+      q: *worker
+      u: *toddler
+      v: &daily {<<: *school, childcare_hours_per_day: 3}
+    tax_units:
+      first: *first
+      second: &second {members: [q, u, v]}
+    spm_units:
+      first: *bill
+      second: {<<: [*second, *bill]}
+    households:
+      first: *de
+      second: {<<: [*second, *de]}
+  # Three daily hours override the week. ($290 + $135) x 52 / 12.
+  output:
+    de_poc: {2026-09: [2080.0000, 1841.6667]}
+
+- name: Delaware schoolchild reporting three hours daily beside weekly care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: {p: *worker, t: *toddler, s: *daily, q: *worker, u: *toddler, v: *school}
+  # ($290 + $135) and ($290 + $190), each x 52 / 12.
+  output:
+    de_poc: {2026-09: [1841.6667, 2080.0000]}
+
+- name: Delaware schoolchildren at four hours with omitted days and a three-day week
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: *worker
+      t: *toddler
+      s: {age: 8, childcare_hours_per_week: 20}
+      q: *worker
+      u: *toddler
+      v: {age: 8, childcare_hours_per_week: 12, childcare_days_per_week: 3}
+  # 20 / 5 = 12 / 3 = 4. Both pay ($290 + $190) x 52 / 12.
+  output:
+    de_poc: {2026-09: [2080.0000, 2080.0000]}
