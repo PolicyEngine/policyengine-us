@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wi.dcf.works.income.wi_works_countable_income import (
+    unit_income,
+)
 
 
 def _annual_guideline(size, state_group, year, parameters):
@@ -30,7 +33,7 @@ class wi_works_income_eligible(Variable):
         return countable_income <= income_limit
 
     def formula_2008_02_01(spm_unit, period, parameters):
-        countable_income = spm_unit("wi_works_countable_income", period)
+        countable_income = unit_income(spm_unit, period, parameters)
         p = parameters(period).gov.states.wi.dcf.works.income_limit
         year = period.this_year
         member = spm_unit.members("wi_works_group_member", year)

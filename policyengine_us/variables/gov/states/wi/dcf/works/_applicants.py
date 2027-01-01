@@ -7,14 +7,14 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def reported_values(person, name, period):
+def reported_values(person, name, period, collection="people"):
     # Core fills missing booleans with False. Only an explicit answer for
     # this person can override the custody or school attendance proxy.
     sim = person.simulation
     situation = getattr(sim, "situation_input", None) or getattr(
         sim, "_ltss_builder_input", None
     )
-    people = situation.get("people", {}) if situation else {}
+    people = situation.get(collection, {}) if situation else {}
     if not people or person.count % len(people):
         return np.full(person.count, None, dtype=object)
     answers = []
@@ -30,6 +30,17 @@ def reported_values(person, name, period):
         answers.append(value)
     # Axes repeat the original people in order.
     return np.tile(np.asarray(answers, dtype=object), person.count // len(people))
+
+
+def unit_values(spm_unit, name, period, calculate):
+    # A direct monthly unit input bypasses the formula for every household.
+    # Keep explicit values (including zero) and fill only the missing units.
+    values = spm_unit(name, period)
+    reported = np.not_equal(reported_values(spm_unit, name, period, "spm_units"), None)
+    if not np.any(reported) or np.all(reported):
+        return values
+    annual = reported_values(spm_unit, name, period.this_year, "spm_units")
+    return where(reported | np.not_equal(annual, None), values, calculate())
 
 
 def earnings_and_profit(person, period, parameters):
@@ -236,7 +247,7 @@ def split_family_pairs(person, year, children):
     return np.concatenate(parents), np.concatenate(others)
 
 
-def selected_coparents(person, period, children, candidates, pairs):
+def selected_coparents(person, period, children, candidates, pairs, parameters):
     """Choose one applicant across units, breaking hours ties by child then ID."""
     parent, other = pairs
     both = candidates[parent] & candidates[other]
@@ -244,7 +255,12 @@ def selected_coparents(person, period, children, candidates, pairs):
         return candidates
 
     parent, other = parent[both], other[both]
-    hours = person.spm_unit("wi_works_unsubsidized_hours", period)
+    from policyengine_us.variables.gov.states.wi.dcf.works.wi_works_unsubsidized_hours import (
+        payment_hours,
+    )
+
+    unit = person.spm_unit.reference_entity
+    hours = unit.project(payment_hours(unit, period, parameters))
     identifier = person("person_id", period.this_year)
     with_child = person.spm_unit.any(children)
     tie = where(

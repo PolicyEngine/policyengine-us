@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     dependent_children,
     qualified_applicants,
     reported_values,
+    unit_values,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
@@ -52,6 +53,11 @@ class wi_works_unsubsidized_hours(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        return payment_hours(spm_unit, period, parameters, use_input=False)
+
+
+def payment_hours(spm_unit, period, parameters, *, use_input=True):
+    def calculate():
         person = spm_unit.members
         usual_hours = person("weekly_hours_worked_before_lsr", period.this_year)
         weeks = person("weeks_worked", period.this_year)
@@ -113,3 +119,7 @@ class wi_works_unsubsidized_hours(Variable):
         parents = where(spm_unit.project(spm_unit.any(placed)), placed, parents)
         fewest_hours = spm_unit.min(where(parents, hours, np.inf))
         return where(np.isfinite(fewest_hours), fewest_hours, 0)
+
+    if use_input:
+        return unit_values(spm_unit, "wi_works_unsubsidized_hours", period, calculate)
+    return calculate()

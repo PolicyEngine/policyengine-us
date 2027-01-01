@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     earnings_and_profit,
+    unit_values,
 )
 
 
@@ -31,6 +32,14 @@ class wi_works_countable_income(Variable):
         return earned + unearned - support
 
     def formula_2011_01_01(spm_unit, period, parameters):
+        return unit_income(spm_unit, period, parameters, use_input=False)
+
+
+def unit_income(spm_unit, period, parameters, *, use_input=True):
+    if period.start.year < 2011:
+        return spm_unit("wi_works_countable_income", period)
+
+    def calculate():
         person = spm_unit.members
         year = period.this_year
         member = person("wi_works_group_member", year)
@@ -61,3 +70,7 @@ class wi_works_countable_income(Variable):
             - spm_unit.sum(child_support)
         )
         return where(spm_unit("wi_works_group_is_known", year), group, whole_unit)
+
+    if use_input:
+        return unit_values(spm_unit, "wi_works_countable_income", period, calculate)
+    return calculate()

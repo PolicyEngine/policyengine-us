@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wi.dcf.works.income.wi_works_countable_income import (
+    unit_income,
+)
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     arp_applicants,
     custodial_applicants,
@@ -138,12 +141,13 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
     )
     removed = where(resolved, relatives, 0)
     size -= removed
-    unit_income = annual_cents(person.spm_unit("wi_works_countable_income", period))
+    spm_unit = person.spm_unit.reference_entity
+    totals = annual_cents(spm_unit.project(unit_income(spm_unit, period, parameters)))
     # Only countable sources can explain an entered total. A dependent's
     # earnings cannot offset the unallocated income of either unit.
     countable = where(children, child_income, adult_income)
-    extra_income = max_(unit_income - person.spm_unit.sum(countable), 0)
-    income = where(resolved, own_income + extra_income[parent], unit_income[parent])
+    extra_income = max_(totals - person.spm_unit.sum(countable), 0)
+    income = where(resolved, own_income + extra_income[parent], totals[parent])
     income += outside_income + unit_sum(where(other_known, extra_income[other], 0))
     state = person.household("state_group_str", year)[parent]
     limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
@@ -204,6 +208,7 @@ class wi_works_eligible(Variable):
             children,
             custodial & qualified & spm_unit.project(income),
             pairs,
+            parameters,
         )
         applicants = family_eligible(
             person, period, parameters, children, selected, pairs

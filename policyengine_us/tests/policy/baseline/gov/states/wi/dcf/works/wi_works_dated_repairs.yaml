@@ -239,3 +239,48 @@
       h: {<<: *two_children, state_code: WI}
   # $39,000 + $600 < 1.15 x $37,650 for five, so 12 x $653.
   output: {wi_works: [7836.0000, 0.0000, 0.0000]}
+
+- name: Unit reporting zero hours and income beside a farmer and a full-time worker
+  period: 2026
+  input: &mixed
+    people:
+      a: *farmer
+      c: *child
+      d: *reporter
+      e: *child
+      w: *worker
+      k: *child
+    marital_units:
+      <<: *single
+      d: {members: [d]}
+      e: {members: [e]}
+      w: {members: [w]}
+      k: {members: [k]}
+    tax_units: &three
+      <<: *neighbors_units
+      wk: &wk {members: [w, k]}
+    families: *three
+    spm_units:
+      ac: *ac
+      de: &zeros
+        <<: *de
+        wi_works_unsubsidized_hours: {2026-01: 0}
+        wi_works_countable_income: {2026-01: 0}
+      wk: *wk
+    households:
+      first: *home
+      second: *second
+      third: &third {<<: *wk, state_code: WI}
+  # January. $32,000 > $24,322.50, zero income and hours pay $653,
+  # and 40 hours rule out a CSJ under Manual 7.4.1.5.
+  output: {wi_works: {2026-01: [0.0000, 653.0000, 0.0000]}}
+
+- name: Full-time worker and farmer precede the unit reporting zeros
+  period: 2026
+  input:
+    <<: *mixed
+    people: {w: *worker, k: *child, a: *farmer, c: *child, d: *reporter, e: *child}
+    spm_units: {wk: *wk, ac: *ac, de: *zeros}
+    households: {third: *third, first: *home, second: *second}
+  # 40 hours, then $32,000 above the limit, then one full $653 payment.
+  output: {wi_works: {2026-01: [0.0000, 0.0000, 653.0000]}}
