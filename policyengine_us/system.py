@@ -60,8 +60,7 @@ from .tools.general import record_model_variable_classes
 from .tools.later_entries import (
     drop_deleted_entries,
     note_later_entry,
-    own_input_periods,
-    repeats_stored,
+    stored_before,
 )
 from .tools.marital_units import infer_missing_marital_units
 from .tools.only_household import put_everyone_in_only_household
@@ -855,17 +854,15 @@ def _install_ltci_multidim_hook():
             is_noop_h = is_live_rt and _is_noop_h_write(
                 sim_s, self, period, array, branch_name
             )
-            by_script = _set_by_script(sim_s, branch_name) and not repeats_stored(
-                self, branch_name, period, array
-            )
-            held = own_input_periods(self, branch_name) if by_script else None
+            by_script = _set_by_script(sim_s, branch_name)
+            before = stored_before(self, branch_name) if by_script else None
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
             # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
             if getattr(self.variable, "is_neutralized", False):
                 return res
             if by_script:
-                note_later_entry(self, branch_name, period, array, held)
+                note_later_entry(self, branch_name, period, array, before)
             if is_noop_h:
                 return res
             if is_live_rt:

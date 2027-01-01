@@ -5,14 +5,15 @@ to see for whom an amount was entered, because Core fills the blanks with
 defaults. The records don't learn of an array that a script sets later with
 ``simulation.set_input``. Such an array holds a value for everybody, so everybody
 counts as having entered one, also if it is the default. An array that a script
-read from the simulation and sets again unchanged isn't an entry.
+read from the simulation, or a copy of it, is an entry only for those whose value
+the script has changed.
 
 ``system.py`` calls these functions where it already wraps ``Holder.set_input``
 and ``Holder.delete_arrays``. It leaves out the arrays that the model sets for
 itself and those that are set for another branch. The notes are a dictionary on
 the variable's holder: for each period that an array filled, the period that the
-script named, the values and the branch. Core copies the notes with the holder,
-so a branch or clone made later starts with them.
+script named, the values, who was left as before and the branch. Core copies the
+notes with the holder, so a branch or clone made later starts with them.
 """
 
 import numpy as np
@@ -41,33 +42,43 @@ def own_input_periods(holder, branch_name):
     return stored.intersection(holder.get_input_periods(branch_name))
 
 
-def repeats_stored(holder, branch_name, period, array):
-    """Whether a script sets again the very array that it read from the simulation.
-
-    Such an array says nothing new about who entered a value. An array or list of
-    the script's own does, also if it holds the same values or if the script has
-    set it before.
+def stored_before(holder, branch_name):
+    """What the simulation holds before a script sets an array: the periods with an
+    input, and the array of each period, also if the model worked it out.
     """
-    period = _named_period(holder, period)
-    if period in getattr(holder, "_later_entries", {}):
-        return False
-    stored = holder.get_array(period, branch_name)
-    given = np.asarray(array)
-    return (
-        stored is not None
-        and np.shares_memory(given, stored)
-        and np.array_equal(given, stored)
-    )
+    arrays = {
+        when: holder.get_array(when, branch_name)
+        for _, when in holder.get_known_branch_periods()
+    }
+    return own_input_periods(holder, branch_name), arrays
 
 
-def note_later_entry(holder, branch_name, period, array, held):
+def _left_as_before(kind, array, stored, now):
+    """For whom a script's array repeats the value that the simulation held.
+
+    What a script reads has the simulation's own number format, and so has a copy.
+    There a value that didn't change says nothing new. A list, or an array in
+    another format, is the script's own and holds an entry for everybody. An array
+    that a script changed in place looks unchanged.
+    """
+    if stored is None or getattr(array, "dtype", None) != stored.dtype:
+        return np.zeros(len(now), dtype=bool)
+    same = np.asarray(now) == np.asarray(stored)
+    if kind is float:
+        # -0.0 can stand for a blank, and 0.0 is an entry then.
+        same &= np.signbit(now) == np.signbit(stored)
+    return same
+
+
+def note_later_entry(holder, branch_name, period, array, before):
     """Note the periods that an array set for ``period`` has filled.
 
-    ``held`` are the periods that had an input before. When a year is set for a
+    ``before`` is what ``stored_before`` returned. When a year is set for a
     monthly variable, Core fills only the months without an input, so a month
     that had one isn't noted. The same goes for a date, which Core reads as the
     month or year that starts there.
     """
+    held, arrays = before
     named = _named_period(holder, period)
     period = to_period(period) if named in held else named
     noted = dict(getattr(holder, "_later_entries", {}))
@@ -76,15 +87,21 @@ def note_later_entry(holder, branch_name, period, array, held):
     # written as a sum. Take its result for these.
     read_by_core = kind in (bool, int) or (kind is float and isinstance(array, str))
     for when in own_input_periods(holder, branch_name):
+        if when in held and when != period:
+            continue
+        values = now = holder.get_array(when, branch_name)
         if when == period and not read_by_core:
             values = np.array(array, ndmin=1)
             if kind is float:
                 # Core stores 32 bits. Keep the script's own numbers.
                 values = values.astype(np.float64)
-            noted[when] = period, values, branch_name
-        elif when == period or when not in held:
-            values = holder.get_array(when, branch_name)
-            noted[when] = period, values, branch_name
+        left = _left_as_before(kind, array, arrays.get(when), now)
+        if when in noted:
+            # Whom an earlier array of the script gave a value keeps an entry.
+            left &= noted[when][2]
+        elif left.all():
+            continue
+        noted[when] = period, values, left, branch_name
     holder._later_entries = noted
 
 
@@ -94,12 +111,13 @@ def drop_deleted_entries(holder):
     if noted:
         stored = set(holder.get_known_branch_periods())
         holder._later_entries = {
-            when: note for when, note in noted.items() if (note[2], when) in stored
+            when: note for when, note in noted.items() if (note[3], when) in stored
         }
 
 
 def later_entry(simulation, name, period):
-    """The period that a script named for this input and its values, or None.
+    """The period that a script named for this input, its values and who was left
+    as before, or None.
 
     An array that the model sets on a branch leaves the note as it is.
     """
@@ -107,4 +125,4 @@ def later_entry(simulation, name, period):
     get_holder = getattr(simulation, "get_holder", None)
     holder = get_holder and get_holder(name)
     note = getattr(holder, "_later_entries", {}).get(period)
-    return note and note[:2]
+    return note and note[:3]

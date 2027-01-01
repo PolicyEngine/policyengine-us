@@ -498,7 +498,7 @@ def test_a_reloaded_snapshot_enters_nothing():
     np.testing.assert_allclose(countable_income(simulation), [0])
     # What a script sets after the reload is an entry: $12,000 / 12 = $1,000.
     simulation = reloaded()
-    simulation.set_input(SCHOOL, YEAR, np.array([False, False]))
+    simulation.set_input(SCHOOL, YEAR, [False, False])
     np.testing.assert_allclose(countable_income(simulation), [1_000])
 
 
@@ -691,7 +691,7 @@ def test_answers_read_and_set_again_unchanged_in_delaware():
     np.testing.assert_allclose(simulation.calculate("de_poc", MONTHS[0]), [1_105, 0])
 
 
-@pytest.mark.parametrize("answers", [[False] * 6, np.zeros(6, dtype=bool)])
+@pytest.mark.parametrize("answers", [[False] * 6, np.zeros(6)])
 def test_a_scripts_own_answers_count_if_the_simulation_holds_the_same(answers):
     simulation = two_families_with_a_working_teenager()
     assert simulation.calculate(SCHOOL, YEAR).tolist() == [False] * 6
@@ -700,6 +700,107 @@ def test_a_scripts_own_answers_count_if_the_simulation_holds_the_same(answers):
     # the limit.
     assert who_entered(simulation, SCHOOL) == [True] * 6
     np.testing.assert_allclose(simulation.calculate("de_poc", MONTHS[0]), [0, 0])
+
+
+# --- A copy of an array that the script read --------------------------------------
+
+
+@pytest.mark.parametrize("copied", [True, False])
+def test_a_copy_set_again_unchanged_in_delaware(copied):
+    simulation = two_families_with_a_working_teenager()
+    answers = simulation.calculate(SCHOOL, YEAR)
+    # A new array with the same numbers in the same format can't be told from a copy.
+    answers = answers.copy() if copied else np.zeros(6, dtype=bool)
+    simulation.set_input(SCHOOL, YEAR, answers)
+    assert who_entered(simulation, SCHOOL) == [False] * 5 + [True]
+    np.testing.assert_allclose(simulation.calculate("de_poc", MONTHS[0]), [1_105, 0])
+
+
+@pytest.mark.parametrize("person", [5, 2])
+def test_a_copy_enters_a_value_only_where_it_changes_one_in_delaware(person):
+    simulation = two_families_with_a_working_teenager()
+    answers = simulation.calculate(SCHOOL, YEAR).copy()
+    answers[person] = True
+    simulation.set_input(SCHOOL, YEAR, answers)
+    # One teenager is in school now. The first one is taken for a pupil with and
+    # without an answer, and the second one was entered as out of school.
+    assert who_entered(simulation, SCHOOL) == [False] * 2 + [
+        person == 2,
+        False,
+        False,
+        True,
+    ]
+    second = 1_105 if person == 5 else 0
+    payments = simulation.calculate("de_poc", MONTHS[0])
+    np.testing.assert_allclose(payments, [1_105, second])
+
+
+@pytest.mark.parametrize("parent_answer", [None, False])
+@pytest.mark.parametrize("changed", [None, 0, 1])
+def test_a_copy_in_one_family_in_delaware(parent_answer, changed):
+    simulation = working_teen(parent_answer)
+    answers = simulation.calculate(SCHOOL, YEAR).copy()
+    if changed is not None:
+        answers[changed] = True
+    simulation.set_input(SCHOOL, YEAR, answers)
+    # The child of 15 has no answer of its own, or is in school.
+    assert who_entered(simulation, SCHOOL) == [
+        parent_answer is False or changed == 0,
+        changed == 1,
+    ]
+    np.testing.assert_allclose(countable_income(simulation), [0])
+
+
+def test_a_copy_after_the_scripts_own_answers_in_delaware():
+    simulation = working_teen()
+    simulation.set_input(SCHOOL, YEAR, [False, False])
+    answers = simulation.calculate(SCHOOL, YEAR).copy()
+    answers[0] = True
+    simulation.set_input(SCHOOL, YEAR, answers)
+    # The script has said that the child isn't in school: $12,000 / 12 = $1,000.
+    assert who_entered(simulation, SCHOOL) == [True, True]
+    np.testing.assert_allclose(countable_income(simulation), [1_000])
+
+
+@pytest.mark.parametrize("order", [1, -1])
+@pytest.mark.parametrize("read", [MONTHS[0], YEAR])
+def test_a_copy_of_monthly_pay_in_kentucky(order, read):
+    homes = [
+        {"parent": {"age": {YEAR: 35}}, "child": {"age": {YEAR: 5}}},
+        {
+            "parent": {"age": {YEAR: 35}, WAGES: {YEAR: 12_000}},
+            "child": {"age": {YEAR: 5}},
+        },
+    ][::order]
+    simulation = Simulation(situation=families("KY", *homes))
+    pay = simulation.calculate(EARNED, read).copy()
+    first, second = (0, 2) if order == 1 else (2, 0)
+    pay[first] = 300 if read != YEAR else 3_600
+    simulation.set_input(EARNED, read, pay)
+    january = to_period(MONTHS[0])
+    # The second parent has no entry, so the $12,000 / 12 of wages count.
+    assert who_entered(simulation, EARNED, january) == [n == first for n in range(4)]
+    result = simulation.calculate("ky_ktap_gross_earned_income", january)
+    expected = [0] * 4
+    expected[first], expected[second] = 300, 1_000
+    np.testing.assert_allclose(result, expected)
+
+
+def test_a_copy_leaves_a_year_in_the_records_a_year_in_illinois():
+    january = MONTHS[0]
+    worker = {
+        "age": {YEAR: 40},
+        "il_hbwd_eligible": {january: True},
+        "il_hbwd_countable_unearned_income": {january: 0},
+    }
+    yearly = worker | {HBWD_EARNINGS: {YEAR: 3_011.99}}
+    simulation = Simulation(situation=families("IL", {"one": yearly}, {"two": worker}))
+    pay = simulation.calculate(HBWD_EARNINGS, january).copy()
+    pay[1] = 400
+    simulation.set_input(HBWD_EARNINGS, january, pay)
+    # $3,011.99 a year is under $251 x 12 = $3,012, where the premium of $6 starts.
+    np.testing.assert_allclose(_hbwd_cents(simulation), [301_199, 480_000])
+    np.testing.assert_allclose(simulation.calculate("il_hbwd_premium", january), [0, 6])
 
 
 def test_an_array_that_a_script_changes_and_sets_again_holds_its_new_numbers():

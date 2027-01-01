@@ -31,11 +31,11 @@ def hbwd_input_cents(population, name, month, calculated, *, project=False):
         # Flat inputs have no row metadata. A monthly cent amount round-trips
         # through Core's float32 storage, but a fractional share may not.
         yearly = (cents / MONTH_TO_YEAR_CENTS).astype(np.float32) != stored
-    elif later:
-        # A script set this amount after the build, for the month or its year.
-        yearly = later[0] != month
     else:
         yearly = np.array([value is not None for value in annual])
+        if later:
+            # A script set the others after the build, for the month or its year.
+            yearly = np.where(later[2], yearly, later[0] != month)
     cents = np.where(yearly, np.rint(stored * MONTH_TO_YEAR_CENTS), cents)
     if project:
         supplied = population.project(supplied)
