@@ -260,8 +260,8 @@
 # SSDI: 500 - 25 = 475.
 # The count of 1,378.88 is above the 1,330 limit, and 100 a month of expenses bring
 # it to 1,278.88 (435.121(e)(5)). Covered only after that spenddown, this SSI
-# recipient may choose the program under 89 Ill. Adm. Code 120.510(c). Its premium
-# takes the 25 off wages: earned 878.88 and unearned 500 give 38 a month, 456 a year.
+# recipient may choose the program under 89 Ill. Adm. Code 120.510(c). The premium is
+# left out: 120.510(n)(1) uses gross unearned income, and whether SSI counts is open.
 - name: Case 17, an SSI recipient who needs a spenddown keeps the buy-in.
   period: 2026
   absolute_error_margin: 0.01
@@ -281,7 +281,6 @@
     medicaid_category: SSI_RECIPIENT
     il_hbwd_eligible:
       2026-01: true
-    medicaid_premium: 456
 
 # Reported SSI is the only regular coverage: no SSI disability criteria are supplied,
 # so the aged, blind and disabled group is closed, and the adult group leaves out SSI
@@ -356,3 +355,23 @@
       2026-01: 1_403.09
     il_hbwd_eligible:
       2026-01: true
+
+# Case 20's worker with SSI from July on. 1,269.82 a month is within the 1,330 limit,
+# so 89 Ill. Adm. Code 120.510(b) bars July to December. January to June have no SSI
+# and cost 31 each, or 186. The category for the year is still SSI_RECIPIENT.
+- name: Case 23, SSI from July leaves the premium for the first six months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    is_medicare_eligible: true
+    employment_income: 18_000
+    receives_ssi: {2026-01: false, 2026-07: true}
+  output:
+    medicaid_category: SSI_RECIPIENT
+    il_hbwd_eligible:
+      2026-06: true
+      2026-07: false
+    medicaid_premium: 186
