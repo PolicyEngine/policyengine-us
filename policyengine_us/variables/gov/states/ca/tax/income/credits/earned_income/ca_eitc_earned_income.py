@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_positive_income,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -19,26 +22,51 @@ def filers_disability_pay(tax_unit, period, parameters):
     for name in ["is_tax_unit_head", "is_tax_unit_spouse"]:
         named = named | (reported(person, name, period) & person(name, period))
     # An entered status says whether two adults file as a couple. Without one,
-    # their marital units do.
+    # an entered unmarried partner does, and then their marital units.
+    partner = person("is_unmarried_partner_of_household_head", period)
     marital_unit = person.marital_unit.reference_entity.members_entity_id
     couple = marital_unit == person.tax_unit.max(where(head, marital_unit, -1))
+    # The head is part of a couple if somebody on the return shares that unit.
+    couple = where(head, tax_unit.project(tax_unit.any(couple & ~head)), couple)
+    couple = couple & ~tax_unit.project(tax_unit.any(partner))
+    joint = tax_unit.filled_array(False)
     for name in ["filing_status", "ca_filing_status"]:
         entered = reported(tax_unit, name, period)
         if entered.any():
             status = tax_unit(name, period)
-            joint = status == status.possible_values.JOINT
-            named = named | tax_unit.project(entered & joint)
+            joint = joint | (entered & (status == status.possible_values.JOINT))
             couple = where(tax_unit.project(entered), tax_unit.project(joint), couple)
-    # is_related_to_head_or_spouse is false only for a dependent.
-    related = person("is_related_to_head_or_spouse", period)
-    dependent = ~related & tax_unit.project(tax_unit.any(filer & related))
+    # Each of these entries is for a dependent of the filer. It counts if another
+    # adult is there to file, or two others on a joint return. A parent's ID
+    # doesn't say which of the two files.
+    dependent = (
+        ~person("is_related_to_head_or_spouse", period)
+        | person("is_parent_of_filer_or_spouse", period)
+        | person("is_grandparent_of_filer_or_spouse", period)
+    )
+    able = ~dependent & ~person("is_child", period)
+    others = tax_unit.sum(able)
+    shown = others > joint
+    if period.start.year > 2025:
+        # A dependent's pay stays in, as it did in 2026 before these entries were
+        # read, if the model takes the filer for a dependent and so leaves out
+        # the filer's own earnings.
+        shown = shown & tax_unit.any(able & filer)
+    dependent = dependent & tax_unit.project(shown)
     if period.start.year < 2026:
         # Of two adults who aren't a couple, either can be the filer. Only pay
         # below a dependent's gross income limit, 26 USC 152(d)(1)(B), can be
-        # a dependent's. Through 2025 it counts for the head alone.
+        # a dependent's. Through 2025 it counts for the head alone, and not for
+        # a head who is entered as the partner or has less income than that
+        # beside a filer who doesn't.
         limit = parameters(period).gov.irs.income.exemption.amount
-        head_files = tax_unit.project(tax_unit.any(head & related))
-        dependent = dependent | (~head & ~couple & head_files & (pay < limit))
+        income = dependent_positive_income(person, period, parameters)
+        files = tax_unit.any(filer & ~dependent & (income >= limit))
+        below = tax_unit.project(files) & (income < limit)
+        either_files = ~couple & tax_unit.project(others > 1)
+        dependent = dependent | (
+            either_files & (~head | partner | below) & (pay < limit)
+        )
     return tax_unit.sum(pay * (filer & (named | ~dependent)))
 
 
