@@ -1,0 +1,115 @@
+# Manual §4.3.7 counts each loss as zero. Appendix A sets a $3,151 limit
+# for two. Tier II center cost is min(8,520 / 12, 20 x 38) = $710.
+- name: A business loss cannot bring wages above the limit into eligibility.
+  period: 2026
+  input: &home
+    people:
+      mother: &business
+        person_id: 1
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 42_000
+        self_employment_income: -12_000
+      child: &child
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+    tax_units: &unit {one: {members: [mother, child]}}
+    spm_units: *unit
+    households: {one: {members: [mother, child], state_code: WV}}
+  # $42,000 / 12 = $3,500 > $3,151.
+  output: {wv_ccap: 0.0000}
+
+- name: A business loss cannot lower the fee on moderate wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &moderate {<<: *business, employment_income: 30_000}
+      child: *child
+  # $30,000 / 12 = $2,500. (710 - 20 x 7.25) x 12 = $6,780.
+  output: {wv_ccap: 6_780.0000}
+
+- name: A farm loss cannot bring high wages into eligibility.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &farm {<<: *business, self_employment_income: 0, farm_operations_income: -12_000}
+      child: *child
+  # $42,000 / 12 = $3,500 > $3,151.
+  output: {wv_ccap: 0.0000}
+
+- name: A farm loss cannot lower the fee on moderate wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &small_farm {<<: *farm, employment_income: 30_000}
+      child: *child
+  # $30,000 / 12 = $2,500. (710 - 20 x 7.25) x 12 = $6,780.
+  output: {wv_ccap: 6_780.0000}
+
+- name: Business and farm profits both count at the limit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &profit {<<: *moderate, self_employment_income: 6_000, farm_operations_income: 1_812}
+      child: *child
+  # (30,000 + 6,000 + 1,812) / 12 = 3,151. (710 - 20 x 9.25) x 12.
+  output: {wv_ccap: 6_300.0000}
+
+- name: A farm loss leaves business profit one dollar above the monthly limit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *small_farm, self_employment_income: 7_824}
+      child: *child
+  # (30,000 + 7,824 + 0) / 12 = 3,152 > 3,151.
+  output: {wv_ccap: 0.0000}
+
+- name: Business and farm losses retain their earlier treatment in 2025.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: {<<: *business, farm_operations_income: -6_000}
+      child: *child
+  # Preserve (42,000 - 12,000 - 6,000) / 12 before the documented year.
+  output: {wv_ccap_countable_income: {2025-12: 2_000.0000}}
+
+- name: Business and farm losses beside an unrelated profitable family.
+  period: 2026
+  input: &batch
+    people: {a: *business, b: *child, c: *moderate, d: *child, e: *profit, f: *child, g: *farm, h: *child, i: *small_farm, j: *child}
+    tax_units: &units
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+      five: {members: [i, j]}
+    spm_units: *units
+    households:
+      one: {members: [a, b], state_code: WV}
+      two: {members: [c, d], state_code: WV}
+      three: {members: [e, f], state_code: WV}
+      four: {members: [g, h], state_code: WV}
+      five: {members: [i, j], state_code: WV}
+  # $3,500 exceeds $3,151. At $2,500 and $3,151 subtract 20 x $7.25
+  # and 20 x $9.25 respectively from $710, then multiply by 12.
+  output: {wv_ccap: [0.0000, 6_780.0000, 6_300.0000, 0.0000, 6_780.0000]}
+
+- name: The same five families in reverse order retain their separate awards.
+  period: 2026
+  input:
+    <<: *batch
+    people: {a: *small_farm, b: *child, c: *farm, d: *child, e: *profit, f: *child, g: *moderate, h: *child, i: *business, j: *child}
+  # (710 - 145) x 12, zero above $3,151, and (710 - 185) x 12 at the limit.
+  output: {wv_ccap: [6_780.0000, 0.0000, 6_300.0000, 6_780.0000, 0.0000]}

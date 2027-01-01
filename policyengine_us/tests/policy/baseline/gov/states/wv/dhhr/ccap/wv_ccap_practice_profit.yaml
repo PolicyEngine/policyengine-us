@@ -66,13 +66,13 @@
   # ($30,000 + 0) / 12 = $2,500. (710 - 20 x 7.25) x 12.
   output: {wv_ccap: 6_780.0000}
 
-- name: Case 5, the existing treatment of other business losses remains.
+- name: Case 5, another business loss cannot offset practice profit.
   period: 2026
   input:
     <<: *home
     people: {mother: {<<: *low, self_employment_income: -12_000}, child: *care}
-  # ($30,000 - $12,000) / 12 = $1,500 pending a separate §4.3.7 fix.
-  output: {wv_ccap_countable_income: {2026-06: 1_500.0000}}
+  # Manual §4.3.7 counts the loss as zero. ($30,000 + $0) / 12 = $2,500.
+  output: {wv_ccap_countable_income: {2026-06: 2_500.0000}}
 
 - name: Case 6, both named parents live with the child.
   period: 2026
