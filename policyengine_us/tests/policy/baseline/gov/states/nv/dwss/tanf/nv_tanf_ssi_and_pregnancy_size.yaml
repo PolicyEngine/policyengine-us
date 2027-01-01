@@ -593,3 +593,240 @@
     households: {h2: *full_time_home, h1: *k12_home}
   output:
     nv_tanf: [320, 320]
+
+- name: A grandmother on SSI who raises a grandchild alone keeps the older size
+  period: 2026-01
+  input: &kinship
+    <<: *two
+    people:
+      p: &grandmother {age: {"2026": 70}}
+      b: &grandchild {age: {"2026": 7}}
+    marital_units:
+      mp: {members: [p]}
+      mb: {members: [b]}
+  output:
+    # The model works out her SSI. A-332, item 1, makes her the payee, and C-140 pays
+    # $418 for one child with a relative. Until that is modeled, $320 stays.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
+
+- name: A grandmother on SSI who raises two grandchildren alone
+  period: 2026-01
+  input:
+    <<: *separate
+    people: {p: *grandmother, a: *older, b: *grandchild}
+  output:
+    # C-140 pays $478 for two children. Until that is modeled, $386 stays.
+    nv_tanf: 386
+
+- name: Somebody on SSI who is 44 years older than the child counts as the parent
+  period: 2026-01
+  input:
+    <<: *two
+    people: {p: {age: {"2026": 51}, receives_ssi: true}, b: *grandchild}
+  output:
+    # A-332, item 1: a parent on SSI is out of the case, one child gets $254.
+    nv_tanf: 254
+
+- name: Somebody on SSI who is 45 years older than the child counts as a relative
+  period: 2026-01
+  input:
+    <<: *two
+    people: {p: {age: {"2026": 52}, receives_ssi: true}, b: *grandchild}
+  output:
+    nv_tanf: 320
+
+- name: The parent ids show that an older person on SSI is the parent
+  period: 2026-01
+  input:
+    <<: *two
+    people:
+      p: {age: {"2026": 60}, receives_ssi: true, person_id: {"2026": 1}}
+      b: {age: {"2026": 7}, person_id: {"2026": 2}, parent_1_id: {"2026": 1}}
+  output:
+    nv_tanf: 254
+
+- name: An aunt on SSI who is entered as having no support duty
+  period: 2026-01
+  input:
+    <<: *two
+    people:
+      p: {age: {"2026": 30}, receives_ssi: true, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      b: *grandchild
+  output:
+    nv_tanf: 320
+
+- name: A grown grandchild at home doesn't make a grandmother on SSI leave the size
+  period: 2026-01
+  input:
+    <<: *separate
+    people: {p: *grandmother, a: {age: {"2026": 18}}, b: *younger}
+  output:
+    # 18 - 8 = 10 years older, too few for a parent. The size stays at three.
+    nv_tanf: 386
+
+- name: A grandmother and a grandchild who are both on SSI get nothing
+  period: 2026-01
+  input:
+    <<: *kinship
+    people: {p: *grandmother, b: *recipient}
+  output:
+    nv_tanf_eligible: false
+    nv_tanf: 0
+
+- name: A grandmother on SSI beside a parent on SSI
+  period: 2026-01
+  input:
+    people: {g: *grandmother, c: *grandchild, p: *ssi_parent, b: *younger}
+    marital_units: &each_alone
+      mg: {members: [g]}
+      mc: {members: [c]}
+      mp: {members: [p]}
+      mb: {members: [b]}
+    spm_units:
+      s1: &raised_by_grandmother {members: [g, c]}
+      s2: &raised_by_parent {members: [p, b]}
+    households:
+      h1: &grandmother_home {members: [g, c], state_code: {"2026": NV}}
+      h2: &parent_home {members: [p, b], state_code: {"2026": NV}}
+  output:
+    # The grandmother still counts, the parent doesn't.
+    nv_tanf: [320, 254]
+
+- name: The grandmother and the parent in the other order
+  period: 2026-01
+  input:
+    people: {p: *ssi_parent, b: *younger, g: *grandmother, c: *grandchild}
+    marital_units: *each_alone
+    spm_units: {s2: *raised_by_parent, s1: *raised_by_grandmother}
+    households: {h2: *parent_home, h1: *grandmother_home}
+  output:
+    nv_tanf: [254, 320]
+
+- name: A child whose first SSI payment comes in January, with no SSI entered for December
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b: &from_january {age: {"2026": 8}, receives_ssi: {2025-12: false, 2026-01: true, 2026-02: true}}
+  output:
+    # A-332, item 5: three people in January ($386), two from February ($320).
+    nv_tanf: {2026-01: 386, 2026-02: 320}
+
+- name: A child who already had SSI in December is out of the case in January
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b: {age: {"2026": 8}, receives_ssi: {2025-12: true, 2026-01: true}}
+  output:
+    nv_tanf: 320
+
+- name: An entry for December counts only for the person who has it
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: {<<: *parent, receives_ssi: {2025-12: false, 2026-01: false}}
+      a: *older
+      b: {age: {"2026": 8}, receives_ssi: {2026-01: true}}
+  output:
+    # Nobody entered December for the child, so its SSI counts as paid before.
+    nv_tanf: 320
+
+- name: December entered in one of two homes
+  period: 2026-01
+  input:
+    people:
+      p1: *parent
+      a1: *older
+      b1: *from_january
+      p2: *parent
+      a2: *older
+      b2: *recipient
+    spm_units:
+      s1: &from_january_case {members: [p1, a1, b1]}
+      s2: &earlier_case {members: [p2, a2, b2]}
+    households:
+      h1: &from_january_home {members: [p1, a1, b1], state_code: {"2026": NV}}
+      h2: &earlier_home {members: [p2, a2, b2], state_code: {"2026": NV}}
+  output:
+    nv_tanf: [386, 320]
+
+- name: The same two homes with December entered in the second
+  period: 2026-01
+  input:
+    people:
+      p2: *parent
+      a2: *older
+      b2: *recipient
+      p1: *parent
+      a1: *older
+      b1: *from_january
+    spm_units: {s2: *earlier_case, s1: *from_january_case}
+    households: {h2: *earlier_home, h1: *from_january_home}
+  output:
+    nv_tanf: [320, 386]
+
+- name: A pregnant woman on SSI beside a home that enters the age for the month
+  period: 2026-09
+  input:
+    people:
+      m1: *paid_mother
+      h1: *husband
+      p: {age: {"2026": 35}, age_in_month: {2026-09: 35}}
+      c: {age: {"2026": 6}, age_in_month: {2026-09: 6}}
+    marital_units: &couple_and_two
+      c1: {members: [m1, h1]}
+      mp: {members: [p]}
+      mc: {members: [c]}
+    spm_units:
+      s1: *ssi_couple
+      s2: &monthly_age_case {members: [p, c]}
+    households:
+      h1: *ssi_home
+      h2: &monthly_age_home {members: [p, c], state_code: {"2026": NV}}
+  output:
+    # The entry leaves her and her husband at zero years for the month. They are no
+    # children, so nobody is left to aid.
+    nv_tanf: [0, 320]
+
+- name: The home that enters the age for the month comes first
+  period: 2026-09
+  input:
+    people:
+      p: {age: {"2026": 35}, age_in_month: {2026-09: 35}}
+      c: {age: {"2026": 6}, age_in_month: {2026-09: 6}}
+      m1: *paid_mother
+      h1: *husband
+    marital_units: *couple_and_two
+    spm_units: {s2: *monthly_age_case, s1: *ssi_couple}
+    households: {h2: *monthly_age_home, h1: *ssi_home}
+  output:
+    nv_tanf: [320, 0]
+
+- name: A grandmother on SSI beside a home that enters the age for the month
+  period: 2026-09
+  input:
+    people:
+      g: *grandmother
+      b: *grandchild
+      p: {age: {"2026": 35}, age_in_month: {2026-09: 35}}
+      c: {age: {"2026": 6}, age_in_month: {2026-09: 6}}
+    marital_units:
+      mg: {members: [g]}
+      mb: {members: [b]}
+      mp: {members: [p]}
+      mc: {members: [c]}
+    spm_units:
+      s1: &relative_case {members: [g, b]}
+      s2: *monthly_age_case
+    households:
+      h1: {<<: *relative_case, state_code: {"2026": NV}}
+      h2: *monthly_age_home
+  output:
+    nv_tanf: [320, 320]

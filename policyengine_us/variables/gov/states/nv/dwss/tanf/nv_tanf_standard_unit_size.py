@@ -3,8 +3,19 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
+    NVTANFSupportStatus,
     nv_tanf_on_ssi,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+)
+
+# Without an entry, somebody at least this many years older than the youngest child
+# is taken for a grandparent or another relative. An imputation, not a policy rule.
+RELATIVE_AGE_GAP = 45
 
 
 class nv_tanf_meets_immigration_requirement(Variable):
@@ -52,7 +63,9 @@ class nv_tanf_standard_unit_size(Variable):
     documentation = (
         "Use the same person-level immigration decision as eligibility. "
         "The minimum of one applies only to the standards tables. "
-        "From November 2024, exclude people receiving SSI. "
+        "From November 2024, exclude people receiving SSI, except a grandparent "
+        "or another relative who raises the children without a parent: the higher "
+        "amounts for children with a relative aren't modeled. "
         "From that month, before a birth, count only the pregnant woman "
         "if the family has no child, in the case or outside it, and nobody else "
         "has income, before any deduction."
@@ -89,8 +102,11 @@ class nv_tanf_standard_unit_size(Variable):
         minor = person("age_in_month", period) < limit
         excluded |= minor & ~person("nv_tanf_is_assistance_unit_member", period)
         on_ssi = nv_tanf_on_ssi(person, period)
-        excluded |= on_ssi
         if period.start >= (2024, 11, 1):
+            # A-332, item 1: a relative on SSI is only the payee, and C-140 then sets
+            # higher amounts, $418 for one child. Keep the size until they are modeled.
+            raises = nv_tanf_relative_raises_children(person, period, parameters)
+            excluded |= on_ssi & ~raises
             # A-322: before the birth only the needs of the pregnant woman count.
             pregnant = person("is_pregnant", year)
             income = person("nv_tanf_gross_earned_income", period) + person(
@@ -112,13 +128,39 @@ def nv_tanf_rests_on_pregnancy(spm_unit, period, parameters):
     """Whether somebody is pregnant and no child lives in the home."""
     person = spm_unit.members
     year = period.this_year
-    # A-323: a child is under 18, or 18 and in high school. A-330, item 7: parents
-    # stay in the case if their only child is outside it because of SSI.
+    # A-330, item 7: parents stay in the case if their only child is outside it
+    # because of SSI.
+    child = nv_tanf_is_child(person, period, parameters)
+    return spm_unit.any(person("is_pregnant", year)) & ~spm_unit.any(child)
+
+
+def nv_tanf_is_child(person, period, parameters):
+    # A-323: a child is under 18, or 18 and in high school full time. Whether an
+    # 18-year-old goes part-time isn't asked here.
+    year = period.this_year
     pupil = person("is_in_secondary_school", year) | person("is_in_k12_school", year)
     limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    age_limit = where(pupil, limit.student, limit.non_student)
-    child = person("age_in_month", period) < age_limit
-    return spm_unit.any(person("is_pregnant", year)) & ~spm_unit.any(child)
+    # Another home's entry for age_in_month leaves everybody else at zero.
+    age = each_age_in_month(person, period)
+    return age < where(pupil, limit.student, limit.non_student)
+
+
+def nv_tanf_relative_raises_children(person, period, parameters):
+    """Whether somebody is a relative who raises the children without a parent.
+
+    Nobody has to enter how an adult is related to a child. So the age decides,
+    unless nv_tanf_support_status, parent ids or a count of own children do.
+    """
+    age = each_age_in_month(person, period)
+    child = nv_tanf_is_child(person, period, parameters)
+    years_older = age - person.spm_unit.min(where(child, age, np.inf))
+    status = person("nv_tanf_support_status", period)
+    relative = (status == NVTANFSupportStatus.OUTSIDE_NO_DUTY) | (
+        years_older >= RELATIVE_AGE_GAP
+    )
+    relative &= ~child & ~person("nv_tanf_is_obligated_parent", period)
+    may_be_parent = ~child & ~relative & (years_older >= PARENT_AGE_GAP)
+    return relative & ~person.spm_unit.any(may_be_parent)
 
 
 def nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters):

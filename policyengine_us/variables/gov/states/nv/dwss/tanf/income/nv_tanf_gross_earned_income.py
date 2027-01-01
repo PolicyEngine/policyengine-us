@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -125,13 +128,14 @@ def nv_tanf_on_ssi(person, period):
     if period.start < (2024, 11, 1):
         return np.zeros(person.count, dtype=bool)
     on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-    if period.start.month == 1:
-        # No entry shows whether SSI was already paid in the year before.
-        return on_ssi
     # A-332, item 5: "ineligibility begins the first month following the recipient's
     # actual receipt of the SSI payment", so the month of the first payment counts.
     month = period.last_month
-    return on_ssi & ((person("ssi", month) > 0) | person("receives_ssi", month))
+    paid_before = person("receives_ssi", month)
+    if period.start.month == 1:
+        # Entries for one year don't show December. Then SSI counts as paid before.
+        return on_ssi & (paid_before | ~reported(person, "receives_ssi", month))
+    return on_ssi & (paid_before | (person("ssi", month) > 0))
 
 
 class nv_tanf_gross_earned_income(Variable):
