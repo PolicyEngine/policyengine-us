@@ -1,6 +1,7 @@
 import numpy as np
 from policyengine_core.periods import instant
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported as has_entry
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -40,6 +41,21 @@ class nv_tanf_dependent_care_deduction(Variable):
 
         reported = person("nv_tanf_qualified_dependent_care_expenses", period)
         childcare = max_(person("pre_subsidy_childcare_expenses", period), 0)
+        # An itemized charge, even zero, suppresses the default split of
+        # pooled bills in other homes. Restore it only where charges are absent.
+        year = period.this_year
+        if nv_tanf_has_input(person, "pre_subsidy_childcare_expenses", year):
+            itemized = has_entry(person, "pre_subsidy_childcare_expenses", year)
+            pooled = ~spm_unit.any(itemized)
+            if pooled.any():
+                shares = person("shares_childcare_bill", year)
+                bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+                share = max_(bill, 0) / max_(spm_unit.sum(shares), 1)
+                childcare = where(
+                    spm_unit.project(pooled) & shares,
+                    spm_unit.project(share),
+                    childcare,
+                )
         out_of_pocket = childcare
         if childcare.any():
             out_of_pocket = nv_tanf_childcare_after_reimbursement(
@@ -82,18 +98,35 @@ class nv_tanf_dependent_care_deduction(Variable):
 
 def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare, reported):
     year = period.this_year
+    general = has_entry(spm_unit, "child_care_subsidies", year)
+    nevada = has_entry(spm_unit, "nv_child_care_subsidies", year)
+    entered = general | nevada
+    person = spm_unit.members
+    estimated = childcare
+    if not entered.all():
+        # CCDP pays only the children covered this month. Keep each child's
+        # share on that bill even if a reported net cost replaces the estimate.
+        covered = person("nv_ccdp_eligible_child", period)
+        if period.start >= instant("2024-07-01"):
+            covered = person("nv_ccdp_qualified_child", period)
+        bills = childcare * covered
+        total = spm_unit.sum(bills)
+        payment = min_(max_(spm_unit("nv_ccdp", period), 0), total)
+        share = bills / spm_unit.project(where(total > 0, total, 1))
+        estimated = max_(childcare - spm_unit.project(payment) * share, 0)
+        if not entered.any():
+            return estimated
+
     # A positive net cost shows how much of that bill was reimbursed. Zero can
     # also mean care that doesn't qualify, so it shows nothing.
     settled = reported > 0
-    if nv_tanf_has_input(spm_unit, "child_care_subsidies", year):
-        reimbursement = spm_unit("child_care_subsidies", period)
-    elif nv_tanf_has_input(spm_unit, "nv_child_care_subsidies", year):
+    reimbursement = np.zeros(spm_unit.count)
+    if nevada.any():
         reimbursement = spm_unit("nv_child_care_subsidies", period)
-    else:
-        # The estimate covers CCDP-eligible children only, so a net cost
-        # frees none of it for the other bills.
-        reimbursement = spm_unit("nv_ccdp", period)
-        settled = np.zeros_like(settled)
+    if general.any():
+        reimbursement = where(
+            general, spm_unit("child_care_subsidies", period), reimbursement
+        )
     shown = spm_unit.sum(settled * max_(childcare - reported, 0))
     reimbursement = max_(reimbursement - shown, 0)
     childcare = where(settled, 0, childcare)
@@ -108,7 +141,8 @@ def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare, reported)
         covered, 0, spm_unit.project(first)
     )
     share = childcare / where(cost > 0, cost, 1)
-    return max_(childcare - max_(payment, 0) * share, 0)
+    remaining = max_(childcare - max_(payment, 0) * share, 0)
+    return where(spm_unit.project(entered), remaining, estimated)
 
 
 def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
@@ -120,18 +154,28 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     person = spm_unit.members
     year = period.this_year
     adult = person("age_in_month", period) >= adult_age
+    passive = max_(person("passive_partnership_s_corp_income", year), 0)
     works = (
         (person("employment_income_before_lsr", year) > 0)
         | (person("self_employment_income_before_lsr", year) != 0)
         | (person("sstb_self_employment_income_before_lsr", year) != 0)
         | (person("tanf_gross_earned_income", period) != 0)
         | (person("weekly_hours_worked_before_lsr", year) > 0)
+        | (person("farm_operations_income", year) != 0)
+        | (person("partnership_income", year) > passive)
+        | (person("partnership_self_employment_net_earnings", year) != 0)
+        | (person("monthly_hours_worked", year) > 0)
+        | (person("hours_worked_last_week", year) > 0)
+        | person("is_in_work_program", period)
+        | (person("weekly_snap_work_program_hours", year) > 0)
     )
     studies = (
         person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)
         | person("is_in_secondary_school", year)
+        | person("technical_institution_student", year)
+        | person("four_year_college_student", year)
     )
     unable = (
         person("is_disabled", year)
