@@ -55,3 +55,56 @@
     # Only the donor loses the 2,000 used on Schedule A.
     id_itemizes: [true, false]
     id_long_term_care_premiums_subtraction: [2_600.0000, 4_600.0000]
+
+- name: Itemizer with fewer Idaho qualifying premiums than Schedule A health premiums
+  period: 2025
+  input:
+    people:
+      a: &insured
+        age: 62
+        medical_expense_health_insurance_premiums: 2_000
+        other_medical_expenses: 1_000
+        long_term_health_insurance_premiums: 4_000
+    tax_units:
+      first: &limited
+        members: [a]
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        self_employed_health_insurance_ald: 1_000
+        id_qualified_health_insurance_premiums: 500
+    households:
+      one: &home_a {members: [a], state_code: ID}
+  output:
+    # Line 6 = 2,000 - 1,000 + 4,000 + 1,000 - 40,000 * 7.5% = 3,000.
+    # Line 8 = 1,000. Line 15 = 4,000 - (3,000 - 1,000).
+    id_health_insurance_premiums_itemized_overlap: 500.0000
+    id_long_term_care_premiums_subtraction: 2_000.0000
+
+- name: Itemizer with limited qualifying premiums before one with the full amount
+  period: 2025
+  input:
+    people: {a: *insured, b: *insured}
+    tax_units:
+      first: *limited
+      second: &full
+        <<: *limited
+        members: [b]
+        id_qualified_health_insurance_premiums: 1_000
+    households:
+      one: *home_a
+      two: &home_b {members: [b], state_code: ID}
+  output:
+    # Only the health subtraction overlap is limited to 500 on the first return.
+    id_health_insurance_premiums_itemized_overlap: [500.0000, 1_000.0000]
+    id_long_term_care_premiums_subtraction: [2_000.0000, 2_000.0000]
+
+- name: Itemizer with full qualifying premiums before one with a lower amount
+  period: 2025
+  input:
+    people: {b: *insured, a: *insured}
+    tax_units: {first: *full, second: *limited}
+    households: {one: *home_b, two: *home_a}
+  output:
+    # Both returns use the same 1,000 on line 8.
+    id_health_insurance_premiums_itemized_overlap: [1_000.0000, 500.0000]
+    id_long_term_care_premiums_subtraction: [2_000.0000, 2_000.0000]

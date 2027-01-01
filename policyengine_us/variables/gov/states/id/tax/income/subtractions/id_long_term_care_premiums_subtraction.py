@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.states.id.tax.income.subtractions.id_health_insurance_premiums_itemized_overlap import (
+    health_premiums_line_8,
+)
 
 
 class id_long_term_care_premiums_subtraction(Variable):
@@ -96,7 +99,7 @@ def long_term_care_amounts(tax_unit, period, parameters):
         schedule_a_care = max_(0, eligible - deducted_elsewhere)
         # Line 12 is line 6 less line 8, the amount used for health insurance.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
-        health = tax_unit("id_health_insurance_premiums_itemized_overlap", period)
+        health = health_premiums_line_8(tax_unit, period)
         available = max_(0, paid - deducted_elsewhere)
         overlap = min_(schedule_a_care, max_(0, medical - health))
         return available, min_(available, overlap)
