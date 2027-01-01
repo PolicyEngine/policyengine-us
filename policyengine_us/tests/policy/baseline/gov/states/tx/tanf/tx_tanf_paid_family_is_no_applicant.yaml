@@ -294,3 +294,73 @@
     households: {two: *h2, one: *h1}
   output:
     tx_regular_tanf: [3987, 2663]
+
+- name: A count through November holds when the child enters zero for December.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &through_november
+        age: *adult_age
+        is_tax_unit_head_or_spouse: true
+        tx_tanf_disregard_months_used: {2025-07: 0, 2025-08: 1, 2025-09: 2, 2025-10: 3, 2025-11: 4}
+        tx_tanf_gross_earned_income: &spring
+          2026-01: 120
+          2026-02: 364
+          2026-03: 364
+          2026-04: 364
+          2026-05: 364
+      child: {<<: *young, tx_tanf_disregard_months_used: {2025-12: 0}}
+  output:
+    # 364 - 120 = 244 > 163 with no deduction left. 5×331 + 3×336.
+    tx_regular_tanf: 2663
+
+- name: A count through November beside another family's December zero.
+  period: 2026
+  input:
+    people:
+      p1: *through_november
+      c1: *young
+      p2: &december_zero {age: 35, is_tax_unit_head_or_spouse: true, tx_tanf_disregard_months_used: {2025-12: 0}}
+      c2: *child
+    spm_units: {one: *one, two: *two}
+    tax_units: {one: *one, two: *two}
+    households: {one: *h1, two: *h2}
+  output:
+    # Second family receives 9×331 + 3×336.
+    tx_regular_tanf: [2663, 3987]
+
+- name: A count through November after another family's December zero.
+  period: 2026
+  input:
+    people: {p2: *december_zero, c2: *child, p1: *through_november, c1: *young}
+    spm_units: {two: *two, one: *one}
+    tax_units: {two: *two, one: *one}
+    households: {two: *h2, one: *h1}
+  output:
+    tx_regular_tanf: [3987, 2663]
+
+- name: A count of four for last January holds when the child enters zero for February.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *through_november
+        tx_tanf_disregard_months_used: {2025-01: 4}
+      child: {<<: *young, tx_tanf_disregard_months_used: {2025-02: 0}}
+  output:
+    # Four used months bar the deduction while the aid goes on. 244 > 163.
+    # 5×331 + 3×336.
+    tx_regular_tanf: 2663
+
+- name: A zero for last December without any count leaves four paid deductions.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: *adult_age, is_tax_unit_head_or_spouse: true, tx_tanf_gross_earned_income: *spring}
+      child: {<<: *young, tx_tanf_disregard_months_used: {2025-12: 0}}
+  output:
+    # 244×10% = 24.40. 331 + 4×(331 - 24) + 4×331 + 3×336.
+    tx_regular_tanf: 3891
