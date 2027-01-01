@@ -1,3 +1,13 @@
+## [2.304.5] - 2027-01-01
+
+### Fixed
+
+- For the people who file the return, the income limits for deducting traditional IRA contributions and contributing to a Roth IRA now exclude Medicaid waiver pay that is exempt from federal gross income. In 2026, a single caregiver with $90,000 in wages, including $20,000 in excluded waiver pay, a workplace retirement plan and $7,500 in traditional IRA contributions can deduct $7,500 instead of $750. That lowers annual federal income tax by $1,085.
+- From January 1, 2014, New York counts full-time students aged 19 and 20 as children for Medicaid non-filer households when their own parent ID names a parent at home. Their pay stays out of household income if they need not file and a parent or stepparent at home doesn't file or claims them on a filed return. From 2015, in every state, a tax unit without an entry for `tax_unit_is_filer` keeps its calculated filing in Medicaid household rules when another tax unit has one. In California a married 18-year-old who names two absent parents adds $11,471 to the spouse's household in the example.
+
+  Where two returns each claim one spouse of a couple living together, a younger unmarried dependent without parent IDs also counts a parent on the other return. That filer must belong to the same family, be at least 12 years older and report more children than their return claims, exactly one more than the links explain, and nobody else may fit. When nobody enters parent IDs, the married dependents keep their previous households, unless only some of the tax units have an entry for `tax_unit_is_filer`.
+
+
 ## [2.304.4] - 2027-01-01
 
 ### Fixed
