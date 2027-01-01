@@ -53,7 +53,7 @@ class ct_covered_connecticut(Variable):
         "$0 in monthly_selected_marketplace_plan_premium_proxy, including at "
         "the benchmark when the quoted prices agree with it. For partial-year "
         "coverage, entered monthly coverage-family premiums take precedence. "
-        "Premiums entered for all twelve months are not read. If any covered "
+        "Twelve monthly premiums above $0 are not read. If any covered "
         "month lacks a positive benchmark, the annual estimate applies. "
         "A cheaper plan can cost less than the credit, so the model floors "
         "the remaining premium at zero. When only some "
