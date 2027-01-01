@@ -1,0 +1,425 @@
+# For a single filer without other income, taxable income is pay less the
+# deduction and the $1,000 exemption.
+- name: Retiree aged 62 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 62, military_retirement_pay: 30_000}
+  output:
+    # $5,000 cap at 60 or older. 3.3% of $24,000.
+    in_military_retirement_deduction_person: 5_000
+    in_agi_tax: 792
+
+- name: Retiree aged 62 in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 62, military_retirement_pay: 30_000}
+  output:
+    # $5,000 cap at 60 or older. 3.3% of $24,000.
+    in_military_retirement_deduction_person: 5_000
+    in_agi_tax: 792
+
+- name: Retiree aged 62 in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 62, military_retirement_pay: 30_000}
+  output:
+    # $5,000 cap at 60 or older. 3.23% of $24,000.
+    in_military_retirement_deduction_person: 5_000
+    in_agi_tax: 775.20
+
+- name: Retiree aged 50 in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000}
+  output:
+    # Under 60, no deduction. 3.3% of $29,000.
+    in_military_retirement_deduction_person: 0
+    in_agi_tax: 957
+
+- name: Retiree aged 50 in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000}
+  output:
+    # Under 60, no deduction. 3.23% of $29,000.
+    in_military_retirement_deduction_person: 0
+    in_agi_tax: 936.70
+
+- name: Retiree aged 50 in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000}
+  output:
+    # $6,250 at any age. 3.23% of $22,750.
+    in_military_retirement_deduction_person: 6_250
+    in_agi_tax: 734.83
+
+- name: Retiree aged 50 in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000}
+  output:
+    # $6,250 + 25% of $23,750. 3.23% of $16,812.50.
+    in_military_retirement_deduction_person: 12_187.50
+    in_agi_tax: 543.04
+
+- name: Retiree aged 50 in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000}
+  output:
+    # $6,250 + 50% of $23,750. 3.23% of $10,875.
+    in_military_retirement_deduction_person: 18_125
+    in_agi_tax: 351.26
+
+- name: Retiree aged 50 in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000}
+  output:
+    # $6,250 + 75% of $23,750. 3.23% of $4,937.50.
+    in_military_retirement_deduction_person: 24_062.50
+    in_agi_tax: 159.48
+
+- name: Retiree aged 50 in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000}
+  output:
+    # $6,250 + 100% of $23,750 leaves no taxable income.
+    in_military_retirement_deduction_person: 30_000
+    in_agi_tax: 0
+
+- name: Age 59 in 2016
+  period: 2016
+  input: {state_code: IN, age: 59, military_retirement_pay: 20_000}
+  # 59 < 60 excludes all $20,000.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Age 60 in 2016
+  period: 2016
+  input: {state_code: IN, age: 60, military_retirement_pay: 20_000}
+  # At 60 the smaller of $20,000 and $5,000 qualifies.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Age 61 in 2016
+  period: 2016
+  input: {state_code: IN, age: 61, military_retirement_pay: 20_000}
+  # Above 60 the $5,000 cap binds on $20,000.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Age 59 in 2017
+  period: 2017
+  input: {state_code: IN, age: 59, military_retirement_pay: 20_000}
+  # 59 < 60 excludes all $20,000.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Age 60 in 2017
+  period: 2017
+  input: {state_code: IN, age: 60, military_retirement_pay: 20_000}
+  # At 60 the smaller of $20,000 and $5,000 qualifies.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Age 61 in 2017
+  period: 2017
+  input: {state_code: IN, age: 61, military_retirement_pay: 20_000}
+  # Above 60 the $5,000 cap binds on $20,000.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Age 59 in 2018
+  period: 2018
+  input: {state_code: IN, age: 59, military_retirement_pay: 20_000}
+  # No age limit, so the smaller of $20,000 and $6,250 qualifies.
+  output: {in_military_retirement_deduction_person: 6_250}
+
+- name: One cent below the 2017 limit
+  period: 2017
+  absolute_error_margin: 0.001
+  input: {state_code: IN, age: 62, military_retirement_pay: 4_999.99}
+  # All pay below $5,000 qualifies.
+  output: {in_military_retirement_deduction_person: 4_999.99}
+
+- name: At the 2017 limit
+  period: 2017
+  input: {state_code: IN, age: 62, military_retirement_pay: 5_000}
+  # Pay equals the $5,000 cap.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: One cent above the 2017 limit
+  period: 2017
+  input: {state_code: IN, age: 62, military_retirement_pay: 5_000.01}
+  # The $5,000 cap excludes the last cent.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: One cent below the 2018 limit
+  period: 2018
+  absolute_error_margin: 0.001
+  input: {state_code: IN, age: 50, military_retirement_pay: 6_249.99}
+  # All pay below $6,250 qualifies.
+  output: {in_military_retirement_deduction_person: 6_249.99}
+
+- name: At the 2018 limit
+  period: 2018
+  input: {state_code: IN, age: 50, military_retirement_pay: 6_250}
+  # Pay equals the $6,250 cap.
+  output: {in_military_retirement_deduction_person: 6_250}
+
+- name: One cent above the 2018 limit
+  period: 2018
+  input: {state_code: IN, age: 50, military_retirement_pay: 6_250.01}
+  # $6,250 + 0% of one cent.
+  output: {in_military_retirement_deduction_person: 6_250}
+
+- name: At the 2019 base
+  period: 2019
+  input: {state_code: IN, age: 50, military_retirement_pay: 6_250}
+  # $6,250 + 25% of zero.
+  output: {in_military_retirement_deduction_person: 6_250}
+
+- name: Four dollars above the 2019 base
+  period: 2019
+  input: {state_code: IN, age: 50, military_retirement_pay: 6_254}
+  # $6,250 + 25% of $4.
+  output: {in_military_retirement_deduction_person: 6_251}
+
+- name: Four dollars above the 2020 base
+  period: 2020
+  input: {state_code: IN, age: 50, military_retirement_pay: 6_254}
+  # $6,250 + 50% of $4.
+  output: {in_military_retirement_deduction_person: 6_252}
+
+- name: Service pay uses part of the 2016 limit
+  period: 2016
+  input: {state_code: IN, age: 62, military_service_income: 2_000, military_retirement_pay: 20_000}
+  output:
+    # $5,000 less $2,000 of service pay leaves $3,000.
+    in_military_retirement_deduction_person: 3_000
+    in_military_service_deduction: 2_000
+
+- name: Service pay exceeds the limit in the 2016 booklet example
+  period: 2016
+  input: {state_code: IN, age: 62, military_service_income: 6_000, military_retirement_pay: 1_500}
+  output:
+    # Service pay alone reaches $5,000, leaving none of the $1,500 deductible.
+    in_military_retirement_deduction_person: 0
+    in_military_service_deduction: 5_000
+
+- name: Service pay equals the 2016 limit
+  period: 2016
+  input: {state_code: IN, age: 62, military_service_income: 5_000, military_retirement_pay: 20_000}
+  output:
+    # $5,000 less $5,000 leaves zero.
+    in_military_retirement_deduction_person: 0
+    in_military_service_deduction: 5_000
+
+- name: Service and retirement limits are separate in 2018
+  period: 2018
+  input: {state_code: IN, age: 62, military_service_income: 2_000, military_retirement_pay: 20_000}
+  output:
+    # $20,000 capped at $6,250 plus all $2,000 of service pay.
+    in_military_retirement_deduction_person: 6_250
+    in_military_service_deduction: 2_000
+
+- name: Each spouse meets the age test separately in 2016
+  period: 2016
+  input:
+    people:
+      filer: {age: 62, military_retirement_pay: 10_000}
+      spouse: {age: 59, military_retirement_pay: 10_000}
+    tax_units:
+      joint: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    # Only the filer reaches 60 and gets the $5,000 maximum.
+    in_military_retirement_deduction_person: [5_000, 0]
+
+- name: Both spouses qualify in 2018
+  period: 2018
+  input:
+    people:
+      filer: {age: 62, military_retirement_pay: 10_000}
+      spouse: {age: 59, military_retirement_pay: 10_000}
+    tax_units:
+      joint: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    # Both exceed $6,250, so the joint deduction is twice that.
+    in_military_retirement_deduction_person: [6_250, 6_250]
+    in_military_retirement_deduction: 12_500
+
+- name: Surviving spouse at 60 in 2016
+  period: 2016
+  input: {state_code: IN, age: 60, is_surviving_spouse: true, military_retirement_pay_survivors: 8_000}
+  # At 60 the $5,000 cap applies to $8,000.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Surviving spouse at 59 in 2016
+  period: 2016
+  input: {state_code: IN, age: 59, is_surviving_spouse: true, military_retirement_pay_survivors: 8_000}
+  # 59 < 60 excludes all $8,000.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Surviving spouse at 59 in 2018
+  period: 2018
+  input: {state_code: IN, age: 59, is_surviving_spouse: true, military_retirement_pay_survivors: 8_000}
+  # $8,000 capped at $6,250 with no age test.
+  output: {in_military_retirement_deduction_person: 6_250}
+
+- name: Surviving spouse at 59 in 2019
+  period: 2019
+  input: {state_code: IN, age: 59, is_surviving_spouse: true, military_retirement_pay_survivors: 8_000}
+  # $6,250 + 25% of $1,750.
+  output: {in_military_retirement_deduction_person: 6_687.50}
+
+- name: Non-spouse survivor at 60 in 2016
+  period: 2016
+  input: {state_code: IN, age: 60, is_surviving_spouse: false, military_retirement_pay_survivors: 8_000}
+  # Even at 60 none of the $8,000 qualifies without spousal status.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Non-spouse survivor at 59 in 2016
+  period: 2016
+  input: {state_code: IN, age: 59, is_surviving_spouse: false, military_retirement_pay_survivors: 8_000}
+  # Neither age nor spousal status qualifies the $8,000.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Non-spouse survivor in 2018
+  period: 2018
+  input: {state_code: IN, age: 59, is_surviving_spouse: false, military_retirement_pay_survivors: 8_000}
+  # The entire $8,000 is excluded without spousal status.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Non-spouse survivor in 2019
+  period: 2019
+  input: {state_code: IN, age: 59, is_surviving_spouse: false, military_retirement_pay_survivors: 8_000}
+  # Neither the base nor the 25% applies without spousal status.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Retiree followed by an unrelated worker in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree: {age: 50, military_retirement_pay: 30_000}
+      worker: {age: 50, employment_income: 30_000}
+    tax_units:
+      first: {members: [retiree]}
+      second: {members: [worker]}
+    households:
+      one: {members: [retiree], state_code: IN}
+      two: {members: [worker], state_code: IN}
+  output:
+    # Only retired pay qualifies for $6,250. Tax is 3.23% of $22,750 and $29,000.
+    in_military_retirement_deduction_person: [6_250, 0]
+    in_agi_tax: [734.83, 936.70]
+
+- name: Worker followed by an unrelated retiree in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 50, employment_income: 30_000}
+      retiree: {age: 50, military_retirement_pay: 30_000}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [retiree]}
+    households:
+      one: {members: [worker], state_code: IN}
+      two: {members: [retiree], state_code: IN}
+  output:
+    # Wages get zero, retired pay gets $6,250. Tax is 3.23% of $29,000 and $22,750.
+    in_military_retirement_deduction_person: [0, 6_250]
+    in_agi_tax: [936.70, 734.83]
+
+- name: Retirement outside the armed forces in 2018
+  period: 2018
+  input: {state_code: IN, age: 50, military_retirement_pay: 30_000, military_retirement_pay_is_armed_forces: false}
+  # None of the $30,000 is armed forces pay.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: The 2021 excess rate remains 75 percent
+  period: 2021
+  input: {state_code: IN, age: 50, military_retirement_pay: 10_000}
+  # $6,250 + 75% of $3,750.
+  output: {in_military_retirement_deduction_person: 9_062.50}
+
+# The booklet asks for age 60 "by Dec. 31, 2016", which is 2016 less the birth
+# year. Wages of $24,000 + $5,000 - $5,000 - $1,000 = $23,000, times 3.3%.
+- name: Birth year 1954 without an age in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input: {state_code: IN, birth_year: 1954, employment_income: 24_000, military_retirement_pay: 5_000}
+  output:
+    # 2016 - 1954 = 62, so all $5,000 qualifies.
+    in_military_retirement_deduction_person: 5_000
+    in_agi_tax: 759
+
+- name: Birth year 1954 beside the default age that a website fills in
+  period: 2016
+  input: {state_code: IN, age: 40, birth_year: 1954, military_retirement_pay: 5_000}
+  # The birth year decides, 2016 - 1954 = 62.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Birth year 1956 reaches 60 in 2016
+  period: 2016
+  input: {state_code: IN, birth_year: 1956, military_retirement_pay: 20_000}
+  # 2016 - 1956 = 60, so the $5,000 cap applies to $20,000.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Birth year 1957 stays under 60 in 2016
+  period: 2016
+  input: {state_code: IN, birth_year: 1957, military_retirement_pay: 20_000}
+  # 2016 - 1957 = 59 < 60.
+  output: {in_military_retirement_deduction_person: 0}
+
+- name: Birth year 1957 reaches 60 in 2017
+  period: 2017
+  input: {state_code: IN, birth_year: 1957, military_retirement_pay: 20_000}
+  # 2017 - 1957 = 60, so the $5,000 cap applies to $20,000.
+  output: {in_military_retirement_deduction_person: 5_000}
+
+- name: Families with birth years beside families with ages in 2016
+  period: 2016
+  input:
+    people:
+      a: &born_1954 {birth_year: 1954, military_retirement_pay: 5_000}
+      b: &aged_62 {age: 62, military_retirement_pay: 5_000}
+      c: &aged_50 {age: 50, military_retirement_pay: 5_000}
+      d: &born_1960 {birth_year: 1960, military_retirement_pay: 5_000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+    households:
+      ha: {members: [a], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      hc: {members: [c], state_code: IN}
+      hd: {members: [d], state_code: IN}
+  output:
+    # Ages 62, 62, 50 and 2016 - 1960 = 56.
+    in_military_retirement_deduction_person: [5_000, 5_000, 0, 0]
+
+- name: The same families in reverse order
+  period: 2016
+  input:
+    people:
+      d: *born_1960
+      c: *aged_50
+      b: *aged_62
+      a: *born_1954
+    tax_units:
+      td: {members: [d]}
+      tc: {members: [c]}
+      tb: {members: [b]}
+      ta: {members: [a]}
+    households:
+      hd: {members: [d], state_code: IN}
+      hc: {members: [c], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      ha: {members: [a], state_code: IN}
+  output:
+    # Ages 56, 50, 62 and 62.
+    in_military_retirement_deduction_person: [0, 0, 5_000, 5_000]

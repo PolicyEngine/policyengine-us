@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    in_medicaid_facility,
+)
 from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_care_facility_type import (
     HIOSSCareFacilityType,
 )
@@ -31,11 +34,13 @@ class hi_oss_living_arrangement(Variable):
             federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
         )
         # SI SF01415.210 E assigns code Z to "a child under age 18" whose
-        # federal facility rate comes from private insurance. If Medicaid
-        # itself pays more than half, the child gets code D. An adult's
-        # federal facility rate never rests on private insurance.
+        # federal facility rate comes from private insurance, alone or together
+        # with Medicaid. Medicaid itself must pay more than half for a code D
+        # supplement. An adult's federal rate never rests on private insurance.
         age = person("age_in_month", period)
         private_insurance = (
+            in_medical_facility & ~in_medicaid_facility(person, period)
+        ) | (
             (age < 18)
             & person("ssi_private_insurance_helps_pay_majority_of_care", period)
             & ~person("ssi_medicaid_pays_majority_of_care", period)

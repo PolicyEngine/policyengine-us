@@ -14,8 +14,12 @@ class snap_gross_self_employment_income_person(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
-    label = "SNAP gross self-employment income per person"
+    label = "SNAP self-employment receipts before costs per person"
     documentation = (
+        "Enter gross receipts directly to override the estimate for this "
+        "person. Otherwise SNAP adds each business's reported tax expenses "
+        "back to its net profit. Without those expenses, profit alone is "
+        "the proxy for receipts. Household SNAP costs are never added back. "
         "Count partnership_income after subtracting positive "
         "passive_partnership_s_corp_income, assigning the passive amount "
         "to the partnership first. When the share is zero, use positive "
@@ -37,4 +41,10 @@ class snap_gross_self_employment_income_person(Variable):
         # at zero rather than netted against other members' income.
         regular = person("self_employment_income_before_lsr", period)
         sstb = person("sstb_self_employment_income_before_lsr", period)
-        return max_(regular, 0) + max_(sstb, 0) + partnership_profit(person, period)
+        regular_costs = max_(person("self_employment_tax_expenses", period), 0)
+        sstb_costs = max_(person("sstb_self_employment_tax_expenses", period), 0)
+        return (
+            max_(regular + regular_costs, 0)
+            + max_(sstb + sstb_costs, 0)
+            + partnership_profit(person, period)
+        )
