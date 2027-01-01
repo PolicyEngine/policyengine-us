@@ -11,6 +11,9 @@ from policyengine_us.model_api import (
     select,
     where,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
     sum_monthly_averages,
@@ -231,6 +234,11 @@ def payment_standard(families, period, parameters, size, no_shelter_cost=False):
     remaining = gross_rent
     if has_input_for_period(simulation, "rent", year):
         net_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+        if not has_input_for_period(simulation, "pre_subsidy_rent", year):
+            # The engine carries an earlier year's gross rent over. In a
+            # family that entered rent for this year, that rent counts.
+            entered = spm_unit.any(reported(spm_unit.members, "rent", year))
+            gross_rent = where(entered, 0, gross_rent)
         remaining = where(gross_rent == 0, net_rent, gross_rent)
         tenant_rent = where(gross_rent == 0, net_rent, tenant_rent)
 
