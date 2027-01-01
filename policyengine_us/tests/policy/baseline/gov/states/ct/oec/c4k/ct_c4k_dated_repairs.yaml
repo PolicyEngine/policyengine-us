@@ -1,0 +1,41 @@
+# RCSA 17b-749-13(a)(3). The baby alone has unpriced hours.
+# 7,200 - 0 = 8,400 - 1,200 = 7,200. Monthly 600 < 315 x 4.3.
+# No fee at 12,000. A parent paying the whole bill without a shared
+# price has 4,200 / 12 = 350 below the same cap.
+- name: Dependent parents with free care, paid care and the baby's whole bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &bills
+      a: &worker {age: 50, employment_income: 12_000}
+      m: &free {age: 21, is_tax_unit_dependent: true, own_children_in_household: 1, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      c: &baby {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      b: *worker
+      n: {<<: *free, pre_subsidy_childcare_expenses: 1_200}
+      d: *baby
+      e: *worker
+      f: {<<: *free, childcare_hours_per_week: 10, pre_subsidy_childcare_expenses: 4_200}
+      g: *baby
+    tax_units: &returns
+      free: &first {members: [a, m, c]}
+      paid: &second {members: [b, n, d]}
+      payer: &third {members: [e, f, g]}
+    spm_units:
+      free: &bill1 {<<: *first, ct_c4k_uniform_hourly_charges: true, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      paid: &bill2 {<<: *second, ct_c4k_uniform_hourly_charges: true, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      payer: *third
+    households:
+      free: &home1 {<<: *first, state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      paid: &home2 {<<: *home1, members: [b, n, d]}
+      payer: &home3 {<<: *home1, members: [e, f, g]}
+  output: {ct_c4k: [7200.0000, 7200.0000, 4200.0000]}
+
+- name: Whole bill payer before parents with paid and free care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *bills
+    tax_units: {payer: *third, paid: *second, free: *first}
+    spm_units: {payer: *third, paid: *bill2, free: *bill1}
+    households: {payer: *home3, paid: *home2, free: *home1}
+  output: {ct_c4k: [4200.0000, 7200.0000, 7200.0000]}

@@ -93,11 +93,21 @@ class ct_c4k(Variable):
         # A dependent of any age can have hours of care. Without a sign that
         # they are a parent, a charge entered for them is for that care.
         additional = dependent & has_hours
+        uniform = spm_unit("ct_c4k_uniform_hourly_charges", period.this_year)
+        # A smaller charge leaves a separate bill for the children. A parent
+        # reporting the entire bill may simply be paying for their child.
+        own_care = (
+            additional
+            & pays
+            & spm_unit.project(uniform)
+            & (charge < spm_unit.project(bill))
+        )
         itemized = (
             entered
             & ~payer
             & (
                 in_care
+                | own_care
                 | (dependent & needs_care)
                 | ((is_child | needs_care | additional) & ~pays)
             )
@@ -130,7 +140,6 @@ class ct_c4k(Variable):
 
         # A dependent of any age can have billed hours. Count those hours
         # only in the confirmed split, leaving the default estimate intact.
-        uniform = spm_unit("ct_c4k_uniform_hourly_charges", period.this_year)
         recipients = other | (additional & ~itemized)
         mixed = spm_unit.any(recipients & eligible_child) & spm_unit.any(
             recipients & ~eligible_child
