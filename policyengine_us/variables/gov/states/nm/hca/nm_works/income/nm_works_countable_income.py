@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
+)
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_eligible_group_member import (
     ineligible_noncitizen,
     support_through_noncitizen,
@@ -20,6 +23,7 @@ def nm_works_deemed_income(spm_unit, period, parameters):
     unearned = person(
         "tanf_gross_unearned_income", period
     ) - support_through_noncitizen(person, period, parameters)
+    unearned = unearned + counted_military_pension(person, period) / MONTHS_IN_YEAR
     income = max_(earned - p.work_incentive.non_member.amount, 0) + unearned
     total = spm_unit.sum(where(ineligible, income, 0))
     members = spm_unit.sum(person("nm_works_eligible_group_member", period))
