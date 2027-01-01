@@ -22,6 +22,10 @@ class taxable_disability_benefits_from_military_plan(Variable):
     )
 
     def formula(person, period, parameters):
+        # The federal income source list starts in 2010, so earlier years
+        # keep the result without disability pay.
+        if period.start.year < 2010:
+            return 0
         # A reform can take the benefits off the federal list. Then no state
         # starts from income that holds them.
         sources = parameters(period).gov.irs.gross_income.sources

@@ -113,3 +113,11 @@
         tax_exempt_disability_benefits: -5_000
   output:
     taxable_disability_benefits_from_military_plan: 0
+
+- name: Before the federal income list starts, military disability pay contributes nothing in 2009
+  period: 2009
+  input:
+    disability_benefits: 20_000
+    disability_benefits_from_military_plan: 20_000
+  output:
+    taxable_disability_benefits_from_military_plan: 0.0000

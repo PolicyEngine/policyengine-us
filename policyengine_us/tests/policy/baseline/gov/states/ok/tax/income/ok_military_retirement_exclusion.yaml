@@ -466,3 +466,43 @@
   output:
     ok_agi: 80_000
     ok_military_retirement_exclusion: 15_000
+
+- name: Before the federal income list starts, wages alone give no exclusion in 2006
+  period: 2006
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+  output:
+    ok_military_retirement_exclusion: 0.0000
+
+- name: Before the federal income list starts, wages alone give no exclusion in 2009
+  period: 2009
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+  output:
+    ok_military_retirement_exclusion: 0.0000
+
+- name: Before the federal income list starts, Oklahoma excludes 75% of $24,000 in 2008
+  period: 2008
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+    military_retirement_income: 24_000
+  output:
+    # min(24,000, max(10,000, 0.75 × 24,000)) = 18,000.
+    ok_military_retirement_exclusion: 18_000.0000
+
+- name: When the federal income list starts in 2010, Oklahoma still excludes 75% of $24,000
+  period: 2010
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+    military_retirement_income: 24_000
+  output:
+    # min(24,000, max(10,000, 0.75 × 24,000)) = 18,000.
+    ok_military_retirement_exclusion: 18_000.0000
