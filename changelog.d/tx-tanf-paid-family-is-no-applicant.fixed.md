@@ -1,1 +1,1 @@
-In Texas TANF, a family the model paid in any of the previous four months now has to pass only the recipient's income test. A parent and child with wages of $121 in January and February, $500 in March and April and $280 a month from May receive $2,631 in 2026 instead of $2,333.
+In Texas TANF, a family the model paid in any of the previous four months now has to pass only the recipient's income test. A parent and child with wages of $121 in January and February, $500 in March and April and $280 a month from May receive $2,631 in 2026 instead of $2,466.06.
