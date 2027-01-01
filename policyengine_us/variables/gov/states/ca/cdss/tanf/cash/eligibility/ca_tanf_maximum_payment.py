@@ -15,11 +15,13 @@ def is_set_directly(spm_unit, year, name):
     ) or reform_changed_variable(simulation.tax_benefit_system, name, year)
 
 
-def monthly_maximum_payment(spm_unit, month, parameters):
+def monthly_maximum_payment(spm_unit, month, parameters, one_person=False):
     """The Maximum Aid Payment in force in one month."""
     year = month.this_year
     # Per MPP 82-832.1(d), SSI/SSP recipients are excluded from the AU.
     unit_size = spm_unit("ca_tanf_assistance_unit_size", year)
+    if one_person:
+        unit_size = np.minimum(unit_size, 1)
     exempt = spm_unit("ca_tanf_exempt", year)
     return maximum_payment(spm_unit, month, parameters, unit_size, exempt)
 

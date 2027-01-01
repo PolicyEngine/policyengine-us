@@ -1,7 +1,51 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
     applied_aca_ptc_by_month,
+    monthly_values,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+
+def subsidy_by_month(tax_unit, period):
+    """Each coverage month's subsidy before take-up, starting in 2026."""
+    income = max_(tax_unit("aca_magi", period), 0)
+    ca_pct = tax_unit("ca_premium_subsidy_applicable_percentage", period)
+    months = period.get_subperiods(MONTH)
+    monthly_contribution = ca_pct * income / len(months)
+
+    benchmark = np.stack([tax_unit("aca_ptc_slcsp", month) for month in months])
+    enrolled = np.stack(
+        [
+            tax_unit("aca_ptc_coverage_family_premium_by_month", month)
+            for month in months
+        ]
+    )
+    federal_credit = applied_aca_ptc_by_month(tax_unit, period)
+    if period.start.year < 2027:
+        # The annual benchmark credit can exceed the credit for the months
+        # actually covered. Keep reported awards and smaller annual awards.
+        monthly = monthly_values(
+            tax_unit, months, "aca_ptc_before_filing_gate_by_month"
+        ).astype(np.float64)
+        total = monthly.sum(axis=0)
+        annual = tax_unit("aca_ptc", period)
+        supplied = reported(tax_unit, "aca_ptc", period)
+        if supplied.any() and not supplied.all():
+            # Core fills unreported rows beside a reported award with zero.
+            # Recover their own award and allocate any shortfall by credit.
+            calculated = tax_unit("aca_ptc_before_filing_gate", period) * tax_unit(
+                "files_return_for_aca_ptc", period
+            )
+            annual = where(supplied, annual, calculated)
+            share = np.divide(annual, total, out=np.zeros_like(total), where=total > 0)
+            federal_credit = where(supplied, federal_credit, monthly * share)
+        federal_credit = where(supplied | (annual < total), federal_credit, monthly)
+
+    # Both Program Designs (a) and (b) cap and floor each month.
+    state_assistance = min_(enrolled, max_(0, benchmark - monthly_contribution))
+    return max_(0, state_assistance - federal_credit)
 
 
 class ca_premium_subsidy(Variable):
@@ -17,8 +61,8 @@ class ca_premium_subsidy(Variable):
         # contribution toward the benchmark second lowest cost silver plan
         # from the federal residual to the lower California applicable
         # percentage, net of the federal advance premium tax credit, floored
-        # at zero. Before 2027, the benchmark SLCSP residual approximates
-        # the enrolled-plan cap. FTB reconciliation, repayment caps,
+        # at zero. From 2026 the family's enrolled premium caps each
+        # month's assistance. FTB reconciliation, repayment caps,
         # the annual appropriation cap, and advance-payment mechanics are not
         # modeled. Take-up gating is applied downstream via
         # assigned_ca_premium_subsidy (parallel to assigned_aca_ptc).
@@ -48,21 +92,5 @@ class ca_premium_subsidy(Variable):
         # Eligibility is enforced by defined_for = ca_premium_subsidy_eligible.
         return max_(0, slcsp - aca_ptc - ca_pct * income)
 
-    def formula_2027(tax_unit, period, parameters):
-        income = max_(tax_unit("aca_magi", period), 0)
-        ca_pct = tax_unit("ca_premium_subsidy_applicable_percentage", period)
-        months = period.get_subperiods(MONTH)
-        monthly_contribution = ca_pct * income / len(months)
-
-        benchmark = np.stack([tax_unit("aca_ptc_slcsp", month) for month in months])
-        enrolled = np.stack(
-            [
-                tax_unit("aca_ptc_coverage_family_premium_by_month", month)
-                for month in months
-            ]
-        )
-        federal_credit = applied_aca_ptc_by_month(tax_unit, period)
-
-        # The Final 2027 Program Design (a) and (b) cap and floor each month.
-        state_assistance = min_(enrolled, max_(0, benchmark - monthly_contribution))
-        return max_(0, state_assistance - federal_credit).sum(axis=0)
+    def formula_2026(tax_unit, period, parameters):
+        return subsidy_by_month(tax_unit, period).sum(axis=0)

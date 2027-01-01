@@ -42,6 +42,11 @@ class co_dac_eligible(Variable):
     reference = co_dac_eligible_before_rebate.reference
 
     def formula(tax_unit, period, parameters):
-        return tax_unit("co_dac_eligible_before_rebate", period) & (
-            tax_unit("co_ptc_rebate", period) == 0
-        )
+        before_rebate = tax_unit("co_dac_eligible_before_rebate", period)
+        # The credit needs a disability that is entered for it. The rebate's income
+        # test asks for state aid and with it for Medicaid and SNAP, and the choice
+        # to itemize asks for this credit in two branches. So leave the rebate out
+        # when nobody could get the credit.
+        if not before_rebate.any():
+            return before_rebate
+        return before_rebate & (tax_unit("co_ptc_rebate", period) == 0)
