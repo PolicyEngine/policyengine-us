@@ -146,3 +146,68 @@
       assigned: *bill
   output:
     sc_ccap: [4_800.0000, 0.0000]
+
+- name: A parent earning $8,000 reports TANF receipt for ten-hour care in 2023
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &receipt_home
+    people: &low_income
+      parent: &low {<<: *worker, employment_income: 8_000}
+      child: &half {<<: *full, childcare_hours_per_week: 10}
+    tax_units:
+      first: &two {members: [parent, child]}
+    spm_units:
+      first: &receipt
+        <<: *two
+        receives_tanf: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      first: &small {<<: *home, members: [parent, child]}
+  output:
+    # TANF permits ten hours and waives the fee. $140 x 52 = $7,280.
+    sc_ccap: 7_280.0000
+    sc_ccap_copay: 0.0000
+
+- name: A family denying enrollment despite reported receipt has ten hours
+  period: 2023
+  input:
+    <<: *receipt_home
+    spm_units:
+      first: {<<: *receipt, is_tanf_enrolled: false}
+  output:
+    # Without enrollment, ten hours fall short of the 15-hour minimum.
+    sc_ccap: 0.0000
+
+- name: Reported receipt waives the fee beside a family denying enrollment
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &receipt_pair
+    people:
+      <<: *low_income
+      adult: *low
+      baby: *half
+    tax_units:
+      first: *two
+      second: {members: [adult, baby]}
+    spm_units:
+      first: *receipt
+      second: &denied {<<: *receipt, members: [adult, baby], is_tanf_enrolled: false}
+    households:
+      first: *small
+      second: {<<: *small, members: [adult, baby]}
+  output:
+    # No $8,000 x 2% = $160 fee applies to the recipient.
+    sc_ccap: [7_280.0000, 0.0000]
+    sc_ccap_copay: [0.0000, 0.0000]
+
+- name: A denial comes before another family's reported TANF receipt
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *receipt_pair
+    spm_units:
+      second: *denied
+      first: *receipt
+  output:
+    sc_ccap: [0.0000, 7_280.0000]
+    sc_ccap_copay: [0.0000, 0.0000]
