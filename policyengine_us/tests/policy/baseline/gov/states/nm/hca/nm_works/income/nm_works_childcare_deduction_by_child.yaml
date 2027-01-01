@@ -178,3 +178,158 @@
     households: *boundary_homes
   output:
     nm_works_childcare_deduction: [0.0000, 0.0000, 175.0100, 175.0000, 200.0100, 200.0000]
+
+- name: NM Works keeps family bills reported by dependent parents.
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 55}
+      adult: {age: 24, is_tax_unit_dependent: true, own_children_in_household: 2, pre_subsidy_childcare_expenses: 4_200}
+      child: {age: 3}
+      sibling: {age: 8}
+      grandpa: {age: 45}
+      teen: {age: 17, is_tax_unit_dependent: true, person_id: 7, own_children_in_household: 0, pre_subsidy_childcare_expenses: 2_400}
+      baby: {age: 1, parent_1_id: 7}
+    spm_units:
+      a: {members: [grandma, adult, child, sibling], child_care_subsidies: 0}
+      b: {members: [grandpa, teen, baby], child_care_subsidies: 0}
+    tax_units:
+      a: {members: [grandma, adult, child, sibling]}
+      b: {members: [grandpa, teen, baby]}
+    households:
+      a: {members: [grandma, adult, child, sibling], state_code: NM}
+      b: {members: [grandpa, teen, baby], state_code: NM}
+  output:
+    # Two places at 175 each and one infant place at 200.
+    nm_works_childcare_deduction: [350.0000, 200.0000]
+
+- name: NM Works changes the limit in the second birthday month.
+  period: 2026
+  input:
+    people:
+      a: {age: 30}
+      december:
+        age: 2
+        monthly_age: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1, 2026-09: 1, 2026-10: 1, 2026-11: 1, 2026-12: 2}
+        pre_subsidy_childcare_expenses: 2_400
+      sibling: {age: 7}
+      b: {age: 30}
+      january:
+        age: 2
+        monthly_age: {2026-01: 2}
+        pre_subsidy_childcare_expenses: 2_400
+      older: {age: 7}
+    spm_units:
+      a: {members: [a, december, sibling], child_care_subsidies: 0}
+      b: {members: [b, january, older], child_care_subsidies: 0}
+    tax_units:
+      a: {members: [a, december, sibling]}
+      b: {members: [b, january, older]}
+    households:
+      a: {members: [a, december, sibling], state_code: NM}
+      b: {members: [b, january, older], state_code: NM}
+  output:
+    nm_works_childcare_deduction:
+      2026-01: &before [200.0000, 175.0000]
+      2026-02: *before
+      2026-03: *before
+      2026-04: *before
+      2026-05: *before
+      2026-06: *before
+      2026-07: *before
+      2026-08: *before
+      2026-09: *before
+      2026-10: *before
+      2026-11: *before
+      2026-12: [175.0000, 175.0000]
+
+- name: NM Works compares payments plus subsidies with listed bills in annual cents.
+  period: 2026-01
+  input:
+    people:
+      a: &payer {age: 30}
+      a1: &place {age: 3, pre_subsidy_childcare_expenses: 3_600}
+      a2: &other {age: 8}
+      b: *payer
+      b1: *place
+      b2: *other
+      c: *payer
+      c1: *place
+      c2: *other
+      d: *payer
+      d1: *place
+      d2: *other
+      e: *payer
+      e1: *place
+      e2: *other
+      f: *payer
+      f1: {age: 3, pre_subsidy_childcare_expenses: 3_000}
+      f2: {age: 8, pre_subsidy_childcare_expenses: 600}
+    spm_units:
+      a: {members: [a, a1, a2], childcare_expenses: 3_600, child_care_subsidies: 1_500}
+      b: {members: [b, b1, b2], childcare_expenses: 2_100, child_care_subsidies: 1_500}
+      c: {members: [c, c1, c2], childcare_expenses: 2_400, child_care_subsidies: 1_199.99}
+      d: {members: [d, d1, d2], childcare_expenses: 2_400, child_care_subsidies: 1_200}
+      e: {members: [e, e1, e2], childcare_expenses: 2_400, child_care_subsidies: 1_200.01}
+      f: {members: [f, f1, f2], childcare_expenses: 3_600, child_care_subsidies: 0.01}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+      d: {members: [d, d1, d2]}
+      e: {members: [e, e1, e2]}
+      f: {members: [f, f1, f2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NM}
+      b: {members: [b, b1, b2], state_code: NM}
+      c: {members: [c, c1, c2], state_code: NM}
+      d: {members: [d, d1, d2], state_code: NM}
+      e: {members: [e, e1, e2], state_code: NM}
+      f: {members: [f, f1, f2], state_code: NM}
+  output:
+    # A, E and F have missing charges. Their payments fit under 2 x 175.
+    nm_works_childcare_deduction: [300.0000, 175.0000, 175.0000, 175.0000, 200.0000, 300.0000]
+
+- name: NM Works includes only the minor's half of a shared bill.
+  period: 2026-01
+  input:
+    people: &shared
+      parent: {age: 40, shares_childcare_bill: false}
+      minor: {age: 10, shares_childcare_bill: true}
+      adult: {age: 18, shares_childcare_bill: true}
+    spm_units:
+      shared: &shared_bill {members: [parent, minor, adult], spm_unit_pre_subsidy_childcare_expenses: 3_600, child_care_subsidies: 0}
+    tax_units:
+      shared: &shared_return {members: [parent, minor, adult]}
+    households:
+      shared: &shared_home {members: [parent, minor, adult], state_code: NM}
+  output:
+    # 3,600 / 12 / 2 = 150.
+    nm_works_childcare_deduction: 150.0000
+
+- name: NM Works keeps the minor's half before an unrelated itemized bill.
+  period: 2026-01
+  input: &neighbors
+    people:
+      <<: *shared
+      payer: *payer
+      child: *place
+    spm_units:
+      shared: *shared_bill
+      other: &listed {members: [payer, child], child_care_subsidies: 0}
+    tax_units:
+      shared: *shared_return
+      other: {members: [payer, child]}
+    households:
+      shared: *shared_home
+      other: {members: [payer, child], state_code: NM}
+  output:
+    nm_works_childcare_deduction: [150.0000, 175.0000]
+
+- name: NM Works keeps the minor's half after an unrelated itemized bill.
+  period: 2026-01
+  input:
+    <<: *neighbors
+    spm_units: {other: *listed, shared: *shared_bill}
+  output:
+    nm_works_childcare_deduction: [175.0000, 150.0000]
