@@ -734,3 +734,99 @@
     spm_units:
       unit: *early_unit
   output: *none
+
+# From January to June the younger child receives $200 of SSI a month and is outside the
+# grant (468 NAC 2-007.01), which is $897 x 55% = $493 for the other two. From July the
+# child's $700 of Social Security is more than $1,067 x 55% = $586.85, so nothing is paid.
+# The $493 x 6 = $2,958 never covers the child: $0 under 476 NAC 2-003(A).
+- name: Cash aid paid only in the months with SSI
+  period: 2026
+  input:
+    people:
+      parent_part_year: {age: 30}
+      older_part_year: {age: 9, immigration_status: CITIZEN}
+      young_part_year: &part_year
+        age: 4
+        immigration_status: CITIZEN
+        social_security: 8_400
+        ssi: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units:
+      part_year: {members: [parent_part_year, older_part_year, young_part_year]}
+    families:
+      part_year: {members: [parent_part_year, older_part_year, young_part_year]}
+    spm_units:
+      part_year: {<<: *unit, members: [parent_part_year, older_part_year, young_part_year], tanf: 2_958}
+    households:
+      part_year: {<<: *house, members: [parent_part_year, older_part_year, young_part_year]}
+  output:
+    tanf: [2_958.0000]
+    ne_liheap_cooling_eligible: [false]
+    ne_liheap_cooling: [0.0000]
+
+# Another family answers for every month who belongs to its grant. The first family still
+# gets $0. The third one's citizen child is covered all year by $586 x 12 = $7,032: $700.
+- name: The same family beside one that enters its members
+  period: 2026
+  input:
+    people:
+      parent_part_year: {age: 30}
+      older_part_year: {age: 9, immigration_status: CITIZEN}
+      young_part_year: *part_year
+      parent_answers: {age: 30, ne_adc_unit_member: &every_month {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      older_answers: {age: 9, immigration_status: CITIZEN, ne_adc_unit_member: *every_month}
+      young_answers: {age: 4, immigration_status: CITIZEN, ne_adc_unit_member: *every_month}
+      parent_all_year: {age: 30}
+      older_all_year: {age: 9, immigration_status: CITIZEN}
+      young_all_year: {age: 4, immigration_status: CITIZEN}
+    tax_units:
+      part_year: {members: [parent_part_year, older_part_year, young_part_year]}
+      answers: {members: [parent_answers, older_answers, young_answers]}
+      all_year: {members: [parent_all_year, older_all_year, young_all_year]}
+    families:
+      part_year: {members: [parent_part_year, older_part_year, young_part_year]}
+      answers: {members: [parent_answers, older_answers, young_answers]}
+      all_year: {members: [parent_all_year, older_all_year, young_all_year]}
+    spm_units:
+      part_year: {<<: *unit, members: [parent_part_year, older_part_year, young_part_year], tanf: 2_958}
+      answers: {<<: *unit, members: [parent_answers, older_answers, young_answers], tanf: 7_032}
+      all_year: {<<: *unit, members: [parent_all_year, older_all_year, young_all_year], tanf: 7_032}
+    households:
+      part_year: {<<: *house, members: [parent_part_year, older_part_year, young_part_year]}
+      answers: {<<: *house, members: [parent_answers, older_answers, young_answers]}
+      all_year: {<<: *house, members: [parent_all_year, older_all_year, young_all_year]}
+  output:
+    ne_liheap_cooling_eligible: [false, true, true]
+    ne_liheap_cooling: [0.0000, 700.0000, 700.0000]
+
+- name: The same three families in reverse order
+  period: 2026
+  input:
+    people:
+      parent_all_year: {age: 30}
+      older_all_year: {age: 9, immigration_status: CITIZEN}
+      young_all_year: {age: 4, immigration_status: CITIZEN}
+      parent_answers: {age: 30, ne_adc_unit_member: *every_month}
+      older_answers: {age: 9, immigration_status: CITIZEN, ne_adc_unit_member: *every_month}
+      young_answers: {age: 4, immigration_status: CITIZEN, ne_adc_unit_member: *every_month}
+      parent_part_year: {age: 30}
+      older_part_year: {age: 9, immigration_status: CITIZEN}
+      young_part_year: *part_year
+    tax_units:
+      all_year: {members: [parent_all_year, older_all_year, young_all_year]}
+      answers: {members: [parent_answers, older_answers, young_answers]}
+      part_year: {members: [parent_part_year, older_part_year, young_part_year]}
+    families:
+      all_year: {members: [parent_all_year, older_all_year, young_all_year]}
+      answers: {members: [parent_answers, older_answers, young_answers]}
+      part_year: {members: [parent_part_year, older_part_year, young_part_year]}
+    spm_units:
+      all_year: {<<: *unit, members: [parent_all_year, older_all_year, young_all_year], tanf: 7_032}
+      answers: {<<: *unit, members: [parent_answers, older_answers, young_answers], tanf: 7_032}
+      part_year: {<<: *unit, members: [parent_part_year, older_part_year, young_part_year], tanf: 2_958}
+    households:
+      all_year: {<<: *house, members: [parent_all_year, older_all_year, young_all_year]}
+      answers: {<<: *house, members: [parent_answers, older_answers, young_answers]}
+      part_year: {<<: *house, members: [parent_part_year, older_part_year, young_part_year]}
+  output:
+    ne_liheap_cooling_eligible: [true, true, false]
+    ne_liheap_cooling: [700.0000, 700.0000, 0.0000]

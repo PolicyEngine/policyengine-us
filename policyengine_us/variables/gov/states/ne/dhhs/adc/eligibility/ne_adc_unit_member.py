@@ -107,6 +107,25 @@ def covered_by_grant(person, period, parameters):
     return member & qualified
 
 
+def months_covered_by_grant(person, year, parameters):
+    """Whether a paid ADC grant covers each person, for each month of the year.
+
+    Somebody else's answer turns a blank one into a no, and the calculated grant
+    into zero. Then nothing shows the months of an entered yearly grant. So a blank
+    answer counts as a yes only for a person covered in every month left blank.
+    """
+    name = "ne_adc_unit_member"
+    months = year.get_subperiods(MONTH)
+    covered = [covered_by_grant(person, month, parameters) for month in months]
+    every_blank_month = np.logical_and.reduce(
+        [yes | _entered(person, name, month) for yes, month in zip(covered, months)]
+    )
+    return [
+        yes & (person(name, month) | every_blank_month)
+        for yes, month in zip(covered, months)
+    ]
+
+
 class ne_adc_unit_member(Variable):
     value_type = bool
     entity = Person

@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
-    covered_by_grant,
     monthly_qualification,
+    months_covered_by_grant,
 )
 
 
@@ -47,18 +47,18 @@ class ne_liheap_cooling_eligible(Variable):
         is_young_child = included & (age < p.adc_child_age_limit)
         months = period.get_subperiods(MONTH)
         current_rule = period.start.year >= FIRST_FULL_SEASON
+        # Before 2023, unit membership includes children still serving the
+        # five-year wait.
+        members = (
+            months_covered_by_grant(person, period, parameters)
+            if current_rule
+            else [person("ne_adc_unit_member", month) for month in months]
+        )
         covers_child = []
-        for month in months:
+        for month, member in zip(months, members):
             # An answer on who is paid settles it for that person.
             recipient = person("ne_adc_paid_recipient", month)
             paid_month = ~dated | (spm_unit("ne_adc", month) > 0)
-            # Before 2023, unit membership includes children still serving
-            # the five-year wait.
-            member = (
-                covered_by_grant(person, month, parameters)
-                if current_rule
-                else person("ne_adc_unit_member", month)
-            )
             covered = where(
                 recipient >= 0,
                 recipient == 1,
