@@ -1,1 +1,0 @@
-From February 2015 through December 2017, Indiana’s Healthy Indiana Plan charges pregnant women and people on SSI no POWER account contribution, so a pregnant woman earning $14,400 in 2016 pays $0 instead of $180.

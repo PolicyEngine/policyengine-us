@@ -67,6 +67,8 @@ INPUT_VARIABLES = [
     "taxable_401k_distributions",
     "farm_rent_income",
     "unreported_payroll_tax",
+    "pfic_deferred_tax",
+    "pfic_deferred_tax_interest",
     "traditional_ira_contributions_desired",
     "tax_exempt_401k_distributions",
     "alimony_expense",
@@ -190,6 +192,18 @@ ANNUAL_GAIN_CLASSIFICATION_INPUTS = {
 }
 
 
+# Amounts copied from one year's tax forms are flows that apply only to the
+# year entered: calculate_annual_reported_input stops Core carrying them into
+# another year, so there is no carried amount for an index to move. Three of
+# them default to -1, "not supplied", which an index must not change either.
+ANNUAL_REPORTED_AMOUNTS = {
+    "business_gross_income_reported",
+    "farm_gross_income_reported",
+    "foreign_earned_income_exclusion_gross_person_reported",
+    "railroad_benefit_repayments",
+}
+
+
 def _is_float_dollar_input(variable) -> bool:
     return (
         variable.is_input_variable()
@@ -205,6 +219,7 @@ def add_default_uprating(system):
             and variable.name not in NO_DEFAULT_UPRATING_DATED_FLOWS
             and variable.name not in DATA_YEAR_AMOUNTS
             and variable.name not in ANNUAL_GAIN_CLASSIFICATION_INPUTS
+            and variable.name not in ANNUAL_REPORTED_AMOUNTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
         )

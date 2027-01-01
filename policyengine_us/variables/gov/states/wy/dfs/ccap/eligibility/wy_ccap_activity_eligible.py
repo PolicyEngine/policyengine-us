@@ -1,4 +1,65 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def _idle_second_parents(spm_unit, period, asked, hours):
+    """Adults whom a child names beside a parent who is asked, with no activity.
+
+    Both of the child's parent ids must name people of this unit. A count
+    of own children names nobody, and one id alone shows no second parent.
+    Section 505 puts brothers and sisters and their parents in one unit, so a
+    child without care days counts only beside a brother or sister in care.
+    """
+    year = period.this_year
+    person = spm_unit.members
+    units = spm_unit.members_entity_id
+    child = person("wy_ccap_eligible_child", period) & ~person(
+        "is_in_foster_care", period
+    )
+    second = np.zeros(person.count, dtype=bool)
+    rows = co_resident_parent_indices(person, year)
+    in_care = child & (person("childcare_attending_days_per_month", year) > 0)
+    needs_care = np.zeros(person.count, dtype=bool)
+    for row in rows:
+        needs_care[row[in_care & (row >= 0)]] = True
+    for own, other in (rows, rows[::-1]):
+        pair = child & (own >= 0) & (other >= 0)
+        pair = pair & (units[own] == units) & (units[other] == units)
+        pair = pair & asked[other] & (needs_care[own] | needs_care[other])
+        second[own[pair]] = True
+    # These entries leave open whether the parent takes part in an approved
+    # activity or is excused: study, training, pay without hours, a disability,
+    # and reported POWER receipt, which another home's is_tanf_enrolled hides.
+    unsettled = spm_unit.project(spm_unit("receives_tanf", period))
+    for name in (
+        "is_full_time_student",
+        "is_full_time_college_student",
+        "is_part_time_college_student",
+        "is_in_secondary_school",
+        "four_year_college_student",
+        "technical_institution_student",
+        "is_disabled",
+        "is_severely_disabled",
+        "is_permanently_and_totally_disabled",
+        "is_incapable_of_self_care",
+    ):
+        unsettled = unsettled | person(name, year)
+    for name in ("is_in_work_program", "is_snap_work_program_participant"):
+        unsettled = unsettled | person(name, period)
+    for name in (
+        "weekly_snap_work_program_hours",
+        "medicaid_community_engagement_work_program_hours",
+        "medicaid_community_engagement_less_than_half_time_education_hours",
+        "employment_income_before_lsr",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+        "farm_operations_income",
+    ):
+        unsettled = unsettled | (person(name, year) != 0)
+    adult = ~person("is_child", year)
+    return second & ~asked & adult & (hours == 0) & ~unsettled
 
 
 class wy_ccap_activity_eligible(Variable):
@@ -33,6 +94,9 @@ class wy_ccap_activity_eligible(Variable):
         # disregard); authorized hours are not computed here — care hours
         # are supplied through the childcare_hours_per_day input that
         # drives the part-day or full-day rate (wy_ccap_day_length).
+        # An eligible child in care, or a sibling, who names a caretaker and
+        # another adult parent in the unit brings that parent into the test.
+        # This applies from September 2025 under Manual §701.C.
         person = spm_unit.members
         # Rules Ch. 1 §6(f) lets a minor parent apply on their own behalf,
         # and §8(e)(i)(K) qualifies a minor parent living with their own
@@ -50,6 +114,10 @@ class wy_ccap_activity_eligible(Variable):
         working = is_caretaker & (hours > 0)
         waived = is_caretaker & person("is_disabled", period.this_year)
         idle = is_caretaker & ~working & ~waived
+        # Manual section 701.C (September 2025) asks both parents who live with
+        # the child, whoever claims whom as a dependent.
+        if (period.start.year, period.start.month) >= (2025, 9):
+            idle = idle | _idle_second_parents(spm_unit, period, is_caretaker, hours)
         # Every non-disabled caretaker must work, and at least one caretaker
         # must work, so a unit whose only caretakers are idle and disabled
         # does not qualify through the disability exception.

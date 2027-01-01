@@ -1,1 +1,0 @@
-Wisconsin Works now counts the farm profit and the combined partnership and S corporation profit of the parents in a child's family toward its income limit. A parent of one with $48,000 in farm profit no longer receives $7,836 in 2026.
