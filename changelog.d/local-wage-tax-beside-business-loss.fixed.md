@@ -1,1 +1,0 @@
-From 2021 on, a business loss no longer lowers the local tax on the same person's wages in Louisville, Lexington and Wilmington ($1,100 instead of $880 for $50,000 of wages and a loss of $10,000 in Louisville in 2025).

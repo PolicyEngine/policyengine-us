@@ -1,1 +1,0 @@
-D.C.'s TANF, POWER and General Assistance for Children count `disability_benefits` as unearned income (D.C. Code §§ 4-205.05(4) and 4-205.72(a); ESA Policy Manual, Part VI, Section 4.10). The benefits of somebody whom the entries leave outside the assistance unit don't count.
