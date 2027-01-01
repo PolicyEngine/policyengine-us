@@ -603,3 +603,55 @@
       # min(30000 / 12, 20 * 90) - 20 * 5 = 1700, or 12 * 1700 = 20400.
       2026-06: [1150, 1700, 1150, 1150, 1700]
     mo_child_care_subsidies: [13800, 20400, 13800, 13800, 20400]
+
+- name: Dated repair, Jackson babies returning after a January gap beside a continuing family
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &jackson_returns
+    people:
+      p1: &jackson_worker {age: 30, employment_income: 25_200, weekly_hours_worked: 30}
+      b1: &baby
+        age: 1
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        mo_ccs_provider_type: LICENSED_CENTER
+      p2: *jackson_worker
+      b2: *baby
+      p3: *jackson_worker
+      b3: *baby
+      p4: *jackson_worker
+      b4: *baby
+    tax_units: &pairs
+      a: &pa {members: [p1, b1]}
+      b: &pb {members: [p2, b2]}
+      c: &pc {members: [p3, b3]}
+      d: &pd {members: [p4, b4]}
+    families: *pairs
+    spm_units:
+      a: &returning
+        <<: *pa
+        mo_ccs_assigned_fee_tier: {2025-12: 8}
+        mo_ccs_enrolled: {2026-01: false, 2026-02: true}
+        spm_unit_pre_subsidy_childcare_expenses: 23_040
+      b: &ordinary {<<: *returning, members: [p2, b2]}
+      c: &ninth {<<: *returning, members: [p3, b3], mo_ccs_assigned_fee_tier: {2025-12: 9}}
+      d: &no_gap {<<: *returning, members: [p4, b4], mo_ccs_enrolled: {2026-02: true}}
+    households:
+      a: {<<: *pa, state_code: MO, county: JACKSON_COUNTY_MO, is_homeless: true}
+      b: {<<: *pb, state_code: MO, county: JACKSON_COUNTY_MO}
+      c: {<<: *pc, state_code: MO, county: JACKSON_COUNTY_MO}
+      d: {<<: *pd, state_code: MO, county: JACKSON_COUNTY_MO}
+  # February = annual / 12 for year-round care. After a break at $2,100:
+  # 20 x $96 waived, or 20 x ($96 - $5). Blank January keeps tier 8,
+  # so Manual 2010.045.00 pays 80% x 20 x ($96 - $7.50).
+  output:
+    mo_ccs: {2026-02: [1920.0000, 1820.0000, 1820.0000, 1416.0000]}
+
+- name: Dated repair, continuing Jackson baby first beside three returning babies
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *jackson_returns
+    spm_units: {d: *no_gap, c: *ninth, b: *ordinary, a: *returning}
+  output:
+    mo_ccs: {2026-02: [1416.0000, 1820.0000, 1820.0000, 1920.0000]}
