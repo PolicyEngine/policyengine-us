@@ -195,6 +195,10 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     has_filer = np.zeros(person.count, dtype=bool)
     filer_active = np.zeros_like(has_filer)
     filer_blocking = np.zeros_like(has_filer)
+    other_blocker = np.zeros_like(has_filer)
+    own = person("own_children_in_household", year)
+    rest = own - linked_child_count(person, year)
+    all_named = (own > 0) & (rest == 0)
     teen_count = np.zeros(person.count, dtype=int)
     teen_active = np.zeros_like(has_filer)
     for member in group_member_indices(person.tax_unit):
@@ -209,6 +213,7 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
         has_filer |= claims
         filer_active |= claims & active[member]
         filer_blocking |= claims & blocking[member]
+        other_blocker |= claims & blocking[member] & ~all_named[member]
         teen_count += teen
         teen_active |= teen & active[member]
 
@@ -230,7 +235,6 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     # An own-child count shows a parent if it covers everyone in the home who
     # could be that person's child. It can only add a caretaker's activity. It
     # never asks anyone for one who isn't asked without it.
-    rest = person("own_children_in_household", year) - linked_child_count(person, year)
     possible = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.household):
         possible += (
@@ -248,9 +252,9 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     tax_unit = person.tax_unit.members_entity_id
     counted_active = np.zeros_like(has_filer)
     held = np.zeros_like(has_filer)
-    # If everybody on the child's return is excused or absent, a counted
-    # parent who files apart can supply the activity.
-    excused_return = has_filer & ~filer_active & ~filer_blocking
+    # A counted parent filing apart can also supply activity when the
+    # inactive claimant's entire count identifies other children.
+    excused_return = has_filer & ~filer_active & ~other_blocker
     for member in group_member_indices(person.household):
         spouse = (
             sole_parent

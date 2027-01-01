@@ -69,3 +69,42 @@
     people: {<<: *workers, a: *passive, d: *worker}
   # Only the second worker qualifies for $600 - $23.
   output: {co_ccap_subsidy: [0.0000, 577.0000]}
+
+- name: Separately filing student is the grandmother's only reported child
+  period: 2026
+  input: &grandmother
+    <<: *married
+    people: &generations
+      a: &grandma {age: 56, pension_income: 12_000, own_children_in_household: 1, person_id: 1}
+      b: &mother {age: 23, is_part_time_college_student: true, own_children_in_household: 1, person_id: 2, parent_1_id: 1}
+      c: &toddler {<<: *child, age: 2, person_id: 3}
+    spm_units: {one: &care {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    marital_units: &singles {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+  # 3.111(D): 1 - 1 = 0 unmatched children for the claimant. The mother
+  # studies, so 12 x ($600 - 1% x $1,000 pension) = $7,080.
+  output: {co_ccap_subsidy: 7080.0000}
+
+- name: Student names her mother in the first home only
+  period: 2026
+  input: &grandparents
+    <<: *two_couples
+    people: &three_generations
+      <<: *generations
+      d: {<<: *grandma, person_id: 4}
+      e: {<<: *mother, person_id: 5, parent_1_id: 0}
+      f: {<<: *toddler, person_id: 6}
+    spm_units: {one: *care, two: {<<: *care, members: [d, e, f]}}
+    marital_units: &separate {<<: *singles, d: {members: [d]}, e: {members: [e]}, f: {members: [f]}}
+  # The second claimant's unmatched child could be the toddler. Keep $0.
+  output: {co_ccap_subsidy: [7080.0000, 0.0000]}
+
+- name: Student names her mother in the second home only
+  period: 2026
+  input:
+    <<: *grandparents
+    people:
+      <<: *three_generations
+      b: {<<: *mother, parent_1_id: 0}
+      e: {<<: *mother, person_id: 5, parent_1_id: 4}
+  # Only the second family receives 12 x ($600 - $10).
+  output: {co_ccap_subsidy: [0.0000, 7080.0000]}
