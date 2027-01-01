@@ -235,3 +235,81 @@
     ky_ccap: [7_200.0000, 9_840.0000]
     ky_ccap_is_caretaker:
       2025-01: [true, false, true, true, false, false]
+
+- name: Before June 2019 the grown sibling and joint-filing spouse stay in the family size.
+  period: 2018
+  input:
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+      spouse: &spouse {age: 26, person_id: 4, employment_income: 10_000, weekly_hours_worked_before_lsr: 20}
+      parent2: &higher_wages {<<: *parent, employment_income: 19_200}
+      child2: *child
+      adult2: *sibling
+    tax_units:
+      claimant: *claimant
+      separate: &joint {members: [adult, spouse]}
+      claimant2: *claimant2
+      separate2: *separate2
+    spm_units:
+      family: &four {members: [parent, child, adult, spouse]}
+      family2: *family2
+    households:
+      household: &home_four {<<: *household, members: [parent, child, adult, spouse]}
+      household2: *household2
+  output:
+    # Preserve the earlier model's $41 rate and whole-unit income.
+    # $58,000 / 12 for four costs $15 a day, 240 x ($41 - $15) = $6,240.
+    # $55,200 / 12 for three costs $13 a day, 240 x ($41 - $13) = $6,720.
+    ky_ccap: [6_240.0000, 6_720.0000]
+    ky_ccap_family_size:
+      2018-01: [4, 3]
+
+- name: Before June 2019 the single sibling's household can come first.
+  period: 2018
+  input:
+    people:
+      parent2: *higher_wages
+      child2: *child
+      adult2: *sibling
+      parent: *parent
+      child: *child
+      adult: *sibling
+      spouse: *spouse
+    tax_units:
+      claimant2: *claimant2
+      separate2: *separate2
+      claimant: *claimant
+      separate: *joint
+    spm_units:
+      family2: *family2
+      family: *four
+    households:
+      household2: *household2
+      household: *home_four
+  output:
+    # $4,600 for three and $58,000 / 12 for four. 240 x $28 and 240 x $26.
+    ky_ccap: [6_720.0000, 6_240.0000]
+    ky_ccap_family_size:
+      2018-01: [3, 4]
+
+- name: The grown sibling leaves the family in June 2019.
+  period: 2019
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+  output:
+    # May counts $4,000 for three, 20 x ($41 - $13) = $560.
+    # June and July count $1,000 for two, 20 x ($41 - $3) = $760.
+    ky_ccap:
+      2019-05: 560.0000
+      2019-06: 760.0000
+      2019-07: 760.0000
+    ky_ccap_is_caretaker:
+      2019-05: [true, false, true]
+      2019-06: [true, false, false]
+      2019-07: [true, false, false]
