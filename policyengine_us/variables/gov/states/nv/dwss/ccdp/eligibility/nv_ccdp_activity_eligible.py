@@ -78,7 +78,9 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     own = _ordinary_activity(spm_unit, period, child & ~placed & ~served, minor)
     ordinary = spm_unit.project(own)
     if np.any(served):
-        toddler = _ordinary_activity(spm_unit, period, child & served, minor)
+        toddler = _ordinary_activity(
+            spm_unit, period, child & served, minor, parameters
+        )
         ordinary = where(served, spm_unit.project(toddler), ordinary)
     if not np.any(placed):
         return ordinary | waiver
@@ -152,7 +154,7 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     )
 
 
-def _ordinary_activity(spm_unit, period, child, minor):
+def _ordinary_activity(spm_unit, period, child, minor, parameters=None):
     # MS 400 series: the applicant, every other required adult and minor
     # parents must be in an approved Purpose of Care activity. MS 216.1 lists
     # a child's parents and stepparents, a minor parent's major parents, and
@@ -216,6 +218,16 @@ def _ordinary_activity(spm_unit, period, child, minor):
     )
     is_caretaker = is_linked_parent | is_claimant | minor_parent
     active, covered = _activity_status(person, period, minor_parent)
+    if parameters is not None:
+        # MS 450.1: for the foster teenager's child, a parent in this
+        # unit gets the same school default as one in another unit.
+        year = period.this_year
+        school = person("is_in_k12_school", year) | ~reported(
+            person, "is_in_k12_school", year
+        )
+        pupil = named & school & foster_parent_is_minor(person, period, parameters)
+        active |= pupil
+        covered |= pupil
     modeled = spm_unit.any(is_caretaker & active) & ~spm_unit.any(
         is_caretaker & ~covered
     )
