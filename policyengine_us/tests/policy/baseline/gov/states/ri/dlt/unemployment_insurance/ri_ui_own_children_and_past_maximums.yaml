@@ -232,11 +232,11 @@
     households: {home: {members: [claimant], state_code: RI}}
   output: {ri_ui: 14_716}
 
-# 26 * 566 carried forward pending the July 2018 figure.
+# DLT July 2018 maximum: 26 * 576 = 14,976.
 - name: Maximum in 2019
   period: 2019
   input: *single
-  output: {ri_ui: 14_716}
+  output: {ri_ui: 14_976}
 
 # 26 * 586 from July 2019.
 - name: Maximum in 2020
@@ -256,11 +256,11 @@
   input: *single
   output: {ri_ui: 17_186}
 
-# 26 * 661 carried forward pending the July 2022 figure.
+# DLT July 2022 maximum: 26 * 680 = 17,680.
 - name: Maximum in 2023
   period: 2023
   input: *single
-  output: {ri_ui: 17_186}
+  output: {ri_ui: 17_680}
 
 # 26 * 705 from July 2023.
 - name: Maximum in 2024
@@ -428,3 +428,71 @@
       daughter: {<<: *own, age: 20}
       baby: {<<: *own, person_id: 3, age: 1, parent_1_id: 2, ri_ui_court_appointed_ward: true}
   output: {ri_ui: [20_332, 0, 0]}
+
+# § 28-44-6(a): floor(.0385 * 14,728) = 567 < 576, so 26 * 567 = 14,742.
+- name: Early 2019 claim above the old floor
+  period: 2019
+  input:
+    <<: *single
+    people:
+      claimant:
+        <<: *claim
+        ri_ui_high_quarter_wages: 14_728
+        ri_ui_second_high_quarter_wages: 14_728
+        ri_ui_base_period_wages: 58_912
+  output: {ri_ui: 14_742}
+
+# § 28-44-6(a): floor(.0385 * 17,200) = 662 < 680, so 26 * 662 = 17,212.
+- name: Early 2023 claim above the previous maximum
+  period: 2023
+  input:
+    <<: *single
+    people:
+      claimant:
+        <<: *claim
+        ri_ui_high_quarter_wages: 17_200
+        ri_ui_second_high_quarter_wages: 17_200
+        ri_ui_base_period_wages: 68_800
+  output: {ri_ui: 17_212}
+
+# June 30, July 1 and July 2. After one waiting week the DLT rates
+# give 14 * 566 = 7,924 and 14 * 576 = 8,064 from July 1.
+- name: July 2018 maximum at benefit year start
+  period: 2018
+  input: &dates
+    people:
+      before: &june {<<: *claim, weeks_unemployed: 15, unemployment_insurance_benefit_year_start_day: 181}
+      on_date: &july {<<: *june, person_id: 2, unemployment_insurance_benefit_year_start_day: 182}
+      after: {<<: *june, person_id: 3, unemployment_insurance_benefit_year_start_day: 183}
+    tax_units:
+      a: {members: [before]}
+      b: {members: [on_date]}
+      c: {members: [after]}
+    households:
+      a: {members: [before], state_code: RI}
+      b: {members: [on_date], state_code: RI}
+      c: {members: [after], state_code: RI}
+  output: {ri_ui: [7_924, 8_064, 8_064]}
+
+# DLT rates: 14 * 661 = 9,254 and 14 * 680 = 9,520 from July 1.
+- name: July 2022 maximum at benefit year start
+  period: 2022
+  input: *dates
+  output: {ri_ui: [9_254, 9_520, 9_520]}
+
+# DLT rates: 14 * 680 = 9,520 and 14 * 705 = 9,870 from July 1.
+- name: July 2023 maximum at benefit year start
+  period: 2023
+  input: *dates
+  output: {ri_ui: [9_520, 9_870, 9_870]}
+
+# Leap year, July 1 is day 183. 14 * 705 = 9,870 and 14 * 723 = 10,122.
+- name: July 2024 maximum at benefit year start
+  period: 2024
+  input:
+    <<: *dates
+    people:
+      before: {<<: *june, unemployment_insurance_benefit_year_start_day: 182}
+      on_date: {<<: *july, unemployment_insurance_benefit_year_start_day: 183}
+      after: {<<: *june, person_id: 3, unemployment_insurance_benefit_year_start_day: 184}
+  output: {ri_ui: [9_870, 10_122, 10_122]}

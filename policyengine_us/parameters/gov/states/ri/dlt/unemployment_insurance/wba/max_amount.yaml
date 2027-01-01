@@ -1,11 +1,12 @@
 description: Rhode Island limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
   2012-07-01: 566
-  # July 2016, 2017 and 2018 amounts unverified. Keep the statutory floor.
+  # July 2016 and 2017 amounts unverified. Keep the statutory floor.
+  2018-07-01: 576
   2019-07-01: 586
   2020-07-01: 599
   2021-07-01: 661
-  # July 2022 amount unverified. Carry $661 forward to January 2023.
+  2022-07-01: 680
   2023-07-01: 705
   2024-07-01: 723
   2025-07-01: 745
@@ -19,6 +20,8 @@ metadata:
       href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-6.htm
     - title: Rhode Island maximum weekly benefit rate, July 2012
       href: https://www.ri.gov/press/view/16839
+    - title: Rhode Island DLT historical weekly benefit rates, July 2018 and July 2022
+      href: https://dlt.ri.gov/media/13456/download?language=en#page=36
     - title: Rhode Island maximum weekly benefit rates, July 2019 and July 2020
       href: https://www.ri.gov/press/view/38695
     - title: Rhode Island maximum weekly benefit rate, July 2021
