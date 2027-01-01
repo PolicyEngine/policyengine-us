@@ -31,7 +31,7 @@
     people:
       <<: *people
       parent: {<<: *parent, wa_wccc_approved_activity_hours: {2026-01: 150}}
-  # One month establishes activity for the year. 9 x $935 + 3 x $896 = $11,103.
+  # Blank months follow January. 9 x $935 + 3 x $896 = $11,103.
   output: *paid
 
 - name: One approved hour in July survives eleven missing months
@@ -177,3 +177,75 @@
     households: {c: *hc, b: *hb, a: *house}
   # July and annual hours each preserve 9 x $935 + 3 x $896. No hours gives $0.
   output: {wa_wccc: [11103.0000, 0.0000, 11103.0000]}
+
+- name: Approved hours that start in December pay December only
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        wa_wccc_approved_activity_hours:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 150
+  # January through November have no authorization. December pays $1,000 - $104 = $896.
+  output: {wa_wccc: 896.0000}
+
+- name: Approved hours from January to March pay three months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        wa_wccc_approved_activity_hours:
+          2026-01: 150
+          2026-02: 150
+          2026-03: 150
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  # Only the first three months are authorized. 3 x ($1,000 - $65) = $2,805.
+  output: {wa_wccc: 2805.0000}
+
+- name: December alone pays one month at the 2024 copayment
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        wa_wccc_approved_activity_hours:
+          2024-01: 0
+          2024-02: 0
+          2024-03: 0
+          2024-04: 0
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 150
+  # Only December is authorized. $12,000 / 12 - $65 = $935.
+  output: {wa_wccc: 935.0000}
