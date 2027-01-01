@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
+    credit_exclusion,
+)
 
 
 class az_dependent_care_expense_subtraction(Variable):
@@ -14,13 +17,20 @@ class az_dependent_care_expense_subtraction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        # A.R.S. 43-1022(34) (HB 4168, TY2026+): "the amount of child and
-        # dependent care expenses for a qualifying individual under section 21
-        # of the internal revenue code paid or incurred ... that exceeds the
-        # amount of the federal credit ... under section 21." The expense base
-        # is cdcc_relevant_expenses, which applies the IRC 21 dollar and
-        # earned-income limits and equals 0 when there is no qualifying
-        # individual (count_cdcc_eligible == 0).
+        # Preserve direct queries before Arizona added this subtraction.
         expenses = tax_unit("cdcc_relevant_expenses", period)
+        federal_credit = tax_unit("cdcc", period)
+        return max_(expenses - federal_credit, 0)
+
+    def formula_2026(tax_unit, period, parameters):
+        # A.R.S. 43-1022(34) removes benefits already excluded from income.
+        # IRC 21(c) and (d) cap only the federal credit base.
+        federal = tax_unit("cdcc_relevant_expenses", period)
+        excluded = credit_exclusion(tax_unit, period, parameters)
+        paid = tax_unit("cdcc_qualified_care_expenses", period) - excluded
+        # IRC 21 covers care "necessary for gainful employment". Keep the
+        # federal base when actual or deemed earnings give a zero limit.
+        working = tax_unit("cdcc_credit_earned_income_limit", period) > 0
+        expenses = where(working, max_(paid, federal), federal)
         federal_credit = tax_unit("cdcc", period)
         return max_(expenses - federal_credit, 0)
