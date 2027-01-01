@@ -1,3 +1,21 @@
+## [2.304.16] - 2027-01-01
+
+### Fixed
+
+- Families with a child can now qualify for D.C. TANF without paid work hours when they apply, giving a parent with two children and no income $9,636 instead of $0 in 2026. Enter a work sanction with `dc_tanf_work_sanction`, or set `takes_up_tanf_if_eligible: false` to keep benefits at $0 for a family that does not complete its application. D.C. grants are now rounded down to whole dollars, except where the model only infers a work sanction, and monthly grants below $10 are not paid. Families with such a small grant still count as TANF recipients for SNAP, WIC, Head Start and free school meals.
+- The help text now explains that government disability retirement goes in both `disability_benefits` and the applicable state, local or federal civilian plan field, while temporary disability pay from a job the person still holds goes in `disability_benefits` alone. No formulas changed, so the same entries give the same amounts.
+- Corrected Illinois Health Benefits for Workers with Disabilities income eligibility from April 2022 for adults living with parents, adult children or other relatives. The income test and family size now include the applicant, spouse and children under 18, counting only unearned income for those children.
+- Exclude an identified grandparent claimed as a tax dependent from Louisiana child care assistance household size and income when the child's parent can provide care.
+- Massachusetts now withholds the State Supplement from people who decline SSI, so SNAP no longer counts a payment they do not receive.
+- New Jersey cash aid now excludes a parent's sister, mother or unmarried partner when no child qualifies by immigration status. In 2026, annual aid for a citizen mother and her undocumented child falls from $5,100 to $2,568 when they live with her sister and rises from $0 to $2,568 when they live with the child's grandmother who receives a $1,000 monthly pension.
+- New Mexico child care assistance now excludes the income of a parent's grown child, and of a grandparent who isn't the guardian, when parent IDs show the relationship, increasing 2024 aid by $8,400 for a parent earning $24,000 with a four-year-old in a two-star center. Aid is unchanged from November 2025 onward because the income limit ended then.
+- When both parents of a common child are entered with parent IDs and live together, Ohio child care subsidies now check both parents
+- Apply the federal qualified business income deduction's wage and property limits separately when a person reports a second qualified business. Leave the second business entries at zero for a single business or an aggregated group.
+- Exclude children outside the Virginia TANF assistance unit from individual child care deductions and limits. In Arlington in 2026, a mother earning $8,400 with one infant receiving SSI and $2,400 in care costs now receives $0 instead of $2,014 when she works 119 hours in June and 30 hours a week otherwise.
+- For 2015 to 2017, the federal exemption deduction now leaves out a claimed dependent who is neither a qualifying child nor a qualifying relative, such as a parent whose gross income reaches the exemption amount ($4,000 in 2015 and $4,050 in 2016 and 2017). A dependent aged 19 to 23 still counts if the full-time student question is unanswered, and so does one entered as disabled without permanent and total disability.
+- Wyoming POWER now excludes up to $600 a month of an 18-year-old high school pupil's wages even when a working parent also receives an allowance. In 2026, a parent earning $8,400 and a pupil earning $7,200 receive $9,174 a year instead of $1,974.
+
+
 ## [2.304.15] - 2027-01-01
 
 ### Fixed

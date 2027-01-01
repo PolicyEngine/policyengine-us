@@ -1,1 +1,0 @@
-Exclude children outside the Virginia TANF assistance unit from individual child care deductions and limits. In Arlington in 2026, a mother earning $8,400 with one infant receiving SSI and $2,400 in care costs now receives $0 instead of $2,014 when she works 119 hours in June and 30 hours a week otherwise.

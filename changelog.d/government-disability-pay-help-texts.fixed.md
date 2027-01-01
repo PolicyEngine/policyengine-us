@@ -1,1 +1,0 @@
-The help text now explains that government disability retirement goes in both `disability_benefits` and the applicable state, local or federal civilian plan field, while temporary disability pay from a job the person still holds goes in `disability_benefits` alone. No formulas changed, so the same entries give the same amounts.
