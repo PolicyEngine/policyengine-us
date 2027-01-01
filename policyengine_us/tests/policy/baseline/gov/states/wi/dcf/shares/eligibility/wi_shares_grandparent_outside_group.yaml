@@ -411,3 +411,41 @@
   # Exclude SSI and $1,300/month before testing the $1,250 support cap.
   # Only $30,000 remains, so $1,000 - $1.47 x 152.
   output: *paid
+
+- name: Dated repair, two mothers inside the printed limits and two just over
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &printed
+    <<: *mixed
+    people:
+      m1: {<<: *mother, employment_income: {2026: 43_284}}
+      c1: *child
+      a1: &wage_grandmother {<<: *working, employment_income: {2026: 1_200}}
+      m2: {<<: *mother, employment_income: {2026: 71_179.55}}
+      c2: *child
+      a2: *wage_grandmother
+      m3: {<<: *mother, employment_income: {2026: 43_285}}
+      c3: *child
+      a3: *wage_grandmother
+      m4: {<<: *mother, employment_income: {2026: 71_185}}
+      c4: *child
+    spm_units:
+      first: *one
+      second: &ongoing_two {<<: *two, is_wi_shares_enrolled: true}
+      third: *three_group
+      fourth: &ongoing_four {<<: *four, is_wi_shares_enrolled: true}
+  # Sections 6.1.1-2: round 2 x 21,640 / 12 to 3,607 and
+  # .85 x .68 x 123,148 / 12 to 5,932. Exclude grandmother's wages.
+  # 1,000 - 2.34 x 152 = 644.32. Enrolled, subtract another
+  # floor((71,179.55 / 12 - 3,607) / 5) = 464. The last two
+  # earn $1/year above 12 x the respective monthly ceilings.
+  output: {wi_shares: [644.3200, 180.3200, 0.0000, 0.0000]}
+
+- name: Dated repair, over-limit mothers first beside eligible mothers
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *printed
+    spm_units: {fourth: *ongoing_four, third: *three_group, second: *ongoing_two, first: *one}
+    households: {h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  output: {wi_shares: [0.0000, 0.0000, 180.3200, 644.3200]}
