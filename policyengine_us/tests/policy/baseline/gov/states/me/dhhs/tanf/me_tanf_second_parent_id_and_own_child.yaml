@@ -1,0 +1,226 @@
+# Rule 120A IV B(4)(a) and E(5). A parent sets income aside for a child on SSI whom that
+# parent must support. Only a second ID that names somebody elsewhere rules a parent out.
+
+- name: A blank second parent ID on an SSI child keeps the need of both children.
+  period: 2026
+  input:
+    people:
+      blank_first: {age: 35, person_id: 1}
+      blank_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      blank_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      blank_other: {age: 7, parent_1_id: 1, ssi: 7_200}
+      blank_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      elsewhere_first: {age: 35, person_id: 1}
+      elsewhere_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      elsewhere_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      elsewhere_other: {age: 7, parent_1_id: 1, parent_2_id: 9, ssi: 7_200}
+      elsewhere_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      named_first: {age: 35, person_id: 1}
+      named_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      named_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      named_other: {age: 7, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      named_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      blank_first: {members: [blank_first]}
+      blank_earner: {members: [blank_earner]}
+      blank_shared: {members: [blank_shared]}
+      blank_other: {members: [blank_other]}
+      blank_child: {members: [blank_child]}
+      elsewhere_first: {members: [elsewhere_first]}
+      elsewhere_earner: {members: [elsewhere_earner]}
+      elsewhere_shared: {members: [elsewhere_shared]}
+      elsewhere_other: {members: [elsewhere_other]}
+      elsewhere_child: {members: [elsewhere_child]}
+      named_first: {members: [named_first]}
+      named_earner: {members: [named_earner]}
+      named_shared: {members: [named_shared]}
+      named_other: {members: [named_other]}
+      named_child: {members: [named_child]}
+    tax_units:
+      blank_0: {members: [blank_first]}
+      blank_1: {members: [blank_earner, blank_shared, blank_other, blank_child]}
+      elsewhere_0: {members: [elsewhere_first]}
+      elsewhere_1: {members: [elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+      named_0: {members: [named_first]}
+      named_1: {members: [named_earner, named_shared, named_other, named_child]}
+    spm_units:
+      blank: {members: [blank_first, blank_earner, blank_shared, blank_other, blank_child]}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+      named: {members: [named_first, named_earner, named_shared, named_other, named_child]}
+    households:
+      blank: {members: [blank_first, blank_earner, blank_shared, blank_other, blank_child], state_code: ME}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child], state_code: ME}
+      named: {members: [named_first, named_earner, named_shared, named_other, named_child], state_code: ME}
+  output:
+    # (2,000 - 108) / 2 = 946. The need of two children is 565, then 579.
+    # 9 * (1,052 - 381) + 3 * (1,078 - 367) = 8,172.
+    # With the other parent elsewhere, the earner covers 296, then 303, of the shared child:
+    # 9 * (1,052 - 650) + 3 * (1,078 - 643) = 4,923.
+    me_tanf: {2026-01: [671, 402, 671], 2026-10: [711, 435, 711], 2026: [8_172, 4_923, 8_172]}
+
+- name: Own-child counts with a blank second parent ID in 2023.
+  period: 2023
+  input:
+    people:
+      blank_first: {age: 35, person_id: 1, own_children_in_household: 3}
+      blank_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, own_children_in_household: 3}
+      blank_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      blank_other: {age: 7, parent_1_id: 1, ssi: 7_200}
+      blank_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      elsewhere_first: {age: 35, person_id: 1, own_children_in_household: 3}
+      elsewhere_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, own_children_in_household: 2}
+      elsewhere_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      elsewhere_other: {age: 7, parent_1_id: 1, parent_2_id: 9, ssi: 7_200}
+      elsewhere_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      blank_first: {members: [blank_first]}
+      blank_earner: {members: [blank_earner]}
+      blank_shared: {members: [blank_shared]}
+      blank_other: {members: [blank_other]}
+      blank_child: {members: [blank_child]}
+      elsewhere_first: {members: [elsewhere_first]}
+      elsewhere_earner: {members: [elsewhere_earner]}
+      elsewhere_shared: {members: [elsewhere_shared]}
+      elsewhere_other: {members: [elsewhere_other]}
+      elsewhere_child: {members: [elsewhere_child]}
+    tax_units:
+      blank_0: {members: [blank_first]}
+      blank_1: {members: [blank_earner, blank_shared, blank_other, blank_child]}
+      elsewhere_0: {members: [elsewhere_first]}
+      elsewhere_1: {members: [elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+    spm_units:
+      blank: {members: [blank_first, blank_earner, blank_shared, blank_other, blank_child]}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+    households:
+      blank: {members: [blank_first, blank_earner, blank_shared, blank_other, blank_child], state_code: ME}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child], state_code: ME}
+  output:
+    # Both parents count all three children, or the earner only two of them.
+    # 946 - 429 = 517 and 946 - 460 = 486. 9 * (800 - 517) + 3 * (858 - 486) = 3,663.
+    # 946 - 224 = 722 and 946 - 241 = 705. 9 * (800 - 722) + 3 * (858 - 705) = 1,161.
+    me_tanf: {2023-01: [283, 78], 2023-10: [372, 153], 2023: [3_663, 1_161]}
+
+- name: Own-child counts with a blank second parent ID in 2024.
+  period: 2024
+  input:
+    people:
+      blank_first: {age: 35, person_id: 1, own_children_in_household: 3}
+      blank_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, own_children_in_household: 3}
+      blank_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      blank_other: {age: 7, parent_1_id: 1, ssi: 7_200}
+      blank_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      elsewhere_first: {age: 35, person_id: 1, own_children_in_household: 3}
+      elsewhere_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, own_children_in_household: 2}
+      elsewhere_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      elsewhere_other: {age: 7, parent_1_id: 1, parent_2_id: 9, ssi: 7_200}
+      elsewhere_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      blank_first: {members: [blank_first]}
+      blank_earner: {members: [blank_earner]}
+      blank_shared: {members: [blank_shared]}
+      blank_other: {members: [blank_other]}
+      blank_child: {members: [blank_child]}
+      elsewhere_first: {members: [elsewhere_first]}
+      elsewhere_earner: {members: [elsewhere_earner]}
+      elsewhere_shared: {members: [elsewhere_shared]}
+      elsewhere_other: {members: [elsewhere_other]}
+      elsewhere_child: {members: [elsewhere_child]}
+    tax_units:
+      blank_0: {members: [blank_first]}
+      blank_1: {members: [blank_earner, blank_shared, blank_other, blank_child]}
+      elsewhere_0: {members: [elsewhere_first]}
+      elsewhere_1: {members: [elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+    spm_units:
+      blank: {members: [blank_first, blank_earner, blank_shared, blank_other, blank_child]}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+    households:
+      blank: {members: [blank_first, blank_earner, blank_shared, blank_other, blank_child], state_code: ME}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child], state_code: ME}
+  output:
+    # The need of two is 460, then 553, and of one 241, then 290.
+    # 9 * (858 - 486) + 3 * (1,030 - 393) = 5,259.
+    # 9 * (858 - 705) + 3 * (1,030 - 656) = 2,499.
+    me_tanf: {2024-06: [372, 153], 2024-07: [372, 153], 2024-10: [637, 374], 2024: [5_259, 2_499]}
+
+- name: A parent's cents of unearned income don't cost a dollar of the grant.
+  period: 2026
+  input:
+    people:
+      whole_first: {age: 35, person_id: 1, employment_income_before_lsr: 7_296, social_security: 120}
+      whole_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      whole_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      whole_other: {age: 7, parent_1_id: 1, parent_2_id: 9, ssi: 7_200}
+      whole_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      cents_first: {age: 35, person_id: 1, employment_income_before_lsr: 7_296, social_security: 120.96}
+      cents_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      cents_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      cents_other: {age: 7, parent_1_id: 1, parent_2_id: 9, ssi: 7_200}
+      cents_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      half_first: {age: 35, person_id: 1, employment_income_before_lsr: 7_296, social_security: 120.96}
+      half_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000.12}
+      half_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      half_other: {age: 7, parent_1_id: 1, parent_2_id: 9, ssi: 7_200}
+      half_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      whole_first: {members: [whole_first]}
+      whole_earner: {members: [whole_earner]}
+      whole_shared: {members: [whole_shared]}
+      whole_other: {members: [whole_other]}
+      whole_child: {members: [whole_child]}
+      cents_first: {members: [cents_first]}
+      cents_earner: {members: [cents_earner]}
+      cents_shared: {members: [cents_shared]}
+      cents_other: {members: [cents_other]}
+      cents_child: {members: [cents_child]}
+      half_first: {members: [half_first]}
+      half_earner: {members: [half_earner]}
+      half_shared: {members: [half_shared]}
+      half_other: {members: [half_other]}
+      half_child: {members: [half_child]}
+    tax_units:
+      whole_0: {members: [whole_first]}
+      whole_1: {members: [whole_earner, whole_shared, whole_other, whole_child]}
+      cents_0: {members: [cents_first]}
+      cents_1: {members: [cents_earner, cents_shared, cents_other, cents_child]}
+      half_0: {members: [half_first]}
+      half_1: {members: [half_earner, half_shared, half_other, half_child]}
+    spm_units:
+      whole: {members: [whole_first, whole_earner, whole_shared, whole_other, whole_child]}
+      cents: {members: [cents_first, cents_earner, cents_shared, cents_other, cents_child]}
+      half: {members: [half_first, half_earner, half_shared, half_other, half_child]}
+    households:
+      whole: {members: [whole_first, whole_earner, whole_shared, whole_other, whole_child], state_code: ME}
+      cents: {members: [cents_first, cents_earner, cents_shared, cents_other, cents_child], state_code: ME}
+      half: {members: [half_first, half_earner, half_shared, half_other, half_child], state_code: ME}
+  output:
+    # The first parent's (608 - 108) / 2 = 250 plus 10 or 10.08 all goes to the other child.
+    # The earner's 946 less 296, then 303, leaves 650 and 643: 4,923 as above.
+    # A cent more a month leaves 650.005, and the grant drops the cents: 9 * 401 + 3 * 434 = 4,911.
+    me_tanf: {2026-01: [402, 402, 401], 2026-10: [435, 435, 434], 2026: [4_923, 4_923, 4_911]}
+
+- name: An own-child entry identifies a minor parent beside an absent father's ID.
+  period: 2026-01
+  input:
+    people:
+      mother_older: {age: 17, person_id: 1, own_children_in_household: 1}
+      mother_baby: {age: 1, person_id: 2, parent_1_id: 9}
+      siblings_older: {age: 17, person_id: 1}
+      siblings_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 8}
+    marital_units:
+      mother_older: {members: [mother_older]}
+      mother_baby: {members: [mother_baby]}
+      siblings_older: {members: [siblings_older]}
+      siblings_baby: {members: [siblings_baby]}
+    tax_units:
+      mother_0: {members: [mother_older, mother_baby]}
+      siblings_0: {members: [siblings_older, siblings_baby]}
+    spm_units:
+      mother: {members: [mother_older, mother_baby]}
+      siblings: {members: [siblings_older, siblings_baby]}
+    households:
+      mother: {members: [mother_older, mother_baby], state_code: ME}
+      siblings: {members: [siblings_older, siblings_baby], state_code: ME}
+  output:
+    # Rule 124A II E(1) and E(3)(b). The mother of 17 maintains the home for her baby.
+    # The sister's two IDs name people elsewhere, so nobody there is a caretaker.
+    me_tanf_has_eligible_child: [true, false]
