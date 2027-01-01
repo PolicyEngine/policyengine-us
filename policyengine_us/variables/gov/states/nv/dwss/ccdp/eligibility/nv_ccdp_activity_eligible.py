@@ -89,10 +89,9 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     # MS 216.4.3.1 asks the foster parents on the license, and MS 219 and 450.1
     # each parent at home. A plan, a referral or cash aid covers the unit as before.
     has_license = spm_unit.project(spm_unit.any(licensed))
-    unit = spm_unit.members_entity_id
     both = spm_unit.project(verified)
     for parent in co_resident_parent_indices(person, year):
-        both = both & ((parent < 0) | (unit[parent] != unit) | covered[parent])
+        both = both & ((parent < 0) | covered[parent])
     with_license = both | spm_unit.project(_unit_activity(spm_unit, period))
     return where(served & has_license, with_license, result) | waiver
 

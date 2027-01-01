@@ -1,0 +1,74 @@
+# Nevada Child Care Manual, July 2024, MS 216.4.3.1, 219 and 450.1.
+# Clark County bills of $7,200 / 12 = $600 are below the monthly cap.
+- name: A foster pupil's toddler has an inactive parent in another unit at home.
+  period: 2026
+  input: &split
+    people: &people
+      worker: &worker {person_id: 1, age: 35, employment_income: 84_000, is_licensed_foster_parent: true}
+      teen: &teen {person_id: 2, age: 17, is_in_foster_care: true, is_in_k12_school: true, is_tax_unit_dependent: true, employment_income: 3_000}
+      child: &child {person_id: 3, age: 2, parent_1_id: 2, parent_2_id: 4, is_tax_unit_dependent: true, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+      partner: &partner {person_id: 4, age: 18}
+    tax_units: &units {a: &family {members: [worker, teen, child]}, b: &other {members: [partner]}}
+    spm_units: *units
+    households: {h: &home {members: [worker, teen, child, partner], state_code: NV, county: CLARK_COUNTY_NV}}
+  # Both resident parents must qualify. No months payable in either unit.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The inactive resident parent also prevents payment from July 2024.
+  period: 2024
+  input: *split
+  # $7,000 monthly wages exceed the ordinary limit before July, then no activity.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The toddler's other parent works in a separate unit at home.
+  period: 2026
+  input: &working
+    <<: *split
+    people: {<<: *people, partner: &active {<<: *partner, employment_income: 3_000}}
+  # Both parents work. The foster group owes no fee, 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: An inactive parent in another unit lives next door to a working family.
+  period: 2026
+  input: &neighbors
+    people: &mixed
+      <<: *people
+      adult: *worker
+      pupil: *teen
+      baby: *child
+      employed: *active
+    tax_units: &four {a: *family, b: *other, c: &second {members: [adult, pupil, baby]}, d: &last {members: [employed]}}
+    spm_units: *four
+    households: {h: *home, j: &next {<<: *home, members: [adult, pupil, baby, employed]}}
+  # Only the working family qualifies for 12 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The working family comes before the home with an inactive parent.
+  period: 2026
+  input: &reverse
+    people: &reversed
+      adult: *worker
+      pupil: *teen
+      baby: *child
+      employed: *active
+      worker: *worker
+      teen: *teen
+      child: *child
+      partner: *partner
+    tax_units: &back {c: *second, d: *last, a: *family, b: *other}
+    spm_units: *back
+    households: {j: *next, h: *home}
+  # Only the first family qualifies for 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: In 2024 only the neighboring working family qualifies from July.
+  period: 2024
+  input: *neighbors
+  # Ordinary income too high through June, then 6 x $600 for the working home.
+  output: {nv_ccdp: [0.0000, 0.0000, 3600.0000, 0.0000]}
+
+- name: In 2024 the working home comes before the inactive parent's home.
+  period: 2024
+  input: *reverse
+  # July through December pay 6 x $600 to the first home.
+  output: {nv_ccdp: [3600.0000, 0.0000, 0.0000, 0.0000]}
