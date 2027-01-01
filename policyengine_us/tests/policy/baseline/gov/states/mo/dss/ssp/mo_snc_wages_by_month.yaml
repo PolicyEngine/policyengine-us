@@ -318,3 +318,122 @@
   # $1,320 - $1,200 + $50 = $170. The $320 gap gives $156 + $50.
   output:
     mo_ssp: [170, 206]
+
+- name: SNC with yearly SSI keeps average wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: &yearly_ssi
+        <<: *full
+        employment_income: 15600
+        monthly_employment_income:
+          2026-01: 1800
+          2026-02: 1800
+          2026-03: 1800
+          2026-04: 1800
+          2026-05: 1800
+          2026-06: 1800
+          2026-07: 800
+          2026-08: 800
+          2026-09: 800
+          2026-10: 800
+          2026-11: 800
+          2026-12: 800
+        ssi: {2026: 4638}
+        mo_snc_facility_base_charge:
+          2026-01: 2100
+          2026-02: 2100
+          2026-03: 2100
+          2026-04: 2100
+          2026-05: 2100
+          2026-06: 2100
+          2026-07: 2100
+          2026-08: 2100
+          2026-09: 2100
+          2026-10: 2100
+          2026-11: 2100
+          2026-12: 2100
+  # ($15,600 + $4,638) / 12 = $1,686.50. The $413.50 gap exceeds
+  # the Level I cap, so 12 × ($156 + $50 allowance) = $2,472.
+  output:
+    mo_snc_countable_income: {2026-01: 1686.5000}
+    mo_ssp: 2472
+
+- name: SNC with monthly SSI counts each month's wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: &monthly_ssi
+        <<: *yearly_ssi
+        ssi:
+          2026-01: 136.50
+          2026-02: 136.50
+          2026-03: 136.50
+          2026-04: 136.50
+          2026-05: 136.50
+          2026-06: 136.50
+          2026-07: 636.50
+          2026-08: 636.50
+          2026-09: 636.50
+          2026-10: 636.50
+          2026-11: 636.50
+          2026-12: 636.50
+  # $1,800 + $136.50 = $1,936.50 and $800 + $636.50 = $1,436.50.
+  # Both gaps exceed $156 at $2,100, so 12 × ($156 + $50) = $2,472.
+  output:
+    mo_snc_countable_income: {2026-01: 1936.5000, 2026-07: 1436.5000}
+    mo_ssp: 2472
+
+- name: SNC with zero yearly SSI counts each month's wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *full
+        ssi: {2026: 0}
+        monthly_employment_income:
+          2026-01: 1500
+          2026-02: 1500
+          2026-03: 1500
+          2026-04: 1500
+          2026-05: 1500
+          2026-06: 1500
+          2026-07: 900
+          2026-08: 900
+          2026-09: 900
+          2026-10: 900
+          2026-11: 900
+          2026-12: 900
+  # $1,500 covers $1,320. The other six months have a $420 gap,
+  # so the Level I cap and allowance give 6 × ($156 + $50) = $1,236.
+  output:
+    mo_ssp: 1236
+
+- name: SNC with yearly SSI first and monthly SSI second
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *yearly_ssi
+      b: *monthly_ssi
+  # January incomes are $20,238 / 12 and $1,800 + $136.50.
+  # Both gaps exceed $156 all year, so each gets 12 × ($156 + $50).
+  output:
+    mo_snc_countable_income: {2026-01: [1686.5000, 1936.5000]}
+    mo_ssp: [2472, 2472]
+
+- name: SNC with monthly SSI first and yearly SSI second
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *monthly_ssi
+      b: *yearly_ssi
+  # January incomes are $1,800 + $136.50 and $20,238 / 12.
+  # Both gaps exceed $156 all year, so each gets 12 × ($156 + $50).
+  output:
+    mo_snc_countable_income: {2026-01: [1936.5000, 1686.5000]}
+    mo_ssp: [2472, 2472]
