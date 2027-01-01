@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -27,6 +30,71 @@ def _count_explained_by_adults(person, year, first, second, full, own_children):
     )
 
 
+def _counts_force_shared_minor(
+    person,
+    year,
+    named,
+    partner,
+    own_children,
+    age,
+    units,
+    one,
+    two,
+    full,
+    known_id,
+    first,
+    second,
+):
+    # Compare each partner only with a named parent in the same home and
+    # benefit unit. Household counts may include children outside that unit.
+    index = np.arange(person.count)
+    ids = person("person_id", year)
+    result = np.zeros(person.count, dtype=bool)
+    if not np.any(partner & (own_children > 0)):
+        return result
+    others = person.household.nb_persons() - 2
+    for parent in group_member_indices(person.household):
+        pair = (
+            partner
+            & (age >= 18)
+            & (parent >= 0)
+            & (parent != index)
+            & named[parent]
+            & (age[parent] >= 18)
+            & (units[parent] == units)
+            & (own_children > 0)
+            & (own_children[parent] > 0)
+        )
+        # The older adult could be counting the younger one.
+        overlap = own_children + own_children[parent] - others
+        overlap -= np.abs(age - age[parent]) >= PARENT_AGE_GAP
+        candidates = pair & (overlap > 0)
+        if not np.any(candidates):
+            continue
+        minors = np.zeros(person.count, dtype=int)
+        alternatives = np.zeros(person.count, dtype=int)
+        for member in group_member_indices(person.household):
+            other = (member >= 0) & (member != index) & (member != parent)
+            a, b = one[member], two[member]
+            # Repeating a parent ID leaves the other slot open.
+            blank_a = a == 0
+            blank_b = (b == 0) | (b == a)
+            parent_a = blank_a | (a == ids[parent])
+            parent_b = blank_b | (b == ids[parent])
+            # Only an unresolved ID can stand for an unidentified partner.
+            partner_a = blank_a | where(known_id, a == ids, first[member] < 0)
+            partner_b = blank_b | where(known_id, b == ids, second[member] < 0)
+            possible = other & ((parent_a & partner_b) | (parent_b & partner_a))
+            minor = (age[member] < 18) & (units[member] == units)
+            minors += possible & minor & (~full[member] | ~known_id)
+            # An adult child or a child in another unit can explain overlap.
+            alternatives += possible & ~minor
+        result |= (
+            candidates & (overlap > alternatives) & (overlap <= minors + alternatives)
+        )
+    return result
+
+
 class mn_ccap_activity_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -35,13 +103,17 @@ class mn_ccap_activity_eligible(Variable):
     defined_for = StateCode.MN
     documentation = (
         "Enter both parent IDs on the child, including a parent filing "
-        "separately. Two distinct IDs exclude an unrelated unmarried partner "
-        "unless the couple shares another child under 18 at home. With a "
+        "separately. Two distinct IDs exclude a partner unless one of them "
+        "is the partner's or the couple shares another child under 18 at home. "
+        "If the partner's own ID is left out, the counts in "
+        "own_children_in_household decide. With a "
         "blank slot the partner remains a possible parent. For two separate "
         "filers and one child with one parent ID, counts of one each in "
         "own_children_in_household identify both parents only if the unnamed "
         "filer is less than 12 years older than the named parent. A dependent "
-        "may count an adult filer or spouse as a child. Use "
+        "may count an adult filer or spouse as a child. Age gaps are estimates. "
+        "For an older dependent co-parent, name both parents on the child "
+        "or identify the unmarried partner. Use "
         "is_grandparent_raising_grandchild for "
         "a grandparent providing care."
     )
@@ -94,9 +166,28 @@ class mn_ccap_activity_eligible(Variable):
                 & (units[second] == units)
                 & (named[first] | named[second])
             )
+            # A generated row number cannot identify an unrelated partner.
+            known_id = reported(person, "person_id", year) & (
+                person("person_id", year) != 0
+            )
             partner = partner & (
                 person.spm_unit.any(child & ~full)
                 | is_parent_of_child_in_spm_unit(person, year, shared)
+                | _counts_force_shared_minor(
+                    person,
+                    year,
+                    named,
+                    partner,
+                    own_children,
+                    age,
+                    units,
+                    one,
+                    two,
+                    full,
+                    known_id,
+                    first,
+                    second,
+                )
             )
             explained = _count_explained_by_adults(
                 person, year, first, second, full, own_children

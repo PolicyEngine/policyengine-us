@@ -1,4 +1,59 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.basic_health_program.is_basic_health_program_eligible import (
+    eligible_for_bhp_except_medicaid,
+)
+from policyengine_us.variables.gov.hhs.chip.is_chip_eligible_child import (
+    eligible_for_child_chip_except_medicaid,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.meets_medicaid_medically_needy_limits import (
+    meets_limits,
+)
+
+
+def medicaid_requires_spend_down(person, period, parameters):
+    # The model's state income and resource limits are dated from 2018.
+    # Earlier years keep their previous treatment.
+    if period.start.year < 2018:
+        return False
+    eligible = person("is_medicaid_eligible", period)
+    if not eligible.any():
+        return eligible
+    category = person("medicaid_category", period)
+    needy = eligible & (category == category.possible_values.MEDICALLY_NEEDY)
+    if not needy.any():
+        return needy
+
+    # The medically needy pathway excludes other covered categories except
+    # transitional Medicaid. Check that and the routes outside that list.
+    other_coverage = any_(
+        person,
+        period,
+        [
+            "is_transitional_for_medicaid",
+            "ms_hmw_eligible",
+            "ca_ffyp_eligible",
+            "il_hbi_eligible",
+            "ri_medicaid_state_funded_postpartum_eligible",
+        ],
+    )
+    # CMS SHO 14-002, p. 7: medically needy coverage without a required
+    # spend-down can be minimum essential coverage. Compare the same
+    # annual household budget with and without deductible expenses.
+    expenses = person("medicaid_medically_needy_medical_expenses", period)
+    # 42 CFR 600.305(a)(3)(i) disregards non-MEC Medicaid for BHP.
+    # Keep the ordinary coverage test, including any Exchange finding,
+    # for these adults and children otherwise eligible for CHIP.
+    return (
+        needy
+        & person("is_medically_needy_for_medicaid", period)
+        & ~other_coverage
+        & ~eligible_for_bhp_except_medicaid(person, period, parameters)
+        & ~eligible_for_child_chip_except_medicaid(
+            person, period, parameters, ignore_inferred_enrollment=True
+        )
+        & meets_limits(person, period, parameters, expenses)
+        & ~meets_limits(person, period, parameters, np.zeros_like(expenses))
+    )
 
 
 def in_medicaid_coverage_gap(person, period, parameters):
@@ -38,6 +93,8 @@ class is_aca_marketplace_enrollee(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/45/155.305#a",
+        "https://www.ecfr.gov/current/title-26/section-1.5000A-2#p-1.5000A-2(b)(2)(v)",
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-14-002.pdf#page=7",
         "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
         # The credit's plans are those enrolled in through an Exchange
         # established by a State (36B(c)(2)(A)); "State" means the 50 States
@@ -148,8 +205,12 @@ class is_aca_marketplace_enrollee(Variable):
         # marketplace_share_of_year_outside_family_medicaid takes off.
         buy_in_fraction = person("medicaid_part_year_buy_in_fraction", period)
         part_year_buy_in = buy_in_fraction > 0
-        medicaid_does_not_bar = ny_non_magi | part_year_buy_in
-        if medicaid_does_not_bar.any():
+        exempt_medicaid = (
+            ny_non_magi
+            | medicaid_requires_spend_down(person, period, parameters)
+            | part_year_buy_in
+        )
+        if exempt_medicaid.any():
             inferred = ["is_medicaid_eligible"]
             if not has_input_for_period(person.simulation, "medicaid_enrolled", period):
                 inferred.append("medicaid_enrolled")
@@ -160,7 +221,7 @@ class is_aca_marketplace_enrollee(Variable):
                 if source not in p.exchange_determination_coverage
             ]
             is_coverage_eligible = where(
-                medicaid_does_not_bar,
+                exempt_medicaid,
                 ~where(
                     exchange_determined,
                     add(person, period, other_undetermined) > 0,
