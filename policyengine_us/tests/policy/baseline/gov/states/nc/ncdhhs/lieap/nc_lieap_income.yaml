@@ -719,11 +719,12 @@
     nc_lieap: [400, 300, 400, 400, 400]
   absolute_error_margin: 0.01
 
-- name: Case 27, SSI in December alone brings the medical deduction beside another person's entry.
-  # Three one-person households aged 50. The first enters SNAP's disability status,
-  # so everybody else's reads as false. The others get SSI in December and services
-  # from the Division of Aging and Adult Services, so they can apply in December
-  # (EP-300.02 A, page 1). The second has federal disability retirement.
+- name: Case 27, SSI starting in December 2026 comes after the season and brings no medical deduction.
+  # DAAS households can apply from December 2025 through March 2026.
+  # Neither reports SSI then, and federal retirement alone is unlisted.
+  # EP-300.02 A and .09 B.4.a.i
+  # https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=1
+  # https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=13
   period: 2026
   input:
     people:
@@ -739,8 +740,32 @@
       federal: {members: [federal], state_code: NC}
       private: {members: [private], state_code: NC}
   output:
-    nc_lieap_income: [9_984, 10_980, 10_980]
-    # $832 of $848 a month, and $915 of $978 in a household with DAAS services
-    # (EP-300.12 B, pages 19-20).
-    nc_lieap: [400, 400, 400]
+    # Entered SNAP status: 11,004 - 12 x 85 = 9,984, or $832 <= $848.
+    # Both DAAS homes: 12,000 / 12 = $1,000, above $978 and within $1,956.
+    # EP-300.12 B https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=20
+    nc_lieap_income: [9_984, 12_000, 12_000]
+    nc_lieap: [400, 300, 300]
   absolute_error_margin: 0.01
+
+- name: Case 28, SSI in the December before the year brings the medical deduction beside another person's entry.
+  # DAAS services allow the last two households to apply in December 2025
+  # while receiving SSI (EP-300.02 A and 300.09 B.4.a.i).
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_usda_disabled: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 12_000, disability_benefits_from_federal_plan: 12_000, is_permanently_and_totally_disabled: true, nc_lieap_is_daas_disabled: true, receives_ssi: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      private: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, nc_lieap_is_daas_disabled: true, receives_ssi: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      private: {members: [private], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      entered: {members: [entered], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+      private: {members: [private], state_code: NC}
+  output:
+    # 11,004 - 12 x 85 = 9,984 ($832 <= $848). For both DAAS households,
+    # 12,000 - 12 x 85 = 10,980 ($915 <= $978), EP-300.12 B.
+    nc_lieap_income: [9_984.0000, 10_980.0000, 10_980.0000]
+    nc_lieap: [400, 400, 400]

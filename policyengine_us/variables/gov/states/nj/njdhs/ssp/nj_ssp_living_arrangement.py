@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import 
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.nj.njdhs.ssp.nj_ssp_care_setting import (
     NJSSPCareSetting,
@@ -11,6 +12,13 @@ from policyengine_us.variables.gov.states.nj.njdhs.ssp.nj_ssp_care_setting impor
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
+
+
+def spouse_declines_ssi(person, period):
+    # SI 01415.058 J.1 includes a spouse who chooses not to apply.
+    spouse = _ssi_spouse_index(person, period)
+    claims = person("takes_up_ssi_if_eligible", period.this_year)
+    return (spouse >= 0) & claims & ~claims[np.maximum(spouse, 0)]
 
 
 class NJSSPLivingArrangement(Enum):
@@ -71,7 +79,7 @@ class nj_ssp_living_arrangement(Variable):
                 care == NJSSPCareSetting.CONGREGATE_CARE,
                 care == NJSSPCareSetting.RESIDENTIAL_HEALTH_CARE,
                 federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD,
-                ineligible_spouse & no_others,
+                (ineligible_spouse | spouse_declines_ssi(person, period)) & no_others,
             ],
             [
                 NJSSPLivingArrangement.NONE,
