@@ -106,7 +106,7 @@
     dc_tanf_childcare_deduction: 1_200   # min(1200, 175*12)
     dc_tanf_earned_income_after_disregard_person: [34_080, 0]  # 36000 - 160*12 = 34080
     dc_tanf_countable_income: 32_880
-    dc_tanf_standard_payment: 545 * 9 + 560 * 3  # 6585, because monthly payment values update in October 1
+    dc_tanf_standard_payment: 6_669  # 9 * 545 + 3 * 588 after the October 2023 increase
     dc_tanf_eligible: false
     dc_tanf: 0
 
@@ -243,8 +243,8 @@
       home_2: {members: [parent_2, child_2], state_code: DC}
   output:
     # $300 a month less the $150 disregard leaves $150.
-    # (450 - 150) * 9 + (490 - 150) * 3 = 2_700 + 1_020 = 3_720
-    dc_tanf: [3_720, 3_720]
+    # (471 - 150) * 9 + (490 - 150) * 3 = 2_889 + 1_020 = 3_909
+    dc_tanf: [3_909, 3_909]
 
 - name: Case 10, the same families in 2025.
   period: 2025
@@ -1202,10 +1202,10 @@
       home_6: {members: [parent_6, child_6, second_6], state_code: {2024: DC}}
   output:
     # The only child's $260 is excluded. Unallocated $950 leaves $800 after
-    # the disregard, more than $712. Assigned to the eligible child it exceeds
-    # $450 too. Assigned to the child on SSI it leaves $450. At $150 nothing
-    # counts. A cent above it keeps the three-person grant less that cent.
-    dc_tanf: [450, 0, 0, 450, 450, 711.99]
+    # the disregard, more than $751. Assigned to the eligible child it exceeds
+    # $471 too. Assigned to the child on SSI it leaves $471. At $150 nothing
+    # counts. A cent above it leaves $751 - $0.01 = $750.99.
+    dc_tanf: [471, 0, 0, 471, 471, 750.99]
 
 - name: Case 36, the children share $600 only when each share is entered.
   period: 2025-09

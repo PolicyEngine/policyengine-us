@@ -1,0 +1,1 @@
+From August 2025 on, Nevada TANF excludes the savings entered for an adult outside the case, so a mother and child with no income who live with a grandmother outside the case with $15,000 in the bank receive $3,840 in 2026 instead of $0. The payment for a case no longer counts a child under 18 who is entered as not in the case, for example a child on SSI.
