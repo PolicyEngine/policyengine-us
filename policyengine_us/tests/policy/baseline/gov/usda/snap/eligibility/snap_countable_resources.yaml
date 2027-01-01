@@ -146,3 +146,38 @@
         state_code: TX
   output:
     snap_countable_resources: 0
+
+- name: An outside adult's savings meet the limit beside a recipient's cents in Oklahoma.
+  period: 2026-01
+  input:
+    people:
+      parent: &ok_recipient {age: 34, ssi: 0, bank_account_assets: 1_200.20}
+      child: &ok_minor {age: 12, ssi: 0}
+      equal: &ok_outside {age: 58, ssi: 0, bank_account_assets: 3_000, ok_tanf_adult_outside_case: true}
+      parent2: *ok_recipient
+      child2: *ok_minor
+      above: {<<: *ok_outside, bank_account_assets: 3_000.01}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [equal]}
+      m4: {members: [parent2]}
+      m5: {members: [child2]}
+      m6: {members: [above]}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [equal]}
+      t3: {members: [parent2, child2]}
+      t4: {members: [above]}
+    spm_units:
+      first: {members: [parent, child, equal], tanf: 0, receives_tanf: true}
+      second: {members: [parent2, child2, above], tanf: 0, receives_tanf: true}
+    households:
+      first: {members: [parent, child, equal], state_code: OK}
+      second: {members: [parent2, child2, above], state_code: OK}
+  output:
+    is_snap_resource_excluded_person: [true, true, false, true, true, false]
+    # $4,200.20 - $1,200.20 = $3,000, the limit without an elderly or disabled
+    # member. $4,200.21 - $1,200.20 = $3,000.01 is a cent above it.
+    snap_countable_resources: [3_000, 3_000.01]
+    meets_snap_asset_test: [true, false]
