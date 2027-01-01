@@ -70,6 +70,14 @@ class tx_tanf_eligible_parent(Variable):
         # Must meet inclusion requirements
         inclusion_requirements = person("tx_tanf_categorically_eligible_person", period)
 
+        return is_parent & inclusion_requirements
+
+    def formula_2010_01_01(person, period, parameters):
+        is_parent = person("is_tax_unit_head_or_spouse", period) | person(
+            "tx_tanf_claimed_second_parent", period
+        )
+        inclusion_requirements = person("tx_tanf_categorically_eligible_person", period)
+        # The state's age limits, which a grown sibling needs, start in 2010.
         grown_sibling = is_grown_sibling_without_income(
             person, period, parameters, is_parent
         )
