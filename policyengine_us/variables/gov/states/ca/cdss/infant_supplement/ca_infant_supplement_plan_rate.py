@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ca_infant_supplement_plan_rate(Variable):
@@ -19,6 +22,6 @@ class ca_infant_supplement_plan_rate(Variable):
         silp = (
             (placement == types.SUPERVISED_INDEPENDENT_LIVING)
             & p.silp_plan_eligible
-            & (person("age_in_month", period) >= p.silp_min_age)
+            & (each_age_in_month(person, period) >= p.silp_min_age)
         )
         return (whole_family | silp) * p.plan_increase
