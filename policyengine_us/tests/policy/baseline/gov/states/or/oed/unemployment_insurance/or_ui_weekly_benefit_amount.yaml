@@ -28,3 +28,21 @@
   input: {or_ui_base_period_wages: 100_000, state_code: OR}
   # floor($100,000 * .0125) = $1,250, capped at the $836 maximum.
   output: {or_ui_weekly_benefit_amount: 836}
+
+- name: Oregon June 28 maximum follows filing day
+  period: 2026
+  input:
+    people:
+      before: &claim
+        or_ui_base_period_wages: 90_000
+        or_ui_high_quarter_wages: 30_000
+        weeks_unemployed: 3
+        unemployment_insurance_filing_day: 178
+      sunday: {<<: *claim, unemployment_insurance_filing_day: 179}
+      unknown: {<<: *claim, unemployment_insurance_filing_day: 0}
+    households:
+      home: {members: [before, sunday, unknown], state_code: OR}
+  output:
+    # 90,000 * .0125 = 1,125 capped at 872 or 902 for two paid weeks.
+    or_ui_weekly_benefit_amount: [872, 902, 872]
+    or_ui: [1_744, 1_804, 1_744]

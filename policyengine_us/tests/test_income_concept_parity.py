@@ -467,6 +467,8 @@ FORMULA_READS = {
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
+    # Cash reduces the grant and is never added to it.
+    "la_general_relief_base_amount": f"{INCOME_TEST} and {RECEIPT}",
     "la_oss": OFFSET,
     "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
@@ -591,15 +593,17 @@ RULED_READS = {
     "hi_oss": {"social_security", "ssi", "veterans_benefits"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
-    # Idaho restores a farm loss that SSI takes off other income. Idaho and
-    # Indiana budget their own business income on a branch, which keeps the
-    # Social Security inputs when it drops inherited values (period_branch.py).
+    # Idaho restores a farm loss that SSI takes off other income and counts the
+    # SSI payment as income, which lowers its own payment. Idaho and Indiana
+    # budget their own business income on a branch, which keeps the Social
+    # Security inputs when it drops inherited values (period_branch.py).
     "id_aabd": {
         "farm_operations_income",
         "social_security_dependents",
         "social_security_disability",
         "social_security_retirement",
         "social_security_survivors",
+        "ssi",
     },
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {
@@ -610,6 +614,16 @@ RULED_READS = {
         "ssi",
     },
     "ks_tanf": {"child_support_received", "ssi"},
+    # Aid identifies case members and earnings determine deductions only.
+    "la_general_relief_base_amount": {
+        "ca_capi",
+        "ca_capi_person",
+        "excess_advance_ptc_repayment",  # Subtracted in withholding.
+        "self_employment_income",
+        "ssi",
+        "sstb_self_employment_income",
+        "tanf",
+    },
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
@@ -763,6 +777,8 @@ READS_BY_COMPUTED_NAME = {
     "id_aabd",
     "in_ssp_sapn",
     "ks_tanf",
+    # Both cash source lists determine reductions, never additions.
+    "la_general_relief_base_amount",
     "ma_state_supplement",
     "id_tafi",
     # It asks whether rent and housing_assistance are inputs, by a name that

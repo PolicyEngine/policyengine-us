@@ -462,9 +462,9 @@ ME_TANF = (
     "PolicyEngine/policyengine-us#11287 tracks it."
 )
 LA_GENERAL_RELIEF = (
-    "GR 44-101 exempts the income of people who receive public assistance and "
-    "counts a non-aided spouse's income only above the spouse's needs. Railroad "
-    "benefits wait for both. PolicyEngine/policyengine-us#11287 tracks it."
+    "income_sources.yaml retains the original sources for the whole home. "
+    "Under GR 44-101, other_income_sources.yaml beside it counts the "
+    "claimant's railroad benefits."
 )
 NH_CCAP = (
     "He-C 6910.06(c)(1) leaves out a grandparent's income. Railroad benefits wait "
@@ -510,8 +510,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
         "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
         "only the Social Security-equivalent share of tier 1, which has no input "
-        "on main. The formula divides medicaid_magi_person's Social Security "
-        "between spouses, so it has that variable's gap in FEDERAL_GAPS."
+        "on main. The formula replaces the Social Security allocation in "
+        "medicaid_magi_person with the applicant's own benefits, so it "
+        "shares that variable's gap in FEDERAL_GAPS."
     ),
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
