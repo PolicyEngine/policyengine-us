@@ -1,0 +1,877 @@
+# In 2024 the individual SSI rate is $943. After the $20 exclusion,
+# free shelter generally contributes $943 / 3 = $314.33.
+# Cook County need for the eligible spouse is $764.90 + $57.25 = $822.15.
+- name: Pension and wages that fall in December
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &couple
+    people:
+      claimant: &pension_worker
+        age: 70
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        tax_exempt_private_pension_income: 7476
+        employment_income: 900
+        ssi_marital_earned_income: &small_wages
+          2024-01: 80
+          2024-02: 80
+          2024-03: 80
+          2024-04: 80
+          2024-05: 80
+          2024-06: 80
+          2024-07: 80
+          2024-08: 80
+          2024-09: 80
+          2024-10: 80
+          2024-11: 80
+          2024-12: 20
+        il_aabd_gross_earned_income: *small_wages
+        il_aabd_expense_exemption_person: &small_expenses
+          2024-01: 6.12
+          2024-02: 6.12
+          2024-03: 6.12
+          2024-04: 6.12
+          2024-05: 6.12
+          2024-06: 6.12
+          2024-07: 6.12
+          2024-08: 6.12
+          2024-09: 6.12
+          2024-10: 6.12
+          2024-11: 6.12
+          2024-12: 1.53
+      spouse: &spouse
+        age: 67
+        immigration_status: UNDOCUMENTED
+    marital_units: &unit
+      couple: {members: [claimant, spouse]}
+    tax_units: *unit
+    spm_units: *unit
+    households:
+      home: {members: [claimant, spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # SSI counts 623 + 314.33 + 7.50 = 944.83, then 937.33 in December.
+    # Illinois pays 11 x (822.15 - (623 - 25 + 30 - 6.12)).
+    il_aabd:
+      2024: 2202.97
+      2024-01: 200.27
+      2024-12: 0
+
+- name: Work expenses keep SSI payable for a blind worker all year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: &worker
+        age: 30
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        employment_income: 15660
+        ssi_marital_earned_income: &wages
+          2024-01: 1420
+          2024-02: 1420
+          2024-03: 1420
+          2024-04: 1420
+          2024-05: 1420
+          2024-06: 1420
+          2024-07: 1190
+          2024-08: 1190
+          2024-09: 1190
+          2024-10: 1190
+          2024-11: 1190
+          2024-12: 1190
+        il_aabd_gross_earned_income: *wages
+        il_aabd_expense_exemption_person: &expenses
+          2024-01: 146.88
+          2024-02: 146.88
+          2024-03: 146.88
+          2024-04: 146.88
+          2024-05: 146.88
+          2024-06: 146.88
+          2024-07: 121.24
+          2024-08: 121.24
+          2024-09: 121.24
+          2024-10: 121.24
+          2024-11: 121.24
+          2024-12: 121.24
+      spouse: *spouse
+  output:
+    # 20 CFR 416.1112(c)(8). SSI counts 314.33 + 677.50 - 146.88 = 844.95,
+    # then 314.33 + 562.50 - 121.24 = 755.59. Both are below 943.
+    il_aabd: 0
+
+- name: Blind worker whose average before expenses would allow aid all year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: &higher_worker
+        <<: *worker
+        employment_income: 15960
+        ssi_marital_earned_income: &higher_wages
+          <<: *wages
+          2024-01: 1470
+          2024-02: 1470
+          2024-03: 1470
+          2024-04: 1470
+          2024-05: 1470
+          2024-06: 1470
+        il_aabd_gross_earned_income: *higher_wages
+        il_aabd_expense_exemption_person: &higher_expenses
+          <<: *expenses
+          2024-01: 152.46
+          2024-02: 152.46
+          2024-03: 152.46
+          2024-04: 152.46
+          2024-05: 152.46
+          2024-06: 152.46
+      spouse: *spouse
+  output:
+    # SSI counts 1016.83 - 152.46 = 864.37, then 876.83 - 121.24 = 755.59.
+    il_aabd: 0
+
+- name: Blind worker above the SSI limit after expenses until July
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: &straddling_worker
+        <<: *worker
+        employment_income: 17940
+        ssi_marital_earned_income: &straddling_wages
+          <<: *wages
+          2024-01: 1800
+          2024-02: 1800
+          2024-03: 1800
+          2024-04: 1800
+          2024-05: 1800
+          2024-06: 1800
+        il_aabd_gross_earned_income: *straddling_wages
+        il_aabd_expense_exemption_person: &straddling_expenses
+          2024-01: 100
+          2024-02: 100
+          2024-03: 100
+          2024-04: 100
+          2024-05: 100
+          2024-06: 100
+          2024-07: 90
+          2024-08: 90
+          2024-09: 90
+          2024-10: 90
+          2024-11: 90
+          2024-12: 90
+      spouse: *spouse
+  output:
+    # SSI counts 314.33 + 867.50 - 100 = 1081.83, then 876.83 - 90 = 786.83.
+    # Illinois pays 6 x (822.15 - (1800 - 942.50 - 25 - 100)).
+    il_aabd: 537.90
+
+- name: At the SSI limit and one cent on either side
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 3546
+        employment_income: 15900
+        ssi_marital_earned_income:
+          2024-01: 1300
+          2024-02: 1300
+          2024-03: 1300
+          2024-04: 1400
+          2024-05: 1399.98
+          2024-06: 1400.02
+          2024-07: 1300
+          2024-08: 1300
+          2024-09: 1300
+          2024-10: 1300
+          2024-11: 1300
+          2024-12: 1300
+        il_aabd_countable_income: 4921.80
+      spouse: *spouse
+  output:
+    # 295.50 - 20 + (1400 - 65) / 2 = 943 in April, 942.99 in May,
+    # 943.01 in June. Only April and June pay 822.15 - 410.15 = 412.
+    il_aabd:
+      2024: 824
+      2024-04: 412
+      2024-05: 0
+      2024-06: 412
+
+- name: Pension falls in July
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        tax_exempt_private_pension_income: 7440
+        ssi_marital_unearned_income: &pension
+          2024-01: 640
+          2024-02: 640
+          2024-03: 640
+          2024-04: 640
+          2024-05: 640
+          2024-06: 640
+          2024-07: 600
+          2024-08: 600
+          2024-09: 600
+          2024-10: 600
+          2024-11: 600
+          2024-12: 600
+        il_aabd_gross_unearned_income: *pension
+      spouse: *spouse
+  output:
+    # SSI counts 954.33 then 914.33. Illinois pays 6 x (822.15 - 615).
+    il_aabd: 1242.90
+
+- name: Six working months account for the entire year
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *worker
+        employment_income: 10800
+        ssi_marital_earned_income: &working_months
+          2024-01: 1800
+          2024-02: 1800
+          2024-03: 1800
+          2024-04: 1800
+          2024-05: 1800
+          2024-06: 1800
+        il_aabd_gross_earned_income:
+          <<: *working_months
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+        il_aabd_expense_exemption_person:
+          <<: *straddling_expenses
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+      spouse: *spouse
+  output:
+    # 6 x 1800 = 10800, so SSI counts only shelter from July. 6 x 89.65.
+    il_aabd: 537.90
+
+- name: Pension and annual wages only for SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: &annual_pension_worker
+        age: 70
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        tax_exempt_private_pension_income: 7476
+        employment_income: 900
+        il_aabd_gross_earned_income: *small_wages
+        il_aabd_expense_exemption_person: *small_expenses
+      spouse: *spouse
+  output:
+    # 623 + 314.33 + (75 - 65) / 2 = 942.33 leaves SSI payable all year.
+    il_aabd: 0
+
+- name: Pension and uniform monthly wages for SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *annual_pension_worker
+        ssi_marital_earned_income:
+          2024-01: 75
+          2024-02: 75
+          2024-03: 75
+          2024-04: 75
+          2024-05: 75
+          2024-06: 75
+          2024-07: 75
+          2024-08: 75
+          2024-09: 75
+          2024-10: 75
+          2024-11: 75
+          2024-12: 75
+      spouse: *spouse
+  output:
+    # Each month leaves 943 - 942.33 = 0.67 of SSI.
+    il_aabd: 0
+
+- name: Monthly wages exceed the worker's annual amount
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *worker
+        employment_income: 15000
+      spouse: *spouse
+  output:
+    # 15660 differs from 15000. SSI counts 314.33 + (1250 - 65) / 2 = 906.83.
+    il_aabd: 0
+
+- name: Net self-employment earnings stay averaged
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        age: 30
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        self_employment_income: 15660
+        ssi_marital_earned_income: *wages
+        il_aabd_gross_earned_income: *wages
+        il_aabd_expense_exemption_person: *expenses
+      spouse: *spouse
+  output:
+    # 20 CFR 416.1111(b). 943 - 314.33 - (1305 - 65) / 2 = 8.67 SSI.
+    il_aabd: 0
+
+- name: Both spouses have wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *worker
+        ssi_marital_earned_income:
+          2024-01: 1520
+          2024-02: 1520
+          2024-03: 1520
+          2024-04: 1520
+          2024-05: 1520
+          2024-06: 1520
+          2024-07: 1290
+          2024-08: 1290
+          2024-09: 1290
+          2024-10: 1290
+          2024-11: 1290
+          2024-12: 1290
+      spouse:
+        <<: *spouse
+        employment_income: 1200
+  output:
+    # The spouse earns 1200 / 12 = 100. Even (1520 - 65) / 2 = 727.50
+    # plus one third of the couple rate leaves joint SSI payable.
+    il_aabd: 0
+
+- name: Higher wages with no monthly SSI entries
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: &annual_worker
+        age: 30
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        employment_income: 15960
+        il_aabd_gross_earned_income: *higher_wages
+        il_aabd_expense_exemption_person: *higher_expenses
+      spouse: *spouse
+  output:
+    # 314.33 + (1330 - 65) / 2 = 946.83. Aid is 6 x (307.11 + 415.89).
+    il_aabd: 4338
+
+- name: Three monthly histories and an unrelated worker without one
+  # The second worker enters no expenses beside families that do.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *pension_worker
+      sa: *spouse
+      b: &no_expenses
+        age: 30
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        employment_income: 15660
+        ssi_marital_earned_income: *wages
+        il_aabd_gross_earned_income: *wages
+      sb: *spouse
+      c: *straddling_worker
+      sc: *spouse
+      d: *annual_worker
+      sd: *spouse
+    marital_units: &forward
+      first: &first {members: [a, sa]}
+      second: &second {members: [b, sb]}
+      third: &third {members: [c, sc]}
+      fourth: &fourth {members: [d, sd]}
+    tax_units: *forward
+    spm_units: *forward
+    households:
+      first: &home_a {<<: *first, state_code: IL, county_str: COOK_COUNTY_IL}
+      second: &home_b {<<: *second, state_code: IL, county_str: COOK_COUNTY_IL}
+      third: &home_c {<<: *third, state_code: IL, county_str: COOK_COUNTY_IL}
+      fourth: &home_d {<<: *fourth, state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 11 x 200.27, 0, 6 x 89.65 and 6 x (307.11 + 415.89). The second
+    # worker's average counts 314.33 + (1305 - 65) / 2 = 934.33, below 943.
+    il_aabd: [2202.97, 0, 537.90, 4338]
+
+- name: The same four households in reverse order
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      d: *annual_worker
+      sd: *spouse
+      c: *straddling_worker
+      sc: *spouse
+      b: *no_expenses
+      sb: *spouse
+      a: *pension_worker
+      sa: *spouse
+    marital_units: &reverse
+      fourth: *fourth
+      third: *third
+      second: *second
+      first: *first
+    tax_units: *reverse
+    spm_units: *reverse
+    households:
+      fourth: *home_d
+      third: *home_c
+      second: *home_b
+      first: *home_a
+  output:
+    # 6 x (307.11 + 415.89), 6 x 89.65, 0 and 11 x 200.27.
+    il_aabd: [4338, 537.90, 0, 2202.97]
+
+- name: Blind worker living alone already uses monthly wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *worker
+    marital_units: &single
+      single: {members: [claimant]}
+    tax_units: *single
+    spm_units: *single
+    households:
+      home: {members: [claimant], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Need is 764.90 + 62.43 = 827.33. Aid is 6 x (827.33 - 495.62).
+    il_aabd: 1990.26
+
+- name: The straddling worker without monthly SSI entries
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        age: 30
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        employment_income: 17940
+        il_aabd_gross_earned_income: *straddling_wages
+        il_aabd_expense_exemption_person: *straddling_expenses
+      spouse: *spouse
+  output:
+    # The average counts 314.33 + (1495 - 65) / 2 = 1029.33 all year.
+    # 6 x 89.65 + 6 x (822.15 - (1190 - 637.50 - 25 - 90)).
+    il_aabd: 2845.80
+
+- name: Work expenses at the SSI limit and one cent on either side
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        age: 30
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 3546
+        employment_income: 19200
+        ssi_marital_earned_income:
+          2024-01: 1600
+          2024-02: 1600
+          2024-03: 1600
+          2024-04: 1600
+          2024-05: 1600
+          2024-06: 1600
+          2024-07: 1600
+          2024-08: 1600
+          2024-09: 1600
+          2024-10: 1600
+          2024-11: 1600
+          2024-12: 1600
+        il_aabd_expense_exemption_person:
+          2024-01: 100
+          2024-02: 100
+          2024-03: 100
+          2024-04: 100
+          2024-05: 100.01
+          2024-06: 99.99
+          2024-07: 100
+          2024-08: 100
+          2024-09: 100
+          2024-10: 100
+          2024-11: 100
+          2024-12: 100
+        il_aabd_countable_income: 4921.80
+      spouse: *spouse
+  output:
+    # 295.50 - 20 + (1600 - 65) / 2 - 100 = 943, 942.99 in May and 943.01
+    # in June. Every month but May pays 822.15 - 410.15 = 412.
+    il_aabd:
+      2024: 4532
+      2024-04: 412
+      2024-05: 0
+      2024-06: 412
+
+- name: Work expenses count until age 65
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *worker, age: 64}
+      sa: *spouse
+      b: {<<: *worker, age: 65}
+      sb: *spouse
+    marital_units: &by_age
+      first: *first
+      second: *second
+    tax_units: *by_age
+    spm_units: *by_age
+    households:
+      first: *home_a
+      second: *home_b
+  output:
+    # At 64 SSI counts 844.95, then 755.59. At 65 it counts 991.83, then
+    # 876.83, so Illinois pays 6 x (822.15 - (1420 - 752.50 - 25 - 146.88)).
+    il_aabd: [0, 1959.18]
+
+- name: Student with six months of wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: &student
+        age: 20
+        meets_ssi_disability_criteria: true
+        is_full_time_student: true
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        tax_exempt_private_pension_income: 7476
+        employment_income: 960
+        ssi_marital_earned_income:
+          2024-01: 160
+          2024-02: 160
+          2024-03: 160
+          2024-04: 160
+          2024-05: 160
+          2024-06: 160
+        il_aabd_gross_earned_income:
+          2024-01: 160
+          2024-02: 160
+          2024-03: 160
+          2024-04: 160
+          2024-05: 160
+          2024-06: 160
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+        il_aabd_expense_exemption_person:
+          2024-01: 12.24
+          2024-02: 12.24
+          2024-03: 12.24
+          2024-04: 12.24
+          2024-05: 12.24
+          2024-06: 12.24
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+      spouse: *spouse
+  output:
+    # 20 CFR 416.1112(c)(3) leaves out all 160. 623 + 314.33 = 937.33.
+    il_aabd: 0
+
+- name: Student with a pension above the SSI limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: {<<: *student, tax_exempt_private_pension_income: 7680}
+      spouse: *spouse
+  output:
+    # 640 + 314.33 = 954.33. Illinois pays
+    # 6 x (822.15 - 615 - (160 - 50 - 12.24)) + 6 x (822.15 - 615).
+    il_aabd: 1899.24
+
+- name: Wages beside a business and a falling pension
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant: &pensioner_in_business
+        age: 70
+        takes_up_ssi_if_eligible: false
+        ssi_receives_outside_shelter_support: true
+        tax_exempt_private_pension_income: 6840
+        ssi_marital_unearned_income: &falling_pension
+          2024-01: 600
+          2024-02: 600
+          2024-03: 600
+          2024-04: 600
+          2024-05: 600
+          2024-06: 600
+          2024-07: 540
+          2024-08: 540
+          2024-09: 540
+          2024-10: 540
+          2024-11: 540
+          2024-12: 540
+        il_aabd_gross_unearned_income: *falling_pension
+        self_employment_income: 1200
+        employment_income: 600
+        ssi_marital_earned_income:
+          2024-01: 100
+          2024-02: 100
+          2024-03: 100
+          2024-04: 100
+          2024-05: 100
+          2024-06: 100
+          2024-07: 200
+          2024-08: 200
+          2024-09: 200
+          2024-10: 200
+          2024-11: 200
+          2024-12: 200
+        il_aabd_gross_earned_income:
+          2024-01: 100
+          2024-02: 100
+          2024-03: 100
+          2024-04: 100
+          2024-05: 100
+          2024-06: 100
+          2024-07: 200
+          2024-08: 200
+          2024-09: 200
+          2024-10: 200
+          2024-11: 200
+          2024-12: 200
+      spouse: *spouse
+  output:
+    # By month SSI counts at most 600 + 314.33 + (100 - 65) / 2 = 931.83.
+    # The averages count 570 + 314.33 + (150 - 65) / 2 = 926.83.
+    il_aabd: 0
+
+- name: A business without wages and a falling pension
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *pensioner_in_business
+        self_employment_income: 1800
+        employment_income: 0
+      spouse: *spouse
+  output:
+    # SSI counts 600 + 314.33 + (150 - 65) / 2 = 956.83, then 896.83.
+    il_aabd_cash_status_eligible_person:
+      2024-01: [true, false]
+      2024-07: [false, false]
+
+- name: Blind worker with seasonal wages and no reported expenses
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      claimant: &seasonal
+        <<: *no_expenses
+        employment_income: 8520
+        ssi_marital_earned_income: &first_half
+          2024-01: 1420
+          2024-02: 1420
+          2024-03: 1420
+          2024-04: 1420
+          2024-05: 1420
+          2024-06: 1420
+        il_aabd_gross_earned_income: *first_half
+      spouse: *spouse
+  output:
+    # Payroll tax alone leaves 314.33 + (1420 - 65) / 2 - 88.04 = 903.79.
+    # SSI is payable, as it is with average wages of 8520 / 12 = 710.
+    il_aabd: 0.0000
+
+- name: Blind worker with seasonal wages beside a household reporting withholding
+  period: 2024
+  input: &with_neighbor
+    people:
+      a: *seasonal
+      sa: *spouse
+      b: &withholding {<<: *seasonal, il_withheld_income_tax: 285}
+      sb: *spouse
+    marital_units: *by_age
+    tax_units: *by_age
+    spm_units: *by_age
+    households:
+      first: *home_a
+      second: *home_b
+  output:
+    # Both workers have at least 1420 x 6.2% in work expenses, as above.
+    il_aabd: [0.0000, 0.0000]
+
+- name: Blind worker with seasonal wages after a household reporting withholding
+  period: 2024
+  input:
+    <<: *with_neighbor
+    people:
+      a: *withholding
+      sa: *spouse
+      b: *seasonal
+      sb: *spouse
+  output:
+    # Reversing the order leaves both below the 943 SSI limit.
+    il_aabd: [0.0000, 0.0000]
+
+- name: Blind worker with seasonal wages whose payroll tax varies by month
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      claimant: &higher_seasonal
+        <<: *seasonal
+        employment_income: 9000
+        ssi_marital_earned_income: &higher_first_half
+          2024-01: 1500
+          2024-02: 1500
+          2024-03: 1500
+          2024-04: 1500
+          2024-05: 1500
+          2024-06: 1500
+        il_aabd_gross_earned_income: *higher_first_half
+      spouse: *spouse
+  output:
+    # 314.33 + (1500 - 65) / 2 - 1500 x 6.2% = 938.83, below 943.
+    # The average also leaves SSI payable at 314.33 + (750 - 65) / 2 = 656.83.
+    il_aabd: 0.0000
+
+- name: Blind worker with seasonal wages and reported expenses
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *higher_seasonal
+        il_aabd_expense_exemption_person:
+          2024-01: 80
+          2024-02: 80
+          2024-03: 80
+          2024-04: 80
+          2024-05: 80
+          2024-06: 80
+      spouse: *spouse
+  output:
+    # SSI counts 314.33 + 717.50 - 80 = 951.83, then only 314.33.
+    # Illinois pays 6 x (822.15 - ((1500 - 85) / 2 - 25 - 80)).
+    il_aabd: 1317.9000
+
+- name: Blind worker with seasonal wages and expenses beside net business income
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *seasonal
+        employment_income: 19800
+        self_employment_income: 1200
+        ssi_marital_earned_income: &with_profits
+          2024-01: 1850
+          2024-02: 1850
+          2024-03: 1850
+          2024-04: 1850
+          2024-05: 1850
+          2024-06: 1850
+          2024-07: 1650
+          2024-08: 1650
+          2024-09: 1650
+          2024-10: 1650
+          2024-11: 1650
+          2024-12: 1650
+        il_aabd_gross_earned_income: *with_profits
+        il_aabd_expense_exemption_person:
+          2024-01: 240
+          2024-02: 240
+          2024-03: 240
+          2024-04: 240
+          2024-05: 240
+          2024-06: 240
+          2024-07: 150
+          2024-08: 150
+          2024-09: 150
+          2024-10: 150
+          2024-11: 150
+          2024-12: 150
+      spouse: *spouse
+  output:
+    # Including 1200 / 12 in profits, SSI counts 314.33 + (1850 - 65) / 2
+    # - 240 = 966.83, then 956.83. The average also exceeds 943.
+    # Illinois pays 822.15 - ((1850 - 85) / 2 - 25 - 240) = 204.65,
+    # then 214.65. Six months of each give 6 x (204.65 + 214.65).
+    il_aabd: 2515.8000
+
+- name: Blind worker with seasonal wages and expenses around zero
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      claimant:
+        <<: *higher_seasonal
+        il_aabd_expense_exemption_person:
+          2024-01: -0.01
+          2024-02: 0
+          2024-03: 0.01
+      spouse: *spouse
+  output:
+    # Without a positive expense the average counts 656.83. In March
+    # 314.33 + (1500 - 65) / 2 - 0.01 = 1031.82, above 943.
+    il_aabd_cash_status_eligible_person:
+      2024-01: [false, false]
+      2024-02: [false, false]
+      2024-03: [true, false]
