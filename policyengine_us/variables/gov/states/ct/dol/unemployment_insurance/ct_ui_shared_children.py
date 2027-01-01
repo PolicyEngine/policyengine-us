@@ -15,9 +15,17 @@ class ct_ui_shared_children(Variable):
     Children either filer can count under § 31-234. A child designated
     to one filer stays with that filer. The head claims first, and only shared
     children pass to the spouse in paid weeks in which the head isn't paid.
-    A child does not count if share_of_care_and_support_costs_paid_by_tax_filer
-    or the ratio of care_and_support_payments_from_tax_filer to
-    care_and_support_costs shows the filer pays half or less.
+    For shared and designated children the model interprets "mainly" as
+    more than half. Section 31-234 does not resolve whether the largest
+    contributor in a 40/35/25 split qualifies.
+
+    A positive share_of_care_and_support_costs_paid_by_tax_filer for this
+    year takes priority. Otherwise the latest year with a positive payment
+    or cost supplies both figures. With care_and_support_costs alone,
+    care_and_support_payments_from_tax_filer counts as zero. Without costs
+    or a positive share, dependency stands in for support. Update both
+    amounts when support changes. For example, enter $8,400 paid towards
+    $12,000 of costs for each child now supported at 70%.
     """
 
     value_type = int
@@ -83,14 +91,10 @@ def child_age_eligible(person, period, p):
 
 
 def mainly_supported_elsewhere(person, period):
-    """Whether the support figures entered leave the filer at most half.
-
-    A payment without the costs settles nothing, because the model would
-    compare it with an estimate.
-    """
+    """Use the recorded share or costs, without estimating missing costs."""
     share = person(
         "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
     )
     _, costs, _ = support_figures(person, period)
-    entered = (share > 0) | (costs > 0)
-    return entered & ~person("tax_filer_provides_over_half_of_support", period)
+    # Positive costs distinguish zero contribution from an unknown share.
+    return ((share > 0) | (costs > 0)) & (share <= 0.5)

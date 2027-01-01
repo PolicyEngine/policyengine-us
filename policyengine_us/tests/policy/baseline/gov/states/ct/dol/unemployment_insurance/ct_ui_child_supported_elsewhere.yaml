@@ -301,3 +301,165 @@
     households: {h4: *h4, h3: *h3, h2: *h2, h1: *h1}
   # 60% and blank get 26 x $515 = $13,390. Both 20% get 26 x $500 = $13,000.
   output: *results
+
+- name: Support records - old payment alone for a disabled adult child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: &older
+        <<: &worker
+          age: 40
+          person_id: 1
+          is_tax_unit_dependent: false
+          ct_ui_high_quarter_wages: 10_400
+          ct_ui_second_high_quarter_wages: 10_400
+          ct_ui_base_period_wages: 30_000
+          weeks_unemployed: 26
+        age: 72
+      child: &adult
+        <<: *child
+        age: 40
+        is_disabled: true
+        care_and_support_payments_from_tax_filer: {1991: 2_400}
+  # $10,400 / 26 = $400 weekly. Without costs, dependency stands in
+  # for support. Section 31-234 gives 26 x ($400 + $15) = $10,790.
+  output: &supported
+    people:
+      claimant: &with_child {ct_ui: 10_790.0000}
+
+- name: Support records - old payment before another family's complete figures
+  period: 2026
+  input:
+    people:
+      first: *older
+      a: *adult
+      second: &other_worker {<<: *worker, person_id: 3}
+      b: &other_child
+        <<: *b
+        care_and_support_payments_from_tax_filer: 2_400
+        care_and_support_costs: 12_000
+    tax_units: {u1: *u1, u2: *u2}
+    households: {h1: *h1, h2: *h2}
+  # 26 x $415 = $10,790 for the first. At 20%, 26 x $400 = $10,400.
+  output: &mixed
+    people:
+      first: *with_child
+      second: &without_child {ct_ui: 10_400.0000}
+
+- name: Support records - old payment after another family's complete figures
+  period: 2026
+  input:
+    people:
+      second: *other_worker
+      b: *other_child
+      first: *older
+      a: *adult
+    tax_units: {u2: *u2, u1: *u1}
+    households: {h2: *h2, h1: *h1}
+  # Reversing the order leaves 26 x $400 and 26 x $415 unchanged.
+  output: *mixed
+
+- name: Support records - one child with costs alone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: &cost_only {<<: *child, care_and_support_costs: 12_000}
+  # A missing payment counts as zero. 26 x $400 = $10,400.
+  output: &no_children
+    people:
+      claimant: *without_child
+
+- name: Support records - one child with the current payment included
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: &current
+        <<: *cost_only
+        care_and_support_payments_from_tax_filer: 8_400
+  # $8,400 / $12,000 = 70%. 26 x ($400 + $15) = $10,790.
+  output: *supported
+
+- name: Support records - five children with costs alone
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: *cost_only
+      b: {<<: *cost_only, person_id: 3}
+      c: {<<: *cost_only, person_id: 4}
+      d: {<<: *cost_only, person_id: 5}
+      e: {<<: *cost_only, person_id: 6}
+  # Five omitted payments count as zero. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Support records - five children with only last year's minority payments
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: &prior
+        <<: *child
+        care_and_support_costs: {2025: 12_000}
+        care_and_support_payments_from_tax_filer: {2025: 2_400}
+      b: {<<: *prior, person_id: 3}
+      c: {<<: *prior, person_id: 4}
+      d: {<<: *prior, person_id: 5}
+      e: {<<: *prior, person_id: 6}
+  # The last recorded share is 20% for each. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Support records - current figures replace five old minority payments
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: &updated
+        <<: *child
+        care_and_support_costs: {2025: 12_000, 2026: 12_000}
+        care_and_support_payments_from_tax_filer: {2025: 2_400, 2026: 8_400}
+      b: {<<: *updated, person_id: 3}
+      c: {<<: *updated, person_id: 4}
+      d: {<<: *updated, person_id: 5}
+      e: {<<: *updated, person_id: 6}
+  # Each current share is 70%. 26 x ($400 + 5 x $15) = $12,350.
+  output:
+    people:
+      claimant: {ct_ui: 12_350.0000}
+
+- name: Support records - one cent below the model's half threshold
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: {<<: *cost_only, care_and_support_payments_from_tax_filer: 5_999.99}
+  # Below $6,000. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Support records - exactly at the model's half threshold
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: {<<: *cost_only, care_and_support_payments_from_tax_filer: 6_000}
+  # The model requires more than $12,000 / 2. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Support records - one cent above the model's half threshold
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: {<<: *cost_only, care_and_support_payments_from_tax_filer: 6_000.01}
+  # Above $6,000. 26 x ($400 + $15) = $10,790.
+  output: *supported
