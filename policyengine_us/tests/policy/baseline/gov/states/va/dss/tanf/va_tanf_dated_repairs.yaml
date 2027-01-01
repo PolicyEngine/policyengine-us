@@ -182,3 +182,72 @@
     spm_units: {second: *other_kin, first: *kin}
   output:
     va_tanf: [4446, 1170]
+
+# § 305.3 B.5. Infant care costs $200 a month. At 120 monthly hours
+# all $200 counts. At 20 weekly hours only $120 counts.
+# $489 - ($800 - $209) × .8 = $16.20, rising to $22.60 at $217.
+- name: Infant with a parent returning to weekly hours in February
+  period: 2026
+  input: &weekly
+    people:
+      mother: &schedule
+        age: 33
+        self_employment_income_before_lsr: 9600
+        weekly_hours_worked_before_lsr: 20
+        va_tanf_dependent_care_monthly_hours:
+          2026: 120
+          2026-02: -1
+          2026-03: -1
+          2026-04: -1
+          2026-05: -1
+          2026-06: -1
+          2026-07: -1
+          2026-08: -1
+          2026-09: -1
+          2026-10: -1
+          2026-11: -1
+          2026-12: -1
+      infant: *included
+    tax_units:
+      one: &duo {members: [mother, infant]}
+    spm_units:
+      one: &care {<<: *duo, childcare_expenses: 2400}
+    households:
+      one: &duo_home {<<: [*duo, *home]}
+  output:
+    va_tanf: 1730 # 216 + 8 × 136 + 3 × 142
+
+- name: Infant with no monthly overrides of 120 hours
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      mother: &annual {<<: *schedule, va_tanf_dependent_care_monthly_hours: 120}
+      infant: *included
+  output:
+    va_tanf: 2610 # 9 × 216 + 3 × 222
+
+- name: Weekly override beside a parent with annual hours only
+  period: 2026
+  input: &schedules
+    people: {mother: *schedule, infant: *included, parent: *annual, baby: *included}
+    tax_units:
+      one: *duo
+      two: &pair {members: [parent, baby]}
+    spm_units:
+      one: *care
+      two: &other_care {<<: *pair, childcare_expenses: 2400}
+    households:
+      one: *duo_home
+      two: {<<: [*pair, *home]}
+  output:
+    va_tanf: [1730, 2610]
+
+- name: Annual hours only before the parent with weekly overrides
+  period: 2026
+  input:
+    <<: *schedules
+    people: {parent: *annual, baby: *included, mother: *schedule, infant: *included}
+    spm_units: {two: *other_care, one: *care}
+  output:
+    va_tanf: [2610, 1730]
