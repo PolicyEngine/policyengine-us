@@ -19,6 +19,9 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
     compute_school_meal_tier,
 )
+from policyengine_us.variables.gov.usda.school_meals.state_has_universal_free_school_meals import (
+    outside_state_school_meals,
+)
 
 # Supplied tiers, daily subsidies or paid daily subsidies fix the meal values
 # without saying what the household's categorical eligibility changed, so
@@ -48,6 +51,61 @@ def school_meal_values_reform_changed(system, period):
     )
 
 
+def pupil_meal_tier(
+    spm_unit,
+    period,
+    parameters,
+    meal,
+    child_tier,
+    *,
+    include_household_category=True,
+    last_year_limits=False,
+):
+    """Replace only the universal component for excluded private pupils."""
+    excluded = outside_state_school_meals(spm_unit.members, period, parameters)
+    if not excluded.any():
+        return child_tier
+
+    overrides = (
+        "school_meal_tier",
+        "state_has_universal_free_school_meals",
+        f"school_meal_{meal}_tier",
+    )
+    if meal == "breakfast":
+        overrides += ("state_has_universal_free_school_breakfast",)
+    system = spm_unit.simulation.tax_benefit_system
+    for name in overrides:
+        if reform_changed_variable(system, name, period):
+            return child_tier
+        excluded &= ~spm_unit.project(meal_input_mask(spm_unit, name, period))
+    if not excluded.any():
+        return child_tier
+
+    tier = SchoolMealTier.encode(
+        compute_school_meal_tier(
+            spm_unit,
+            period,
+            parameters,
+            include_household_category=include_household_category,
+            last_year_limits=last_year_limits,
+            include_state_universal=False,
+        )
+    )
+    if meal == "breakfast":
+        fallback = school_meal_breakfast_tier_from(
+            spm_unit,
+            period,
+            parameters,
+            tier,
+            last_year_limits=last_year_limits,
+            include_state_universal=False,
+        )
+    else:
+        fallback = school_meal_lunch_tier_from(spm_unit, period, parameters, tier)
+    indices = np.asarray(SchoolMealTier.encode(fallback))
+    return where(excluded, spm_unit.project(indices), child_tier)
+
+
 def _school_meal_tiers_without_household_category(
     spm_unit, period, parameters, last_year_limits=False
 ):
@@ -75,11 +133,16 @@ def _school_meal_tiers_without_household_category(
     tiers = {}
     for meal, meal_tier in meal_tiers.items():
         meal_tier = SchoolMealTier.encode(meal_tier)
-        child_tier = where(
-            child_categorical,
-            SchoolMealTier.FREE.index,
+        child_tier = pupil_meal_tier(
+            spm_unit,
+            period,
+            parameters,
+            meal,
             spm_unit.project(np.asarray(meal_tier)),
+            include_household_category=False,
+            last_year_limits=last_year_limits,
         )
+        child_tier = where(child_categorical, SchoolMealTier.FREE.index, child_tier)
         tiers[meal] = (
             meal_tier.decode_to_str(),
             EnumArray(child_tier, SchoolMealTier).decode_to_str(),
