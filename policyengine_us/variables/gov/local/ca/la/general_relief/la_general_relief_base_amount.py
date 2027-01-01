@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.immigration.la_general_relief_immigration_status_eligible_person import (
+    admitted_status,
+)
 from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.la_general_relief_spouse_case import (
     CASES_START,
     SCHEDULE_START,
+    receives_other_cash_aid,
     spouse_members,
 )
 from policyengine_us.variables.gov.local.ca.la.general_relief.la_general_relief_gross_income import (
@@ -18,6 +22,9 @@ from policyengine_us.variables.gov.local.ca.la.general_relief.la_general_relief_
 from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.net_income.la_general_relief_net_income_limit import (
     earnings_exemption,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    is_parent_of_child_in_spm_unit,
+)
 
 
 EARNINGS = (
@@ -33,9 +40,27 @@ def separate_cases(spm_unit, month, parameters):
     p = parameters(month).gov.local.ca.la.general_relief
     couple_case = spm_unit("la_general_relief_spouse_case", month)
     _, pair, eligible = spouse_members(spm_unit, month)
-    # GR 40-106.5 directs parents of minor children to CalWORKs.
-    child = person("is_tax_unit_dependent", year) & (person("age", year) < 18)
-    claims = eligible & ~person.tax_unit.any(child)
+    dependent = person("is_tax_unit_dependent", year)
+    age = person("age", year)
+    # GR 44-203 keeps full-time secondary pupils aged 18 with their parents.
+    pupil = (
+        (age < 19)
+        & person("is_in_secondary_school", year)
+        & person("is_full_time_student", year)
+    )
+    child = dependent & ((age < 18) | pupil)
+    # Other adult dependents have separate cases under GR 44-203.
+    adult_dependent = (
+        dependent
+        & ~child
+        & admitted_status(person, year)
+        & ~receives_other_cash_aid(person, month)
+    )
+    # GR 40-106.5 directs both parents to CalWORKs even on separate returns.
+    with_child = eligible & person.tax_unit.any(child)
+    with_child |= person.marital_unit.any(with_child)
+    with_child |= is_parent_of_child_in_spm_unit(person, year, child)
+    claims = (eligible | adult_dependent) & ~with_child
     other = yearly_cash(person, year, p.other_income_sources)
     unearned = annual_income(person, year, parameters, ("ssi", "tanf", *EARNINGS))
     _, responsible = income_members(spm_unit, month)

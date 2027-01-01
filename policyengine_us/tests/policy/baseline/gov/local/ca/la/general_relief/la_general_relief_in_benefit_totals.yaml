@@ -373,3 +373,128 @@
   output:
     la_general_relief: [0, 0, 2652]
     household_local_benefits: [0, 0, 2652]
+
+- name: An adult child on the parent's return keeps a separate case
+  period: 2026
+  input: &adult_dependent
+    people:
+      a: &retired_parent {<<: *adult, age: 60, taxable_pension_income: 12000}
+      b: &dependent_adult {<<: *adult, age: 20, is_tax_unit_dependent: true}
+    families: {f: {members: [a, b]}}
+    tax_units: {t: {members: [a, b]}}
+    marital_units: {m: {members: [a]}, n: {members: [b]}}
+    spm_units: {s: {members: [a, b], tanf: 0}}
+    households:
+      h: {members: [a, b], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # GR 44-203 and ABP 392: 12 * (max(221 - 1000, 0) + 221).
+  output: *full
+
+- name: Unmarried adults on one return each count their own pension
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people:
+      a: {<<: *adult, age: 58, taxable_pension_income: 3096}
+      b: {<<: *dependent_adult, age: 42, taxable_pension_income: 12}
+  # GR 44-203 and ABP 392: 12 * (max(221 - 258, 0) + 221 - 1).
+  output: {la_general_relief: 2640.0000, household_local_benefits: 2640.0000}
+
+# GR 40-106.5 directs both parents to CalWORKs even on separate returns.
+- name: Married parents file separately and only one claims the child
+  period: 2026
+  input: &parents_apart_returns
+    people:
+      a: *adult
+      b: {<<: *adult, age: 38}
+      c: &minor {<<: *dependent_adult, age: 8}
+    families: {f: {members: [a, b, c], is_married: true}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b]}}
+    marital_units: {m: {members: [a, b]}, o: {members: [c]}}
+    spm_units: {s: {members: [a, b, c], tanf: 0}}
+    households:
+      h: {members: [a, b, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output: *none
+
+- name: Both unmarried parents are identified by the child's parent IDs
+  period: 2026
+  input: &linked_parents
+    <<: *parents_apart_returns
+    people:
+      a: &first_parent {<<: *adult, person_id: 1}
+      b: &second_parent {<<: *adult, age: 36, person_id: 2}
+      c: &linked_minor {<<: *minor, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    families: {f: {members: [a, b, c], is_married: false}}
+    marital_units: {m: {members: [a]}, n: {members: [b]}, o: {members: [c]}}
+  output: *none
+
+# GR 44-203 and 40-106.5 include full-time secondary pupils through age 18.
+- name: A parent with a full-time secondary pupil aged 18 receives no GR
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people:
+      a: &school_parent {<<: *adult, age: 43}
+      b: &pupil {<<: *dependent_adult, age: 18, is_in_secondary_school: true}
+  output: *none
+
+- name: A secondary pupil aged 17 is a minor
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people: {a: *school_parent, b: {<<: *pupil, age: 17}}
+  output: *none
+
+- name: A secondary pupil aged 19 has a separate case
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people: {a: *retired_parent, b: {<<: *pupil, age: 19}}
+  output: *full # 12 * (0 + 221)
+
+- name: A part-time secondary pupil aged 18 has a separate case
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people: {a: *retired_parent, b: {<<: *pupil, is_full_time_student: false}}
+  output: *full # 12 * (0 + 221)
+
+# GR 40-106.5 excludes the linked parents only. GR 44-203 leaves the
+# other household's adult dependent with 12 * 221 in either order.
+- name: Linked parents and an unrelated household with an adult dependent
+  period: 2026
+  input: &mixed_cases
+    people:
+      a: *first_parent
+      b: *second_parent
+      c: *linked_minor
+      d: &other_parent {<<: *retired_parent, person_id: 4}
+      e: &other_adult {<<: *dependent_adult, person_id: 5}
+    families: {f: {members: [a, b, c]}, g: {members: [d, e]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b]}, v: {members: [d, e]}}
+    marital_units:
+      m: {members: [a]}
+      n: {members: [b]}
+      o: {members: [c]}
+      p: {members: [d]}
+      q: {members: [e]}
+    spm_units:
+      s: &parents_unit {members: [a, b, c], tanf: 0}
+      r: &other_unit {members: [d, e], tanf: 0}
+    households:
+      h: &parents_home {members: [a, b, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      j: &other_home {members: [d, e], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    la_general_relief: [0, 2652]
+    household_local_benefits: [0, 2652]
+
+- name: Adult dependent and unrelated linked parents in reverse order
+  period: 2026
+  input:
+    <<: *mixed_cases
+    people: {d: *other_parent, e: *other_adult, a: *first_parent, b: *second_parent, c: *linked_minor}
+    families: {g: {members: [d, e]}, f: {members: [a, b, c]}}
+    spm_units: {r: *other_unit, s: *parents_unit}
+    households: {j: *other_home, h: *parents_home}
+  output:
+    la_general_relief: [2652, 0]
+    household_local_benefits: [2652, 0]
