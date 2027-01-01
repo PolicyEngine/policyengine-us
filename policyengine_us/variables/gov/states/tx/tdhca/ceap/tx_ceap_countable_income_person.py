@@ -17,6 +17,8 @@ class tx_ceap_countable_income_person(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.tx.tdhca.ceap.income
         total = add(person, period, p.sources)
+        for source in p.business_sources:
+            total = total + max_(person(source, period), 0)
         age = person("age", period)
         return total * (age >= p.age_threshold)
 
@@ -54,5 +56,7 @@ class tx_ceap_countable_income_person(Variable):
             - medicare_deduction
             + (other_pensions + survivor) * one_return
         )
+        for source in p.business_sources:
+            total = total + max_(person(source, period), 0)
         age = person("age", period)
         return total * (age >= p.age_threshold)
