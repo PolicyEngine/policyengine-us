@@ -18,10 +18,12 @@ class md_529_contribution_from_spouse(Variable):
         "gift, nobody enters a count of beneficiaries and the balance covers "
         "the gifts listed for that other spouse. If none is listed for that "
         "spouse, the balance counts toward as many beneficiaries as the "
-        "return lists. In every other case with a joint total, the model "
-        "estimates from that total alone. A count of beneficiaries on "
-        "either spouse replaces these estimates, but can give too much if "
-        "one gift is above $2,500 and another is below."
+        "return lists. If the two spouses' totals add up to the joint "
+        "total, the model works out each spouse's deduction separately. "
+        "Otherwise it estimates one deduction from the joint total and any "
+        "listed gifts or counts. A count of beneficiaries on either spouse "
+        "replaces these estimates, but can give too much if one gift is "
+        "above $2,500 and another is below."
     )
     unit = USD
     definition_period = YEAR
