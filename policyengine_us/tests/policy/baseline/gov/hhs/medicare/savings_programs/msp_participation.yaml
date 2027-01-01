@@ -89,3 +89,67 @@
   output:
     msp_participation: {2026-01: true, 2026-02: false}
     msp_part_a_premium_coverage: 565
+
+- name: Case 6, another household's Medicaid entry does not end an SSI recipient's participation.
+  period: 2026
+  absolute_error_margin: 0.01
+  # The same senior lives alone before and after the household with the entry.
+  input:
+    people:
+      person1:
+        age: 68
+        medicare_quarters_of_coverage: 0
+        ssi: 11_928
+        takes_up_medicaid_if_eligible: true
+        takes_up_msp_if_eligible: false
+      person2:
+        age: 40
+        medicaid_enrolled: true
+      person3:
+        age: 68
+        medicare_quarters_of_coverage: 0
+        ssi: 11_928
+        takes_up_medicaid_if_eligible: true
+        takes_up_msp_if_eligible: false
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+      spm_unit3: {members: [person3]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+      family3: {members: [person3]}
+    households:
+      household1: {members: [person1], state_code: MN}
+      household2: {members: [person2], state_code: MN}
+      household3: {members: [person3], state_code: MN}
+  output:
+    msp_part_a_premium_coverage: [6_780, 0, 6_780]
+    medicare_part_a_premium: [0, 0, 0]
+    # 12 x 202.90 = 2,434.80.
+    msp_part_b_premium_coverage: [2_434.8, 0, 2_434.8]
+    medicare_part_b_premium: [0, 0, 0]
+
+- name: Case 7, an SSI recipient's own entry of no Medicaid still ends participation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 68
+    medicare_quarters_of_coverage: 0
+    ssi: 11_928
+    medicaid_enrolled: false
+    takes_up_medicaid_if_eligible: true
+    takes_up_msp_if_eligible: false
+  output:
+    msp_participation: {2026-01: false}
+    medicare_part_a_premium: 6_780
+    medicare_part_b_premium: 2_434.8

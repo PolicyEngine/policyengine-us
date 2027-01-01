@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
     meets_209b_medicaid_criteria,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def ssi_brings_medicaid(person, year, parameters, *, before_medicaid=False):
@@ -10,7 +13,11 @@ def ssi_brings_medicaid(person, year, parameters, *, before_medicaid=False):
     states = classified.possible_values
     applies = person("takes_up_medicaid_if_eligible", year)
     if has_input_for_period(person.simulation, "medicaid_enrolled", year):
-        applies = person("medicaid_enrolled", year)
+        # Core stores false for a person without an entry once another has one.
+        entered = reported(person, "medicaid_enrolled", year)
+        applies = where(
+            entered | ~np.any(entered), person("medicaid_enrolled", year), applies
+        )
     state = person.household("state_code_str", year)
     categories = parameters(year).gov.hhs.medicaid.eligibility.categories
     is_covered = categories.ssi_recipient.is_covered[state].astype(bool)
