@@ -1966,3 +1966,32 @@
   output:
     # 10 * 3,657.10 / 12 and 11 * 3,657.10 / 12.
     ma_connector_care: [3_047.5833, 3_352.3417]
+
+- name: A refund-only joint return with a MassHealth month gets no ConnectorCare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &february_senior
+        age: 62
+        social_security_retirement: 31_000
+        ma_connector_care_medicaid_month: &february_only {2026-02: true, 2026-03: false}
+      b: &february_spouse {age: 60, ma_connector_care_medicaid_month: *february_only}
+      c: *february_senior
+      d: *february_spouse
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: MA}
+      second: {members: [c, d], state_code: MA}
+  output:
+    # The second couple pays no premium. 11 * 31,000 * 3.94% / 12.
+    ma_connector_care: [0, 1_119.6167]

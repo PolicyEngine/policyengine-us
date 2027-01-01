@@ -26,6 +26,9 @@ class medicaid_transitional_coverage_months(Variable):
         "fixed when earnings change. The premium tax credit, CHIP and the "
         "Basic Health Program pay for the other months when enrollee counts "
         "agree. Massachusetts ConnectorCare also uses matching counts unless "
-        "a monthly MassHealth calendar is supplied. Other state Marketplace "
-        "assistance and CHIP premiums still count the whole year."
+        "a monthly MassHealth calendar is supplied. California's assigned "
+        "Marketplace subsidy pays for as many months as Medicaid leaves, those "
+        "with the largest subsidy, because the model does not know which months "
+        "Medicaid covered. Other states' Marketplace assistance and CHIP "
+        "premiums still count the whole year."
     )

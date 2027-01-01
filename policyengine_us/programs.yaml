@@ -1095,11 +1095,12 @@ programs:
         variable: id_iccp
         parameter_prefix: gov.states.id.dhw.iccp
       - state: IN
-        status: complete
+        status: partial
         name: Indiana CCDF
         full_name: Indiana Child Care and Development Fund Voucher Program
         variable: in_ccdf
         parameter_prefix: gov.states.in.fssa.ccdf
+        notes: Models payments up to Indiana's weekly ceilings by provider type, Paths to QUALITY level and child age, from the county's Fiscal Year 2023 sheet through October 4, 2025 and the schedule by county group after that, with October 2025 weighted by days. The county is the provider's if childcare_provider_county is entered, and the family's otherwise. in_ccdf_rate_region can enter the provider's group instead. A child with in_ccdf_has_part_time_voucher entered gets half of the full-time subsidy from November 2025. Days of care don't change the voucher, although the October 2026 policy manual authorizes none for fewer than two days a week. Without a provider's county, county, county FIPS or county string input, the model uses Marion County's sheet through October 4, 2025 and the mixed county group after that, as it does for an UNKNOWN county. Children aged six take the kindergarten rate through September 2026. After that they take the school-age rate, unless in_ccdf_school_status or is_in_k12_school says that they haven't started school, and in any case from August of the year they turn six. Children aged three to five take the rate for those ages unless in_ccdf_school_status puts them in school all day, or is_in_k12_school puts them in school and the month is August through December. June and July stand for the summer break, when school-age children take the School Age Other rate. in_ccdf_has_nontraditional_care gives that rate for evening or weekend care. Shorter breaks and half-day kindergarten need in_ccdf_age_group, which outranks the school entries. A month with a change of rule takes one rule for the whole month, except that October 2025 weighs both rate schedules. Each child's own pre_subsidy_childcare_expenses meets that child's ceiling, and the rest of the family's bill meets the combined ceilings of the children without an entry. Months before July 30, 2023 take the sheets effective that day. From May 2026, or in April for an assessment dated April 5 or later, the copay follows in_ccdf_program_year and in_ccdf_copay_assessment_date when they are entered. Before that, every family pays the rate for Years 1 to 3 on each month's income. Not modeled - the $1,250 monthly earned-income deduction in active and reauthorizing cases for working parents who pursue a first degree, pre-apprenticeship, apprenticeship or workforce certificate, the rule that a single parent with a permanent incapacity isn't eligible, the documentation that the special-needs rate requires, daily and hourly rates for part-time care through October 13, 2024 (a child with in_ccdf_has_part_time_voucher entered then gets the weekly ceiling, without the School Age Other rate), the public and private school rates, nanny care paid at the minimum wage, the $1 a week that keeps every voucher active when the copay exceeds the ceiling, if no child's own charge is entered, because the model then keeps one such minimum per family, or 50 cents if it has part-time vouchers only, the waiver of service need and income limits for children referred by Child Protective Services, the income waiver for foster and kinship placements, TANF cash assistance as income, lump-sum income rules, the earnings of minor parents, the exclusion of the home and main vehicle from assets, job search as an activity at a first application under the manuals before October 2026, a new job before its first wages, care through the end of the period for a child who turns 13, the age test at application for older children with special needs or court supervision, the end of a voucher after 40 absences, and a separate limit on the charges of each child without an entry, because the model compares what is left of the family's bill with those children's combined ceilings.
       - state: KS
         status: complete
         name: Kansas CCAP
@@ -1303,14 +1304,14 @@ programs:
         full_name: Oklahoma Child Care Subsidy Program
         variable: ok_ccs
         parameter_prefix: gov.states.ok.dhs.ccs
-        notes: From February 2027, calculates the income limits from the state's 55% (entry) and 70% (renewal) shares of state median income, because the state has not printed dollar limits. Treats a family as new unless ok_ccs_enrolled is true. In the months after an application or renewal that ok_ccs_certified_assets records, for up to 12 months, a family that passed every test in that month stays eligible up to the Appendix C-4 limit, 85% of the median (45 CFR 98.21(a)(1)).
+        notes: From February 2027, calculates the income limits from the state's 55% (entry) and 70% (renewal) shares of state median income, because the state has not printed dollar limits. Treats a family as new unless ok_ccs_enrolled is true or ok_ccs_certified_assets records it again exactly 12 months after an approval. For that month to count as a renewal, the family itself must have no entry of ok_ccs_enrolled in that month and must not have entered false in a month after the approval. Its income must have stayed within the Appendix C-4 limit in between, and it must not need a new application because the income exemption of a child in or adopted from foster care has ended. In the months after an application or renewal that ok_ccs_certified_assets records, for up to 12 months, a family that passed every test in that month stays eligible up to the Appendix C-4 limit, 85% of the median (45 CFR 98.21(a)(1)). From February 2027, two months in a row over that limit end the approval.
       - state: SD
         status: partial
         name: South Dakota CCA
         full_name: South Dakota Child Care Assistance
         variable: sd_cca
         parameter_prefix: gov.states.sd.dss.cca
-        notes: Models the hourly county-based rate schedule effective 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The hourly rate lookup starts with the June 1, 2016 schedule and uses the schedule in force at the start of each month. It first uses the June 16, 2018 schedule in July 2018. The model starts calculating benefits in July 2024. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
+        notes: Models the hourly county-based rate schedules effective 2022-07-01 and 2024-07-01 and the weekly region-based rate schedule effective 2026-08-03 with the billed-expense cap and co-payment, the income and asset tests, the citizen or lawful-permanent-resident child test, and the reason-for-care test. For a child under court supervision or incapable of self-care, the model applies South Dakota's age extension, which raises the age limit from under 13 to under 18, or under 19 while in school. The hourly rate lookup starts with the June 1, 2016 schedule and uses the schedule in force at the start of each month. It first uses the June 16, 2018 schedule in July 2018. The model starts calculating benefits in October 2022 and carries the later family fee scale and the 4.3 weeks a month back to then. When callers omit county, the model uses Aurora County, which can overstate or understate hourly rates. For an unrecognized county, the model uses the lowest hourly rate for each provider type and age group, which can understate rates. The model uses reported care hours for authorized need and leaves out negotiated special-needs rates above the published ceiling. Before August 2026, the model applies the special-needs ceiling only when the caller records DSS approval; from August 2026, it treats a disabled child as having special needs.
       - state: UT
         status: complete
         name: Utah CCAP
@@ -1443,16 +1444,16 @@ programs:
         full_name: Georgia Low Income Home Energy Assistance Program
         variable: ga_liheap
         parameter_prefix: gov.states.ga.dfcs.liheap
-        verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular heating, with the published fuel matrix and the bundled-utility rental payment. Regular cooling is the separate Georgia LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2025-2027"
+        notes: FY2025-FY2027 regular heating, with the published fuel matrix and the bundled-utility rental payment. Regular cooling is the separate Georgia LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
       - state: GA
         status: partial
         name: Georgia LIHEAP cooling
         full_name: Georgia Low Income Home Energy Assistance Program regular cooling assistance
         variable: ga_liheap_cooling
         parameter_prefix: gov.states.ga.dfcs.liheap
-        verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. A positive electric bill counts even with a housing allowance, as do reported cooling costs or unsubsidized rent including all utilities. Crisis cooling and air-conditioner purchase are out of scope.
+        verified_years: "2025-2027"
+        notes: FY2025-FY2027 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. A positive electric bill counts even with a housing allowance, as do reported cooling costs or unsubsidized rent including all utilities. Crisis cooling and air-conditioner purchase are out of scope.
       - state: HI
         status: partial
         name: Hawaii LIHEAP
@@ -1513,8 +1514,8 @@ programs:
         full_name: Delaware Low Income Home Energy Assistance Program
         variable: de_liheap
         parameter_prefix: gov.states.de.dhss.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating matrix and the subsidized-housing flat award. Summer cooling eligibility is the separate Delaware LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating matrix and the subsidized-housing flat award. Summer cooling eligibility is the separate Delaware LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
       - state: DE
         status: partial
         name: Delaware LIHEAP cooling
@@ -1536,7 +1537,7 @@ programs:
         full_name: Florida Low Income Home Energy Assistance Program
         variable: fl_liheap
         parameter_prefix: gov.states.fl.commerce.liheap
-        notes: Regular Home Energy benefit for FY2025-FY2026, covering heating and also households that pay their own electricity bill for cooling; FY2026 limits use 60% of state median income for every size, departing from contract wording for large households and from the printed size-13 row. Crisis, weatherization and equipment assistance are out of scope.
+        notes: Regular Home Energy benefit for FY2025-FY2027, covering heating and also households that pay their own electricity bill for cooling; limits from FY2026 use 60% of state median income for every size, departing from contract wording for large households and from the FY2026 matrix's size-13 row. Crisis, weatherization and equipment assistance are out of scope.
       - state: IL
         status: partial
         name: Illinois LIHEAP
@@ -1819,8 +1820,8 @@ programs:
         full_name: Washington Low Income Home Energy Assistance Program
         variable: wa_liheap
         parameter_prefix: gov.states.wa.commerce.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
       - state: WI
         status: partial
         name: Wisconsin WHEAP
@@ -1851,7 +1852,7 @@ programs:
         full_name: Idaho Low Income Home Energy Assistance Program
         variable: id_liheap
         parameter_prefix: gov.states.id.dhw.liheap
-        notes: FY2026 regular heating; burden bands use the PY2007 heating-cost table, whose FY2026 currency is unconfirmed, so no year is verified. Idaho has no regular cooling payment, and cooling help comes only through crisis and weatherization; crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2026-FY2027 regular heating; burden bands use the PY2007 heating-cost table, whose current use is unconfirmed, so no year is verified. Idaho has no regular cooling payment, and cooling help comes only through crisis and weatherization; crisis, weatherization and equipment assistance are out of scope.
 
   # --- SSA programs ---
   - id: ssi
@@ -2134,9 +2135,9 @@ programs:
         full_name: Montana State Supplementary Payment
         variable: mt_ssp
         parameter_prefix: gov.states.mt.dphhs.ssp
-        verified_years: "2026"
+        verified_years: "2017-2026"
         notes: >-
-          Models 2026 Montana optional supplements for state-certified
+          Models Montana optional supplements for state-certified
           personal care, group home, foster care and transitional living
           placements. Mandatory grandfathered supplementation and out-of-state
           custody placements are not modeled.
@@ -2168,8 +2169,8 @@ programs:
         full_name: New York State Supplement Program
         variable: ny_ssp
         parameter_prefix: gov.states.ny.otda.ssp
-        verified_years: '2026'
-        notes: Models 2026 living alone, living with others and congregate care supplements with
+        verified_years: '2017-2026'
+        notes: Models living alone, living with others and congregate care supplements with
           downstate premiums, plus the medical facility personal needs allowance. Grandfathered
           mandatory payments are not modeled.
           The 90-day wait for new recipients and the first-full-month start (18 NYCRR 398-4.1) are not applied,

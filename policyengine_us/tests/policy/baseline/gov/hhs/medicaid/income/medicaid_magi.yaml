@@ -1140,3 +1140,34 @@
       <<: *loss_people
       teen: {<<: *unmarried_teen, short_term_capital_gains: -3_000.01}
   output: *single_cap
+
+- name: Two dependents entered as unmarried each face their own filing limit
+  # 17,000 exceeds the single limit of 15,750 (IRC 7703(a)(2), 6012(a)(1)(C)),
+  # so the teen must file and 40,000 + 17,000 counts.
+  period: 2025
+  input: &filing_unit
+    <<: *loss_unit
+    people: &filing_people
+      parent: *income_parent
+      teen: &filing_teen
+        age: 17
+        employment_income: 17_000
+        is_tax_unit_dependent: true
+        dependent_marital_status: UNMARRIED
+      partner: &filing_partner {age: 17, is_tax_unit_dependent: true, dependent_marital_status: UNMARRIED}
+  output:
+    aca_magi: 57_000
+    medicaid_magi: 57_000
+
+- name: The same two dependents without an entry keep the joint exception
+  # As a couple, 17,000 is below 17,000 + 450 (IRC 6012(f)(2)), so neither files.
+  period: 2025
+  input:
+    <<: *filing_unit
+    people:
+      <<: *filing_people
+      teen: {<<: *filing_teen, dependent_marital_status: UNSPECIFIED}
+      partner: {<<: *filing_partner, dependent_marital_status: UNSPECIFIED}
+  output:
+    aca_magi: 40_000
+    medicaid_magi: 40_000

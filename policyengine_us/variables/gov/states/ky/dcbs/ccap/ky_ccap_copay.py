@@ -110,10 +110,10 @@ class ky_ccap_copay(Variable):
         # copayment for a child participating in CCAP through a child
         # protective services authorization (Protection and Permanency).
         person = spm_unit.members
-        is_protection_permanency = spm_unit.any(
-            person("is_in_foster_care", period)
-            | person("receives_or_needs_protective_services", period.this_year)
+        marked = person("is_in_foster_care", period) | person(
+            "receives_or_needs_protective_services", period.this_year
         )
+        is_protection_permanency = family_total(spm_unit, period, marked) > 0
         is_eligible_child = person("ky_ccap_eligible_child", period)
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year

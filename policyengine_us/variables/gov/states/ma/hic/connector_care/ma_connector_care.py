@@ -81,7 +81,11 @@ class ma_connector_care(Variable):
         "text, but the operational 2026 Overview runs 100-400% FPL only; a "
         "future re-expansion is a parameter change. Plan Type 3C (300-400% "
         "FPL) exists only under the ConnectorCare Expansion Pilot, which ends "
-        "after PY2027, so from PY2028 the income limit is 300% FPL."
+        "after PY2027, so from PY2028 the income limit is 300% FPL. "
+        "The model pays nothing on a reported refund-only joint return. This "
+        "is an assumption: 956 CMR 12.04(3)(c) ties the lowest premium to "
+        "electing the full advance credit, which requires reconciliation on "
+        "the return, and does not say what is paid without it."
     )
 
     def formula(tax_unit, period, parameters):
@@ -119,4 +123,7 @@ class ma_connector_care(Variable):
             slcsp_annual - aca_ptc,
             subsidy * share,
         )
-        return where(eligible, subsidy, 0)
+        status = tax_unit("filing_status", period)
+        joint = status == status.possible_values.JOINT
+        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
+        return where(eligible & ~refund_only, subsidy, 0)

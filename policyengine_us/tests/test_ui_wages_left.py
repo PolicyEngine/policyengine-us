@@ -3,7 +3,13 @@ from itertools import product
 import numpy as np
 import pytest
 
-from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple_as_stored,
+)
+from policyengine_us.variables.gov.states._ui_wages_left import (
+    read_wages_left,
+    ui_wages_left_fit,
+)
 
 AMOUNTS = (0, 0.01, 0.02, 700, 1_500.25)
 
@@ -136,3 +142,92 @@ def test_storage_rounding_does_not_excuse_a_real_rise():
         np.array([2]),
         np.array([2]),
     )[0]
+
+
+# The full record: the total, the two highest quarters and the number of quarters.
+FULL = (5_600.03, 3_600.01, 1_500.01, 3)
+
+
+def read(left, factor=1, scale=1, dtype=np.float32):
+    """read_wages_left of FULL and the record left, stored and grown as Core does."""
+    values = {}
+    for name, full_value, value in zip("abcd", FULL, left, strict=True):
+        if name == "d":
+            values[name] = np.array([full_value])
+            values["d_after_removal"] = np.array([value])
+        else:
+            values[name] = np.array([full_value * scale], dtype=dtype) * dtype(factor)
+            values[f"{name}_after_removal"] = np.array(
+                [value * scale], dtype=dtype
+            ) * dtype(factor)
+    result = read_wages_left(lambda name, period: values[name], 2026, *"abcd")
+    full = [values[name][0] for name in "abcd"]
+    entered = [values[f"{name}_after_removal"][0] for name in "abcd"]
+    return [value[0] for value in result], full, entered
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize("scale", [1, 10, 100, 1_000])
+@pytest.mark.parametrize("factor", [1, 0.9512345, 1.0311717, 1.2987654])
+def test_full_total_supplies_every_blank(factor, scale, dtype):
+    for blanks in product((True, False), repeat=3):
+        if any(blanks):
+            others = [0 if b else v for b, v in zip(blanks, FULL[1:])]
+            result, full, entered = read((FULL[0], *others), factor, scale, dtype)
+            assert result[0] == entered[0]
+            for blank, got, whole, own in zip(
+                blanks, result[1:], full[1:], entered[1:]
+            ):
+                assert got == (whole if blank else own), (blanks, got)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize(
+    "left",
+    [
+        FULL,  # Nothing is blank.
+        (0, 0, 0, 0),
+        (0, 3_600.01, 1_500.01, 3),
+        (5_600.02, 0, 1_500.01, 3),  # A cent was lost.
+        (5_600.04, 0, 1_500.01, 3),  # A cent too much.
+        (5_599.03, 0, 0, 0),
+        (5_600.03, 3_500, 1_500.01, 3),  # Not blank, though it can't be right.
+    ],
+)
+def test_other_records_stay_as_entered(left, dtype):
+    result, _, entered = read(left, dtype=dtype)
+    assert result == entered
+
+
+def test_which_totals_count_as_the_full_one():
+    # In double precision, only the same total to the cent. In single precision, a cent
+    # less is told apart up to $131,072 and a dollar less at $1 million.
+    for dtype, total, lost, supplied in (
+        (np.float64, 5_600.03, 0.01, False),
+        (np.float64, 1_999_999.99, 0.01, False),
+        (np.float64, 1_999_999.99, 0, True),
+        (np.float32, 131_071.98, 0.01, False),
+        (np.float32, 1_000_000.01, 1, False),
+        (np.float32, 1_000_000.01, 0, True),
+    ):
+        values = {
+            "a": np.array([total], dtype=dtype),
+            "b": np.array([3_000], dtype=dtype),
+            "a_after_removal": np.array([total - lost], dtype=dtype),
+            "b_after_removal": np.zeros(1, dtype=dtype),
+        }
+        _, high = read_wages_left(lambda name, period: values[name], 2026, "a", "b")
+        assert high[0] == (3_000 if supplied else 0), (dtype, total, lost)
+
+
+@pytest.mark.parametrize("factor", [1, 0.9512345, 1.0311717, 1.2987654])
+def test_growth_does_not_move_wages_across_a_multiple(factor):
+    # 1.5 * $60,000.14 = $90,000.21 and 2.3 * $1,000,000.10 = $2,300,000.23.
+    for total, multiple, high in (
+        (90_000.21, 1.5, 60_000.14),
+        (2_300_000.23, 2.3, 1_000_000.10),
+    ):
+        for cents, reached in ((-1, False), (0, True), (1, True)):
+            wages = np.array([total + cents / 100]) * factor
+            other = np.array([high]) * factor
+            assert reaches_multiple_as_stored(wages, multiple, other)[0] == reached
