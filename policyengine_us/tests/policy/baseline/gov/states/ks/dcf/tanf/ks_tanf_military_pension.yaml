@@ -1,0 +1,274 @@
+# K.A.R. 30-4-110. Johnson County, $429 monthly for three.
+- name: Parent's retired pay
+  period: 2026
+  input: &home
+    people: &people
+      parent: &pay {age: 42, military_retirement_pay: 3600}
+      older: &older {age: 12}
+      younger: &younger {age: 9}
+    tax_units: &unit {one: {members: [parent, older, younger]}}
+    spm_units: *unit
+    households:
+      one: &county {members: [parent, older, younger], state_code: KS, county_str: JOHNSON_COUNTY_KS}
+  output: &partial {ks_tanf: 1548} # 12 × (429 - 300)
+
+- name: Same private pension
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, pension_income: 3600}}
+  output: *partial # 5148 - 3600
+
+- name: Exactly the minimum
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 5028}}
+  output: {ks_tanf: 120} # 12 × (429 - 419)
+
+- name: One dollar below the minimum
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 5040}}
+  output: {ks_tanf: 0} # 429 - 420 = 9 < 10
+
+- name: Above the standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 9312}}
+  output: {ks_tanf: 0} # 776 > 429
+
+- name: Parent's survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay_survivors: 3600}}
+  output: *partial # 5148 - 3600
+
+- name: Child's survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42}
+      older: {age: 12, military_retirement_pay_survivors: 3600}
+  output: *partial # 5148 - 3600
+
+- name: Entered military total
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &total {age: 42, military_retirement_income: 3600}}
+  output: *partial # 5148 - 3600
+
+- name: No pension entered
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42}}
+  output: &full {ks_tanf: 5148} # 12 × 429
+
+- name: Explicit zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42, military_retirement_pay: 0, military_retirement_pay_survivors: 0, military_retirement_income: 0}
+  output: *full # 5148 - 0
+
+- name: Grandfather files separately
+  period: 2026
+  input: &three
+    people:
+      grandfather: {age: 55, military_retirement_pay: 18000}
+      mother: {age: 25}
+      child: {age: 3}
+    tax_units: {one: {members: [grandfather]}, two: {members: [mother, child]}}
+    spm_units: &three_members {one: {members: [grandfather, mother, child]}}
+    households: {one: {<<: *county, members: [grandfather, mother, child]}}
+  output: *full # 12 × 429 without grandfather's pension
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input:
+    <<: *three
+    people:
+      grandfather: {age: 55, military_retirement_pay: 18000, tax_unit_role_input: HEAD}
+      mother: {age: 25, tax_unit_role_input: DEPENDENT}
+      child: {age: 3, tax_unit_role_input: DEPENDENT}
+    tax_units: *three_members
+  output: *full # Possible parent outside head and spouse, 5148 - 0
+
+- name: Grandmother raising a grandchild
+  period: 2026
+  input: &pair
+    people:
+      adult: {age: 60, military_retirement_pay: 18000, is_grandparent_raising_grandchild: true}
+      child: {age: 8}
+    tax_units: &two {one: {members: [adult, child]}}
+    spm_units: *two
+    households: {one: {<<: *county, members: [adult, child]}}
+  output: {ks_tanf: 4224} # 12 × 352 without grandmother's pension
+
+- name: Without a grandparent flag the adult is treated as a parent
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 60, military_retirement_pay: 18000}, child: {age: 8}}
+  output: {ks_tanf: 0} # 1500 > 352, a known loss for an unidentified caregiver
+
+- name: Parent on SSI
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 42, ssi: 6000, military_retirement_pay_survivors: 3600}, child: *younger}
+  output: {ks_tanf: 2232} # 12 × 186 for the child alone
+
+- name: Entered total alongside retired pay
+  period: 2026
+  input: &both
+    people: &both_people {a: *total, b: *older, c: *younger, d: *pay, e: *older, f: *younger}
+    tax_units: &units {one: {members: [a, b, c]}, two: {members: [d, e, f]}}
+    spm_units: *units
+    households:
+      one: {<<: *county, members: [a, b, c]}
+      two: {<<: *county, members: [d, e, f]}
+  output: {ks_tanf: [1548, 1548]} # Each gets 5148 - 3600
+
+- name: Retired pay alongside entered total
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *pay, d: *total}
+  output: {ks_tanf: [1548, 1548]} # Each gets 5148 - 3600
+
+- name: Student aged 19 with a survivor annuity
+  period: 2026
+  input: &student_home
+    <<: *home
+    people: &family
+      parent: &head {age: 46}
+      older: &student {age: 19, is_full_time_student: true, military_retirement_pay_survivors: 7800}
+      younger: &child {age: 10}
+    marital_units: {p: {members: [parent]}, o: {members: [older]}, y: {members: [younger]}}
+  output: *full # Adult student's income stays out. Case size stays three.
+
+- name: Student aged 19 with a smaller annuity
+  period: 2026
+  input:
+    <<: *student_home
+    people: {<<: *family, older: {<<: *student, military_retirement_pay_survivors: 4800}}
+  output: *full # Same exclusion below the grant.
+
+- name: Adult child inferred to be the spouse
+  period: 2026
+  input:
+    <<: *home
+    people: &grown_family
+      parent: {age: 45}
+      older: &grown {age: 23, military_retirement_pay_survivors: 24000}
+      younger: {age: 8}
+  output: *full # The 22-year gap leaves the relationship unclear.
+
+- name: Adult child entered as dependent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *grown_family, older: {<<: *grown, is_tax_unit_dependent: true}}
+  output: *full # A possible parent outside the couple.
+
+- name: Younger child receives the annuity beside a student
+  period: 2026
+  input:
+    <<: *student_home
+    people: {parent: *head, older: {age: 19, is_full_time_student: true}, younger: {age: 10, military_retirement_pay_survivors: 3600}}
+  output: *partial # A minor's 3600 counts.
+
+- name: Spouse exactly twelve years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: &spouse {age: 34, military_retirement_pay: 3600}}
+  output: *full # Could be a grown child.
+
+- name: Spouse eleven and a half years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *spouse, age: 34.5}}
+  output: *partial # Gap below twelve, deduct 3600.
+
+- name: Spouse eleven years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *spouse, age: 35}}
+  output: *partial # Deduct spouse's 3600.
+
+- name: Head receives pay with spouse twelve years younger
+  period: 2026
+  input:
+    <<: *home
+    people: &paid_family {parent: {age: 46, military_retirement_pay: 3600}, older: {age: 34}, younger: *child}
+  output: *full # Uncertainty affects the whole home.
+
+- name: Head receives pay with spouse eleven years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *paid_family, older: {age: 35}}
+  output: *partial # Deduct head's 3600.
+
+- name: Survivor aged 17
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: &survivor {age: 17, military_retirement_pay_survivors: 3600}}
+  output: *partial # Deduct minor's 3600.
+
+- name: Survivor aged 18
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *survivor, age: 18}}
+  output: *full # No longer a minor.
+
+- name: Student household first
+  period: 2026
+  input: &mixed
+    <<: *both
+    people: {<<: *both_people, a: *head, b: *student, c: *child}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}, d: {members: [d]}, e: {members: [e]}, f: {members: [f]}}
+  output: {ks_tanf: [5148.0000, 1548.0000]} # Only the second loses 3600.
+
+- name: Student household second
+  period: 2026
+  input:
+    <<: *mixed
+    people: {a: *pay, b: *older, c: *younger, d: *head, e: *student, f: *child}
+  output: {ks_tanf: [1548.0000, 5148.0000]} # Only the first loses 3600.
+
+- name: Aunt raising a niece whose two parents live elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99}}
+  output: {ks_tanf: 4224} # 12 × 352 without the aunt's pension. 12 × 186 = 2232 if only the child is in the case
+
+- name: The niece's own survivor annuity counts
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99, military_retirement_pay_survivors: 3600}}
+  output: {ks_tanf: 624} # 12 × (352 - 300)
+
+- name: The entered unearned income already contains the pension
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 3600, tanf_gross_unearned_income: 3600}}
+  output: *partial # 5148 - 3600

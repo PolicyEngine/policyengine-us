@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     reports_childcare_charge,
 )
 from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    settled_by_answers,
     shares_family_bill,
 )
 
@@ -36,7 +37,7 @@ class ut_ccap_child_charge(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         spm_unit = person.spm_unit
-        hours = own_care_hours(person, period)
+        hours = own_care_hours(person, period, settled_by_answers(person, year))
         eligible = person("ut_ccap_age_and_status_eligible_child", period)
         # A child whose own charge is entered, 0 for free care included, takes
         # no share of the bill. The hours of such a child don't show which

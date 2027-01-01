@@ -63,16 +63,31 @@ def shares_family_bill(person, year):
     return where(person.spm_unit.any(answered), shares, person("is_child", year))
 
 
+def settled_by_answers(person, year):
+    """Who is in paid care by the family's own answers, not by a schedule.
+
+    An answer to shares_childcare_bill settles it for that child, and a yes
+    settles it for the whole family.
+    """
+    name = "shares_childcare_bill"
+    answered = reported(person, name, year)
+    if not answered.any():
+        return answered
+    return answered | person.spm_unit.any(answered & person(name, year))
+
+
 def own_weekly_hours(person, year):
     """Each person's weekly hours of care, whatever another family enters.
 
     Once anyone enters childcare_hours_per_week, Core answers zero for
-    everyone who leaves it out. Their days times hours a day still count.
+    everyone who leaves it out. Their days times hours a day still count,
+    unless the family's answers already settle who is in paid care.
     """
     name = "childcare_hours_per_week"
     hours = person(name, year)
     days = person("childcare_days_per_week", year)
     answered = reported(person, name, year) | (hours > 0)
+    answered = answered | settled_by_answers(person, year)
     return where(answered, hours, days * person("childcare_hours_per_day", year))
 
 

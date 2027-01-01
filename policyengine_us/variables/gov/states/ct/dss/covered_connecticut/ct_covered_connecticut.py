@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_joint_return_refund_only import (
+    turns_down_federal_credit,
+)
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium_by_month import (
     premium_input,
 )
@@ -63,7 +66,8 @@ class ct_covered_connecticut(Variable):
         "personal income tax purposes (C.G.S. 19a-754c(e), formerly Public Act "
         "21-2, Section 16(d)), so they are not added to Connecticut adjusted "
         "gross income. Covered Connecticut pays nothing on a reported "
-        "refund-only joint return because enrollees must use the full "
+        "refund-only joint return while the federal credit exists because "
+        "enrollees must use the full "
         "advance credit and reconcile it on their return."
     )
 
@@ -82,9 +86,7 @@ class ct_covered_connecticut(Variable):
         # baseline, where aca_ptc never exceeds the benchmark slcsp. A
         # refund-only joint return turns the credit down, so nothing is
         # paid for the benchmark or for the chosen plan.
-        status = tax_unit("filing_status", period)
-        joint = status == status.possible_values.JOINT
-        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
+        refund_only = turns_down_federal_credit(tax_unit, period, parameters)
         residual = where(refund_only, 0, max_(0, slcsp_annual - aca_ptc))
         # C.G.S. 19a-754c(b)(1) fully subsidizes the silver plan in which the
         # members are enrolled. P.A. 22-118, Sec. 252, replaced "the benchmark

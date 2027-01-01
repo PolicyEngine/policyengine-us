@@ -59,9 +59,11 @@ def de_poc_amounts(spm_unit, period, parameters):
     total_cents = np.rint(total.astype(np.float64) * 100)
     age = person("age_in_month", period)
     hours = person("childcare_hours_per_day", year)
+    weekly_hours = person("childcare_hours_per_week", year)
+    in_care = (hours > 0) | (weekly_hours > 0)
     own_children = person("own_children_in_household", year)
     missing = eligible & ~entered
-    attending = missing & (hours > 0)
+    attending = missing & in_care
     child = eligible | (
         (age < p.age_threshold.disabled_child)
         & ~person("is_tax_unit_head_or_spouse", year)
@@ -70,7 +72,6 @@ def de_poc_amounts(spm_unit, period, parameters):
     if full_rate:
         dependent = person("is_tax_unit_dependent", year)
         incapable = person("is_incapable_of_self_care", year)
-        in_care = (hours > 0) | (person("childcare_hours_per_week", year) > 0)
         # A dependent who is disabled and in care, or unable to care for
         # themselves, reports a charge for their own care.
         own_care = (in_care & (incapable | person("is_disabled", year))) | (

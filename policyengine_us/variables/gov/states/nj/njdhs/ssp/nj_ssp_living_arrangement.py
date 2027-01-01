@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    in_medicaid_facility,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -52,7 +55,7 @@ class nj_ssp_living_arrangement(Variable):
     def formula(person, period, parameters):
         care = person("nj_ssp_care_setting", period)
         federal = person("ssi_federal_living_arrangement", period)
-        medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        medical = in_medicaid_facility(person, period)
         # 42 U.S.C. 1382(e)(1)(G) and 20 CFR 416.2040(c): a protected
         # temporary stay keeps the supplement of the home.
         other_medical = (

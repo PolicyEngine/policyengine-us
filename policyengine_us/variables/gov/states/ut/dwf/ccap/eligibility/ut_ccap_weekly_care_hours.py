@@ -32,13 +32,14 @@ def schedule_hours(person, year):
     return where(weekly > 0, weekly, daily)
 
 
-def own_care_hours(person, period):
+def own_care_hours(person, period, settled=False):
     """The child's Utah hours, whatever another family enters.
 
     Once anyone enters ut_ccap_weekly_care_hours, Core answers zero for
-    everyone who leaves it out. Their care schedule still counts.
+    everyone who leaves it out. Their care schedule still counts, except
+    for the settled: the family's answers say who of them is in paid care.
     """
     name = "ut_ccap_weekly_care_hours"
     hours = person(name, period)
-    answered = reported(person, name, period) | (hours > 0)
+    answered = reported(person, name, period) | (hours > 0) | settled
     return where(answered, hours, schedule_hours(person, period.this_year))
