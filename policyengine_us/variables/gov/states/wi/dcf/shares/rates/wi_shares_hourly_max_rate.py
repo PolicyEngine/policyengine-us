@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wi.dcf.shares.rates.wi_shares_provider_type import (
     WISharesProviderType,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    entered_county_str,
+)
 
 
 class wi_shares_hourly_max_rate(Variable):
@@ -20,12 +23,10 @@ class wi_shares_hourly_max_rate(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wi.dcf.shares.rates
         age_group = person("wi_shares_age_group", period)
-        county = person.household("county_str", period)
-        # defined_for does not short-circuit vectorized execution, so
-        # non-Wisconsin counties are masked before indexing the county-keyed
-        # rate tables.
+        # Use Wisconsin's first county for missing or invalid entries and other states.
+        county = entered_county_str(person.household, period)
         in_wi = person.household("state_code_str", period) == "WI"
-        safe_county = where(in_wi, county, "ADAMS_COUNTY_WI")
+        safe_county = where(in_wi & (county != "UNKNOWN"), county, "ADAMS_COUNTY_WI")
         licensed_group_rate = p.licensed_group.hourly[age_group][safe_county]
         licensed_family_rate = p.licensed_family.hourly[age_group][safe_county]
         # Certified hourly maximums are 90% of the licensed family hourly

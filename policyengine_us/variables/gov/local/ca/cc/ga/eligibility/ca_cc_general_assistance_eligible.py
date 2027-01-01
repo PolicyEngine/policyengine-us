@@ -15,9 +15,9 @@ class ca_cc_general_assistance_eligible(Variable):
         )
         # General Assistance serves adults without dependent children; families
         # with children are directed to CalWORKs. A dependent child is a minor
-        # (is_child) who is also a tax-unit dependent. In practice every minor is
-        # a tax-unit dependent (only adults can be a tax-unit head or spouse), so
-        # this currently equals the count of minor children in the unit.
+        # (is_child) who is also a tax-unit dependent. In practice a minor
+        # can head a separate return or be listed as a spouse when tax roles
+        # are supplied.
         person = spm_unit.members
         is_dependent_child = person("is_child", period.this_year) & person(
             "is_tax_unit_dependent", period.this_year

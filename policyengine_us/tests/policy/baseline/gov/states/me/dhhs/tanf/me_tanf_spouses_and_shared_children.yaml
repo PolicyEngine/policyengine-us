@@ -104,3 +104,68 @@
     # 9 * 402 + 3 * 435 = 4,923.
     me_tanf_dependent_allocation: {2026-01: [296, 296, 296], 2026-10: [303, 303, 303]}
     me_tanf: {2026-01: [402, 402, 402], 2026-10: [435, 435, 435], 2026: [4_923, 4_923, 4_923]}
+
+- name: Only the responsible parent can fund the second SSI child's need.
+  period: 2026
+  input:
+    people:
+      idle_a: {age: 35, person_id: 1, employment_income_before_lsr: 0}
+      idle_b: {age: 35, person_id: 2, employment_income_before_lsr: 24000}
+      idle_shared: {age: 8, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      idle_other: {age: 7, ssi: 7200, parent_1_id: 1, parent_2_id: 9}
+      idle_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      working_a: {age: 35, person_id: 1, employment_income_before_lsr: 6000}
+      working_b: {age: 35, person_id: 2, employment_income_before_lsr: 24000}
+      working_shared: {age: 8, ssi: 7200, parent_1_id: 2, parent_2_id: 1}
+      working_other: {age: 7, ssi: 7200, parent_1_id: 9, parent_2_id: 1}
+      working_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      both_a: {age: 35, person_id: 1, employment_income_before_lsr: 0}
+      both_b: {age: 35, person_id: 2, employment_income_before_lsr: 24000}
+      both_shared: {age: 8, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      both_other: {age: 7, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      both_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      idle0: {members: [idle_a]}
+      idle1: {members: [idle_b, idle_shared, idle_other, idle_child]}
+      working0: {members: [working_a]}
+      working1: {members: [working_b, working_shared, working_other, working_child]}
+      both0: {members: [both_a]}
+      both1: {members: [both_b, both_shared, both_other, both_child]}
+    spm_units:
+      idle: {members: [idle_a, idle_b, idle_shared, idle_other, idle_child]}
+      working: {members: [working_a, working_b, working_shared, working_other, working_child]}
+      both: {members: [both_a, both_b, both_shared, both_other, both_child]}
+    households:
+      idle: {members: [idle_a, idle_b, idle_shared, idle_other, idle_child], state_code: ME}
+      working: {members: [working_a, working_b, working_shared, working_other, working_child], state_code: ME}
+      both: {members: [both_a, both_b, both_shared, both_other, both_child], state_code: ME}
+  output:
+    # Rule 120A IV B(4)(a) and E(5). (2000 - 108)/2 = 946 and (500 - 108)/2 = 196.
+    # Reserve 296 then 303 plus 0 or 196. 9 * (1052 - 650) + 3 * (1078 - 643) = 4923.
+    # Two shared needs allow 565 then 579. 9 * 671 + 3 * 711 = 8172.
+    me_tanf_dependent_allocation: {2026-01: [296, 492, 565], 2026-10: [303, 499, 579]}
+    me_tanf: {2026: [4923, 4923, 8172]}
+
+- name: Unearned income uses the sole parent's available share before Step earnings.
+  period: 2026
+  input:
+    people:
+      mixed_a: {age: 35, person_id: 1, social_security: 1200}
+      mixed_b: {age: 35, person_id: 2, social_security: 4800, employment_income_before_lsr: 24000, me_tanf_step_earnings_disregard: {2026-01: 1500}}
+      mixed_shared: {age: 8, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      mixed_other: {age: 7, ssi: 7200, parent_1_id: 1, parent_2_id: 9}
+      mixed_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      mixed0: {members: [mixed_a, mixed_other]}
+      mixed1: {members: [mixed_b, mixed_shared, mixed_child]}
+    spm_units:
+      mixed: {members: [mixed_a, mixed_b, mixed_shared, mixed_other, mixed_child]}
+    households:
+      mixed: {members: [mixed_a, mixed_b, mixed_shared, mixed_other, mixed_child], state_code: ME}
+  output:
+    # Rule 120A IV E(5). 500 - (296 + 100) = 104. No allocation remains for wages.
+    # Step leaves 2000 - 1500 = 500 rather than 946. 1052 - 104 - 500 = 448.
+    me_tanf_dependent_allocation: {2026-01: 396}
+    me_tanf_countable_unearned_income: {2026-01: 104}
+    me_tanf_countable_earned_income: {2026-01: 500}
+    me_tanf: {2026-01: 448}

@@ -29,6 +29,8 @@ class ut_ccap_gross_income(Variable):
         is_client = person("ut_ccap_is_client", period.this_year)
         is_child = person("is_child", period.this_year)
         earned_income = add(person, period, p.sources.earned)
+        for source in p.sources.business:
+            earned_income = earned_income + max_(person(source, period), 0)
         unearned_income = add(person, period, p.sources.unearned)
         counted_earned = spm_unit.sum(earned_income * is_client)
         counted_unearned = spm_unit.sum(unearned_income * (is_client | is_child))

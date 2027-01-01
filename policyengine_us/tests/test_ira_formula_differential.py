@@ -69,6 +69,7 @@ class People:
     def __init__(self, values, tax_groups=None, tax_values=None, marital_groups=None):
         self.values = {key: np.asarray(value) for key, value in values.items()}
         self.count = len(next(iter(self.values.values())))
+        self.simulation = None
         # The existing oracle cases use 2026 rules, with no traditional IRA
         # age bar. Historical cases supply this dependency explicitly.
         self.values.setdefault(
@@ -106,6 +107,8 @@ def formula(path, variable):
         "add": lambda person, period, names: sum(
             person(name, period) for name in names
         ),
+        # Every value here stands for a calculated one.
+        "has_input_for_period": lambda simulation, name, period: False,
         # No reform repeals a deduction here.
         "above_the_line": lambda parameters, period, deductions: deductions,
         # These stubs carry desired contributions only, so no actual

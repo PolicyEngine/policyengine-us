@@ -86,7 +86,7 @@
     # person1 earned income 12,000 > 0.
     ca_calworks_child_care_meets_work_requirement: true
     ca_calworks_child_care_eligible: true
-    # 5 days * 8 hours = 40 hours/week >= 30-hour weekly threshold.
+    # 5 days * 8 hours = 40 hours/week >= 25-hour weekly threshold.
     ca_calworks_child_care_full_time: [false, true]
     # Age 16 > higher age threshold 5 => older rate; child care center,
     # weekly, full time = 277.15.
