@@ -1,3 +1,11 @@
+## [2.306.6] - 2027-01-01
+
+### Fixed
+
+- From April 2025, Louisiana's child care aid (CCAP) also tests the work hours of a grown parent whom somebody else claims as a dependent, if every child in care names that parent and the parent's own entries answer the question: some hours of work but fewer than 20 a week (15 beside a child with special needs), or a no to training, full-time study or a disability. For 2026, a grandparent with $24,000 in wages who claims a parent working 10 hours a week and that parent's child of 4 gets $0 instead of $8,316. Zero hours without such an answer still change nothing.
+- The opt-in Medicaid long-term care financial screen now covers unmarried adult nursing home residents in Utah who are aged, blind or disabled. They pass the income test if their monthly income less $45, the first $125 of pay and eligible medical bills is no higher than the home's private-pay rate.
+
+
 ## [2.306.5] - 2027-01-01
 
 ### Fixed

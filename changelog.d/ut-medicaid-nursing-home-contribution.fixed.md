@@ -1,1 +1,0 @@
-The opt-in Medicaid long-term care financial screen now covers unmarried adult nursing home residents in Utah who are aged, blind or disabled. They pass the income test if their monthly income less $45, the first $125 of pay and eligible medical bills is no higher than the home's private-pay rate.
