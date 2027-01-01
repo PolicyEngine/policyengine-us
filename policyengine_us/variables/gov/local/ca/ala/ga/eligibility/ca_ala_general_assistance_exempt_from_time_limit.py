@@ -1,4 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
+
+
+def own_answer(person, name, period):
+    """Use each person's monthly answer, falling back to their yearly answer.
+
+    When monthly and yearly inputs share an array, Core can carry a
+    single month's answer through the rest of the year.
+    """
+    stored = person(name, period)
+    values = entered_values(person, name, period)
+    if values is None or all(value is None for value in values):
+        return stored
+    return np.array([value is not None and bool(value) for value in values])
 
 
 class ca_ala_general_assistance_exempt_from_time_limit(Variable):
@@ -30,5 +46,5 @@ class ca_ala_general_assistance_exempt_from_time_limit(Variable):
             | disability
             | youth
             | person("is_in_substance_use_treatment_program", period)
-            | person("ca_ala_general_assistance_unable_to_work", period)
+            | own_answer(person, "ca_ala_general_assistance_unable_to_work", period)
         )

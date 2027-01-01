@@ -1,0 +1,221 @@
+# OAR 414-175-0075(8)(b). 24 hours a week, 215 hours billed at $3, so $645 a month.
+# 103.2 hours at $15.05 and $15.55 take $1,553.16 and $1,604.76 a month. Below
+# that a month pays its earnings / the wage x 1.25 x $3. The copay is $10 in February.
+- name: A late January invoice arrives in February
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      parent: &self
+        age: {2026: 35}
+        self_employment_income: {2026: 18000}
+        weekly_hours_worked_before_lsr: {2026: 24}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+        or_erdc_countable_earned_income:
+          2026-01: 0
+          2026-02: 3000
+          2026-03: 1500
+          2026-04: 1500
+          2026-05: 1500
+          2026-06: 1500
+          2026-07: 1500
+          2026-08: 1500
+          2026-09: 1500
+          2026-10: 1500
+          2026-11: 1500
+          2026-12: 1500
+      child: &child
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 7740}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 215}
+        or_erdc_provider_bills_by_hour: {2026: true}
+    tax_units: &unit
+      family: {members: [parent, child]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units: *unit
+    households:
+      family: {members: [parent, child], state_code: {2026: OR}}
+  # $0 + ($645 - $10) + 4 x $1,500 x 3.75 / 15.05 + 6 x $1,500 x 3.75 / 15.55.
+  output:
+    or_erdc: 4300.4346
+
+# $635 + 4 x $1,540 x 3.75 / 15.05 + 6 x $1,590 x 3.75 / 15.55.
+- name: A late January invoice and uneven pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *self
+        self_employment_income: {2026: 18750}
+        or_erdc_countable_earned_income:
+          2026-01: 0
+          2026-02: 3050
+          2026-03: 1540
+          2026-04: 1540
+          2026-05: 1540
+          2026-06: 1540
+          2026-07: 1590
+          2026-08: 1590
+          2026-09: 1590
+          2026-10: 1590
+          2026-11: 1590
+          2026-12: 1590
+      child: *child
+  output:
+    or_erdc: 4470.5268
+
+# $1,553.16 meets the wage in January, and eleven months without pay buy nothing.
+- name: Pay for January alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *self
+        self_employment_income: {2026: 1553.16}
+        or_erdc_countable_earned_income:
+          2026-01: 1553.16
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: *child
+  output:
+    or_erdc: 645
+
+# $1,553.15 x 3.75 / 15.05.
+- name: One cent below the wage in January alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *self
+        self_employment_income: {2026: 1553.15}
+        or_erdc_countable_earned_income:
+          2026-01: 1553.15
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: *child
+  output:
+    or_erdc: 386.9975
+
+# $18,000 / 12 = $1,500 a month: 6 x $1,500 x 3.75 / 15.05 + 6 x $1,500 x 3.75 / 15.55.
+- name: Twelve zeros say nothing about the months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *self
+        self_employment_income: {2026: 18000}
+        or_erdc_countable_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: *child
+  output:
+    or_erdc: 4412.9429
+
+# 107.5 x $15.05 = $1,617.875. $1,617.87 x 3.75 x (6 / 15.05 + 6 / 15.55).
+- name: Level pay half a cent below the wage at 25 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *self
+        self_employment_income: {2026: 19414.44}
+        weekly_hours_worked_before_lsr: {2026: 25}
+        or_erdc_countable_earned_income:
+          2026-01: 1617.87
+          2026-02: 1617.87
+          2026-03: 1617.87
+          2026-04: 1617.87
+          2026-05: 1617.87
+          2026-06: 1617.87
+          2026-07: 1617.87
+          2026-08: 1617.87
+          2026-09: 1617.87
+          2026-10: 1617.87
+          2026-11: 1617.87
+          2026-12: 1617.87
+      child: *child
+  output:
+    or_erdc: 4759.7120
+
+# The late invoice as above next to $18,000 for the year alone, 4,412.9429 as in the twelve zeros.
+- name: A month without pay stays with its family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *self
+      ac: *child
+      b: &yearly
+        age: {2026: 35}
+        self_employment_income: {2026: 18000}
+        weekly_hours_worked_before_lsr: {2026: 24}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      bc: *child
+    tax_units: &pair
+      a: &a {members: [a, ac]}
+      b: &b {members: [b, bc]}
+    spm_units: *pair
+    marital_units: &singles
+      a: {members: [a]}
+      ac: {members: [ac]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+    households:
+      a: &ha {<<: *a, state_code: {2026: OR}}
+      b: &hb {<<: *b, state_code: {2026: OR}}
+  output:
+    or_erdc: [4300.4346, 4412.9429]
+
+- name: A month without pay stays with its family in reverse order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {b: *yearly, bc: *child, a: *self, ac: *child}
+    tax_units: &reverse {b: *b, a: *a}
+    spm_units: *reverse
+    marital_units: *singles
+    households: {b: *hb, a: *ha}
+  output:
+    or_erdc: [4412.9429, 4300.4346]
