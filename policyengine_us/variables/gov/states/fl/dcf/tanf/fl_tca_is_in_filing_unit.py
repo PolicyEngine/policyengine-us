@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     gets_ssi,
     ids_show_other_relative,
     is_child_in_own_unit,
+    is_unrelated_child,
     lives_with_own_parent,
     reached_age_limit,
     with_linked_families,
@@ -47,8 +48,10 @@ class fl_tca_is_in_filing_unit(Variable):
     enter parent_1_id for each minor child and for the child's parent. The
     mother of a parent who is a minor child stays in, and so does a grandmother
     with a minor child of her own, and a relative who qualifies because of
-    pregnancy. Everybody else in the SPM unit stays in, because the model can't
-    tell which other adults are parents.
+    pregnancy. Also false for a child under 18 who lives with no relative (see
+    fl_tca_eligible), unless the child can be another child's parent or qualifies
+    because of pregnancy. Everybody else in the SPM unit stays in, because the
+    model can't tell which other adults are parents.
     In five cases the entries also fit a family with another grant, and nobody
     is left out. Then everybody's income counts. An SSI recipient and a grown
     child still don't count in fl_tca_assistance_group_size. The five cases are:
@@ -188,4 +191,6 @@ class fl_tca_is_in_filing_unit(Variable):
             ~only_birthday_month,
             ~leaves | (has_child_in_own_unit & ~only_birthday_month),
         )
+        # Section 414.0252(5): a family is a child with a parent or a relative.
+        in_unit &= ~is_unrelated_child(person, period, parameters)
         return in_unit | young_family_is_split(person, period, parameters)

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     birthday_month_is_in_doubt,
     is_outside_group,
+    lives_with_no_relative,
     people_in_unit,
     with_linked_families,
 )
@@ -27,7 +28,8 @@ class fl_tca_assistance_group_size(Variable):
     group in a month in which only a birthday makes anybody a minor child, if the
     entries can fit two families: the income of an SSI recipient still counts, or
     that of one of several adults whom no minor child's parent id names. An entry
-    of fl_tca_is_in_filing_unit settles that.
+    of fl_tca_is_in_filing_unit settles that. A child who lives with no relative
+    (see fl_tca_eligible) doesn't count as a minor child here.
 
     With a minor child, the model counts everybody in the SPM unit except three
     kinds of people: those whom fl_tca_is_in_filing_unit leaves out, SSI
@@ -54,7 +56,8 @@ class fl_tca_assistance_group_size(Variable):
         in_unit = members("fl_tca_is_in_filing_unit", period)
         in_doubt = birthday_month_is_in_doubt(members, period, parameters, in_unit)
         minor_child = members("fl_tca_minor_child", period)
-        has_child = spm_unit.any(minor_child & ~in_doubt)
+        unrelated = lives_with_no_relative(members, period, minor_child)
+        has_child = spm_unit.any(minor_child & ~in_doubt & ~unrelated)
         pregnant = members("fl_tca_pregnancy_eligible", period)
         applicants = spm_unit.sum(pregnant & in_unit)
         # Without a minor child, a pregnant SSI recipient leaves nobody in the group.

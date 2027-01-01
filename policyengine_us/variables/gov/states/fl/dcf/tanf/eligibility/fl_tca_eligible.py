@@ -1,7 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
-    can_be_parent,
+    can_care_for_child,
     is_child_in_own_unit,
+    lives_with_no_relative,
     people_in_unit,
     with_linked_families,
     young_family_is_split,
@@ -15,6 +16,17 @@ class fl_tca_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Florida TCA eligible"
+    documentation = """
+    A child with is_related_to_head_or_spouse set to false does not qualify
+    if nobody else at home could be a parent or relative caretaker. For Florida
+    cash assistance, leave this value true for a first cousin, niece, nephew
+    or stepsibling.
+    A high school student of 18 is the relative caretaker of a younger child only
+    if entries show a relative: the same parent_1_id or parent_2_id for both, which
+    can name a parent who lives elsewhere, or is_related_to_head_or_spouse set to
+    true for a child on the student's own return. That value is also the default,
+    so without any blank for it or for parent_1_id in the home it shows nothing.
+    """
     definition_period = MONTH
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
@@ -35,12 +47,17 @@ class fl_tca_eligible(Variable):
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
         minor_child = members("fl_tca_minor_child", period)
-        # Two minor children alone need a named or possible parent among them.
+        unrelated = lives_with_no_relative(members, period, minor_child)
+        # Two minor children alone need a named or possible parent among them, or an
+        # adult relative.
         unit = spm_unit.members_entity_id
         named = np.zeros(members.count, dtype=bool)
         for parent in co_resident_parent_indices(members, period):
             named |= minor_child & (parent >= 0) & (unit[parent] == unit)
-        caretaker = ~minor_child | named | can_be_parent(members, period, minor_child)
+        can_care = can_care_for_child(
+            members, period, parameters, minor_child, unrelated
+        )
+        caretaker = ~minor_child | named | can_care
         shares_unit = (people_in_unit(spm_unit, period) > 1) & spm_unit.any(caretaker)
         split = young_family_is_split(members, period, parameters)
         residence = young_family_is_split(members, period, parameters, residence=True)
@@ -48,9 +65,9 @@ class fl_tca_eligible(Variable):
         # Section 414.0252(8): a minor child isn't married. The model never pairs
         # anybody under 18 because of their age, so an entry shows such a marriage.
         married = (members.marital_unit.nb_persons() == 2) & ~split
-        has_child = (shares_home & spm_unit.any(minor_child & ~married)) | spm_unit.any(
-            is_child_in_own_unit(members, period, parameters)
-        )
+        has_child = (
+            shares_home & spm_unit.any(minor_child & ~married & ~unrelated)
+        ) | spm_unit.any(is_child_in_own_unit(members, period, parameters) & ~unrelated)
         pregnant = spm_unit.any(members("fl_tca_pregnancy_eligible", period) & in_unit)
         demographic_eligible = (has_child & spm_unit.any(in_unit)) | pregnant
 
