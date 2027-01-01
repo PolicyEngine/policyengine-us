@@ -496,7 +496,9 @@
 # Franklin County propane, one member aged 60. Hold the first wage at $50,000
 # so the second wage preserves one-cent differences around each ceiling.
 # At the 150% row in 2023, (731.50 - 150 x 1.33) x 1.75 = 931.
-- name: Case 18, eight members one dollar above the 2023 federal ceiling.
+# SNAP qualifies under 42 USC 8624(b)(2)(A)(iii) despite the (B) ceiling.
+# $77,541 <= floor(1.75 x (13,590 + 7 x 4,720)) = $81,602.
+- name: Case 18, SNAP qualifies eight members one dollar above the 2023 federal ceiling.
   period: 2023
   input: &franklin_propane
     people: &eight_members
@@ -521,9 +523,9 @@
         county: FRANKLIN_COUNTY_OH
   output:
     oh_liheap_household_size: 8
-    oh_liheap_income_limit: 77_540
-    oh_liheap_eligible: false
-    oh_liheap: 0
+    oh_liheap_income_limit: 81_602
+    oh_liheap_eligible: true
+    oh_liheap: 931
 
 - name: Case 19, eight members one cent below the 2023 federal ceiling.
   period: 2023
@@ -547,7 +549,10 @@
     oh_liheap_eligible: true
     oh_liheap: 931
 
-- name: Case 21, eight members one cent above the 2023 federal ceiling.
+# SNAP qualifies under 42 USC 8624(b)(2)(A)(iii) despite the (B) ceiling.
+# $77,540.01 <= floor(1.75 x (13,590 + 7 x 4,720)) = $81,602.
+# At the 150% row, (731.50 - 150 x 1.33) x 1.75 = $931.
+- name: Case 21, SNAP qualifies eight members one cent above the 2023 federal ceiling.
   period: 2023
   input:
     <<: *franklin_propane
@@ -555,8 +560,8 @@
       <<: *eight_members
       worker: {<<: *worker, employment_income: 27_540.01}
   output:
-    oh_liheap_eligible: false
-    oh_liheap: 0
+    oh_liheap_eligible: true
+    oh_liheap: 931
 
 # At the 150% row in 2024, (475 - 150 x 0.76) x 1.75 = 631.75 -> 632.
 - name: Case 22, eight members one dollar above the 2024 federal ceiling.

@@ -1,0 +1,10 @@
+description: The IRS limits the deduction for net operating losses arising after 2017 to a share of taxable income under this provision.
+values:
+  2010-01-01: false
+  2021-01-01: true
+metadata:
+  unit: bool
+  label: Net operating loss taxable income limit applies
+  reference:
+    - title: 26 U.S.C. § 172(a)(1)-(2)
+      href: https://uscode.house.gov/us/usc/t26/s172/#a

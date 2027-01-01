@@ -96,3 +96,78 @@
     # With zero hours and no wages, the self_employment_income != 0 arm
     # alone treats the loss as evidence of active self-employment.
     wi_shares_parent_in_approved_activity: true
+
+- name: Case 7, farm profit establishes work without recorded hours.
+  period: 2027-01
+  input: &farm_home
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        farm_operations_income: 12_000
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_shares_parent_in_approved_activity: true
+
+- name: Case 8, farm loss establishes work without recorded hours.
+  period: 2027-01
+  input:
+    <<: *farm_home
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        farm_operations_income: -12_000
+  output:
+    wi_shares_parent_in_approved_activity: true
+
+- name: Case 9, farm profit of one cent.
+  period: 2027-01
+  input:
+    <<: *farm_home
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        farm_operations_income: 0.01
+  output:
+    wi_shares_parent_in_approved_activity: true
+
+- name: Case 10, farm loss of one cent.
+  period: 2027-01
+  input:
+    <<: *farm_home
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        farm_operations_income: -0.01
+  output:
+    wi_shares_parent_in_approved_activity: true
+
+- name: Case 11, zero farm income gives no evidence of work.
+  period: 2027-01
+  input:
+    <<: *farm_home
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        farm_operations_income: 0
+  output:
+    wi_shares_parent_in_approved_activity: false
+
+- name: Case 12, farm rent alone gives no evidence of work.
+  period: 2027-01
+  input:
+    <<: *farm_home
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        farm_rent_income: 12_000
+  output:
+    wi_shares_parent_in_approved_activity: false
