@@ -619,7 +619,7 @@
     snap_work_requirement_weekly_earnings: 0
     is_snap_work_registration_exempt_employed: false
 
-- name: A farm loss with nothing entered about gross proceeds offsets the profit beside wages.
+- name: Farm profit isn't counted until the household's farm loss is entered as qualifying or not.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -642,13 +642,15 @@
         state_code: KS
   output:
     snap_farm_operations_income: [1_000, -1_000]
-    snap_counted_farm_profit: [1_000, 0]
-    # 12,000 / 12 - 12,000 / 12 + 18,000 / 12 = 1,500.
+    snap_counted_farm_profit: [0, 0]
+    # Only the wages count: 18,000 / 12 = 1,500.
     snap_earned_income: 1_500
-    # Net 1,500 - 300 - 209 = 991; 30% rounds up to 298; 546 - 298 = 248.
-    snap: 248
+    # The farmer works 10 hours and has no earnings that count, so the partner is alone.
+    # Net 1,500 - 300 - 209 = 991; 30% rounds up to 298, the maximum for one person, so
+    # the minimum of 8% x 298 = 23.84, rounded to 24.
+    snap: 24
 
-- name: Another member's farm loss doesn't lower a farmer's own earnings for the work exemption.
+- name: Farm profit doesn't count for the work exemption while a farm loss is open.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -671,11 +673,11 @@
   output:
     # The yearly average holds no farm profit.
     snap_work_requirement_weekly_earnings: [0, 0]
-    # 1,000 x 12 / 52 = 230.77, above 217.50. The other member works 40 hours.
+    # No farm profit counts. The other member works 40 hours.
     is_snap_work_registration_exempt_employed:
-      2026-01: [true, true]
+      2026-01: [false, true]
 
-- name: Two farm losses, one of which is entered as not qualifying.
+- name: One open farm loss holds back the farm profit although another loss is entered.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -701,8 +703,7 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    # 12,000 / 12 - 1,200 / 12 = 900. The loss of 3,000 offsets nothing.
-    snap_earned_income: 900
+    snap_earned_income: 0
 
 - name: Two farm losses, one of which qualifies.
   period: 2026-01
@@ -787,7 +788,7 @@
     snap_earned_income: 0
     snap: 546
 
-- name: An ineligible college student's farm loss with nothing entered offsets nothing.
+- name: An ineligible college student's open farm loss holds back the farmer's profit too.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -809,10 +810,10 @@
         members: [farmer, student]
         state_code: KS
   output:
-    # 7 CFR 273.11(d): the student's income doesn't count, so neither does the loss.
-    # The farmer alone: 1,000 - 200 - 209 = 591; 30% rounds up to 178; 298 - 178 = 120.
-    snap_earned_income: 1_000
-    snap: 120
+    # Whether a student is eligible can depend on earned income, so the model asks for
+    # snap_farm_loss_status here too. Until then no farm profit counts.
+    snap_earned_income: 0
+    snap: 298
 
 - name: An ineligible college student's farm loss that doesn't qualify leaves the farmer's profit.
   period: 2026-01
@@ -868,7 +869,7 @@
     snap_earned_income: 1_000
     snap: 120
 
-- name: A small farm loss with nothing entered comes off the other farmer's profit.
+- name: A small farm loss with nothing entered holds back the other farmer's profit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -881,6 +882,34 @@
         age: 44
         weekly_hours_worked_before_lsr: 40
         farm_operations_income: -1_200
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # No farm profit counts, so the couple gets the 546 maximum.
+    snap_earned_income: 0
+    snap: 546
+
+- name: A small farm loss entered as qualifying comes off the other farmer's profit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+        snap_farm_loss_status: QUALIFIES
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       home:
         members: [farmer, partner]
@@ -892,33 +921,6 @@
   output:
     # (12,000 - 1,200) / 12 = 900. 900 - 180 - 209 = 511 of net income.
     # 30% of 511 is 153.30, rounded up to 154; 546 - 154 = 392.
-    snap_earned_income: 900
-    snap: 392
-
-- name: The default entered for both farmers gives the same result as no entry.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      farmer:
-        age: 45
-        weekly_hours_worked_before_lsr: 40
-        farm_operations_income: 12_000
-        snap_farm_loss_status: QUALIFIES
-      partner:
-        age: 44
-        weekly_hours_worked_before_lsr: 40
-        farm_operations_income: -1_200
-        snap_farm_loss_status: QUALIFIES
-    spm_units:
-      home:
-        members: [farmer, partner]
-        housing_cost: 0
-    households:
-      home:
-        members: [farmer, partner]
-        state_code: KS
-  output:
     snap_earned_income: 900
     snap: 392
 
@@ -950,7 +952,7 @@
     snap_earned_income: 1_000
     snap: 368
 
-- name: A farmer with few hours is exempt from the time limit beside a partner's farm loss.
+- name: A farmer with few hours isn't exempt from the time limit beside a partner's open farm loss.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -972,10 +974,10 @@
         members: [farmer, partner]
         state_code: KS
   output:
-    # The farmer's own 12,000 / 52 = 230.77 a week is above 7.25 * 30 = 217.50.
-    is_snap_work_registration_exempt_employed: [true, true]
-    # Both count, so the benefit is that of the couple who work 40 hours: 392.
-    snap: 392
+    # No farm profit counts until the loss is entered as qualifying or not.
+    is_snap_work_registration_exempt_employed: [false, true]
+    # The partner is alone without income: the 298 maximum for one person.
+    snap: 298
 
 - name: One family's entry about a farm loss doesn't change another family's.
   period: 2026-01
@@ -1014,9 +1016,9 @@
         members: [other_farmer, other_partner]
         state_code: KS
   output:
-    # 392 and 368 as above.
-    snap_earned_income: [900, 1_000]
-    snap: [392, 368]
+    # 546 with nothing entered and 368 as above.
+    snap_earned_income: [0, 1_000]
+    snap: [546, 368]
 
 - name: One family's entry about a farm loss doesn't change another family's, in the other order.
   period: 2026-01
@@ -1055,10 +1057,10 @@
         members: [farmer, partner]
         state_code: KS
   output:
-    snap_earned_income: [1_000, 900]
-    snap: [368, 392]
+    snap_earned_income: [1_000, 0]
+    snap: [368, 546]
 
-- name: A partner's farm loss counts when only the other farmer enters SNAP's own figure.
+- name: A partner's farm loss is open when only the other farmer enters SNAP's own figure.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -1081,12 +1083,12 @@
         members: [farmer, partner]
         state_code: KS
   output:
-    snap_counted_farm_profit: [1_000, 0]
-    # max(1,000 - 15,000 / 12, 0) = 0, so the couple gets the 546 maximum.
+    snap_counted_farm_profit: [0, 0]
+    # No farm profit counts, so the couple gets the 546 maximum.
     snap_earned_income: 0
     snap: 546
 
-- name: A partner's smaller farm loss comes off the figure that the other farmer enters.
+- name: A partner's smaller farm loss holds back the figure that the other farmer enters.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -1109,10 +1111,9 @@
         members: [farmer, partner]
         state_code: KS
   output:
-    # 1,000 - 6,000 / 12 = 500. 500 - 100 - 209 = 191 of net income.
-    # 30% of 191 is 57.30, rounded up to 58; 546 - 58 = 488.
-    snap_earned_income: 500
-    snap: 488
+    # No farm profit counts, so the couple gets the 546 maximum.
+    snap_earned_income: 0
+    snap: 546
 
 - name: A partner who enters zero as SNAP's own figure has no farm loss.
   period: 2026-01
@@ -1235,7 +1236,7 @@
         members: [farmer, partner]
         state_code: KS
   output:
-    # 12,000 / 12 - 12,000 / 12 = 0, so the couple gets the 546 maximum.
+    # No farm profit counts, so the couple gets the 546 maximum.
     snap_earned_income: 0
     snap: 546
 
@@ -1674,3 +1675,342 @@
         state_code: KS
   output:
     snap_earned_income: 800
+
+- name: A large farm loss with nothing entered leaves a couple with few hours without SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # No farm profit counts, so neither of them is exempt from the time limit.
+    is_snap_work_registration_exempt_employed:
+      2026-01: [false, false]
+    snap_earned_income:
+      2026-01: 0
+    snap: 0
+
+- name: The same large farm loss entered as qualifying offsets the farm profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+        snap_farm_loss_status: QUALIFIES
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # The farmer's own 18,000 / 52 = 346.15 a week is above 217.50, the partner's is zero. The
+    # partner is out under the time limit, so half of the loss counts (7 CFR 273.11(c)(2)(ii)):
+    # 1,500 - 30,000 / 12 / 2 = 250. 250 - 50 - 209 is below zero, so the farmer gets the
+    # maximum for one person: 298 a month for nine months and 306 for three.
+    is_snap_work_registration_exempt_employed:
+      2026-01: [true, false]
+    snap_earned_income:
+      2026-01: 250
+    snap: 3_600
+
+- name: The same large farm loss entered as not qualifying leaves the whole farm profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+        snap_farm_loss_status: DOES_NOT_QUALIFY
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # 1,500 - 300 - 209 = 991; 30% rounds up to 298, so the farmer gets the minimum for one
+    # person: 24 a month for nine months and 25 for three.
+    is_snap_work_registration_exempt_employed:
+      2026-01: [true, false]
+    snap_earned_income:
+      2026-01: 1_500
+    snap: 291
+
+- name: The same couple with nothing entered beside another home that enters that its loss qualifies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      other_partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+        snap_farm_loss_status: QUALIFIES
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+      other_home:
+        members: [other_farmer, other_partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+      other_home:
+        members: [other_farmer, other_partner]
+        state_code: KS
+  output:
+    # The other home's entry isn't this home's.
+    snap_earned_income:
+      2026-01: [0, 250]
+    snap: [0, 3_600]
+
+- name: The same couple with nothing entered beside another home that enters that its loss qualifies, in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      other_partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+        snap_farm_loss_status: QUALIFIES
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+    spm_units:
+      other_home:
+        members: [other_farmer, other_partner]
+        housing_cost: 0
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      other_home:
+        members: [other_farmer, other_partner]
+        state_code: KS
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    snap_earned_income:
+      2026-01: [250, 0]
+    snap: [3_600, 0]
+
+- name: A couple with a farm profit alone keeps it beside another home with an open farm loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      other_partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+      other_home:
+        members: [other_farmer, other_partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+      other_home:
+        members: [other_farmer, other_partner]
+        state_code: KS
+  output:
+    # 1,500 - 300 - 209 = 991; 30% rounds up to 298, so the farmer gets the minimum for one
+    # person: 24 a month for nine months and 25 for three.
+    snap_earned_income:
+      2026-01: [1_500, 0]
+    snap: [291, 0]
+
+- name: A couple with a farm profit alone keeps it beside another home with an open farm loss, in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      other_partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -30_000
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 18_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 10
+    spm_units:
+      other_home:
+        members: [other_farmer, other_partner]
+        housing_cost: 0
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      other_home:
+        members: [other_farmer, other_partner]
+        state_code: KS
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    snap_earned_income:
+      2026-01: [0, 1_500]
+    snap: [0, 291]
+
+- name: NOT_ENTERED entered for both farmers gives the same result as no entry.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+        snap_farm_loss_status: NOT_ENTERED
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+        snap_farm_loss_status: NOT_ENTERED
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    snap_earned_income: 0
+    snap: 546
+
+- name: An entry for 2025 that a farm loss qualifies says nothing about 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+        snap_farm_loss_status: {2025: QUALIFIES}
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # With the loss taken off it would be 392, as above.
+    snap_earned_income: 0
+    snap: 546
+
+- name: A partner's smaller farm loss entered as qualifying comes off the figure that the other farmer enters.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 18_000
+        snap_farm_operations_income: 1_000
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -6_000
+        snap_farm_loss_status: QUALIFIES
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    # 1,000 - 6,000 / 12 = 500. 500 - 100 - 209 = 191 of net income.
+    # 30% of 191 is 57.30, rounded up to 58; 546 - 58 = 488.
+    snap_earned_income: 500
+    snap: 488

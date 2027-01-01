@@ -206,7 +206,7 @@
     snap_counted_farm_profit:
       2009-01: 1_000
 
-- name: Case 19, a farm loss doesn't lower another member's farm profit in an early year.
+- name: Case 19, an open farm loss holds back the profit in an early year too.
   period: 2009
   absolute_error_margin: 0.01
   input:
@@ -222,11 +222,10 @@
         members: [person1, person2]
   output:
     snap_work_requirement_weekly_earnings: [0, 0]
-    # 12,000 / 12 = 1,000
     snap_counted_farm_profit:
-      2009-01: [1_000, 0]
+      2009-01: [0, 0]
 
-- name: Case 20, earnings at the threshold exactly beside a partner's farm loss.
+- name: Case 20, earnings at the threshold exactly beside a partner's open farm loss.
   period: 2026-01
   absolute_error_margin: 0
   input:
@@ -243,10 +242,10 @@
       home:
         members: [farmer, partner]
   output:
-    # 11,310 / 52 = 217.50. The partner earns nothing and works 10 hours.
-    is_snap_work_registration_exempt_employed: [true, false]
+    # No farm profit counts until the loss is entered as qualifying or not.
+    is_snap_work_registration_exempt_employed: [false, false]
 
-- name: Case 21, earnings one cent below the threshold beside a partner's farm loss.
+- name: Case 21, earnings one cent below the threshold beside a partner's open farm loss.
   period: 2026-01
   absolute_error_margin: 0
   input:
@@ -263,7 +262,6 @@
       home:
         members: [farmer, partner]
   output:
-    # 11,309.99 / 52 = 217.4998
     is_snap_work_registration_exempt_employed: [false, false]
 
 - name: Case 22, a farm couple beside another household before SNAP's pupil rule starts.
@@ -288,9 +286,9 @@
   output:
     # 5,200 / 52 = 100
     snap_work_requirement_weekly_earnings: [0, 0, 100]
-    # 12,000 / 12 = 1,000
+    # Nothing is entered about the loss.
     snap_counted_farm_profit:
-      1995-01: [1_000, 0, 0]
+      1995-01: [0, 0, 0]
 
 - name: Case 23, the households of case 22 in the other order.
   period: 1995
@@ -314,9 +312,9 @@
   output:
     snap_work_requirement_weekly_earnings: [100, 0, 0]
     snap_counted_farm_profit:
-      1995-01: [0, 1_000, 0]
+      1995-01: [0, 0, 0]
 
-- name: Case 24, a farm that starts in July exempts the farmer from July.
+- name: Case 24, a farm that starts in July doesn't exempt the farmer while the partner's farm loss is open.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -343,17 +341,14 @@
         state_code: KS
   output:
     is_snap_work_registration_exempt_employed:
-      # 0 before July, then 2,000 x 12 / 52 = 461.54, above 217.50.
       2026-04: [false, true]
       2026-06: [false, true]
-      2026-07: [true, true]
+      2026-07: [false, true]
     snap:
       # The farmer's three months without work are used up, so the partner is alone:
       # no income, the 298 maximum for one person.
       2026-04: 298
-      # 2,000 - 100 = 1,900. 1,900 - 380 - 209 = 1,311 of net income.
-      # 30% of 1,311 is 393.30, rounded up to 394; 546 - 394 = 152.
-      2026-07: 152
+      2026-07: 298
 
 - name: Case 25, a month's farm profit at the threshold exactly.
   period: 2026
@@ -445,9 +440,9 @@
         state_code: KS
   output:
     snap_work_requirement_weekly_earnings: [0, 0]
-    # 12,000 / 12 = 1,000
+    # Nothing is entered about the loss.
     snap_counted_farm_profit:
-      1996-01: [1_000, 0]
+      1996-01: [0, 0]
 
 - name: Case 29, a farm of $600 a month from July with 26 weeks worked and earnings per week worked.
   period: 2026
@@ -971,3 +966,130 @@
       # 1,696 - 339.20 - 209 = 1,147.80; 30% is over the 298 maximum, so the minimum of
       # 8% x 298 = 23.84, rounded to 24.
       2026-07: [24, 0, 168]
+
+- name: Case 43, earnings at the threshold exactly beside a partner's qualifying farm loss.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 11_310
+      partner:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -1_200
+        snap_farm_loss_status: QUALIFIES
+    spm_units:
+      home:
+        members: [farmer, partner]
+  output:
+    # 11,310 / 52 = 217.50. The partner earns nothing and works 10 hours.
+    is_snap_work_registration_exempt_employed: [true, false]
+
+- name: Case 44, earnings one cent below the threshold beside a partner's qualifying farm loss.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 11_309.99
+      partner:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -1_200
+        snap_farm_loss_status: QUALIFIES
+    spm_units:
+      home:
+        members: [farmer, partner]
+  output:
+    # 11,309.99 / 52 = 217.4998
+    is_snap_work_registration_exempt_employed: [false, false]
+
+- name: Case 45, the households of case 22 with the farm loss entered as qualifying.
+  period: 1995
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        farm_operations_income: -1_200
+        snap_farm_loss_status: QUALIFIES
+      worker:
+        age: 40
+        employment_income_before_lsr: 5_200
+    spm_units:
+      home:
+        members: [farmer, partner]
+      other_home:
+        members: [worker]
+  output:
+    # 5,200 / 52 = 100
+    snap_work_requirement_weekly_earnings: [0, 0, 100]
+    # 12,000 / 12 = 1,000
+    snap_counted_farm_profit:
+      1995-01: [1_000, 0, 0]
+
+- name: Case 46, a farm that starts in July exempts the farmer from July beside a qualifying farm loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 26
+        snap_abawd_countable_months_used: 0
+        farm_operations_income: 12_000
+        snap_farm_operations_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 2_000, 2026-08: 2_000, 2026-09: 2_000, 2026-10: 2_000, 2026-11: 2_000, 2026-12: 2_000}
+      partner:
+        age: 44
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: -1_200
+        snap_farm_loss_status: QUALIFIES
+        snap_farm_operations_income: {2026-01: -100, 2026-02: -100, 2026-03: -100, 2026-04: -100, 2026-05: -100, 2026-06: -100, 2026-07: -100, 2026-08: -100, 2026-09: -100, 2026-10: -100, 2026-11: -100, 2026-12: -100}
+    spm_units:
+      home:
+        members: [farmer, partner]
+        housing_cost: 0
+    households:
+      home:
+        members: [farmer, partner]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # 0 before July, then 2,000 x 12 / 52 = 461.54, above 217.50.
+      2026-04: [false, true]
+      2026-06: [false, true]
+      2026-07: [true, true]
+    snap:
+      # The farmer's three months without work are used up, so the partner is alone:
+      # no income, the 298 maximum for one person.
+      2026-04: 298
+      # 2,000 - 100 = 1,900. 1,900 - 380 - 209 = 1,311 of net income.
+      # 30% of 1,311 is 393.30, rounded up to 394; 546 - 394 = 152.
+      2026-07: 152
+
+- name: Case 47, a pupil's open farm loss before SNAP's pupil rule starts.
+  period: 1995
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        farm_operations_income: 12_000
+      pupil:
+        age: 16
+        farm_operations_income: -1_200
+    spm_units:
+      home:
+        members: [farmer, pupil]
+  output:
+    snap_counted_farm_profit:
+      1995-01: [0, 0]

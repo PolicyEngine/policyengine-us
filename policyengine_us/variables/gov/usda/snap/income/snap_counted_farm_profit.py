@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -44,14 +45,24 @@ class snap_counted_farm_profit(Variable):
     label = "SNAP farm profit"
     documentation = (
         "This person's own SNAP farm profit: snap_farm_operations_income where it is "
-        "above zero. snap_earned_income takes the household's qualifying farm losses "
-        "off its farm profit."
+        "above zero. It is zero in a month in which a member of the household has a "
+        "farm loss and snap_farm_loss_status doesn't say whether that loss qualifies. "
+        "snap_earned_income takes the household's qualifying farm losses off its farm "
+        "profit."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/#d-9",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(i)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)",
     )
     unit = USD
 
     def formula(person, period, parameters):
-        return max_(own_farm_income(person, period), 0)
+        income = own_farm_income(person, period)
+        status = person("snap_farm_loss_status", period)
+        open_loss = (income < 0) & (status == status.possible_values.NOT_ENTERED)
+        # A pupil's loss never counts, so it needs no entry. The pupil rule has no value
+        # before August 1996, so years that the model doesn't cover don't ask for it.
+        if period.start.year >= FIRST_MODELED_YEAR:
+            open_loss = open_loss & ~person("snap_excluded_child_earner", period)
+        return max_(income, 0) * ~person.spm_unit.any(open_loss)
