@@ -1,3 +1,12 @@
+## [2.303.8] - 2027-01-01
+
+### Fixed
+
+- After two full months, Hawaii cuts the cash aid standard by 20% for a household with a work-eligible member even when a minor parent in school lives with a work-exempt adult spouse in the grant, reducing 2026 aid from $11,820 to $9,456 for a couple with a two-year-old. Since September 2009, a single parent under 18 with reported part-time secondary enrollment keeps the full amount, raising 2022 aid from $5,820 to $7,284 for a parent with one child. If `hi_tanf_full_months_received` is 0 for a month and blank for the next one, that next month now keeps the full amount too. When somebody in the grant is entered as `is_household_head`, no other parent under 18 counts as an adult for the cut, so the couple keeps $11,820 if the work-exempt spouse is the head.
+- South Dakota TANF leaves the amount unchanged for families without parent entries when a child on SSI has income besides SSI and child support. In 2024, two adults with two children, one on SSI with $300 a month in survivor benefits, still get $5,700 a year.
+- South Dakota TANF now uses the shared living rate for eligible families in public housing, with a rent subsidy or with someone on SSI at home even when the child's parent IDs are incomplete. In 2024, an unmarried couple in public housing with $4,920 in wages and one child who names only the earner as a parent gets $3,012 a year instead of $5,340. If an adult whose relationship to the child is unknown has income, the benefit stays the same.
+
+
 ## [2.303.7] - 2026-12-31
 
 ### Fixed
