@@ -343,3 +343,31 @@
       older: {age: 14, meets_medicare_esrd_entitlement: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
   output:
     is_medicare_eligible: [false, true, false]
+
+- name: Compact residents qualify through an insured record or disability before the 2025 law.
+  period: 2024
+  input:
+    age: [70, 70, 50, 50]
+    immigration_status: [COFA_RESIDENT, COFA_RESIDENT, COFA_RESIDENT, COFA_RESIDENT]
+    # The first resident qualifies on a spouse's record without a five-year wait.
+    years_since_us_entry: [4, 12, 12, 12]
+    medicare_quarters_of_coverage: [40, 39, 0, 0]
+    social_security_disability: [0, 0, 18_000, 18_000]
+    months_receiving_social_security_disability: [0, 0, 23, 24]
+  output:
+    is_medicare_eligible: [true, false, false, true]
+
+- name: Compact residents retain all four Medicare entitlement routes in 2027.
+  period: 2027
+  input:
+    age: [70, 50, 70, 45, 45]
+    immigration_status: [COFA_RESIDENT, COFA_RESIDENT, COFA_RESIDENT, COFA_RESIDENT, COFA_RESIDENT]
+    medicare_quarters_of_coverage: [40, 0, 0, 0, 0]
+    social_security_disability: [0, 18_000, 0, 18_000, 0]
+    months_receiving_social_security_disability: [0, 30, 0, 3, 0]
+    has_als: [false, false, false, true, false]
+    meets_medicare_esrd_entitlement: [false, false, false, false, true]
+  output:
+    # The third lacks an earned entitlement or the statutory uninsured-aged route.
+    is_medicare_eligible: [true, true, false, true, true]
+    medicare_enrolled: [true, true, false, true, true]

@@ -1,0 +1,137 @@
+Source: https://www.govinfo.gov/content/pkg/FR-2026-11-09/html/2026-22743.htm
+Extraction: Federal Register, November 9, 2026, 91 FR 70992, 71274–71275, 71278 and 71687–71688. HTML tags stripped. Excerpts from the DATES line, the preamble to section E (Limiting Medicare Coverage of Certain Individuals), and the paragraphs amended at instructions 15 and 20.
+
+[[Page 70992]]
+
+DATES: These regulations are effective on January 1, 2027.
+
+[[Page 71274]]
+
+* * * * *
+    Section 1818 of the Act establishes the conditions under which
+certain individuals who are not entitled to premium-free Medicare Part
+A may enroll in the hospital insurance program by paying a monthly
+premium (herein referred to as premium Medicare Part A). Under section
+1818 of the Act, an individual who has attained age 65, enrolled in
+Medicare Part B, and is not otherwise entitled to premium-free Medicare
+Part A may enroll if the individual is a resident of the United States
+and is either a citizen of the United States or an alien lawfully
+admitted for permanent residence who has resided continuously in the
+United States for the 5 years immediately preceding the month in which
+the individual applies for enrollment.
+    Section 1836 of the Act establishes eligibility requirements for
+Medicare Part B (also known as supplementary medical insurance). Under
+section 1836 of the Act, an individual may enroll in Medicare Part B if
+the individual is entitled to Medicare Part A or, alternatively, has
+attained age 65, is a resident of the United States and is either a
+citizen of the United States or an alien lawfully admitted for
+permanent residence who has resided continuously in the United States
+for the 5 years immediately preceding the month in which the individual
+applies for enrollment. The WFTC legislation did not eliminate the 5-
+year continuous residency requirement for LPRs in sections 1818(a)(3)
+and 1836(a)(2) of the Act and, as a result, we did not propose to alter
+this requirement. In other words, LPRs who meet the 5-year continuous
+residency requirement and other applicable Medicare requirements would
+maintain their Medicare benefit.
+* * * * *
+    To align Medicare eligibility regulations with section 1899C of the
+Act, we proposed to add a new definition of ``eligible noncitizen'' at
+42 CFR 400.200 that includes the categories of noncitizens eligible for
+Medicare under sections 1899C(a)(2) through (4) of the Act.
+Specifically, the proposed definition would state that an ``eligible
+noncitizen'' is an individual who is (1) an alien lawfully admitted for
+permanent residence under the INA; (2) an alien who has been granted
+the status of CHE, as defined in section 501(e) of the Refugee
+Education Assistance Act of 1980 (Pub. L. 96-422); or (3) an individual
+who lawfully resides in the United States in accordance with a COFA
+referred to in 8 U.S.C. 1612(b)(2)(G).
+
+[[Page 71275]]
+
+* * * * *
+    ++ In Sec.  406.20 (Basic Requirements), paragraphs (b)(2)(i) and
+(b)(2)(ii) were proposed to be revised and new paragraphs (b)(2)(iii),
+(b)(2)(iv), and (c)(5) were proposed to be added. These proposed
+revisions would update the eligibility requirements for enrollment in
+premium Part A to incorporate the proposed definition of eligible
+noncitizen. These changes would align premium Part A eligibility with
+section 1899C(a) of the Act by clarifying that only U.S. citizens, U.S.
+nationals, and eligible noncitizens may enroll under this pathway.
+* * * * *
+    ++ New paragraphs (a)(2)(ii)(A) through (D) were proposed to be
+added in Sec.  407.10 (Eligibility to Enroll). These proposed revisions
+would update the Part B enrollment regulation to incorporate the
+proposed definition of eligible noncitizen. These proposed changes
+would align the Part B eligibility regulation with section 1899C(a) of
+the Act and clarify that only U.S. citizens, U.S. nationals, and
+eligible noncitizens may enroll under this pathway.
+
+[[Page 71278]]
+
+* * * * *
+The defined term of ``eligible
+noncitizen'' provides a clear and consistent way to refer to the three
+categories of noncitizens who remain eligible under section 1899C(a),
+rather than repeating each category throughout the Medicare
+regulations. Using the term ``eligible noncitizen'' across the
+applicable Medicare regulations promotes consistency and readability
+while maintaining the eligibility requirements established by statute.
+    After consideration, we are finalizing the definition of ``eligible
+noncitizen'' at Sec.  400.200, and the incorporation of that definition
+into the eligibility requirements in 42 CFR 406 (Sec. Sec.  406.5,
+406.10 through 406.13, 406.20) and 42 CFR 407 (Sec. Sec.  407.10 and
+407.55), as proposed.
+
+[[Page 71687]]
+
+Sec.  406.20  Basic requirements.
+
+* * * * *
+    (b) * * *
+    (2) Is a resident of the United States and, effective July 4, 2025,
+is--
+    (i) A citizen or national of the United States;
+    (ii) An alien lawfully admitted for permanent residence under the
+Immigration and Nationality Act who has continuously resided in the
+United States for 5 years immediately preceding the first month in
+which they meet all other requirements for entitlement to hospital
+insurance;
+    (iii) An alien who has been granted the status of Cuban and Haitian
+entrant, as defined in section 501(e) of the Refugee Education
+Assistance Act of 1980; or
+    (iv) An individual who lawfully resides in the United States in
+accordance with a Compact of Free Association referred to in 8 U.S.C.
+1612(b)(2)(G).
+* * * * *
+    (c) * * *
+    (5) Meets the eligibility requirements in paragraph (b)(2) of this
+section.
+
+Sec.  407.10  Eligibility to enroll.
+
+    (a) Basic rule. Except as specified in paragraph (b) of this
+section, an
+
+[[Page 71688]]
+
+individual is eligible to enroll for SMI if he or she--
+    (1) Is entitled to hospital insurance under any of the rules set
+forth in Sec. Sec.  406.10 through 406.15 of this chapter; or
+    (2) Meets the following requirements:
+    (i) Has attained age 65. (An individual is considered to have
+attained age 65 on the day before the 65th anniversary of his or her
+birth.)
+    (ii) Is a resident of the United States and, effective July 4,
+2025, is--
+    (A) A citizen or national of the United States;
+    (B) An alien lawfully admitted for permanent residence under the
+Immigration and Nationality Act, who has resided continuously in the
+United States during the 5 years preceding the month in which he or she
+applies for enrollment;
+    (C) An alien who has been granted the status of Cuban and Haitian
+entrant, as defined in section 501(e) of the Refugee Education
+Assistance Act of 1980; or
+    (D) An individual who lawfully resides in the United States in
+accordance with a Compact of Free Association as referred to in 8
+U.S.C. 1612(b)(2)(G).
+* * * * *
