@@ -118,3 +118,14 @@
     tip_income_deduction: 0
     overtime_income_deduction: 0
     sc_obbba_addback: 0
+
+- name: South Carolina itemizer has no senior or vehicle amount to add back in 2029
+  period: 2029
+  input:
+    state_code: SC
+    age: 67
+    tax_unit_itemizes: true
+    tax_unit_qualified_passenger_vehicle_loan_interest: 5_000
+  output:
+    # No standard deduction adjustment and both federal deductions are zero.
+    sc_obbba_addback: 0

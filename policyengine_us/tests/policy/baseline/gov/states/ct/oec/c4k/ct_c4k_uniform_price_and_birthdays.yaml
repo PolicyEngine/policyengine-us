@@ -1,0 +1,553 @@
+# RCSA 17b-749-13(a): cap each child's charge at that child's rate.
+# Eastern center rates, 4.3 weeks per month and no fee at $12,000 income.
+- name: One hourly price caps each child even before the pupil loses eligibility
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &three
+    people:
+      adult: &adult {age: 50, employment_income: 12_000}
+      one: &one {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 16}
+      two: &two {<<: *one, age: 2}
+      pupil: &pupil
+        <<: *one
+        age: 13
+        childcare_hours_per_week: 34
+        ct_c4k_preserve_certified_care: &certificate {"2026": true, 2026-12: false}
+    tax_units: {unit: &members {members: [adult, one, two, pupil]}}
+    spm_units:
+      unit: &bill
+        <<: *members
+        spm_unit_pre_subsidy_childcare_expenses: 32_353.20
+        ct_c4k_uniform_hourly_charges: true
+    households:
+      unit: &ct {<<: *members, state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  # 32,353.20 / 66 / 12 x 16 = 653.60 < 214 x 4.3. The pupil hits the cap.
+  # 12 x 2 x 653.60 + 11 x 114 x 4.3 = 21,078.60.
+  # Check both phases monthly: (21,078.60 - 1,307.20) / 11 = 1,797.40.
+  output: {ct_c4k: {2026-01: 1797.4000, 2026-12: 1307.2000}}
+
+- name: Without a confirmed price the three children share the bill as before
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *three
+    spm_units:
+      unit: {<<: *members, spm_unit_pre_subsidy_childcare_expenses: 32_353.20}
+  # 11 x (214 + 214 + 114) x 4.3 + 2,696.10 x 2/3.
+  output: {ct_c4k: 27434.0000}
+
+- name: Equal hours leave unused preschool capacity
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people:
+      adult: *adult
+      four: &four {<<: *one, age: 4, childcare_hours_per_week: 40}
+      eight: &eight {<<: *four, age: 8}
+    tax_units: {unit: &pair_members {members: [adult, four, eight]}}
+    spm_units:
+      unit: &pair_bill {<<: *bill, members: [adult, four, eight], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      unit: {<<: *ct, members: [adult, four, eight]}
+  # 24,000 / 2 / 12 = 1,000 each. Only the pupil hits the cap.
+  # 21,184.80 / 12 = 1,000 + 178 x 4.3.
+  output: {ct_c4k: {2026-01: 1765.4000}}
+
+- name: Equal hours alone do not establish a common price
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    spm_units:
+      unit: {<<: *pair_members, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+  # 22,239.60 / 12 = (253 + 178) x 4.3.
+  output: {ct_c4k: {2026-01: 1853.3000}}
+
+- name: Both children have entries including one zero
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      adult: *adult
+      four: {<<: *four, pre_subsidy_childcare_expenses: 9_600}
+      eight: {<<: *eight, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      unit: {<<: *pair_bill, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  # No omitted charge. Both 9,600 and the 2,400 balance fit their caps.
+  output: {ct_c4k: 12000.0000}
+
+- name: A dependent aged 19 shares the hourly bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &older
+    people: &older_people
+      adult: *adult
+      four: *four
+      teen: &teen {<<: *one, age: 14, childcare_hours_per_week: 10}
+      older: &nineteen {<<: *one, age: 19, childcare_hours_per_week: 30}
+    tax_units: {unit: {members: &older_members [adult, four, teen, older]}}
+    spm_units:
+      unit: &older_bill {<<: *bill, members: *older_members, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      unit: {<<: *ct, members: *older_members}
+  # 4,800 x 40 / (40 + 10 + 30).
+  output: {ct_c4k: 2400.0000}
+
+- name: A dependent unable to care for themselves shares the hourly bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      older: {<<: *nineteen, is_incapable_of_self_care: true}
+  # 4,800 x 40 / 80.
+  output: {ct_c4k: 2400.0000}
+
+- name: A dependent aged 25 shares the hourly bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      older: {<<: *nineteen, age: 25}
+  # 4,800 x 40 / 80.
+  output: {ct_c4k: 2400.0000}
+
+- name: No paid hours for the older dependent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      older: {<<: *nineteen, childcare_hours_per_week: 0}
+  # 4,800 x 40 / 50.
+  output: {ct_c4k: 3840.0000}
+
+- name: A disabled dependent mother pays for her baby
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &baby_home
+    people: &baby_people
+      adult: *adult
+      mother: &mother
+        age: 20
+        is_tax_unit_dependent: true
+        is_disabled: true
+        own_children_in_household: 1
+        pre_subsidy_childcare_expenses: 4_200
+      baby: &baby {<<: *four, age: 1}
+    tax_units: {unit: &baby_members {members: [adult, mother, baby]}}
+    spm_units: {unit: *baby_members}
+    households:
+      unit: {<<: *ct, members: [adult, mother, baby]}
+  # The baby's 4,200 is below 12 x 315 x 4.3.
+  output: {ct_c4k: 4200.0000}
+
+- name: The baby identifies the payer by parent ID alone
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *baby_home
+    people:
+      adult: {<<: *adult, person_id: 1}
+      mother:
+        person_id: 2
+        age: 20
+        is_tax_unit_dependent: true
+        is_disabled: true
+        pre_subsidy_childcare_expenses: 4_200
+      baby: {<<: *baby, person_id: 3, parent_1_id: 2}
+  # min(4,200, 12 x 315 x 4.3).
+  output: {ct_c4k: 4200.0000}
+
+- name: The mother cannot care for herself
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      mother: {<<: *mother, is_incapable_of_self_care: true}
+  # 4,200 less the mother's 4,200.
+  output: {ct_c4k: 0.0000}
+
+- name: The mother has her own hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      mother: {<<: *mother, childcare_hours_per_week: 10}
+  # 4,200 less the mother's 4,200.
+  output: {ct_c4k: 0.0000}
+
+- name: The baby receives free care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      baby: {<<: *baby, pre_subsidy_childcare_expenses: 0}
+  # The mother's 4,200 stays separate. The baby's charge is zero.
+  output: {ct_c4k: 0.0000}
+
+- name: The baby has a separate positive charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      baby: {<<: *baby, pre_subsidy_childcare_expenses: 1_200}
+  # 5,400 less the mother's 4,200.
+  output: {ct_c4k: 1200.0000}
+
+- name: A mother without a disability pays the bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      mother: {<<: *mother, is_disabled: false}
+  # min(4,200, 12 x 315 x 4.3).
+  output: {ct_c4k: 4200.0000}
+
+- name: A disabled dependent without a parent signal keeps their own bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      mother: {age: 20, is_tax_unit_dependent: true, is_disabled: true, pre_subsidy_childcare_expenses: 4_200}
+  # 4,200 less the dependent's 4,200.
+  output: {ct_c4k: 0.0000}
+
+- name: Certified care through November for a child turning 19
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &special
+    people:
+      adult: *adult
+      # Use the base school-age rate without an approved 25% supplement.
+      child: &certified
+        <<: *four
+        age: 19
+        is_disabled: true
+        ct_c4k_special_needs_supplement_approved: {"2026": false}
+        ct_c4k_preserve_certified_care: *certificate
+    tax_units: {unit: &single {members: [adult, child]}}
+    spm_units:
+      unit: &single_bill {<<: *single, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      unit: {<<: *ct, members: [adult, child]}
+  # 11 x 178 x 4.3.
+  output: {ct_c4k: 8419.4000}
+
+- name: No certification at 19
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *special
+    people: {adult: *adult, child: {<<: *four, age: 19, is_disabled: true, ct_c4k_special_needs_supplement_approved: {"2026": false}}}
+  # Zero eligible months at the special needs limit.
+  output: {ct_c4k: 0.0000}
+
+- name: No certification needed at 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *special
+    people: {adult: *adult, child: {<<: *four, age: 18, is_disabled: true, ct_c4k_special_needs_supplement_approved: {"2026": false}}}
+  # 12 x 178 x 4.3.
+  output: {ct_c4k: 9184.8000}
+
+- name: Certification cannot extend care to 20
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *special
+    people: {adult: *adult, child: {<<: *certified, age: 20}}
+  # Zero eligible months beyond the protected birthday.
+  output: {ct_c4k: 0.0000}
+
+# C4K-POL-16-02 p. 2 protects any age change from April 1, 2016.
+- name: March precedes protection for both birthdays
+  period: 2016
+  input: &birthdays
+    people:
+      adult: *adult
+      younger: {<<: *four, age: 13, ct_c4k_preserve_certified_care: {"2016": true}}
+      older: {<<: *four, age: 19, is_disabled: true, ct_c4k_preserve_certified_care: {"2016": true}}
+    tax_units: {unit: &siblings {members: [adult, younger, older]}}
+    spm_units: {unit: *siblings}
+    households:
+      unit: {<<: *ct, members: [adult, younger, older]}
+  # Both children have reached their respective limits.
+  output: {ct_c4k_eligible_child: {2016-03: [false, false, false]}}
+
+- name: April starts protection at both 13 and 19
+  period: 2016
+  input: *birthdays
+  # Each certified child is exactly at the age limit.
+  output: {ct_c4k_eligible_child: {2016-04: [false, true, true]}}
+
+- name: November starts before the federal effective date
+  period: 2016
+  input: *birthdays
+  # State protection already covers both birthdays.
+  output: {ct_c4k_eligible_child: {2016-11: [false, true, true]}}
+
+- name: December follows both effective dates
+  period: 2016
+  input: *birthdays
+  # Both birthdays remain protected through December.
+  output: {ct_c4k_eligible_child: {2016-12: [false, true, true]}}
+
+- name: Six independent bills with a payer beside families without entered charges
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *adult
+      one: *one
+      two: *two
+      pupil: *pupil
+      b: *adult
+      preschool: *four
+      eight: *eight
+      c: *adult
+      four: *four
+      teen: *teen
+      older: *nineteen
+      d: *adult
+      mother: *mother
+      baby: *baby
+      e: *adult
+      child: *certified
+      f: *adult
+      only: *four
+    tax_units:
+      first: &t1 {members: &m1 [a, one, two, pupil]}
+      second: &t2 {members: &m2 [b, preschool, eight]}
+      third: &t3 {members: &m3 [c, four, teen, older]}
+      fourth: &t4 {members: &m4 [d, mother, baby]}
+      fifth: &t5 {members: &m5 [e, child]}
+      sixth: &t6 {members: &m6 [f, only]}
+    spm_units:
+      first: &s1 {<<: *bill, members: *m1}
+      second: &s2 {<<: *pair_bill, members: *m2}
+      third: &s3 {<<: *older_bill, members: *m3}
+      fourth: *t4
+      fifth: &s5 {<<: *single_bill, members: *m5}
+      sixth: &s6 {members: *m6, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      first: &h1 {<<: *ct, members: *m1}
+      second: &h2 {<<: *ct, members: *m2}
+      third: &h3 {<<: *ct, members: *m3}
+      fourth: &h4 {<<: *ct, members: *m4}
+      fifth: &h5 {<<: *ct, members: *m5}
+      sixth: &h6 {<<: *ct, members: *m6}
+  # Homes 1, 3, 5, 6 and 8 above, then min(6,000, 12 x 253 x 4.3).
+  # Divide annual charges by 12 and the certified 8,419.40 by 11.
+  output:
+    ct_c4k:
+      2026-01: [1797.4000, 1765.4000, 200.0000, 350.0000, 765.4000, 500.0000]
+      2026-12: [1307.2000, 1765.4000, 200.0000, 350.0000, 0.0000, 500.0000]
+
+- name: Reversing the six families preserves each payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      f: *adult
+      only: *four
+      e: *adult
+      child: *certified
+      d: *adult
+      mother: *mother
+      baby: *baby
+      c: *adult
+      four: *four
+      teen: *teen
+      older: *nineteen
+      b: *adult
+      preschool: *four
+      eight: *eight
+      a: *adult
+      one: *one
+      two: *two
+      pupil: *pupil
+    tax_units: {sixth: *t6, fifth: *t5, fourth: *t4, third: *t3, second: *t2, first: *t1}
+    spm_units: {sixth: *s6, fifth: *s5, fourth: *t4, third: *s3, second: *s2, first: *s1}
+    households: {sixth: *h6, fifth: *h5, fourth: *h4, third: *h3, second: *h2, first: *h1}
+  # 6,000 below the cap, then the calculations for homes 8, 6, 5, 3 and 1.
+  # Again divide by 12, or by 11 for the certified school-age rate.
+  output:
+    ct_c4k:
+      2026-01: [500.0000, 765.4000, 350.0000, 200.0000, 1765.4000, 1797.4000]
+      2026-12: [500.0000, 0.0000, 350.0000, 200.0000, 1765.4000, 1307.2000]
+
+- name: Free care entered for a dependent of 18 leaves the bill to the preschooler
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &own_charge
+    people: &own_people
+      adult: *adult
+      four: *four
+      older: &eighteen {<<: *four, age: 18, pre_subsidy_childcare_expenses: 0}
+    tax_units: {unit: &own_members {members: [adult, four, older]}}
+    spm_units:
+      unit: &own_bill {<<: *bill, members: [adult, four, older], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      unit: &own_ct {<<: *ct, members: [adult, four, older]}
+  # 7,200 / 12 = 600 is below 253 x 4.3. Free care takes no share of the bill.
+  output: {ct_c4k: 7200.0000}
+
+- name: A dependent of 18 keeps a separate charge at a confirmed price
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &paid_home
+    <<: *own_charge
+    people: &paid_people
+      <<: *own_people
+      older: &paid_older {<<: *eighteen, pre_subsidy_childcare_expenses: 1_200}
+    spm_units:
+      unit: {<<: *own_bill, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # 12 x min((8,400 - 1,200) / 12, 253 x 4.3) = 7,200.
+  output: {ct_c4k: 7200.0000}
+
+- name: The older dependent accounts for most of the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *own_charge
+    people:
+      <<: *own_people
+      older: {<<: *eighteen, pre_subsidy_childcare_expenses: 10_800}
+    spm_units:
+      unit: {<<: *own_bill, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+  # 14,400 - 10,800 = 3,600, below the preschool cap.
+  output: {ct_c4k: 3600.0000}
+
+- name: The preschool rate caps the rest of the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    spm_units:
+      unit: {<<: *own_bill, spm_unit_pre_subsidy_childcare_expenses: 16_800}
+  # (16,800 - 1,200) / 12 = 1,300. 12 x min(1,300, 253 x 4.3) = 13,054.80.
+  output: {ct_c4k: 13054.8000}
+
+- name: A separate charge also comes off a bill without a confirmed price
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    spm_units:
+      unit: {<<: *own_members, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # 8,400 - 1,200 = 7,200, below the preschool cap.
+  output: {ct_c4k: 7200.0000}
+
+- name: Even a hundredth of an hour identifies the dependent's own care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    people:
+      <<: *paid_people
+      older: {<<: *paid_older, childcare_hours_per_week: 0.01}
+  # 8,400 - 1,200 = 7,200 regardless of the positive hours.
+  output: {ct_c4k: 7200.0000}
+
+- name: A dependent of 18 without care hours may pay the family bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    people:
+      <<: *paid_people
+      older: {<<: *paid_older, childcare_hours_per_week: 0}
+  # 8,400 / 12 = 700, below 253 x 4.3.
+  output: {ct_c4k: 8400.0000}
+
+- name: A dependent of 17 keeps the same separate charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    people:
+      <<: *paid_people
+      older: {<<: *paid_older, age: 17}
+  # 8,400 - 1,200 = 7,200 for the preschooler.
+  output: {ct_c4k: 7200.0000}
+
+- name: A dependent of 18 with no charge entered shares the hourly bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *own_charge
+    people:
+      <<: *own_people
+      older: &unpriced {<<: *four, age: 18}
+  # 7,200 x 40 / (40 + 40) = 3,600.
+  output: {ct_c4k: 3600.0000}
+
+- name: A healthy dependent mother with care hours may pay for her baby
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      mother: {<<: *mother, is_disabled: false, childcare_hours_per_week: 10}
+  # 4,200 / 12 = 350, below the baby's 315 x 4.3.
+  output: {ct_c4k: 4200.0000}
+
+- name: Free care in one family leaves another family's hourly split intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: *adult
+      four: *four
+      older: *eighteen
+      second: *adult
+      young: *four
+      grown: *unpriced
+    tax_units:
+      free: *own_members
+      shared: &shared_members {members: [second, young, grown]}
+    spm_units:
+      free: *own_bill
+      shared: &shared_bill {<<: *own_bill, members: [second, young, grown]}
+    households:
+      free: *own_ct
+      shared: &shared_ct {<<: *ct, members: [second, young, grown]}
+  # 7,200 x 40 / 40 for the first family and 7,200 x 40 / 80 for the second.
+  output: {ct_c4k: [7200.0000, 3600.0000]}
+
+- name: Reversing the families keeps omitted and zero charges separate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      second: *adult
+      young: *four
+      grown: *unpriced
+      adult: *adult
+      four: *four
+      older: *eighteen
+    tax_units: {shared: *shared_members, free: *own_members}
+    spm_units: {shared: *shared_bill, free: *own_bill}
+    households: {shared: *shared_ct, free: *own_ct}
+  # 7,200 x 40 / 80 for the first family and 7,200 x 40 / 40 for the second.
+  output: {ct_c4k: [3600.0000, 7200.0000]}

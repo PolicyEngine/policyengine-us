@@ -1,8 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
-    reading_error_cents,
     ui_wage_record_fits,
+)
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_benefit_amount import (
+    wages_left,
 )
 
 
@@ -15,7 +17,9 @@ class ks_ui_monetarily_eligible(Variable):
     A claimant who falls short of ks_ui_meets_requalifying_test can lose wages
     under the same section. Both tests then use the wages left, entered
     in the three inputs whose names end in "after_removal", and the weekly
-    benefit amount they give. As the model reads the law, the full record need
+    benefit amount they give. If the highest quarter or the number of quarters is
+    left blank, the model works it out where the other entries settle what the
+    claim pays (infer_wages_left). As the model reads the law, the full record need
     not meet the two tests, and a claimant who meets the requalifying test
     keeps the full record, even if it is the one that fails.
 
@@ -36,19 +40,12 @@ class ks_ui_monetarily_eligible(Variable):
     - The highest quarter, the total and the number of quarters left can't be
       larger than the full record's.
     - If quarters disappear, the total must fall by more than the highest
-      quarter does, by at least a cent for each quarter that disappears.
-      Amounts of $131,072 or more are not all stored exact to the cent, so for
-      them the model allows for the cents that storing can move.
+      quarter does, by at least a cent for each quarter that disappears. Half a
+      cent is enough for wages carried over into a later year, because a cent
+      shrinks when incomes fall.
     - If none disappears, the total must fall by at least as much as the
-      highest quarter, less a dollar. The dollar covers rounding: amounts that
-      carry over into a later year, or are $131,072 or more, are not all exact
-      to the cent. The formula can't tell those from other amounts, so the dollar
-      applies to every claim. It is enough for totals up to $2 million.
-    - Rounding can still make the model refuse a real claim whose wages were
-      carried over into a later year instead of entered again, if a quarter
-      held only a few cents. For such wages, and for amounts of $131,072 or
-      more, it can also let through an entry where a quarter disappears but no
-      wages do.
+      highest quarter, less a dollar. The dollar covers amounts that were
+      rounded before they were entered.
     These are input-consistency checks, not statutory tests, and they do not
     catch every record that could not happen.
     """
@@ -71,9 +68,7 @@ class ks_ui_monetarily_eligible(Variable):
         high = person("ks_ui_high_quarter_wages", period)
         total = person("ks_ui_base_period_wages", period)
         quarters = person("ks_ui_quarters_with_wages", period)
-        high_left = person("ks_ui_high_quarter_wages_after_removal", period)
-        total_left = person("ks_ui_base_period_wages_after_removal", period)
-        quarters_left = person("ks_ui_quarters_with_wages_after_removal", period)
+        total_left, high_left, quarters_left = wages_left(person, period, parameters)
         # The wages that the claim rests on.
         high_used = where(meets_test, high, high_left)
         total_used = where(meets_test, total, total_left)
@@ -85,21 +80,23 @@ class ks_ui_monetarily_eligible(Variable):
         )
         # Taking wages out can't raise the highest quarter, the total or the count.
         # A quarter that disappears had at least a cent, on top of what the highest
-        # quarter lost. Allow for the cents that storing the amounts can move, which is
-        # none below $131,072. If no quarter disappears, allow a dollar for amounts that
-        # are rounded when they carry over or are stored.
-        high_fall = nearest_cents(high) - nearest_cents(high_left)
-        total_fall = nearest_cents(total) - nearest_cents(total_left)
+        # quarter lost. A cent shrinks if the wages carry into a year in which incomes
+        # fell, so half a cent is enough for amounts that are not in whole cents. If no
+        # quarter disappears, allow a dollar for amounts that were rounded before they
+        # were entered.
+        high_fall = high - high_left
+        total_fall = total - total_left
         quarters_lost = quarters - quarters_left
-        storage_error = sum(
-            reading_error_cents(wages) for wages in (high, high_left, total, total_left)
-        )
-        least_other_fall = where(quarters_lost > 0, quarters_lost - storage_error, -100)
+        have_grown = False
+        for wages in (high, high_left, total, total_left):
+            have_grown = have_grown | (np.abs(wages - np.round(wages, 2)) > 1e-6)
+        cent = where(have_grown, 0.005, 0.01)
+        least_other_fall = where(quarters_lost > 0, quarters_lost * cent, -1)
         left_fits_full = (
-            (high_fall >= 0)
-            & (total_fall >= 0)
+            (high_fall >= -0.005)
+            & (total_fall >= -0.005)
             & (quarters_lost >= 0)
-            & (total_fall - high_fall >= least_other_fall)
+            & (total_fall - high_fall >= least_other_fall - 1e-6)
         )
         # 26 U.S.C. 3304(a)(7): pay for any work since the earlier year began.
         pay_since = max_(

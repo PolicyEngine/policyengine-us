@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
     family_total,
 )
+from policyengine_us.variables.gov.usda.snap.income.snap_gross_self_employment_income_person import (
+    partnership_profit,
+)
 
 
 class ky_ccap_countable_income(Variable):
@@ -12,10 +15,12 @@ class ky_ccap_countable_income(Variable):
     unit = USD
     defined_for = StateCode.KY
     reference = (
+        "https://apps.legislature.ky.gov/law/kar/titles/922/002/160/10239/",
         # PDF pages 7-8
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=7",
         # PDF pages 7-9
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=9",
     )
 
     # Preserve the earlier model for months before June 2019.
@@ -33,7 +38,16 @@ class ky_ccap_countable_income(Variable):
         # When no caregiver is known, an adult dependent's income counts too.
         carer = person("ky_ccap_is_caretaker", period)
         uncertain = person("ky_ccap_may_be_caretaker", period)
-        gross = add(person, period, p.sources)
+        # Section 8(5)(b) counts the profit of every kind of business. The
+        # regulation doesn't say that a loss lowers other income, so a loss
+        # in this entry counts as zero.
+        practice = max_(person("sstb_self_employment_income", period), 0)
+        # Section 8(5)(b) covers a partner's profit too.
+        gross = (
+            add(person, period, p.sources)
+            + practice
+            + partnership_profit(person, period)
+        )
         # Section 8(5)(a): deduct actual, legally obligated child support paid
         # to a party not living in the family's residence. Section 8(5)(b)'s
         # self-employment operating-cost deduction is inherent in

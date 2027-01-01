@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_categorical_eligibility_months import (
+    covered_months,
+)
 from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy import (
     _school_meal_tiers_without_household_category,
 )
@@ -92,8 +95,9 @@ class is_acp_eligible(Variable):
             )
             if meals in programs:
                 approved = spm_unit(meals, period)
-                covered = spm_unit("school_meal_categorical_eligibility_months", period)
-                # Coverage runs from the first qualifying month through December.
+                # Count from the first covered month through December, even if the
+                # coverage ended with the school year.
+                _, covered = covered_months(spm_unit, period, parameters)
                 late = (covered > 0) & ~np.isin(
                     covered,
                     [len(months) - months.index(month) for month in open_months],

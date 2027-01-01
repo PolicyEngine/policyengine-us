@@ -9,9 +9,6 @@ SPM units where they do (ia_cca_minor_parent_is_known).
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
 from policyengine_us.variables.gov.states.ia.hhs.cca.ia_cca_provider_type import (
     IACCAProviderType,
 )
@@ -29,7 +26,9 @@ def parent_rows(person, period):
     """
     rows = co_resident_parent_indices(person, period)
     named, second = np.maximum(*rows), np.minimum(*rows)
-    spouse = np.where(named >= 0, _ssi_spouse_index(person, period)[named], -1)
+    spouse = np.where(
+        named >= 0, person("ssi_co_resident_spouse_index", period)[named], -1
+    )
     return named, np.where(second >= 0, second, spouse)
 
 
@@ -74,7 +73,7 @@ def is_minor(person, period, parameters):
 
 def is_of_age(person, period, parameters):
     """Whether each person is of full age. Marriage ends minority (Iowa Code 599.1)."""
-    is_married = _ssi_spouse_index(person, period.this_year) >= 0
+    is_married = person("ssi_co_resident_spouse_index", period.this_year) >= 0
     return is_married | ~is_minor(person, period, parameters)
 
 
@@ -271,7 +270,7 @@ def is_in_adults_family(person, period, parameters):
     has_minors_child = of_age & (child_count(person, year, minors_child) > 0)
     adult = of_age & ~has_minors_child
     adults_child = is_child_of(person, year, adult)
-    spouse = _ssi_spouse_index(person, year)
+    spouse = person("ssi_co_resident_spouse_index", year)
     belongs = (
         ~has_minors_child
         | adults_child
@@ -307,10 +306,37 @@ def yearly_income(person, period, parameters, counts_earnings):
         return amounts / 100
 
     # A net loss from self-employment doesn't offset other income.
-    earnings = total(sources.earned_sources) + max_(
-        total(sources.self_employment_sources), 0
-    )
+    wages = np.round(monthly_wages(person, period, parameters) * MONTHS_IN_YEAR, 2)
+    earnings = wages + max_(total(sources.self_employment_sources), 0)
     return earnings * counts_earnings + total(sources.unearned_sources)
+
+
+def monthly_wages(person, period, parameters):
+    """Return each person's wages for a month.
+
+    Iowa counts four weekly or two biweekly paychecks, however many paydays a month
+    has (Employees' Manual 13-G, page 59). Other wages are a twelfth of the year's.
+    From July 2022 through June 2024, wages without a pay schedule count as weekly.
+    """
+    year = period.this_year
+    p = parameters(period).gov.states.ia.hhs.cca.income
+    wages = add(person, year, p.countable_income.earned_sources).astype(np.float64)
+    frequency = person("ia_cca_employment_pay_frequency", year)
+    schedules = frequency.possible_values
+    assumed_weekly = p.count_unspecified_wages_as_weekly & (
+        frequency == schedules.UNSPECIFIED
+    )
+    return select(
+        [
+            (frequency == schedules.WEEKLY) | assumed_weekly,
+            frequency == schedules.BIWEEKLY,
+        ],
+        [
+            wages / WEEKS_IN_YEAR * p.paychecks_per_month.WEEKLY,
+            wages / (WEEKS_IN_YEAR / 2) * p.paychecks_per_month.BIWEEKLY,
+        ],
+        default=wages / MONTHS_IN_YEAR,
+    )
 
 
 def adults_yearly_income(spm_unit, period, parameters):
@@ -323,7 +349,7 @@ def adults_yearly_income(spm_unit, period, parameters):
     year = period.this_year
     person = spm_unit.members
     in_family = is_in_adults_family(person, period, parameters)
-    single = _ssi_spouse_index(person, year) < 0
+    single = person("ssi_co_resident_spouse_index", year) < 0
     dependent = ~person("is_tax_unit_head_or_spouse", year)
     child = is_child_of(person, year, in_family)
     counts_earnings = ~(

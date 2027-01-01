@@ -42,13 +42,13 @@ class rrc_cares(Variable):
         children_with_ssn = tax_unit(
             "rrc_cares_qualifying_children_with_valid_ssn", period
         )
-        # This prerequisite is a spouse with a valid SSN, whether or not that
-        # spouse is an eligible individual; the credit itself needs a filer
-        # who is not a dependent of another taxpayer.
+        # At least one spouse's valid number opens the children's amounts.
+        # On a joint return the count of filers with a number also finds a
+        # second filer without a tax role, and an absent one.
         filer_has_ssn = tax_unit.any(
             person("is_tax_unit_head_or_spouse", period)
             & person("has_ssn_valid_for_work", period)
-        )
+        ) | (is_joint & (adults_with_ssn > 0))
         no_eligible_filer = tax_unit("every_filer_is_dependent_elsewhere", period)
         count_children = where(filer_has_ssn & ~no_eligible_filer, children_with_ssn, 0)
         max_payment = (

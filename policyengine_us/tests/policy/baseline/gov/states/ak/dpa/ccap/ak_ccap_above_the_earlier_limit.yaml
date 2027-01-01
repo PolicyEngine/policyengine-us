@@ -1,0 +1,171 @@
+# 7 AAC 41.305(a), 41.335(b). Compare the prior printed limit with
+# 85% of HHS SMI during the first eleven months of each new schedule.
+- name: In 2023 neither schedule admits a family one cent over $5,012.
+  period: 2023
+  input: &anchorage
+    people:
+      parent: &parent {age: 34, immigration_status: CITIZEN, employment_income: 60_144.12}
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family: &unit {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      home: &home {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # $60,144.12 / 12 = $5,012.01 exceeds both $4,825 and $5,012.
+    ak_ccap: {2023-01: 0, 2023-11: 0, 2023-12: 0}
+    ak_child_care_subsidies: 0
+
+- name: Only December 2026 admits the same family.
+  period: 2026
+  input: *anchorage
+  output:
+    # Above $5,012 through November. December pays $900 - round($300.7206).
+    ak_ccap: {2026-01: 0, 2026-11: 0, 2026-12: 599}
+    ak_child_care_subsidies: 599
+
+- name: All of 2027 uses the six percent band above the earlier limit.
+  period: 2027
+  input: *anchorage
+  output:
+    # 12 × ($900 - $301) = $7,188.
+    ak_ccap: {2027-01: 599, 2027-10: 599, 2027-11: 599, 2027-12: 599}
+    ak_child_care_subsidies: 7_188
+
+- name: June 2023 keeps cents at the old limit and rounds above it.
+  period: 2023-06
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2023: [AK, AK, AK, AK]}
+    spm_unit_size: {2023: [2, 2, 2, 2]}
+    ak_ccap_countable_income: [4_825, 4_825.01, 5_012, 5_012.01]
+  output:
+    # 9% gives $434.25, $434.2509 and $451.08. Only $5,012.01 exceeds $5,012.
+    ak_ccap_income_eligible: [true, true, true, false]
+    ak_ccap_copay: [434.2500, 434, 451, 451]
+
+- name: December 2026 uses each family size's printed limit even with the default date.
+  period: 2026-12
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: [AK, AK, AK, AK]}
+    spm_unit_size: {2026: [2, 2, 3, 3]}
+    ak_ccap_certification_start_date: {2026: ["9999-12-31", "9999-12-31", "9999-12-31", "9999-12-31"]}
+    ak_ccap_countable_income: [5_012, 5_012.01, 6_192, 6_192.01]
+  output:
+    # 8% at each limit. One cent above, 6% gives $300.7206 and $371.5206.
+    ak_ccap_income_eligible: [true, true, true, true]
+    ak_ccap_copay: [400.9600, 301, 495.3600, 372]
+
+- name: Neither schedule lists eighteen people.
+  period: 2026-12
+  input:
+    state_code: {2026: AK}
+    spm_unit_size: {2026: 18}
+    hhs_smi: {2026: 216_000}
+    ak_ccap_countable_income: 15_000
+  output:
+    # $15,000 is below 85% of $18,000, so 9% × $15,000 applies.
+    ak_ccap_income_eligible: true
+    ak_ccap_copay: 1_350.0000
+
+- name: A March 2026 start keeps the $5,012 limit in December.
+  period: 2026
+  input:
+    <<: *anchorage
+    spm_units:
+      family: {<<: *unit, ak_ccap_certification_start_date: "2026-03-01"}
+  output:
+    # $5,012.01 exceeded the limit at certification.
+    ak_ccap: {2026-12: 0}
+    ak_child_care_subsidies: 0
+
+- name: A June 2023 start cannot admit income over $5,012.
+  period: 2023
+  input:
+    <<: *anchorage
+    spm_units:
+      family: {<<: *unit, ak_ccap_certification_start_date: "2023-06-01"}
+  output:
+    # In June $5,012.01 exceeds the printed limit by one cent.
+    ak_ccap: {2023-06: 0}
+
+- name: At $4,000 a month in 2023 both calculations charge eight percent.
+  period: 2023
+  input: &lower
+    <<: *anchorage
+    people:
+      parent: &lower_parent {<<: *parent, employment_income: 48_000}
+      child: *child
+  output:
+    # 12 × ($900 - $320).
+    ak_child_care_subsidies: 6_960
+
+- name: At $4,000 a month in 2027 the schedule changes in November.
+  period: 2027
+  input: *lower
+  output:
+    # 10 × ($900 - 6% × $4,000) + 2 × ($900 - 5% × $4,000).
+    ak_child_care_subsidies: 8_000
+
+- name: In December 2026 only the first family exceeds the printed limit.
+  period: 2026
+  input: &pair
+    people: {parent: *parent, child: *child, other: *lower_parent, kid: *child}
+    tax_units: &pairs
+      one: {members: [parent, child]}
+      two: {members: [other, kid]}
+    families: *pairs
+    spm_units:
+      one: *unit
+      two: {<<: *unit, members: [other, kid]}
+    households:
+      one: *home
+      two: {<<: *home, members: [other, kid]}
+  output:
+    # $900 less $301 above the limit or 7% × $4,000 below it.
+    ak_ccap: {2026-12: [599, 620]}
+
+- name: In December 2026 only the second family exceeds the printed limit.
+  period: 2026
+  input:
+    <<: *pair
+    people: {parent: *lower_parent, child: *child, other: *parent, kid: *child}
+  output:
+    # The same $280 and $301 contributions follow the incomes.
+    ak_ccap: {2026-12: [620, 599]}
+
+- name: A lower federal ceiling still controls the switch in December 2026.
+  period: 2026-12
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: [AK, AK]}
+    spm_unit_size: {2026: [2, 2]}
+    hhs_smi: {2026: [60_000, 60_000]}
+    ak_ccap_countable_income: [4_250, 4_251]
+  output:
+    # 85% × $5,000 = $4,250. 9% gives $382.50 there, 5% × $4,251 rounds to $213.
+    ak_ccap_income_eligible: [true, true]
+    ak_ccap_copay: [382.5000, 213]
+
+- name: A documented rise to $5,500 keeps the November contribution in December.
+  period: 2026
+  input:
+    <<: *anchorage
+    people:
+      parent: {<<: *parent, employment_income: 66_000}
+      child: *child
+    spm_units:
+      family:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        ak_ccap_certification_start_date: {2026-12: "2026-11-01"}
+        ak_ccap_countable_income_at_certification: {2026-12: 5_012}
+  output:
+    # Manual §4270-4 holds 9% × $5,012 = $451.08 rounded to $451.
+    # The $1,150 center cap is below the $1,200 bill, leaving $699.
+    ak_ccap_copay: {2026-12: 451}
+    ak_ccap: {2026-12: 699}
