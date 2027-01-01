@@ -522,3 +522,188 @@
   output:
     ebb: [100, 0]
     acp: [300, 360]
+
+- name: Only known bills replace the annual estimate for the eight EBB months
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annual: {age: 35, employment_income: 22000}
+      may_start: {age: 35, employment_income: 22000}
+      tribal: {age: 35, employment_income: 22000}
+      price_change: {age: 35, employment_income: 22000}
+    spm_units:
+      unit_annual:
+        members: [annual]
+        broadband_cost: 400
+        lifeline: 0
+        experienced_covid_income_loss: true
+      unit_may_start:
+        members: [may_start]
+        broadband_cost: 400
+        lifeline: 0
+        experienced_covid_income_loss: true
+        fcc_monthly_broadband_cost:
+          2021-01: 0
+          2021-02: 0
+          2021-03: 0
+          2021-04: 0
+          2021-05: 50
+          2021-06: 50
+          2021-07: 50
+          2021-08: 50
+          2021-09: 50
+          2021-10: 50
+          2021-11: 50
+          2021-12: 50
+      unit_tribal:
+        members: [tribal]
+        broadband_cost: 600
+        lifeline: 0
+        experienced_covid_income_loss: true
+        fcc_monthly_broadband_cost:
+          2021-01: 0
+          2021-02: 0
+          2021-03: 0
+          2021-04: 0
+          2021-05: 75
+          2021-06: 75
+          2021-07: 75
+          2021-08: 75
+          2021-09: 75
+          2021-10: 75
+          2021-11: 75
+          2021-12: 75
+      unit_price_change:
+        members: [price_change]
+        broadband_cost: 400
+        lifeline: 0
+        experienced_covid_income_loss: true
+        fcc_monthly_broadband_cost:
+          2021-01: 10
+          2021-02: 10
+          2021-03: 10
+          2021-04: 10
+          2021-05: 45
+          2021-06: 45
+          2021-07: 45
+          2021-08: 45
+          2021-09: 45
+          2021-10: 45
+          2021-11: 45
+          2021-12: 45
+    households:
+      home_annual: {members: [annual], state_code: OH, is_on_tribal_land: false}
+      home_may_start: {members: [may_start], state_code: OH, is_on_tribal_land: false}
+      home_tribal: {members: [tribal], state_code: OH, is_on_tribal_land: true}
+      home_price_change: {members: [price_change], state_code: OH, is_on_tribal_land: false}
+  output:
+    # Eight times $400/12, $50, $75 or $45.
+    ebb: [266.67, 400, 600, 360]
+    ebb_monthly:
+      2021-04: [0, 0, 0, 0]
+      2021-05: [33.33, 50, 75, 45]
+- name: The annual website default preserves the unrounded monthly estimate
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: OH
+    employment_income: 22000
+    experienced_covid_income_loss: true
+    lifeline: 0
+    broadband_cost: 400
+    fcc_monthly_broadband_cost: -1
+  output:
+    ebb: 266.67
+
+- name: Only legacy months with a larger EBB discount displace ACP
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      both_months: {age: 35, employment_income: 25000}
+      february_only: {age: 35, employment_income: 25000}
+    spm_units:
+      unit_both_months:
+        members: [both_months]
+        broadband_cost: 400
+        lifeline: 0
+        experienced_covid_income_loss: true
+        enrolled_in_ebb: true
+        fcc_monthly_broadband_cost:
+          2022-01: 50
+          2022-02: 50
+          2022-03: 30
+          2022-04: 30
+          2022-05: 30
+          2022-06: 30
+          2022-07: 30
+          2022-08: 30
+          2022-09: 30
+          2022-10: 30
+          2022-11: 30
+          2022-12: 30
+      unit_february_only:
+        members: [february_only]
+        broadband_cost: 380
+        lifeline: 0
+        experienced_covid_income_loss: true
+        enrolled_in_ebb: true
+        fcc_monthly_broadband_cost:
+          2022-01: 30
+          2022-02: 50
+          2022-03: 30
+          2022-04: 30
+          2022-05: 30
+          2022-06: 30
+          2022-07: 30
+          2022-08: 30
+          2022-09: 30
+          2022-10: 30
+          2022-11: 30
+          2022-12: 30
+    households:
+      home_both_months: {members: [both_months], state_code: OH, is_on_tribal_land: false}
+      home_february_only: {members: [february_only], state_code: OH, is_on_tribal_land: false}
+  output:
+    # EBB covers two or one $50 bills. ACP covers every $30 bill.
+    ebb: [100, 50]
+    acp: [300, 330]
+    ebb_monthly:
+      2022-01: [50, 0]
+      2022-02: [50, 50]
+    acp_monthly:
+      2022-01: [0, 30]
+      2022-02: [0, 0]
+
+- name: A positive annual EBB override blocks legacy ACP months only for its unit
+  period: 2022
+  input:
+    people:
+      first: {age: 35}
+      second: {age: 35}
+    spm_units:
+      first_unit:
+        members: [first]
+        is_ebb_eligible: true
+        is_acp_eligible: true
+        broadband_cost_after_lifeline: 600
+        ebb: 80
+      second_unit:
+        members: [second]
+        is_ebb_eligible: true
+        is_acp_eligible: true
+        broadband_cost_after_lifeline: 600
+        ebb: 0
+    households:
+      first_home: {members: [first], state_code: OH}
+      second_home: {members: [second], state_code: OH}
+  output:
+    # No split of the $80 override. ACP pays ten or twelve $30 months.
+    ebb: [80, 0]
+    ebb_monthly:
+      2022-01: [0, 0]
+    acp: [300, 360]
+    acp_monthly:
+      2022-01: [0, 30]

@@ -5,10 +5,18 @@ class ri_ui(Variable):
     documentation = """
     Annual Rhode Island regular unemployment insurance benefit.
 
-    Dependents' allowance: the model counts the tax unit's dependents under 18
-    and, assuming both spouses' claims start together, gives the allowance to
-    the head during the head's payable weeks and then to a claiming spouse for
-    the spouse's remaining payable weeks. The partial-week calculation
+    Enter ri_ui_second_high_quarter_wages directly, including zero for a
+    single paid quarter. A blank or negative uses the lowest feasible rate
+    unless exactly two quarters had wages and ri_ui_two_quarters_with_wages
+    confirms that the remaining wages form one valid quarter.
+
+    For shared dependents under 18, enter both Sunday starts in
+    unemployment_insurance_benefit_year_start_day. Confirm each spouse's
+    ri_ui_consecutive_claim_weeks if claimed weeks run without gaps from
+    that start. With different starts and both schedules wholly in the year,
+    the earlier claimant has priority only in common paid weeks. Otherwise
+    assume simultaneous claims with head priority. Repeat both confirmations
+    each year they apply. The partial-week calculation
     prorates the unrounded full allowance and rounds down once
     (§ 28-44-6(b)(1), (b)(4), (b)(5)).
 
@@ -152,8 +160,8 @@ class ri_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    Only the requalification test uses that date. Zero or a blank keeps
-    January 1. Payment still uses this year's weekly rate, which can be
+    For requalification, zero or a blank keeps January 1. Payment still uses
+    this year's weekly rate, which can be
     too high. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
     If weekly earnings are at or above the claim's own weekly amount, the claim

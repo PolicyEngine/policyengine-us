@@ -1,0 +1,296 @@
+# MPP 44-101(e)(2)(B) and 44-113.1 count net rent as earnings.
+# MPP 44-315.34 drops cents from monthly countable income.
+- name: No rental entry
+  period: 2026
+  input: &home
+    people: &people
+      parent: {age: 35}
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units: &unit
+      first: {members: &members [parent, older, younger]}
+    spm_units: *unit
+    households:
+      first: {members: *members, county_str: LOS_ANGELES_COUNTY_CA}
+  # 9 × 1,175 + 3 × 1,196.
+  output: {ca_tanf: 14_163}
+
+- name: Explicit zero rent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 0}}
+  # Zero counts, leaving 9 × 1,175 + 3 × 1,196.
+  output: {ca_tanf: 14_163}
+
+- name: Rent below the disregard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 6_000}}
+  # 6,000 < 12 × 600, leaving the full 14,163.
+  output: {ca_tanf: 14_163}
+
+- name: Rent exactly uses the disregard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 7_200}}
+  # 7,200 - 12 × 600 = 0, leaving the full 14,163.
+  output: {ca_tanf: 14_163}
+
+- name: First dollar of monthly countable rent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 7_224}}
+  # 24 / 2 / 12 = 1 monthly, so 9 × 1,174 + 3 × 1,195.
+  output: {ca_tanf: 14_151}
+
+- name: Rent of a thousand dollars per month
+  period: 2026
+  input: &thousand
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 12_000}}
+  # (12,000 - 7,200) / 24 = 200 monthly, so 9 × 975 + 3 × 996.
+  output: {ca_tanf: 11_763}
+
+- name: Equivalent self-employment profit of a thousand dollars per month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, self_employment_income: 12_000}}
+  # (12,000 - 7,200) / 24 = 200 monthly, so 14,163 - 2,400.
+  output: {ca_tanf: 11_763}
+
+- name: Rent of two thousand dollars per month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 24_000}}
+  # 16,800 / 24 = 700 monthly, so 9 × 475 + 3 × 496.
+  output: {ca_tanf: 5_763}
+
+- name: Rent one dollar below the monthly applicant limit after deduction
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 28_092}}
+  # 2,341 - 450 = 1,891 < 1,892. Floor(1,741 / 2) = 870, so 9 × 305 + 3 × 326.
+  output: {ca_tanf: 3_723}
+
+- name: Equivalent self-employment profit just below the applicant limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, self_employment_income: 28_092}}
+  # 2,341 - 450 < 1,892. Drop cents from 870.50, leaving 14,163 - 12 × 870.
+  output: {ca_tanf: 3_723}
+
+- name: Rent one dollar above the monthly applicant limit after deduction
+  period: 2026
+  input: &above
+    <<: *home
+    people: {<<: *people, parent: {age: 35, rental_income: 28_116}}
+  # 2,343 - 450 = 1,893 > 1,892.
+  output: {ca_tanf: 0}
+
+- name: Rent of four thousand dollars per month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &landlord {age: 35, rental_income: 48_000}}
+  # 4,000 - 450 = 3,550 > 1,892.
+  output: {ca_tanf: 0}
+
+- name: Equivalent self-employment profit of four thousand dollars per month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, self_employment_income: 48_000}}
+  # 4,000 - 450 = 3,550 > 1,892.
+  output: {ca_tanf: 0}
+
+- name: Wages and rent share one disregard
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, employment_income: 12_000, rental_income: 6_000}
+  # (18,000 - 7,200) / 24 = 450 monthly, so 9 × 725 + 3 × 746.
+  output: {ca_tanf: 8_763}
+
+- name: A rental loss cannot offset wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, employment_income: 12_000, rental_income: -10_000}
+  # MPP 44-113.212 floors the loss at zero. 14,163 - (12,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: Current recipient above the applicant limit
+  period: 2026
+  input:
+    <<: *above
+    spm_units: &enrolled
+      first: {members: *members, is_tanf_enrolled: true}
+  # 20,916 / 24 = 871.50 drops to 871, so 9 × 304 + 3 × 325.
+  output: {ca_tanf: 3_711}
+
+- name: Current recipient below the recipient limit
+  period: 2026
+  input:
+    <<: *home
+    spm_units: *enrolled
+    people: {<<: *people, parent: {age: 35, rental_income: 34_800}}
+  # 27,600 / 24 = 1,150 monthly, so 9 × 25 + 3 × 46.
+  output: {ca_tanf: 363}
+
+- name: Current recipient exactly at the recipient limit
+  period: 2026
+  input:
+    <<: *home
+    spm_units: *enrolled
+    people: {<<: *people, parent: {age: 35, rental_income: 35_400}}
+  # 28,200 / 2 = 14,100 equals the limit of 12 × 1,175. Eligibility requires less.
+  output: {ca_tanf: 0}
+
+- name: Grandfather files separately from mother and child
+  period: 2026
+  input: &three_generations
+    people:
+      grandfather: {age: 55, rental_income: 24_000}
+      mother: {age: 25}
+      child: {age: 3}
+    tax_units:
+      first: {members: [grandfather]}
+      second: {members: [mother, child]}
+    spm_units: &three
+      first: {members: &generations [grandfather, mother, child]}
+    households:
+      first: {members: *generations, county_str: LOS_ANGELES_COUNTY_CA}
+  # Two returns exclude rent. The existing additional-adult rule pays 12 × 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: Grandfather claims both mother and child
+  period: 2026
+  input:
+    <<: *three_generations
+    tax_units: *three
+    people:
+      grandfather: {age: 55, rental_income: 24_000}
+      mother: {age: 25, is_tax_unit_dependent: true}
+      child: {age: 3, is_tax_unit_dependent: true}
+  # 25 - 3 >= 12, so another person could be the parent. Preserve 12 × 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: Grandmother raising a grandchild
+  period: 2026
+  input: &two
+    people:
+      adult: {age: 60, rental_income: 24_000, is_grandparent_raising_grandchild: true}
+      child: {age: 8}
+    tax_units: &pair
+      first: {members: &both [adult, child]}
+    spm_units: *pair
+    households:
+      first: {members: *both, county_str: LOS_ANGELES_COUNTY_CA}
+  # Grandparent rent excluded. The existing additional-adult rule pays 12 × 930.
+  output: {ca_tanf: 11_160}
+
+- name: Adult presumed to be the parent without the grandparent entry
+  period: 2026
+  input:
+    <<: *two
+    people:
+      adult: {age: 60, rental_income: 30_000}
+      child: {age: 8}
+  # 2,500 - 450 = 2,050 exceeds even the three-person applicant limit.
+  output: {ca_tanf: 0}
+
+- name: Grandparent entry protects the same home at higher rent
+  period: 2026
+  input:
+    <<: *two
+    people:
+      adult: {age: 60, rental_income: 30_000, is_grandparent_raising_grandchild: true}
+      child: {age: 8}
+  # No rent counts, preserving 12 × 930.
+  output: {ca_tanf: 11_160}
+
+- name: Parent on SSI
+  period: 2026
+  input:
+    <<: *two
+    people:
+      adult: {age: 35, ssi: 7_200, rental_income: 24_000}
+      child: {age: 8}
+  # MPP 44-133.21 excludes the parent's income. One exempt member gets 9 × 809 + 3 × 824.
+  output: {ca_tanf: 9_753}
+
+- name: Couple without children
+  period: 2026
+  input:
+    <<: *two
+    people:
+      adult: {age: 62, rental_income: 24_000}
+      spouse: {age: 60}
+    marital_units: &couple
+      first: {members: &adults [adult, spouse]}
+    spm_units: *couple
+    tax_units: *couple
+    households:
+      first: {members: *adults, county_str: LOS_ANGELES_COUNTY_CA}
+  # No qualifying child or pregnancy, so no grant.
+  output: {ca_tanf: 0}
+
+- name: Only the first family receives rent
+  period: 2026
+  input: &neighbors
+    people: &neighbors_people
+      <<: *people
+      parent: *landlord
+      other: {age: 35}
+      eight: {age: 8}
+      five: {age: 5}
+    tax_units: &separate
+      first: {members: *members}
+      second: {members: &others [other, eight, five]}
+    spm_units: *separate
+    households:
+      first: {members: *members, county_str: LOS_ANGELES_COUNTY_CA}
+      second: {members: *others, county_str: LOS_ANGELES_COUNTY_CA}
+  # 3,550 > 1,892 for the first family. The second gets 9 × 1,175 + 3 × 1,196.
+  output: {ca_tanf: [0, 14_163]}
+
+- name: Only the second family receives rent
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      <<: *neighbors_people
+      parent: {age: 35}
+      other: *landlord
+  # The first gets 9 × 1,175 + 3 × 1,196. For the second, 3,550 > 1,892.
+  output: {ca_tanf: [14_163, 0]}
+
+- name: Texas keeps its own treatment of rent
+  period: 2026
+  input:
+    <<: *thousand
+    households:
+      first: {members: *members, state_code: TX}
+  # Texas baseline at 12,000 / 12 = 1,000 monthly rent is 12 × 0.
+  output: {tx_tanf: 0}
+
+- name: Nevada keeps its own treatment of rent
+  period: 2026
+  input:
+    <<: *thousand
+    households:
+      first: {members: *members, state_code: NV}
+  # Nevada baseline at 12,000 / 12 = 1,000 monthly rent is 12 × 0.
+  output: {nv_tanf: 0}

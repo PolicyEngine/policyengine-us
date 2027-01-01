@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
+    dependent_uc_exclusion,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     amount_in_whole_cents,
@@ -31,7 +32,7 @@ def entered_care_benefits(person, period, parameters):
 
 
 def relative_income_near_limit(
-    person, period, parameters, benefits, disabled, restore_gift
+    person, period, parameters, benefits, disabled, new_york
 ):
     """Rebuild positive income before losses, using net income only for IRC 86."""
 
@@ -43,6 +44,13 @@ def relative_income_near_limit(
     for source in sources:
         for component in DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source]):
             gross = gross + max_(0, cents(component))
+
+    # New York restores both the charitable deduction and the IRC 85(c)
+    # exclusion. Keep full compensation in the separate IRC 86 calculation.
+    if not new_york:
+        gross = gross - np.round(
+            np.float64(dependent_uc_exclusion(person, period, parameters)), 2
+        )
 
     if "capital_gains" in sources:
         gains = max_(0, cents("long_term_capital_gains")) + max_(
@@ -57,7 +65,7 @@ def relative_income_near_limit(
         # IRC 86 still uses the dependent's own line 1e, as in dependent_taxable_ss_magi.
         magi = income + dependent_line_1e(person, period, parameters)
         for deduction in deductions:
-            if restore_gift and deduction == "dependent_charitable_contributions_ald":
+            if new_york and deduction == "dependent_charitable_contributions_ald":
                 continue
             magi = magi - cents(deduction)
         magi = magi + cents("tax_exempt_interest_income")
@@ -78,7 +86,7 @@ def meets_qualifying_relative_income_test(
     gross_income,
     income_limit,
     *,
-    restore_gift=False,
+    new_york=False,
     includes_care_benefits=False,
 ):
     # IRC 152(d)(4) excludes only wages included in this income test.
@@ -110,7 +118,7 @@ def meets_qualifying_relative_income_test(
         return passes
 
     precise = relative_income_near_limit(
-        person, period, parameters, benefits, disabled, restore_gift
+        person, period, parameters, benefits, disabled, new_york
     )
     # Discard only binary arithmetic noise. IRC 86 can produce fractions
     # of a cent, so rounding to cents would reject valid relatives.
@@ -139,37 +147,51 @@ class is_qualifying_relative_dependent(Variable):
 
     def formula(person, period, parameters):
         is_dependent = person("is_tax_unit_dependent", period)
-        # Per IRC 152(d)(1)(D), cannot be a qualifying child of anyone.
-        not_qualifying_child = ~person("is_irs_qualifying_child", period)
-
-        # IRC 152(d)(2)(A)-(G) lists relatives, who can live anywhere.
-        # Anyone else must share the filer's household for the whole year
-        # (IRC 152(d)(2)(H)), so for more than half of it too.
-        lived_with_filer_all_year = person(
-            "lived_with_tax_filer_all_year", period
-        ) & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
-        meets_relationship_test = (
-            person("is_related_to_head_or_spouse", period) | lived_with_filer_all_year
+        return is_dependent & meets_qualifying_relative_tests(
+            person, period, parameters
         )
 
-        # Gross income must be below the exemption amount per
-        # IRC 152(d)(1)(B), which references IRC 151(d).
-        gross_income = person("dependent_gross_income", period)
-        income_limit = parameters(period).gov.irs.income.exemption.amount
-        meets_income_test = meets_qualifying_relative_income_test(
-            person, period, parameters, gross_income, income_limit
-        )
 
-        # IRC 152(d)(1)(C), which a multiple support agreement satisfies
-        # under IRC 152(d)(3).
-        meets_support_test = person(
-            "tax_filer_provides_over_half_of_support", period
-        ) | person("is_claimed_under_multiple_support_agreement", period)
+def meets_qualifying_relative_tests(person, period, parameters):
+    """IRC 152(d) conditions independent of the recorded dependent flag."""
+    # Per IRC 152(d)(1)(D), cannot be a qualifying child of anyone.
+    not_qualifying_child = ~person("is_irs_qualifying_child", period)
 
-        return (
-            is_dependent
-            & not_qualifying_child
-            & meets_relationship_test
-            & meets_income_test
-            & meets_support_test
-        )
+    # IRC 152(d)(2)(A)-(G) lists relatives, who can live anywhere.
+    # Anyone else must share the filer's household for the whole year
+    # (IRC 152(d)(2)(H)), so for more than half of it too.
+    lived_with_filer_all_year = person(
+        "lived_with_tax_filer_all_year", period
+    ) & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
+    meets_relationship_test = (
+        person("is_related_to_head_or_spouse", period) | lived_with_filer_all_year
+    )
+
+    # Gross income must be below the exemption amount per
+    # IRC 152(d)(1)(B), which references IRC 151(d).
+    gross_income = person("dependent_gross_income", period)
+    income_limit = parameters(period).gov.irs.income.exemption.amount
+    meets_income_test = meets_qualifying_relative_income_test(
+        person, period, parameters, gross_income, income_limit
+    )
+
+    # IRC 152(d)(1)(C), which a multiple support agreement satisfies
+    # under IRC 152(d)(3).
+    meets_support_test = person(
+        "tax_filer_provides_over_half_of_support", period
+    ) | person("is_claimed_under_multiple_support_agreement", period)
+
+    return (
+        not_qualifying_child
+        & meets_relationship_test
+        & meets_income_test
+        & meets_support_test
+    )
+
+
+def unclaimable_unrelated_person(person, period, parameters):
+    # A missing dependent flag alone does not rule out a qualifying relative.
+    unrelated = unrelated_nonfiler(person, period)
+    if not unrelated.any():
+        return unrelated
+    return unrelated & ~meets_qualifying_relative_tests(person, period, parameters)

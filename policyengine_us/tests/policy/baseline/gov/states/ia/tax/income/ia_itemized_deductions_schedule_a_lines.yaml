@@ -155,3 +155,129 @@
   output:
     # Lines 5, 6, 9a and 14: 8,000 + 1,500 + 14,000 + 6,000.
     ia_itemized_deductions_pre_limitation: 29_500
+
+# At $100,000 AGI, $8,000 above the federal floor implies $15,500 of bills.
+# Iowa allows $15,500 - $10,000 = $5,500 through 2019. The $2,500 floor
+# difference disappears in 2020. Test both sides of the cutoff to the cent.
+
+- name: 2018 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2018 Iowa with a $8,000 federal deduction and $2,000 of reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+    itemized_medical_expenses: 2_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2018 Iowa with a $8,000 federal deduction and $15,500 of reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+    itemized_medical_expenses: 15_500
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2018 Iowa with the federal deduction calculated from $15,500 of bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    itemized_medical_expenses: 15_500
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2017 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2019 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2019
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 5_500
+
+- name: 2020 Iowa with a $8,000 federal deduction and no reported bills
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 8_000
+  output:
+    medical_expense_deduction: 8_000
+    ia_medical_expense_deduction: 8_000
+
+- name: 2018 Iowa with a $2,499.99 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 2_499.99
+  output:
+    medical_expense_deduction: 2_499.99
+    ia_medical_expense_deduction: 0
+
+- name: 2018 Iowa with a $2,500 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 2_500
+  output:
+    medical_expense_deduction: 2_500
+    ia_medical_expense_deduction: 0
+
+- name: 2018 Iowa with a $2,500.01 federal deduction and no reported bills
+  period: 2018
+  absolute_error_margin: 0.001
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    employment_income: 100_000
+    medical_expense_deduction: 2_500.01
+  output:
+    medical_expense_deduction: 2_500.01
+    ia_medical_expense_deduction: 0.01

@@ -17,3 +17,42 @@
     de_claims_refundable_eitc: false
   output:
     de_eitc: 100
+
+- name: Status 4 applies the nonrefundable credit only to the higher column in either order.
+  period: 2025
+  input:
+    people:
+      head1: {age: 30, de_income_tax_after_non_refundable_credits_indv: 235}
+      spouse1: {age: 31, de_income_tax_after_non_refundable_credits_indv: 25}
+      head2: {age: 30, de_income_tax_after_non_refundable_credits_indv: 25}
+      spouse2: {age: 31, de_income_tax_after_non_refundable_credits_indv: 235}
+    tax_units:
+      first:
+        members: [head1, spouse1]
+        de_files_separately: true
+        de_claims_refundable_eitc: false
+        eitc: 1_500
+        de_income_tax_before_non_refundable_credits_unit: 260
+        de_personal_credit: 0
+        de_aged_personal_credit: 0
+        de_cdcc: 0
+        de_refundable_credits: 0
+      second:
+        members: [head2, spouse2]
+        de_files_separately: true
+        de_claims_refundable_eitc: false
+        eitc: 1_500
+        de_income_tax_before_non_refundable_credits_unit: 260
+        de_personal_credit: 0
+        de_aged_personal_credit: 0
+        de_cdcc: 0
+        de_refundable_credits: 0
+    households:
+      first: {members: [head1, spouse1], state_code: DE}
+      second: {members: [head2, spouse2], state_code: DE}
+  output:
+    # 30 Del. C. § 1117(b). 20% of $1,500 is $300. Pooling would use
+    # $260, but only $235 fits in the higher column, leaving $25 due.
+    de_non_refundable_eitc: [260, 260]
+    de_eitc: [235, 235]
+    de_income_tax: [25, 25]
