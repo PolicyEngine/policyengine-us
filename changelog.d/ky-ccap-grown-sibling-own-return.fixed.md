@@ -1,0 +1,1 @@
+Kentucky's child care aid no longer treats a grown brother or sister filing a separate tax return as the child's other parent when their parent IDs show they share a parent. For example, a parent earning $12,000 in wages whose grown child earns $36,000 receives $9,840 a year instead of $7,200.
