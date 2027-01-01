@@ -300,3 +300,155 @@
     # A partial input disables the formula for both units (Core #810).
     # 0.09863 x [$17,000, $0].
     or_kicker: [1_676.71, 0]
+
+# 2025 OR-40 line 32. Changing the premium tax credit reduces the
+# federal tax subtraction by $2,350, raising Oregon tax by 8.75% x $2,350.
+# Both couples have no 2024 liability, so each kicker is 9.863% x $0.
+- name: Couples expecting twins with no prior Oregon tax get no kicker at either premium credit
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      alice:
+        age: 30
+        employment_income: 55_000
+      beth:
+        age: 29
+        is_pregnant: true
+        current_pregnancies: 2
+      carol:
+        age: 30
+        employment_income: 55_000
+      dana:
+        age: 29
+        is_pregnant: true
+        current_pregnancies: 2
+    marital_units:
+      first:
+        members: [alice, beth]
+      second:
+        members: [carol, dana]
+    tax_units:
+      first:
+        members: [alice, beth]
+        assigned_aca_ptc: 0
+        or_no_prior_year_tax: true
+      second:
+        members: [carol, dana]
+        assigned_aca_ptc: 3_000
+        or_no_prior_year_tax: true
+    households:
+      first:
+        members: [alice, beth]
+        state_code: OR
+      second:
+        members: [carol, dana]
+        state_code: OR
+  output:
+    or_income_tax_before_credits: [3_490.75, 3_696.375]
+    or_tax_before_credits_in_prior_year: [0, 0]
+    or_kicker: [0, 0]
+
+# 9.863% x $1,000 = $98.63 and 9.863% x $3,000 = $295.89.
+- name: Only the filer reporting no prior tax gets zero at $1,000 current tax
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      alice: {}
+      bob: {}
+    tax_units:
+      first:
+        members: [alice]
+        or_income_tax_before_credits: 1_000
+        or_no_prior_year_tax: true
+      second:
+        members: [bob]
+        or_income_tax_before_credits: 1_000
+    households:
+      first:
+        members: [alice]
+        state_code: OR
+      second:
+        members: [bob]
+        state_code: OR
+  output:
+    or_kicker: [0, 98.63]
+
+- name: Only the silent filer's kicker rises when current tax reaches $3,000
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      alice: {}
+      bob: {}
+    tax_units:
+      first:
+        members: [alice]
+        or_income_tax_before_credits: 3_000
+        or_no_prior_year_tax: true
+      second:
+        members: [bob]
+        or_income_tax_before_credits: 3_000
+    households:
+      first:
+        members: [alice]
+        state_code: OR
+      second:
+        members: [bob]
+        state_code: OR
+  output:
+    or_kicker: [0, 295.89]
+
+- name: False defaults preserve both estimates
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      alice: {}
+      bob: {}
+    tax_units:
+      first:
+        members: [alice]
+        or_income_tax_before_credits: 3_000
+        or_no_prior_year_tax: false
+      second:
+        members: [bob]
+        or_income_tax_before_credits: 3_000
+        or_no_prior_year_tax: false
+    households:
+      first:
+        members: [alice]
+        state_code: OR
+      second:
+        members: [bob]
+        state_code: OR
+  output:
+    or_kicker: [295.89, 295.89]
+
+- name: Direct prior tax amounts take precedence over the zero report
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      alice: {}
+      bob: {}
+    tax_units:
+      first:
+        members: [alice]
+        or_income_tax_before_credits: 3_000
+        or_no_prior_year_tax: true
+        or_tax_before_credits_in_prior_year: 1_000
+      second:
+        members: [bob]
+        or_income_tax_before_credits: 3_000
+        or_tax_before_credits_in_prior_year: 1_000
+    households:
+      first:
+        members: [alice]
+        state_code: OR
+      second:
+        members: [bob]
+        state_code: OR
+  output:
+    or_kicker: [98.63, 98.63]

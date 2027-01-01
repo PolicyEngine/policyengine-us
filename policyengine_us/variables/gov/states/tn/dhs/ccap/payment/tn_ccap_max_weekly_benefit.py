@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tn.dhs.ccap.tn_ccap import (
     assigned_paid_care,
+    lives_without_caretaker,
 )
 from policyengine_us.variables.gov.states.tn.dhs.ccap.tn_ccap_provider_type import (
     TNCCAPProviderType,
@@ -96,6 +97,6 @@ class tn_ccap_max_weekly_benefit(Variable):
             | (daily_hours > 0)
             | (monthly_days > 0)
             | (weekly_days > 0)
-            | assigned_paid_care(person, period.this_year)
-        )
+            | assigned_paid_care(person, period, parameters)
+        ) & ~lives_without_caretaker(person, period, parameters)
         return where(in_care, rate, 0)

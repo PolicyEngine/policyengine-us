@@ -39,3 +39,148 @@
     pre_subsidy_electricity_expense: 100
   output:
     ca_fera: 0
+
+- name: FERA transition, one adult qualifies from June through December.
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 48_000
+    tenant_pays_utilities: true
+    pre_subsidy_electricity_expense: 2_400
+  output:
+    ca_fera_eligible: true
+    ca_fera: 252.0000  # 0.18 * 2,400 * 7/12
+
+- name: FERA transition, a couple qualifies for seven months.
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 50_000}
+      b: {age: 39}
+    marital_units:
+      couple: {members: [a, b]}
+    spm_units:
+      unit:
+        members: [a, b]
+        pre_subsidy_electricity_expense: 2_400
+    households:
+      home:
+        members: [a, b]
+        state_code: CA
+        tenant_pays_utilities: true
+  output:
+    ca_fera: 252.0000  # 0.18 * 2,400 * 7/12
+
+- name: FERA transition, a couple with a child qualifies all year.
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000}
+      b: {age: 39}
+      child: {age: 8}
+    marital_units:
+      couple: {members: [a, b]}
+      minor: {members: [child]}
+    spm_units:
+      unit:
+        members: [a, b, child]
+        pre_subsidy_electricity_expense: 2_400
+    households:
+      home:
+        members: [a, b, child]
+        state_code: CA
+        tenant_pays_utilities: true
+        ca_care_categorically_eligible: false
+  output:
+    ca_fera: 432.0000  # 0.18 * 2,400
+
+- name: FERA transition, one adult fails the size test throughout 2024.
+  period: 2024
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 48_000
+    tenant_pays_utilities: true
+    pre_subsidy_electricity_expense: 2_400
+  output:
+    ca_fera: 0.0000
+
+- name: FERA transition, one adult qualifies throughout 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 48_000
+    tenant_pays_utilities: true
+    pre_subsidy_electricity_expense: 2_400
+  output:
+    ca_fera: 432.0000  # 0.18 * 2,400
+
+- name: FERA transition, one adult followed by a family of three.
+  period: 2025
+  input:
+    people:
+      single: {age: 40, employment_income: 48_000}
+      a: {age: 40, employment_income: 60_000}
+      b: {age: 39}
+      child: {age: 8}
+    marital_units:
+      solo: {members: [single]}
+      couple: {members: [a, b]}
+      minor: {members: [child]}
+    families:
+      one: {members: [single]}
+      three: {members: [a, b, child]}
+    tax_units:
+      one: {members: [single]}
+      three: {members: [a, b, child]}
+    spm_units:
+      one: {members: [single], pre_subsidy_electricity_expense: 2_400}
+      three: {members: [a, b, child], pre_subsidy_electricity_expense: 2_400}
+    households:
+      one:
+        members: [single]
+        state_code: CA
+        tenant_pays_utilities: true
+      three:
+        members: [a, b, child]
+        state_code: CA
+        tenant_pays_utilities: true
+        ca_care_categorically_eligible: false
+  output:
+    ca_fera: [252.0000, 432.0000]
+
+- name: FERA transition, a family of three followed by one adult.
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000}
+      b: {age: 39}
+      child: {age: 8}
+      single: {age: 40, employment_income: 48_000}
+    marital_units:
+      couple: {members: [a, b]}
+      minor: {members: [child]}
+      solo: {members: [single]}
+    families:
+      three: {members: [a, b, child]}
+      one: {members: [single]}
+    tax_units:
+      three: {members: [a, b, child]}
+      one: {members: [single]}
+    spm_units:
+      three: {members: [a, b, child], pre_subsidy_electricity_expense: 2_400}
+      one: {members: [single], pre_subsidy_electricity_expense: 2_400}
+    households:
+      three:
+        members: [a, b, child]
+        state_code: CA
+        tenant_pays_utilities: true
+        ca_care_categorically_eligible: false
+      one:
+        members: [single]
+        state_code: CA
+        tenant_pays_utilities: true
+  output:
+    ca_fera: [432.0000, 252.0000]
