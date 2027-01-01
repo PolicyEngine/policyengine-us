@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values, reported
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 # A younger child entered alone is presumed to have an omitted caregiver.
@@ -24,25 +25,37 @@ def dependent_child(members, period, parameters):
 def qualifying_pregnancy(members, period, parameters):
     # 468 NAC 1-002.46 and 2-007.10(1). Like WIC, advance a carried
     # entry only while the same month appears without a break.
-    entry = members("current_pregnancy_month", period)
+    name = "current_pregnancy_month"
     term = 9
-    month = min_(entry, term)
     available = (
         (period.start.year - FIRST_MODELED_YEAR) * MONTHS_IN_YEAR
         + period.start.month
         - 1
     )
-    repeated = entry > 0
-    for offset in range(1, min(available, term - 1) + 1):
-        previous = members("current_pregnancy_month", period.offset(-offset, "month"))
-        repeated = repeated & (previous == entry)
-        month = month + repeated
-    # Eight increments take a carried 1 to month nine. Reject a run
-    # already in progress before that window so it cannot stay at nine.
-    if available >= term:
-        earlier = members("current_pregnancy_month", period.offset(-term, "month"))
-        month = where(repeated & (earlier == entry), 0, month)
+    records = entered_values(members, name, period) is not None
+    previous = month = np.zeros(members.count, dtype=int)
+    seen = np.zeros(members.count, dtype=bool)
+    # Include a tenth observation so a run of ones expires after month nine.
+    for offset in range(min(available, term), -1, -1):
+        when = period.offset(-offset, "month")
+        entry = members(name, when)
+        if records:
+            # Another household's entry can turn a blank into an array zero.
+            own = reported(members, name, when)
+            entry = where(own, entry, previous)
+            seen |= own
+        repeated = (entry > 0) & (entry == previous)
+        month = where(repeated, month + 1, min_(entry, term))
+        previous = entry
     first = parameters(period).gov.states.ne.dhhs.adc.eligibility.first_pregnancy_month
+    # Preserve the early 2015 inference from a first dated entry. For
+    # example, eight in July establishes six in May unless a zero was given.
+    if records and period.start < (2015, 7, 1):
+        for ahead in range(1, term - first + 1):
+            when = period.offset(ahead, "month")
+            own = reported(members, name, when)
+            month = where(~seen & own, members(name, when) - ahead, month)
+            seen |= own
     return members("is_pregnant", period.this_year) & (month >= first) & (month <= term)
 
 

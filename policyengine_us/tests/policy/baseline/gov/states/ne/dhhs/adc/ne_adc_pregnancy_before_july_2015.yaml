@@ -394,11 +394,10 @@
       2015-03: [false, false]
       2015-04: [true, false]
       2015-06: [true, false]
-      2015-07: [false, false]
+      2015-07: [true, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: H gets 4 × $293 for April to July, as alone.
-    # Beside A the model loses July.
-    ne_adc: {2015: [892.6500, 1_464]}  # 3 × $297.55 and 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
 # I qualifies from January through April.
 - name: I - Sparse entry of six before A
@@ -449,7 +448,7 @@
     # By law $1,172: 4 × $293 for January to April, the month of birth.
     ne_adc: {2015: 1_172}
 
-# K reaches six in March and keeps June. March to June pay 4 × $297.55 = $1,190.20.
+# K reaches six in March and keeps June.
 - name: K - Sparse entry of eight in May beside A
   period: 2015
   absolute_error_margin: 0.01
@@ -469,7 +468,7 @@
       2015-07: [false, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: K gets 4 × $293 for March to June.
-    ne_adc: {2015: [1_190.2000, 1_464]}  # A gets 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
 - name: L - A child turning 18 in July qualifies the home through July
   keywords: [monthly_age]
@@ -755,7 +754,7 @@
     ne_adc: {2015: [3_222, 1_464]}  # Second home gets 4 × $366
 
 # W has one in January, three in March and five in May, so June is month six.
-# June pays $297.55 and months seven through nine run from July to September.
+# Months seven through nine run from July to September.
 - name: W - One, three and five in January, March and May alone
   period: 2015
   absolute_error_margin: 0.001
@@ -768,10 +767,9 @@
   output:
     ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-04: false, 2015-05: false, 2015-06: true, 2015-07: true}
     # By law $1,245: 3 × $293 + $366. June had the same maximum for two as July.
-    ne_adc: {2015: 1_249.5500}  # $297.55 + 2 × $293 + $366
+    ne_adc: {2015: 1_245}
 
 # X advances from three in April to six in July and nine in October alone.
-# Beside W the missing May entry becomes zero, leaving only May and June.
 - name: X - One and three in February and April alone
   period: 2015
   absolute_error_margin: 0.001
@@ -782,12 +780,12 @@
         <<: *adult
         current_pregnancy_month: {2015-02: 1, 2015-04: 3}
   output:
-    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-03: false, 2015-04: false, 2015-05: true, 2015-06: true, 2015-07: true}
+    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-03: false, 2015-04: false, 2015-05: false, 2015-06: false, 2015-07: true}
     # By law $1,318: 2 × $293 + 2 × $366 for July to October. May and June are
     # months four and five.
-    ne_adc: {2015: 1_913.1000}  # 2 × $297.55 + 2 × $293 + 2 × $366
+    ne_adc: {2015: 1_318}
 
-- name: W before X - W advances through September and X stops in June
+- name: W before X - W advances through September and X through October
   period: 2015
   absolute_error_margin: 0.001
   input:
@@ -795,10 +793,10 @@
     people: {first: *odd_months, second: *even_months}
   output:
     # By law $1,245 and $1,318: W gets 3 × $293 + $366, and X 2 × $293 + 2 × $366
-    # for July to October, as alone. Beside W the model loses those months.
-    ne_adc: {2015: [1_249.5500, 595.1000]}  # $297.55 + 2 × $293 + $366 and 2 × $297.55
+    # for July to October, as alone.
+    ne_adc: {2015: [1_245, 1_318]}
 
-- name: W after X - X stops in June and W advances through September
+- name: W after X - X advances through October and W through September
   period: 2015
   absolute_error_margin: 0.001
   input:
@@ -806,8 +804,8 @@
     people: {first: *even_months, second: *odd_months}
   output:
     # By law $1,318 and $1,245: X gets 2 × $293 + 2 × $366 for July to October, as
-    # alone, and W 3 × $293 + $366. Beside W the model loses those months of X.
-    ne_adc: {2015: [595.1000, 1_249.5500]}  # 2 × $297.55 and $297.55 + 2 × $293 + $366
+    # alone, and W 3 × $293 + $366.
+    ne_adc: {2015: [1_318, 1_245]}
 
 - name: Y - Before 2015 a family with entered answers still gets a result
   period: 2014-06
