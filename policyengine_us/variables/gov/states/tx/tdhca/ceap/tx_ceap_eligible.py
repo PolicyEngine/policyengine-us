@@ -26,6 +26,10 @@ class tx_ceap_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.TX
     reference = (
+        "https://www.law.cornell.edu/uscode/text/8/1611",
+        "https://www.federalregister.gov/documents/1998/08/04/98-20491/personal-responsibility-and-work-opportunity-reconciliation-act-of-1996-prwora-interpretation-of",
+        # FY 2023 State Plan §1.4, means-tested veterans programs.
+        "https://liheapch.acf.gov/docs/2023/state-plans/TX_Plan_2023.pdf#page=4",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap94-subchapII-sec8624.pdf#page=1",
         # FY 2024 State Plan, PDF pages 7 and 9.
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=7",
@@ -124,7 +128,16 @@ class tx_ceap_eligible(Variable):
         reported_any_month = np.any(monthly_receipt, axis=0)
         receives_ssi = (add(person, period, ["ssi"]) > 0) | reported_any_month
         ssi = spm_unit.any(receives_ssi)
-        pension = spm_unit.any(qualified & person("receives_veterans_pension", period))
-        categorically_eligible = tanf | snap | ssi | pension
+        categorically_eligible = tanf | snap | ssi
+        # FY 2023 plan §§1.4 and 1.6 include means-tested veterans
+        # programs a year before the pension exclusion from income.
+        if period.start.year >= 2023:
+            pension = person("receives_veterans_pension", period)
+            categorically_eligible = categorically_eligible | spm_unit.any(
+                qualified & pension
+            )
 
+        # 8 USC 1611(a) requires a qualified recipient in every year.
+        # HHS listed LIHEAP as a federal public benefit on August 4, 1998
+        # (63 FR 41658).
         return spm_unit.any(qualified) & (income_eligible | categorically_eligible)
