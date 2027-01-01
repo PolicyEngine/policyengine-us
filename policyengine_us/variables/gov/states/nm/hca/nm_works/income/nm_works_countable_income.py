@@ -45,5 +45,6 @@ class nm_works_countable_income(Variable):
 
 
 def floor_nm_works_countable_income(income):
-    # The float32 sum can land one representable step below a whole dollar.
-    return np.floor(np.nextafter(income, np.inf))
+    # Float32 earnings less float32 deductions can land a fiftieth of a cent below a
+    # whole dollar. A twelfth of a yearly amount, halved, moves in steps of 1/24 cent.
+    return np.floor(income.astype(np.float64) + 0.0002)

@@ -1185,7 +1185,9 @@
   input: *home_a
   output:
     # 8.102.620.9(B)(4) NMAC drops the cents in every month. $114 + $262.50 = $376.50.
-    # 6 x ($663 - $376) + 6 x ($549 - $262).
+    # 6 x ($663 - $376) + 6 x ($549 - $262). The State's table for October 2024 to
+    # September 2025, 8.102.500.8(D)(4), gives three people $550, which would make
+    # this $3,447. The model's payment_standard/amount.yaml still has $549 there.
     nm_works: 3444.0000
 
 - name: Parent deduction B with no grandparent income

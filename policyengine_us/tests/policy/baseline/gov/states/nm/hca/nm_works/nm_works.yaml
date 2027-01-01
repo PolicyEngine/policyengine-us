@@ -214,3 +214,64 @@
     # ($7,200 / 12 - $125) / 2 = $237.50. The grant is $357 - $237 = $120.
     nm_works_countable_income: 237.5
     nm_works: 120
+
+- name: Uneven cents that add up to a whole dollar of net income count it in full.
+  period: 2024
+  input:
+    people:
+      a1: {age: 30, employment_income_before_lsr: 6_605.52}
+      a2: {age: 2, is_tax_unit_dependent: true}
+      b1: {age: 30, employment_income_before_lsr: 6_605.76}
+      b2: {age: 2, is_tax_unit_dependent: true}
+      c1: {age: 30, employment_income_before_lsr: 6_606}
+      c2: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    spm_units:
+      a: {members: [a1, a2], childcare_expenses: 1_808.88}
+      b: {members: [b1, b2], childcare_expenses: 1_808.88}
+      c: {members: [c1, c2], childcare_expenses: 1_808.88}
+    households:
+      a: {members: [a1, a2], state_code: NM}
+      b: {members: [b1, b2], state_code: NM}
+      c: {members: [c1, c2], state_code: NM}
+  output:
+    # 8.102.520.12(C) and (D) and 8.102.620.9(B)(4) NMAC. ($550.48 - $125) / 2 - $150.74
+    # is $62 exactly, and $439 - $62 = $377. Two cents less of pay a month leave $61.99,
+    # which counts as $61, and two cents more leave $62.01.
+    nm_works: {2024-01: [378, 377, 377], 2024-07: [378, 377, 377]}
+
+- name: The same home with $62 of net income in 2022.
+  period: 2022-01
+  input:
+    people:
+      parent: {age: {2022: 30}, employment_income_before_lsr: {2022: 6_605.76}}
+      child: {age: {2022: 2}, is_tax_unit_dependent: {2022: true}}
+    tax_units:
+      home: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2022: 1_808.88}}
+    households:
+      home: {members: [parent, child], state_code: {2022: NM}}
+  output:
+    # $357 - $62.
+    nm_works: 295
+
+- name: The pay of two parents adds up to a whole dollar of net income.
+  period: 2026-01
+  input:
+    people:
+      first: {age: {2026: 30}, employment_income_before_lsr: {2026: 7_228.32}}
+      second: {age: {2026: 31}, employment_income_before_lsr: {2026: 3_643.68}}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      home: {members: [first, second, child]}
+    spm_units:
+      home: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: {2026: NM}}
+  output:
+    # ($602.36 - $225) / 2 + ($303.64 - $225) / 2 = $228. $549 - $228.
+    nm_works: 321

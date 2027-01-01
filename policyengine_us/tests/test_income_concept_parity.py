@@ -443,7 +443,8 @@ FORMULA_READS = {
     "co_state_supplement": OFFSET,
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
-    "de_ssp": SPLITS,
+    "dc_ossp": RECEIPT,
+    "de_ssp": f"{SPLITS} and {RECEIPT}",
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
         "holds employer cost fixed, with employer tax names used to check "
@@ -584,8 +585,10 @@ RULED_READS = {
     },
     # January and February compare last year's amounts with this year's, count a
     # rise in the claimant's own Social Security at once and need a payment in
-    # November and December (_hi_oss_budget_month.py).
-    "hi_oss": {"social_security", "ssi"},
+    # November and December (_hi_oss_budget_month.py). A need-based veterans
+    # pension is taken out of unearned income and counted in full, without the
+    # general exclusion. All of it reduces the payment, so no source counts twice.
+    "hi_oss": {"social_security", "ssi", "veterans_benefits"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     # Idaho restores a farm loss that SSI takes off other income. Idaho and
@@ -626,6 +629,8 @@ RULED_READS = {
     },
     # The helper these supplements share reads entered SSI to tell an older claim
     # from one based on age (_ssi_age_attainment.py).
+    "dc_ossp": {"ssi"},
+    "de_ssp": {"ssi"},
     "mt_ssp": {"ssi"},
     "nh_ssp": {"ssi"},
     "nj_ssp": {"ssi"},
@@ -784,6 +789,8 @@ READS_BY_COMPUTED_NAME = {
     # They look up entered SSI through monthly_input and payment_allocation, to
     # tell an older claim from one based on age (_ssi_age_attainment.py).
     "ca_state_supplement_person",
+    "dc_ossp",
+    "de_ssp",
     "ia_ssa_federal",
     "mt_ssp",
     "nh_ssp",
