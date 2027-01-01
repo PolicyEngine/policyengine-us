@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     spouse_in_unit,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -56,7 +59,7 @@ class me_tanf_is_assistance_unit_member(Variable):
         # II A(2). A child who ages out during the year can lack parent IDs.
         # Use the same monthly membership for grant size and counted income.
         # Leave ambiguous adults who started the year as adults alone.
-        started_minor = person("age_in_month", year.first_month) < limit.non_student
+        started_minor = each_age_in_month(person, year.first_month) < limit.non_student
         filer = person("is_tax_unit_head_or_spouse", year)
         aging_out = (
             started_minor
