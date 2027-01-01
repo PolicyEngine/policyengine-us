@@ -2,9 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     PARENT_AGE_GAP,
+    share_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
     linked_child_count,
 )
@@ -72,6 +74,30 @@ class is_fl_sr_activity_eligible(Variable):
                 relative |= local & named_filer[row]
                 relative[row[local & named_filer]] = True
                 co_parent[row[local & names_filer]] = True
+
+            # Age alone can make a sibling look like the filer's spouse.
+            # Keep an explicit marriage and the child's own named parents.
+            first_id = person("parent_1_id", year)
+            second_id = person("parent_2_id", year)
+            marital = person.marital_unit.reference_entity.members_entity_id
+            couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+                "is_couple_inferred_from_ages", year
+            )
+            tax = person.tax_unit.reference_entity.members_entity_id
+            spouse = person("is_tax_unit_spouse", year) & (
+                reported(person, "is_tax_unit_spouse", year)
+                | person.tax_unit("tax_unit_roles_supplied", year)
+            )
+            for other in group_member_indices(person.spm_unit):
+                sibling = (
+                    (other >= 0)
+                    & named_filer[other]
+                    & share_parent(first_id, second_id, other)
+                )
+                married = (couple & (marital == marital[other])) | (
+                    (tax == tax[other]) & (spouse | spouse[other])
+                )
+                relative |= sibling & ~married & person("is_adult", year)
 
             complete = ~spm_unit.any(child & ~names_filer)
             accounted_for = person(
