@@ -382,3 +382,188 @@
     # (Annual wages / 12 - $115) / 2. Compare before rounding away half a cent.
     ms_wd_countable_earned_income: [4508.3329, 4508.3329, 4508.3333, 4508.3333, 4508.3338, 4508.3338, 3324.9996, 3325.0000, 3325.0004]
     ms_wd_earned_income_eligible: [true, true, true, true, false, false, true, true, false]
+
+- name: Case 22, couple budget when the worker reports one child before an unrelated couple.
+  period: 2026-06
+  input: &two_homes
+    people:
+      worker: &adopter
+        <<: *worker
+        social_security_disability: {2026: 0}
+        employment_income: {2026: 12_000}
+        disability_benefits: {2026: 18_000}
+        own_children_in_household: {2026: 1}
+      spouse: &other_adult
+        <<: *spouse
+        disability_benefits: {2026: 14_400}
+      minor: &eight {<<: *minor, age: {2026: 8}}
+      other_worker: &other_worker {<<: *worker, parent_1_id: {2026: 10}}
+      other_spouse: *spouse
+      sibling: &sibling {<<: *eight, parent_1_id: {2026: 10}}
+    marital_units:
+      <<: *a_units
+      other_couple: {members: [other_worker, other_spouse]}
+      other_single: {members: [sibling]}
+    tax_units:
+      first: {members: [worker, spouse, minor]}
+      second: {members: [other_worker, other_spouse, sibling]}
+    households:
+      first: {members: [worker, spouse, minor], state_code: {2026: MS}}
+      second: {members: [other_worker, other_spouse, sibling], state_code: {2026: MS}}
+  output:
+    # Chapter 400.11: ($18,000 + $14,400) / 12 - $50 - ($1,491 - $994)
+    # = $2,153. The other couple has ($20,400 + $12,000) / 12 - $50 = $2,650.
+    ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0.0000, 2650.0000, 2650.0000, 0.0000]
+
+- name: Case 23, couple budget with the unrelated couple first.
+  period: 2026-06
+  input:
+    <<: *two_homes
+    people:
+      other_worker: *other_worker
+      other_spouse: *spouse
+      sibling: *sibling
+      worker: *adopter
+      spouse: *other_adult
+      minor: *eight
+  output:
+    # Same $2,700 - $50 each, less $497 only in the second family.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000, 2153.0000, 2153.0000, 0.0000]
+
+- name: Case 24, couple budget when the spouse reports the child.
+  period: 2026-06
+  input:
+    <<: *home_a
+    people:
+      worker: &zero_worker {<<: *adopter, own_children_in_household: {2026: 0}}
+      spouse: {<<: *other_adult, own_children_in_household: {2026: 1}}
+      minor: *eight
+  output:
+    # Chapter 400.11 covers either parent's child: $2,700 - $50 - $497.
+    ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0.0000]
+
+- name: Case 25, couple budget when both report zero.
+  period: 2026-06
+  input:
+    <<: *home_a
+    people:
+      worker: *zero_worker
+      spouse: {<<: *other_adult, own_children_in_household: {2026: 0}}
+      minor: *eight
+  output:
+    # A sibling alone gives no allocation: $2,700 - $50.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000]
+
+- name: Case 26, couple budget with one child already linked.
+  period: 2026-06
+  input:
+    people:
+      worker: *adopter
+      spouse: *other_adult
+      minor: *eight
+      child: {age: {2026: 5}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      <<: *a_units
+      youngest: {members: [child]}
+    households:
+      home: {members: [worker, spouse, minor, child], state_code: {2026: MS}}
+  output:
+    # The named child uses the only slot: $2,700 - $50 - $497.
+    ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0.0000, 0.0000]
+
+- name: Case 27, couple budget at the 2016 wage threshold.
+  period: 2016-06
+  input: &wage_limits
+    # 81 FR 4036 and Chapter 400.06: 2 x 2.5 x $16,020 + 12 x ($50 + $65)
+    # = $81,480. One cent more exceeds the limit before halving.
+    people:
+      low: {employment_income: {2016: 81_479.99}}
+      a: &adult16 {age: {2016: 40}}
+      at: {employment_income: {2016: 81_480}}
+      b: *adult16
+      high: {employment_income: {2016: 81_480.01}}
+      c: *adult16
+      over: {employment_income: {2016: 81_500}}
+      d: *adult16
+    marital_units:
+      first: {members: [low, a]}
+      second: {members: [at, b]}
+      third: {members: [high, c]}
+      fourth: {members: [over, d]}
+    households:
+      first: {members: [low, a], state_code: {2016: MS}}
+      second: {members: [at, b], state_code: {2016: MS}}
+      third: {members: [high, c], state_code: {2016: MS}}
+      fourth: {members: [over, d], state_code: {2016: MS}}
+  output:
+    ms_wd_earned_income_eligible: [true, true, true, true, false, false, false, false]
+
+- name: Case 28, couple budget at the 2016 unearned income threshold.
+  period: 2016-06
+  input:
+    <<: *wage_limits
+    # Chapter 400.06: 1.35 x $16,020 + 12 x $50 = $22,227 inclusive.
+    people:
+      low: &beneficiary {employment_income: {2016: 9_600}, disability_benefits: {2016: 22_226.99}}
+      a: *adult16
+      at: {<<: *beneficiary, disability_benefits: {2016: 22_227}}
+      b: *adult16
+      high: {<<: *beneficiary, disability_benefits: {2016: 22_227.01}}
+      c: *adult16
+      over: {<<: *beneficiary, disability_benefits: {2016: 22_247}}
+      d: *adult16
+  output:
+    ms_wd_unearned_income_eligible: [true, true, true, true, false, false, false, false]
+
+- name: Case 29, couple budget with an entered monthly guideline.
+  period: 2016-06
+  input:
+    people:
+      worker:
+        employment_income: {2016: 81_500}
+        disability_benefits: {2016: 22_247}
+        ms_wd_fpg: 1_340
+      spouse: {ms_wd_fpg: 1_340}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: {2016: MS}}
+  output:
+    # ($81,500 - 12 x $65) / 2 = $40,360 > 2.5 x $16,080 = $40,200.
+    # $22,247 - $600 = $21,647 < 1.35 x $16,080 = $21,708.
+    ms_wd_earned_income_eligible: [false, false]
+    ms_wd_unearned_income_eligible: [true, true]
+
+- name: Case 30, couple budget with no own child count.
+  period: 2026-06
+  input:
+    <<: *home_a
+    people:
+      worker:
+        <<: *worker
+        social_security_disability: {2026: 0}
+        employment_income: {2026: 12_000}
+        disability_benefits: {2026: 18_000}
+      spouse: *other_adult
+      minor: *eight
+  output:
+    # Shared parent alone: ($18,000 + $14,400) / 12 - $50.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000]
+
+- name: Case 31, couple budget with a higher guideline entered for only one home.
+  period: 2016-06
+  input:
+    people:
+      worker: {employment_income: {2016: 81_500}, ms_wd_fpg: 1_340}
+      spouse: {ms_wd_fpg: 1_340}
+      other: {employment_income: {2016: 81_480}}
+      partner: *adult16
+    marital_units:
+      first: {members: [worker, spouse]}
+      second: {members: [other, partner]}
+    households:
+      first: {members: [worker, spouse], state_code: {2016: MS}}
+      second: {members: [other, partner], state_code: {2016: MS}}
+  output:
+    # $40,060 is below $1,340 x 12 x 2.5. $40,050 equals $16,020 x 2.5.
+    ms_wd_earned_income_eligible: [true, true, true, true]
