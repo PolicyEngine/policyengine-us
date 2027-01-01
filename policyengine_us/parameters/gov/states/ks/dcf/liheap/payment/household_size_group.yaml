@@ -18,6 +18,8 @@ metadata:
   period: year
   label: Kansas LIEAP household size group
   reference:
+    - title: Kansas LIEAP FY2027 Benefit Matrix
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=1
     - title: Kansas LIEAP FY2026 Benefit Matrix (Household Size 1-4 and Household Size 5 and Over columns)
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/KS_BenefitMatrix_2026.pdf#page=1
     - title: Kansas LIEAP FY2025 Benefit Matrix

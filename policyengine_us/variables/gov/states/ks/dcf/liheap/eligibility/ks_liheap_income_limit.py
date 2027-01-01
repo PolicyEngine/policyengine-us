@@ -12,6 +12,7 @@ class ks_liheap_income_limit(Variable):
     reference = (
         "https://content.dcf.ks.gov/ees/KEESM/Robo10-24/Robo_10_01_24/keesm13360.htm",
         "https://content.dcf.ks.gov/ees/KEESM/Robo01-26/Robo_01_01_26/keesm13360.htm",
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=4",
     )
 
     def formula(spm_unit, period, parameters):

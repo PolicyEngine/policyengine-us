@@ -68,7 +68,7 @@
     ks_liheap_income_limit: 72_984
 
 # These are regression checks on the fallback year selection, not verification
-# of Kansas policy outside the supported FY2025-FY2026 seasons. The rate and
+# of Kansas policy outside the supported FY2025-FY2027 seasons. The rate and
 # rounding parameters still carry the earliest/latest available policy values.
 - name: Case 7, historical fallback guideline year follows the modeled year.
   period: 2022
@@ -80,13 +80,25 @@
     # One-year lag: 2021 FPG of $12,880, using the fallback 150% rate.
     ks_liheap_income_limit: 19_320
 
-- name: Case 8, future fallback guideline year follows the modeled year.
+- name: Case 8, FY2027 guideline year follows the modeled year.
   period: 2027
   absolute_error_margin: 0.01
   input:
     state_code: KS
     ks_liheap_household_size: 1
   output:
-    # One-year lag: 2026 FPG of $15,960, using the fallback 150% rate.
+    # One-year lag: 2026 FPG of $15,960 at the 150% rate.
     # $15,960 * 1.5 / 12 = $1,995, so whole-dollar rounding is unchanged.
     ks_liheap_income_limit: 23_940
+
+# FY2027 matrix page 4: $1,995, $2,705, $3,415, $4,125, $4,835, $5,545, $6,255 and
+# $6,965 a month for sizes 1-8, and $710 for each additional person:
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=4
+- name: Case 9, FY2027 published income limits for all household sizes.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KS, KS, KS, KS, KS, KS, KS, KS, KS, KS]
+    ks_liheap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  output:
+    ks_liheap_income_limit: [23_940, 32_460, 40_980, 49_500, 58_020, 66_540, 75_060, 83_580, 92_100, 100_620]

@@ -9,6 +9,7 @@ class ks_liheap_matrix_amount(Variable):
     documentation = "Annual benefit from the Kansas LIEAP benefit matrix for the household's primary heating fuel, one-month income band, utility rate tier, dwelling type and household size group, before the minimum benefit."
     unit = USD
     reference = (
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/KS_BenefitMatrix_2027.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/KS_BenefitMatrix_2026.pdf#page=1",
         "https://liheapch.acf.gov/docs/2025/benefits-matricies/KS_BenefitMatrix_2025.pdf#page=1",
         "https://content.dcf.ks.gov/ees/KEESM/Robo10-24/Robo_10_01_24/keesm13400.htm",
