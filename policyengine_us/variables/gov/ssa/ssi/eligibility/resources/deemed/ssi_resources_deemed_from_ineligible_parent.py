@@ -71,7 +71,11 @@ def _counted_parents(person, period, first, second):
     year = period.this_year
     age = person("age", year)
     count = person("own_children_in_household", year)
-    minor = (age < 18) | _child_by_month(person, period)
+    minor = age < 18
+    # Use monthly ages to identify the child only when nobody is under 18
+    # by yearly age and the person turning 18 reports no child of their own.
+    turning_18 = _child_by_month(person, period) & ~minor & (count == 0)
+    minor = minor | (turning_18 & ~household.any(minor))
     pair = (count == 1) & ~minor
     id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
     named = (id_1 != 0).astype(int) + (id_2 != 0)
