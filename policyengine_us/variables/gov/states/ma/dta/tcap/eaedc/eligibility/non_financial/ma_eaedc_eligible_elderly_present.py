@@ -25,13 +25,10 @@ class ma_eaedc_eligible_elderly_present(Variable):
         member = person("ma_eaedc_assistance_unit_member", period)
         age = person("age_in_month", period)
         is_ssi_eligible = person("is_ssi_eligible", period)
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         elderly = (age >= p.elderly) & ssi_age_reached(person, period, parameters)
         # The default unit is the whole home, so a parent who does not apply can
         # still be a member.
         applies = member & ~tafdc_comes_first(person, period)
 
         incarcerated = person("is_incarcerated", period)
-        return spm_unit.any(
-            applies & elderly & is_head_or_spouse & ~is_ssi_eligible & ~incarcerated
-        )
+        return spm_unit.any(applies & elderly & ~is_ssi_eligible & ~incarcerated)

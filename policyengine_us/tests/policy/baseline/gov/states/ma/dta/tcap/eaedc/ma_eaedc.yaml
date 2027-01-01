@@ -843,3 +843,59 @@
   output:
     # Good cause satisfies 703.700(A)(3). Row two less $0 pays $573.90.
     ma_eaedc: 573.90
+
+- name: Claimed parents at 70 and 64 with a working filer
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &claimed_parents
+    people:
+      filer: &working_filer {age: 45, employment_income_before_lsr: 60_000}
+      parent: &claimed_parent {age: 70, is_tax_unit_dependent: true, ssi_countable_resources: 5_000}
+      other: *working_filer
+      younger: &younger_parent {<<: *claimed_parent, age: 64}
+    tax_units: &parent_units
+      first: {members: &first_home [filer, parent]}
+      second: {members: &second_home [other, younger]}
+    spm_units: *parent_units
+    households:
+      first: {members: *first_home, state_code: MA}
+      second: {members: *second_home, state_code: MA}
+  output:
+    # 704.310(A)(1) and 704.335: no spouse, so no deemed wages.
+    # Arrangement A pays 12 x $441.10 to the elderly parent alone.
+    ma_eaedc: [5293.2000, 0]
+
+- name: Claimed parents in reverse order with annual defaults
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claimed_parents
+    people:
+      filer: *working_filer
+      parent: {<<: *younger_parent, parent_1_id: 0, parent_2_id: 0}
+      other: *working_filer
+      younger: {<<: *claimed_parent, is_disabled: false, workers_compensation: 0, child_support_received: 0}
+  output:
+    ma_eaedc: [0, 5293.2000]
+
+- name: Claimed parents at 64 years 11 months and at 65
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: &monthly_filer {age: {2026: 45}, employment_income_before_lsr: {2026: 60_000}}
+      parent: &almost_65
+        age: {2026: 64}
+        monthly_age: 64.916667
+        is_tax_unit_dependent: {2026: true}
+        ssi_countable_resources: {2026: 5_000}
+      other: *monthly_filer
+      younger: {<<: *almost_65, age: {2026: 65}, monthly_age: 65}
+    tax_units: *parent_units
+    spm_units: *parent_units
+    households:
+      first: {members: *first_home, state_code: {2026: MA}}
+      second: {members: *second_home, state_code: {2026: MA}}
+  output:
+    ma_eaedc_eligible_elderly_present: [false, true]
+    ma_eaedc: [0, 441.1000]

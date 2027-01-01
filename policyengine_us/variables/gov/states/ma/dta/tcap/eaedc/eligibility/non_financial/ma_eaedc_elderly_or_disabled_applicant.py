@@ -15,7 +15,7 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
     definition_period = MONTH
     defined_for = StateCode.MA
     documentation = (
-        "A head or spouse who is elderly or disabled, cannot get SSI, is not "
+        "An elderly person or a disabled head or spouse who cannot get SSI, is not "
         "undocumented and is not reported as excluded from the assistance unit. "
         "When TAFDC would pay, a child's named parents cannot apply unless "
         "reported as included. For children without parent IDs, use the tax "
@@ -42,4 +42,4 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
         disabled = person("is_disabled", period.this_year)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         ssi_eligible = person("is_ssi_eligible", period)
-        return candidate & head_or_spouse & ~ssi_eligible & (elderly | disabled)
+        return candidate & ~ssi_eligible & (elderly | (disabled & head_or_spouse))
