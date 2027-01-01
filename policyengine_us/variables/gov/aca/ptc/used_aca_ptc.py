@@ -41,6 +41,7 @@ def used_credit_for_marketplace_months(
         period,
         tax_unit("aca_ptc", period),
         tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
+        cap_by_month=annual_minimum is None,
     )
     if not credits:
         return fallback
@@ -64,7 +65,9 @@ class used_aca_ptc(Variable):
         "Zero is a free month. Stored non-enrollment excludes estimated "
         "prices but allows supplied premiums. Elsewhere, "
         "when positive entered plan months match the months left after family "
-        "Medicaid, sum the lesser of each month's coverage-family premium and "
+        "Medicaid, or when the benchmark varies without family Medicaid and "
+        "all twelve plan prices are known, sum the lesser of each month's "
+        "coverage-family premium and "
         "benchmark less one twelfth of the required contribution, floored at zero "
         "(26 USC 36B(b)(1)-(2), 26 CFR 1.36B-3(d)(1)). Otherwise, or if the "
         "year's aca_ptc, aca_ptc_for_marketplace_months or "

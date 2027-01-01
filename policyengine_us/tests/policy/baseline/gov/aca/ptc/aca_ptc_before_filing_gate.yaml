@@ -1,0 +1,151 @@
+- name: New Jersey adult buys benchmark coverage only from July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 40
+    employment_income: 31_300
+    pays_aca_premium: true
+    slcsp: &july
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 600
+      2026-08: 600
+      2026-09: 600
+      2026-10: 600
+      2026-11: 600
+      2026-12: 600
+    monthly_selected_marketplace_plan_premium_proxy: *july
+  output:
+    # 31,300 / 15,650 = 200% FPL. Rev. Proc. 2025-25 §3.01 gives 6.60%.
+    # 26 CFR 1.36B-3(g)(1): 31,300 x .066 / 12 = 172.15 per month.
+    # 26 USC 36B(b): 6 x 0 + 6 x (600 - 172.15) = 2,567.10.
+    aca_ptc: 2567.1000
+    used_aca_ptc: 2567.1000
+
+- name: July buyer beside full-year buyers with and without six months of Medicaid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      buyer: &adult {age: 40, employment_income: 31_300, pays_aca_premium: true}
+      full: *adult
+      med: &transition {<<: *adult, medicaid_transitional_coverage_months: 6}
+      cheap: *adult
+    tax_units:
+      july: &buyer
+        members: [buyer]
+        slcsp: *july
+        monthly_selected_marketplace_plan_premium_proxy: *july
+      annual: &full
+        members: [full]
+        slcsp: 7200
+        monthly_selected_marketplace_plan_premium_proxy: 7200
+      transition: &med
+        members: [med]
+        slcsp: 7200
+        monthly_selected_marketplace_plan_premium_proxy: *july
+      cheaper: &cheap
+        members: [cheap]
+        slcsp:
+          <<: *july
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *july
+          2026-01: 600
+          2026-02: 600
+          2026-03: 600
+          2026-04: 600
+          2026-05: 600
+          2026-06: 600
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+    households:
+      a: &a {members: [buyer], state_code: NJ}
+      b: &b {members: [full], state_code: NJ}
+      c: &c {members: [med], state_code: NJ}
+      d: &d {members: [cheap], state_code: NJ}
+  output:
+    # 6 or 12 x 427.85. Medicaid leaves 6 payments. A $100 benchmark
+    # gives zero and the cheaper plan caps the other 6 months at $300 each.
+    aca_ptc: [2567.1000, 5134.2000, 5134.2000, 2567.1000]
+    used_aca_ptc: [2567.1000, 5134.2000, 2567.1000, 1800.0000]
+
+- name: Cheaper plan and constant benchmarks precede the July buyer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {cheap: *adult, med: *transition, full: *adult, buyer: *adult}
+    tax_units: {cheaper: *cheap, transition: *med, annual: *full, july: *buyer}
+    households: {d: *d, c: *c, b: *b, a: *a}
+  output:
+    # Same 6 x 300, 6 x 427.85, 12 x 427.85 and 6 x 427.85 in reverse.
+    aca_ptc: [2567.1000, 5134.2000, 5134.2000, 2567.1000]
+    used_aca_ptc: [1800.0000, 2567.1000, 5134.2000, 2567.1000]
+
+- name: New Jersey adult buys a cheaper plan when the benchmark rises in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {cheap: *adult}
+    tax_units: {cheaper: *cheap}
+    households: {d: *d}
+  output:
+    # 6 x max(0, 100 - 172.15) + 6 x min(300, 600 - 172.15).
+    aca_ptc: 2567.1000
+    used_aca_ptc: 1800.0000
+
+- name: Six months of Medicaid and six benchmark months with only a yearly plan total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {med: *transition}
+    tax_units:
+      remaining: &remaining
+        members: [med]
+        slcsp: *july
+        selected_marketplace_plan_premium_proxy: 3600
+    households: {c: *c}
+  output:
+    # 6 x 427.85 is already for six months. Do not halve it again.
+    aca_ptc_for_marketplace_months: 2567.1000
+    used_aca_ptc: 2567.1000
+
+- name: Medicaid recipient with a yearly plan total precedes a July buyer with entered months
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {med: *transition, buyer: *adult}
+    tax_units:
+      remaining: *remaining
+      july: &total {<<: *buyer, selected_marketplace_plan_premium_proxy: 3600}
+    households: {c: *c, a: *a}
+  output:
+    # Both have 6 x (600 - 172.15) available, regardless of premium entries.
+    aca_ptc_for_marketplace_months: [2567.1000, 2567.1000]
+    used_aca_ptc: [2567.1000, 2567.1000]
+
+- name: July buyer with entered months precedes a Medicaid recipient with a yearly total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {buyer: *adult, med: *transition}
+    tax_units: {july: *total, remaining: *remaining}
+    households: {a: *a, c: *c}
+  output:
+    # Both have 6 x (600 - 172.15) available in reverse order.
+    aca_ptc_for_marketplace_months: [2567.1000, 2567.1000]
+    used_aca_ptc: [2567.1000, 2567.1000]
