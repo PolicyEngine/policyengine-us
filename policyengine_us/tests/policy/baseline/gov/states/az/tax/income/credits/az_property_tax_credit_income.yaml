@@ -1410,6 +1410,287 @@
     # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0; 2,051-2,150 -> 412.
     az_property_tax_credit: [502, 0, 412, 502]
 
+# ITR 12-1 item (7) keeps a prior year's loss from reducing the year's gains, so
+# line D adds back what the year's gains net. An earlier year's carryover that is
+# used up, or that the person now enters under another input, isn't in them.
+- name: Only a loss that the year's gains net is added back
+  period: 2025
+  input:
+    people:
+      used_up:
+        age: 70
+        real_estate_taxes: 800
+        own_short_term_capital_loss_carryover:
+          2024: 7_500
+        short_term_capital_gains:
+          2024: 1_000
+          2025: 1_200
+      trust_then_own:
+        age: 70
+        real_estate_taxes: 800
+        estate_or_trust_long_term_capital_loss_carryover:
+          2024: 7_500
+        own_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: -3_500
+          2025: 1_200
+      unsplit_then_own:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_loss_carryover:
+          2024: 3_000
+        own_long_term_capital_loss_carryover:
+          2025: 3_000
+        long_term_capital_gains:
+          2024: -3_000
+          2025: -3_000
+      short_term_2024_only:
+        age: 70
+        real_estate_taxes: 800
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+        short_term_capital_gains:
+          2024: -3_000
+      long_term_2024_only:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_loss_carryover:
+          2024: 3_000
+        long_term_capital_gains:
+          2024: -3_000
+    tax_units:
+      used_up: {members: [used_up]}
+      trust_then_own: {members: [trust_then_own]}
+      unsplit_then_own: {members: [unsplit_then_own]}
+      short_term_2024_only: {members: [short_term_2024_only]}
+      long_term_2024_only: {members: [long_term_2024_only]}
+    households:
+      used_up: {members: [used_up], state_code: AZ}
+      trust_then_own: {members: [trust_then_own], state_code: AZ}
+      unsplit_then_own: {members: [unsplit_then_own], state_code: AZ}
+      short_term_2024_only: {members: [short_term_2024_only], state_code: AZ}
+      long_term_2024_only: {members: [long_term_2024_only], state_code: AZ}
+  output:
+    # Line D: 1,200; 1,200 + 500; -3,000 + 3,000. The last two have no gain or
+    # loss for 2025, because others enter theirs.
+    az_property_tax_credit_capital_gains: [1_200, 1_700, 0, 0, 0]
+    # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0.
+    az_property_tax_credit: [502, 502, 502, 502, 502]
+
+- name: A trust's loss is added back without the used-up loss of an earlier year
+  period: 2025
+  input:
+    people:
+      used_up_then_trust:
+        age: 70
+        real_estate_taxes: 800
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        estate_or_trust_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: 1_000
+          2025: 1_200
+      both_years:
+        age: 70
+        real_estate_taxes: 800
+        estate_or_trust_short_term_capital_loss_carryover:
+          2024: 9_000
+          2025: 3_000
+        short_term_capital_gains:
+          2024: -9_000
+          2025: 1_200
+    tax_units:
+      used_up_then_trust: {members: [used_up_then_trust]}
+      both_years: {members: [both_years]}
+    households:
+      used_up_then_trust: {members: [used_up_then_trust], state_code: AZ}
+      both_years: {members: [both_years], state_code: AZ}
+  output:
+    # Line D: 1,200 + 500; 1,200 + 3,000. The second owner enters both trusts'
+    # losses in one input, so what is left of the 9,000 is missing until it is
+    # entered as their own. Line D is then at least 10,200, and the credit stays 0.
+    az_property_tax_credit_capital_gains: [1_700, 4_200]
+    # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0.
+    az_property_tax_credit: [502, 0]
+
+- name: A joint loss that one spouse had counts for that spouse's gains
+  period: 2025
+  input:
+    people:
+      used_up:
+        age: {2024: 69, 2025: 70}
+        real_estate_taxes: {2025: 800}
+        own_long_term_capital_loss_carryover: {2024: 5_000}
+        long_term_capital_gains: {2024: 0, 2025: -4_000}
+      unused:
+        age: {2024: 69, 2025: 70}
+        own_long_term_capital_loss_carryover: {2024: 5_000}
+        long_term_capital_gains: {2024: -5_000, 2025: 3_000}
+    marital_units:
+      couple: {members: [used_up, unused]}
+    tax_units:
+      couple: {members: [used_up, unused]}
+    spm_units:
+      couple: {members: [used_up, unused]}
+    families:
+      couple: {members: [used_up, unused]}
+    households:
+      couple: {members: [used_up, unused], state_code: AZ}
+  output:
+    # A.A.C. R15-2C-502(C)(3) limits each member's loss to 1,500: line D is
+    # -1,500 and 3,000 + 5,000.
+    az_property_tax_credit_capital_gains: [-1_500, 8_000]
+    # Schedule 2 for a couple: 5,501 and up -> 0.
+    az_property_tax_credit: 0
+
+# 26 U.S.C. 1212(b): of the $7,500 net loss of 2024, $3,000 is deducted and
+# $4,500 is the person's own carryover for 2025. A year's net gain of zero after
+# it and a trust's $500 is a gain of $5,000.
+- name: A trust's new loss doesn't end the person's own unused loss
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 800
+        taxable_pension_income:
+          2024: 50_000
+          2025: 0
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        estate_or_trust_long_term_capital_loss_carryover:
+          2025: 500
+        long_term_capital_gains:
+          2024: -7_500
+          2025: 0
+    tax_units:
+      owner: {members: [owner]}
+    households:
+      owner: {members: [owner], state_code: AZ}
+  output:
+    # Schedule 1: 3,751 and up -> 0.
+    az_property_tax_credit: 0
+
+# 26 U.S.C. 1212(b)(1): gains took up $2,500 of the carryover in 2024, so at most
+# $500 is left for 2025.
+- name: The part of a carryover that gains took up doesn't count
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 800
+        own_long_term_capital_loss_carryover:
+          2024: 3_000
+        long_term_capital_gains:
+          2024: -500
+          2025: 0
+    tax_units:
+      owner: {members: [owner]}
+    households:
+      owner: {members: [owner], state_code: AZ}
+  output:
+    # Schedule 1: up to 1,750 -> 502.
+    az_property_tax_credit: 502
+
+# 26 CFR 1.1212-1(c)(1)(ii): the joint return has a net loss of $7,500 in 2024 and
+# no income from which to deduct it, so $7,500 is left for 2025.
+- name: A joint return's loss counts when one spouse's gains took up their own
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        real_estate_taxes: 800
+        own_long_term_capital_loss_carryover:
+          2024: 7_500
+        long_term_capital_gains:
+          2024: 1_000
+          2025: 0
+      spouse:
+        age: 70
+        long_term_capital_gains:
+          2024: -8_500
+          2025: 0
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      couple: {members: [head, spouse]}
+    households:
+      couple: {members: [head, spouse], state_code: AZ}
+  output:
+    # Schedule 2: 5,501 and up -> 0.
+    az_property_tax_credit: 0
+
+# 26 U.S.C. 1212(b)(1)(B): 8,500 - 1,000 = 7,500 of long-term loss is left. Zero
+# short-term loss is true, and nobody entered the long-term loss.
+- name: Zero short-term loss doesn't end a couple's long-term loss
+  period: 2025
+  input:
+    people:
+      head:
+        age: {2024: 69, 2025: 70}
+        real_estate_taxes: 800
+        own_long_term_capital_loss_carryover: {2024: 7_500}
+        long_term_capital_gains: {2024: 1_000, 2025: 0}
+      spouse:
+        age: {2024: 69, 2025: 70}
+        long_term_capital_gains: {2024: -8_500, 2025: 0}
+        own_short_term_capital_loss_carryover: {2025: 0}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      couple: {members: [head, spouse]}
+    households:
+      couple: {members: [head, spouse], state_code: AZ}
+  output:
+    # Schedule 2: 5,501 and up -> 0.
+    az_property_tax_credit: 0
+
+# 26 U.S.C. 1212(b)(1)(A): gains took the 7,500 of long-term loss up, and
+# 3,500 - 1,000 = 2,500 of short-term loss is left.
+- name: A short-term loss replaces the long-term one that gains took up
+  period: 2025
+  input:
+    people:
+      owner:
+        age: {2024: 69, 2025: 70}
+        real_estate_taxes: 800
+        own_long_term_capital_loss_carryover: {2024: 7_500}
+        long_term_capital_gains: {2024: 1_000, 2025: 0}
+        short_term_capital_gains: {2024: -3_500, 2025: 0}
+        own_short_term_capital_loss_carryover: {2025: 2_500}
+    tax_units:
+      owner: {members: [owner]}
+    households:
+      owner: {members: [owner], state_code: AZ}
+  output:
+    az_property_tax_credit_capital_gains: 2_500
+    # Schedule 1: 2,451 to under 2,551 -> 323.
+    az_property_tax_credit: 323
+
+- name: Gains and a carryover entered for an earlier year only stay together
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains:
+          2024: -3_000
+        own_short_term_capital_loss_carryover:
+          2024: 3_000
+    tax_units:
+      owner: {members: [owner]}
+    households:
+      owner: {members: [owner], state_code: AZ}
+  output:
+    # Both project with the same index, so they still offset.
+    az_property_tax_credit_capital_gains: 0
+    az_property_tax_credit: 502
+
 # ARS 43-1072(A)(3)(a): the credit ends at household income of $3,751 for a
 # claimant living alone. The first seven reach exactly $3,751.00 in different
 # ways, and the last has a cent less.
