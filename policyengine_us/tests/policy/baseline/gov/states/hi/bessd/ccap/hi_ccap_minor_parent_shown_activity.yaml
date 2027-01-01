@@ -602,3 +602,141 @@
         farm_operations_income: -0.01
   # Losses and invalid negative time do not establish activity, 12 x $450.
   output: {hi_child_care_subsidies: 5_400.0000}
+
+# HAR 17-798.3-9(b)(3)(D) and (I). Each entry alone shows study, so
+# both bills qualify for 12 x ($600 + $600) with no family fee.
+- name: Postsecondary study through a SNAP work incentive program
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &incentive {<<: *minor, is_snap_work_incentive_student: true}}
+  output: *both
+
+- name: Postsecondary study through SNAP training or work incentive enrollment
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_snap_employment_training_or_work_incentive_student: true}}
+  output: *both
+
+- name: Postsecondary study reported for SNAP
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_snap_higher_ed_student: true}}
+  output: *both
+
+- name: Postsecondary study through federal work-study
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_federal_work_study_participant: true}}
+  output: *both
+
+- name: Postsecondary study through attendance for the American Opportunity Credit
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: {<<: *minor, attends_eligible_educational_institution_for_american_opportunity_credit: true}
+  output: *both
+
+- name: Postsecondary study through half-time enrollment for the American Opportunity Credit
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: {<<: *minor, is_enrolled_at_least_half_time_for_american_opportunity_credit: true}
+  output: *both
+
+- name: Postsecondary study shown by qualified tuition
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, qualified_tuition_expenses: 1_000}}
+  output: *both
+
+- name: Postsecondary study shown by one cent of qualified tuition
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, qualified_tuition_expenses: 0.01}}
+  output: *both
+
+- name: Postsecondary study entries all false or zero
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: &no_study
+        <<: *minor
+        is_snap_work_incentive_student: false
+        is_snap_employment_training_or_work_incentive_student: false
+        is_snap_higher_ed_student: false
+        is_federal_work_study_participant: false
+        attends_eligible_educational_institution_for_american_opportunity_credit: false
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: false
+        qualified_tuition_expenses: 0
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Postsecondary study is not established by negative tuition
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, qualified_tuition_expenses: -0.01}}
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Postsecondary study through work incentive enrollment with unequal bills
+  period: 2026
+  input:
+    <<: *base
+    people:
+      g: {<<: *applicant, employment_income_before_lsr: 23_928}
+      m: *incentive
+      o: {<<: *own, pre_subsidy_childcare_expenses: 3_000}
+      b: {<<: *baby, pre_subsidy_childcare_expenses: 7_800}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+  # $23,928 / 12 = $1,994, no fee. Under (D), pay 12 x ($250 + $650).
+  output: {hi_child_care_subsidies: 10_800.0000}
+
+- name: Postsecondary study before a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *incentive
+      o: *own
+      b: *baby
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+    tax_units: {t: *family, t2: *family2}
+    spm_units: {s: *unit, s2: *unit2}
+    households: {h: *home, h2: *home2}
+  # Only the enrolled minor's home adds the baby's 12 x $600.
+  output: {hi_child_care_subsidies: [14_400.0000, 7_200.0000]}
+
+- name: Postsecondary study after a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+      g: *applicant
+      m: *incentive
+      o: *own
+      b: *baby
+    tax_units: {t2: *family2, t: *family}
+    spm_units: {s2: *unit2, s: *unit}
+    households: {h2: *home2, h: *home}
+  # 12 x $600 first, then 12 x ($600 + $600) under (D).
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000]}

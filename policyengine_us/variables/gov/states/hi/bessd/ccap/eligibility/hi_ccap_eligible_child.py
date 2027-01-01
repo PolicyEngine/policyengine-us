@@ -82,6 +82,16 @@ def minor_parent_left_school(person, period, parameters):
             > 0
         )
         | person("is_snap_employment_training_student", year)
+        | person("is_snap_work_incentive_student", year)
+        | person("is_snap_employment_training_or_work_incentive_student", year)
+        | person("is_snap_higher_ed_student", year)
+        | person("is_federal_work_study_participant", year)
+        | person(
+            "attends_eligible_educational_institution_for_american_opportunity_credit",
+            year,
+        )
+        | person("is_enrolled_at_least_half_time_for_american_opportunity_credit", year)
+        | (person("qualified_tuition_expenses", year) > 0)
         | (person("weekly_snap_work_program_hours", year) > 0)
     )
     # Read the entered variables too. Another home's entry of a calculated
