@@ -140,11 +140,12 @@ class ri_ui(Variable):
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
       add any wages earned after the entry was made, and do not mark the
-      claim's own benefit year as an earlier one. Enter the claim's original
+      claim's own benefit year as an earlier one. Enter the claim's start
+      day as a negative number. The model then keeps last year's
       ri_ui_high_quarter_wages, ri_ui_second_high_quarter_wages and
-      ri_ui_base_period_wages again, all three: unlike the claim history, they
-      grow with incomes when carried over, which can change the weekly benefit
-      amount and the § 28-44-11(b)(1) tests. Enter that year's own
+      ri_ui_base_period_wages, if the new year has no entry for them, and uses
+      last year's minimum wage for the § 28-44-11(b)(1) tests. Without that day
+      the wages grow with incomes, as for a new claim. Enter that year's own
       weeks_unemployed and ri_ui_gross_weekly_earnings too. The earnings also
       grow when carried over, which can lower the payments.
     - With several people in one simulation, once any of them has a value of an

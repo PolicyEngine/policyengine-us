@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class la_ui_weekly_benefit_amount(Variable):
@@ -28,7 +29,7 @@ class la_ui_weekly_benefit_amount(Variable):
 
 
 def weekly_amount(person, period, p):
-    bpw = person("la_ui_base_period_wages", period)
+    bpw = claim_wages(person)("la_ui_base_period_wages", period)
     meets_test = person("la_ui_meets_base_period_test", period)
     # R.S. 23:1592(A): 1/25 of average wages across four quarters,
     # with a fractional dollar rounded down.

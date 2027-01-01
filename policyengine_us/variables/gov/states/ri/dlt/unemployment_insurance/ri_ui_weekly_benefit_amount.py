@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
@@ -23,13 +24,15 @@ class ri_ui_weekly_benefit_amount(Variable):
 
 
 def weekly_amount(person, period, p):
-    high = person("ri_ui_high_quarter_wages", period)
-    second = person("ri_ui_second_high_quarter_wages", period)
+    high = claim_wages(person)("ri_ui_high_quarter_wages", period)
+    second = claim_wages(person)("ri_ui_second_high_quarter_wages", period)
     # § 28-44-6(a)(4), (7): 3.85% of the average of the two highest
     # quarters, rounded down to a whole dollar, within agency limits.
     # Work in whole cents before taking the percentage.
     high_cents = whole_cents(high)
-    remaining = whole_cents(person("ri_ui_base_period_wages", period)) - high_cents
+    remaining = (
+        whole_cents(claim_wages(person)("ri_ui_base_period_wages", period)) - high_cents
+    )
     minimum_second = clip(np.ceil(remaining / 3), 0, high_cents)
     confirmed = person("ri_ui_two_quarters_with_wages", period)
     exact = confirmed & (remaining > 0) & (remaining <= high_cents)

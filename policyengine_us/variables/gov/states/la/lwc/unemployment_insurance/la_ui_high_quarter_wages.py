@@ -7,7 +7,8 @@ class la_ui_high_quarter_wages(Variable):
     highest such wages. la_ui_base_period_wages says which wages to enter and
     which to leave out, including federal service, wages transferred from other
     states and cancelled wages. For a claim that continues past January 1,
-    enter this amount again (la_ui says why). This is a direct input that
+    leave the new year out and enter the day the benefit year began as a
+    negative number (la_ui says why). This is a direct input that
     PolicyEngine cannot derive from annual data.
     """
 

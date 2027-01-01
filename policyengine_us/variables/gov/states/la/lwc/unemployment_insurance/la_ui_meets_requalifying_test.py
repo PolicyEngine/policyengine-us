@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple,
@@ -44,7 +45,7 @@ class la_ui_meets_requalifying_test(Variable):
                 "unemployment_insurance_insured_wages_since_prior_benefit_year", period
             )
         )
-        high = whole_cents(person("la_ui_high_quarter_wages", period))
+        high = whole_cents(claim_wages(person)("la_ui_high_quarter_wages", period))
 
         earnings = whole_cents(person("la_ui_gross_weekly_earnings", period))
         annual = whole_cents(person("la_ui_weekly_benefit_amount", period))

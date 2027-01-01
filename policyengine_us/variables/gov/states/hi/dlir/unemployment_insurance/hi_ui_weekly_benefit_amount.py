@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class hi_ui_weekly_benefit_amount(Variable):
@@ -22,6 +23,6 @@ def weekly_amount(person, period, p):
     # HRS § 383-22(b): one twenty-first of high-quarter wages, computed to
     # the next higher multiple of $1, at least $5 and at most the annual
     # maximum weekly benefit amount.
-    high_quarter_wages = person("hi_ui_high_quarter_wages", period)
+    high_quarter_wages = claim_wages(person)("hi_ui_high_quarter_wages", period)
     rounded_amount = np.ceil(high_quarter_wages / p.divisor)
     return min_(max_(rounded_amount, p.min_amount), p.max_amount)

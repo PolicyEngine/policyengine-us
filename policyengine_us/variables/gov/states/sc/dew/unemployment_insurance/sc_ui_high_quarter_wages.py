@@ -20,9 +20,10 @@ class sc_ui_high_quarter_wages(Variable):
     - Federal service: on a claim based on federal civilian or military
       service, include the service assigned to South Carolina. sc_ui says which
       military amount to enter.
-    - A claim that continues past January 1: enter the same amount again for
-      the new year. Left out, it grows with incomes, which can raise the weekly
-      benefit amount.
+    - For a claim that continues past January 1, leave the new year out, and
+      enter the day the benefit year began as a negative number. The amount
+      then stays as it is. Without that day it grows with incomes, which can
+      raise the weekly benefit amount.
 
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input. It defaults to zero.

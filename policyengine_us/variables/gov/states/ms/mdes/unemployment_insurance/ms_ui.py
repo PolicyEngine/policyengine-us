@@ -148,11 +148,12 @@ class ms_ui(Variable):
       apply: each keeps the last value entered. Set the history inputs to
       false and zero only if no earlier Mississippi year paid benefits.
     - Each calendar year is still worked out on its own. For a claim that
-      continues past January 1, enter ms_ui_high_quarter_wages,
-      ms_ui_base_period_wages and ms_ui_gross_weekly_earnings again: unlike
-      the claim history, they grow with incomes when carried over, which can
-      change the weekly benefit amount and the payments. Enter the new year's
-      own weeks_unemployed too; otherwise it keeps the last number entered.
+      continues past January 1, enter its start day as a negative number. The
+      model then keeps last year's ms_ui_high_quarter_wages and
+      ms_ui_base_period_wages, if the new year has no entry for them. Without
+      that day they grow with incomes, as for a new claim. Enter
+      ms_ui_gross_weekly_earnings again, which grows with incomes too, and the
+      new year's own weeks_unemployed; otherwise it keeps the last number entered.
       Whatever the claim has already used, the model charges a new waiting
       week and gives a new maximum benefit amount. It also applies the new
       year's maximum weekly benefit amount, which has been $235 for benefit

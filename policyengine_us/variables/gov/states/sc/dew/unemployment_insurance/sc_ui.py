@@ -151,10 +151,10 @@ class sc_ui(Variable):
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
-    - Enter sc_ui_high_quarter_wages and sc_ui_base_period_wages again for the
-      new year. Unlike the claim history, they grow with incomes when carried
-      over, which can change the weekly benefit amount and the base-period
-      tests.
+    - Leave sc_ui_high_quarter_wages and sc_ui_base_period_wages out for the new
+      year, for everyone, or enter the same amounts for all. With the claim's
+      start day entered as a negative number, the model keeps last year's.
+      Without it they grow with incomes, as for a new claim.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and sc_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

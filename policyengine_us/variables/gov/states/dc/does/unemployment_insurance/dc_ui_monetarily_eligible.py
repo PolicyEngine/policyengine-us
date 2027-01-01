@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple_as_stored,
     ui_wage_record_fits,
@@ -65,8 +66,8 @@ class dc_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
         meets_test = person("dc_ui_meets_requalifying_test", period)
-        high = person("dc_ui_high_quarter_wages", period)
-        total = person("dc_ui_base_period_wages", period)
+        high = claim_wages(person)("dc_ui_high_quarter_wages", period)
+        total = claim_wages(person)("dc_ui_base_period_wages", period)
         quarters = person("dc_ui_quarters_with_wages", period)
         # § 51-107(c)(2) excludes high-quarter wages above those necessary
         # for the maximum WBA when applying the 1.5-times test.

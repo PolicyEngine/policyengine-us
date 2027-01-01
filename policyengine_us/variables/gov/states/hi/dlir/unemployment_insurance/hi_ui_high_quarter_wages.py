@@ -11,9 +11,10 @@ class hi_ui_high_quarter_wages(Variable):
     based on federal service. Leave out wages already used to establish an
     earlier benefit year (HRS § 383-29(a), last paragraph; HAR § 12-5-23(a)).
 
-    For a claim that continues past January 1, enter the same amount again for
-    the new year. Left out, it grows with incomes, which can raise the weekly
-    benefit amount.
+    For a claim that continues past January 1, leave the new year out, and
+    enter the day the benefit year began as a negative number. The amount then
+    stays as it is. Without that day it grows with incomes, which can raise the
+    weekly benefit amount.
 
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input rather than a computed value; populate it through the

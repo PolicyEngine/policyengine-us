@@ -1,3 +1,4 @@
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wages_left import infer_wages_left
 
 # D.C. Code § 51-107(c)(2) takes out pay received from the end of the earlier base
@@ -17,7 +18,7 @@ def wages_left(person, period, parameters):
     p = parameters(period).gov.states.dc.does.unemployment_insurance
     most_high_quarter = most_high_quarter_wages(p)
     return infer_wages_left(
-        person,
+        claim_wages(person),
         period,
         "dc_ui_base_period_wages",
         "dc_ui_high_quarter_wages",

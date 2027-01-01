@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.dc.does.unemployment_insurance._wages_left import (
     most_high_quarter_wages,
     wages_left,
@@ -36,12 +37,12 @@ class dc_ui_weekly_benefit_amount(Variable):
         total_left, high_left, _ = wages_left(person, period, parameters)
         high_quarter_wages = where(
             meets_test,
-            person("dc_ui_high_quarter_wages", period),
+            claim_wages(person)("dc_ui_high_quarter_wages", period),
             high_left,
         )
         base_period_wages = where(
             meets_test,
-            person("dc_ui_base_period_wages", period),
+            claim_wages(person)("dc_ui_base_period_wages", period),
             total_left,
         )
         # D.C. Code § 51-107(h) rounds the weekly benefit down.

@@ -223,19 +223,18 @@ class dc_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history as it was for the old year, and do not mark the claim's own
       benefit year as an earlier one.
-    - Enter all six wage inputs again for the new year:
-      dc_ui_high_quarter_wages, dc_ui_base_period_wages,
-      dc_ui_quarters_with_wages, dc_ui_high_quarter_wages_after_removal,
-      dc_ui_base_period_wages_after_removal and
-      dc_ui_quarters_with_wages_after_removal. The four in dollars grow with
-      incomes when carried over. That does not change whether the ten times is
+    - Leave the wage inputs out for the new year, or enter the same amounts for
+      everyone. Enter the day the benefit year began as a negative number. The
+      model then keeps last year's amount of each input that has no entry for
+      the new year: dc_ui_high_quarter_wages, dc_ui_base_period_wages and the
+      two of the same names that add "_after_removal". The two counts of
+      quarters keep the last number entered. Without that day the amounts grow
+      with incomes, as for a new claim. That does not change whether the ten times is
       met, but it can change the wage tests with limits in dollars and the weekly
       benefit amount. If the total is less than 1.5 times the highest quarter, the
       difference grows too and can pass $35 or $70. That can cost $1 a week, or at
-      the $70 the whole claim. Entering the wages again avoids it. If only some are
-      entered again, the wages left can grow past the full ones, and the model then
-      refuses the claim.
-      dc_ui_second_high_quarter_wages grows too, but no formula reads it.
+      the $70 the whole claim.
+      dc_ui_second_high_quarter_wages always grows, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and dc_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

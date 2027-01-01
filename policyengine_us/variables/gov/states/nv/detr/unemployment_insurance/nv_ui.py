@@ -146,10 +146,11 @@ class nv_ui(Variable):
       continues past January 1, keep describing the same earlier benefit year,
       add to the total any pay earned after the entry was made, and do not
       mark the claim's own benefit year as an earlier one. Enter
-      nv_ui_high_quarter_wages, nv_ui_base_period_wages and
-      nv_ui_gross_weekly_earnings again: unlike the claim history, they grow
-      with incomes when carried over, which can change the weekly benefit
-      amount and the payments. Enter that year's own weeks_unemployed too.
+      its start day as a negative number. The model then keeps last year's
+      nv_ui_high_quarter_wages and nv_ui_base_period_wages, if the new year has
+      no entry for them. Without that day they grow with incomes, as for a new
+      claim. Enter nv_ui_gross_weekly_earnings again, which grows with incomes
+      too, and that year's own weeks_unemployed.
       Whatever the claim has already used, the model gives a new maximum
       benefit amount and up to 52 weeks in each calendar year, and it applies
       that year's maximum weekly benefit amount.

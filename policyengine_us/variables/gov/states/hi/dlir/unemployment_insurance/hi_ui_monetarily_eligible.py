@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
 )
@@ -47,13 +48,13 @@ class hi_ui_monetarily_eligible(Variable):
         # HRS § 383-22(b) weekly benefit amount: rounded up to a whole dollar,
         # with the $5 minimum and the annual maximum.
         weekly_benefit_amount = person("hi_ui_weekly_benefit_amount", period)
-        base_period_wages = person("hi_ui_base_period_wages", period)
+        base_period_wages = claim_wages(person)("hi_ui_base_period_wages", period)
         quarters_with_wages = person("hi_ui_quarters_with_wages", period)
         meets_wages_test = base_period_wages >= p.wba_multiple * weekly_benefit_amount
         meets_quarters_test = quarters_with_wages >= p.min_quarters_with_wages
         wage_record_fits = ui_wage_record_fits(
             base_period_wages,
-            person("hi_ui_high_quarter_wages", period),
+            claim_wages(person)("hi_ui_high_quarter_wages", period),
             quarters_with_wages=quarters_with_wages,
         )
         meets_requalifying_test = person("hi_ui_meets_requalifying_test", period)

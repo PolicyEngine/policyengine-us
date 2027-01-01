@@ -120,11 +120,11 @@ class la_ui(Variable):
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
       add any wages earned after the entry was made, and do not mark the
-      claim's own benefit year as an earlier one. Enter the claim's original
-      la_ui_high_quarter_wages and la_ui_base_period_wages again: unlike the
-      claim history, they grow with incomes when carried over, which can raise
-      the weekly benefit amount and the amount needed.
-      la_ui_second_high_quarter_wages grows too, but no formula reads it. Also
+      claim's own benefit year as an earlier one. Enter the claim's start
+      day as a negative number. The model then keeps last year's
+      la_ui_high_quarter_wages and la_ui_base_period_wages, if the new year has
+      no entry for them. Without that day they grow with incomes, as for a new
+      claim. la_ui_second_high_quarter_wages always grows, but no formula reads it. Also
       enter the new year's own weeks_unemployed, which otherwise keeps the last
       number entered, and la_ui_gross_weekly_earnings, which grows with incomes
       when carried over, so enter it even if it has not changed.

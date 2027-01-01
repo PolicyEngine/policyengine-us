@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
@@ -23,8 +24,12 @@ class id_ui_max_weeks(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.id.dol.unemployment_insurance.duration
         # Divide whole cents: a float32 ratio can land in the wrong row of the table.
-        base_period_wages = whole_cents(person("id_ui_base_period_wages", period))
-        high_quarter_wages = whole_cents(person("id_ui_high_quarter_wages", period))
+        base_period_wages = whole_cents(
+            claim_wages(person)("id_ui_base_period_wages", period)
+        )
+        high_quarter_wages = whole_cents(
+            claim_wages(person)("id_ui_high_quarter_wages", period)
+        )
         ratio = np.where(
             high_quarter_wages > 0, base_period_wages / high_quarter_wages, 0
         )
