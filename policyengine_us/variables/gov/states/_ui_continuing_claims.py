@@ -3,7 +3,7 @@
 A benefit year usually runs past January 1. State law gives its total benefit and its
 waiting week once for the whole benefit year. So a year that continues an earlier claim
 has to know what the claim was paid before. The helpers here read that from the inputs of
-the year before. Kansas, Montana, New Jersey and Utah use them.
+the year before. Kansas, Montana, New Jersey, South Dakota and Utah use them.
 """
 
 import numpy as np

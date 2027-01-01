@@ -2089,3 +2089,436 @@
       home: {members: [mother, child], state_code: WA}
   output:
     wa_eceap_income_eligible: {2023-01: [true, true]}
+
+- name: A resident joint filer counts even when only the mother is named.
+  period: 2026
+  input:
+    people:
+      parent1: {person_id: 1, age: 35, employment_income: 20_000}
+      child1: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult1: {person_id: 3, age: 40, employment_income: 65_000}
+      parent2: {person_id: 1, age: 35, employment_income: 20_000}
+      child2: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      adult2: {person_id: 3, age: 40, employment_income: 65_000}
+      parent3: {person_id: 1, age: 35, employment_income: 20_000}
+      child3: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult3: {person_id: 3, age: 40, employment_income: 65_000}
+    spm_units:
+      unit1: {members: [parent1, child1, adult1], tanf: 0}
+      unit2: {members: [parent2, child2, adult2], tanf: 0}
+      unit3: {members: [parent3, child3, adult3], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1, adult1], filing_status: JOINT}
+      family2: {members: [parent2, child2, adult2], filing_status: JOINT}
+      family3: {members: [parent3, child3]}
+      other3: {members: [adult3]}
+    households:
+      home1: {members: [parent1, child1, adult1], state_code: WA}
+      home2: {members: [parent2, child2, adult2], state_code: WA}
+      home3: {members: [parent3, child3, adult3], state_code: WA}
+  output:
+    # $85,000 exceeds $42,128.25 for three. On separate returns $20,000 is below $34,103.82 for two.
+    wa_eceap_income_eligible: {2026-01: [false, false, false, false, false, false, false, true, false]}
+    wa_eceap: [0, 0, 0, 0, 0, 0, 0, 15_638, 0]
+
+- name: An adult sibling's railroad annuity brings resources to half of support.
+  period: 2026
+  input:
+    people:
+      parent1: {person_id: 1, age: 35, employment_income: 40_000}
+      child1: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult1: {person_id: 3, age: 20, parent_1_id: 1, care_and_support_costs: 12_000, employment_income: 5_000, railroad_benefits: 999.99}
+      parent2: {person_id: 1, age: 35, employment_income: 40_000}
+      child2: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult2: {person_id: 3, age: 20, parent_1_id: 1, care_and_support_costs: 12_000, employment_income: 5_000, railroad_benefits: 1_000}
+      parent3: {person_id: 1, age: 35, employment_income: 40_000}
+      child3: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult3: {person_id: 3, age: 20, parent_1_id: 1, care_and_support_costs: 12_000, employment_income: 5_000, railroad_benefits: 1_000.01}
+    spm_units:
+      unit1: {members: [parent1, child1, adult1], tanf: 0}
+      unit2: {members: [parent2, child2, adult2], tanf: 0}
+      unit3: {members: [parent3, child3, adult3], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      other1: {members: [adult1]}
+      family2: {members: [parent2, child2]}
+      other2: {members: [adult2]}
+      family3: {members: [parent3, child3]}
+      other3: {members: [adult3]}
+    households:
+      home1: {members: [parent1, child1, adult1], state_code: WA}
+      home2: {members: [parent2, child2, adult2], state_code: WA}
+      home3: {members: [parent3, child3, adult3], state_code: WA}
+  output:
+    # Only $5,999.99 is below half of $12,000. $40,000 passes for three but fails for two.
+    wa_eceap_income_eligible: {2026-01: [false, true, false, false, false, false, false, false, false]}
+
+- name: Verified prior income covers the entire named family.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, pension_income: {2023: 20_000}}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      unit: {members: [parent, child], tanf: {2023: 0, 2024: 0}, wa_eceap_family_income: {2023: 85_000}}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $85,000 exceeds $26,572 even though the only itemized payments are $20,000.
+    wa_eceap_income_eligible: {2024-01: [false, false]}
+
+- name: Prior wages before labor supply response count for the named parent.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, employment_income: 20_000, employment_income_before_lsr: {2023: 85_000}}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, adult], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, false, false]}
+
+- name: Current wages alone fall below the two-person limit.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, employment_income: 20_000}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, adult], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, true, false]}
+
+- name: Current wages alone exceed the two-person limit.
+  period: 2024
+  input:
+    people:
+      parent: {person_id: 1, age: 35, employment_income: 30_000}
+      child: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, adult], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, false, false]}
+
+- name: Prior wages select the lookback only for their own family.
+  period: 2024
+  input:
+    people:
+      parent1: {person_id: 1, age: 35, employment_income: 20_000, employment_income_before_lsr: {2023: 85_000}}
+      child1: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult1: {person_id: 3, age: 40, employment_income: 80_000}
+      parent2: {person_id: 1, age: 35, employment_income: 20_000}
+      child2: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult2: {person_id: 3, age: 40, employment_income: 80_000}
+      parent3: {person_id: 1, age: 35, employment_income: 30_000}
+      child3: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      adult3: {person_id: 3, age: 40, employment_income: 80_000}
+    spm_units:
+      unit1: {members: [parent1, child1, adult1], tanf: 0}
+      unit2: {members: [parent2, child2, adult2], tanf: 0}
+      unit3: {members: [parent3, child3, adult3], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      other1: {members: [adult1]}
+      family2: {members: [parent2, child2]}
+      other2: {members: [adult2]}
+      family3: {members: [parent3, child3]}
+      other3: {members: [adult3]}
+    households:
+      home1: {members: [parent1, child1, adult1], state_code: WA}
+      home2: {members: [parent2, child2, adult2], state_code: WA}
+      home3: {members: [parent3, child3, adult3], state_code: WA}
+  output:
+    # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
+    wa_eceap_income_eligible: {2024-01: [false, false, false, false, true, false, false, false, false]}
+
+- name: A joint filer's spouse counts before excluding a self-supporting adult sibling.
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 35, employment_income: 13_000}
+      b: {person_id: 2, age: 36, employment_income: 12_500}
+      c: {person_id: 3, age: 4, wa_eceap_parent_or_guardian_1_id: 1, parent_2_id: 2}
+      d: {person_id: 4, age: 2, wa_eceap_parent_or_guardian_1_id: 99, wa_eceap_parent_or_guardian_2_id: 1}
+      e: {person_id: 5, age: 20, parent_1_id: 1, employment_income: 90_000, care_and_support_costs: 24_000}
+    marital_units:
+      pair: {members: [a, b]}
+      preschool: {members: [c]}
+      younger: {members: [d]}
+      adult: {members: [e]}
+    tax_units:
+      joint: {members: [a, b, c, d], filing_status: JOINT}
+      separate: {members: [e]}
+    spm_units:
+      family: {members: [a, b, c, d, e], tanf: 0}
+    households:
+      home: {members: [a, b, c, d, e], state_code: WA}
+  output:
+    # PAO-43 and PAO-44 leave four people and $25,500, below both limits.
+    wa_eceap: [0, 0, 15_638, 0, 0]
+    wa_birth_to_three_eceap: [0, 0, 0, 23_645, 0]
+
+- name: A prior railroad annuity selects the year only for a named family.
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 35, railroad_benefits: {2025: 34_103.81, 2026: 0}}
+      b: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      c: {person_id: 3, age: 35, railroad_benefits: {2025: 34_103.82, 2026: 0}}
+      d: {person_id: 4, age: 4, wa_eceap_parent_or_guardian_1_id: 3}
+      e: {person_id: 5, age: 35, railroad_benefits: {2025: 34_103.83, 2026: 0}}
+      f: {person_id: 6, age: 4, wa_eceap_parent_or_guardian_1_id: 5}
+      g: {person_id: 7, age: 35, railroad_benefits: {2025: 78_000, 2026: 0}, employment_income: 85_000}
+      h: {person_id: 8, age: 4}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+      t3: {members: [e, f]}
+      t4: {members: [g, h]}
+    spm_units:
+      s1: {members: [a, b], tanf: 0}
+      s2: {members: [c, d], tanf: 0}
+      s3: {members: [e, f], tanf: 0}
+      s4: {members: [g, h], tanf: 0}
+    households:
+      h1: {members: [a, b], state_code: WA}
+      h2: {members: [c, d], state_code: WA}
+      h3: {members: [e, f], state_code: WA}
+      h4: {members: [g, h], state_code: WA}
+  output:
+    # January's two-person ceiling includes $34,103.82. The last unit uses $85,000.
+    wa_eceap_income_eligible: {2026-01: [true, true, true, true, true, false, false, false]}
+
+- name: Social Security selects the prior year even for zero but a carried benefit does not.
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 70, employment_income: 82_000, social_security_retirement: {2025: 18_000, 2026: 0}}
+      b: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      c: {person_id: 3, age: 45, employment_income: 82_000, social_security_disability_reported: {2025: 0, 2026: 0}}
+      d: {person_id: 4, age: 4}
+      e: {person_id: 5, age: 70, employment_income: 82_000, social_security_retirement: {2024: 18_000}}
+      f: {person_id: 6, age: 4, wa_eceap_parent_or_guardian_1_id: 5}
+      g: {person_id: 7, age: 69, employment_income: 11_000, social_security_retirement: {2025: 43_000, 2026: 0}}
+      h: {person_id: 8, age: 4, wa_eceap_parent_or_guardian_1_id: 7}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+      t3: {members: [e, f]}
+      t4: {members: [g, h]}
+    spm_units:
+      s1: {members: [a, b], tanf: 0}
+      s2: {members: [c, d], tanf: 0}
+      s3: {members: [e, f], tanf: 0}
+      s4: {members: [g, h], tanf: 0}
+    households:
+      h1: {members: [a, b], state_code: WA}
+      h2: {members: [c, d], state_code: WA}
+      h3: {members: [e, f], state_code: WA}
+      h4: {members: [g, h], state_code: WA}
+  output:
+    # Compare $18,000, zero, $82,000 and $43,000 with the two-person limits.
+    wa_eceap: [0, 15_638, 0, 15_638, 0, 0, 0, 0]
+
+- name: Preschool begins using each family's prior wages in July 2021.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: {2020: 12_000, 2021: 89_000}}
+      child: {age: 4}
+    spm_units:
+      family: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_eceap_income_eligible:
+      2021-06: [false, false]
+      2021-07: [true, true]
+      2021-08: [true, true]
+
+- name: Birth to Three begins using each family's prior wages in July 2024.
+  period: 2024
+  input:
+    people:
+      parent: {age: 35, employment_income: {2023: 12_000, 2024: 89_000}}
+      child: {age: 2}
+    spm_units:
+      family: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_birth_to_three_eceap_income_eligible:
+      2024-06: [false, false]
+      2024-07: [true, true]
+      2024-08: [true, true]
+
+- name: A toddler's survivor benefit last year stays out without an age for last year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: {2025: 27_000, 2026: 27_000}}
+      child1: {age: 1, social_security_survivors_reported: {2025: 24_000, 2026: 24_000}}
+      parent2: {age: 35, employment_income: {2025: 27_000, 2026: 27_000}, social_security_survivors_reported: {2025: 24_000, 2026: 24_000}}
+      child2: {age: 1}
+      parent3: {age: 35, employment_income: {2025: 28_132, 2026: 28_132}}
+      child3: {age: 1, social_security_survivors_reported: {2025: 24_000, 2026: 24_000}}
+      parent4: {age: 35, employment_income: {2025: 28_133, 2026: 28_133}}
+      child4: {age: 1, social_security_survivors_reported: {2025: 24_000, 2026: 24_000}}
+    spm_units:
+      unit1: {members: [parent1, child1], tanf: 0}
+      unit2: {members: [parent2, child2], tanf: 0}
+      unit3: {members: [parent3, child3], tanf: 0}
+      unit4: {members: [parent4, child4], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3]}
+      family4: {members: [parent4, child4]}
+    households:
+      home1: {members: [parent1, child1], state_code: WA}
+      home2: {members: [parent2, child2], state_code: WA}
+      home3: {members: [parent3, child3], state_code: WA}
+      home4: {members: [parent4, child4], state_code: WA}
+  output:
+    # PAO-45(4)(h) leaves out a benefit issued to the child, who was a child in
+    # 2025 too. Issued to the parent, it counts: $27,000 + $24,000 = $51,000.
+    # Limits for two: ($15,960 + $5,680) × 1.30 = $28,132 to June and at least
+    # $139,313 × 0.68 × 0.50 = $47,366.42, from October $49,917.44, afterwards.
+    # A full year is $23,645, and July to December is $23,645 × 6 / 12.
+    wa_birth_to_three_eceap_income_eligible:
+      2026-01: [true, true, false, false, true, true, false, false]
+      2026-10: [true, true, false, false, true, true, true, true]
+    wa_birth_to_three_eceap: [0, 23_645, 0, 0, 0, 23_645, 0, 11_822.50]
+
+- name: A named parent's Social Security last year stays out only if the parent was a child.
+  period: 2026
+  input:
+    people:
+      parent1: {person_id: 1, age: 17, employment_income: {2025: 20_000, 2026: 20_000}, social_security_survivors: {2025: 10_000, 2026: 10_000}}
+      child1: {person_id: 2, age: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      parent2: {person_id: 1, age: {2025: 18, 2026: 19}, employment_income: {2025: 20_000, 2026: 20_000}, social_security_survivors: {2025: 10_000, 2026: 10_000}}
+      child2: {person_id: 2, age: 1, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      unit1: {members: [parent1, child1], tanf: 0}
+      unit2: {members: [parent2, child2], tanf: 0}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+    households:
+      home1: {members: [parent1, child1], state_code: WA}
+      home2: {members: [parent2, child2], state_code: WA}
+  output:
+    # $20,000 is below $28,132 for two, and $20,000 + $10,000 is above it.
+    wa_birth_to_three_eceap_income_eligible: {2026-01: [true, true, false, false]}
+
+- name: A resident spouse on a separate return counts when the child names one parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {person_id: 1, age: 30, own_children_in_household: 1, employment_income: {2025: 15_200, 2026: 76_000}}
+      spouse1: {person_id: 2, age: 31, own_children_in_household: 1, employment_income: {2025: 79_000, 2026: 79_000}}
+      child1: {person_id: 3, age: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      parent2: {person_id: 1, age: 30, own_children_in_household: 1, employment_income: {2025: 15_200, 2026: 76_000}}
+      spouse2: {person_id: 2, age: 31, own_children_in_household: 1, employment_income: {2025: 20_316, 2026: 79_000}}
+      child2: {person_id: 3, age: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      parent3: {person_id: 1, age: 30, own_children_in_household: 1, employment_income: {2025: 15_200, 2026: 76_000}}
+      spouse3: {person_id: 2, age: 31, own_children_in_household: 1, employment_income: {2025: 20_317, 2026: 79_000}}
+      child3: {person_id: 3, age: 1, wa_eceap_parent_or_guardian_1_id: 1}
+    marital_units:
+      couple1: {members: [parent1, spouse1]}
+      single1: {members: [child1]}
+      couple2: {members: [parent2, spouse2]}
+      single2: {members: [child2]}
+      couple3: {members: [parent3, spouse3]}
+      single3: {members: [child3]}
+    tax_units:
+      family1: {members: [parent1, child1], filing_status: SEPARATE}
+      other1: {members: [spouse1], filing_status: SEPARATE}
+      family2: {members: [parent2, child2], filing_status: SEPARATE}
+      other2: {members: [spouse2], filing_status: SEPARATE}
+      family3: {members: [parent3, child3], filing_status: SEPARATE}
+      other3: {members: [spouse3], filing_status: SEPARATE}
+    spm_units:
+      unit1: {members: [parent1, spouse1, child1], tanf: 0}
+      unit2: {members: [parent2, spouse2, child2], tanf: 0}
+      unit3: {members: [parent3, spouse3, child3], tanf: 0}
+    households:
+      home1: {members: [parent1, spouse1, child1], state_code: WA}
+      home2: {members: [parent2, spouse2, child2], state_code: WA}
+      home3: {members: [parent3, spouse3, child3], state_code: WA}
+  output:
+    # PAO-42(1)(a) and PAO-44(1) count both parents, a stepparent included. Limits
+    # for three: ($15,960 + 2 × $5,680) × 1.30 = $35,516 to June and $139,313 ×
+    # 0.84 × 0.50 = $58,511.46 or more afterwards. $15,200 + $79,000 = $94,200
+    # is above both, $15,200 + $20,316 = $35,516 meets the first, and $35,517
+    # only passes from July: $23,645 × 6 / 12 = $11,822.50.
+    wa_birth_to_three_eceap: [0, 0, 0, 0, 0, 23_645, 0, 0, 11_822.50]
+
+- name: A family size that covers everybody keeps last year's verified total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {person_id: 1, age: 45, employment_income: {2025: 15_000, 2026: 86_000}}
+      child1: {person_id: 2, age: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 3}
+      grown1: {person_id: 3, age: 20, care_and_support_costs: 14_000}
+      parent2: {person_id: 1, age: 45, employment_income: {2025: 15_000, 2026: 86_000}}
+      child2: {person_id: 2, age: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 3}
+      grown2: {person_id: 3, age: 20, care_and_support_costs: 14_000}
+      parent3: {person_id: 1, age: 45, employment_income: {2025: 15_000, 2026: 86_000}}
+      child3: {person_id: 2, age: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 3}
+      grown3: {person_id: 3, age: 20, care_and_support_costs: 14_000}
+      parent4: {person_id: 1, age: 45, employment_income: {2025: 15_000, 2026: 86_000}}
+      child4: {person_id: 2, age: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2}
+      grown4: {person_id: 3, age: 20, care_and_support_costs: 14_000}
+    spm_units:
+      unit1: {members: [parent1, child1, grown1], tanf: 0, wa_eceap_family_income: {2025: 86_000}}
+      unit2: {members: [parent2, child2, grown2], tanf: 0, wa_eceap_family_income: {2025: 35_516}}
+      unit3: {members: [parent3, child3, grown3], tanf: 0, wa_eceap_family_income: {2025: 35_517}}
+      unit4: {members: [parent4, child4, grown4], tanf: 0, wa_eceap_family_income: {2025: 86_000}}
+    tax_units:
+      family1: {members: [parent1, child1]}
+      other1: {members: [grown1]}
+      family2: {members: [parent2, child2]}
+      other2: {members: [grown2]}
+      family3: {members: [parent3, child3]}
+      other3: {members: [grown3]}
+      family4: {members: [parent4, child4]}
+      other4: {members: [grown4]}
+    households:
+      home1: {members: [parent1, child1, grown1], state_code: WA}
+      home2: {members: [parent2, child2, grown2], state_code: WA}
+      home3: {members: [parent3, child3, grown3], state_code: WA}
+      home4: {members: [parent4, child4, grown4], state_code: WA}
+  output:
+    # A size of three covers the parent, the child and the 20-year-old, so the
+    # verified total counts, not the $15,000 of wages: $86,000 is above
+    # $58,511.46, $35,516 meets the limit to June and $35,517 only passes from
+    # July, $23,645 × 6 / 12. A size of two leaves the 20-year-old out, and the
+    # parent's $15,000 is below $28,132 for two.
+    wa_birth_to_three_eceap: [0, 0, 0, 0, 23_645, 0, 0, 11_822.50, 0, 0, 23_645, 0]
