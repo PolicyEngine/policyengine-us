@@ -21,6 +21,9 @@ class ma_eaedc_net_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         counted = counted_people(person, period)
-        other_income = unearned_and_deemed_income(person, period, parameters, counted)
+        separate = person("ma_eaedc_separate_applicant", period)
+        other_income = unearned_and_deemed_income(
+            spm_unit, period, parameters, counted, separate
+        )
         earned = spm_unit("ma_eaedc_countable_earned_income", period)
-        return earned + spm_unit.sum(where(counted, other_income, 0))
+        return earned + other_income

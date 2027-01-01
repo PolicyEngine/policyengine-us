@@ -1028,3 +1028,158 @@
     # 704.335: ($3,600 + $600) / 12 - $294.10 = $55.90.
     ma_eaedc_deemed_spouse_income: [55.9000, 0]
     ma_eaedc: 385.2000
+
+- name: EAEDC pooled child support across counted members
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &support_people
+      a: &guardian26 {age: 40, rent: 12_000}
+      b: &ward26
+        age: 6
+        is_tafdc_related_to_head_or_spouse: false
+        ma_eaedc_caretaker_custody_eligible: true
+      c: {<<: *guardian26, child_support_received: 599.88}
+      d: *ward26
+      e: {<<: *guardian26, child_support_received: 600}
+      f: *ward26
+      g: {<<: *guardian26, child_support_received: 600.12}
+      h: *ward26
+      i: {<<: *guardian26, child_support_received: 3600}
+      j: *ward26
+      k: *guardian26
+      l: {<<: *ward26, child_support_received: 600}
+      m: {age: 70, ssi_countable_resources: 5000, child_support_received: 600}
+      n: {<<: *guardian26, child_support_received: 720}
+      o: *ward26
+      p: *ward26
+      q: {<<: *guardian26, child_support_received: 480}
+      r: {<<: *ward26, child_support_received: 240}
+    tax_units: &support_units
+      none: &no_support {members: [a, b]}
+      below: &below_support {members: [c, d]}
+      limit: &at_support {members: [e, f]}
+      above: &above_support {members: [g, h]}
+      high: &high_support {members: [i, j]}
+      ward: &ward_support {members: [k, l]}
+      alone: &alone_support {members: [m]}
+      two: &two_support {members: [n, o, p]}
+      split: &split_support {members: [q, r]}
+    spm_units: *support_units
+    households:
+      none: &home_none {<<: *no_support, state_code: MA}
+      below: &home_below {<<: *below_support, state_code: MA}
+      limit: &home_limit {<<: *at_support, state_code: MA}
+      above: &home_above {<<: *above_support, state_code: MA}
+      high: &home_high {<<: *high_support, state_code: MA}
+      ward: &home_ward {<<: *ward_support, state_code: MA}
+      alone: &home_alone {<<: *alone_support, state_code: MA}
+      two: &home_two {<<: *two_support, state_code: MA}
+      split: &home_split {<<: *split_support, state_code: MA}
+  output:
+    # 704.250(GG), arrangement A. $0, $49.99 and $50 on either member
+    # leave 12 x $573.90. At $50.01 and $300 subtract 12 x $0.01 and
+    # 12 x $250. Alone: 12 x ($441.10 - $50). Two wards: $60 < 2 x $50,
+    # so 12 x $706.70. Split: 12 x ($573.90 - ($40 + $20 - $50)).
+    ma_eaedc: [6886.8000, 6886.8000, 6886.8000, 6886.6800, 3886.8000,
+               6886.8000, 4693.2000, 8480.4000, 6766.8000]
+
+- name: EAEDC pooled child support in reverse household order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *support_people
+    tax_units: &reverse_support_units
+      split: *split_support
+      two: *two_support
+      alone: *alone_support
+      ward: *ward_support
+      high: *high_support
+      above: *above_support
+      limit: *at_support
+      below: *below_support
+      none: *no_support
+    spm_units: *reverse_support_units
+    households:
+      split: *home_split
+      two: *home_two
+      alone: *home_alone
+      ward: *home_ward
+      high: *home_high
+      above: *home_above
+      limit: *home_limit
+      below: *home_below
+      none: *home_none
+  output:
+    # Same 12 monthly grants in reverse: $563.90, $706.70, $391.10,
+    # $573.90, $323.90, $573.89 and three at $573.90.
+    ma_eaedc: [6766.8000, 8480.4000, 4693.2000, 6886.8000, 3886.8000,
+               6886.6800, 6886.8000, 6886.8000, 6886.8000]
+
+- name: EAEDC pooled child support at the second child and age limits
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &support_limits
+    people:
+      a: &under_two {<<: *guardian26, child_support_received: 1199.88}
+      b: *ward26
+      c: &sibling17
+        <<: *ward26
+        age: 17
+        parent_1_id: 91
+        is_tax_unit_dependent: true
+      d: &at_two {<<: *guardian26, child_support_received: 1200}
+      e: *ward26
+      f: *sibling17
+      g: &over_two {<<: *guardian26, child_support_received: 1200.12}
+      h: *ward26
+      i: *sibling17
+      j: *at_two
+      k: &linked_ward {<<: *ward26, parent_1_id: 91}
+      l: &sibling18 {<<: *sibling17, age: 18}
+      m: *at_two
+      n: *linked_ward
+      o: &sibling19 {<<: *sibling17, age: 19}
+    tax_units: &limit_units
+      one: {members: &limit_one [a, b, c]}
+      two: {members: &limit_two [d, e, f]}
+      three: {members: &limit_three [g, h, i]}
+      four: {members: &limit_four [j, k, l]}
+      five: {members: &limit_five [m, n, o]}
+    spm_units: *limit_units
+    households:
+      one: {members: *limit_one, state_code: MA}
+      two: {members: *limit_two, state_code: MA}
+      three: {members: *limit_three, state_code: MA}
+      four: {members: *limit_four, state_code: MA}
+      five: {members: *limit_five, state_code: MA}
+  output:
+    # At 17 both children qualify. Subtract only the excess over 2 x $50
+    # from $706.70 for 12 months ($99.99, $100, $100.01). At 18 and 19
+    # the sibling remains in the unit but only $50 of $100 is excluded.
+    ma_eaedc: [8480.4000, 8480.4000, 8480.2800, 7880.4000, 7880.4000]
+
+- name: EAEDC pooled child support limits in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *support_limits
+    people:
+      a: *at_two
+      b: *linked_ward
+      c: *sibling19
+      d: *at_two
+      e: *linked_ward
+      f: *sibling18
+      g: *over_two
+      h: *ward26
+      i: *sibling17
+      j: *at_two
+      k: *ward26
+      l: *sibling17
+      m: *under_two
+      n: *ward26
+      o: *sibling17
+  output:
+    # 12 x ($706.70 less $50, $50, $0.01, $0 and $0 respectively).
+    ma_eaedc: [7880.4000, 7880.4000, 8480.2800, 8480.4000, 8480.4000]
