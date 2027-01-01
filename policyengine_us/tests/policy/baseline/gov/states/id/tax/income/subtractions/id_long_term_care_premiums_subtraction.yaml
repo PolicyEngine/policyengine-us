@@ -376,3 +376,111 @@
       home: *family_home
   output:
     id_long_term_care_premiums_subtraction: [0.0000, 1_000.0000]
+
+- name: Mixed returns - joint deduction before an entered eligible premium
+  # Line 15 leaves 4,000 - 4,000 for the couple and all 4,000 for the single filer.
+  period: 2025
+  input:
+    people:
+      owner: *owner
+      spouse: &covered_spouse {<<: *insured, long_term_health_insurance_premiums: 4_000}
+      single: &single
+        age: 62
+        employment_income: 40_000
+        long_term_health_insurance_premiums: 4_000
+        eligible_long_term_care_premiums: 4_000
+    tax_units:
+      joint: &joint_unit {members: [owner, spouse], self_employed_health_insurance_ald: 4_000}
+      individual: &single_unit {members: [single]}
+    households:
+      home: &couple_home {members: [owner, spouse], state_code: ID}
+      second: &single_home {members: [single], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: [0.0000, 4_000.0000]
+
+- name: Mixed returns - joint deduction after an entered eligible premium
+  # The single filer keeps 4,000. The couple already deducted all 4,000.
+  period: 2025
+  input:
+    people:
+      single: *single
+      owner: *owner
+      spouse: *covered_spouse
+    tax_units:
+      individual: *single_unit
+      joint: *joint_unit
+    households:
+      second: *single_home
+      home: *couple_home
+  output:
+    id_long_term_care_premiums_subtraction: [4_000.0000, 0.0000]
+
+- name: Mixed returns - dependent parent before entered business income
+  # Section 63-3022Q excludes the parent's 8,200, leaving the filer's
+  # 1,000. The other owner paid no premium.
+  period: 2025
+  input:
+    people:
+      filer: *payer
+      parent: *parent
+      other: &business_income {age: 50, total_self_employment_income: 50_000}
+    tax_units:
+      unit: *family_unit
+      business: *other_unit
+    households:
+      home: *family_home
+      second: *other_home
+  output:
+    id_long_term_care_premiums_subtraction: [1_000.0000, 0.0000]
+
+- name: Mixed returns - dependent parent after entered business income
+  # The owner paid nothing. Only the filer's 1,000 qualifies on the family return.
+  period: 2025
+  input:
+    people:
+      other: *business_income
+      filer: *payer
+      parent: *parent
+    tax_units:
+      business: *other_unit
+      unit: *family_unit
+    households:
+      second: *other_home
+      home: *family_home
+  output:
+    id_long_term_care_premiums_subtraction: [0.0000, 1_000.0000]
+
+- name: Mixed returns - dependent parent before an entered eligible premium
+  # The parent paid the 8,200. Each filer keeps their own premium under
+  # section 63-3022Q, respectively 1,000 and 4,000.
+  period: 2025
+  input:
+    people:
+      filer: *payer
+      parent: *parent
+      single: *single
+    tax_units:
+      unit: *family_unit
+      individual: *single_unit
+    households:
+      home: *family_home
+      second: *single_home
+  output:
+    id_long_term_care_premiums_subtraction: [1_000.0000, 4_000.0000]
+
+- name: Mixed returns - dependent parent after an entered eligible premium
+  # The single filer keeps 4,000 and the family keeps 9,200 - 8,200.
+  period: 2025
+  input:
+    people:
+      single: *single
+      filer: *payer
+      parent: *parent
+    tax_units:
+      individual: *single_unit
+      unit: *family_unit
+    households:
+      second: *single_home
+      home: *family_home
+  output:
+    id_long_term_care_premiums_subtraction: [4_000.0000, 1_000.0000]

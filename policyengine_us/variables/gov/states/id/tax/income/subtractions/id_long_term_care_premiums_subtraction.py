@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.self_employed_health_insurance_ald_person import (
     form_7206_line_14,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class id_long_term_care_premiums_subtraction(Variable):
@@ -30,12 +33,40 @@ class id_long_term_care_premiums_subtraction(Variable):
         # deducts the premium as self-employed is its payer.
         # Another household's entry can turn a blank deduction into zero.
         # Check whether Form 7206 also covers more than medical premiums.
-        form_care = form_7206_line_14(person, period) - person(
-            "self_employed_health_insurance_premiums", period
-        )
-        counted = filer | ((own_care <= 0) & (form_care <= 0))
+        medical_premiums = person("self_employed_health_insurance_premiums", period)
+        form_care = form_7206_line_14(person, period) - medical_premiums
         # Line 11 includes the full premium, even above the federal age limit.
         premiums = person("long_term_health_insurance_premiums", period)
+        # Another return can leave a zero in place of a calculated amount.
+        # Preserve explicit zeros and restore only missing entries.
+        limits = parameters(period).gov.irs.deductions.itemized.medical
+        limit = limits.long_term_care_premium_limit.calc(
+            person("age", period), right=True
+        )
+        care_name = "eligible_long_term_care_premiums"
+        stored = person(care_name, period)
+        own_eligible = where(
+            reported(person, care_name, period), stored, min_(premiums, limit)
+        )
+        income_name = "total_self_employment_income"
+        profit = add(
+            person, period, ["self_employment_income", "sstb_self_employment_income"]
+        )
+        missing_profit = (
+            (profit > 0)
+            & (person(income_name, period) == 0)
+            & ~reported(person, income_name, period)
+        )
+        # When only the premium is missing, Form 7206 line 13 still gives
+        # the earned income available after business deductions.
+        earned = person("self_employed_health_insurance_earned_income_limit", period)
+        own_business = (
+            person("is_self_employed", period)
+            & (own_eligible > 0)
+            & (missing_profit | (stored == 0))
+            & (where(missing_profit, profit, earned) > medical_premiums)
+        )
+        counted = filer | ~((own_care > 0) | (form_care > 0) | own_business)
         paid = tax_unit.sum(premiums * counted)
 
         # Line 14. Allocate the filers' deduction to medical premiums first,
@@ -45,9 +76,7 @@ class id_long_term_care_premiums_subtraction(Variable):
         filer_care = min_(
             tax_unit.sum(own_care * filer), max_(0, deduction - medical_parts)
         )
-        eligible = tax_unit.sum(
-            person("eligible_long_term_care_premiums", period) * counted
-        )
+        eligible = tax_unit.sum(own_eligible * counted)
         # An entered deduction can also take the spouse's or a dependent's
         # premiums after both filers' medical premiums.
         pooled_medical = tax_unit("itemized_medical_expenses_excluded_premiums", period)
