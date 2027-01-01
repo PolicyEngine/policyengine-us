@@ -41,12 +41,15 @@ class nm_ccap_income_eligible(Variable):
             people_who_count(spm_unit.members, period, for_family_size=True)
         )
         state_group = spm_unit.household("state_group_str", period.this_year)
-        guideline = fpg(size, state_group, period.this_year, parameters) / 12
+        guideline = fpg(size, state_group, period.this_year, parameters)
         enrolled = spm_unit("nm_ccap_enrolled", period)
         income_limit = guideline * where(
             enrolled, p.fpl_limit.continuation, p.fpl_limit.initial
         )
-        fpl_eligible = countable_income <= income_limit
+        # Compare annual cents. Dividing the guideline before applying
+        # the continuation rate can put the inclusive limit below income.
+        income_cents = np.rint(countable_income.astype(np.float64) * 12 * 100)
+        fpl_eligible = income_cents <= np.rint(income_limit * 100)
         # 8.15.2.9.D Priority 2 (8.9.3.9.D from 2022-11-01): families
         # transitioning off TANF need not meet the income test.
         # is_tanf_enrolled is a bare input that breaks the CCAP <-> TANF

@@ -395,3 +395,43 @@
   output:
     nm_ccap_income_eligible: {2024-01: [true, false]}
     nm_ccap: {2024-01: [700.0000, 0.0000]}
+
+- name: Case 21, enrolled parent and child at the continuation limit and one cent above.
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &continuation
+    people:
+      p: &exact {<<: *unlinked, employment_income: 43550.00}
+      c: *child
+      p0: &over {<<: *unlinked, employment_income: 43550.01}
+      c0: *child
+    tax_units:
+      family: {members: [p, c]}
+      family0: {members: [p0, c0]}
+    marital_units:
+      p: {members: [p]}
+      c: {members: [c]}
+      p0: {members: [p0]}
+      c0: {members: [c0]}
+    spm_units:
+      first: {<<: *unit, members: [p, c], nm_ccap_enrolled: true}
+      second: {<<: *unit, members: [p0, c0], nm_ccap_enrolled: true}
+    households:
+      first: {members: [p, c], state_code: NM}
+      second: {members: [p0, c0], state_code: NM}
+  # 8.15.2.12: 2.5 x (12,880 + 4,540) = 43,550.00 inclusive.
+  # At the limit pay 12 x min(700, 12,000 / 12). One cent above pays zero.
+  output:
+    nm_ccap_income_eligible: {2021-01: [true, false]}
+    nm_child_care_subsidies: [8400.0000, 0.0000]
+
+- name: Case 22, enrolled parent one cent over precedes the family at the limit.
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *continuation
+    people: {p: *over, c: *child, p0: *exact, c0: *child}
+  # Only the second family meets 2.5 x 17,420 and receives 12 x 700.
+  output:
+    nm_ccap_income_eligible: {2021-01: [false, true]}
+    nm_child_care_subsidies: [0.0000, 8400.0000]
