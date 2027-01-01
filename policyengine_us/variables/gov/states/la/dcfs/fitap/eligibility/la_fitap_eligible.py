@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._newest_entry import newest_entry
+from policyengine_us.variables.gov.states.la.dcfs.fitap.income.la_fitap_countable_income import (
+    fitap_military_pension,
+)
 from policyengine_us.variables.gov.states.la.dcfs.fitap.la_fitap_flat_grant import (
     _flat_grant_for_size,
 )
@@ -98,6 +101,7 @@ def _has_caretaker_of_ssi_children(spm_unit, period, parameters, child, on_ssi):
         period,
         ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
     )
+    income = income + fitap_military_pension(person, period) / MONTHS_IN_YEAR
     support = add(person, period, ["child_support_received"])
     p = parameters(period).gov
     if not p.states.la.dcfs.fitap.income.exclude_ssi_recipient_income:
