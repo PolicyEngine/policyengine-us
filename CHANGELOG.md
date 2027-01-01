@@ -1,3 +1,56 @@
+## [2.306.41] - 2027-01-01
+
+### Fixed
+
+- Apply SSI citizenship or qualifying noncitizen requirements and the individual SSI resource limit to South Carolina Optional State Supplementation applicants who do not receive SSI. T status counts like refugee status. A permanent resident needs no 40 quarters of work if the resident, the spouse or a dependent child's parent is entered as on active duty or counts as a veteran. The model doesn't test the certification and the time limit that SSI has for trafficking victims, or the honorable discharge and minimum service that it asks of veterans. A resident who fails them should enter `is_ssi_qualified_noncitizen` as false.
+- For Michigan filers born before 1946, the retirement deduction now also counts a pension entered only as the total `taxable_pension_income`. The limit of the senior investment deduction falls by the retirement deduction that a return enters in `mi_pension_benefit` or, without an entry, by the calculated one. When only some returns enter `mi_pension_benefit`, calculate the other returns' deductions separately. If another return enters `taxable_pension_income` or `taxable_retirement_distributions`, a pension or withdrawal can be missing from a return's federal income, and a calculated retirement deduction then leaves it out. Filers of 67 or older who were born after 1945 can still subtract such an amount through the standard deduction, and an entered `mi_pension_benefit` is subtracted as entered. A 73-year-old with $34,000 of wages and a $30,000 private pension in 2017 owes $1,275 before credits, alone and beside such a return.
+  For Michigan filers born from 1946 through 1952, the deduction against all income starts when the older spouse reaches 67. Before that, they can deduct up to $20,000 of retirement and pension benefits ($40,000 on a joint return), and $15,000 more for each spouse with benefits from work outside Social Security. This affects tax years before 2019.
+  Michigan filers born after 1952 get the deduction against all income only from the age of 67, also in tax years before 2020 and after 2026.
+  Identify the 2017 Michigan homestead property tax credit form lines that specify the credit cap.
+  Take 3.5 percent of household resources instead of 3.2 percent from the property tax in Michigan's homestead credit for older and disabled claimants with more than $6,000 of resources for tax years before 2018. Count deaf and blind claimants as disabled. A 73-year-old homeowner with $20,000 of household resources and $1,500 of property tax gets $800 instead of $860 for 2017.
+
+
+## [2.306.40] - 2027-01-01
+
+### Fixed
+
+- Missouri's child care subsidy now deducts health premiums entered in parts from September 2017, raising aid for 2026 from $0 to $20,400 for a new applicant earning $34,500 and paying $3,000 in premiums. Orange County General Relief does the same from February 2022, raising aid for 2026 from $0 to $660 for a worker earning $6,000 and paying $1,200 in premiums, and leaves out people who get only California's supplement to SSI. Energy assistance in North Dakota from 2026 now also deducts premiums entered only as other health insurance premiums. A family's entered monthly income no longer makes other families in the same calculation eligible for Missouri's child care subsidy.
+- Kansas child care aid now counts the entered partner of a parent who heads the household. From January 2026 a retired grandmother who lives with them can then be left out of the family. In one example with $48,000 of wages and $7,200 of care costs, the aid rises from $0 to $5,792 a year. The partner now also has to work 20 hours a week if the parent claims them as a dependent. A family that got $7,200 gets $0 if that partner doesn't work.
+
+
+## [2.306.39] - 2027-01-01
+
+### Fixed
+
+- An `age_in_month` entered for one person no longer changes the limit on deductible care for other people in Arizona cash assistance. Before, a child of four without an entry counted as a newborn and had the limit of $200 a month instead of $175.
+
+
+## [2.306.38] - 2027-01-01
+
+### Fixed
+
+- In 2026, a Texas nursing home resident on Medicare with a $12,000 pension and a spouse earning $40,000 at home now gets $2,434.80 a year in premium help instead of $0. If the spouse at home is on Medicare too, the resident's own income still decides, against the limit for one person. If Medicaid pays for a single Texas resident's care all year, the Qualifying Individual group closes, and annual help falls from $2,434.80 to $0 with a $20,280 pension. In Florida and the other states that buy Part B for every group of their Medicaid plan, the state now pays the standard premium of residents whose care Medicaid pays, whatever their income. The payment starts in the second month after the first month on Medicaid, or goes on without a gap if a savings program paid before. In 2026 a single Florida resident with a $28,200 pension owes $1,623.20 instead of $2,434.80 if Medicaid pays for the care from July, and still owes $2,434.80 if it pays only from December. Care entered only from January counts as care that began in January. Medicaid that rests only on a federal demonstration isn't part of a state's Medicaid plan, but the model can't tell it apart. Residents keep Extra Help with prescription drug costs through Medicaid.
+- When one spouse lives in a medical facility and the other at home, Medicare Savings Programs now count only the own income of the spouse at home too, with a separate income exclusion and the limit for one person. In 2026 a Pennsylvania couple with pensions of $15,000 and $12,000 and high medical bills pays nothing for Part B instead of $4,869.60 if the spouse with $12,000 is in care all year, and still pays $4,869.60 if both remain home. If a move during the year brings one of them into the Qualified Medicare Beneficiary group, its payments start in the month after, unless a Medicare Savings Program paid already. The entry `ssi_temporary_institutionalization_applies` keeps a couple together during a temporary stay. Clarified that exactly 120% of poverty enters the federal QI income band only when neither QMB nor SLMB covers it. In 2026, $19,392 of pension less $240 falls in Vermont QMB, Washington SLMB and Texas QI.
+
+
+## [2.306.37] - 2027-01-01
+
+### Fixed
+
+- Fix Pennsylvania’s single Property Tax/Rent Rebate for spouses sharing a home on separate returns. In 2026, spouses who split $4,200 of rent and had the same six assistance months, with $2,100 of that rent in them, get $420 instead of $0. Two $1,000 claims become one $1,000 rebate if the spouses are listed in one marital unit or `cohabitating_spouses` is true, and their claim incomes are equal, only one is within the limit, or one is named as the claimant. A 64-year-old paying rent with a 65-year-old spouse at $43,000 combined income receives $380. Counting sales and wages to the cent restores $380 at exactly $50,080. Gross income or adjusted gross income entered for one return no longer replaces the income counted for another return's rebate. See Taxpayer Relief Act §§1303, 1304(c)(2) and 1305(d)(2), 61 Pa. Code §§401.41, 401.52 and 401.54, 2025 PA-1000 booklet pp. 9, 11 and 22, and 56 Pa.B. 4456.
+  The designated spouse’s own assistance months apply. Without a designation, the only spouse within the income limit claims, and at equal incomes the model assumes the larger qualifying rent. When two separate returns share one claim, a dependent's rent and property tax count only if the dependent lives with the claimant and is under 18 or could be a claimant.
+
+
+## [2.306.36] - 2027-01-01
+
+### Fixed
+
+- From September 2021, Hawaii's child care co-payment uses the same income as the eligibility test for a month that a household leaves blank while another household enters it. In 2026 a mother who earns $38,400 and enters her income for December only gets $4,512 a year instead of $6,976.
+- Louisiana's child care assistance no longer treats another adult in the home as a possible spouse because of an unexplained `own_children_in_household` count when the applicants are married to each other and every child in care names both as parents. In 2026, a couple earning $36,000 with an infant in full-time care receives $17,952 instead of $0 when a former partner without work lives with them and files a separate return. If the couple claims that adult, the adult no longer adds to the household size, so a couple earning $84,000 receives $0 instead of $17,050.
+- A long-term care test no longer sets consumer prices to zero, which policyengine-core 3.65.0 refuses.
+- Maryland TCA now uses `md_tca_monthly_business_receipts` to distinguish wages from business receipts when they vary by month. Enter zero for months without receipts. Blank months share what the reported months leave of the annual receipts. Without annual receipts, they keep the net profit estimate.
+
+
 ## [2.306.35] - 2027-01-01
 
 ### Fixed

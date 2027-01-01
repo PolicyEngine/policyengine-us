@@ -1,6 +1,6 @@
 description: Michigan limits the additional standard deduction to filers of this age or older.  
 values:
-  2017-01-01: 67
+  2012-01-01: 67
 metadata:
   unit: year
   period: year  

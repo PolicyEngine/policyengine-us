@@ -1,0 +1,201 @@
+# MCL 206.30(1)(p) lowers the limit for investment income by the retirement
+# deduction that the filers claim. Filers born before 1946 are in tier one.
+- name: A pension entered only as the total is deducted and lowers the investment limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: &total_head
+        age: 82
+        taxable_interest_income: 42_000
+        taxable_pension_income: 36_000
+      spouse: &spouse
+        age: 71
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MI
+  output:
+    mi_pension_benefit: 36_000
+    # max($0, $29,376 - $36,000) = $0.
+    mi_interest_dividends_capital_gains_deduction: 0
+    # ($78,000 - $36,000 - 2 x $5,800) x 4.25% = $1,292.
+    mi_income_tax: 1_292
+
+- name: The total pension and an IRA withdrawal are both deducted
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        <<: *total_head
+        taxable_ira_distributions: 5_000
+      spouse: *spouse
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MI
+  output:
+    # $36,000 + $5,000 = $41,000.
+    mi_pension_benefit: 41_000
+    mi_interest_dividends_capital_gains_deduction: 0
+    # ($83,000 - $41,000 - $11,600) x 4.25% = $1,292.
+    mi_income_tax: 1_292
+
+- name: A smaller total pension beside a larger IRA withdrawal
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        <<: *total_head
+        taxable_pension_income: 14_688
+        taxable_ira_distributions: 30_000
+      spouse: *spouse
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MI
+  output:
+    # $14,688 + $30,000 = $44,688.
+    mi_pension_benefit: 44_688
+    mi_interest_dividends_capital_gains_deduction: 0
+    # ($86,688 - $44,688 - $11,600) x 4.25% = $1,292.
+    mi_income_tax: 1_292
+
+- name: The total pension around the single investment limit
+  period: 2025
+  input:
+    state_code: [MI, MI, MI, MI]
+    age: [81, 81, 81, 81]
+    dividend_income: [10_000, 10_000, 10_000, 10_000]
+    taxable_pension_income: [14_687, 14_688, 14_689, 0]
+  output:
+    mi_pension_benefit: [14_687, 14_688, 14_689, 0]
+    # The positive part of $14,688 minus the pension, at most $10,000.
+    mi_interest_dividends_capital_gains_deduction: [1, 0, 0, 10_000]
+
+- name: The part of the total in neither public nor private pensions counts within the private cap
+  period: 2025
+  input:
+    state_code: [MI, MI, MI, MI, MI, MI]
+    age: [81, 81, 81, 81, 81, 81]
+    taxable_pension_income: [65_896, 65_897, 65_898, 30_000, 80_000, 15_000]
+    taxable_public_pension_income: [0, 0, 0, 10_000, 70_000, 10_000]
+    taxable_private_pension_income: [0, 0, 0, 5_000, 0, 5_000]
+  output:
+    # The 2025 single cap is $65,897, less public pensions. $10,000 + $5,000 +
+    # $15,000 = $30,000. $70,000 + max($0, $65,897 - $70,000) = $70,000.
+    # Where the parts add up to the total, nothing is added: $15,000.
+    mi_retirement_benefits_deduction_tier_one_amount: [65_896, 65_897, 65_897, 30_000, 70_000, 15_000]
+
+- name: One family enters the total pension and another the private pension
+  period: 2025
+  input:
+    people:
+      total: &total
+        age: 82
+        taxable_interest_income: 42_000
+        taxable_pension_income: 10_000
+      private: &private
+        age: 82
+        taxable_interest_income: 42_000
+        taxable_private_pension_income: 4_000
+    tax_units:
+      a: {members: [total], filing_status: SINGLE}
+      b: {members: [private], filing_status: SINGLE}
+    households:
+      home_a: {members: [total], state_code: MI}
+      home_b: {members: [private], state_code: MI}
+  output:
+    mi_pension_benefit: [10_000, 4_000]
+    # $14,688 - $10,000 = $4,688 and $14,688 - $4,000 = $10,688.
+    mi_interest_dividends_capital_gains_deduction: [4_688, 10_688]
+
+- name: The same two families in the other order
+  period: 2025
+  input:
+    people:
+      private: *private
+      total: *total
+    tax_units:
+      a: {members: [private], filing_status: SINGLE}
+      b: {members: [total], filing_status: SINGLE}
+    households:
+      home_a: {members: [private], state_code: MI}
+      home_b: {members: [total], state_code: MI}
+  output:
+    mi_pension_benefit: [4_000, 10_000]
+    mi_interest_dividends_capital_gains_deduction: [10_688, 4_688]
+
+# A withdrawal from voluntary contributions isn't deductible, and no entry says
+# where the money came from. The filers enter a deduction of $0 themselves.
+- name: Filers who enter that they claim no retirement deduction keep the whole limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: &voluntary
+        age: 82
+        taxable_interest_income: 42_000
+        taxable_401k_distributions: 36_000
+      spouse: *spouse
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        mi_pension_benefit: 0
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 29_376
+    # ($78,000 - $29,376 - $11,600) x 4.25% = $1,573.52.
+    mi_income_tax: 1_573.52
+
+- name: One family's entered retirement deduction doesn't raise another family's limit
+  period: 2025
+  input:
+    people:
+      saver: *voluntary
+      pensioner: &pensioner
+        age: 82
+        taxable_interest_income: 42_000
+        taxable_private_pension_income: 10_000
+    tax_units:
+      a: {members: [saver], filing_status: SINGLE, mi_pension_benefit: 0}
+      b: {members: [pensioner], filing_status: SINGLE}
+    households:
+      home_a: {members: [saver], state_code: MI}
+      home_b: {members: [pensioner], state_code: MI}
+  output:
+    # $14,688 - $0 and $14,688 - $10,000 = $4,688.
+    mi_interest_dividends_capital_gains_deduction: [14_688, 4_688]
+
+- name: The same entered deduction with the families in the other order
+  period: 2025
+  input:
+    people:
+      pensioner: *pensioner
+      saver: *voluntary
+    tax_units:
+      a: {members: [pensioner], filing_status: SINGLE}
+      b: {members: [saver], filing_status: SINGLE, mi_pension_benefit: 0}
+    households:
+      home_a: {members: [pensioner], state_code: MI}
+      home_b: {members: [saver], state_code: MI}
+  output:
+    mi_interest_dividends_capital_gains_deduction: [4_688, 14_688]
