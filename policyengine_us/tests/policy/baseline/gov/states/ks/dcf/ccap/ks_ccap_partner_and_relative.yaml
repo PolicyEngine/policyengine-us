@@ -388,3 +388,79 @@
     people: {mother: *head, man: {<<: *dependent, age: 19}, baby: *baby}
   # A year above the adult threshold both remain subject to the test.
   output: {ks_ccap_is_caretaker: {2026-05: [true, true, false]}}
+
+- name: Case partner - grandmother heads the home but mother cares for the child
+  period: 2026
+  input: &grandmother_home
+    people: &residents
+      grandmother: &host
+        age: 62
+        is_household_head: true
+        weekly_hours_worked_before_lsr: 25
+      man: &guest {<<: *dependent, age: 42}
+      mother: &young {<<: *mother, age: 29, employment_income_before_lsr: 18_150}
+      baby: &young_child {<<: *baby, pre_subsidy_childcare_expenses: 8_964}
+    tax_units: &returns
+      a: {members: [grandmother, man]}
+      b: {members: [mother, baby]}
+    spm_units:
+      a: &young_unit {<<: *care, spm_unit_pre_subsidy_childcare_expenses: 8_964}
+    households: {a: *home}
+  # KEESM 4410 leaves mother and child. F-1 at $18,150 / 12 for two
+  # has no share, so 12 x ($8,964 / 12) = 12 x $747.
+  output: {ks_ccap: 8_964.0000}
+
+- name: Case partner - grandmother earns $36,000 outside the case
+  period: 2026
+  input:
+    <<: *grandmother_home
+    people:
+      grandmother: {<<: *host, age: 60, employment_income_before_lsr: 36_000, weekly_hours_worked_before_lsr: 40}
+      man: {<<: *guest, age: 58}
+      mother: {<<: *mother, employment_income_before_lsr: 24_000}
+      baby: {<<: *baby, pre_subsidy_childcare_expenses: 9_000}
+    spm_units: {a: {<<: *care, spm_unit_pre_subsidy_childcare_expenses: 9_000}}
+  # KEESM 4410 and F-1 at $24,000 / 12 for two, $9,000 / 12 in care.
+  # 4 x ($750 - $58) + 8 x ($750 - $60) = $8,288.
+  output: {ks_ccap: 8_288.0000}
+
+- name: Case partner - grandmother alone cares for the child
+  period: 2026
+  input:
+    people:
+      grandmother: {<<: *host, employment_income_before_lsr: 18_150}
+      man: *guest
+      baby: {<<: *young_child, parent_1_id: 0}
+    tax_units: {a: {members: &kin [grandmother, man, baby]}}
+    spm_units: {a: {<<: *young_unit, members: *kin}}
+    households: {a: {<<: *home, members: *kin}}
+  # KEESM 4410 includes grandmother's partner. Under 2820 he works
+  # 0 < 20 hours, so 12 x $0. Main paid 12 x $747 = $8,964.
+  output: {ks_ccap: 0.0000}
+
+- name: Case partner - grandmother's partner then another mother's partner
+  period: 2026
+  input: &neighbors
+    people: {<<: *residents, parent: *another, companion: *dependent, child: *child}
+    tax_units: {<<: *returns, c: *other_return}
+    spm_units: {a: *young_unit, b: *other_unit}
+    households: {a: *home, b: *other_home}
+  # Only the second partner must work. 12 x $747 and 12 x $0.
+  output: {ks_ccap: [8_964.0000, 0.0000]}
+
+- name: Case partner - another mother's partner then grandmother's partner
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      parent: *another
+      companion: *dependent
+      child: *child
+      grandmother: *host
+      man: *guest
+      mother: *young
+      baby: *young_child
+    spm_units: {a: *other_unit, b: *young_unit}
+    households: {a: *other_home, b: *home}
+  # Only the first partner must work. 12 x $0 and 12 x $747.
+  output: {ks_ccap: [0.0000, 8_964.0000]}
