@@ -24,13 +24,21 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
+        household = person.household.reference_entity
+        name = "ut_homeowner_renter_relief_household_income"
+        entered = reported(household, name, period)
+        if np.all(entered):
+            return tax_unit.value_from_first_person(person.household(name, period))
+
         income = person("ut_homeowner_renter_relief_member_income", period)
         filer = person("is_tax_unit_head_or_spouse", period)
         parent_flag = person("is_parent_of_filer_or_spouse", period)
         flagged = parent_flag | person("is_grandparent_of_filer_or_spouse", period)
         parents = co_resident_parent_indices(person, period)
         if not np.any(flagged | (parents[0] >= 0) | (parents[1] >= 0)):
-            return claimant_income(tax_unit, period, person.household.sum(income))
+            return claimant_income(
+                tax_unit, period, entered, person.household.sum(income)
+            )
 
         # Resolve two generations, keeping missing links out of both steps.
         ancestors = list(parents)
@@ -78,13 +86,12 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             own_filer = same_unit & filer[member]
             counted = (member >= 0) & (own_filer | ~excluded)
             total = total + income[member] * counted
-        return claimant_income(tax_unit, period, total)
+        return claimant_income(tax_unit, period, entered, total)
 
 
-def claimant_income(tax_unit, period, calculated):
+def claimant_income(tax_unit, period, entered, calculated):
     household = tax_unit.members.household.reference_entity
     name = "ut_homeowner_renter_relief_household_income"
-    entered = reported(household, name, period)
     # A calculated report depends on claimant selection. Read only an input
     # array, keeping the calculated totals for homes with blank entries.
     if np.any(entered):
@@ -94,3 +101,18 @@ def claimant_income(tax_unit, period, calculated):
             calculated,
         )
     return tax_unit.value_from_first_person(calculated)
+
+
+def payer_income(tax_unit, period, payment):
+    # A renter without a prior total must not trigger prior-year calculations
+    # for an owner who supplied one, especially before the first modeled year.
+    if not np.any(payment > 0):
+        return tax_unit.empty_array()
+    person = tax_unit.members
+    name = "ut_homeowner_renter_relief_household_income"
+    household = person.household.reference_entity
+    entered = reported(household, name, period)
+    supplied = tax_unit.value_from_first_person(household.project(entered))
+    if np.all(supplied | (payment <= 0)):
+        return tax_unit.value_from_first_person(person.household(name, period))
+    return tax_unit("ut_homeowner_renter_relief_candidate_income", period)
