@@ -9,7 +9,8 @@
   output:
     la_agi_exempt_income: 4_000 
 
-- name: Reduced exempt income
+- name: Zero federal tax preserves both retirement and Social Security exemptions
+  # Line 9 is zero, so Schedule E line 4I is zero. $20,000 + $1,000 - $0 = $21,000.
   period: 2021
   input:
     state_code: LA
@@ -18,7 +19,7 @@
     taxable_social_security: 1_000
     la_federal_tax_deduction: 0
   output:
-    la_agi_exempt_income: 19_500 
+    la_agi_exempt_income: 21_000
 
 - name: After 2021, the exempt income will not be reduced
   period: 2022
@@ -179,7 +180,8 @@
     la_agi_exempt_income: 0
     la_agi: 40_000
 
-- name: The 2021 reduction is $8,750 plus 40% of exempt income above $50,000
+- name: Zero federal tax preserves the full exemption above $50,000
+  # Line 9 is zero, so Schedule E line 4I is zero. $60,000 - $0 = $60,000.
   period: 2021
   input:
     state_code: LA
@@ -187,4 +189,62 @@
     la_retirement_exemption_person: 60_000
     la_federal_tax_deduction: 0
   output:
+    la_agi_exempt_income: 60_000
+
+- name: Positive line 9 limits the reduction to option 1 above $50,000
+  period: 2021
+  input:
+    state_code: LA
+    adjusted_gross_income: 100_000
+    la_retirement_exemption_person: 60_000
+    la_federal_tax_deduction: 25_000
+  output:
+    # Option 1 is 25% x $35,000 + 40% x $10,000 = $12,750.
+    # Option 2 is 60% x $25,000 = $15,000. Subtract $12,750 from $60,000.
     la_agi_exempt_income: 47_250
+
+- name: Positive line 9 limits the reduction to option 2 when federal tax is low
+  period: 2021
+  input:
+    state_code: LA
+    adjusted_gross_income: 100_000
+    la_retirement_exemption_person: 60_000
+    la_federal_tax_deduction: 1_000
+  output:
+    # Option 2 is below $12,750. $60,000 - 60% x $1,000 = $59,400.
+    la_agi_exempt_income: 59_400
+
+- name: Joint filers with no federal tax exempt all taxable Social Security under code 07E
+  period: 2021
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        social_security_retirement: 20_000
+        long_term_capital_gains: 40_000
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        social_security_retirement: 20_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+    tax_units:
+      joint:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: LA
+  output:
+    # Combined income is $40,000 + 50% x $40,000 = $60,000.
+    # Taxable benefits are 50% x ($44,000 - $32,000) + 85% x ($60,000 - $44,000).
+    taxable_social_security: [9_800, 9_800]
+    adjusted_gross_income: 59_600
+    la_federal_tax_deduction: 0
+    # Line 4I is zero, so Louisiana AGI is $59,600 - $19,600.
+    la_agi_exempt_income: 19_600
+    la_agi: 40_000
+    # 2% x ($25,000 - $9,000 - 2 x $1,000) + 4% x ($40,000 - $25,000).
+    la_income_tax: 880

@@ -2,8 +2,7 @@ description: Alabama allows for the following itemized deductions.
 values:
   2021-01-01:
     - real_estate_taxes # Section (a), (3), (d)
-    - employee_payroll_tax # Section (a), (3), (a)
-    - self_employment_tax # Section (a), (3), (a)
+    - al_payroll_tax_deduction # Schedule A, line 6
     - al_charitable_deduction # Section (a), (10)
     - al_medical_expense_deduction # Section (a), (13)
     - al_casualty_loss_deduction # Section (a), (6)
@@ -11,6 +10,20 @@ values:
     - al_interest_deduction # Section (a), (2)
     # Schedule A line 25: gambling losses to the extent of gambling winnings,
     # not subject to the 2% limit.
+    - al_gambling_loss_deduction
+    # Schedule A line 8: city, county, and occupational taxes on Form W-2.
+    - al_city_county_occupational_tax # Section (a), (3), (b)
+  # Preserve the list previously backdated to the first modeled year.
+  # Otherwise the model would also count the new input before 2021.
+  2015-01-01:
+    - real_estate_taxes
+    - employee_payroll_tax
+    - self_employment_tax
+    - al_charitable_deduction
+    - al_medical_expense_deduction
+    - al_casualty_loss_deduction
+    - al_misc_deduction
+    - al_interest_deduction
     - al_gambling_loss_deduction
 
 metadata:
@@ -34,3 +47,7 @@ metadata:
       href: https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf#page=18
     - title: 2025 Alabama Income Tax Instructions, Schedule A line 25 - gambling losses
       href: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=21
+    - title: 2025 Alabama Income Tax Instructions, Schedule A line 8 - other taxes
+      href: https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=19
+    - title: Alabama HB527 of 2026, Section 1, Code of Alabama 40-18-15(a)(3)b
+      href: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB527-enr.pdf#page=3

@@ -50,27 +50,22 @@ class ca_eitc(Variable):
             return adjustment_factor * (final_max - final_rate * (income - final_start))
 
         def credit_for(income):
-            first_credit = first_schedule(income)
-            uses_final = (first_credit <= final_starting_credit) & (
-                income >= final_start
-            )
-            final_credit = final_schedule(income)
             width = final.table_band_width
-            if width and adjustment_factor == final.base_adjustment_factor:
-                # FTB 3514 bands include both endpoints, e.g. $19,951 to
-                # $20,000. Keep the formula where the midpoint is still
-                # on the first schedule or the lookup includes cents.
+            use_table = width and adjustment_factor == final.base_adjustment_factor
+            lookup = income
+            if use_table:
+                # FTB 3514 uses the same inclusive band for the schedule
+                # switch and the award, even when the switch splits a band.
                 upper = np.ceil(income.astype(np.float64) / width) * width
-                midpoint = upper - (width - 1) / 2
-                use_table = (
-                    uses_final
-                    & (income == round_(income))
-                    & (midpoint >= final_start)
-                    & (first_schedule(midpoint) <= final_starting_credit)
-                )
-                final_credit = where(
-                    use_table, round_(final_schedule(midpoint)), final_credit
-                )
+                lookup = where(income > 0, upper - (width - 1) / 2, 0)
+            first_credit = first_schedule(lookup)
+            uses_final = (first_credit <= final_starting_credit) & (
+                lookup >= final_start
+            )
+            final_credit = final_schedule(lookup)
+            if use_table:
+                first_credit = round_(first_credit)
+                final_credit = round_(final_credit)
             credit = where(uses_final, max_(final_credit, final_min), first_credit)
             # FTB 3514: earned income and federal AGI must both be below the limit.
             return where(income < final.end, credit, 0)
