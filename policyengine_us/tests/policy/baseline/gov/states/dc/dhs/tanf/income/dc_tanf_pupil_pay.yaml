@@ -1,0 +1,229 @@
+- name: POWER applicant with a pupil aged 16
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      pupil: {age: 16, is_tax_unit_dependent: true, employment_income: 9360}
+    tax_units:
+      return: {members: [parent, pupil]}
+    spm_units:
+      unit: {members: [parent, pupil], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, pupil], state_code: DC}
+  output:
+    # Section 4-205.11(a)(4) excludes all $9,360 / 12 = $780 per month.
+    dc_power: 7548.0000 # 12 * $629
+
+- name: POWER recipient with a pupil aged 16
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      pupil: {age: 16, is_tax_unit_dependent: true, employment_income: 9360}
+    tax_units:
+      return: {members: [parent, pupil]}
+    spm_units:
+      unit:
+        members: [parent, pupil]
+        is_tanf_enrolled: true
+        # The family receives POWER, with no concurrent TANF payment.
+        dc_power_has_disqualifying_benefits: false
+    households:
+      home: {members: [parent, pupil], state_code: DC}
+  output:
+    dc_power: 7548.0000 # 12 * ($629 - $0), also for recipients
+
+- name: TANF recipient with earnings of both parent and pupil
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true, employment_income: 6000, weekly_hours_worked: 30}
+      pupil: {age: 16, is_tax_unit_dependent: true, employment_income: 9360}
+    tax_units:
+      return: {members: [parent, pupil]}
+    spm_units:
+      unit: {members: [parent, pupil], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, pupil], state_code: DC}
+  output:
+    # $629 - ($6000 / 12 - $160) / 3 = $515.67 a month, which D.C. rounds down to
+    # $515 (D.C. Code 4-208.04). 12 * $515.
+    dc_tanf: 6_180
+
+- name: POWER applicant whose child has left school
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: false}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+  output:
+    dc_power: 108.0000 # 12 * ($629 - ($780 - $160))
+
+- name: POWER applicant with an eligible secondary pupil aged 18
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      pupil: {age: 18, is_tax_unit_dependent: true, employment_income: 9360, is_in_secondary_school: true}
+    tax_units:
+      return: {members: [parent, pupil]}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: DC}
+  output:
+    dc_power: 7548.0000 # Eligible through age 18, 12 * ($629 - $0)
+
+- name: Part-time secondary pupils working 15, 30 or unknown hours
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      b: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_full_time_student: false, is_in_secondary_school: true, weekly_hours_worked: 15}
+      c: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      d: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_full_time_student: false, is_in_secondary_school: true, weekly_hours_worked: 30}
+      e: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      f: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_full_time_student: false, is_in_secondary_school: true}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: DC}
+      second: {members: [c, d], state_code: DC}
+      third: {members: [e, f], state_code: DC}
+  output:
+    # 15 hours gives 12 * $629. At 30 or without hours, 12 * ($629 - $620).
+    dc_power: [7548.0000, 108.0000, 108.0000]
+
+- name: Teen parent heading her own POWER case
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 17
+        is_parent: true
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        employment_income: 9360
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [mother, baby]}
+    spm_units:
+      unit:
+        members: [mother, baby]
+        # She applies for POWER without receiving TANF.
+        dc_power_has_disqualifying_benefits: false
+    households:
+      home: {members: [mother, baby], state_code: DC}
+  output:
+    dc_power: 108.0000 # Her own pay counts, 12 * ($629 - ($780 - $160))
+
+- name: Dependent teen parent in her mother's POWER case
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 45, is_parent: true, is_incapable_of_self_care: true}
+      mother: {age: 16, is_parent: true, is_tax_unit_dependent: true, employment_income: 9360}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [grandmother, mother, baby]}
+    spm_units:
+      unit: {members: [grandmother, mother, baby]}
+    households:
+      home: {members: [grandmother, mother, baby], state_code: DC}
+  output:
+    dc_power: 9636.0000 # Manual section 1.12 puts all three together, 12 * $803
+
+- name: Default pupil before a school leaver and an explicit full-time pupil
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      b: {age: 16, is_tax_unit_dependent: true, employment_income: 9360}
+      c: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      d: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: false}
+      e: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      f: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_full_time_student: true}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: DC}
+      second: {members: [c, d], state_code: DC}
+      third: {members: [e, f], state_code: DC}
+  output:
+    # Each pupil gets 12 * $629. The leaver gets 12 * ($629 - $620).
+    dc_power: [7548.0000, 108.0000, 7548.0000]
+
+- name: Explicit full-time pupil and school leaver before a default pupil
+  period: 2026
+  input:
+    people:
+      e: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      f: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_full_time_student: true}
+      c: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      d: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: false}
+      a: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      b: {age: 16, is_tax_unit_dependent: true, employment_income: 9360}
+    tax_units:
+      first: {members: [e, f]}
+      second: {members: [c, d]}
+      third: {members: [a, b]}
+    spm_units:
+      first: {members: [e, f]}
+      second: {members: [c, d]}
+      third: {members: [a, b]}
+    households:
+      first: {members: [e, f], state_code: DC}
+      second: {members: [c, d], state_code: DC}
+      third: {members: [a, b], state_code: DC}
+  output:
+    # Reversing order preserves 12 * $629 and 12 * ($629 - $620).
+    dc_power: [7548.0000, 108.0000, 7548.0000]
+
+- name: Website defaults leave school attendance unspecified
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      pupil: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_secondary_school: false, dc_pap_full_time_secondary_student: -1}
+    tax_units:
+      return: {members: [parent, pupil]}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: DC}
+  output:
+    dc_power: 7548.0000 # Assumed full-time, 12 * $629
+
+- name: GAC still reads the unrelated pupil's gross wages and disregards them
+  period: 2026
+  input:
+    people:
+      caretaker: {age: 40}
+      pupil: {age: 16, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 9360}
+    tax_units:
+      return: {members: [caretaker, pupil]}
+    spm_units:
+      unit: {members: [caretaker, pupil]}
+    households:
+      home: {members: [caretaker, pupil], state_code: DC}
+  output:
+    dc_gac_monthly_wages: [0.0000, 9360.0000] # 12 * $780
+    dc_gac_earned_income_after_disregard_person: [0.0000, 0.0000] # 12 * ($780 - $780)

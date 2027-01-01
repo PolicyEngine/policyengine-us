@@ -19,6 +19,9 @@ class mt_tanf_gross_earned_income_person(Variable):
         "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103",
         # PDF pages 2, 5
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=2",
+        # Rule XV as proposed in December 1995 and adopted in January 1996
+        "https://courts.mt.gov/external/mars/1995/1995%20Issue%20No.%2023.pdf#page=60",
+        "https://courts.mt.gov/external/mars/1996/1996%20Issue%20No.%202.pdf#page=73",
     )
     defined_for = StateCode.MT
 
@@ -29,9 +32,9 @@ class mt_tanf_gross_earned_income_person(Variable):
         outside, _ = outside_case(person, period, parameters)
         return where(outside | income_excluded(person, period), 0, earned)
 
-    # Model coverage starts in calendar 2023, the year of the TANF 502-1
-    # manual used here. The manual does not establish the adoption date.
-    def formula_2023_01_01(person, period, parameters):
+    # Montana has left a pupil's earnings out since January 1996 (ARM 46.18.125,
+    # now 37.78.415). The model's age limits for a child start in July 2009.
+    def formula_2009_07_01(person, period, parameters):
         earnings = mt_tanf_gross_earned_income_person.formula(
             person, period, parameters
         )

@@ -7,6 +7,9 @@ class is_tanf_non_cash_hheod(Variable):
     label = "Elderly or disabled for TANF non-cash benefit"
     documentation = "Whether the household is considered elderly or disabled for TANF non-cash benefit for SNAP BBCE"
     definition_period = MONTH
+    # (j)(2)(ix): an ineligible student, among others, isn't "a member in any
+    # household which is otherwise categorically eligible".
+    reference = "https://www.law.cornell.edu/cfr/text/7/273.2#j_2_ix"
 
     def formula(spm_unit, period, parameters):
         state = spm_unit.household("state_code_str", period)
@@ -28,11 +31,20 @@ class is_tanf_non_cash_hheod(Variable):
         elderly_or_disabled = person("is_usda_elderly", period.this_year) | person(
             "is_usda_disabled", period.this_year
         )
+        # 7 CFR 273.2(j)(2)(ix) excludes students and noncitizens who are
+        # ineligible and people sanctioned under 273.7. An adult past the
+        # 273.24 time limit still counts as a member under 273.11(c)(2).
+        outside = (
+            person("is_snap_ineligible_student", period)
+            | ~person("is_snap_immigration_status_eligible", period)
+            | ~person("meets_snap_general_work_requirements", period)
+        )
         return select(
             [is_in(state, bbce.all_adults_hheod_states), requires_all],
             [
                 has_member & ~spm_unit.any(adult_member & ~elderly_or_disabled),
-                spm_unit("has_all_usda_elderly_disabled", period),
+                spm_unit("has_all_usda_elderly_disabled", period)
+                | (has_member & ~spm_unit.any(~outside & ~elderly_or_disabled)),
             ],
             default=has_member,
         )
