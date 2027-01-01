@@ -1,14 +1,55 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def _other_parent_active(person, period, active):
+    """Whether another parent of the same family is in an approved activity.
+
+    The other parent is the husband or wife on the same return, or somebody
+    whom an eligible child names as a parent beside this person. Another adult
+    at home, such as a grandparent, is not one.
+    """
+    year = period.this_year
+    filer = person("is_tax_unit_head_or_spouse", year)
+    active_filer = filer & active
+    beside = filer & (person.tax_unit.sum(active_filer) - active_filer > 0)
+    child = person("wi_shares_eligible_child", period)
+    units = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    # Spouses in two homes can't excuse each other: the child lives with one.
+    filers = person.tax_unit.sum(filer)
+    beside &= person.tax_unit.sum(filer * units) == filers * units
+    # A dependent whom the child names is the parent, not the couple.
+    for parent in (first, second):
+        idle = child & (parent >= 0) & ~filer[parent] & ~active[parent]
+        beside &= ~person.spm_unit.any(idle)
+    # Without roles on a return, a parent and a grown child can look like a couple.
+    returns = person.tax_unit.reference_entity.members_entity_id
+    for parent in (first, second):
+        beside &= ~((parent >= 0) & (returns[parent] == returns) & active_filer[parent])
+    for own, other in ((first, second), (second, first)):
+        pair = child & (own >= 0) & (other >= 0)
+        pair = pair & (units[own] == units) & (units[other] == units)
+        pair = pair & active[other]
+        beside[own[pair]] = True
+    return beside
 
 
 class wi_shares_parent_in_approved_activity(Variable):
     value_type = bool
     entity = Person
-    label = "Wisconsin Shares parent in an approved activity"
+    label = "Wisconsin Shares parent in an approved activity or excused from it"
     definition_period = MONTH
     defined_for = StateCode.WI
     reference = (
         "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=35",
+        "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=44",
+        "https://docs.legis.wisconsin.gov/code/admin_code/dcf/201_252/201.pdf#page=5",
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/III/155/1m/a",
     )
 
@@ -34,4 +75,23 @@ class wi_shares_parent_in_approved_activity(Variable):
         )
         is_student = person("is_full_time_student", period.this_year)
         is_tanf_enrolled = person.spm_unit("is_tanf_enrolled", period)
-        return is_employed | is_student | is_tanf_enrolled
+        active = is_employed | is_student | is_tanf_enrolled
+        # Wis. Admin. Code DCF 201.039(4)(a), in these words since August 1, 2019,
+        # and Handbook section 5.2: a parent is excused beside a parent in an
+        # approved activity if a condition rules out both an activity and the care
+        # of the child. is_disabled doesn't show that. An only parent isn't excused.
+        p = parameters(period).gov.states.wi.dcf.shares.eligibility
+        if not p.medical_exemption_applies:
+            return active
+        # Positive usual work hours already count as activity. Only infer an
+        # exemption for an inactive parent who did not report a decision.
+        certification = "wi_shares_certified_exempt_from_activity"
+        # Decides what a missing entry means: an inactive parent who can't care for
+        # themselves is excused. False would excuse nobody without an entry.
+        no_entry = person("is_incapable_of_self_care", period.this_year) & ~active
+        excused = where(
+            reported(person, certification, period),
+            person(certification, period),
+            no_entry,
+        )
+        return active | (excused & _other_parent_active(person, period, active))
