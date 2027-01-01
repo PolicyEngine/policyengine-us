@@ -17,11 +17,12 @@ class ak_ui_qualifying_children(Variable):
     files alone or the two file one return with nobody else on it.
     Without a declaration, cohabitating_spouses can identify the couple
     on two single-person returns in one home or on a two-person return
-    if no other return in the home gives the same answer.
+    if no other return in the home gives the same answer and the return
+    is not entered as married filing separately.
     A direct parent link or explicit dependent role conflicts with this
-    evidence. Separate filing
-    status alone is not read here and can overstate a 20-week 2026 claim
-    by $480. Enter the correct qualifying count if the facts are ambiguous.
+    evidence. In every year, someone under 18 who files a return entered
+    as married filing separately is married.
+    Enter the correct qualifying count if the facts are ambiguous.
     A positive own_children_in_household total can also cover children on
     another return who have an unknown parent and do not name the claimant,
     only when the number eligible is clear. Enter the total for unrecorded guardianship

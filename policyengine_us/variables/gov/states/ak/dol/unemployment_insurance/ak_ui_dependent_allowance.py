@@ -15,7 +15,21 @@ from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_we
 )
 
 
-def _family_pair(person, year, age, filer, dependent):
+def _files_separately(person, year, filer):
+    """Whether someone files a return entered as married filing separately.
+
+    Only a married person files one (26 USC 1(d)). The calculated status
+    depends on unemployment compensation, so this reads only an entered one.
+    """
+    if not has_input_for_period(person.simulation, "filing_status", year):
+        return np.zeros(person.count, dtype=bool)
+    tax = person.tax_unit
+    status = tax("filing_status", year)
+    files = filer | (tax.nb_persons() == 1)
+    return files & (status == status.possible_values.SEPARATE)
+
+
+def _family_pair(person, year, age, filer, dependent, files_separately):
     """A two-person marital unit can group a filer and dependent or siblings."""
     group = person.marital_unit
     pair = group.nb_persons() == 2
@@ -37,13 +51,15 @@ def _family_pair(person, year, age, filer, dependent):
         return family, np.zeros(person.count, dtype=bool)
 
     # A return naming cohabiting spouses can also identify the pair when
-    # marital units are missing. Never use a third filer's answer.
+    # marital units are missing. Never use a third filer's answer. A return
+    # entered as married filing separately holds only one of the spouses.
     tax = person.tax_unit
     home = person.household
     together = tax("cohabitating_spouses", year)
     single = together & (tax.nb_persons() == 1)
     separate = single & (home.sum(single) == 2)
     joint = together & (tax.nb_persons() == 2) & (home.sum(together) == 2)
+    joint = joint & ~tax.any(files_separately)
     partner = where(joint, tax.sum(row), home.sum(row * single)) - row
     partner = np.where(joint | separate, partner, 0).astype(int)
     alone = group.nb_persons() == 1
@@ -79,9 +95,12 @@ def dependent_count(person, period, p):
     age = person("age", year)
     filer = person("is_tax_unit_head_or_spouse", year)
     dependent = person("is_tax_unit_dependent", year)
-    family, minor_pair = _family_pair(person, year, age, filer, dependent)
-    # AS 23.20.350(g) and Benefit Policy Manual, Miscellaneous 120. The filing
-    # status can't be read here: it depends on unemployment compensation.
+    files_separately = _files_separately(person, year, filer)
+    family, minor_pair = _family_pair(
+        person, year, age, filer, dependent, files_separately
+    )
+    minor_pair = minor_pair | files_separately
+    # AS 23.20.350(g) and Benefit Policy Manual, Miscellaneous 120.
     otherwise_married = (
         (state_is_married(person, year) & ~family)
         | person("is_separated", year)
@@ -120,8 +139,9 @@ def dependent_count(person, period, p):
     settled_minor = newly_married & (at_home | ~person.household.any(named))
     # A step-parent can be close in age. Look for an older spouse even if
     # roles are missing or both spouses report living together on separate
-    # returns. An older age here can only make the count less certain.
-    together = tax_unit("cohabitating_spouses", year)
+    # returns or file separately. Another home that lists marital units can
+    # hide theirs. An older age here can only make the count less certain.
+    together = tax_unit("cohabitating_spouses", year) | files_separately
     oldest = max_(tax_unit.max(age), person.marital_unit.max(age))
     oldest = max_(
         oldest, where(together, person.household.max(where(together, age, 0)), 0)

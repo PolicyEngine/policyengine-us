@@ -2231,3 +2231,207 @@
       mother: {members: [mother, baby]}
   output:
     ak_ui: [7400, 0, 0, 0]  # 45 - 24 = 21. The stepdaughter or the baby. 20 x $370.
+
+# Only married people file separately. Their entered status shows the couple
+# even if another home in the calculation lists its marital units.
+- name: Two separate returns come before a home that lists its marital units
+  keywords: [three_generations]
+  period: 2026
+  input:
+    people:
+      <<: *father_at_hers_family
+      other_head: &listed_head {age: 40, person_id: 5}
+      other_spouse: &listed_spouse {age: 40, person_id: 6}
+    tax_units: &separate_and_listed_returns
+      claimant: {members: [claimant], filing_status: SEPARATE}
+      grandmother: {members: [grandmother], filing_status: SEPARATE}
+      mother: {members: [mother, baby]}
+      other: {members: [other_head, other_spouse]}
+    marital_units: &listed_units
+      other: {members: [other_head, other_spouse]}
+    households: &separate_and_listed_homes
+      home: {members: [claimant, grandmother, mother, baby], state_code: AK}
+      other: {members: [other_head, other_spouse], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 0, 0, 0]  # 45 - 24 = 21, as alone. 20 x $370.
+
+- name: Two separate returns come after a home that lists its marital units
+  keywords: [three_generations]
+  period: 2026
+  input:
+    people:
+      other_head: *listed_head
+      other_spouse: *listed_spouse
+      claimant: *step_claimant
+      grandmother: {age: 45, person_id: 2}
+      mother: {age: 24, person_id: 3, parent_1_id: 2}
+      baby: {age: 0, person_id: 4, parent_1_id: 3}
+    tax_units: *separate_and_listed_returns
+    marital_units: *listed_units
+    households: *separate_and_listed_homes
+  output:
+    ak_ui: [0, 0, 7400, 0, 0, 0]  # 45 - 24 = 21, as alone. 20 x $370.
+
+- name: The stepdaughter also files a separate return
+  keywords: [three_generations]
+  period: 2026
+  input:
+    <<: *father_at_hers
+    tax_units:
+      claimant: {members: [claimant], filing_status: SEPARATE}
+      grandmother: {members: [grandmother], filing_status: SEPARATE}
+      mother: {members: [mother, baby], filing_status: SEPARATE}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 45 - 24 = 21. The stepdaughter or the baby. 20 x $370.
+
+# The father's own wife lives elsewhere. Nothing marries him to the grandmother.
+- name: A father files separately from a wife who lives elsewhere
+  keywords: [three_generations]
+  period: 2026
+  input:
+    <<: *father_at_hers
+    tax_units:
+      claimant: {members: [claimant], filing_status: SEPARATE}
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother, baby]}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 35 - 24 = 11. The baby counts. 20 x ($370 + $24).
+
+# The dependent grandmother is on the wife's separate return, but isn't a filer.
+- name: The wife's separate return claims her own mother
+  keywords: [three_generations]
+  period: 2026
+  input:
+    people:
+      claimant: *step_claimant
+      grandmother: {age: 45, person_id: 2, is_tax_unit_dependent: true}
+      mother: {age: 24, person_id: 3, parent_1_id: 2}
+      baby: {age: 0, person_id: 4, parent_1_id: 3}
+    tax_units:
+      claimant: {members: [claimant], filing_status: SEPARATE}
+      mother: {members: [grandmother, mother, baby], filing_status: SEPARATE}
+    households:
+      home: {members: [claimant, grandmother, mother, baby], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 35 - 24 = 11. The baby counts. 20 x ($370 + $24).
+
+# A return entered as married filing separately never holds both spouses, so
+# the 17-year-old on it is the guardian's ward.
+- name: A ward on a separate return when four returns are separate
+  keywords: [separate_returns]
+  period: 2026
+  input:
+    people:
+      <<: *ward_family
+      uncle: {age: 46, person_id: 4}
+      aunt: {age: 44, person_id: 5}
+    tax_units:
+      first: {members: [claimant, teen], cohabitating_spouses: true, filing_status: SEPARATE}
+      second: {members: [adult], filing_status: SEPARATE}
+      third: {members: [uncle], filing_status: SEPARATE}
+      fourth: {members: [aunt], filing_status: SEPARATE}
+    households:
+      home: {members: [claimant, teen, adult, uncle, aunt], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0, 0]  # The ward counts. 20 x ($370 + $24).
+
+- name: A ward on a separate return before a home that lists its marital units
+  keywords: [separate_returns]
+  period: 2026
+  input:
+    people:
+      <<: *ward_family
+      other_head: *listed_head
+      other_spouse: *listed_spouse
+    tax_units: &ward_and_listed_returns
+      first: {members: [claimant, teen], cohabitating_spouses: true, filing_status: SEPARATE}
+      second: {members: [adult], filing_status: SEPARATE}
+      other: {members: [other_head, other_spouse]}
+    marital_units: *listed_units
+    households: &ward_and_listed_homes
+      home: {members: [claimant, teen, adult], state_code: AK}
+      other: {members: [other_head, other_spouse], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0, 0]  # The ward counts, as alone. 20 x ($370 + $24).
+
+- name: A ward on a separate return after a home that lists its marital units
+  keywords: [separate_returns]
+  period: 2026
+  input:
+    people:
+      other_head: *listed_head
+      other_spouse: *listed_spouse
+      claimant: *guardian
+      teen: {age: 17, person_id: 2}
+      adult: {age: 26, person_id: 3}
+    tax_units: *ward_and_listed_returns
+    marital_units: *listed_units
+    households: *ward_and_listed_homes
+  output:
+    ak_ui: [0, 0, 7880, 0, 0]  # The ward counts, as alone. 20 x ($370 + $24).
+
+- name: A teenager who names the claimant files separately
+  keywords: [separate_returns]
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *guardian, age: 45}
+      teen: &separate_teen {age: 17, person_id: 2, parent_1_id: 1}
+    tax_units: &separate_teen_returns
+      claimant: {members: [claimant]}
+      teen: {members: [teen], filing_status: SEPARATE}
+    households: &separate_teen_home
+      home: {members: [claimant, teen], state_code: AK}
+  output:
+    ak_ui: [7400, 0]  # The teenager is married. 20 x $370.
+
+- name: A teenager who names the claimant files separately in 2025
+  keywords: [separate_returns]
+  period: 2025
+  input:
+    people:
+      claimant: {<<: *guardian, age: 45, unemployment_insurance_benefit_year_start_day: 5}
+      teen: *separate_teen
+    tax_units: *separate_teen_returns
+    households: *separate_teen_home
+  output:
+    ak_ui: [7400, 0]  # The teenager is married. 20 x $370.
+
+- name: The one own child files separately in a home with parent IDs
+  keywords: [separate_returns]
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *young, age: 45}
+      teen: {age: 17, person_id: 2}
+      partner: {age: 44, person_id: 3, parent_1_id: 4}
+      elder: {age: 70, person_id: 4}
+    tax_units:
+      claimant: {members: [claimant]}
+      teen: {members: [teen], filing_status: SEPARATE}
+      partner: {members: [partner]}
+      elder: {members: [elder]}
+    households:
+      home: {members: [claimant, teen, partner, elder], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # The teenager is married. 20 x $370.
+
+# Somebody else's married teenager doesn't make the claimant's count unclear.
+- name: An unrelated teenager files separately beside two own children
+  keywords: [separate_returns]
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *young, age: 45, own_children_in_household: 2}
+      other: {age: 46, person_id: 2}
+      eight: {age: 8, person_id: 3}
+      five: {age: 5, person_id: 4}
+      teen: {age: 17, person_id: 5}
+    tax_units:
+      claimant: {members: [claimant]}
+      other: {members: [other, eight, five]}
+      teen: {members: [teen], filing_status: SEPARATE}
+    households:
+      home: {members: [claimant, other, eight, five, teen], state_code: AK}
+  output:
+    ak_ui: [8360, 0, 0, 0, 0]  # The two younger children. 20 x ($370 + 2 x $24).
