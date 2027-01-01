@@ -12,10 +12,14 @@ class ssi_household_separation_applies(Variable):
         "This includes permanent institutional placement even in a shared "
         "room. Omit for temporary absences and months back together. "
         "For a child's SSI, the child is taken to stay with their own parent "
-        "in these months. A stepparent's income doesn't count, and no money "
-        "is set aside for the stepparent's own children. Of two parents on "
-        "separate returns, only the one whose return lists the child counts. "
-        "On a joint return of the child's two parents, both still count."
+        "in these months, and a stepparent's children from another "
+        "relationship to leave with the stepparent. A stepparent's income "
+        "doesn't count, and no money is set aside for the children who leave. "
+        "Of two parents on separate returns, only the one whose return lists "
+        "the child counts. On a joint return of the child's two parents, both "
+        "still count. If the children live otherwise, for example with the "
+        "parent whose return doesn't list them, leave the entry out. The "
+        "child's SSI then stays as for a family together."
     )
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.1830",
