@@ -22,7 +22,10 @@ class is_outside_head_start_family(Variable):
     label = "Relative who lives on their own income outside the Head Start family"
     documentation = (
         "A grown child or grandparent and their tax unit are outside the Head "
-        "Start family if they appear to support themselves. Parent IDs must "
+        "Start family if they appear to support themselves. Separate filing "
+        "and income above the guideline are proxies. A grown child receiving "
+        "over half their support from a linked resident parent stays in the "
+        "family along with their tax unit. Parent IDs must "
         "link the relative to a parent and each minor to a resident parent. "
         "Without parent IDs everyone in the home stays in the family."
     )
@@ -48,7 +51,10 @@ class is_outside_head_start_family(Variable):
             tie = parent & (index >= 0) & (units[known] == units)
             grandparent[index[tie]] = True
         tax_unit = person.tax_unit
-        own_unit = ~tax_unit.any(minor | parent | possible_parent(person, period))
+        supported = grown_child & person("parent_provides_over_half_of_support", period)
+        own_unit = ~tax_unit.any(
+            minor | parent | possible_parent(person, period) | supported
+        )
         tied = tax_unit.any(grown_child | grandparent)
         income = tax_unit.sum(head_start_person_income(person, period, parameters))
         supports_itself = income > tax_unit("tax_unit_fpg", period)
