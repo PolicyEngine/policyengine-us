@@ -1,0 +1,44 @@
+description: Georgia limits Level I income to this share of state median income, by household size, under the Low Income Home Energy Assistance Program.
+# The FY2027 workbook computes each Level I limit from these shares and rounds
+# it down to a whole dollar. Size four uses 23.0% and every other size 23.6%.
+# The same shares reproduce every limit on the FY2025 and FY2026 matrices.
+# The workbook's summary of changes puts Level I at 39% for FY2023. That share
+# gives 13 of the 16 limits printed for FY2022 and 3 of those for FY2023, and at
+# most $2 more for the others. The FY2024 matrix prints $1 less than these
+# shares give for 8, 12 and 15 people. No Level I limit was found for FY2021.
+brackets:
+  - threshold:
+      2021-10-01: 1
+    amount:
+      2021-10-01: 0.39
+      2023-10-01: 0.236
+  - threshold:
+      2021-10-01: 4
+    amount:
+      2021-10-01: 0.39
+      2023-10-01: 0.23
+  - threshold:
+      2021-10-01: 5
+    amount:
+      2021-10-01: 0.39
+      2023-10-01: 0.236
+
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: /1
+  period: year
+  label: Georgia LIHEAP Level I share of state median income
+  reference:
+    - title: Georgia FY2022 LIHEAP Eligibility Guidelines and Payment Assistance Schedule
+      href: https://dfcs.georgia.gov/document/document/fy-22-liheap-cooling-eligibility-guidelinesdocx/download
+    - title: Georgia FY2023 LIHEAP Heating and Cooling Eligibility Guidelines and Payment Assistance Schedule
+      href: https://liheapch.acf.gov/docs/2023/benefits-matricies/GA_BenefitMatrix_2023.pdf
+    - title: Georgia Benefit Matrix, FY2024 income guidelines
+      href: https://liheapch.acf.gov/docs/2024/benefits-matricies/GA_BenefitMatrix_2024.pdf
+    - title: Georgia Benefit Matrix, FY2025 income guidelines, step 1 (inclusive Level I upper limits)
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/GA_BenefitMatrix_2025.pdf
+    - title: Georgia Benefit Matrix, FY2026 income guidelines, step 1 (inclusive Level I upper limits)
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/GA_BenefitMatrix_Heat-Cool_2026.pdf
+    - title: Georgia Benefit Matrix, FY2027 income guidelines, MATRIX sheet step 1 formulas, PARAMETERS (INPUTS) sheet and Summary of Changes sheet
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx

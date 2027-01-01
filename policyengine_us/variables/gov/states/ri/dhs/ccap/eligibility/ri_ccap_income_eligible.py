@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ri.dhs.ccap.ri_ccap_countable_income import (
     family_amounts,
     family_roles,
+    latest_entry,
     qualifying_worker,
 )
 
@@ -18,7 +19,7 @@ class ri_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.ri.dhs.ccap
         rates = p.income.fpl_rate
         income, guideline = family_amounts(spm_unit, period, parameters)
-        enrolled = spm_unit("ri_ccap_enrolled", period)
+        enrolled = latest_entry(spm_unit, "ri_ccap_enrolled", period)
         entry = where(
             qualifying_worker(spm_unit, period, p),
             rates.child_care_worker,
@@ -29,7 +30,7 @@ class ri_ccap_income_eligible(Variable):
         limit = guideline * percent
         person = spm_unit.members
         year = period.this_year
-        parent, _, _ = family_roles(spm_unit, year, p)
+        parent, _, _, _ = family_roles(spm_unit, year, p)
         relies_on_study = spm_unit.any(
             parent
             & person("is_full_time_student", year)

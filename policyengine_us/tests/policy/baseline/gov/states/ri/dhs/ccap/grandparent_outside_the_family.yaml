@@ -228,3 +228,264 @@
       student: {age: 20, person_id: 2, is_tax_unit_dependent: true, is_full_time_student: true}
   # The filer could be the other parent. 10,800 - 7% of 60,000.
   output: {ri_ccap: 6600.0000}
+
+# § 4.2(A)(26) counts "the legal spouse(s) of the parent(s)".
+- name: Grandmother is married to the child's father
+  period: 2025
+  input: &married
+    people: &peopleF
+      daughter: &daughter {age: 35, person_id: 21, parent_1_id: 23, weekly_hours_worked_before_lsr: 40, employment_income: 38000}
+      grandchild: {<<: *toddler, person_id: 22, parent_1_id: 21, parent_2_id: 24}
+      wife: &wife {age: 62, person_id: 23, weekly_hours_worked_before_lsr: 40, employment_income: 45000}
+      father: &father {age: 60, person_id: 24, weekly_hours_worked_before_lsr: 30, employment_income: 30000}
+    marital_units: &couplesF
+      f1: {members: [daughter]}
+      f2: {members: [grandchild]}
+      f3: {members: [wife, father]}
+    tax_units: &taxF
+      f: {members: [daughter, grandchild]}
+      joint: {members: [wife, father]}
+    spm_units: &careF
+      f: {members: &membersF [daughter, grandchild, wife, father], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeF
+      f: {members: *membersF, state_code: RI}
+  # Four people. 113,000 exceeds 261% of 32,150, 83,911.50.
+  output: {ri_ccap: 0.0000}
+
+- name: Grandmother is married to the child's father and the family is under the limit
+  period: 2025
+  input: &marriedLow
+    <<: *married
+    people: &peopleLow
+      <<: *peopleF
+      wife: {<<: *wife, employment_income: 15000}
+      father: {<<: *father, employment_income: 15000}
+  # Four people. 10,800 - 7% of 68,000.
+  output: {ri_ccap: 6040.0000}
+
+- name: Grandmother married to the child's father beside a grandmother outside the family
+  period: 2025
+  input:
+    people: {<<: [*peopleB, *peopleLow]}
+    marital_units: {<<: [*singlesB, *couplesF]}
+    tax_units: {<<: [*taxB, *taxF]}
+    spm_units: {<<: [*careB, *careF]}
+    households: {<<: [*homeB, *homeF]}
+  # 10,800 less 7% of 68,000 and of 38,000.
+  output: {ri_ccap: [6040.0000, 8140.0000]}
+
+- name: Claimed parent neither works nor studies
+  period: 2025
+  input:
+    <<: *A
+    people: {<<: *peopleA, student: {age: 20, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}}
+  # The only parent in the family needs 20 hours, § 4.6.2(A)(1)(b).
+  output: {ri_ccap: 0.0000}
+
+- name: Child care worker whose claimed partner neither works nor studies
+  period: 2025
+  input:
+    people: &peopleIdle
+      <<: *peopleE
+      earner: {<<: *worker, person_id: 12, employment_income: 50000, ri_ccap_works_in_child_care: true}
+      partner: {age: 32, person_id: 13, is_tax_unit_dependent: true}
+    marital_units: *singlesE
+    tax_units: *taxE
+    spm_units: *careE
+    households: *homeE
+  # Each of two parents needs 20 hours, § 4.6.2(A)(1)(a).
+  output: {ri_ccap: 0.0000}
+
+- name: Retired grandmother needs no activity
+  period: 2025
+  input:
+    <<: *B
+    people: {<<: *peopleB, grandmother: {age: 62, person_id: 6}}
+  # She isn't a parent in the family. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: Marital units left out and the grandmother files separately
+  period: 2025
+  input:
+    people: &peopleG {<<: *peopleB, grandmother: {<<: *grandmother, employment_income: 45000}}
+    tax_units: *taxB
+    spm_units: *careB
+    households: *homeB
+  # Same family as C. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: Marital units left out and the grandmother files with her grown daughter
+  period: 2025
+  input:
+    people: *peopleG
+    tax_units:
+      b: {members: *membersB}
+    spm_units: *careB
+    households: *homeB
+  # Their ages alone would make the two adults a couple. The mother's parent
+  # entry shows that they aren't. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: Grandmother outside the family beside a grandmother married to the child's father
+  period: 2025
+  input:
+    people: {<<: [*peopleLow, *peopleB]}
+    marital_units: {<<: [*couplesF, *singlesB]}
+    tax_units: {<<: [*taxF, *taxB]}
+    spm_units: {<<: [*careF, *careB]}
+    households: {<<: [*homeF, *homeB]}
+  # 10,800 less 7% of 38,000 and of 68,000.
+  output: {ri_ccap: [8140.0000, 6040.0000]}
+
+- name: Claimed partner without work or study beside a grandmother outside the family
+  period: 2025
+  input:
+    people: {<<: [*peopleB, *peopleIdle]}
+    marital_units: {<<: [*singlesB, *singlesE]}
+    tax_units: {<<: [*taxB, *taxE]}
+    spm_units: {<<: [*careB, *careE]}
+    households: {<<: [*homeB, *homeE]}
+  output: {ri_ccap: [0.0000, 8140.0000]}
+
+- name: Grandmother outside the family beside a claimed partner without work or study
+  period: 2025
+  input:
+    people: {<<: [*peopleIdle, *peopleB]}
+    marital_units: {<<: [*singlesE, *singlesB]}
+    tax_units: {<<: [*taxE, *taxB]}
+    spm_units: {<<: [*careE, *careB]}
+    households: {<<: [*homeE, *homeB]}
+  output: {ri_ccap: [8140.0000, 0.0000]}
+
+- name: Grandmother leaves the family and the mother's husband stays
+  period: 2025
+  input:
+    <<: *B
+    people:
+      <<: *peopleB
+      husband: {age: 36, person_id: 10, weekly_hours_worked_before_lsr: 30, employment_income: 20000}
+    marital_units: {<<: *singlesB, b1: {members: [mother, husband]}}
+    tax_units: {<<: *taxB, b: {members: [mother, child, husband]}}
+    spm_units:
+      b: {members: &stepfamily [mother, child, grandmother, husband], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households:
+      b: {members: *stepfamily, state_code: RI}
+  # Three people. 10,800 - 7% of 58,000.
+  output: {ri_ccap: 6740.0000}
+
+- name: Grandmother raises her grandchild alone
+  period: 2025
+  input:
+    people:
+      child: {<<: *child, parent_1_id: 99}
+      grandmother: {<<: *grandmother, employment_income: 38000}
+    tax_units:
+      b: {members: &membersK [child, grandmother]}
+    spm_units:
+      b: {members: *membersK, spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households:
+      b: {members: *membersK, state_code: RI}
+  # The caretaker counts, § 4.2(A)(41)(b). 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: Grandmother also raises a grandchild whose parent lives elsewhere
+  period: 2025
+  input:
+    <<: *four
+    people: {<<: *peopleFour, older: {age: 10, person_id: 11, is_tax_unit_dependent: true, parent_1_id: 99}}
+  # She is that child's caretaker, so both filers stay. 10,800 - 7% of 68,000.
+  output: {ri_ccap: 6040.0000}
+
+- name: The second grandchild's mother lives in the home in another SPM unit
+  period: 2025
+  input:
+    <<: *four
+    people:
+      <<: *peopleFour
+      older: {age: 10, person_id: 11, is_tax_unit_dependent: true, parent_1_id: 12}
+      aunt: {age: 30, person_id: 12}
+    marital_units: {<<: *singlesB, b4: {members: [older]}, b5: {members: [aunt]}}
+    tax_units: {<<: *taxB, elder: {members: [grandmother, older]}, aunt: {members: [aunt]}}
+    spm_units:
+      b: {members: *membersFour, spm_unit_pre_subsidy_childcare_expenses: 10800}
+      c: {members: [aunt]}
+    households:
+      b: {members: [mother, child, grandmother, older, aunt], state_code: RI}
+  # No parent of that child is in this unit, so both filers stay.
+  output: {ri_ccap: [6040.0000, 0.0000]}
+
+- name: Grandmother and her other daughter, who files a return of her own, leave the family
+  period: 2025
+  input: &H
+    people: &peopleH
+      mother2: &mother2 {<<: *mother, person_id: 31, parent_1_id: 33}
+      child2: {<<: *child, person_id: 32, parent_1_id: 31}
+      grandmother2: {<<: *grandmother, person_id: 33}
+      sister: &sister {age: 25, person_id: 34, parent_1_id: 33, is_full_time_student: true, weekly_hours_worked_before_lsr: 8, employment_income: 6000}
+    marital_units: &singlesH
+      h1: {members: [mother2]}
+      h2: {members: [child2]}
+      h3: {members: [grandmother2]}
+      h4: {members: [sister]}
+    tax_units: &taxH
+      h: {members: [mother2, child2]}
+      elder2: {members: [grandmother2]}
+      sister: {members: [sister]}
+    spm_units: &careH
+      h: {members: &membersH [mother2, child2, grandmother2, sister], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeH
+      h: {members: *membersH, state_code: RI}
+  # Two people. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: Mother above the limit for two beside her mother and her sister
+  period: 2025
+  input: &overTwo
+    <<: *H
+    people: &peopleOver {<<: *peopleH, mother2: {<<: *mother2, employment_income: 56000}}
+  # 56,000 exceeds 55,201.50. With the sister it would be 62,000 for three.
+  output: {ri_ccap: 0.0000}
+
+- name: Grandmother outside the family beside a mother above the limit for two
+  period: 2025
+  input:
+    people: {<<: [*peopleOver, *peopleB]}
+    marital_units: {<<: [*singlesH, *singlesB]}
+    tax_units: {<<: [*taxH, *taxB]}
+    spm_units: {<<: [*careH, *careB]}
+    households: {<<: [*homeH, *homeB]}
+  output: {ri_ccap: [8140.0000, 0.0000]}
+
+- name: Mother above the limit for two beside a grandmother outside the family
+  period: 2025
+  input:
+    people: {<<: [*peopleB, *peopleOver]}
+    marital_units: {<<: [*singlesB, *singlesH]}
+    tax_units: {<<: [*taxB, *taxH]}
+    spm_units: {<<: [*careB, *careH]}
+    households: {<<: [*homeB, *homeH]}
+  output: {ri_ccap: [0.0000, 8140.0000]}
+
+- name: The sister names no parent and could be the child's other parent
+  period: 2025
+  input:
+    <<: *H
+    people: {<<: *peopleH, sister: {<<: *sister, parent_1_id: 0}}
+  # Three people. 10,800 - 7% of 44,000.
+  output: {ri_ccap: 7720.0000}
+
+- name: A claimed adult who may be the father keeps the retired grandmother in the family
+  period: 2025
+  input:
+    people:
+      <<: *peopleB
+      grandmother: {age: 62, person_id: 6}
+      friend: {age: 33, person_id: 15, is_tax_unit_dependent: true}
+    marital_units: {<<: *singlesB, b5: {members: [friend]}}
+    tax_units: {<<: *taxB, b: {members: [mother, child, friend]}}
+    spm_units:
+      b: {members: &withFriend [mother, child, grandmother, friend], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households:
+      b: {members: *withFriend, state_code: RI}
+  # The entries leave his role open, so everybody counts, and she doesn't work.
+  output: {ri_ccap: 0.0000}

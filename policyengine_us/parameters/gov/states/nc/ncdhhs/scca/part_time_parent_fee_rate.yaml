@@ -1,0 +1,9 @@
+description: North Carolina charges this share of the full Subsidized Child Care Assistance parent fee when all children subject to the fee receive part-time care.
+metadata:
+  label: North Carolina SCCA part-time parent fee rate
+  unit: /1
+  reference:
+    - title: "Subsidized Child Care Assistance Program Policy Manual, Chapter 8, Parent Fees #page 8-9"
+      href: https://policies.ncdhhs.gov/wp-content/uploads/Chapter-8-CN26-03-Parent-Fees-2-BLACK.pdf#page=8
+values:
+  2026-05-01: 0.75

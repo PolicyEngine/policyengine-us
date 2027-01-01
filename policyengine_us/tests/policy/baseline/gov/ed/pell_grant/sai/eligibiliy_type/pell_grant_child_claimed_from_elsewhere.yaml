@@ -1,0 +1,1693 @@
+# 20 USC 1070a(b)(1)(A), (C): SAI $8,000 leaves only the maximum or minimum.
+# One person in 2026: $15,060 x 2.25 = $33,885 and x 4 = $60,240, inclusive.
+- name: Only the absent parent is named and the student reports one child at wages of 30000
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Only the absent parent is named and the student reports one child at wages of 33884.99
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 33884.99
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Only the absent parent is named and the student reports one child at wages of 33885
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 33885
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Only the absent parent is named and the student reports one child at wages of 33885.01
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 33885.01
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 740}
+
+- name: Only the absent parent is named and the student reports one child at wages of 45000
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 45000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 740}
+
+- name: Only the absent parent is named and the student reports one child at wages of 54000
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 54000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 740}
+
+- name: Only the absent parent is named and the student reports one child at wages of 60239.99
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 60239.99
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 740}
+
+- name: Only the absent parent is named and the student reports one child at wages of 60240
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 60240
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 740}
+
+- name: Only the absent parent is named and the student reports one child at wages of 60240.01
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 60240.01
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 0}
+
+- name: The same absent parent in both slots leaves one parent unknown
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3, parent_2_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Two children claimed elsewhere account for both reported children
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 2
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+      second: {person_id: 4, age: 5, is_tax_unit_dependent: true, parent_1_id: 3}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child, second]}
+    households:
+      student_home: {members: [student, child, second], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: A child count in one household does not establish parenthood in another
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+      student_b:
+        person_id: 11
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child_b: {person_id: 12, age: 7, is_tax_unit_dependent: true, parent_1_id: 13}
+      other_b: {person_id: 13, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+      student_unit_b: {members: [student_b]}
+      other_unit_b: {members: [other_b, child_b]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+      student_home_b: {members: [student_b, child_b], state_name: {2024: CA, 2026: CA}}
+      other_home_b: {members: [other_b], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+      student_b: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Only the absent parent is named and no count is entered
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: No child count or IDs are entered
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: All parent IDs are explicitly zero
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        parent_1_id: 0
+        parent_2_id: 0
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 0, parent_2_id: 0}
+      other:
+        person_id: 3
+        age: 34
+        is_tax_unit_head: true
+        employment_income: 62000
+        parent_1_id: 0
+        parent_2_id: 0
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: The claiming parent lives with the student
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child, other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
+
+- name: The common child claimed by the partner can explain the entire count
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 11, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+      partner: {person_id: 4, age: 35, is_tax_unit_head: true}
+      common: {person_id: 5, age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+      partner_unit: {members: [partner, common]}
+    households:
+      student_home: {members: [student, child, partner, common], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
+
+# IRC 152(c)(3) allows age, full-time study or disability to qualify the child.
+- name: Child ages from 17 to 19 without studying
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 44, 2026: 46}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 17, 2026: 19}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 45, 2026: 47}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Child ages from 18 to 20 without studying
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 44, 2026: 46}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 18, 2026: 20}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 45, 2026: 47}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Child ages from 19 to 21 without studying
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 44, 2026: 46}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 19, 2026: 21}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 45, 2026: 47}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
+
+- name: Child studied full time only in the income year
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 44, 2026: 46}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 19, 2026: 21}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: true, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 45, 2026: 47}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Child was disabled only in the income year
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 44, 2026: 46}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 24, 2026: 26}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        is_permanently_and_totally_disabled: {2024: true, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 45, 2026: 47}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: Only award year ages are entered
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 46
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: 10
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: 47
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      # The child is 10 in 2026, so 8 in 2024. $30,000 <= 2.25 x $20,440 = $45,990.
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+- name: The earlier age also qualifies for the minimum grant
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 44, 2026: 46}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 54000, 2026: 54000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 18, 2026: 20}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 45, 2026: 47}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 740}
+
+- name: Earlier age is ignored without the election
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 44, 2026: 46}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 18, 2026: 20}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 45, 2026: 47}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
+
+# Head-of-household status alone does not establish parenthood. Under 20 USC
+# 1070a(b)(1)(A), (C), 1.75 x $15,060 = $26,355 and 2.75 x $15,060 = $41,415.
+# $30,000 falls between them. $45,000, $54,000 and $60,240.01 exceed both.
+- name: Head of household without parent IDs at wages of 30000
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Head of household without parent IDs at wages of 45000
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 45000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 0}
+
+- name: Head of household without parent IDs at wages of 54000
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 54000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 0}
+
+- name: Head of household without parent IDs at wages of 60240.01
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 60240.01
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 0}
+
+- name: Head of household with only the other parent recorded
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Head of household entered only in the elected tax year
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 33, 2026: 35}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: {2024: true, 2026: true}}
+      other:
+        person_id: 3
+        age: {2024: 32, 2026: 34}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit:
+        members: [student]
+        pell_grant_uses_second_preceding_tax_year: true
+        filing_status: {2024: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: {2024: SINGLE}}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Single entered without parent IDs
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: SINGLE}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Both recorded parents are other people
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3, parent_2_id: 4}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Head of household lives with the claimant
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child, other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: A shared mother identifies siblings
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 25
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        parent_1_id: 3
+      child: {person_id: 2, age: 10, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 50, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+# A sister without parent IDs also gets the minimum since $26,355 < $30,000 <= $41,415.
+- name: Siblings without IDs look like a parent and child
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 25
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 10, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 50, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Head of household with no child at home
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other, child], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+# $15,060 x 1.75 = $26,355. For two people $20,440 x 2.25 = $45,990.
+- name: Student alone with wages of 26355
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 26355
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+    tax_units:
+      student_unit: {members: [student]}
+    households:
+      student_home: {members: [student], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 7395}
+
+- name: Student alone with wages of 26356
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 26356
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+    tax_units:
+      student_unit: {members: [student]}
+    households:
+      student_home: {members: [student], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 2.75, pell_grant: 740}
+
+- name: Head of household claims a child at the maximum grant limit
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 45990
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      student_unit: {members: [student, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 2.25, pell_grant_min_fpg_percent_limit: 4, pell_grant: 7395}
+
+# Three people: $25,820 x 3.5 = $90,370.
+- name: Married parents at the minimum grant limit
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 90370
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 10, is_tax_unit_dependent: true}
+      other: {age: 34, is_tax_unit_spouse: true, person_id: 3}
+    tax_units:
+      student_unit: {members: [student, other, child]}
+    households:
+      student_home: {members: [student, child, other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
+
+# EFC 15,000 exceeds the 2023-24 limit of 6,656, so the award is zero.
+- name: The 2023 EFC exceeds attendance costs less the maximum grant
+  period: 2023
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        pell_grant_efc: 15000
+        pell_grant_months_in_school: 9
+        own_children_in_household: 1
+      child: {person_id: 2, age: 7, is_tax_unit_dependent: true, parent_1_id: 3}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: CA}
+      other_home: {members: [other], state_name: CA}
+  output:
+    people:
+      student: {pell_grant: 0}
+
+# 20 USC 1070a(b)(1)(A), (C). For a sibling, $26,355 < $30,000 <= $41,415.
+
+- name: A sister filing as head of household leaves parenthood blank for her brother claimed by their mother
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 25
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 10, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 60, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+- name: A sister filing as head of household enters false for her brother claimed by their mother
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 25
+        is_parent: false
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child: {person_id: 2, age: 10, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 60, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student], filing_status: HEAD_OF_HOUSEHOLD}
+      other_unit: {members: [other, child], filing_status: SINGLE}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+# The daughter files separately. The brother shares the student's mother.
+# $54,000 exceeds the parent's ordinary minimum limit of 3.5 x $15,060 = $52,710.
+
+- name: A shared mother rules out the brother even with an unlinked adult daughter
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 39
+        is_tax_unit_head: true
+        employment_income: 54000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+        parent_2_id: 3
+      child: {person_id: 2, age: 12, parent_1_id: 3, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 60, is_tax_unit_head: true, employment_income: 62000}
+      daughter: {person_id: 4, age: 22, is_tax_unit_head: true}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+      daughter_unit: {members: [daughter]}
+    households:
+      student_home: {members: [student, child, daughter], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 0}
+
+# With a qualifying child, $30,000 <= 2.25 x $15,060 = $33,885.
+
+- name: The student reports parenthood and the child names only the father elsewhere
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        is_parent: true
+      child: {person_id: 2, age: 7, parent_1_id: 3, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 34, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 7395}
+
+- name: Only the first student reports parenthood when each child names an absent parent
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, is_parent: true, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000}
+      child: {person_id: 2, age: 7, parent_1_id: 3, is_tax_unit_dependent: true}
+      father: {person_id: 3, age: 34, is_tax_unit_head: true}
+      second: {person_id: 4, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000}
+      sibling: {person_id: 5, age: 7, parent_1_id: 6, is_tax_unit_dependent: true}
+      mother: {person_id: 6, age: 55, is_tax_unit_head: true}
+    tax_units:
+      first_unit: {members: [first]}
+      father_unit: {members: [father, child]}
+      second_unit: {members: [second]}
+      mother_unit: {members: [mother, sibling]}
+    households:
+      first_home: {members: [first, child], state_name: {2024: CA, 2026: CA}}
+      father_home: {members: [father], state_name: {2024: CA, 2026: CA}}
+      second_home: {members: [second, sibling], state_name: {2024: CA, 2026: CA}}
+      mother_home: {members: [mother], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      first: {pell_grant: 7395}
+      second: {pell_grant: 740}
+
+# Neither a grandchild nor a sibling establishes this parent's filing status.
+# 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710.
+
+- name: A daughter filing separately can explain the count when her child names only the absent father
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 3, parent_1_id: 3, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 27, is_tax_unit_head: true, employment_income: 62000}
+      daughter: {person_id: 4, age: 22, is_tax_unit_head: true}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+      daughter_unit: {members: [daughter]}
+    households:
+      student_home: {members: [student, child, daughter], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+- name: A parent living with a younger sibling shares the recorded mother
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 35
+        parent_2_id: 3
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        is_parent: true
+      child: {person_id: 2, age: 7, parent_1_id: 3, is_tax_unit_dependent: true}
+      other: {person_id: 3, age: 60, is_tax_unit_head: true, employment_income: 62000}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+# In 2024, 20 >= 19. 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710, so $740.
+- name: Full-time study begins in 2026
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 20, 2026: 22}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: true}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+# In 2024, 20 < 24. $30,000 <= 2.25 x $15,060 = $33,885, so $7,395.
+- name: Full-time study ends after 2024
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 20, 2026: 22}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: true, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 7395}
+
+# In 2024, 30 >= 19. 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710, so $740.
+- name: Disability begins in 2026
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 30, 2026: 32}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        is_permanently_and_totally_disabled: {2024: false, 2026: true}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+# Disability in 2024 removes the age limit. $30,000 <= 2.25 x $15,060 = $33,885, so $7,395.
+- name: Disability ends after 2024
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 30, 2026: 32}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        is_permanently_and_totally_disabled: {2024: true, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 7395}
+
+# In 2024, 18 < 19. $30,000 <= 2.25 x $15,060 = $33,885, so $7,395.
+- name: Child aged 18 in 2024 without full-time study
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 18, 2026: 20}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 7395}
+
+# In 2024, 19 >= 19. 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710, so $740.
+- name: Child aged 19 in 2024 without full-time study
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 19, 2026: 21}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: false, 2026: false}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+# In 2024, 23 < 24. $30,000 <= 2.25 x $15,060 = $33,885, so $7,395.
+- name: Child aged 23 in 2024 with full-time study
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 23, 2026: 25}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: true, 2026: true}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 7395}
+
+# In 2024, 24 >= 24. 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710, so $740.
+- name: Child aged 24 in 2024 with full-time study
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: {2024: 66, 2026: 68}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+      child:
+        person_id: 2
+        age: {2024: 24, 2026: 26}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        is_full_time_student: {2024: true, 2026: true}
+        parent_1_id: 1
+        parent_2_id: 3
+      other:
+        person_id: 3
+        age: {2024: 63, 2026: 65}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62000, 2026: 62000}
+    tax_units:
+      student_unit: {members: [student], pell_grant_uses_second_preceding_tax_year: true}
+      other_unit: {members: [other, child]}
+    households:
+      student_home: {members: [student, child], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+# The 25-year-old filer accounts for the one reported child. Disability
+# satisfies the age test but does not establish a link to the student.
+# 1.75 x $15,060 = $26,355 < $30,000 <= 3.5 x $15,060 = $52,710, so $740.
+- name: A grown child filing separately explains the count when a disabled dependent has no parent IDs
+  period: 2026
+  input:
+    people:
+      student:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 30000
+        is_full_time_college_student: true
+        pell_grant_sai: 8000
+        cost_of_attending_college: 20000
+        own_children_in_household: 1
+      child: {person_id: 2, age: 27, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true}
+      other: {person_id: 3, age: 55, is_tax_unit_head: true, employment_income: 62000}
+      daughter: {person_id: 4, age: 25, is_tax_unit_head: true}
+    tax_units:
+      student_unit: {members: [student]}
+      other_unit: {members: [other, child]}
+      daughter_unit: {members: [daughter]}
+    households:
+      student_home: {members: [student, child, daughter], state_name: {2024: CA, 2026: CA}}
+      other_home: {members: [other], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student: {pell_grant: 740}
+
+# The father claims the child from his own home, and no parent IDs are entered.
+# The student reports one child. A partner of 34, a sister of 30 or somebody 11
+# years younger isn't the student's child, so the child claimed away is.
+# $30,000 <= 2.25 x $15,060 = $33,885, so the maximum of $7,395. Somebody 16 years
+# younger can be the child behind the count: 1.75 x $15,060 = $26,355 < $30,000
+# <= 3.5 x $15,060 = $52,710, so $740.
+- name: A partner or a sister at home does not explain the student's child count
+  period: 2026
+  input:
+    people:
+      student1: {person_id: 1, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child1: {person_id: 2, age: 7, is_tax_unit_dependent: true}
+      other1: {person_id: 3, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      partner1: {person_id: 4, age: 34, is_tax_unit_head: true}
+      student2: {person_id: 5, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child2: {person_id: 6, age: 7, is_tax_unit_dependent: true}
+      other2: {person_id: 7, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      sister2: {person_id: 8, age: 30, is_tax_unit_head: true}
+      student3: {person_id: 9, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child3: {person_id: 10, age: 7, is_tax_unit_dependent: true}
+      other3: {person_id: 11, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      friend3: {person_id: 12, age: 24, is_tax_unit_head: true}
+      student4: {person_id: 13, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
+      child4: {person_id: 14, age: 7, is_tax_unit_dependent: true}
+      other4: {person_id: 15, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      daughter4: {person_id: 16, age: 19, is_tax_unit_head: true}
+    tax_units:
+      student1_unit: {members: [student1]}
+      other1_unit: {members: [other1, child1]}
+      partner1_unit: {members: [partner1]}
+      student2_unit: {members: [student2]}
+      other2_unit: {members: [other2, child2]}
+      sister2_unit: {members: [sister2]}
+      student3_unit: {members: [student3]}
+      other3_unit: {members: [other3, child3]}
+      friend3_unit: {members: [friend3]}
+      student4_unit: {members: [student4]}
+      other4_unit: {members: [other4, child4]}
+      daughter4_unit: {members: [daughter4]}
+    households:
+      home1: {members: [student1, child1, partner1], state_name: {2024: CA, 2026: CA}}
+      other1_home: {members: [other1], state_name: {2024: CA, 2026: CA}}
+      home2: {members: [student2, child2, sister2], state_name: {2024: CA, 2026: CA}}
+      other2_home: {members: [other2], state_name: {2024: CA, 2026: CA}}
+      home3: {members: [student3, child3, friend3], state_name: {2024: CA, 2026: CA}}
+      other3_home: {members: [other3], state_name: {2024: CA, 2026: CA}}
+      home4: {members: [student4, child4, daughter4], state_name: {2024: CA, 2026: CA}}
+      other4_home: {members: [other4], state_name: {2024: CA, 2026: CA}}
+  output:
+    people:
+      student1: {pell_grant: 7395}
+      student2: {pell_grant: 7395}
+      student3: {pell_grant: 7395}
+      student4: {pell_grant: 740}

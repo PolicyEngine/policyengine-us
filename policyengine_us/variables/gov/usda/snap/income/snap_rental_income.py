@@ -5,7 +5,7 @@ class snap_rental_income(Variable):
     value_type = float
     entity = Person
     definition_period = MONTH
-    label = "SNAP rental income"
+    label = "Unearned SNAP rental income"
     reference = (
         "https://uscode.house.gov/us/usc/t7/s2014/#d-9",
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)(ii)",
@@ -25,4 +25,5 @@ class snap_rental_income(Variable):
         # income-producing real estate, which 273.11(b)(1) allows, so it can
         # differ from SNAP net rent in either direction, and a tax loss does
         # not imply a SNAP loss.
-        return max_(person("rental_income", period), 0)
+        rent = person("rental_income", period)
+        return max_(rent - person("snap_earned_rental_income", period), 0)

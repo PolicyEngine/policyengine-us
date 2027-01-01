@@ -1,0 +1,20 @@
+from policyengine_us.model_api import *
+
+
+class md_529_contribution_from_head(Variable):
+    value_type = float
+    entity = Person
+    label = "Maryland 529 contributions for this beneficiary from the tax unit head"
+    documentation = (
+        "Enter the annual amount the head contributed for this beneficiary "
+        "across all eligible accounts. Report each beneficiary separately. "
+        "These amounts break down the head's own 529 contribution. "
+        "Unlisted gifts count toward one more beneficiary unless you enter a count."
+    )
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.MD
+    reference = (
+        "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText"
+        "?article=gtg&section=10-208"
+    )
