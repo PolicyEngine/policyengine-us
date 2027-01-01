@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ma_tafdc_financial_eligible(Variable):
@@ -14,13 +15,29 @@ class ma_tafdc_financial_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # 106 CMR 704.260(B)(1)(c) excludes income disregarded under
-        # 704.270, 704.275, 704.280 and 704.281. Section 704.281 applies
-        # to clients, so use the grant's countable income for them.
-        # Section 704.280 applies to applicants.
-        enrolled = spm_unit("is_tanf_enrolled", period)
+        # 704.270, 704.275, 704.280 and 704.281. An explicit enrollment
+        # answer overrides reported receipt only for that filing unit.
+        enrolled = where(
+            reported(spm_unit, "is_tanf_enrolled", period),
+            spm_unit("is_tanf_enrolled", period),
+            spm_unit("receives_tanf", period),
+        )
+        # For clients without a duration, apply 704.281(B) for eligibility.
+        # The grant's default six months do not establish unused months.
+        person = spm_unit.members
+        months = person("ma_tafdc_full_disregard_months", period.this_year)
+        in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        )
+        earned = where(
+            months >= 0,
+            person("ma_tafdc_countable_earned_income", period),
+            person("ma_tafdc_partially_disregarded_earned_income", period) * in_unit,
+        )
+        unearned = spm_unit("ma_tafdc_countable_unearned_income", period)
         total_countable_income = where(
             enrolled,
-            spm_unit("ma_tafdc_applicable_income_grant_amount", period),
+            spm_unit.sum(earned) + unearned,
             spm_unit("ma_tafdc_applicable_income_for_financial_eligibility", period),
         )
         # PolicyEngine's payment standard is built from the TAFDC income-limit
