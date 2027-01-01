@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.mo.dese.ccs.income.mo_ccs_countable_income import (
     gross_cents,
 )
@@ -63,28 +64,10 @@ def entered_monthly_total(spm_unit, name, period, fallback):
     annual_cents = np.rint(total.astype(np.float64) * 100) * MONTHS_IN_YEAR
     # Core fills omitted units with zero. An explicit zero still overrides
     # the sources, while a dataset or set_input array covers every unit.
-    situation = getattr(simulation, "situation_input", None) or getattr(
-        simulation, "_ltss_builder_input", None
-    )
-    rows = (situation or {}).get("spm_units", {})
-    if not rows or any(
-        month == period for _, month in getattr(holder, "_ltss_set_inputs", ())
-    ):
+    if any(month == period for _, month in getattr(holder, "_ltss_set_inputs", ())):
         return annual_cents
-    supplied = []
-    for row in rows.values():
-        entry = row.get(name)
-        if isinstance(entry, dict):
-            entry = any(
-                value is not None and to_period(str(key)) in (period, period.this_year)
-                for key, value in entry.items()
-            )
-        else:
-            entry = entry is not None
-        supplied.append(entry)
-    return where(
-        np.resize(supplied, spm_unit.count) | (total != 0), annual_cents, fallback
-    )
+    supplied = reported(spm_unit, name, period) | (total != 0)
+    return where(supplied, annual_cents, fallback)
 
 
 def chart_income(spm_unit, period, parameters):

@@ -8,50 +8,105 @@ metadata:
     - la_ccap_provider_type
     - la_ccap_age_group
   reference:
+    - title: Louisiana Register LR 42:44 (January 20, 2016), LAC 28:CLXV.515.A
+      href: https://www.doa.la.gov/media/exwpdmqs/1601.pdf#page=48
+    - title: Louisiana Register LR 42:1870 (November 20, 2016), LAC 28:CLXV.515.A
+      href: https://www.doa.la.gov/media/uerlyixg/1611.pdf#page=75
+    - title: "Louisiana Register emergency rule (effective September 30, 2019), LAC 28:CLXV.515.A #page 7-8"
+      href: https://www.doa.la.gov/media/25ofj4fd/1909.pdf#page=7
+    - title: Louisiana Register LR 45:1745 (December 20, 2019), LAC 28:CLXV.515.A
+      href: https://www.doa.la.gov/media/dpkjuwkn/1912.pdf#page=40
+    - title: Louisiana Register emergency rule (effective February 1, 2021), LAC 28:CLXV.515.A
+      href: https://www.doa.la.gov/media/4hwpirah/2102.pdf#page=6
     - title: Louisiana Register Vol. 48 No. 5, LR 48:1269-1270 (May 20, 2022), LAC 28:CLXV.515.A
       href: https://www.doa.la.gov/media/ny1gpl0g/2205.pdf#page=8
     - title: Louisiana Register Vol. 51 No. 4, LR 51:524-529 (April 20, 2025), LAC 28:CLXV.515.A re-codified
       href: https://www.doa.la.gov/media/aqifjzos/2504.pdf#page=50
     - title: LDOE 2022 CCAP Rate Increase notice (rates paid from February 2022)
       href: https://www.louisianabelieves.com/docs/default-source/child-care-providers/ccap-rate-changes.pdf?sfvrsn=2f5d8d1f_10
-    - title: Louisiana Register Vol. 47 No. 5, LR 47:573 (May 20, 2021), LAC 28:CLXV.515.A prior military center rates (effective February 1 to May 19, 2022)
+    - title: Louisiana Register Vol. 47 No. 5, LR 47:573 (May 20, 2021), LAC 28:CLXV.515.A (military center rates continued through May 19, 2022)
       href: https://www.doa.la.gov/media/ymql05n5/2105.pdf#page=23
 
 TYPE_III_EARLY_LEARNING_CENTER:
   INFANT:
+    2016-01-20: 22.50
+    2019-09-30: 25.00
+    2021-02-01: 35.65
     2022-02-01: 68
   TODDLER:
+    2016-01-20: 22.50
+    2019-09-30: 23.75
+    2021-02-01: 31.05
     2022-02-01: 42
   REGULAR:
+    2016-01-20: 21.50
+    2019-09-30: 22.00
+    2021-02-01: 30.00
     2022-02-01: 31.5
 SCHOOL_CHILD_CARE_CENTER:
   INFANT:
+    2016-01-20: 16.00
+    2019-09-30: 16.50
+    2021-02-01: 24.00
     2022-02-01: 24
   TODDLER:
+    2016-01-20: 16.00
+    2019-09-30: 16.50
+    2021-02-01: 24.00
     2022-02-01: 24
   REGULAR:
+    2016-01-20: 15.00
+    2019-09-30: 16.50
+    2021-02-01: 24.00
     2022-02-01: 24
 FAMILY_CHILD_CARE:
   INFANT:
+    2016-01-20: 16.00
+    2019-09-30: 18.00
+    2021-02-01: 29.65
     2022-02-01: 61
   TODDLER:
+    2016-01-20: 16.00
+    2019-09-30: 18.00
+    2021-02-01: 25.75
     2022-02-01: 42
   REGULAR:
+    2016-01-20: 15.00
+    2019-09-30: 17.00
+    2021-02-01: 25.00
     2022-02-01: 29
 IN_HOME:
   INFANT:
+    2016-01-20: 15.50
+    2019-09-30: 17.50
+    2021-02-01: 26.65
     2022-02-01: 26.65
   TODDLER:
+    2016-01-20: 15.50
+    2019-09-30: 17.50
+    2021-02-01: 25.25
     2022-02-01: 25.25
   REGULAR:
+    2016-01-20: 14.50
+    2019-09-30: 17.50
+    2021-02-01: 25.00
     2022-02-01: 25
 MILITARY_CHILD_CARE_CENTER:
   INFANT:
+    2016-01-20: 22.50
+    2019-09-30: 25.00
+    2021-02-01: 35.65
     2022-02-01: 35.65
     2022-05-20: 68
   TODDLER:
+    2016-01-20: 22.50
+    2019-09-30: 23.75
+    2021-02-01: 31.05
     2022-02-01: 31.05
     2022-05-20: 42
   REGULAR:
+    2016-01-20: 21.50
+    2019-09-30: 22.00
+    2021-02-01: 30.00
     2022-02-01: 30
     2022-05-20: 31.5

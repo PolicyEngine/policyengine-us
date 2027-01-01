@@ -461,5 +461,72 @@
     ca_state_supplement: 0
     other_health_insurance_premiums: 1_440
   # The guide deducts health insurance premiums: 41,160 - 1,440 = 39,720.
-  # Dental premiums don't belong in this entry.
+  # It leaves out dental, vision and long-term care premiums, which this
+  # entry can't tell apart.
   output: {ca_liheap_countable_income: 39720.0000}
+
+# Section 20.4.b(1) leaves out "recipients of another type of public assistance
+# (SSI/SSP ...)". 12,600 / 12 - 20 = 1,030 is above the federal SSI rate of 994
+# but below California's combined rate, so this person gets only the supplement.
+- name: Orange County leaves out a senior who gets only the state supplement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &senior
+    state_code: CA
+    county: ORANGE_COUNTY_CA
+    age: 70
+    social_security: 12_600
+    other_health_insurance_premiums: 9_000
+  # After premiums, 1,050 - 750 = 300 would be below the 355 grant.
+  output:
+    ca_oc_general_relief_receives_other_cash_assistance: true
+    ca_oc_general_relief: 0.0000
+
+- name: Orange County pays a senior who enters no state supplement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {<<: *senior, ca_state_supplement: 0}
+  # 355 - (1,050 - 750) = 55.
+  output:
+    ca_oc_general_relief_receives_other_cash_assistance: false
+    ca_oc_general_relief: 55.0000
+
+- name: Orange County keeps both seniors apart
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &retired {age: 70, social_security: 12_600, other_health_insurance_premiums: 9_000}
+      b: *retired
+    tax_units: {ta: {members: [a]}, tb: {members: [b]}}
+    spm_units: {sa: {members: [a]}, sb: {members: [b], ca_state_supplement: 0}}
+    households:
+      ha: &orange {members: [a], state_code: CA, county: ORANGE_COUNTY_CA}
+      hb: {<<: *orange, members: [b]}
+  # B's zero isn't A's answer. Only B gets 355 - 300.
+  output: {ca_oc_general_relief: [0.0000, 55.0000]}
+
+- name: Orange County keeps both seniors apart in reverse order
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: {b: *retired, a: *retired}
+    tax_units: {tb: {members: [b]}, ta: {members: [a]}}
+    spm_units: {sb: {members: [b], ca_state_supplement: 0}, sa: {members: [a]}}
+    households: {hb: {<<: *orange, members: [b]}, ha: *orange}
+  output: {ca_oc_general_relief: [55.0000, 0.0000]}
+
+- name: Orange County leaves out only the person who gets the supplement
+  period: 2026-01
+  input:
+    people:
+      a: *retired
+      # Two people in one unit, so people and units differ in number.
+      roommate: {age: 30}
+      b: *retired
+    tax_units: {ta: {members: [a]}, tr: {members: [roommate]}, tb: {members: [b]}}
+    spm_units: {sa: {members: [a, roommate]}, sb: {members: [b], ca_state_supplement: 0}}
+    households:
+      ha: {<<: *orange, members: [a, roommate]}
+      hb: {<<: *orange, members: [b]}
+  output: {ca_oc_general_relief_receives_other_cash_assistance: [true, false, false]}

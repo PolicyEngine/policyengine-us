@@ -1,0 +1,251 @@
+# R.I. Gen. Laws 44-33-3(8) and (9) count the property tax and 20% of the rent
+# of the claimant "and his or her household". All homes are of 2025. With an
+# income of 25,000 the household subtracts 6% x 25,000 = 1,500.
+- name: Two siblings who split the rent of one apartment get one claim on the whole rent.
+  period: 2025
+  input:
+    people:
+      a: {age: 70, rent: 7_750}
+      b: {age: 70, rent: 10_750}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500}
+      u2: {members: [b], ri_property_tax_income: 12_500}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # (7,750 + 10,750) x 20% = 3,700. Less 1,500 = 2,200, capped at 695.
+    ri_property_tax_household_income: [25_000, 25_000]
+    ri_property_tax_credit: [695, 0]
+
+- name: Two owners of 70 who each pay 1,700 of the property tax.
+  period: 2025
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1_700}
+      b: {age: 70, real_estate_taxes: 1_700}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500}
+      u2: {members: [b], ri_property_tax_income: 12_500}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 1,700 + 1,700 = 3,400. Less 1,500 = 1,900, capped at 695.
+    ri_property_tax_credit: [695, 0]
+
+- name: Household costs just below and just above the maximum.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1_000}
+      b: {age: 70, real_estate_taxes: 1_194}
+      c: {age: 70, real_estate_taxes: 1_000}
+      d: {age: 70, real_estate_taxes: 1_196}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500}
+      u2: {members: [b], ri_property_tax_income: 12_500}
+      u3: {members: [c], ri_property_tax_income: 12_500}
+      u4: {members: [d], ri_property_tax_income: 12_500}
+    households:
+      below: {members: [a, b], state_code: RI}
+      above: {members: [c, d], state_code: RI}
+  output:
+    # 2,194 - 1,500 = 694 and 2,196 - 1,500 = 696, capped at 695.
+    ri_property_tax_credit: [694, 0, 695, 0]
+
+- name: A parent of 70 claims the rent that a grown child pays too.
+  period: 2025
+  input:
+    people:
+      parent: {age: 70, rent: 8_500}
+      child: {age: 40, rent: 8_500}
+    tax_units:
+      u1: {members: [parent], ri_property_tax_income: 12_500, ri_rent_paid_from_assistance: 600}
+      u2: {members: [child], ri_property_tax_income: 12_500}
+    households:
+      home: {members: [parent, child], state_code: RI}
+  output:
+    # The parent's 12,500 holds 600 of cash aid, spent on rent. (7,900 + 8,500) x 20% = 3,280.
+    # Less 1,500 = 1,780, capped at 695. The child is under 65.
+    ri_property_tax_household_income: [25_000, 25_000]
+    ri_property_tax_credit_eligible: [true, false]
+    ri_property_tax_credit: [695, 0]
+
+- name: A parent of 70 who pays no housing costs isn't shown to be a homeowner or renter.
+  period: 2025
+  input:
+    people:
+      parent: {age: 70, rent: 0}
+      child: {age: 40, rent: 13_200}
+    tax_units:
+      u1: {members: [parent], ri_property_tax_income: 12_500}
+      u2: {members: [child], ri_property_tax_income: 12_500}
+    households:
+      home: {members: [parent, child], state_code: RI}
+  output:
+    # Section 44-33-3(1) asks for a homeowner or renter of 65 or older.
+    ri_property_tax_credit: [0, 0]
+
+- name: Cash aid lowers only the costs of the tax unit that spent it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1_200}
+      b: {age: 70, real_estate_taxes: 1_300}
+      c: {age: 70, real_estate_taxes: 500}
+      d: {age: 70, real_estate_taxes: 1_800}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500, ri_property_tax_paid_from_assistance: 600}
+      u2: {members: [b], ri_property_tax_income: 12_500, ri_property_tax_paid_from_assistance: 100}
+      u3: {members: [c], ri_property_tax_income: 12_500, ri_property_tax_paid_from_assistance: 800}
+      u4: {members: [d], ri_property_tax_income: 12_500}
+    households:
+      both: {members: [a, b], state_code: RI}
+      excess: {members: [c, d], state_code: RI}
+  output:
+    # (1,200 - 600) + (1,300 - 100) = 1,800. Less 1,500 = 300.
+    # max(500 - 800, 0) + 1,800 = 1,800. Less 1,500 = 300.
+    ri_property_tax_credit: [300, 0, 300, 0]
+
+- name: Siblings and an unrelated owner in one calculation.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &a {age: 70, real_estate_taxes: 900}
+      b: &b {age: 70, real_estate_taxes: 900}
+      c: &c {age: 70, real_estate_taxes: 2_100}
+    tax_units:
+      u1: &u1 {members: [a], ri_property_tax_income: 12_500}
+      u2: &u2 {members: [b], ri_property_tax_income: 12_500}
+      u3: &u3 {members: [c], ri_property_tax_income: 25_000}
+    households:
+      siblings: {members: [a, b], state_code: RI}
+      owner: {members: [c], state_code: RI}
+  output:
+    # 900 + 900 - 1,500 = 300 for the siblings. 2,100 - 1,500 = 600.
+    ri_property_tax_credit: [300, 0, 600]
+
+- name: The unrelated owner and the siblings in the other order.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: *c
+      a: *a
+      b: *b
+    tax_units:
+      u3: *u3
+      u1: *u1
+      u2: *u2
+    households:
+      owner: {members: [c], state_code: RI}
+      siblings: {members: [a, b], state_code: RI}
+  output:
+    # The same 600 and 300.
+    ri_property_tax_credit: [600, 300, 0]
+
+# With 40,000 the household subtracts 6% x 40,000 = 2,400.
+- name: An owner of 70 doesn't claim the rent that a roomer pays.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 70, real_estate_taxes: 1_500}
+      roomer: {age: 40, rent: 9_000}
+    tax_units:
+      u1: {members: [owner], ri_property_tax_income: 25_000}
+      u2: {members: [roomer], ri_property_tax_income: 15_000}
+    households:
+      home: {members: [owner, roomer], state_code: RI}
+  output:
+    # 1,500 - 2,400 is below zero. The 9,000 x 20% = 1,800 goes to the owner.
+    ri_property_tax_household_income: [40_000, 40_000]
+    ri_property_tax_credit: [0, 0]
+
+- name: An owner whose grown child pays rent, on each side of zero and of the maximum.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 2_400}
+      a_child: &paying_child {age: 40, rent: 9_000}
+      b: {age: 70, real_estate_taxes: 2_401}
+      b_child: *paying_child
+      c: {age: 70, real_estate_taxes: 3_094}
+      c_child: *paying_child
+      d: {age: 70, real_estate_taxes: 3_096}
+      d_child: *paying_child
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25_000}
+      u2: {members: [a_child], ri_property_tax_income: 15_000}
+      u3: {members: [b], ri_property_tax_income: 25_000}
+      u4: {members: [b_child], ri_property_tax_income: 15_000}
+      u5: {members: [c], ri_property_tax_income: 25_000}
+      u6: {members: [c_child], ri_property_tax_income: 15_000}
+      u7: {members: [d], ri_property_tax_income: 25_000}
+      u8: {members: [d_child], ri_property_tax_income: 15_000}
+    households:
+      a: {members: [a, a_child], state_code: RI}
+      b: {members: [b, b_child], state_code: RI}
+      c: {members: [c, c_child], state_code: RI}
+      d: {members: [d, d_child], state_code: RI}
+  output:
+    # 2,400, 2,401, 3,094 and 3,096 less 2,400. The last 696 is capped at 695.
+    ri_property_tax_credit: [0, 0, 1, 0, 694, 0, 695, 0]
+
+- name: A parent of 70 who pays rent to a grown child doesn't claim the child's property tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, rent: 9_000}
+      a_child: &owning_child {age: 40, real_estate_taxes: 1_500}
+      b: {age: 70, rent: 13_000}
+      b_child: *owning_child
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25_000}
+      u2: {members: [a_child], ri_property_tax_income: 15_000}
+      u3: {members: [b], ri_property_tax_income: 25_000}
+      u4: {members: [b_child], ri_property_tax_income: 15_000}
+    households:
+      a: {members: [a, a_child], state_code: RI}
+      b: {members: [b, b_child], state_code: RI}
+  output:
+    # 9,000 x 20% = 1,800 is below 2,400. 13,000 x 20% = 2,600. Less 2,400 = 200.
+    ri_property_tax_credit: [0, 0, 200, 0]
+
+- name: Two owners share the property tax beside a roomer.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 1_200}
+      b: {age: 70, real_estate_taxes: 1_600}
+      roomer: {age: 40, rent: 9_000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500}
+      u2: {members: [b], ri_property_tax_income: 12_500}
+      u3: {members: [roomer], ri_property_tax_income: 15_000}
+    households:
+      home: {members: [a, b, roomer], state_code: RI}
+  output:
+    # 1,200 + 1,600 = 2,800. Less 2,400 = 400.
+    ri_property_tax_credit: [400, 0, 0]
+
+- name: Siblings who moved from a shared apartment to a shared house during the year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, real_estate_taxes: 700, rent: 5_000}
+      b: {age: 70, real_estate_taxes: 500, rent: 3_000}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 25_000}
+      u2: {members: [b], ri_property_tax_income: 15_000}
+    households:
+      home: {members: [a, b], state_code: RI}
+  output:
+    # 700 + 500 + (5,000 + 3,000) x 20% = 2,800. Less 2,400 = 400.
+    ri_property_tax_credit: [400, 0]

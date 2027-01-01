@@ -1,0 +1,511 @@
+- name: Only the balance after a disabled dependent's own care funds the referred child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: &earner {age: 35, employment_income: 95000, is_tax_unit_dependent: false}
+      c1: &referred
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      s1: &free {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
+      d1: &disabled
+        age: 19
+        is_disabled: true
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 12000
+      p2: {<<: *earner}
+      c2: {<<: *referred}
+      s2: {<<: *free}
+      d2: {<<: *disabled, age: 20}
+      p3: {<<: *earner}
+      c3: {<<: *referred}
+      s3: {<<: *free}
+      d3: {<<: *disabled, age: 18, own_children_in_household: 1}
+      p4: {<<: *earner}
+      c4: {<<: *referred}
+      s4: {<<: *free}
+      d4: {<<: *disabled}
+      p5: {<<: *earner}
+      c5: {<<: *referred}
+      s5: {<<: *free}
+      d5: {<<: *disabled, is_disabled: false, is_incapable_of_self_care: true}
+      p6: {<<: *earner}
+      c6: {<<: *referred}
+      s6: {<<: *free}
+      d6: {<<: *disabled, age: 18, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
+    tax_units:
+      a: {members: &a [p1, c1, s1, d1]}
+      b: {members: &b [p2, c2, s2, d2]}
+      c: {members: &c [p3, c3, s3, d3]}
+      d: {members: &d [p4, c4, s4, d4]}
+      e: {members: &e [p5, c5, s5, d5]}
+      f: {members: &f [p6, c6, s6, d6]}
+    spm_units:
+      a: {members: *a, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      b: {members: *b, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      c: {members: *c, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      d: {members: *d, spm_unit_pre_subsidy_childcare_expenses: 18000}
+      e: {members: *e, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      f: {members: *f, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      a: {members: *a, state_code: DE}
+      b: {members: *b, state_code: DE}
+      c: {members: *c, state_code: DE}
+      d: {members: *d, state_code: DE}
+      e: {members: *e, state_code: DE}
+      f: {members: *f, state_code: DE}
+  output:
+    # 12,000 - 12,000 = 0. Only d has 18,000 - 12,000 = 6,000 left,
+    # paying (9 x 255 + 3 x 280.50) x 52 / 12 = 13,591.50.
+    de_poc: [0, 0, 0, 13591.50, 0, 0]
+
+- name: Only the toddler who names the dependent teen without care hours can use the teen's bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      g1: &grandparent {person_id: 1, age: 45, employment_income: 30000, is_tax_unit_dependent: false}
+      t1: &teen {person_id: 2, age: 17, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 12000}
+      y1: {person_id: 3, age: 1, is_tax_unit_dependent: true, childcare_hours_per_day: 8, parent_2_id: 2}
+      g2: {<<: *grandparent}
+      t2: {<<: *teen}
+      y2: &toddler {person_id: 3, age: 1, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      g3: {<<: *grandparent}
+      t3: {<<: *teen, childcare_hours_per_day: 8}
+      y3: {<<: *toddler}
+      g4: {<<: *grandparent}
+      t4: {<<: *teen}
+      y4: {<<: *toddler, parent_1_id: 1, parent_2_id: 4}
+      g5: {<<: *grandparent}
+      t5: {<<: *teen}
+      y5: {<<: *toddler, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      linked: {members: &linked [g1, t1, y1]}
+      inferred: {members: &inferred [g2, t2, y2]}
+      attending: {members: &attending [g3, t3, y3]}
+      others: {members: &others [g4, t4, y4]}
+      free: {members: &nocharge [g5, t5, y5]}
+    spm_units:
+      linked: {members: *linked, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      inferred: {members: *inferred, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      attending: {members: *attending, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      others: {members: *others, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      free: {members: *nocharge, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      linked: {members: *linked, state_code: DE}
+      inferred: {members: *inferred, state_code: DE}
+      attending: {members: *attending, state_code: DE}
+      others: {members: *others, state_code: DE}
+      free: {members: *nocharge, state_code: DE}
+  output:
+    # A positive toddler bill pays (9 x 290 + 3 x 319) x 52 / 12 = 15,457.
+    # The second toddler names nobody. In homes 2-4 the teen's own bill
+    # leaves 12,000 - 12,000 = 0. The last toddler reports free care.
+    de_poc: [15457, 0, 0, 0, 0]
+
+- name: A dependent named alongside the head must work or study unless the family meets the activity test separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: &head {person_id: 1, age: 35, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 30000}
+      r1: &partner {person_id: 2, age: 35, is_tax_unit_dependent: true}
+      k1: &school {person_id: 3, age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8, parent_1_id: 1, parent_2_id: 2}
+      h2: {<<: *head}
+      r2: {<<: *partner, employment_income: 6000}
+      k2: {<<: *school}
+      h3: {<<: *head}
+      r3: {<<: *partner, is_full_time_student: true}
+      k3: {<<: *school, parent_1_id: 2, parent_2_id: 1}
+      h4: {<<: *head}
+      r4: {<<: *partner}
+      k4: {<<: *school, parent_2_id: 0}
+      h5: {<<: *head}
+      r5: {<<: *partner}
+      k5: {<<: *school}
+    tax_units:
+      idle: {members: &idle [h1, r1, k1]}
+      paid: {members: &paid [h2, r2, k2]}
+      student: {members: &student [h3, r3, k3]}
+      unknown: {members: &unknown [h4, r4, k4]}
+      fallback: {members: &fallback [h5, r5, k5]}
+    spm_units:
+      idle: {members: *idle, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      paid: {members: *paid, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      student: {members: *student, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unknown: {members: *unknown, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      fallback: {members: *fallback, spm_unit_pre_subsidy_childcare_expenses: 12000, meets_ccdf_activity_test: true}
+    households:
+      idle: {members: *idle, state_code: DE}
+      paid: {members: *paid, state_code: DE}
+      student: {members: *student, state_code: DE}
+      unknown: {members: *unknown, state_code: DE}
+      fallback: {members: *fallback, state_code: DE}
+  output:
+    # Both named parents must qualify (DSSM 11003.8). Full time pays 190 x 52 = 9,880.
+    de_poc: [0, 9880, 9880, 9880, 9880]
+
+- name: The disabled adult's bill stops funding a referred preschooler when full rates begin.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 95000, is_tax_unit_dependent: false}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral: {2024-06: true, 2024-07: true}
+      adult: {<<: *disabled}
+    tax_units:
+      family: {members: [parent, child, adult]}
+    spm_units:
+      family: {members: [parent, child, adult], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      family: {members: [parent, child, adult], state_code: DE}
+  output:
+    # Preserve June's capped 12,000 / 12. From July 12,000 - 12,000 = 0.
+    de_poc: {2024-06: 1000, 2024-07: 0}
+
+- name: Without parent IDs a child count identifies a parent but an age gap alone does not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      g1: {<<: *grandparent}
+      t1: {<<: *teen, age: 13}
+      y1: {<<: *toddler}
+      g2: {<<: *grandparent}
+      t2: {<<: *teen, age: 13}
+      y2: {<<: *toddler, age: 2}
+      g3: {<<: *grandparent}
+      t3: {<<: *teen, age: 13, own_children_in_household: 1, is_incapable_of_self_care: true}
+      y3: {<<: *toddler, age: 2}
+    tax_units:
+      twelve: {members: &twelve [g1, t1, y1]}
+      eleven: {members: &eleven [g2, t2, y2]}
+      count: {members: &count [g3, t3, y3]}
+    spm_units:
+      twelve: {members: *twelve, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      eleven: {members: *eleven, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      count: {members: *count, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      twelve: {members: *twelve, state_code: DE}
+      eleven: {members: *eleven, state_code: DE}
+      count: {members: *count, state_code: DE}
+  output:
+    # Neither a 12-year nor an 11-year gap assigns the bill to the younger
+    # child. Both leave 12,000 - 12,000 = 0. Only the reported child count
+    # leaves a balance for age two, paying 255 x 39 + 280.50 x 13 = 13,591.50.
+    de_poc: [0, 0, 13591.50]
+
+- name: A single worker qualifies while an idle spouse still prevents payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 35, employment_income: 30000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: &preschool {age: 4, childcare_hours_per_day: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 12000}
+      worker: {age: 35, employment_income: 30000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 35, is_tax_unit_dependent: false, is_tax_unit_spouse: true}
+      other: {<<: *preschool}
+    tax_units:
+      one: {members: &one [single, child]}
+      two: {members: &two [worker, spouse, other]}
+    spm_units:
+      one: {members: *one, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      two: {members: *two, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      one: {members: *one, state_code: DE}
+      two: {members: *two, state_code: DE}
+  output:
+    # Only one home meets DSSM 11003.8. 39 x 255 + 13 x 280.50 = 13,591.50.
+    de_poc: [13591.50, 0]
+
+- name: Care bills stay with an incapable teen even when named, while two children can name a paying teen.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ha: &worker {age: 44, person_id: 1, employment_income: 24000, is_tax_unit_head: true, is_tax_unit_dependent: false}
+      ta: &unable {age: 17, person_id: 2, is_tax_unit_dependent: true, is_incapable_of_self_care: true, pre_subsidy_childcare_expenses: 9600}
+      ia: &baby {age: 0, person_id: 4, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      ya: &young {age: 1, person_id: 3, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      hb: *worker
+      tb: *unable
+      yb: &named {<<: *young, parent_2_id: 2}
+      hc: *worker
+      tc: &payer {<<: *unable, is_incapable_of_self_care: false}
+      ic: {<<: *baby, parent_2_id: 2}
+      yc: *named
+    tax_units:
+      a: {members: &ma [ha, ta, ia, ya]}
+      b: {members: &mb [hb, tb, yb]}
+      c: {members: &mc [hc, tc, ic, yc]}
+    spm_units:
+      a: &unit {members: *ma, spm_unit_pre_subsidy_childcare_expenses: 9600}
+      b: {<<: *unit, members: *mb}
+      c: {<<: *unit, members: *mc}
+    households:
+      a: {members: *ma, state_code: DE}
+      b: {members: *mb, state_code: DE}
+      c: {members: *mc, state_code: DE}
+  output:
+    # a and b have 9,600 - 9,600 = 0. In c both children have a bill.
+    # 39 x (325 + 290) + 13 x (357.50 + 319) = 32,779.50.
+    de_poc: [0.0000, 0.0000, 32779.5000]
+
+- name: Care bills stay with teens receiving weekly care even if a toddler names them.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      hd: *worker
+      td: &weekly {<<: *payer, age: 16, childcare_hours_per_week: 40, childcare_days_per_week: 5}
+      yd: *young
+      he: *worker
+      te: *weekly
+      ye: *named
+    tax_units:
+      d: {members: &md [hd, td, yd]}
+      e: {members: &me [he, te, ye]}
+    spm_units:
+      d: {<<: *unit, members: *md}
+      e: {<<: *unit, members: *me}
+    households:
+      d: {members: *md, state_code: DE}
+      e: {members: *me, state_code: DE}
+  output:
+    # Both teens receive 40 / 5 = 8 hours per day. Each leaves 9,600 - 9,600 = 0.
+    de_poc: [0.0000, 0.0000]
+
+- name: Care bills on a disabled student with zero hours can pay for a toddler attending 40 hours a week.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: *worker
+      t:
+        <<: &disabled_student
+          age: 20
+          person_id: 2
+          is_tax_unit_dependent: true
+          is_disabled: true
+          is_full_time_student: true
+          own_children_in_household: 1
+          pre_subsidy_childcare_expenses: 9600
+        childcare_hours_per_day: 0
+        childcare_hours_per_week: 0
+      y:
+        <<: &unpriced {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_2_id: 2}
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+    tax_units: &tax {family: {members: &trio [h, t, y]}}
+    spm_units: &spm {family: {<<: *unit, members: *trio}}
+    households: &home {family: {members: *trio, state_code: DE}}
+  output:
+    # Only the toddler attends. 39 x 290 + 13 x 319 = 15,457.
+    de_poc: 15457.0000
+
+- name: Care bills on parents with a child count depend on disability, attendance and a reported zero.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      hg: *worker
+      tg: *disabled_student
+      yg: *unpriced
+      hh: *worker
+      th: {<<: *disabled_student, childcare_hours_per_day: 8}
+      yh: *unpriced
+      hi: *worker
+      ti: *disabled_student
+      yi: {<<: *unpriced, pre_subsidy_childcare_expenses: 0}
+      hj: *worker
+      tj: {<<: *payer, own_children_in_household: 1, childcare_hours_per_day: 8}
+      yj: *named
+    tax_units:
+      g: {members: &mg [hg, tg, yg]}
+      h: {members: &mh [hh, th, yh]}
+      i: {members: &mi [hi, ti, yi]}
+      j: {members: &mj [hj, tj, yj]}
+    spm_units:
+      g: {<<: *unit, members: *mg}
+      h: {<<: *unit, members: *mh}
+      i: {<<: *unit, members: *mi}
+      j: {<<: *unit, members: *mj}
+    households:
+      g: {members: *mg, state_code: DE}
+      h: {members: *mh, state_code: DE}
+      i: {members: *mi, state_code: DE}
+      j: {members: *mj, state_code: DE}
+  output:
+    # g and j retain the family bill, paying 39 x 290 + 13 x 319 = 15,457.
+    # h has 9,600 - 9,600 = 0 left and i reports free care.
+    de_poc: [15457.0000, 0.0000, 0.0000, 15457.0000]
+
+- name: Care bills for disabled adults in weekly care leave nothing for a referred preschooler.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &high {<<: *worker, employment_income: 95000}
+      t: {<<: *weekly, age: 20, is_disabled: true}
+      y: &dfs
+        <<: *young
+        age: 4
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units: *tax
+    spm_units: *spm
+    households: *home
+  output:
+    # 40 / 5 = 8 hours of adult care per day. 9,600 - 9,600 = 0.
+    de_poc: 0.0000
+
+- name: Care bills for disabled adults in daily care leave a preschool payment only with a positive balance.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      hl: *high
+      tl: &daily {<<: *payer, age: 20, is_disabled: true, childcare_hours_per_day: 8}
+      yl: *dfs
+      he: *high
+      te: *daily
+      ye: *dfs
+      hb: *high
+      tb: *daily
+      yb: *dfs
+    tax_units:
+      above: {members: &above [hl, tl, yl]}
+      equal: {members: &equal [he, te, ye]}
+      below: {members: &below [hb, tb, yb]}
+    spm_units:
+      above: {members: *above, spm_unit_pre_subsidy_childcare_expenses: 9600.01}
+      equal: {members: *equal, spm_unit_pre_subsidy_childcare_expenses: 9600}
+      below: {members: *below, spm_unit_pre_subsidy_childcare_expenses: 9599.99}
+    households:
+      above: {members: *above, state_code: DE}
+      equal: {members: *equal, state_code: DE}
+      below: {members: *below, state_code: DE}
+  output:
+    # Only 9,600.01 - 9,600 = 0.01 pays 39 x 255 + 13 x 280.50 = 13,591.50.
+    de_poc: [13591.5000, 0.0000, 0.0000]
+
+- name: Care bills for a nine-year-old with two named parents can qualify through a second parent's special need.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      hm: *worker
+      pm: {<<: &second {age: 33, person_id: 2, is_tax_unit_dependent: true}, is_disabled: true}
+      ym: &nine {<<: *named, age: 9, parent_1_id: 1, pre_subsidy_childcare_expenses: 9600}
+      hn: *worker
+      pn: {<<: *second, is_incapable_of_self_care: true}
+      yn: *nine
+      ho: *worker
+      po: *second
+      yo: *nine
+    tax_units:
+      m: {members: &mm [hm, pm, ym]}
+      n: {members: &mn [hn, pn, yn]}
+      o: {members: &mo [ho, po, yo]}
+    spm_units:
+      m: {<<: *unit, members: *mm}
+      n: {<<: *unit, members: *mn}
+      o: {<<: *unit, members: *mo}
+    households:
+      m: {members: *mm, state_code: DE}
+      n: {members: *mn, state_code: DE}
+      o: {members: *mo, state_code: DE}
+  output:
+    # DSSM 11003.8 E recognizes parental need. Only m and n pay 190 x 52 = 9,880.
+    de_poc: [9880.0000, 9880.0000, 0.0000]
+
+- name: Care bills on a named teen switch from the charge cap to full rates in July 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: {h: *worker, t: *payer, y: *named}
+    tax_units: *tax
+    spm_units: *spm
+    households: *home
+  output:
+    # June pays 9,600 / 12 = 800. July pays 290 x 52 / 12 = 1,256.6667.
+    de_poc: {2024-06: 800.0000, 2024-07: 1256.6667}
+
+- name: Care bills on named parents pass to the toddler from age thirteen through adulthood.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h12: *worker
+      t12: {<<: *payer, age: 12}
+      y12: *named
+      h13: *worker
+      t13: {<<: *payer, age: 13}
+      y13: *named
+      h18: *worker
+      t18: {<<: *payer, age: 18}
+      y18: *named
+      h19: *worker
+      t19: {<<: *payer, age: 19}
+      y19: *named
+    tax_units:
+      a: {members: &m12 [h12, t12, y12]}
+      b: {members: &m13 [h13, t13, y13]}
+      c: {members: &m18 [h18, t18, y18]}
+      d: {members: &m19 [h19, t19, y19]}
+    spm_units:
+      a: {<<: *unit, members: *m12}
+      b: {<<: *unit, members: *m13}
+      c: {<<: *unit, members: *m18}
+      d: {<<: *unit, members: *m19}
+    households:
+      a: {members: *m12, state_code: DE}
+      b: {members: *m13, state_code: DE}
+      c: {members: *m18, state_code: DE}
+      d: {members: *m19, state_code: DE}
+  output:
+    # At 12 the eligible child receives 135 x 52 = 7,020, leaving no balance.
+    # At 13, 18 and 19 only the toddler qualifies, for 39 x 290 + 13 x 319.
+    de_poc: [7020.0000, 15457.0000, 15457.0000, 15457.0000]
+
+- name: Care bills on a named teen stay with the teen from the first weekly hour.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h0: *worker
+      t0: {<<: *payer, age: 14, childcare_hours_per_week: 0}
+      y0: *named
+      h1: *worker
+      t1: {<<: *payer, age: 14, childcare_hours_per_week: 1}
+      y1: *named
+      h2: *worker
+      t2: {<<: *payer, age: 14, childcare_hours_per_week: 2}
+      y2: *named
+    tax_units:
+      zero: {members: &zero [h0, t0, y0]}
+      one: {members: &hour1 [h1, t1, y1]}
+      two: {members: &hour2 [h2, t2, y2]}
+    spm_units:
+      zero: {<<: *unit, members: *zero}
+      one: {<<: *unit, members: *hour1}
+      two: {<<: *unit, members: *hour2}
+    households:
+      zero: {members: *zero, state_code: DE}
+      one: {members: *hour1, state_code: DE}
+      two: {members: *hour2, state_code: DE}
+  output:
+    # Zero hours permits 39 x 290 + 13 x 319. Positive hours leave 9,600 - 9,600.
+    de_poc: [15457.0000, 0.0000, 0.0000]

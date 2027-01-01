@@ -1,6 +1,7 @@
 """Missouri child care aid reads an income entered for one month.
 
-A month can be written with or without its leading zero, as Core accepts both.
+A month can be written with or without its leading zero or as its first day, as
+Core accepts all three.
 """
 
 import pytest
@@ -15,7 +16,7 @@ NO_INCOME = 1_799.9167
 AT_LIMIT = 1_700
 
 
-def simulate(entries):
+def simulate(entries, **settings):
     """One family for each entry: a parent of 30 and an infant.
 
     The parent earned $36,000 earlier in the year, or $3,000 a month, and now
@@ -59,11 +60,12 @@ def simulate(entries):
             "tax_units": tax_units,
             "spm_units": spm_units,
             "households": households,
-        }
+        },
+        **settings,
     )
 
 
-@pytest.mark.parametrize("month", ["2026-09", "2026-9"])
+@pytest.mark.parametrize("month", ["2026-09", "2026-9", "2026-09-01"])
 @pytest.mark.parametrize("name", ["mo_ccs_countable_income", "mo_ccs_adjusted_income"])
 @pytest.mark.parametrize(
     "income, aid",
@@ -77,7 +79,7 @@ def test_the_entered_month_replaces_the_wages(name, month, income, aid):
     assert result == pytest.approx([aid], abs=0.01)
 
 
-@pytest.mark.parametrize("month", ["2026-09", "2026-9"])
+@pytest.mark.parametrize("month", ["2026-09", "2026-9", "2026-09-01"])
 @pytest.mark.parametrize("name", ["mo_ccs_countable_income", "mo_ccs_adjusted_income"])
 @pytest.mark.parametrize("entered_first", [True, False])
 def test_the_entry_counts_for_its_own_family_only(name, month, entered_first):
@@ -87,3 +89,26 @@ def test_the_entry_counts_for_its_own_family_only(name, month, entered_first):
         entries, aid = entries[::-1], aid[::-1]
     result = simulate(entries).calculate("mo_ccs", MONTH).tolist()
     assert result == pytest.approx(aid, abs=0.01)
+
+
+@pytest.mark.parametrize("name", ["mo_ccs_countable_income", "mo_ccs_adjusted_income"])
+@pytest.mark.parametrize("entered_first", [True, False])
+def test_an_entry_for_another_month_leaves_the_wages(name, entered_first):
+    # One family enters no income for September, the other for August. In
+    # September the other still has its $3,000 a month, above the limit.
+    entries, aid = [{name: {MONTH: 0}}, {name: {"2026-08-01": 0}}], [NO_INCOME, 0]
+    if not entered_first:
+        entries, aid = entries[::-1], aid[::-1]
+    result = simulate(entries).calculate("mo_ccs", MONTH).tolist()
+    assert result == pytest.approx(aid, abs=0.01)
+
+
+@pytest.mark.parametrize("months", [["2026-08", "2026-09"], ["2026-09", "2026-08"]])
+def test_an_entry_without_a_month_counts_for_the_default_month_only(months):
+    # A number without a month belongs to the calculation's default month, here
+    # August. A family that earns $3,000 a month is above September's limit.
+    name = "mo_ccs_adjusted_income"
+    entries = [{name: 2_000 if month == "2026-08" else {month: 0}} for month in months]
+    simulation = simulate(entries, default_input_period="2026-08")
+    eligible = simulation.calculate("mo_ccs_income_eligible", MONTH).tolist()
+    assert eligible == [month == MONTH for month in months]
