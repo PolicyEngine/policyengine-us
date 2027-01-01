@@ -23,12 +23,10 @@ class fl_tca_eligible(Variable):
     documentation = """
     A high school student of 18 counts as the caretaker of a younger child in the
     SPM unit who can be a relative. Without an entry the model takes the two for
-    relatives, except in one case: a child on the tax return of a partner under 18
-    (is_unmarried_partner_of_household_head) counts as the partner's relative. If
-    that child is the student's half brother or sister, enter the same parent_1_id
-    or parent_2_id for both. It can name a parent who lives elsewhere. For a niece,
-    nephew or cousin, enter fl_tca_is_in_filing_unit for everybody, with true for
-    the child.
+    relatives. A parent_1_id or parent_2_id that the child shares with a partner
+    under 18 (is_unmarried_partner_of_household_head) shows the partner's brother or
+    sister, who doesn't count unless the child shares one with the student too. The
+    id can name a parent who lives elsewhere.
     """
     definition_period = MONTH
     reference = (
@@ -65,7 +63,6 @@ class fl_tca_eligible(Variable):
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        # Another home's entry of age_in_month gives everybody else here a zero.
         of_age = each_age_in_month(members, period) >= adult_age
         younger = minor_child & ~of_age
         # An unmarried partner can head a separate tax unit without being
@@ -73,22 +70,16 @@ class fl_tca_eligible(Variable):
         year = period.this_year
         partner = members("is_unmarried_partner_of_household_head", year)
         related = members("is_related_to_head_or_spouse", year) & ~partner
-        # A parent id shared with somebody of 18 or more shows a brother or sister.
+        # A shared parent id shows a brother or sister of somebody of 18 or more, or of
+        # the partner. A second person of 18 could be one of the partner's relatives.
         sibling = np.zeros(members.count, dtype=bool)
+        of_partner = np.zeros(members.count, dtype=bool)
         for row in group_member_indices(members.spm_unit):
-            sibling |= (row >= 0) & of_age[row] & shares_parent(members, year, row)
-        # On the return of a partner under 18, the entry of related speaks of the
-        # partner's relatives. A second person of 18 could be one of them, and an
-        # entry that puts the child in the group settles it.
-        of_partner = (
-            related
-            & ~sibling
-            & members.tax_unit.any(partner)
-            & ~members.tax_unit.any(of_age)
-            & (members.spm_unit.sum(of_age) == 1)
-        )
-        if has_input_for_period(members.simulation, "fl_tca_is_in_filing_unit", period):
-            of_partner &= ~in_unit
+            shared = (row >= 0) & shares_parent(members, year, row)
+            sibling |= shared & of_age[row]
+            of_partner |= shared & partner[row]
+        one_of_age = members.spm_unit.sum(of_age) == 1
+        of_partner &= ~sibling & one_of_age
         # Section 414.0252(8): a minor child isn't married.
         unmarried = members.marital_unit.nb_persons() != 2
         child = younger & unmarried & ~partner & ~of_partner
@@ -102,6 +93,12 @@ class fl_tca_eligible(Variable):
                 | ~members.spm_unit.any(~sibling)
             )
         )
+        # Another home's entry of age_in_month gives everybody here a zero. Then age
+        # counts only for one person of 18 or more who lives with younger relatives
+        # alone, because the group has everybody in the SPM unit.
+        others = ~of_age & ~(child & (related | sibling))
+        only_family = one_of_age & ~members.spm_unit.any(others)
+        adult_relative &= only_family | (members("age_in_month", period) >= adult_age)
         caretaker = (
             ~minor_child
             | named

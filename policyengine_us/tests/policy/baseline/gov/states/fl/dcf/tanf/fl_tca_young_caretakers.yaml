@@ -339,16 +339,31 @@
 - name: Unmarried students live with the younger student's brother
   period: 2026-04
   input:
-    people: {<<: *couple, brother: *eight}
+    people: &couple_and_brother
+      older: *older_student
+      partner: &partner_97 {<<: *partner, parent_1_id: {2026: 97}}
+      brother: &brother_97 {<<: *eight, parent_1_id: {2026: 97}}
     tax_units:
       first: {members: [older]}
       second: {members: [partner, brother]}
     spm_units:
       family: *three
-    households:
+    households: &family_home
       family: {<<: *three, state_code: {2026: FL}}
   output:
-    fl_tca: 0  # The student of 18 isn't related to the brother. No adult relative, $0.
+    fl_tca: 0  # The ID shows the partner's brother. No adult relative, $0.
+
+- name: The same brother is on the older student's return
+  period: 2026-04
+  input:
+    people: *couple_and_brother
+    tax_units:
+      first: {members: [older, brother]}
+      second: {members: [partner]}
+    spm_units: {family: *three}
+    households: *family_home
+  output:
+    fl_tca: 0  # The same people, no adult relative, $0.
 
 - name: The older student claims a partner on SSI and a younger brother
   period: 2026-04
@@ -585,13 +600,39 @@
   input:
     people:
       older: {<<: *older_student, parent_1_id: {2026: 99}, receives_ssi: false}
-      partner: *partner_on_ssi
+      partner: {<<: *partner_on_ssi, parent_2_id: {2026: 98}}
       child: {<<: *eight, parent_1_id: {2026: 98}, parent_2_id: {2026: 97}, receives_ssi: false}
     tax_units: *child_with_partner
     spm_units: {family: *with_child}
     households: *child_home
   output:
-    fl_tca: 0  # The partner's relative lives with no adult relative, $0.
+    fl_tca: 0  # The partner's half brother lives with no adult relative, $0.
+
+- name: The child is a half brother of both students
+  period: 2026-04
+  input:
+    people:
+      older: {<<: *older_student, parent_1_id: {2026: 99}, receives_ssi: false}
+      partner: {<<: *partner_on_ssi, parent_1_id: {2026: 98}}
+      child: {<<: *eight, parent_1_id: {2026: 98}, parent_2_id: {2026: 99}, receives_ssi: false}
+    tax_units: *child_with_partner
+    spm_units: {family: *with_child}
+    households: *child_home
+  output:
+    fl_tca: 241  # Student and half brother without the partner on SSI, $241 - $0.
+
+- name: The child on the partner's return is the older student's niece
+  period: 2026-04
+  input:
+    people:
+      older: {<<: *older_student, receives_ssi: false}
+      partner: *partner_on_ssi
+      child: {<<: *eight, receives_ssi: false}
+    tax_units: *child_with_partner
+    spm_units: {family: *with_child}
+    households: *child_home
+  output:
+    fl_tca: 241  # No ID shows the partner's brother. Aunt and niece, $241 - $0.
 
 - name: The partner is 18 too and cares for the brother
   period: 2026-04
@@ -620,6 +661,20 @@
   output:
     fl_tca: 241  # Sister and brother without the two on SSI, $241 - $0.
 
+- name: The sister has no parent ID, the partner and the brother share one
+  period: 2026-04
+  input:
+    people:
+      older: *student_on_ssi
+      partner: {<<: *partner_on_ssi, parent_1_id: {2026: 97}}
+      child: {<<: *brother_97, receives_ssi: false}
+      sister: {<<: *older_student, receives_ssi: false}
+    tax_units: {<<: *child_with_partner, third: {members: [sister]}}
+    spm_units: {family: *with_sister}
+    households: {family: {<<: *with_sister, state_code: {2026: FL}}}
+  output:
+    fl_tca: 241  # Sister and brother without the two on SSI, $241 - $0.
+
 - name: A partner of 18 cares for a brother with survivor benefits beside a head of 17
   period: 2026-04
   input:
@@ -631,7 +686,9 @@
     spm_units: {family: *with_child}
     households: *child_home
   output:
-    fl_tca: 0  # Two people, $241 - $2_772.12 / 12 = $9.99, under the minimum of $10.
+    # By law two people, $241 - $2_772.12 / 12 = $9.99, under the minimum of $10. The
+    # model finds no caretaker here, because the ID isn't shared by everybody.
+    fl_tca: 0
 
 - name: A brother of eight beside the two 17-year-olds who are married to each other
   period: 2026-04
@@ -671,7 +728,7 @@
     spm_units: {unit: &couple_and_cousin {members: [student, husband, wife, cousin]}}
     households: {home: {<<: *couple_and_cousin, state_code: {2026: FL}}}
   output:
-    fl_tca_eligible: true  # The cousin lives with an adult relative.
+    fl_tca_eligible: true  # Right for a cousin. A friend's child has the same entries.
 
 - name: A first cousin entered as unrelated beside the partner's brother
   period: 2026-04
@@ -687,15 +744,15 @@
     spm_units: {family: &with_cousin {members: [older, partner, child, cousin]}}
     households: {family: {<<: *with_cousin, state_code: {2026: FL}}}
   output:
-    fl_tca_eligible: true  # The cousin lives with an adult relative.
+    fl_tca_eligible: true  # Right for a cousin. A friend's child has the same entries.
 
 - name: Four homes with a partner's brother, a shared parent ID, a married couple and two siblings
   period: 2026-04
   input:
     people:
       older: *older_student
-      partner: &partner_97 {<<: *partner, parent_1_id: {2026: 97}}
-      child: &brother_97 {<<: *eight, parent_1_id: {2026: 97}}
+      partner: *partner_97
+      child: *brother_97
       adult: *son
       sibling: &entered_unrelated {<<: *unrelated, parent_1_id: {2026: 99}}
       student_c: &student_c {<<: *adult, parent_1_id: {2026: 96}}
@@ -758,3 +815,83 @@
       family: {<<: *with_child, state_code: {2026: FL}}
   output:
     fl_tca: [303, 0, 241, 0]  # Three people, no minor child, two people, no relative.
+
+# Core stores an age of zero for everybody without an entry of age_in_month.
+- name: Homes with others in the SPM unit beside a home that enters an age for the month
+  period: 2026-04
+  input:
+    people:
+      older: *older_student
+      partner: &partner_18 {<<: *partner, age: {2026: 18}}
+      child: &with_survivors {<<: *eight, social_security_survivors: {2026: 3_000}}
+      adult: *adult
+      brother: *with_survivors
+      guest: *unrelated
+      son: *son
+      sibling: *entered_unrelated
+      neighbor: &neighbor {age: {2026: 40}, age_in_month: {2026-04: 40}}
+    tax_units:
+      <<: *child_with_partner
+      guest: &pair_and_guest {members: [adult, brother, guest]}
+      shared: &shared_id {members: [son, sibling]}
+      neighbor: &next_door {members: [neighbor]}
+    spm_units: {family: *with_child, guest: *pair_and_guest, shared: *shared_id, neighbor: *next_door}
+    households:
+      family: {<<: *with_child, state_code: {2026: FL}}
+      guest: &home_with_guest {<<: *pair_and_guest, state_code: {2026: FL}}
+      shared: &shared_home {<<: *shared_id, state_code: {2026: FL}}
+      neighbor: &next_home {<<: *next_door, state_code: {2026: FL}}
+  output:
+    fl_tca: [0, 0, 241, 0]  # $241 - $3_000 / 12 < $0 for the first two families of two.
+
+- name: The home that enters an age for the month comes before the three
+  period: 2026-04
+  input:
+    people:
+      neighbor: *neighbor
+      son: *son
+      sibling: *entered_unrelated
+      adult: *adult
+      brother: *with_survivors
+      guest: *unrelated
+      older: *older_student
+      partner: *partner_18
+      child: *with_survivors
+    tax_units:
+      neighbor: *next_door
+      shared: *shared_id
+      guest: *pair_and_guest
+      <<: *child_with_partner
+    spm_units: {neighbor: *next_door, shared: *shared_id, guest: *pair_and_guest, family: *with_child}
+    households:
+      neighbor: *next_home
+      shared: *shared_home
+      guest: *home_with_guest
+      family: {<<: *with_child, state_code: {2026: FL}}
+  output:
+    fl_tca: [0, 241, 0, 0]  # $241 - $3_000 / 12 < $0 for the last two families of two.
+
+- name: A married couple of 17 and a brother beside a home that enters an age for the month
+  period: 2026-04
+  input:
+    people:
+      student: *son
+      husband: *husband
+      wife: *wife
+      brother: *with_survivors
+      neighbor: *neighbor
+    marital_units:
+      single: {members: [student]}
+      couple: {members: [husband, wife]}
+      child: {members: [brother]}
+      neighbor: *next_door
+    tax_units:
+      own: {members: [student, brother]}
+      couple: {members: [husband, wife]}
+      neighbor: *next_door
+    spm_units: {unit: *with_couple, neighbor: *next_door}
+    households:
+      home: {<<: *with_couple, state_code: {2026: FL}}
+      neighbor: *next_home
+  output:
+    fl_tca: [0, 0]  # Student and brother, $241 - $3_000 / 12 < $0.
