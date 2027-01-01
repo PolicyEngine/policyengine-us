@@ -1,0 +1,1 @@
+Florida School Readiness now applies the combined work requirement to unmarried parents when their child counts establish that they share a child. In 2026 Miami-Dade examples below 40 combined hours, this removes annual overpayments of $5,376 for a preschooler and $11,508 for an infant.
