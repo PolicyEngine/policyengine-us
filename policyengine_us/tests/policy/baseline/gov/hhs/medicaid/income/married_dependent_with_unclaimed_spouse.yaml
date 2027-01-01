@@ -1,0 +1,164 @@
+- name: The spouse reports a separate return without a filing status in 2025.
+  # $41,000 + $21,500 = $62,500 under section 6012(f)(2)(C).
+  period: 2025
+  input: &returns
+    people: &family
+      parent: &parent {age: 46, employment_income: 41_000, tax_unit_role_input: HEAD}
+      child: &child {age: 18, employment_income: 21_500, tax_unit_role_input: DEPENDENT}
+      spouse: &spouse {age: 28, tax_unit_role_input: HEAD}
+    tax_units:
+      claimant: &claimant {members: [parent, child], tax_unit_is_filer: true}
+      other: {members: [spouse], tax_unit_is_filer: true}
+    marital_units: &pairs
+      single: {members: [parent]}
+      married: {members: [child, spouse]}
+    households:
+      home: &home {members: [parent, child, spouse], state_name: TX}
+  output:
+    tax_units:
+      claimant: {medicaid_magi: 62_500, aca_magi: 62_500}
+
+- name: The spouse reports no return in 2025.
+  # $21,500 < $21,500 + $450 = $21,950, leaving $41,000.
+  period: 2025
+  input:
+    <<: *returns
+    tax_units: &no_return
+      claimant: *claimant
+      other: {members: [spouse], tax_unit_is_filer: false}
+  output: &parent_only
+    tax_units:
+      claimant: {medicaid_magi: 41_000, aca_magi: 41_000}
+
+- name: A separate return counts even with low wages in 2025.
+  # $41,000 + $1,000 = $42,000.
+  period: 2025
+  input:
+    <<: *returns
+    people: &low
+      <<: *family
+      child: &worker {<<: *child, employment_income: 1_000}
+  output: &with_worker
+    tax_units:
+      claimant: {medicaid_magi: 42_000, aca_magi: 42_000}
+
+- name: A separate return prevents the joint exception in 2026.
+  # $41,000 + $16,100 = $57,100 under section 6012(a)(1)(A).
+  period: 2026
+  input:
+    <<: *returns
+    people: &next_year
+      <<: *family
+      child: &at_limit {<<: *child, employment_income: 16_100}
+  output: &with_limit
+    tax_units:
+      claimant: {medicaid_magi: 57_100, aca_magi: 57_100}
+
+- name: The spouse reports no return in 2026.
+  # $16,100 < $16,100 + $450 = $16,550, leaving $41,000.
+  period: 2026
+  input:
+    <<: *returns
+    people: *next_year
+    tax_units: *no_return
+  output: *parent_only
+
+- name: Net earnings just below the section 6017 threshold.
+  # $433.13 x 92.35% < $400, leaving $41,000 + $0 = $41,000.
+  period: 2025
+  input: &business
+    <<: *returns
+    people: &near
+      <<: *family
+      child: {<<: *child, employment_income: 20_200}
+      spouse: {<<: *spouse, self_employment_income: 433.13}
+    tax_units: &units
+      claimant: {members: [parent, child]}
+      other: {members: [spouse]}
+  output: *parent_only
+
+- name: Net earnings just above the section 6017 threshold.
+  # $433.14 x 92.35% > $400, so $41,000 + $20,200 = $61,200.
+  period: 2025
+  input:
+    <<: *business
+    people:
+      <<: *near
+      spouse: {<<: *spouse, self_employment_income: 433.14}
+  output:
+    tax_units:
+      claimant: {medicaid_magi: 61_200, aca_magi: 61_200}
+
+- name: The spouse must file for self-employment in 2025.
+  # $5,000 x 92.35% > $400, so $41,000 + $1,000 = $42,000.
+  period: 2025
+  input:
+    <<: *business
+    people:
+      <<: *low
+      spouse: &business_owner {<<: *spouse, self_employment_income: 5_000}
+  output: *with_worker
+
+- name: The spouse must file for self-employment in 2026.
+  # $5,000 x 92.35% > $400, so $41,000 + $16,100 = $57,100.
+  period: 2026
+  input:
+    <<: *business
+    people:
+      <<: *next_year
+      spouse: *business_owner
+  output: *with_limit
+
+- name: Another family's living arrangements leave the first child below the individual limit in 2025.
+  # $41,000 + $0 = $41,000. The claimed pair live apart, so $41,000 + $1,000 = $42,000.
+  period: 2025
+  input: &neighbors
+    people:
+      <<: *low
+      neighbor: *parent
+      second_child: {<<: *worker, dependent_lives_with_spouse: false}
+      second_spouse: {age: 28, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+    tax_units:
+      <<: *units
+      second: {members: [neighbor, second_child, second_spouse]}
+    marital_units:
+      <<: *pairs
+      neighbor_alone: {members: [neighbor]}
+      second_pair: {members: [second_child, second_spouse]}
+    households:
+      home: *home
+      next_door: {members: [neighbor, second_child, second_spouse], state_name: TX}
+  output: &two_parents
+    tax_units:
+      claimant: {medicaid_magi: 41_000, aca_magi: 41_000}
+      second: {medicaid_magi: 42_000, aca_magi: 42_000}
+
+- name: Another family's living arrangements leave the first child below the individual limit in 2026.
+  # $41,000 + $0 = $41,000. Both spouses are claimed next door, so $41,000 + $1,000 = $42,000.
+  period: 2026
+  input: *neighbors
+  output: *two_parents
+
+- name: Two false entries in one household end the joint exception.
+  # Section 6012(f)(2)(B): $17,000 > $0, so $41,000 + $17,000 = $58,000.
+  period: 2025
+  input:
+    <<: *business
+    people:
+      parent: *parent
+      child: {<<: *child, employment_income: 17_000, dependent_lives_with_spouse: false}
+      spouse: {<<: *spouse, dependent_lives_with_spouse: false}
+  output:
+    tax_units:
+      claimant: {medicaid_magi: 58_000, aca_magi: 58_000}
+
+- name: Spouses in different households cannot use the joint exception.
+  # $41,000 + $1,000 = $42,000 under section 6012(f)(2)(B).
+  period: 2025
+  input:
+    <<: *business
+    people: *low
+    households:
+      home: {members: [parent, child], state_name: TX}
+      away: {members: [spouse], state_name: TX}
+  output: *with_worker

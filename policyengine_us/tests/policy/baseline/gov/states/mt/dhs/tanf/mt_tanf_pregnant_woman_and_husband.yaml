@@ -1,0 +1,360 @@
+# Manuals 201-1 and 603-1. Annual wages are twelve times monthly wages.
+- name: The grant covers only the pregnant woman before birth
+  period: 2026-01
+  input: &couple
+    people:
+      woman: &woman {age: 28, is_pregnant: true, current_pregnancy_month: 7, is_tax_unit_head: true}
+      husband: &husband {age: 30, is_tax_unit_spouse: true}
+    marital_units:
+      couple: {members: [woman, husband]}
+    tax_units:
+      joint: {members: [woman, husband]}
+    spm_units:
+      home: {members: [woman, husband]}
+    households:
+      home: {members: [woman, husband], state_code: MT}
+  output:
+    # One person, $425 less zero.
+    mt_tanf: 425.0000
+
+- name: His $700 of wages are deemed without requiring paid hours
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: &worker {<<: *husband, employment_income_before_lsr: 8_400}
+  output:
+    # $700 - $90 - $464 = $146. Her $425 - $146 = $279 is also the least grant.
+    mt_tanf_assistance_unit_size: 1
+    mt_tanf_countable_income: 146.0000
+    mt_tanf_eligible: true
+    mt_tanf: 279.0000
+
+- name: His $400 wages leave the same payment as before
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income_before_lsr: 4_800}
+  output:
+    # $400 < $554 so the full $425 remains.
+    mt_tanf: 425.0000
+
+- name: His $300 wages leave the full grant for one
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income_before_lsr: 3_600}
+  output:
+    # $300 < $554 so $425 - $0 = $425.
+    mt_tanf: 425.0000
+
+- name: His $900 wages leave deemed income below the limit
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income_before_lsr: 10_800}
+  output:
+    # $425 - ($900 - $554) = $79.
+    mt_tanf: 79.0000
+
+- name: His $919 wages reach the benefit standard exactly
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income_before_lsr: 11_028}
+  output:
+    # $919 - $554 = $365 qualifies. $425 - $365 = $60.
+    mt_tanf: 60.0000
+
+- name: His $919.12 wages exceed the benefit standard after deeming
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, employment_income_before_lsr: 11_029.44}
+  output:
+    # $919.12 - $554 = $365.12 > $365, so no payment.
+    mt_tanf: 0.0000
+
+- name: Her own $400 wages receive the ordinary earnings disregards
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, employment_income_before_lsr: 4_800}
+      husband: *husband
+  output:
+    # $425 - ($400 - $200) x 75% = $275.
+    mt_tanf: 275.0000
+
+- name: His Social Security is deemed
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, social_security: 8_400}
+  output:
+    # $425 - ($8,400 / 12 - $554) = $279.
+    mt_tanf: 279.0000
+
+- name: Married on separate returns without income
+  period: 2026-01
+  input: &separate
+    <<: *couple
+    people:
+      woman: *woman
+      husband: &head {age: 30, is_tax_unit_head: true}
+    tax_units:
+      hers: {members: [woman]}
+      his: {members: [husband]}
+  output:
+    # One person, $425 less zero.
+    mt_tanf: 425.0000
+
+- name: Married on separate returns with his $700 wages
+  period: 2026-01
+  input:
+    <<: *separate
+    people: &two_heads
+      woman: *woman
+      husband: {<<: *head, employment_income_before_lsr: 8_400}
+  output:
+    # $425 - ($700 - $554) = $279.
+    mt_tanf: 279.0000
+
+- name: Unmarried parents without income
+  period: 2026-01
+  input: &unmarried
+    <<: *separate
+    marital_units:
+      hers: {members: [woman]}
+      his: {members: [husband]}
+  output:
+    # One person, $425 less zero.
+    mt_tanf: 425.0000
+
+- name: Unmarried father earns $700
+  period: 2026-01
+  input:
+    <<: *unmarried
+    people: *two_heads
+  output:
+    # $425 - ($700 - $554) = $279.
+    mt_tanf: 279.0000
+
+- name: Month five is too early
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, current_pregnancy_month: 5}
+      husband: *husband
+  output:
+    # 5 < 6, no qualifying person.
+    mt_tanf: 0.0000
+
+- name: Month six starts eligibility
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, current_pregnancy_month: 6}
+      husband: *husband
+  output:
+    # 6 meets the threshold, $425 less zero.
+    mt_tanf: 425.0000
+
+- name: Month nine before birth
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, current_pregnancy_month: 9}
+      husband: *husband
+  output:
+    # 9 >= 6, $425 less zero.
+    mt_tanf: 425.0000
+
+- name: Missing month without hours keeps the hours test
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: &undated {age: 28, is_pregnant: true, is_tax_unit_head: true}
+      husband: *husband
+  output:
+    # No entered month and no paid hours, so no grant.
+    mt_tanf: 0.0000
+
+- name: Missing month with enough paid hours keeps the two-person grant
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *undated, weekly_hours_worked: 35, employment_income_before_lsr: 6_000}
+      husband: {<<: *husband, weekly_hours_worked: 35, employment_income_before_lsr: 6_000}
+  output:
+    # $575 - 2 x ($500 - $200) x 75% = $125.
+    mt_tanf: 125.0000
+
+- name: Her SSI leaves no eligible pregnant woman
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *woman, ssi: 800}
+      husband: *husband
+  output:
+    # SSI excludes her and he cannot qualify alone, so $0.
+    mt_tanf: 0.0000
+
+- name: His SSI keeps him outside the case
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *woman
+      husband: {<<: *husband, ssi: 800}
+  output:
+    # His SSI is excluded, $425 less zero.
+    mt_tanf: 425.0000
+
+- name: An eligible child brings both parents into the case
+  period: 2026-01
+  input:
+    people:
+      woman: *woman
+      husband: *husband
+      child: &child {age: 3, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [woman, husband]}
+      child: {members: [child]}
+    tax_units:
+      joint: {members: [woman, husband, child]}
+    spm_units:
+      home: {members: [woman, husband, child]}
+    households:
+      home: {members: [woman, husband, child], state_code: MT}
+  output:
+    # Three people, $725 less zero.
+    mt_tanf: 725.0000
+
+- name: The woman's mother also lives in the home
+  period: 2026-01
+  input:
+    people:
+      woman: *woman
+      husband: *husband
+      mother: {age: 50, is_tax_unit_head: true}
+    marital_units:
+      couple: {members: [woman, husband]}
+      mother: {members: [mother]}
+    tax_units:
+      joint: {members: [woman, husband]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [woman, husband, mother]}
+    households:
+      home: {members: [woman, husband, mother], state_code: MT}
+  output:
+    # The existing three-person calculation stays at $725 - $0.
+    mt_tanf: 725.0000
+
+- name: June 2023 keeps the paid hours test
+  period: 2023-06
+  input: &dated
+    <<: *couple
+    people:
+      woman: {age: {2023: 28}, is_pregnant: {2023: true}, current_pregnancy_month: 7, is_tax_unit_head: {2023: true}}
+      husband: {age: {2023: 30}, is_tax_unit_spouse: {2023: true}}
+    households:
+      home: {members: [woman, husband], state_code: {2023: MT}}
+  output:
+    # Before the table starts, zero paid hours leave no grant.
+    mt_tanf: 0.0000
+
+- name: July 2023 starts the one-person calculation
+  period: 2023-07
+  input: *dated
+  output:
+    # First month of the table, $425 less zero.
+    mt_tanf: 425.0000
+
+- name: Pregnancy month and wages apply only to their own homes
+  period: 2026-01
+  input:
+    people:
+      a: *woman
+      b: *husband
+      c: *woman
+      d: *worker
+      e: *woman
+      f: *husband
+      g: *child
+      h: *undated
+      i: *husband
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      child: {members: [g]}
+      fourth: {members: [h, i]}
+    tax_units: &units
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f, g]}
+      fourth: {members: [h, i]}
+    spm_units: *units
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      third: {members: [e, f, g], state_code: MT}
+      fourth: {members: [h, i], state_code: MT}
+  output:
+    # $425, $425 - $146, $725 for three, and $0 without a month or hours.
+    mt_tanf: [425.0000, 279.0000, 725.0000, 0.0000]
+
+- name: The same homes in reverse order
+  period: 2026-01
+  input:
+    people:
+      h: *undated
+      i: *husband
+      e: *woman
+      f: *husband
+      g: *child
+      c: *woman
+      d: *worker
+      a: *woman
+      b: *husband
+    marital_units:
+      fourth: {members: [h, i]}
+      third: {members: [e, f]}
+      child: {members: [g]}
+      second: {members: [c, d]}
+      first: {members: [a, b]}
+    tax_units: &reversed
+      fourth: {members: [h, i]}
+      third: {members: [e, f, g]}
+      second: {members: [c, d]}
+      first: {members: [a, b]}
+    spm_units: *reversed
+    households:
+      fourth: {members: [h, i], state_code: MT}
+      third: {members: [e, f, g], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      first: {members: [a, b], state_code: MT}
+  output:
+    # $0 without a month or hours, $725 for three, $425 - $146, and $425.
+    mt_tanf: [0.0000, 725.0000, 279.0000, 425.0000]
