@@ -379,3 +379,444 @@
     md_tca_countable_income: 200
     # Two-person standard of $596 less $200 in countable income.
     md_tca: 396
+
+- name: Reported receipts replace profit only for the reporting parent.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 32, md_tca_business_receipts: 17680, self_employment_income_before_lsr: 9984}
+      child1: {age: 4}
+      parent2: {age: 32, self_employment_income_before_lsr: 9984}
+      child2: {age: 4}
+      parent3: {age: 32, md_tca_business_receipts: -1, self_employment_income_before_lsr: 9984}
+      child3: {age: 4}
+    spm_units:
+      unit1: {members: [parent1, child1], snap_self_employment_income_expense: 7696}
+      unit2: {members: [parent2, child2], snap_self_employment_income_expense: 7696}
+      unit3: {members: [parent3, child3], snap_self_employment_income_expense: 7696}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+  output:
+    # $17,680 / 52 x 4 x 50% = $680 exceeds $612. Profit alone counts $384, leaving 12 x $228.
+    md_tca_countable_earned_income: [8160, 4608, 4608]
+    md_tca: [0, 2736, 2736]
+
+- name: A business loss cannot offset wages with zero or unstated receipts.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 5200, md_tca_business_receipts: 0, self_employment_income_before_lsr: -2600}
+      child1: {age: 5}
+      parent2: {age: 35, employment_income_before_lsr: 5200, self_employment_income_before_lsr: -2600}
+      child2: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1], is_tanf_enrolled: true, snap_self_employment_income_expense: 2600}
+      unit2: {members: [parent2, child2], is_tanf_enrolled: true, snap_self_employment_income_expense: 2600}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+  output:
+    # $5,200 / 52 x 4 x 60% = $240. Pay 12 x ($612 - $240).
+    md_tca: [4464, 4464]
+
+- name: Applicant and recipient totals include unitemized income beside a padded zero.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 5200}
+      child1: {age: 5}
+      parent2: {age: 35, employment_income_before_lsr: 5200}
+      child2: {age: 5}
+      parent3: {age: 35, employment_income_before_lsr: 5200}
+      child3: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1], md_tca_countable_income: 6240, is_tanf_enrolled: false}
+      unit2: {members: [parent2, child2], md_tca_countable_income: 5280, is_tanf_enrolled: true}
+      unit3: {members: [parent3, child3]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+  output:
+    # Monthly $520 - $320 + $240 = $440 or $440 unchanged. Pay 12 x $172 or 12 x $372.
+    md_tca_payment_countable_income: [5280, 5280, 2880]
+    md_tca: [2064, 2064, 4464]
+
+- name: Itemized monthly pension without an entered total.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 5200, taxable_pension_income: 2400}
+      child1: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+  output:
+    # $612 - $240 wages - $200 pension = $172 per month.
+    md_tca: 2064
+
+- name: Minor parent with reported headship beside minors with no roles.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 17, employment_income_before_lsr: 3900, is_household_head: true, own_children_in_household: 1}
+      child1: {age: 1}
+      parent2: {age: 17, employment_income_before_lsr: 3900}
+      child2: {age: 1}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+  output:
+    # $300 x 80% = $240 for eligibility and $300 x 60% = $180 for payment. Pay 12 x $432 or 12 x $612.
+    md_tca_countable_income: [2880, 0]
+    md_tca_payment_countable_income: [2160, 0]
+    md_tca: [5184, 7344]
+
+- name: Only the citizen parent qualifies when the child receives SSI in 2022-11.
+  period: 2022-11
+  input:
+    people:
+      parent1: {age: {2022: 40}, immigration_status: {2022: UNDOCUMENTED}}
+      child1: {age: {2022: 5}, ssi: 300}
+      parent2: {age: {2022: 40}, immigration_status: {2022: CITIZEN}}
+      child2: {age: {2022: 5}, ssi: 300}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      home1: {members: [parent1, child1], state_code: {2022: MD}}
+      home2: {members: [parent2, child2], state_code: {2022: MD}}
+  output:
+    # The eligible parent alone gets the one-person standard.
+    md_tca_eligible: [false, true]
+    md_tca: [0, 328]
+
+- name: Only the citizen parent qualifies when the child receives SSI in 2026-01.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      child1: {age: {2026: 5}, ssi: 300}
+      parent2: {age: {2026: 40}, immigration_status: {2026: CITIZEN}}
+      child2: {age: {2026: 5}, ssi: 300}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      home1: {members: [parent1, child1], state_code: {2026: MD}}
+      home2: {members: [parent2, child2], state_code: {2026: MD}}
+  output:
+    # The eligible parent alone gets the one-person standard.
+    md_tca_eligible: [false, true]
+    md_tca: [0, 348]
+
+- name: November applicant total retains income beyond wages.
+  period: 2022-11
+  input:
+    people:
+      parent: {age: {2022: 35}, employment_income_before_lsr: {2022: 5200}}
+      child: {age: {2022: 5}}
+    spm_units:
+      unit: {members: [parent, child], md_tca_countable_income: 520, is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2022: MD}}
+  output:
+    # $520 - $320 + $240 = $440. Pay $575 - $440.
+    md_tca_payment_countable_income: 440
+    md_tca: 135
+
+- name: Annual cents combine before weekly rounding and receipts replace both profits once.
+  period: 2026-01
+  input:
+    state_code: MD
+    age: 35
+    employment_income_before_lsr: {2026: 2600.01}
+    self_employment_income_before_lsr: {2026: 1000}
+    sstb_self_employment_income_before_lsr: {2026: 500}
+    md_tca_business_receipts: {2026: 2599.99}
+    is_tanf_enrolled: false
+  output:
+    # $5,200 / 52 x 4 = $400. Receipts give 49 whole dollars x 4 = $196.
+    # Eligibility counts $204 x 80% + $196 x 50%. Payment counts 60% of wages.
+    md_tca_gross_earned_income: 400
+    md_tca_countable_earned_income: 261.2
+    md_tca_payment_countable_income: 220.4
+
+- name: Direct gross just below a weekly dollar boundary.
+  period: 2026-01
+  input:
+    state_code: MD
+    age: 35
+    tanf_gross_earned_income: 433.33
+  output:
+    # $433.33 x 12 = $5,199.96. Drop cents, then take 99 whole dollars x 4.
+    md_tca_gross_earned_income: 396
+
+- name: Work starts in September under the $575 standard.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 9600
+        tanf_gross_earned_income:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 2400
+          2023-10: 2400
+          2023-11: 2400
+          2023-12: 2400
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4600
+
+- name: Work starts in September under the $612 standard.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 9600
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4896
+
+- name: Work ends in June.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 12600
+        tanf_gross_earned_income:
+          2026-01: 2100
+          2026-02: 2100
+          2026-03: 2100
+          2026-04: 2100
+          2026-05: 2100
+          2026-06: 2100
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 3672
+
+- name: Pay in alternating months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 12000
+        tanf_gross_earned_income:
+          2026-01: 1800
+          2026-02: 0
+          2026-03: 2000
+          2026-04: 0
+          2026-05: 2200
+          2026-06: 0
+          2026-07: 1800
+          2026-08: 0
+          2026-09: 2000
+          2026-10: 0
+          2026-11: 2200
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 3672
+
+- name: Six months at $600 budgeted wages then six without pay.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 3900
+        tanf_gross_earned_income:
+          2026-01: 650
+          2026-02: 650
+          2026-03: 650
+          2026-04: 650
+          2026-05: 650
+          2026-06: 650
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 5184
+
+- name: Monthly wages beside another family's annual wages.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 9600
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      child: {age: 4}
+      worker: {age: 35, employment_income_before_lsr: 5200}
+      dependent: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      other: {members: [worker, dependent], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+      second: {members: [worker, dependent], state_code: MD}
+  output:
+    md_tca: [4896, 4464]
+
+- name: Annual wages alone.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5200
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4464
+
+- name: All zero monthly entries cannot distinguish padding from a report.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5200
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4464
+
+- name: Support paid against entered applicant totals including unitemized income.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4320}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 3600}
+      child2: {age: 4}
+      parent3: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4080}
+      child3: {age: 4}
+      parent4: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4092}
+      child4: {age: 4}
+      parent5: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4068}
+      child5: {age: 4}
+      parent6: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 1200}
+      child6: {age: 4}
+      parent7: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 1200, immigration_status: UNDOCUMENTED, tanf_gross_unearned_income: 1800}
+      child7: {age: 4, immigration_status: CITIZEN}
+      parent8: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4079.88}
+      child8: {age: 4}
+      parent9: {age: 35, employment_income_before_lsr: 5200, child_support_expense: 4080.12}
+      child9: {age: 4}
+    spm_units:
+      unit1: {members: [parent1, child1], is_tanf_enrolled: false, md_tca_countable_income: 720}
+      unit2: {members: [parent2, child2], is_tanf_enrolled: false, md_tca_countable_income: 480}
+      unit3: {members: [parent3, child3], is_tanf_enrolled: false, md_tca_countable_income: 960}
+      unit4: {members: [parent4, child4], is_tanf_enrolled: false, md_tca_countable_income: 948}
+      unit5: {members: [parent5, child5], is_tanf_enrolled: false, md_tca_countable_income: 972}
+      unit6: {members: [parent6, child6], is_tanf_enrolled: false, md_tca_countable_income: 4440}
+      unit7: {members: [parent7, child7], is_tanf_enrolled: false, md_tca_countable_income: 3120}
+      unit8: {members: [parent8, child8], is_tanf_enrolled: false, md_tca_countable_income: 972}
+      unit9: {members: [parent9, child9], is_tanf_enrolled: false, md_tca_countable_income: 960}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+      home4: {members: [parent4, child4], state_code: MD}
+      home5: {members: [parent5, child5], state_code: MD}
+      home6: {members: [parent6, child6], state_code: MD}
+      home7: {members: [parent7, child7], state_code: MD}
+      home8: {members: [parent8, child8], state_code: MD}
+      home9: {members: [parent9, child9], state_code: MD}
+  output:
+    # $400 x (80% - 60%) reduces each monthly total by $80, down to zero.
+    # With $100 other income, $339.99 paid drops to $339 and $340.01 to $340.
+    # For the undocumented parent the reduction is $80 / 2, leaving $220.
+    md_tca: [7344, 7344, 7344, 7344, 7332, 3864, 1536, 7332, 7344]

@@ -17,7 +17,8 @@ class wi_shares_parent_in_approved_activity(Variable):
         # education, Wisconsin Works (W-2) participation, and Tribal TANF
         # (Sections 4.8 and 5.1; Wis. Stat. § 49.155(1m)(a)1.-6.). There is
         # no minimum-hours requirement. A self-employment loss still
-        # evidences active self-employment. weekly_hours_worked_before_lsr is
+        # evidences active self-employment. Farm profit or loss is entered
+        # in farm_operations_income only. weekly_hours_worked_before_lsr is
         # used instead of weekly_hours_worked to avoid a labor-supply
         # response cycle.
         # This proxy is over-inclusive relative to the statute's closed
@@ -31,6 +32,7 @@ class wi_shares_parent_in_approved_activity(Variable):
             | (person("employment_income", period) > 0)
             | (person("self_employment_income", period) != 0)
             | (person("sstb_self_employment_income", period) != 0)
+            | (person("farm_operations_income", period) != 0)
         )
         is_student = person("is_full_time_student", period.this_year)
         is_tanf_enrolled = person.spm_unit("is_tanf_enrolled", period)
