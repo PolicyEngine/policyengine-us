@@ -1,1 +1,0 @@
-An `age_in_month` entered for one person no longer changes the limit on deductible care for other people in Arizona cash assistance. Before, a child of four without an entry counted as a newborn and had the limit of $200 a month instead of $175.
