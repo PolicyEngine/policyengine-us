@@ -8,9 +8,46 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_inc
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
     ssi_need_based_pension,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_counts_pay_by_month import (
+    PAY,
+    ssi_income_in_month,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+
+
+def _countable_income(
+    person, period, parameters, pension, *, earned_income=None, unearned_income=None
+):
+    """The month's SSI budget, with a VA pension based on need counted in full."""
+    if not np.any(pension):
+        return ssi_countable_income(
+            person,
+            period,
+            parameters,
+            earned_income=earned_income,
+            unearned_income=unearned_income,
+        )
+
+    if unearned_income is None:
+        unearned_income = person("ssi_marital_unearned_income", period)
+    # An eligible couple's budget holds both spouses' pensions.
+    couple = person("ssi_couple_computation_applies", period)
+    spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
+    pension = min_(
+        pension + where(couple, pension[spouse], 0), max_(unearned_income, 0)
+    )
+    # Take the exclusions off the other income, then count the pension in full.
+    other = ssi_countable_income(
+        person,
+        period,
+        parameters,
+        earned_income=earned_income,
+        unearned_income=unearned_income - pension,
+    )
+    share = where(couple, pension / 2, pension)
+    return other + where(person("is_ssi_aged_blind_disabled", period), share, 0)
 
 
 class ssi_countable_income_monthly(Variable):
@@ -45,17 +82,29 @@ class ssi_countable_income_monthly(Variable):
             return supplied / MONTHS_IN_YEAR
 
         pension = ssi_need_based_pension(person, period)
-        if not np.any(pension):
-            return ssi_countable_income(person, period, parameters)
-
-        # An eligible couple's budget holds both spouses' pensions.
-        couple = person("ssi_couple_computation_applies", period)
-        spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
-        unearned = person("ssi_marital_unearned_income", period)
-        pension = min_(pension + where(couple, pension[spouse], 0), max_(unearned, 0))
-        # Take the exclusions off the other income, then count the pension in full.
-        other = ssi_countable_income(
-            person, period, parameters, unearned_income=unearned - pension
+        countable = _countable_income(person, period, parameters, pension)
+        # A complete year of pay must include this month.
+        if not any(
+            has_input_for_period(person.simulation, name, period) for name in PAY
+        ):
+            return countable
+        by_month = person("ssi_counts_pay_by_month", period.this_year)
+        if not np.any(by_month):
+            return countable
+        # 20 CFR 416.1111(a) and 416.1123(a) count wages and unemployment pay in
+        # the month they are received. NOTE: SSA generally pays on income two
+        # months earlier (416.420(a)). Use current income as in hi_oss. Entries
+        # for last November and December aren't read.
+        in_month = _countable_income(
+            person,
+            period,
+            parameters,
+            pension,
+            earned_income=ssi_income_in_month(
+                person, period, "monthly_employment_income"
+            ),
+            unearned_income=ssi_income_in_month(
+                person, period, "monthly_unemployment_compensation"
+            ),
         )
-        share = where(couple, pension / 2, pension)
-        return other + where(person("is_ssi_aged_blind_disabled", period), share, 0)
+        return where(by_month, in_month, countable)
