@@ -224,3 +224,23 @@
     # Residence excludes min(1,530, 1,502). NJ matches 40% x 0.
     eitc: 0.0000
     nj_eitc: 0.0000
+
+- name: A child's shared Texas home keeps the joint credit when only the spouse lived abroad
+  period: 2026
+  input:
+    people:
+      head: *worker
+      spouse: {age: 30}
+      child: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+        main_home_outside_us_half_year_or_more: false
+    households:
+      home: {members: [head, spouse, child], state_code: TX}
+  output:
+    # The child's home with the head decides under 32(c)(3)(C), so the answer is no.
+    # 34% x 10,000 = 3,400, below the maximum of 4,427.
+    eitc: 3_400.0000
