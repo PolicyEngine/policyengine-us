@@ -109,3 +109,62 @@
         members: [person2]
   output:
     ms_hmw_resource_eligible: [true, true]
+
+# 4,071.67 + 1,928.33 = 6,000.00, which the couple limit excludes. The two stored
+# balances add to a fraction of a cent less unless rounded to cents.
+- name: Two balances that total exactly the couple limit fail
+  period: 2025
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 4_071.67
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 1_928.33
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: MS
+  output:
+    ms_hmw_resource_eligible: [false, false]
+
+# 4,071.67 + 1,928.32 = 5,999.99, a cent under the limit.
+- name: Two balances a cent under the couple limit pass
+  period: 2025
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 4_071.67
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 1_928.32
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: MS
+  output:
+    ms_hmw_resource_eligible: [true, true]

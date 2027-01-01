@@ -17,7 +17,8 @@ class ks_ccap_caretaker_status(Variable):
     reference = "https://content.dcf.ks.gov/ees/keesm/Current/keesm4400.htm#4410"
     documentation = (
         "Report each person's role for the monthly activity test. From January "
-        "2026 the role also determines who counts for income and family size."
+        "2026 the role also determines who counts for income and family size, "
+        "and a child outside the case gets no aid."
     )
 
     def formula(person, period, parameters):

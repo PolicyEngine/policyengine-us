@@ -43,9 +43,13 @@ class nm_property_tax_rebate(Variable):
             where(has_gross_rent, gross_rent, net_rent + share * subsidy_left)
         )
         # PIT-RC (2021 pp. 60-61, 2024 pp. 85-86, 2025 RC-5) excludes
-        # untaxed property. Allocate aid first so no other tenant gets its share.
+        # untaxed property, including public housing unless reported taxable.
+        # Allocate aid first so no other tenant gets its share.
         if period.start.year >= 2021:
-            rent = where(tax_unit.household("is_in_public_housing", period), 0, rent)
+            untaxed = tax_unit.household("is_in_public_housing", period) & ~(
+                tax_unit.household("nm_public_housing_pays_property_tax", period)
+            )
+            rent = where(untaxed, 0, rent)
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         qualifying_tax = joint_return_amount(
             tax_unit, period, property_tax + rent * p.rent_rate, same_home=True

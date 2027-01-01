@@ -1,6 +1,16 @@
 description: Maryland subtracts the following sources from federal adjusted gross income.
 values:
-  2021-01-01:
+  2013-01-01:
+    - us_govt_interest
+    - md_dependent_care_subtraction
+    - md_pension_subtraction
+    - md_socsec_subtraction
+    - md_two_income_subtraction
+    - md_military_retirement_subtraction
+    - md_529_deduction
+    - tax_unit_salt_refund_income
+    - md_other_subtractions
+  2020-01-01:
     - us_govt_interest
     - md_dependent_care_subtraction
     - md_pension_subtraction
@@ -10,6 +20,7 @@ values:
     - md_529_deduction
     - salt_refund_income
     - md_other_subtractions
+    - md_unemployment_subtraction
   2022-01-01:
     - us_govt_interest
     - md_dependent_care_subtraction
@@ -19,11 +30,13 @@ values:
     - md_hundred_year_subtraction
     - md_military_retirement_subtraction
     - md_529_deduction
-    - salt_refund_income
+    - tax_unit_salt_refund_income
     - md_other_subtractions
 
 metadata:
   reference:
+    - title: "Maryland 2021 Resident Booklet, Worksheet 13D and code yy #page 16,18"
+      href: https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2021.pdf#page=16
     - title: Maryland 2025 Resident Tax Forms and Instructions - Subtractions
       href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=15
     - title: 2022 State & Local Tax Forms & Instructions Maryland

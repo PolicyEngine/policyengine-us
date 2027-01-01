@@ -3,6 +3,7 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_absent_spouse_total,
     _ssi_couple_total,
     _ssi_spouse_index,
 )
@@ -232,6 +233,11 @@ class mn_msa_living_arrangement(Variable):
             shares_home = shares_home & ~(
                 ((homeless | displaced) & receives_ssi) | child_without_ssi
             )
+        # A spouse who lived apart all year isn't in the home.
+        away = _ssi_absent_spouse_total(person, period.this_year, at_home)
+        shares_home = shares_home & (
+            person.household.sum(at_home) - away > self_and_spouse
+        )
         in_anothers_home = (
             federal_arrangement
             == federal_arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
