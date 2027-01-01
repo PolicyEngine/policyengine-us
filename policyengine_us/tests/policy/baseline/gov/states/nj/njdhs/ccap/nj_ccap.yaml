@@ -1,5 +1,6 @@
 # nj_ccap: SPMUnit, float, MONTH
-# Benefit = max(min(monthly expenses, sum of the monthly rates) - copay, 0)
+# Cap each reported child charge at that child's rate, or cap a pooled bill
+# at the sum of the rates. Subtract one family copay and floor at zero.
 #
 # 2026 FPG: first_person = 15_960, additional = 5_680
 #   Family of 2: 21_640; Family of 3: 27_320
@@ -424,3 +425,46 @@
   output:
     # 10 < 20. Section 2.5 protects only the authorized place, 1_265.66 - 100.
     nj_ccap: [1_165.6600, 0.0000, 0.0000, 1_165.6600, 1_165.6600]
+
+- name: NJ repair, infant and school child with separate or pooled charges in both orders.
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &pair_parent {age: 35, employment_income: 30_000, weekly_hours_worked_before_lsr: 35}
+      i1: &paid_infant {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 24_000}
+      s1: &paid_school {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 15, pre_subsidy_childcare_expenses: 3_600}
+      p2: *pair_parent
+      i2: &pooled_infant {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 35}
+      s2: &school {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 15}
+      p3: *pair_parent
+      i3: *pooled_infant
+      s3: *school
+      p4: *pair_parent
+      i4: *paid_infant
+      s4: *paid_school
+      p5: *pair_parent
+      i5: *paid_infant
+      s5: *school
+    tax_units:
+      a: {members: [p1, i1, s1]}
+      b: {members: [p2, i2, s2]}
+      c: {members: [p3, i3, s3]}
+      d: {members: [p4, i4, s4]}
+      e: {members: [p5, i5, s5]}
+    spm_units:
+      a: {members: [p1, i1, s1], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      b: {members: [p2, i2, s2], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      c: {members: [p3, i3, s3], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      d: {members: [p4, i4, s4], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+      e: {members: [p5, i5, s5], nj_ccap_copay: 125, spm_unit_pre_subsidy_childcare_expenses: 27_600}
+    households:
+      a: {members: [p1, i1, s1], state_code: NJ}
+      b: {members: [p2, i2, s2], state_code: NJ}
+      c: {members: [p3, i3, s3], state_code: NJ}
+      d: {members: [p4, i4, s4], state_code: NJ}
+      e: {members: [p5, i5, s5], state_code: NJ}
+  output:
+    # CC-230 (03/26): min(2_000, 1_591.66) + min(300, 596.77) - 125.
+    # With no complete breakdown keep min(2_300, 1_591.66 + 596.77) - 125.
+    nj_ccap: [1_766.6600, 2_063.4300, 2_063.4300, 1_766.6600, 2_063.4300]
