@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.fcc.acp.acp_first_month import acp_start
 from policyengine_us.variables.gov.fcc.acp.acp_may_2024_discount import MAY_2024
 from policyengine_us.variables.gov.fcc.ebb.ebb import (
     monthly_broadband_cost,
@@ -52,7 +53,7 @@ class acp(Variable):
         tribal = spm_unit.household("is_on_tribal_land", period)
         annual_ebb_positive = spm_unit("ebb", period) > 0
         ebb_overridden = has_input_for_period(spm_unit.simulation, "ebb", period)
-        first = spm_unit("acp_first_month", period)
+        first = acp_start(spm_unit, period, parameters)
         total = 0
         for number, month in enumerate(period.get_subperiods(MONTH), 1):
             discount = monthly_acp_discount(

@@ -10,6 +10,16 @@ from policyengine_us.variables.gov.fcc._first_qualifying_month import (
 )
 
 
+def ebb_start(spm_unit, period, parameters):
+    first = spm_unit("ebb_first_month", period)
+    if not has_input_for_period(spm_unit.simulation, "ebb_first_month", period):
+        return first
+    own = reported(spm_unit, "ebb_first_month", period)
+    if own.all():
+        return first
+    return where(own, first, ebb_first_month.formula(spm_unit, period, parameters))
+
+
 class ebb_first_month(Variable):
     value_type = int
     entity = SPMUnit
@@ -20,8 +30,8 @@ class ebb_first_month(Variable):
         "January is 1. Income, a yearly benefit, independent school meal "
         "approval or entered eligibility qualifies the household from January. "
         "Enter 1 if enrolled before the reported benefit began to include "
-        "all funded months. If one household in a run enters it, enter it for "
-        "every household, because a blank then counts as January."
+        "all funded months. EBB payments use the household's own qualifying "
+        "month when blank."
     )
     reference = "https://www.law.cornell.edu/cfr/text/47/54.1606"
 

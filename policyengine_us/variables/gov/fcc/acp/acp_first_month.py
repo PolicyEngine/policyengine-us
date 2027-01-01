@@ -6,7 +6,18 @@ from policyengine_us.variables.gov.fcc._first_qualifying_month import (
     first_month,
     first_month_of_lifeline_programs,
     first_month_of_meals,
+    reported,
 )
+
+
+def acp_start(spm_unit, period, parameters):
+    first = spm_unit("acp_first_month", period)
+    if not has_input_for_period(spm_unit.simulation, "acp_first_month", period):
+        return first
+    own = reported(spm_unit, "acp_first_month", period)
+    if own.all():
+        return first
+    return where(own, first, acp_first_month.formula(spm_unit, period, parameters))
 
 
 class acp_first_month(Variable):
@@ -19,8 +30,7 @@ class acp_first_month(Variable):
         "January is 1. Income, a yearly benefit, independent school meal "
         "approval or entered eligibility qualifies the household from January. "
         "Enter 1 if already enrolled in January before the reported benefit began. "
-        "If one household in a run enters it, enter it for every household, "
-        "because a blank then counts as January."
+        "ACP payments use the household's own qualifying month when blank."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/47/54.1806",

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.fcc.acp.acp_first_month import acp_start
 from policyengine_us.variables.gov.fcc.acp.acp import monthly_acp_discount
 
 
@@ -22,5 +23,5 @@ class acp_monthly(Variable):
             spm_unit("ebb", year) > 0,
             has_input_for_period(spm_unit.simulation, "ebb", year),
         )
-        started = spm_unit("acp_first_month", year) <= period.start.month
+        started = acp_start(spm_unit, year, parameters) <= period.start.month
         return where(spm_unit("is_acp_eligible", year) & started, discount, 0)

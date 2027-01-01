@@ -49,3 +49,61 @@
       b: {<<: *half, members: [b]}
   # 12 x $10 or 6 x $20 after 12 x $34.25 of Lifeline.
   output: {lifeline: [411.0000, 411.0000], acp: [120.0000, 120.0000]}
+
+- name: Tribal December SNAP beside January ACP enrollment
+  period: 2022
+  input:
+    people: &workers
+      a: &worker {age: 40, employment_income: 48000}
+      b: *worker
+    tax_units: &returns
+      a: {members: [a]}
+      b: {members: [b]}
+    households: &tribal
+      a: {members: [a], state_code: OH, is_on_tribal_land: true}
+      b: {members: [b], state_code: OH, is_on_tribal_land: true}
+    spm_units:
+      a: &late {members: [a], broadband_cost: 1440, receives_snap: {2022-12: true}}
+      b: {<<: *late, members: [b], acp_first_month: 1}
+  # $120 - $34.25 exceeds $75. December only versus 12 x $75.
+  output:
+    acp: [75.0000, 900.0000]
+    acp_monthly: {2022-11: [0.0000, 75.0000]}
+
+- name: Tribal January ACP enrollment beside December SNAP
+  period: 2022
+  input:
+    people: *workers
+    tax_units: *returns
+    households: *tribal
+    spm_units:
+      a: {<<: *late, acp_first_month: 1}
+      b: {<<: *late, members: [b]}
+  # 12 x $75 versus December only.
+  output: {acp: [900.0000, 75.0000]}
+
+- name: December SNAP beside early EBB enrollment
+  period: 2021
+  input:
+    people: *workers
+    tax_units: *returns
+    households: *homes
+    spm_units:
+      a: &december {<<: *late, receives_snap: {2021-12: true}}
+      b: {<<: *december, members: [b], ebb_first_month: 1}
+  # December only versus May through December, 8 x $50.
+  output:
+    ebb: [50.0000, 400.0000]
+    ebb_monthly: {2021-11: [0.0000, 50.0000]}
+
+- name: Early EBB enrollment beside December SNAP
+  period: 2021
+  input:
+    people: *workers
+    tax_units: *returns
+    households: *homes
+    spm_units:
+      a: {<<: *december, ebb_first_month: 1}
+      b: {<<: *december, members: [b]}
+  # May through December, 8 x $50, versus December only.
+  output: {ebb: [400.0000, 50.0000]}

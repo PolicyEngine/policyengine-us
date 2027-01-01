@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.fcc.ebb.ebb_first_month import ebb_start
 
 
 def monthly_broadband_cost(spm_unit, period, month):
@@ -124,7 +125,7 @@ class ebb(Variable):
 
     def formula(spm_unit, period, parameters):
         tribal = spm_unit.household("is_on_tribal_land", period)
-        first = spm_unit("ebb_first_month", period)
+        first = ebb_start(spm_unit, period, parameters)
         total = 0
         for number, month in enumerate(period.get_subperiods(MONTH), 1):
             monthly_cost = monthly_broadband_cost(spm_unit, period, month)
