@@ -1,1 +1,1 @@
-Correct Oregon's working family household and dependent care credit for dependents living elsewhere and unrelated children who do not qualify for care.
+Correct Oregon's working family household and dependent care credit for children whose exemption was released, care before a thirteenth birthday, unrelated children and dependents living elsewhere. Apply the household residence rule from 2019 and count at most one spouse toward the expense limit.
