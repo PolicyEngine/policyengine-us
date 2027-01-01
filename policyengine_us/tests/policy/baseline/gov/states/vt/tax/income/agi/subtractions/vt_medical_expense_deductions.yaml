@@ -181,3 +181,47 @@
     vt_personal_exemptions: 1_000
   output:
     vt_medical_expense_deduction: 0  # Outside Vermont, so no Vermont deduction.
+
+- name: Excluded fees come off from the first year of the deduction
+  period: 2019
+  input:
+    state_code: VT
+    tax_unit_itemizes: true
+    medical_expense_deduction: 5_000
+    vt_excluded_continuing_care_fees: 300
+    vt_standard_deduction: 1_000
+    vt_personal_exemptions: 1_000
+  output:
+    vt_medical_expense_deduction: 2_700  # 5,000 - 300 - 1,000 - 1,000
+
+- name: The year before the deduction has nothing to take the fees from
+  period: 2018
+  input:
+    state_code: VT
+    tax_unit_itemizes: true
+    medical_expense_deduction: 5_000
+    vt_excluded_continuing_care_fees: 300
+    vt_standard_deduction: 1_000
+    vt_personal_exemptions: 1_000
+  output:
+    vt_medical_expense_deduction: 0
+
+- name: Fees of $7,500 use up the 2024 deduction of a filer with $27,500 of costs, and $7,400 do not
+  period: 2024
+  input:
+    people:
+      first: {age: 35, employment_income: 100_000}
+      second: {age: 35, employment_income: 100_000}
+      third: {age: 35, employment_income: 100_000}
+    tax_units:
+      reporting: {members: [first], tax_unit_itemizes: true, medical_expense_deduction: 20_000, vt_excluded_continuing_care_fees: 7_500, vt_standard_deduction: 7_400, vt_personal_exemptions: 5_100}
+      less: {members: [second], tax_unit_itemizes: true, medical_expense_deduction: 20_000, vt_excluded_continuing_care_fees: 7_400, vt_standard_deduction: 7_400, vt_personal_exemptions: 5_100}
+      blank: {members: [third], tax_unit_itemizes: true, medical_expense_deduction: 20_000, vt_standard_deduction: 7_400, vt_personal_exemptions: 5_100}
+    households:
+      home1: {members: [first], state_code: VT}
+      home2: {members: [second], state_code: VT}
+      home3: {members: [third], state_code: VT}
+  output:
+    # 27,500 of costs less 7.5% of 100,000 is 20,000 on Schedule A.
+    # 20,000 - 7,400 - 5,100 = 7,500, less 7,500, 7,400 and nothing.
+    vt_medical_expense_deduction: [0, 100, 7_500]
