@@ -170,9 +170,9 @@ def test_premiums_leave_payroll_tax_wages_and_stay_in_box_1(drawn):
 
 
 def test_premiums_at_each_cap_and_threshold_in_every_state():
-    """Fixed workers: every state with premiums that cross the wage base and the
-    Additional Medicare Tax threshold, stop a dollar above each, equal wages, and
-    exceed them."""
+    """Fixed workers: each of the five tested states with premiums that cross the
+    wage base and the Additional Medicare Tax threshold, stop a dollar above each,
+    equal wages, and exceed them."""
     _check(
         [
             {"state": state, "wages": wage, "premiums": premium, "pre_tax": pre_tax}
