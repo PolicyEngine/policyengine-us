@@ -1,0 +1,76 @@
+# WF-114 leaves an SSI recipient's need and income out of the budget. The child
+# alone gets $362 x 50% x 12 = $2,172. Two people get $472 x 50% x 12 = $2,832.
+- name: A retiree whose SSI is calculated beside a home that enters SSI
+  period: 2025
+  input:
+    people:
+      a: &retiree {age: 40, military_retirement_pay: 3_600, ssi_if_takes_up: 6_000}
+      a1: &child {age: 8}
+      b: &entered {age: 40, ssi: 6_000}
+      b1: *child
+    spm_units: &homes
+      first: &first {members: [a, a1]}
+      second: &second {members: [b, b1]}
+    tax_units: *homes
+    households:
+      first: {<<: *first, state_code: NC}
+      second: {<<: *second, state_code: NC}
+  output:
+    # Both parents stay out. $362 x 50% x 12 for each child.
+    nc_tanf: [2_172.0000, 2_172.0000]
+
+- name: The home that enters SSI comes first
+  period: 2025
+  input:
+    people:
+      b: *entered
+      b1: *child
+      a: *retiree
+      a1: *child
+    spm_units: &reversed_homes
+      second: *second
+      first: *first
+    tax_units: *reversed_homes
+    households:
+      second: {<<: *second, state_code: NC}
+      first: {<<: *first, state_code: NC}
+  output:
+    nc_tanf: [2_172.0000, 2_172.0000]
+
+- name: The retiree with calculated SSI alone
+  period: 2025
+  input:
+    people:
+      a: *retiree
+      a1: *child
+    spm_units: &one_home
+      first: *first
+    tax_units: *one_home
+    households:
+      first: {<<: *first, state_code: NC}
+  output:
+    nc_tanf: 2_172.0000
+
+- name: A retiree without SSI beside a home that enters SSI
+  period: 2025
+  input:
+    people:
+      a: {age: 40, military_retirement_pay: 3_600, ssi: 0}
+      a1: *child
+      b: *entered
+      b1: *child
+      c: {age: 40, military_retirement_pay: 3_600}
+      c1: *child
+    spm_units: &three_homes
+      first: *first
+      second: *second
+      third: &third {members: [c, c1]}
+    tax_units: *three_homes
+    households:
+      first: {<<: *first, state_code: NC}
+      second: {<<: *second, state_code: NC}
+      third: {<<: *third, state_code: NC}
+  output:
+    # The entered zero counts, and no SSI is calculated for a parent of 40
+    # without a disability. ($472 x 12 - $3,600) x 50% = $1,032.
+    nc_tanf: [1_032.0000, 2_172.0000, 1_032.0000]
