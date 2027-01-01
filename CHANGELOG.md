@@ -1,3 +1,116 @@
+## [2.306.20] - 2027-01-01
+
+### Fixed
+
+- Apply SNAP time limit waivers in the U.S. Virgin Islands throughout 2025 and in Guam from January 2025 through January 2026, preserving unused months after each waiver expires.
+
+
+## [2.306.19] - 2027-01-01
+
+### Fixed
+
+- Limit the self-employed health insurance deduction to the business that established the plan when a person reports its share of income from several businesses of the same kind.
+
+
+## [2.306.18] - 2027-01-01
+
+### Fixed
+
+- Both 2020 recovery rebates now include qualifying children on a joint return when only the second filer has a valid Social Security number, even if no tax role was entered for that filer. A couple with one qualifying child below the phase-out threshold receives $2,900 instead of $1,800.
+- On joint returns, the 2020 Recovery Rebate Credit now counts an eligible spouse without a tax role or an eligible absent spouse reported with YES.
+
+  If the absent spouse was ineligible and a self-supporting relative is listed without a tax role, leaving the answer blank can give the filer $1,800 too much in 2020 or $1,400 too much in 2021. Enter NO in `rrc_absent_joint_filer_eligible` to prevent the model from counting that relative as the spouse.
+
+  A widowed parent who files as a surviving spouse now gets the 2021 rebate and the second 2020 rebate up to the income limits of a joint return.
+
+
+## [2.306.17] - 2027-01-01
+
+### Fixed
+
+- Pennsylvania TANF now excludes people receiving SSI from the family size and leaves out their income. In Philadelphia, a parent on SSI with two children gets $3,792 a year instead of $4,836, a difference of $1,044. If the parent also receives $500 a month in Social Security, the family gets $3,792 a year instead of $0.
+- Treat spouses without a residence as individuals for SSI and exclude parental income and resource deeming for children without a residence. State supplements, Medicaid and Medicare help that use SSI's test for couples follow it. Minnesota and New Hampshire still count these spouses as couples for their supplements, and New York and New Jersey apply their own rules for homeless people.
+  Allow either spouse to report months when SSI treats the spouses as living apart in any state. In these months the model takes a child to stay with their own parent, and a stepparent's children from another relationship to leave with the stepparent. A stepparent's income then doesn't count for the child, nothing is set aside for the children who leave, and the child's parent keeps the allowance for one parent. Of two parents on separate returns, the one whose return lists the child counts. On a joint return both still count. If the children live otherwise, leave the entry out. The child's SSI then stays as for a family together.
+  Use reported monthly parental wages for SSI deeming and retain annual averages for missing months.
+  Preserve cents in SSI resource totals.
+
+
+## [2.306.16] - 2027-01-01
+
+### Fixed
+
+- From October 2024 on, a child with a reported free place no longer raises D.C.'s child care payment for a brother or sister, and the family owes no daily fee for that place. This needs a bill for each child in care that together make up the family's total. For two pupils with 10 days of care a month and no co-payment, one free and one billed $6,000, the payment falls from $6,000 to $4,408.80 for 2026. D.C. now pays these families its rate less the fee even if the bill is lower, and the family still owes the fee. For a parent with $42,000 in wages, one free pupil and one billed $4,408.80, the yearly co-payment falls from $452.40 to $222.
+- From February 2015 through December 2017, American Indians and Alaska Natives, adults whose immigration status Medicaid doesn't cover, and women who enter only the number of pregnancies owe no Healthy Indiana Plan contribution. An adult with DACA and $15,000 pays $0 for 2016 instead of $300.
+  A count of days after a pregnancy in one household no longer cancels the contribution of the other households in the same calculation.
+- Maine TANF now excludes a dependent pupil's wages when the pupil lives with a baby and the pupil's own parent less than 12 years older, both report a child, and the parent is identified by `is_parent_of_filer_or_spouse`. For a full-time pupil earning $21,600 in 2026, this raises the three-person grant from $2,550 to $11,082. Parent IDs still identify the relationship. Without either entry, the same child counts also fit two parents raising their baby, so the grant stays at $2,550.
+- Count employer pensions of the two preceding years for the saver's credit, for both spouses if they filed jointly in both years, and keep an annuity that was entered for an earlier year out in the later years. In 2026, a single filer of 60 with $29,000 of wages, $2,000 saved and a pension of $2,000 in 2024 and zero in 2025 and 2026 gets $0 instead of $200. A worker of 40 with $36,000 of wages and $1,600 saved, whose mother of 62 has a $5,000 pension and a marital unit of her own, gets $800 instead of $0.
+- Free school meals now count reported SNAP or TANF that ended before December when nothing else qualifies the household, from the first month of receipt, which stands for the approval, through June for receipt before July and through December for receipt from July on. In the model, a Florida parent of one earning $80,000 who reports SNAP from January through May 2025 now gets $539.10 for the year instead of $0. Reported TANF of that kind now also opens the Emergency Broadband Benefit and the Affordable Connectivity Program (up to $400 in 2021 and $360 in 2022 and 2023 outside Tribal lands), as reported SNAP did already. Set `takes_up_school_meals_if_eligible` to false for a family whose children were never approved or don't eat at school.
+- Wisconsin's homestead credit now leaves out each month in which the filer or spouse got a Wisconsin Works payment. With $7,200 of rent including heat and no income phase-out, payments in nine months reduce the credit from $1,152 to $288, and payments in all twelve months leave no credit. A family that does not participate should enter `takes_up_tanf_if_eligible: false` to avoid losing up to $1,168 a year.
+- Idaho AABD cash payments now reflect federal SSI cost-of-living increases and count the SSI payment as income for single participants, couples and participants living with an essential person. Shelter that others pay for, when entered, no longer counts as income for these payments. Net self-employment income now also has its 7.65 percent deduction before March 17, 2022.
+- From November 2022 on, Maryland Temporary Cash Assistance leaves out a grown child who names a parent at home in parent_1_id or parent_2_id, with income and support paid, unless the child is a full-time pupil of 18, a parent, pregnant or files a return with a minor.
+  A pupil of 18 in secondary school counts as full time in Maryland Temporary Cash Assistance unless is_full_time_student is entered as false for that pupil.
+  Maryland Public Assistance to Adults now counts all wages of working students, because the state's rule has no student exclusion.
+
+
+## [2.306.15] - 2027-01-01
+
+### Fixed
+
+- Families whose income fully phases out the Arizona dependent tax credit no longer receive the Arizona Families Tax Rebate for 2021. It ends at $419,001 of income on joint returns and $219,001 on other returns. A couple earning $450,000 with three children under 17 now receives $0 instead of $750.
+- Nebraska Aid to Dependent Children now counts the unborn child in pregnancy months six through nine. Enter the month of pregnancy for each month, with 0 after birth. One number for the whole year gives the pregnancy month in January, and the model counts forward from there. In 2026 a woman alone can receive $376 more for four qualifying months. A single annual entry of 9 pays up to $4,295 less and an entry of 6 pays $2,816 less. Without another dependent child, only the pregnant person, spouse and unborn child count toward the grant. A spouse is someone in the same marital unit. Enter separate marital units for unmarried partners. Otherwise, the model can infer a marriage from age and pay $2,344 instead of $1,972 for four qualifying months in 2026.
+
+  An SSI parent whose child support exceeds the grant can receive up to $4,788 less in the 2026 one-child example. A grandmother raising a grandchild receives $3,600 less when her spouse on SSI has a $300 monthly pension. A grandchild living alone with an undocumented nonparent grandparent who has that pension receives $3,600 more.
+
+  In July and August 2015, before the 2015 law took effect, the maximum was $222 for one person and $71 for each additional person, so a parent and child receive $293 a month instead of $366.
+
+  Where the grant changes by more than the SNAP deductions absorb, SNAP moves the other way.
+- From 2023 on, a paid Aid to Dependent Children grant no longer opens Nebraska cooling aid through a child under 6 who is still serving the five-year permanent resident waiting period, because the grant leaves that child out. A single-family home with a cooling cost no longer gets $700 in 2026 through that grant if this is its only child under 6. A family that enters its cash aid for the year keeps the cooling aid for a citizen child covered all year when somebody else in the same calculation enters an immigration or membership answer. The new `ne_liheap_air_conditioner_within_four_years` entry lets an otherwise eligible household qualify from 2023 if a member received an air conditioner from the Department within four years of applying.
+- Ohio and Georgia now count profit from specified service businesses when determining child care aid. Georgia also counts farm profit, and counts both kinds of profit only for adults whom the model takes for a parent of an eligible child at home. A Georgia parent with $90,000 in practice profit and a four-year-old with an $11,000 annual child care bill no longer receives $11,000 a year in aid.
+- New Hampshire child care scholarships now leave an adult marked as is_unmarried_partner_of_household_head out of the family size, income and work requirements from 2024. This needs the partner's person_id and two different parent IDs for every child, one of them of somebody in the home. A partner who is somebody's parent or child there still counts. An entry in nh_ccap_assistance_group_member decides membership instead and also applies to the work requirement before 2024.
+
+
+## [2.306.14] - 2027-01-01
+
+### Fixed
+
+- Indiana TANF now excludes a dependent full-time student's earnings, raising 2026 cash aid from $4,956 to $6,156 for a parent of two whose 16-year-old earns $4,800.
+  For a 16- or 17-year-old who left school, the default assumption of full-time attendance gives the family $1,200 too much a year at those wages unless you enter `is_full_time_student: false` or `is_in_k12_school: false`.
+- Kansas child care aid now counts profit from a law, health, consulting or other service practice starting in July 2021. In 2026, a Finney County parent with $90,000 in annual practice profit and a one-year-old in full-time care no longer receives the full $750 monthly bill in aid, unless the family is on TANF. The earnings of a dependent of 18 who still attends high school no longer count, unless the dependent is a parent. From January 2026, the entered unmarried partner of a parent who heads the household counts in the family when a grandparent lives with them and stays outside it.
+
+
+## [2.306.13] - 2027-01-01
+
+### Fixed
+
+- Corrected Iowa modified income for federal deductions, losses, lump sums and loss carryovers. For married separate filers, low-income tax relief and the alternate tax now use both spouses' income. If the spouse has no return in the calculation, enter that income as `ia_nonfiling_spouse_modified_income`, with 0 if there is none. Without an entry the filer pays regular tax.
+- From July 2010, Illinois TANF exempts 75% of applicants’ gross wages before deducting eligible teen, incapacitated adult and individually reported care up to the limits. Ordinary care for children under 13 still counts in the first income test but, except in the mixed-age families below, no longer reduces income counted for the grant because the state usually pays providers directly. In 2026, an excluded parent with $254 in monthly wages and $537 in ordinary care for an 11-year-old sees annual benefits fall from $378 to $0 with $460 in monthly interest, or from $3,297 to $1,197 with $300. With $800 in eligible monthly wages, deducting $100 of allowed teen care after the 75% exemption raises the monthly grant by $75.
+
+  Applicants with dependents both under 13 and 13 or older keep the family deduction before the exemption unless a positive `il_tanf_qualifying_childcare_expenses` entry identifies the recipient. In 2026, unassigned teen care can still raise annual grants from $5,346 to $6,246 when the state pays directly or from $6,228 to $9,384 when only one of two teens receives care.
+
+
+## [2.306.12] - 2027-01-01
+
+### Fixed
+
+- From October 2017, a child receiving Louisiana's Kinship Care Subsidy cannot qualify a family for FITAP or allow a caretaker to qualify alone when all children receive SSI. Enter `la_fitap_receives_kinship_care_subsidy` on the child.
+- Cash aid in New Mexico, Kansas, Louisiana and New Hampshire now counts a parent's military pension and military survivor annuities, so a New Mexico parent with two children and $776 a month in retired pay gets $0 instead of $6,591 a year. This income counts only for minor children, the head of the return and the spouse, and only in homes with one tax return and no other possible parent. The pension of a relative who raises the children stays out if both parent IDs of each child name people who live elsewhere. An entered `tanf_gross_unearned_income` counts as that person's whole unearned income of the month, and the pension isn't added to it. If a relative with $18,000 in retired pay raises one child and nothing is entered about the relationship, the model pays $0. If only the child is in the case, the right amounts are $3,924 a year in New Mexico, $2,232 in Johnson County, Kansas, $2,928 in Louisiana and $9,576 in New Hampshire.
+
+
+## [2.306.11] - 2027-01-01
+
+### Fixed
+
+- CalWORKs now excludes people who receive California’s Cash Assistance Program for Immigrants (CAPI) all year and leaves their income out of the family’s grant calculation.
+  In Los Angeles County in 2026, a child whose parent receives CAPI and a $7,680 pension gets $8,847 a year instead of $3,531, and a child whose parent receives CAPI without a pension gets $8,847 instead of $11,211.
+  Alameda County no longer pays General Assistance to people receiving CAPI all year.
+- From 2022, household and SPM benefits count Los Angeles County General Relief, worth $2,652 a year for one person or $4,500 for a couple without income. From that year, pensions, interest, unemployment pay and other countable cash received by the claimant reduce the grant in full, so a person with a $30,000 pension gets $0 instead of $2,652. CAPI recipients and parents with a child under 18 no longer qualify.
+  The same exclusion applies to parents of full-time secondary students aged 18, including parents who file separately. Other adult dependents have separate budgets, so an adult child without income can receive $2,652 a year even when the parent's pension exceeds $221 a month.
+- Medicaid now allocates untaxed Social Security between joint filers according to each spouse's benefits. This corrects household income for children who live with only one spouse and are outside the joint return.
+- Wyoming and Hawaii unemployment claims with reported prior payments now use the original weekly limits and remaining balance, and Hawaii credits a waiting week already served.
+  Iowa and Rhode Island now apply the unemployment limits of the day the benefit year began, if it began within the year, and Maine and Oregon use reported filing dates.
+  Dependents' own non-mortgage interest no longer counts in the filers' federal interest deduction, and dependents' Ohio and Delaware income additions no longer count in the filers' state tax, when filing roles are clear.
+
+
 ## [2.306.10] - 2027-01-01
 
 ### Fixed

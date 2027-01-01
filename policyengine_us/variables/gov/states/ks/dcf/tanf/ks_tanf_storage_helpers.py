@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
+)
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
     income_counts,
@@ -25,6 +28,8 @@ def entered_cents(entity, name, period):
     return entity(name, period).astype(np.float64) * ANNUAL_CENTS_PER_MONTHLY_DOLLAR
 
 
+# Only minor children, the head and a clear spouse qualify.
+# Everyone else keeps the earlier result.
 def is_clear_member(person, year):
     """Whether the entries show that a person is in the home's cash aid case."""
     age = person("age", year)
@@ -58,6 +63,11 @@ def gross_cents(person, period, parameters, kind):
         if np.any(profit):
             profit = np.where(is_clear_member(person, period.this_year), profit, 0)
         total += np.rint(profit.astype(np.float64) * 100)
+    if kind == "unearned":
+        pension = counted_military_pension(person, period)
+        if np.any(pension > 0):
+            pension = np.where(is_clear_member(person, period.this_year), pension, 0)
+            total += np.rint(pension.astype(np.float64) * 100)
     return np.where(entered, direct, total)
 
 
