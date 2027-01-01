@@ -1,3 +1,10 @@
+## [2.304.13] - 2027-01-01
+
+### Fixed
+
+- From May 2026, North Carolina child care aid pays 50% of the preschool market rate for up to 17 hours a week, 75% for more than 17 through 31 hours, and more than the full rate above 55 hours. Families pay 75% of the parent fee when all children subject to it need at most 31 hours of preschool care. A Wake County parent earning $30,000 with a 3-year-old in care for 25 hours a week gets $9,060 instead of $12,072 a year on a $1,500 monthly bill, or $6,156 instead of $5,400 on a $700 bill. A child entered as taking no share of the family's bill no longer gets part of it.
+
+
 ## [2.304.12] - 2027-01-01
 
 ### Fixed
