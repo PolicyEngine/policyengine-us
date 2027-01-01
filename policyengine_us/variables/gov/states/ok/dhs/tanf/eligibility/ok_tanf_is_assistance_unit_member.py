@@ -31,7 +31,16 @@ class ok_tanf_is_assistance_unit_member(Variable):
     def formula_2015_10_01(person, period, parameters):
         # Former OAC 340:10-3-26(6), carried forward as paragraph (7).
         outside = person("ok_tanf_adult_outside_case", period)
-        return ~outside & ~_receives_ssi(person, period)
+        # Before the July 2023 monthly child test, exclude a newborn
+        # before birth from both case size and the caretaker deduction.
+        year = period.this_year
+        month = person("ok_tanf_birth_month", year)
+        birth_year = person("birth_year", year)
+        newborn = where(
+            birth_year > 0, birth_year == year.start.year, person("age", year) == 0
+        )
+        before_birth = newborn & (month > period.start.month) & (month <= 12)
+        return ~outside & ~_receives_ssi(person, period) & ~before_birth
 
     def formula_2023_07_01(person, period, parameters):
         # OAC 340:10-3-56(a) names who belongs to the case.

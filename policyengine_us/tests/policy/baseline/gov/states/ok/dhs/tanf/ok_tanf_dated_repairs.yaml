@@ -106,3 +106,82 @@
     households: &back_homes {two: *home_cdf, one: *home_abe}
   output:
     ok_tanf: [3504.0000, 2901.0000]
+
+# OAC 340:10-3-33 and Schedule IX-A. Before birth ($650 - $120)/2
+# exceeds $225. From birth $292 - ($650 - $240)/2 = $87 at 20 hours
+# from July 2020. Before then $292 - ($650 - $120)/2 = $27.
+- name: Twenty-hour worker with a December newborn in 2020
+  period: 2020
+  input: &december
+    <<: *march
+    people:
+      a: &worker {age: 30, employment_income_before_lsr: 7800, weekly_hours_worked_before_lsr: 20}
+      b: &baby {age: 0, ok_tanf_birth_month: 12}
+      e: *nine
+  output:
+    ok_tanf: 87.0000
+
+- name: Twenty-hour worker with a December newborn in 2021
+  period: 2021
+  input: *december
+  output:
+    ok_tanf: 87.0000
+
+- name: Twenty-hour worker with a December newborn in 2023
+  period: 2023
+  input: *december
+  output:
+    ok_tanf: 87.0000
+
+- name: January newborn counts all year at twenty hours
+  period: 2020
+  input:
+    <<: *march
+    people: {a: *worker, b: &jan {age: 0, ok_tanf_birth_month: 1}, e: *nine}
+  output:
+    # 6 x $27 + 6 x $87 = $684. From 2021, 12 x $87 = $1,044.
+    ok_tanf: 684.0000
+
+- name: December and January newborns across the July 2020 work expense change
+  period: 2020
+  input: &late_first
+    people: {a: *worker, b: *baby, e: *nine, c: *worker, d: *jan, f: *nine}
+    spm_units: *triples
+    tax_units: *triples
+    households: *large_homes
+  output:
+    ok_tanf: [87.0000, 684.0000]
+
+- name: January and December newborns across the July 2020 work expense change
+  period: 2020
+  input: &early_first
+    people: {c: *worker, d: *jan, f: *nine, a: *worker, b: *baby, e: *nine}
+    spm_units: *backwards
+    tax_units: *backwards
+    households: *back_homes
+  output:
+    ok_tanf: [684.0000, 87.0000]
+
+- name: December and January newborns in 2021
+  period: 2021
+  input: *late_first
+  output:
+    ok_tanf: [87.0000, 1044.0000]
+
+- name: January and December newborns in 2021
+  period: 2021
+  input: *early_first
+  output:
+    ok_tanf: [1044.0000, 87.0000]
+
+- name: December and January newborns across the July 2023 membership change
+  period: 2023
+  input: *late_first
+  output:
+    ok_tanf: [87.0000, 1044.0000]
+
+- name: January and December newborns across the July 2023 membership change
+  period: 2023
+  input: *early_first
+  output:
+    ok_tanf: [1044.0000, 87.0000]
