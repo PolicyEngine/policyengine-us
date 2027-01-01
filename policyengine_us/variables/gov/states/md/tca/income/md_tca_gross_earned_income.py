@@ -66,6 +66,8 @@ def earnings_in_cents(person, period, parameters):
             wages += amount
     receipts = person("md_tca_business_receipts", year)
     business = where(receipts >= 0, annual_cents(receipts), max_(profit, 0))
+    monthly = person("md_tca_monthly_business_receipts", period)
+    business = where(monthly >= 0, annual_cents(monthly) * MONTHS_IN_YEAR, business)
     return wages, business
 
 

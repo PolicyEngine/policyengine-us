@@ -1,0 +1,265 @@
+# Manual 902.5 and 902.6. Budget four whole weekly amounts per month.
+- name: Wages first and business receipts only from July.
+  period: 2026
+  input:
+    people:
+      parent: &wages_first
+        age: 35
+        employment_income_before_lsr: 3900
+        md_tca_business_receipts: 15600
+        tanf_gross_earned_income: &pay
+          2026-01: 650
+          2026-02: 650
+          2026-03: 650
+          2026-04: 650
+          2026-05: 650
+          2026-06: 650
+          2026-07: 2600
+          2026-08: 2600
+          2026-09: 2600
+          2026-10: 2600
+          2026-11: 2600
+          2026-12: 2600
+        md_tca_monthly_business_receipts: &from_july
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 2600
+          2026-08: 2600
+          2026-09: 2600
+          2026-10: 2600
+          2026-11: 2600
+          2026-12: 2600
+      child: {age: 4}
+    spm_units: &units
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households: &homes
+      home: {members: [parent, child], state_code: MD}
+  output:
+    # 650 x 12 / 52 x 4 = 600. Pay 6 x (612 - 600 x 60%). July counts 2400 x 50%.
+    md_tca: 1512
+
+- name: Business receipts first and wages only from July.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 15600
+        md_tca_business_receipts: 3900
+        tanf_gross_earned_income: *pay
+        md_tca_monthly_business_receipts:
+          2026-01: 650
+          2026-02: 650
+          2026-03: 650
+          2026-04: 650
+          2026-05: 650
+          2026-06: 650
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 4}
+    spm_units: *units
+    households: *homes
+  output:
+    # 6 x (612 - 600 x 50%). July wages of 2400 fail the applicant test.
+    md_tca: 1872
+
+- name: Monthly receipts and annual wages without monthly totals.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 3900
+        md_tca_business_receipts: 15600
+        md_tca_monthly_business_receipts: *from_july
+      child: {age: 4}
+    spm_units: *units
+    households: *homes
+  output:
+    # 3900 / 52 x 4 = 300. Pay 6 x (612 - 300 x 60%). July adds 2400 of receipts.
+    md_tca: 2592
+
+- name: Monthly receipts at and either side of a whole weekly dollar.
+  period: 2026
+  input:
+    people:
+      exact:
+        age: 35
+        md_tca_business_receipts: 7800
+        tanf_gross_earned_income: &exact
+          2026-01: 650
+          2026-02: 650
+          2026-03: 650
+          2026-04: 650
+          2026-05: 650
+          2026-06: 650
+          2026-07: 650
+          2026-08: 650
+          2026-09: 650
+          2026-10: 650
+          2026-11: 650
+          2026-12: 650
+        md_tca_monthly_business_receipts: *exact
+      child1: {age: 4}
+      below:
+        age: 35
+        md_tca_business_receipts: 7799.88
+        tanf_gross_earned_income: &below
+          2026-01: 649.99
+          2026-02: 649.99
+          2026-03: 649.99
+          2026-04: 649.99
+          2026-05: 649.99
+          2026-06: 649.99
+          2026-07: 649.99
+          2026-08: 649.99
+          2026-09: 649.99
+          2026-10: 649.99
+          2026-11: 649.99
+          2026-12: 649.99
+        md_tca_monthly_business_receipts: *below
+      child2: {age: 4}
+      above:
+        age: 35
+        md_tca_business_receipts: 7800.12
+        tanf_gross_earned_income: &above
+          2026-01: 650.01
+          2026-02: 650.01
+          2026-03: 650.01
+          2026-04: 650.01
+          2026-05: 650.01
+          2026-06: 650.01
+          2026-07: 650.01
+          2026-08: 650.01
+          2026-09: 650.01
+          2026-10: 650.01
+          2026-11: 650.01
+          2026-12: 650.01
+        md_tca_monthly_business_receipts: *above
+      child3: {age: 4}
+    spm_units:
+      one: {members: [exact, child1], is_tanf_enrolled: false}
+      two: {members: [below, child2], is_tanf_enrolled: false}
+      three: {members: [above, child3], is_tanf_enrolled: false}
+    households:
+      one: {members: [exact, child1], state_code: MD}
+      two: {members: [below, child2], state_code: MD}
+      three: {members: [above, child3], state_code: MD}
+  output:
+    # Weekly 150, 149 and 150. Pay 12 x (612 - weekly x 4 x 50%).
+    md_tca: [3744, 3768, 3744]
+
+- name: Omitting monthly receipts keeps annual budgeting.
+  period: 2026
+  input:
+    people:
+      parent: &annual
+        age: 35
+        employment_income_before_lsr: 3900
+        md_tca_business_receipts: 15600
+        tanf_gross_earned_income: *pay
+      child: {age: 4}
+    spm_units: *units
+    households: *homes
+  output:
+    # 15600 / 52 x 4 = 1200 covers all 600. Pay 6 x (612 - 300).
+    md_tca: 1872
+
+- name: A yearly default stays minus one for both people every month.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *annual
+        md_tca_monthly_business_receipts: -1
+      child: {age: 4, md_tca_monthly_business_receipts: -1}
+    spm_units: *units
+    households: *homes
+  output:
+    # Same annual fallback, 6 x (612 - 600 x 50%).
+    md_tca: 1872
+    md_tca_monthly_business_receipts:
+      2026-01: [-1, -1]
+      2026-02: [-1, -1]
+      2026-03: [-1, -1]
+      2026-04: [-1, -1]
+      2026-05: [-1, -1]
+      2026-06: [-1, -1]
+      2026-07: [-1, -1]
+      2026-08: [-1, -1]
+      2026-09: [-1, -1]
+      2026-10: [-1, -1]
+      2026-11: [-1, -1]
+      2026-12: [-1, -1]
+
+- name: Steady equal wages and receipts give the same grant with either entry.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: &steady
+          age: 35
+          employment_income_before_lsr: 3900
+          md_tca_business_receipts: 3900
+          tanf_gross_earned_income: *exact
+        md_tca_monthly_business_receipts:
+          2026-01: 325
+          2026-02: 325
+          2026-03: 325
+          2026-04: 325
+          2026-05: 325
+          2026-06: 325
+          2026-07: 325
+          2026-08: 325
+          2026-09: 325
+          2026-10: 325
+          2026-11: 325
+          2026-12: 325
+      child: {age: 4}
+      second: *steady
+      other: {age: 4}
+    spm_units: &two_units
+      first: {members: [parent, child], is_tanf_enrolled: false}
+      second: {members: [second, other], is_tanf_enrolled: false}
+    households: &two_homes
+      first: {members: [parent, child], state_code: MD}
+      second: {members: [second, other], state_code: MD}
+  output:
+    # Each part budgets to 300. Pay 12 x (612 - 180 - 150).
+    md_tca: [3384, 3384]
+
+- name: Seasonal receipts do not affect a second family with only wages.
+  period: 2026
+  input:
+    people:
+      parent: *wages_first
+      child: {age: 4}
+      second: &wages_only {age: 35, employment_income_before_lsr: 5200}
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 6 x (612 - 360) and 12 x (612 - 5200 / 52 x 4 x 60%).
+    md_tca: [1512, 4464]
+
+- name: A wage-only family also keeps its grant when listed first.
+  period: 2026
+  input:
+    people:
+      parent: *wages_only
+      child: {age: 4}
+      second: *wages_first
+      other: {age: 4}
+    spm_units: *two_units
+    households: *two_homes
+  output:
+    # 12 x (612 - 240) and 6 x (612 - 360).
+    md_tca: [4464, 1512]
