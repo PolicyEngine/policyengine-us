@@ -418,3 +418,80 @@
     spm_units: {b: *neighbor_return, a: *family}
     households: {b: *neighbor_home, a: *king}
   output: {wa_wccc: [0.0000, 6_303.0000]}
+
+# WAC 110-15-0070(1)(k) and 0075(2). Count the teen filer's wages in
+# either order. $25,000 for two gives 9 × (600 - 65) + 3 × (600 - 104).
+- name: Teen head beside a neighbor declaring head status
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    people: {mother: *teen_filer, child: *unlinked, neighbor: &head_neighbor {person_id: 4, age: 40, is_tax_unit_head: true}}
+    tax_units: {a: *return, b: *neighbor_return}
+    spm_units: {a: *family, b: *neighbor_return}
+    households: {a: *king, b: *neighbor_home}
+  output: {wa_wccc: [6_303.0000, 0.0000]}
+
+- name: Neighbor declaring head status before the teen head
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    people: {neighbor: *head_neighbor, mother: *teen_filer, child: *unlinked}
+    tax_units: {b: *neighbor_return, a: *return}
+    spm_units: {b: *neighbor_return, a: *family}
+    households: {b: *neighbor_home, a: *king}
+  output: {wa_wccc: [0.0000, 6_303.0000]}
+
+# $20,000 + $25,000 for three is 38.5% then 36.5% of SMI.
+# In either order, 9 × (600 - 90) + 3 × (600 - 160).
+- name: Teen spouse beside a neighbor denying spouse status
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    people:
+      father: &young_head {person_id: 3, age: 18, employment_income: 20_000, tax_unit_role_input: HEAD}
+      mother: &young_spouse {<<: *teen_filer, tax_unit_role_input: SPOUSE}
+      child: *unlinked
+      neighbor: &single_neighbor {person_id: 4, age: 40, is_tax_unit_spouse: false}
+    marital_units: &young_union {couple: {members: [father, mother]}, child: {members: [child]}, neighbor: *neighbor_return}
+    tax_units: {a: &joint_return {members: &young_members [father, mother, child]}, b: *neighbor_return}
+    spm_units: {a: &young_unit {<<: *family, members: *young_members}, b: *neighbor_return}
+    households: {a: &young_home {<<: *king, members: *young_members}, b: *neighbor_home}
+  output: {wa_wccc: [5_910.0000, 0.0000]}
+
+- name: Neighbor denying spouse status before the teen spouse
+  keywords: [wccc_family_links]
+  period: 2026
+  input:
+    people: {neighbor: *single_neighbor, father: *young_head, mother: *young_spouse, child: *unlinked}
+    marital_units: *young_union
+    tax_units: {b: *neighbor_return, a: *joint_return}
+    spm_units: {b: *neighbor_return, a: *young_unit}
+    households: {b: *neighbor_home, a: *young_home}
+  output: {wa_wccc: [0.0000, 5_910.0000]}
+
+# Varying the neighbor's age leaves role completion to the formulas.
+# The same two calculations above apply at both points.
+- name: Teen head beside a neighbor whose age varies
+  keywords: [wccc_family_links, varying_neighbor]
+  period: 2026
+  input:
+    people: {mother: *teen_filer, child: *unlinked, neighbor: *head_neighbor}
+    tax_units: {a: *return, b: *neighbor_return}
+    spm_units: {a: *family, b: *neighbor_return}
+    households: {a: *king, b: *neighbor_home}
+    axes:
+      - - {name: age, period: "2026", index: 2, count: 2, min: 40, max: 41}
+  output: {wa_wccc: [6_303.0000, 0.0000, 6_303.0000, 0.0000]}
+
+- name: Teen spouse beside a neighbor whose age varies
+  keywords: [wccc_family_links, varying_neighbor]
+  period: 2026
+  input:
+    people: {father: *young_head, mother: *young_spouse, child: *unlinked, neighbor: *single_neighbor}
+    marital_units: *young_union
+    tax_units: {a: *joint_return, b: *neighbor_return}
+    spm_units: {a: *young_unit, b: *neighbor_return}
+    households: {a: *young_home, b: *neighbor_home}
+    axes:
+      - - {name: age, period: "2026", index: 3, count: 2, min: 40, max: 41}
+  output: {wa_wccc: [5_910.0000, 0.0000, 5_910.0000, 0.0000]}

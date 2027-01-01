@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
     outside_family,
 )
@@ -11,14 +12,36 @@ def countable_sources(person, period, parameters, outside):
     # WAC 110-15-0070(1)(k) excludes a minor child's earnings. A teen
     # parent or a filer heading the family can have countable earnings.
     year = period.this_year
+    # A neighbor's direct filing flags can fill missing answers with False.
+    # Keep explicit answers and recover each missing flag from the return.
+    age = person("age", year)
+    role = person("tax_unit_role_input", year)
+    supplied = person.tax_unit("tax_unit_roles_supplied", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    minor_head = (person.tax_unit.max(age) < 18) & (
+        person.get_rank(person.tax_unit, -age) == 0
+    )
+    head = head | (
+        ~reported(person, "is_tax_unit_head", year)
+        & where(supplied, role == role.possible_values.HEAD, minor_head)
+    )
+    spouse = spouse | (
+        ~reported(person, "is_tax_unit_spouse", year)
+        & where(
+            supplied,
+            role == role.possible_values.SPOUSE,
+            person.marital_unit.nb_persons() == 2,
+        )
+    )
     minor_child = (
-        (person("age", year) < 18)
+        (age < 18)
         & ~(
             person("is_parent", year)
             | (person("own_children_in_household", year) > 0)
             | (linked_child_count(person, year) > 0)
         )
-        & ~(person("is_tax_unit_head", year) | person("is_tax_unit_spouse", year))
+        & ~(head | spouse)
     )
     earnings = (
         "employment_income",
