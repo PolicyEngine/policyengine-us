@@ -4,8 +4,8 @@ from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assista
 )
 from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
     ANNUAL_CENTS_PER_MONTHLY_DOLLAR,
-    annual_cents,
     countable_cents,
+    support_cents,
 )
 
 
@@ -24,8 +24,7 @@ def ks_tanf_grant_before_minimum(spm_unit, period, parameters):
     countable = countable_cents(spm_unit, period, parameters)
     person = spm_unit.members
     support = spm_unit.sum(
-        annual_cents(person, "child_support_received", period)
-        * income_counts(person, period)
+        support_cents(person, period) * income_counts(person, period)
     )
     # KEESM 7402 and K.A.R. 30-4-140(a): round down only the final payment.
     deficit = maximum_benefit.astype(np.float64) * ANNUAL_CENTS_PER_MONTHLY_DOLLAR - (

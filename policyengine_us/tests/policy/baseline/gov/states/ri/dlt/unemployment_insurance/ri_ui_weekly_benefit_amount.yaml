@@ -61,3 +61,22 @@
     ri_ui_second_high_quarter_wages: 10_389.61
   output:
     ri_ui_weekly_benefit_amount: 399
+
+- name: Rhode Island July 1 schedule and the first Sunday under it
+  period: 2026
+  input:
+    people:
+      before: &claim
+        ri_ui_high_quarter_wages: 30_000
+        ri_ui_second_high_quarter_wages: 30_000
+        ri_ui_base_period_wages: 90_000
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 181
+      change: {<<: *claim, unemployment_insurance_benefit_year_start_day: 182}
+      sunday: {<<: *claim, unemployment_insurance_benefit_year_start_day: 186}
+    households:
+      home: {members: [before, change, sunday], state_code: RI}
+  output:
+    # 30,000 * .0385 = 1,155 capped at 745 or 777. Two paid weeks.
+    ri_ui_weekly_benefit_amount: [745, 777, 777]
+    ri_ui: [1_490, 1_554, 1_554]

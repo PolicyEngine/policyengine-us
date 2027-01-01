@@ -1054,7 +1054,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 35, employment_income: 55935, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      parent: {age: 35, employment_income: 55935, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 1}
       child: {age: 3, parent_1_id: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7800,
         ia_cca_provider_type: LICENSED_CENTER, person_id: 2}
       sibling: {age: 3, parent_1_id: 1, person_id: 3}
@@ -1088,15 +1088,15 @@
   absolute_error_margin: 0.01
   input:
     people:
-      a_parent: {age: 35, employment_income: 33393.49, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      a_parent: {age: 35, employment_income: 33393.49, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 1}
       a_child: {age: 3, parent_1_id: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7800,
         ia_cca_provider_type: LICENSED_CENTER, person_id: 2}
       a_sibling: {age: 3, parent_1_id: 1, person_id: 3}
-      b_parent: {age: 35, employment_income: 33393.5, weekly_hours_worked_before_lsr: 40, person_id: 21}
+      b_parent: {age: 35, employment_income: 33393.5, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 21}
       b_child: {age: 3, parent_1_id: 21, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7800,
         ia_cca_provider_type: LICENSED_CENTER, person_id: 22}
       b_sibling: {age: 3, parent_1_id: 21, person_id: 23}
-      c_parent: {age: 35, employment_income: 33393.51, weekly_hours_worked_before_lsr: 40, person_id: 41}
+      c_parent: {age: 35, employment_income: 33393.51, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 41}
       c_child: {age: 3, parent_1_id: 41, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7800,
         ia_cca_provider_type: LICENSED_CENTER, person_id: 42}
       c_sibling: {age: 3, parent_1_id: 41, person_id: 43}
@@ -1162,15 +1162,15 @@
   absolute_error_margin: 0.01
   input:
     people:
-      a_parent: {age: 35, employment_income: 39775.99, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      a_parent: {age: 35, employment_income: 39775.99, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 1}
       a_child: {age: 3, parent_1_id: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7800,
         ia_cca_provider_type: LICENSED_CENTER, person_id: 2}
       a_sibling: {age: 3, parent_1_id: 1, person_id: 3}
-      b_parent: {age: 35, employment_income: 39776, weekly_hours_worked_before_lsr: 40, person_id: 21}
+      b_parent: {age: 35, employment_income: 39776, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 21}
       b_child: {age: 3, parent_1_id: 21, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7800,
         ia_cca_provider_type: LICENSED_CENTER, person_id: 22}
       b_sibling: {age: 3, parent_1_id: 21, person_id: 23}
-      c_parent: {age: 35, employment_income: 39776.01, weekly_hours_worked_before_lsr: 40, person_id: 41}
+      c_parent: {age: 35, employment_income: 39776.01, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 41}
       c_child: {age: 3, parent_1_id: 41, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7800,
         ia_cca_provider_type: LICENSED_CENTER, person_id: 42}
       c_sibling: {age: 3, parent_1_id: 41, person_id: 43}

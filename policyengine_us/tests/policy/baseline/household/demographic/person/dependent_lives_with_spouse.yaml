@@ -164,3 +164,28 @@
         members: [head, spouse, child]
   output:
     dependent_lives_with_spouse: [false, false, false]
+
+- name: Ohio student and stepparent each live with a spouse filing on a different return.
+  period: 2026
+  input:
+    people:
+      parent: {age: 49, person_id: 1, own_children_in_household: 1, employment_income: 41_000, tax_unit_role_input: HEAD}
+      student: {age: 20, person_id: 2, parent_1_id: 1, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      spouse: {age: 21, person_id: 3, employment_income: 0, tax_unit_role_input: HEAD}
+      stepparent: {age: 46, person_id: 4, parent_1_id: 5, tax_unit_role_input: DEPENDENT}
+      grandparent: {age: 68, person_id: 5, own_children_in_household: 1, employment_income: 39_000, tax_unit_role_input: HEAD}
+    tax_units:
+      first: {members: [parent, student], cohabitating_spouses: true}
+      second: {members: [spouse], cohabitating_spouses: true}
+      third: {members: [grandparent, stepparent]}
+    marital_units:
+      parents: {members: [parent, stepparent]}
+      students: {members: [student, spouse]}
+      older: {members: [grandparent]}
+    families: &family
+      home: &members {members: [parent, student, spouse, stepparent, grandparent]}
+    spm_units: *family
+    households:
+      home: {<<: *members, state_code: OH}
+  output:
+    dependent_lives_with_spouse: [false, true, false, true, false]

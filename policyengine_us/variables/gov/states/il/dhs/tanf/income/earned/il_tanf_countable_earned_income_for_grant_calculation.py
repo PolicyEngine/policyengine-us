@@ -1,8 +1,14 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.tanf.income.deductions.il_tanf_childcare_deduction import (
+    il_tanf_use_family_care_budget,
+)
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
     il_tanf_monthly_fpg,
+)
+from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
+    il_tanf_receives_ssi,
 )
 from policyengine_us.variables.gov.states.il.dhs.tanf.il_tanf_payment_level_for_initial_eligibility import (
     il_tanf_regional_with_adult_payment_level,
@@ -58,11 +64,13 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
     person = spm_unit.members
     # Under 89 Ill. Adm. Code 112.130/112.150 and PM 04-01-04 / WAG 10-04-02,
     # SSI recipients are excluded from TANF need and diversion budgeting.
-    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    receives_ssi = il_tanf_receives_ssi(person, period)
+    outside = person("il_tanf_disability_excluded_parent", period)
     excluded_parent = (
         person("il_tanf_adult_in_filing_unit", period)
         & ~person("il_tanf_payment_eligible_parent", period)
         & ~receives_ssi
+        & ~outside
     )
     gross_excluded_earnings = spm_unit.sum(
         excluded_parent * il_tanf_budgeted_earnings(person, period)
@@ -73,33 +81,38 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
         max_(gross_excluded_earnings, 0) / where(gross > 0, gross, 1), 1
     )
     excluded_earnings = excluded_share * adjusted_earned_income
-    included_earnings = adjusted_earned_income - excluded_earnings
     rate = p.income.disregard.rate
-    countable_included = max_(included_earnings - rate * included_earnings, 0)
-
-    # Active cases deduct work costs before their share of care costs.
+    # PM 08-01-02-c and -d exempt gross wages before deducting care.
     included_gross = max_(gross - max_(gross_excluded_earnings, 0), 0)
     included_care = childcare_deduction * (1 - excluded_share)
     disregard = rate * included_gross
+    enrolled = spm_unit("is_tanf_enrolled", period)
     if period.start.date >= date(2010, 7, 1):
         # PM 08-01-02-c gives each worker a deduction. WAG 10-02-04
         # drops the cents from each deduction.
         earnings = il_tanf_budgeted_earnings(person, period)
-        adult = person("il_tanf_adult_in_filing_unit", period)
+        adult = person("il_tanf_adult_in_filing_unit", period) & ~outside
         worker_disregards = spm_unit.sum(
             (adult & ~excluded_parent) * np.floor(rate * max_(earnings, 0))
         )
         # Preserve the unit deduction for a gross override or a business loss.
         members_gross = spm_unit.sum(adult * earnings).astype(gross.dtype)
         unit_disregard = np.floor(disregard)
-        disregard = where(
+        enrolled_disregard = where(
             gross == members_gross,
             min_(worker_disregards, unit_disregard),
             unit_disregard,
         )
-    active_included = max_(included_gross - disregard - included_care, 0)
-    enrolled = spm_unit("is_tanf_enrolled", period)
-    countable_included = where(enrolled, active_included, countable_included)
+        # Applicants keep cents in the percentage exemption.
+        disregard = where(enrolled, enrolled_disregard, disregard)
+    countable_included = max_(included_gross - disregard - included_care, 0)
+    included_earnings = adjusted_earned_income - excluded_earnings
+    applicant_income = max_(included_earnings - rate * included_earnings, 0)
+    countable_included = where(
+        il_tanf_use_family_care_budget(spm_unit, period),
+        applicant_income,
+        countable_included,
+    )
 
     # WAG 10-04-02 counts excluded dependents under 18 for diversion
     # without adding them to the payable assistance unit. PM 10-04-02 diverts

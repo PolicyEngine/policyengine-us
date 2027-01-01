@@ -1,4 +1,4 @@
-# Georgia regular cooling benefit: the FY2025 and FY2026 matrices (step 2, COOLING BENEFIT)
+# Georgia regular cooling benefit: the FY2025 to FY2027 matrices (step 2, COOLING BENEFIT)
 # pay $500 in Level I and $400 in Level II for every main heating fuel. Step 1 Level I
 # cutoffs are inclusive. Wages: full time at the $7.25 federal minimum wage,
 # 7.25 x 40 x 52 = 15_080; a Georgia cashier at the BLS OEWS May 2025 median, $29,070
@@ -149,10 +149,9 @@
     ga_liheap_cooling_eligible: [true, false]
     ga_liheap_cooling: [400, 0]
 
-# FY2027 (period 2027): no FY2027 matrix is posted, and FY2027 plan item 3.6 (page 11)
-# keeps the $400 minimum and $500 maximum cooling benefit, so the FY2026 COOLING BENEFIT
-# column carries forward. A one-person household at 15_080 is above the 13_589 Level I
-# cutoff and within the FY2027 limit of 35_916 (plan item 3.1, page 10: 60% of state
+# FY2027 (period 2027): the FY2027 matrix prints the same COOLING BENEFIT column. A
+# one-person household at 15_080 is above the 14_127 Level I cutoff and within the
+# FY2027 limit of 35_916 (plan item 3.1, page 10: 60% of state
 # median income), so cooling pays the Level II amount, 400. Kerosene heat pays the
 # Level II OIL heating amount, 710, as a separate benefit, so the national LIHEAP total
 # is 400 + 710 = 1_110.
@@ -184,3 +183,84 @@
     ga_liheap_cooling: 400
     ga_liheap: 710
     liheap: 1_110
+
+- name: Cooling credit excludes accounts starting at one thousand dollars.
+  period: 2026
+  input:
+    people:
+      a: {age: 30, employment_income_before_lsr: 12_000}
+      b: {age: 30, employment_income_before_lsr: 12_000}
+      c: {age: 30, employment_income_before_lsr: 24_000}
+      d: {age: 30, employment_income_before_lsr: 24_000}
+    spm_units:
+      below: {members: [a], pre_subsidy_electricity_expense: 1_800, ga_liheap_cooling_account_credit: 999.99}
+      limit: {members: [b], pre_subsidy_electricity_expense: 1_800, ga_liheap_cooling_account_credit: 1_000}
+      high: {members: [c], pre_subsidy_electricity_expense: 1_800, liheap_recent_monthly_income: 4_000}
+      low: {members: [d], pre_subsidy_electricity_expense: 1_800, liheap_recent_monthly_income: 0}
+    households:
+      below: {members: [a], state_code: GA}
+      limit: {members: [b], state_code: GA}
+      high: {members: [c], state_code: GA}
+      low: {members: [d], state_code: GA}
+  output:
+    # 12,000 and zero are Level I (500) unless credit reaches 1,000.
+    # 4,000 x 12 exceeds the 34,549 limit.
+    ga_liheap_income: [12_000, 12_000, 48_000, 0]
+    ga_liheap_cooling: [500, 0, 0, 500]
+
+- name: The credit limit applies in fiscal year 2025 too.
+  period: 2025
+  input:
+    people:
+      a: {age: 30, employment_income_before_lsr: 12_000}
+      b: {age: 30, employment_income_before_lsr: 12_000}
+      c: {age: 30, employment_income_before_lsr: 40_000}
+    spm_units:
+      below: {members: [a], pre_subsidy_electricity_expense: 1_800, ga_liheap_cooling_account_credit: 999.99}
+      limit: {members: [b], pre_subsidy_electricity_expense: 1_800, ga_liheap_cooling_account_credit: 1_000}
+      lost_pay: {members: [c], pre_subsidy_electricity_expense: 1_800, liheap_recent_monthly_income: 1_000, ga_liheap_cooling_account_credit: 1_000}
+    households:
+      below: {members: [a], state_code: GA}
+      limit: {members: [b], state_code: GA}
+      lost_pay: {members: [c], state_code: GA}
+  output:
+    # FY2025 plan, section 3.5: "a credit of $1000 or more" bars the fuel source.
+    # 12,000 is Level I (500).
+    ga_liheap_income: [12_000, 12_000, 12_000]
+    ga_liheap_cooling: [500, 0, 0]
+
+- name: No credit limit is modeled before fiscal year 2025.
+  period: 2024
+  input:
+    people:
+      a: {age: 30, employment_income_before_lsr: 12_000}
+    spm_units:
+      limit: {members: [a], pre_subsidy_electricity_expense: 1_800, ga_liheap_cooling_account_credit: 1_000}
+    households:
+      limit: {members: [a], state_code: GA}
+  output:
+    # FY2024 ends Level I at 95,238 x 0.52 x 0.236 = 11,687.61 for one person, so
+    # 12,000 is Level II, which pays 400 (GA_BenefitMatrix_2024.pdf).
+    ga_liheap_cooling: 400
+
+- name: Recent income rounds to whole dollars a year at the Level I limit.
+  period: 2025
+  input:
+    people:
+      a: {age: 30, employment_income_before_lsr: 12_000}
+      b: {age: 30, employment_income_before_lsr: 12_000}
+      c: {age: 30, employment_income_before_lsr: 12_000}
+    spm_units:
+      down: {members: [a], pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, liheap_recent_monthly_income: 1_082.93}
+      below_half: {members: [b], pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, liheap_recent_monthly_income: 1_082.95}
+      up: {members: [c], pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, liheap_recent_monthly_income: 1_082.96}
+    households:
+      down: {members: [a], state_code: GA}
+      below_half: {members: [b], state_code: GA}
+      up: {members: [c], state_code: GA}
+  output:
+    # Times 12: 12,995.16 and 12,995.40 round down to the limit of 12,995, 12,995.52
+    # rounds up. Level I pays 400 + 100 for electric heat, Level II 400.
+    ga_liheap_income: [12_995, 12_995, 12_996]
+    ga_liheap: [500, 500, 400]
+    ga_liheap_cooling: [500, 500, 400]

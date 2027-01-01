@@ -378,3 +378,127 @@
     wv_agi: -2_000
     wv_taxable_income: 0
     wv_income_tax_before_refundable_credits: 0
+
+- name: Railroad unemployment belongs to the receiving spouse and 529 savings remain deductible
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 65
+        employment_income: 5_000
+        unemployment_compensation: 3_000
+        wv_railroad_income_subtraction_person: 3_000
+        investment_in_529_plan_indv: 3_000
+      b: {age: 60, employment_income: 48_000}
+      c:
+        age: 65
+        employment_income: 5_000
+        unemployment_compensation: 3_000
+        wv_railroad_income_subtraction_person: 3_000
+      d: {age: 60, employment_income: 48_000}
+      e: {age: 65, employment_income: 5_000, investment_in_529_plan_indv: 3_000}
+      f:
+        age: 60
+        employment_income: 48_000
+        unemployment_compensation: 3_000
+        wv_railroad_income_subtraction_person: 3_000
+    tax_units:
+      savings: {members: [a, b]}
+      no_savings: {members: [c, d]}
+      reversed: {members: [e, f]}
+    marital_units:
+      savings: {members: [a, b]}
+      no_savings: {members: [c, d]}
+      reversed: {members: [e, f]}
+    households:
+      savings: {members: [a, b], state_code: WV}
+      no_savings: {members: [c, d], state_code: WV}
+      reversed: {members: [e, f], state_code: WV}
+  output:
+    # Senior receipts = 8,000 - 3,000 or 5,000 - 0.
+    # Taxable = 56,000 - 3,000 railroad - 5,000 senior - 4,000 exemptions
+    # less any 529 savings. Tax = 1,165.50 + 4.44% above 40,000.
+    wv_senior_citizen_disability_deduction_person: [5_000, 0, 5_000, 0, 5_000, 0]
+    wv_taxable_income: [41_000, 44_000, 41_000]
+    wv_income_tax: [1_209.90, 1_343.10, 1_209.90]
+
+- name: Apply the senior or disability cap after excluding taxable railroad receipts
+  period: 2025
+  input:
+    people:
+      below:
+        age: 45
+        is_permanently_and_totally_disabled: true
+        adjusted_gross_income_person: 10_999
+        wv_railroad_income_subtraction_person: 3_000
+      at:
+        age: 65
+        adjusted_gross_income_person: 11_000
+        wv_railroad_income_subtraction_person: 3_000
+      above:
+        age: 65
+        adjusted_gross_income_person: 11_001
+        wv_railroad_income_subtraction_person: 3_000
+    tax_units:
+      first: {members: [below]}
+      second: {members: [at]}
+      third: {members: [above]}
+    households:
+      first: {members: [below], state_code: WV}
+      second: {members: [at], state_code: WV}
+      third: {members: [above], state_code: WV}
+  output:
+    # min(8,000, AGI - 3,000) for each eligible filer.
+    wv_senior_citizen_disability_deduction_person: [7_999, 8_000, 8_000]
+
+- name: Nontaxable railroad benefits and a dependent's subtraction do not reduce the filer's income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 65
+        adjusted_gross_income_person: 5_000
+        railroad_benefits: 3_000
+        wv_railroad_income_subtraction_person: 0
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        unemployment_compensation: 1_000
+        wv_railroad_income_subtraction_person: 1_000
+    tax_units:
+      unit: {members: [head, child]}
+    households:
+      home: {members: [head, child], state_code: WV}
+  output:
+    # Only the head's 5,000 of AGI qualifies. No line 40 amount on this return.
+    wv_senior_citizen_disability_deduction_person: [5_000, 0]
+    wv_subtractions: 5_000
+
+- name: Other subtractions stay when railroad receipts get their own entry and when they end
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 55
+        employment_income: 46_000
+        unemployment_compensation: 3_000
+        wv_railroad_income_subtraction_person: {2025: 3_000, 2026: 0}
+    tax_units:
+      unit:
+        members: [filer]
+        wv_other_subtractions: {2024: 6_000, 2025: 3_000, 2026: 3_000}
+    households:
+      home: {members: [filer], state_code: {2025: WV, 2026: WV}}
+  output:
+    # In 2024 the 3,000 of railroad receipts stood with 3,000 of other subtractions.
+    # 2025: 3,000 on line 40 and 3,000 of others. 49,000 - 6,000 - 2,000 = 41,000.
+    # 2026: no railroad receipts, so only the other 3,000. Each amount is entered for
+    # its year, because an amount left out grows from the year before.
+    wv_subtractions:
+      2025: 6_000
+      2026: 3_000
+    wv_taxable_income:
+      2025: 41_000
