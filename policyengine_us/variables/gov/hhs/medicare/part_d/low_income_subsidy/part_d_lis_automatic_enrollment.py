@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
-    full_benefit_medicaid_enrolled,
-    reported_msp_participation,
+    first_automatic_month,
 )
 
 
@@ -26,7 +25,4 @@ class part_d_lis_automatic_enrollment(Variable):
     )
 
     def formula_2006(person, period, parameters):
-        medicaid = full_benefit_medicaid_enrolled(person, period)
-        ssi = add(person, period, ["ssi"]) > 0
-        msp = reported_msp_participation(person, period)
-        return medicaid | ssi | msp
+        return first_automatic_month(person, period) > 0

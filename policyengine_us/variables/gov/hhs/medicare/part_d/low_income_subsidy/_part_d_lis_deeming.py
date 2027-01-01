@@ -62,7 +62,7 @@ def full_benefit_medicaid_enrolled(person, period):
 
 
 def dated_ssi_receipt(person, period):
-    """Use monthly SSI amounts except those allocated from an annual input."""
+    """Use reported receipt and SSI amounts not allocated from an annual input."""
     receives_ssi = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
         received_payment = person("ssi", month) > 0
@@ -70,8 +70,29 @@ def dated_ssi_receipt(person, period):
             allocated = payment_allocation(person, month, "ssi")
             if allocated is not None:
                 received_payment &= ~allocated
-        receives_ssi |= received_payment
+        receives_ssi |= received_payment | person("receives_ssi", month)
     return receives_ssi
+
+
+def first_automatic_month(person, period):
+    """Section 1619(b) status alone counts only through full-benefit Medicaid."""
+    # medicaid_enrolled is yearly, so Extra Help that comes only through
+    # Medicaid counts from January.
+    medicaid = full_benefit_medicaid_enrolled(person, period)
+    first = np.where(medicaid, 1, 0)
+    for month in period.get_subperiods(MONTH):
+        if np.all(first == 1):
+            break
+        # An undated MSP total confirms participation without a start date.
+        undated = msp_payment_entered(person, month, dated=False)
+        first = np.where(undated, 1, first)
+        qualifies = (
+            (person("ssi", month) > 0)
+            | person("receives_ssi", month)
+            | msp_payment_entered(person, month, dated=True)
+        )
+        first = np.where((first == 0) & qualifies, month.start.month, first)
+    return first
 
 
 def msp_eligible_in_month(person, month):
