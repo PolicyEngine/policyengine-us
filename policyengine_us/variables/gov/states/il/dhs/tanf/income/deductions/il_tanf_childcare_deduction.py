@@ -3,6 +3,7 @@ from datetime import date
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    identified_parent,
     linked_child_count,
 )
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
@@ -177,7 +178,9 @@ def il_tanf_recipient_charges(spm_unit, period):
     linked = linked_child_count(person, year)
     missing = linked_child_count(person, year, ~reported_charge) > 0
     young_missing = person.spm_unit.any((person("age", year) < 13) & ~reported_charge)
-    reporter = missing | (person("is_parent", year) & (linked == 0) & young_missing)
+    reporter = missing | (
+        identified_parent(person, year) & (linked == 0) & young_missing
+    )
     recipient = person("is_tax_unit_dependent", period) & ~reporter
     charge = il_tanf_monthly_charge(charge) * recipient
     entered = reported(person, "shares_childcare_bill", year)
@@ -238,7 +241,7 @@ def il_tanf_intake_care(spm_unit, period, parameters):
     # A dependent parent can report a separate, unassigned family bill.
     # Keep that intake budget when only the grant expenses are itemized.
     family_reporter = (
-        spm_unit.any(dependent & person("is_parent", period.this_year))
+        spm_unit.any(dependent & identified_parent(person, period.this_year))
         & reported(spm_unit, "childcare_expenses", period.this_year)
         & ~spm_unit.any(charge > 0)
     )
