@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._applicant import (
     qualifies_by_age_or_disability,
 )
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._constants import (
+    FIRST_MODELED_YEAR,
+)
+from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief.co_denver_property_tax_relief_income import (
+    filers_dependent,
+)
 
 
 class co_denver_property_tax_relief_applicant_property_taxes(Variable):
@@ -27,7 +33,11 @@ class co_denver_property_tax_relief_applicant_property_taxes(Variable):
         p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
         person = spm_unit.members
         adult = person("age", period) >= p.adult_age
-        minor_dependent = person("is_tax_unit_dependent", period) & ~adult
+        if period.start.year < FIRST_MODELED_YEAR:
+            dependent = person("is_tax_unit_dependent", period)
+        else:
+            dependent = filers_dependent(person, period, parameters)
+        minor_dependent = dependent & ~adult
         # Count the child in the same unit whose income is tested.
         qualifies = qualifies_by_age_or_disability(
             person, period, p.adult_age

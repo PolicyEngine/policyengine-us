@@ -1,0 +1,923 @@
+# Monthly income is $52,000 * 0.96 / 12 = $4,160. Floor 5% of the
+# excess over 170% of monthly FPG for three people to get $25 through
+# February 2025, $19 from March 2025 and $14 from March 2026.
+- name: Case 1, only the protected infant receives care in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      parent: &parent
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 52_000
+        weekly_hours_worked: 30
+      infant: &infant
+        age: 0.5
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        receives_or_needs_protective_services: true
+      sibling: &sibling
+        age: 8
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+    tax_units:
+      return1: &unit
+        members: [parent, infant, sibling]
+    spm_units:
+      family: &family
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+    households:
+      household: &household
+        <<: *unit
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    # Only waived care, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 2, only the protected infant receives care in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *home
+  output:
+    # Both rate schedules cover the bill, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 3, explicit zero sibling hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      sibling:
+        <<: *sibling
+        childcare_hours_per_week: 0
+  output:
+    # Zero sibling hours leave only waived care, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 4, infant care specified by daily schedule alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant:
+        age: 0.5
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        receives_or_needs_protective_services: true
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+  output:
+    # 5 * 8 = 40 waived hours per week, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 5, incapable teen without care in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &teen_home
+    <<: *home
+    people: &teen_people
+      <<: *people
+      infant:
+        <<: *infant
+        childcare_hours_per_week: 1
+      sibling: &teen
+        <<: *sibling
+        age: 15
+        is_incapable_of_self_care: true
+  output:
+    # 12 * ceil(1 * 4.3) * $6 = $360.
+    sd_cca: 360
+
+- name: Case 6, incapable teen without care in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *teen_home
+  output:
+    # 7 * $30 + 5 * ($69 * 52 / 12) = $1,705.
+    sd_cca: 1_705
+
+- name: Case 7, only the foster infant receives care.
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 52_000}
+        weekly_hours_worked: {2026: 30}
+      infant:
+        age: {2026: 0.5}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+        is_in_foster_care: true
+      sibling:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+    tax_units:
+      return1: *unit
+    spm_units:
+      family:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 3_600}
+    households:
+      household:
+        <<: *unit
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    # BEES 9.3 excludes the foster infant, $3,600 / 12 - $0.
+    sd_cca: 300
+
+- name: Case 8, state plan starts in October 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *home
+  output:
+    sd_cca:
+      2024-09: 275  # $300 - $25 before the plan.
+      2024-10: 300  # $300 - $0 under section 3.3.1(vi).
+
+- name: Case 9, only the protected infant receives care in January 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: *home
+  output:
+    # Full bill with waiver, $3,600 / 12.
+    sd_cca: 300
+
+- name: Case 10, school child receives one hour of care in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &both
+    <<: *home
+    people: &both_people
+      <<: *people
+      sibling: &in_care
+        <<: *sibling
+        childcare_hours_per_week: 1
+  output:
+    # 2 * ($300 - $25) + 10 * ($300 - $19).
+    sd_cca: 3_360
+
+- name: Case 11, school child receives one hour of care in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *both
+  output:
+    # 2 * ($300 - $19) + 10 * ($300 - $14).
+    sd_cca: 3_422
+
+- name: Case 12, infant and incapable teen each receive one hour.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *teen_people
+      sibling:
+        <<: *teen
+        childcare_hours_per_week: 1
+  output:
+    # 5 * ($6 + $4.60) = $53 monthly, 2 * $28 + 10 * $34.
+    sd_cca: 396
+
+- name: Case 13, sibling daily schedule alongside infant weekly hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      sibling:
+        <<: *sibling
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 1
+  output:
+    # 5 * 1 ordinary hours keep the fee, 2 * $281 + 10 * $286.
+    sd_cca: 3_422
+
+- name: Case 14, infant without protective services.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant:
+        <<: *infant
+        receives_or_needs_protective_services: false
+  output:
+    # No waiver, 2 * $281 + 10 * $286.
+    sd_cca: 3_422
+
+- name: Case 15, only the ordinary sibling receives care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      infant:
+        <<: *sibling
+        age: 0.5
+        receives_or_needs_protective_services: true
+      sibling:
+        <<: *sibling
+        childcare_hours_per_week: 40
+  output:
+    # Ordinary care bears the fee, 2 * $281 + 10 * $286.
+    sd_cca: 3_422
+
+- name: Case 16, sibling aged 14 can care for himself.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      sibling:
+        <<: *sibling
+        age: 14
+  output:
+    # Only the infant is eligible, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 17, both children protected.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      sibling:
+        <<: *sibling
+        receives_or_needs_protective_services: true
+  output:
+    # Both children qualify for the waiver, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 18, waived family first and fee-paying family second.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pair
+    people:
+      <<: *people
+      parent2: *parent
+      infant2: *infant
+      sibling2: *in_care
+    tax_units:
+      return1: *unit
+      return2: &unit2
+        members: [parent2, infant2, sibling2]
+    spm_units:
+      family: *family
+      family2: &family2
+        <<: *unit2
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+    households:
+      household: *household
+      household2:
+        <<: *unit2
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    # 12 * $300 for the first family, 2 * $281 + 10 * $286 for the second.
+    sd_cca: [3_600, 3_422]
+
+- name: Case 19, fee-paying family first and waived family second.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *both_people
+      parent2: *parent
+      infant2: *infant
+      sibling2: *sibling
+  output:
+    # 2 * $281 + 10 * $286 for the first family, 12 * $300 for the second.
+    sd_cca: [3_422, 3_600]
+
+# $52,500 * 0.96 / 12 = $4,200. Floor 5% of the excess over 170% of
+# monthly FPG ($3,657.83, $3,775.42, $3,870.33) to get $27, $21, $16.
+- name: Case 20, sibling care shown by days per week in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &days_home
+    <<: *home
+    people: &days_people
+      parent: &earner
+        <<: *parent
+        employment_income: 52_500
+      infant: &protected
+        <<: *infant
+        childcare_hours_per_week: 32
+      sibling: &days
+        <<: *sibling
+        childcare_days_per_week: 1
+  output:
+    # 2 * ($300 - $27) + 10 * ($300 - $21).
+    sd_cca: 3_336
+
+- name: Case 21, sibling care shown by days per week in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *days_home
+  output:
+    # 2 * ($300 - $21) + 10 * ($300 - $16).
+    sd_cca: 3_398
+
+- name: Case 22, sibling care shown by hours per day.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *days_people
+      sibling:
+        <<: *sibling
+        childcare_hours_per_day: 1
+  output:
+    # 2 * $273 + 10 * $279.
+    sd_cca: 3_336
+
+- name: Case 23, sibling care shown by monthly attendance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *days_people
+      sibling:
+        <<: *sibling
+        childcare_attending_days_per_month: 1
+  output:
+    # 2 * $279 + 10 * $284.
+    sd_cca: 3_398
+
+- name: Case 24, sibling care shown by a separate bill in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &billed_home
+    <<: *home
+    people: &billed_people
+      parent: *earner
+      infant: &billed_infant
+        <<: *protected
+        pre_subsidy_childcare_expenses: 2_400
+      sibling: &billed_sibling
+        <<: *sibling
+        pre_subsidy_childcare_expenses: 1_200
+  output:
+    # 2 * $273 + 10 * $279.
+    sd_cca: 3_336
+
+- name: Case 25, sibling care shown by a separate bill in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *billed_home
+  output:
+    # 2 * $279 + 10 * $284.
+    sd_cca: 3_398
+
+- name: Case 26, sibling care for a hundredth of a day a week.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *days_people
+      sibling:
+        <<: *sibling
+        childcare_days_per_week: 0.01
+  output:
+    # 2 * $273 + 10 * $279.
+    sd_cca: 3_336
+
+- name: Case 27, sibling care shown by a one-cent bill.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *days_people
+      sibling:
+        <<: *sibling
+        pre_subsidy_childcare_expenses: 0.01
+  output:
+    # 2 * $273 + 10 * $279.
+    sd_cca: 3_336
+
+- name: Case 28, sibling care before and after the plan starts.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *days_home
+  output:
+    # $300 - $27 in both months.
+    sd_cca:
+      2024-09: 273
+      2024-10: 273
+
+- name: Case 29, sibling care shown by days in January 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: *days_home
+  output:
+    # $300 - $16.
+    sd_cca: 284
+
+# $67,000 * 0.96 / 12 = $5,360. Floor 5% of the excess over $4,420,
+# $4,554.58 and $4,675 for four people to get $47, $40 and $34.
+- name: Case 30, sibling care for a teen incapable of self-care in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &four_home
+    people:
+      parent:
+        <<: *parent
+        employment_income: 33_500
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+        employment_income: 33_500
+        weekly_hours_worked: 30
+      infant:
+        <<: *infant
+        childcare_hours_per_week: 28
+      sibling:
+        <<: *teen
+        childcare_days_per_week: 1
+    tax_units:
+      return1: &four
+        members: [parent, spouse, infant, sibling]
+    spm_units:
+      family:
+        <<: *four
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+    households:
+      household:
+        <<: *household
+        members: [parent, spouse, infant, sibling]
+  output:
+    # 2 * ($300 - $47) + 10 * ($300 - $40).
+    sd_cca: 3_106
+
+- name: Case 31, sibling care for a teen incapable of self-care in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *four_home
+  output:
+    # 2 * ($300 - $40) + 10 * ($300 - $34).
+    sd_cca: 3_180
+
+- name: Case 32, no sibling care entered in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pooled_home
+    <<: *home
+    people: &pooled_people
+      <<: *days_people
+      sibling: *sibling
+  output:
+    # A calculated share of the family bill leaves 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 33, no sibling care entered in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *pooled_home
+  output:
+    # Only waived care, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 34, all five sibling care entries are zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *pooled_people
+      sibling:
+        <<: *sibling
+        childcare_hours_per_week: 0
+        childcare_days_per_week: 0
+        childcare_hours_per_day: 0
+        childcare_attending_days_per_month: 0
+        pre_subsidy_childcare_expenses: 0
+  output:
+    # Only waived care, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 35, no sibling care and the entire bill is for the infant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *pooled_people
+      infant:
+        <<: *protected
+        pre_subsidy_childcare_expenses: 3_600
+  output:
+    # The infant owes no fee, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 36, sibling care for an ineligible 14-year-old.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *pooled_people
+      sibling:
+        <<: *days
+        age: 14
+        is_incapable_of_self_care: false
+  output:
+    # Only the infant qualifies, 12 * $300.
+    sd_cca: 3_600
+
+- name: Case 37, sibling care billed only in the second family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *pooled_people
+      parent2: *earner
+      infant2: *billed_infant
+      sibling2: *billed_sibling
+  output:
+    # 12 * $300 first, 2 * $279 + 10 * $284 second.
+    sd_cca: [3_600, 3_398]
+
+- name: Case 38, sibling care billed only in the first family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *billed_people
+      parent2: *earner
+      infant2: *protected
+      sibling2: *sibling
+  output:
+    # 2 * $279 + 10 * $284 first, 12 * $300 second.
+    sd_cca: [3_398, 3_600]
+
+- name: Case 39, an entered bill share shows sibling care in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &shared_home
+    <<: *home
+    people: &shared_people
+      parent: *earner
+      infant: &shared_infant
+        <<: *protected
+        shares_childcare_bill: true
+      sibling: &shared_sibling
+        <<: *sibling
+        shares_childcare_bill: true
+  output:
+    # $52,500 * 0.96 / 12 = $4,200. Floor 5% above 170% of FPG.
+    # 2 * ($300 - $27) + 10 * ($300 - $21) = $3,336.
+    sd_cca: 3_336.0000
+
+- name: Case 40, an entered bill share shows sibling care in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *shared_home
+  output:
+    # 2 * ($300 - $21) + 10 * ($300 - $16) = $3,398.
+    sd_cca: 3_398.0000
+
+- name: Case 41, a sibling and a protected two-year-old each have a bill share.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      parent:
+        <<: *earner
+        employment_income: 53_000
+      infant:
+        <<: *shared_infant
+        age: 2
+        childcare_hours_per_week: 30
+    spm_units:
+      family:
+        <<: *family
+        spm_unit_pre_subsidy_childcare_expenses: 4_800
+  output:
+    # $53,000 * 0.96 / 12 = $4,240.
+    # 2 * ($400 - $29) + 10 * ($400 - $23) = $4,512.
+    sd_cca: 4_512.0000
+
+- name: Case 42, an entered bill share before and after the plan starts.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *shared_home
+  output:
+    # $300 - $27 = $273 in both months.
+    sd_cca:
+      2024-09: 273.0000
+      2024-10: 273.0000
+
+- name: Case 43, only the protected infant has a bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      sibling:
+        <<: *sibling
+        shares_childcare_bill: false
+  output:
+    # Only waived care, 12 * $300 = $3,600.
+    sd_cca: 3_600.0000
+
+- name: Case 44, an ineligible teenager has a bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      sibling:
+        <<: *shared_sibling
+        age: 14
+        is_incapable_of_self_care: false
+  output:
+    # Only the infant qualifies, 12 * $300 = $3,600.
+    sd_cca: 3_600.0000
+
+- name: Case 45, only the second family enters a sibling bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *pooled_people
+      parent2: *earner
+      infant2: *shared_infant
+      sibling2: *shared_sibling
+  output:
+    # 12 * $300 = $3,600 first, 2 * $279 + 10 * $284 = $3,398 second.
+    sd_cca: [3_600.0000, 3_398.0000]
+
+- name: Case 46, only the first family enters a sibling bill share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *shared_people
+      parent2: *earner
+      infant2: *protected
+      sibling2: *sibling
+  output:
+    # 2 * $279 + 10 * $284 = $3,398 first, 12 * $300 = $3,600 second.
+    sd_cca: [3_398.0000, 3_600.0000]
+
+# $67,300 * 0.96 / 12 = $5,384. Floor 5% of the excess over $4,420,
+# $4,554.58 and $4,675 for four people to get $48, $41 and $35.
+- name: Case 47, sibling care shown by a bill for care after school in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &after_school_home
+    people: &after_school_people
+      parent: &working_parent
+        <<: *parent
+        employment_income: 33_650
+      spouse: &working_spouse
+        age: 35
+        is_tax_unit_spouse: true
+        employment_income: 33_650
+        weekly_hours_worked: 30
+      toddler: &toddler
+        <<: *infant
+        age: 2
+        childcare_hours_per_week: 34
+      sibling: &pupil
+        <<: *sibling
+        age: 7
+        after_school_expenses: 60
+    tax_units:
+      return1: &pupil_unit
+        members: [parent, spouse, toddler, sibling]
+    spm_units:
+      family: &pupil_family
+        <<: *pupil_unit
+        spm_unit_pre_subsidy_childcare_expenses: 4_800
+    households:
+      household: &pupil_household
+        <<: *household
+        members: [parent, spouse, toddler, sibling]
+  output:
+    # floor(5% * $964) = floor($48.20), then floor(5% * $829.42) = floor($41.47).
+    sd_cca_copay:
+      2025-02: 48.0000
+      2025-03: 41.0000
+
+- name: Case 48, sibling care shown by a bill for care after school in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *after_school_home
+  output:
+    # floor(5% * $829.42) = floor($41.47), then floor(5% * $709) = floor($35.45).
+    sd_cca_copay:
+      2026-02: 41.0000
+      2026-03: 35.0000
+
+- name: Case 49, a bill of zero for care after school.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &no_after_school_home
+    <<: *after_school_home
+    people: &no_after_school_people
+      <<: *after_school_people
+      sibling: &pupil_at_home
+        <<: *pupil
+        after_school_expenses: 0
+  output:
+    # Only the protected toddler is in care, so no fee is due.
+    # 12 * min($4,800 / 12, ceiling) = 12 * $400 = $4,800.
+    sd_cca: 4_800.0000
+
+- name: Case 50, one cent for care after school.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *after_school_home
+    people:
+      <<: *after_school_people
+      sibling:
+        <<: *pupil
+        after_school_expenses: 0.01
+  output:
+    # The same fee as in Case 48.
+    sd_cca_copay:
+      2026-02: 41.0000
+      2026-03: 35.0000
+
+- name: Case 51, care after school before and after the plan starts.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *after_school_home
+  output:
+    # floor(5% * ($5,384 - $4,420)) = $48 in both months.
+    sd_cca_copay:
+      2024-09: 48.0000
+      2024-10: 48.0000
+
+- name: Case 52, only the protected toddler has a bill for care after school.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *after_school_home
+    people:
+      <<: *no_after_school_people
+      toddler:
+        <<: *toddler
+        after_school_expenses: 60
+  output:
+    # The sibling stays at home, so the full $4,800 is paid.
+    sd_cca: 4_800.0000
+
+- name: Case 53, only the first family has a bill for care after school.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &after_school_pair
+    people:
+      <<: *after_school_people
+      parent2: *working_parent
+      spouse2: *working_spouse
+      toddler2: *toddler
+      sibling2: &pupil_without_entry
+        <<: *sibling
+        age: 7
+    tax_units:
+      return1: *pupil_unit
+      return2: &pupil_unit2
+        members: [parent2, spouse2, toddler2, sibling2]
+    spm_units:
+      family: *pupil_family
+      family2:
+        <<: *pupil_family
+        members: [parent2, spouse2, toddler2, sibling2]
+    households:
+      household: *pupil_household
+      household2:
+        <<: *pupil_household
+        members: [parent2, spouse2, toddler2, sibling2]
+  output:
+    # The first family's fee is $41 and then $35. The second owes none.
+    sd_cca_copay:
+      2026-02: [41.0000, 0.0000]
+      2026-03: [35.0000, 0.0000]
+
+- name: Case 54, only the second family has a bill for care after school.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *after_school_pair
+    people:
+      parent: *working_parent
+      spouse: *working_spouse
+      toddler: *toddler
+      sibling: *pupil_without_entry
+      parent2: *working_parent
+      spouse2: *working_spouse
+      toddler2: *toddler
+      sibling2: *pupil
+  output:
+    # The first family owes no fee. The second's is $41 and then $35.
+    sd_cca_copay:
+      2026-02: [0.0000, 41.0000]
+      2026-03: [0.0000, 35.0000]
+
+- name: Case 55, an assigned fee of 13 dollars shows sibling care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    spm_units:
+      family: &assigned
+        <<: *family
+        is_sd_cca_enrolled: &all_year {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_certified_copay: {2026-01: 13, 2026-02: 13, 2026-03: 13, 2026-04: 13, 2026-05: 13, 2026-06: 13, 2026-07: 13, 2026-08: 13, 2026-09: 13, 2026-10: 13, 2026-11: 13, 2026-12: 13}
+  output:
+    # The assigned $13 stays below the new fees of $19 and $14.
+    # 12 * ($300 - $13) = $3,444.
+    sd_cca: 3_444.0000
+
+- name: Case 56, an assigned fee of one dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *family
+        is_sd_cca_enrolled: *all_year
+        sd_cca_certified_copay: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1, 2026-09: 1, 2026-10: 1, 2026-11: 1, 2026-12: 1}
+  output:
+    # 12 * ($300 - $1) = $3,588.
+    sd_cca: 3_588.0000
+
+- name: Case 57, an assigned fee of zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *family
+        is_sd_cca_enrolled: *all_year
+        sd_cca_certified_copay: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  output:
+    # 12 * $300 = $3,600.
+    sd_cca: 3_600.0000
+
+- name: Case 58, only the first family has an assigned fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &assigned_pair
+    <<: *pair
+    people:
+      <<: *people
+      parent2: *parent
+      infant2: *infant
+      sibling2: *sibling
+    spm_units:
+      family: *assigned
+      family2: *family2
+  output:
+    # 12 * ($300 - $13) = $3,444 first, 12 * $300 = $3,600 second.
+    sd_cca: [3_444.0000, 3_600.0000]
+
+- name: Case 59, only the second family has an assigned fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *assigned_pair
+    spm_units:
+      family: *family
+      family2:
+        <<: *assigned
+        members: [parent2, infant2, sibling2]
+  output:
+    # 12 * $300 = $3,600 first, 12 * ($300 - $13) = $3,444 second.
+    sd_cca: [3_600.0000, 3_444.0000]

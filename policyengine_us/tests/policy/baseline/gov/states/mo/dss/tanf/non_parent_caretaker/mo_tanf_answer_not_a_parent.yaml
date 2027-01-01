@@ -152,3 +152,34 @@
     spm_units: {aunt: *relatives, home: *generations}
     households: {aunt: *aunt_home, home: *grand_home}
   output: {mo_tanf: [1_632.0000, 0.0000]}  # Niece alone: 12 x $136. $1,300 exceeds $678.
+
+# Own-child counts show the child's father on his own return, as in
+# mo_tanf_second_parent_by_counts.yaml. The aunt adopted the adult, which the
+# eleven years between them hide.
+- name: A father found by his count receives aid while the aunt's wages stay out
+  period: 2026
+  input: &counted
+    people: &adopted
+      aunt: {<<: *aunt, age: 31, own_children_in_household: 1, employment_income: 24_000}
+      child: {age: 4, is_tax_unit_dependent: true}
+      father: {age: 30, own_children_in_household: 1}
+      adult: {age: 20}
+    tax_units:
+      claiming: {members: [aunt, child]}
+      father: {members: [father]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: &everyone [aunt, child, father, adult]}
+    households:
+      home: {members: *everyone, state_code: MO}
+  output: {mo_tanf: 2_808}  # Father and child without income: 12 x $234.
+
+- name: The wages of a father found by his count still end the grant
+  period: 2026
+  input:
+    <<: *counted
+    people:
+      <<: *adopted
+      aunt: {<<: *aunt, age: 31, own_children_in_household: 1}
+      father: {age: 30, own_children_in_household: 1, employment_income: 24_000}
+  output: {mo_tanf: 0}  # Father and child: $2,000 exceeds $678.

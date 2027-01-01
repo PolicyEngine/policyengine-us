@@ -153,6 +153,9 @@ PROPERTY_TAX_RELIEF = (
     "out; this list treats renters' relief the same way"
 )
 CENSUS_EXCLUDED = {
+    "ca_smc_general_assistance": "counts through "
+    "ca_smc_general_assistance_countable_for_snap, without the grants that San "
+    "Mateo County pays to care facilities",
     # Market income.
     "capital_gains": "capital gains",
     "non_sch_d_capital_gains": "capital gains",
@@ -244,6 +247,8 @@ CENSUS_EXCLUDED = {
 # programs, and federal taxes net of refundable credits.
 OUTSIDE_CBO = "not in market income or a program CBO lists"
 CBO_EXCLUDED = {
+    "ca_smc_general_assistance_countable_for_snap": "a part of "
+    "ca_smc_general_assistance, which CBO's means-tested transfers count in full",
     "veterans_benefits": "CBO's categories have not named veterans' benefits "
     "since its report on 2014, published in March 2018; its working paper "
     "2017-09 counted them as means-tested transfers",
@@ -431,6 +436,7 @@ FORMULA_READS = {
     "ca_capi_person": OFFSET,
     "ca_la_expectant_parent_payment": COUNTS,
     "ca_la_infant_supplement": COUNTS,
+    "ca_smc_general_assistance": COUNTS,
     "ca_state_supplement_person": f"{OFFSET} and {RECEIPT}",
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
@@ -609,6 +615,7 @@ RULED_READS = {
     # The helper these supplements share reads entered SSI to tell an older claim
     # from one based on age (_ssi_age_attainment.py).
     "mt_ssp": {"ssi"},
+    "nh_ssp": {"ssi"},
     "nj_ssp": {"ssi"},
     "nv_oss": {"ssi"},
     "vt_aabd_federal": {"ssi"},
@@ -657,6 +664,19 @@ RULED_READS = {
     "sstb_self_employment_income_behavioral_response": {
         "employment_income_behavioral_response",
         "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+    },
+    # The credit follows New York's and Vermont's family tiers. Their helper asks
+    # who entered a child classification, and it knows wages and gains by two
+    # names for other rules. None of these is read here or added to the credit.
+    "used_aca_ptc": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
         "sstb_self_employment_income_before_lsr",
     },
     "ut_fep": {"ssi", "ssi_if_takes_up"},
@@ -754,6 +774,7 @@ READS_BY_COMPUTED_NAME = {
     "ca_state_supplement_person",
     "ia_ssa_federal",
     "mt_ssp",
+    "nh_ssp",
     "nj_ssp",
     "nv_oss",
     "ny_ssp",
