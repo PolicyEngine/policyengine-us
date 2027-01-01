@@ -27,8 +27,8 @@ def covered_expenses(spm_unit, period, eligible):
         | (person("own_children_in_household", year) > 0)
         | ~person("is_child", year)
     )
-    # A zero can be a website default. Require the other children's
-    # charges to account for the whole bill before accepting free care.
+    # Accept an entered zero as free care only if the other children's
+    # charges account for the whole bill.
     unresolved = (in_care & ~entered) | ((charges > 0) & payer) | (charges < 0)
     total = stored_cents(spm_unit(unit_bill, year))
     complete = ~spm_unit.any(unresolved) & (spm_unit.sum(charges) == total)
@@ -39,6 +39,19 @@ def covered_expenses(spm_unit, period, eligible):
     mixed = (covered > 0) & ~spm_unit.any((charges > 0) & ~in_care)
     allocated = complete & (covered < total) & (free | mixed)
     return where(allocated, covered / (100 * MONTHS_IN_YEAR), pooled)
+
+
+def regular_ceiling(person, period, p):
+    hours = max_(person("childcare_hours_per_week", period.this_year), 0)
+    if p.uses_weekly_rates:
+        weekly_rate = person("sd_cca_weekly_rate", period)
+        return weekly_rate * (hours > 0) * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+    if not p.hourly.available:
+        return person.filled_array(0)
+    # Section 8 rounds weekly need up after converting to monthly hours.
+    # In float32, 50 * 4.3 gives 215.0000153 and adds a spurious hour.
+    monthly_hours = np.ceil(hours.astype(np.float64) * p.hourly.weeks_per_month)
+    return person("sd_cca_hourly_rate", period) * monthly_hours
 
 
 class sd_cca(Variable):
@@ -59,30 +72,8 @@ class sd_cca(Variable):
         p = parameters(period).gov.states.sd.dss.cca.rates
         person = spm_unit.members
         is_eligible_child = person("sd_cca_eligible_child", period)
-        if p.uses_weekly_rates:
-            # The weekly schedule starts at one hour of care per week.
-            in_care = person("childcare_hours_per_week", period.this_year) > 0
-            weekly_rate = person("sd_cca_weekly_rate", period)
-            weekly_to_monthly = WEEKS_IN_YEAR / MONTHS_IN_YEAR
-            max_reimbursement = (
-                spm_unit.sum(weekly_rate * is_eligible_child * in_care)
-                * weekly_to_monthly
-            )
-        else:
-            if not p.hourly.available:
-                return 0
-            hourly_rate = person("sd_cca_hourly_rate", period)
-            # Care hours stand in for DSS-authorized weekly need. Section 8
-            # converts weekly need with 4.3; rounding up matches its example
-            # of 45 weekly hours becoming 194 monthly hours. DSS imposes no
-            # general monthly cap on ordinary CCA authorized hours.
-            hours = max_(person("childcare_hours_per_week", period.this_year), 0)
-            # Multiply in float64. In float32, 50 * 4.3 gives 215.0000153,
-            # and rounding up would add an hour to DSS's 215.
-            monthly_hours = np.ceil(hours.astype(np.float64) * p.hourly.weeks_per_month)
-            max_reimbursement = spm_unit.sum(
-                hourly_rate * monthly_hours * is_eligible_child
-            )
+        ceiling = regular_ceiling(person, period, p)
+        max_reimbursement = spm_unit.sum(ceiling * is_eligible_child)
         # Family expenses pool the per-child ceilings. Both eras subtract the
         # co-payment after applying the billed-expense ceiling.
         actual_expenses = covered_expenses(spm_unit, period, is_eligible_child)
