@@ -5,6 +5,7 @@ values:
     - employment_income
     - self_employment_income
     - farm_operations_income
+    - wa_wccc_practice_profit
     - rental_income
     # Unearned income (WAC 110-15-0060)
     - social_security

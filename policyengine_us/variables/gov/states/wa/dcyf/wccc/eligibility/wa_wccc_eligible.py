@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
+    named_parents,
+    outside_family,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -9,7 +13,8 @@ def _has_idle_second_parent(spm_unit, period):
 
     wa_wccc_activity_eligible asks the filer and spouse of each return. Both
     of the child's parent ids must name people of this family. A count of own
-    children names nobody, and one id alone shows no second parent.
+    children names nobody, and one id alone shows no second parent. If an
+    adult of the home is outside the family, one id is enough.
     """
     person = spm_unit.members
     year = period.this_year
@@ -24,50 +29,54 @@ def _has_idle_second_parent(spm_unit, period):
         pair = pair & asked[other]
         named[own[pair]] = True
     second_parent = named & ~asked & ~person("is_child", year)
-    # Any entry of work, training, study or a condition that rules out care keeps
-    # the aid, and so does a home that reports the activity test as met.
-    # A program in any month leaves activity in the other months open.
+    # WAC 110-15-0015(1)(a)-(b) count the parents and their children. A relative
+    # outside the family can't stand in for a parent whom the relative claims.
+    outside = outside_family(person, period)
+    parent, _ = named_parents(person, period)
+    second_parent |= person.spm_unit.any(outside) & parent & ~asked & ~outside
+    # The entries of work, training, study or a condition that rules out care
+    # that are read here keep the aid, and so does a home that reports the
+    # activity test as met.
     may_qualify = (
         (person("employment_income", year) > 0)
         | (person("self_employment_income", year) != 0)
         | (person("sstb_self_employment_income", year) != 0)
         | (person("farm_operations_income", year) != 0)
         | (person("partnership_self_employment_net_earnings", year) != 0)
-        # WAC 110-15-0045(1)(b) includes self-employment even at break-even.
-        | person("is_self_employed", year)
         | (person("weekly_hours_worked_before_lsr", year) > 0)
         | (person("hours_worked_last_week", year) > 0)
         | (person("monthly_hours_worked", year) > 0)
-        | (person("weekly_snap_work_program_hours", year) > 0)
         | (person("weeks_worked", year) > 0)
-        | (person("medicaid_community_engagement_work_program_hours", year) > 0)
-        | (
-            add(
-                person,
-                year,
-                [
-                    "is_in_work_program",
-                    "is_snap_work_program_participant",
-                    "is_complying_with_tanf_work_requirements",
-                ],
-            )
-            > 0
-        )
-        | person("is_snap_workfare_participant", year)
-        | person("is_snap_employment_training_student", year)
-        | person("is_snap_employment_training_or_work_incentive_student", year)
+        | person("is_self_employed", year)
         | person("is_federal_work_study_participant", year)
-        | person("is_severely_disabled", year)
+        | (person("weekly_snap_work_program_hours", year) > 0)
+        | (person("medicaid_community_engagement_work_program_hours", year) > 0)
+        | person("is_snap_workfare_participant", year)
+        # WAC 110-15-0020(2) asks at application and reapplication, so a work
+        # program in one month keeps the aid for the year. WAC 110-15-0040
+        # approves the activities of TANF recipients.
+        | any_month(
+            person,
+            year,
+            [
+                "is_in_work_program",
+                "is_snap_work_program_participant",
+                "is_complying_with_tanf_work_requirements",
+            ],
+        )
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)
         | person("four_year_college_student", year)
         | person("technical_institution_student", year)
         | person("is_snap_work_incentive_student", year)
+        | person("is_snap_employment_training_student", year)
+        | person("is_snap_employment_training_or_work_incentive_student", year)
         | person("is_in_k12_school", year)
         | person("is_in_secondary_school", year)
         | person("is_disabled", year)
         | person("is_permanently_and_totally_disabled", year)
+        | person("is_severely_disabled", year)
         | person("is_incapable_of_self_care", year)
         | person("wa_wccc_high_school_parent", period)
     )
@@ -86,6 +95,7 @@ class wa_wccc_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0015",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0023",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0045",
     )
 
     def formula(spm_unit, period, parameters):

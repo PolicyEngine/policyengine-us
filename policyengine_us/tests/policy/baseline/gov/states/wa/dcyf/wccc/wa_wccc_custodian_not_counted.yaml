@@ -1,0 +1,240 @@
+# WAC 110-15-0015(1)(d) and 110-15-0075(2). In 2026, the first nine
+# months use $139,313 and the last three $146,816, scaled by family size.
+- name: Grandmother raises a child without the parents
+  period: 2026
+  input: &home
+    people: &pair
+      gran: &gran {person_id: 1, age: 60, employment_income: 39_000, is_grandparent_raising_grandchild: true}
+      child: &child {person_id: 2, age: 2, wa_wccc_provider_type: CENTER}
+    tax_units:
+      family: &return {members: [gran, child]}
+    marital_units: &single
+      gran: {members: [gran]}
+      child: {members: [child]}
+    spm_units:
+      family: &unit {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 7_200, spm_unit_assets: 0, snap: 0}
+    households:
+      family: &king {<<: *return, state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_child_care_subsidies: 7200.0000  # No child income, 12 × 600.
+
+- name: No grandparent entry or parent IDs
+  period: 2026
+  input:
+    <<: *home
+    people:
+      gran: &unmarked {person_id: 1, age: 60, employment_income: 39_000}
+      child: *child
+  output:
+    wa_child_care_subsidies: 5910.0000  # 39,000 for two, 9 × 510 + 3 × 440.
+
+- name: Grandmother earns $45,000
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: {<<: *gran, employment_income: 45_000}, child: *child}
+  output:
+    wa_child_care_subsidies: 7200.0000  # Child alone, 12 × 600.
+
+- name: Grandmother earns $56,000
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: {<<: *gran, employment_income: 56_000}, child: *child}
+  output:
+    wa_child_care_subsidies: 7200.0000  # Child alone, 12 × 600.
+
+- name: Grandmother earns $57,000
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: {<<: *gran, employment_income: 57_000}, child: *child}
+  output:
+    wa_child_care_subsidies: 7200.0000  # Child alone, 12 × 600.
+
+- name: Grandmother earns $60,000
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: {<<: *gran, employment_income: 60_000}, child: *child}
+  output:
+    wa_child_care_subsidies: 7200.0000  # Child alone, 12 × 600.
+
+- name: Survivor benefits above 20 percent through September
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: *gran, child: {<<: *child, social_security_survivors: 15_000}}
+  output:
+    wa_child_care_subsidies: 6615.0000  # 20.7% then 19.6%, 9 × 535 + 3 × 600.
+
+- name: Survivor benefits below 20 percent all year
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: *gran, child: {<<: *child, social_security_survivors: 14_400}}
+  output:
+    wa_child_care_subsidies: 7200.0000  # 14,400 / 72,442.76 < 20%, 12 × 600.
+
+- name: Child dividends exceed the one-person limit until October
+  period: 2026
+  input:
+    <<: *home
+    people:
+      gran: &low {<<: *gran, employment_income: 2_000}
+      child: &dividends {<<: *child, dividend_income: 45_000}
+  output:
+    wa_child_care_subsidies: 909.0000  # 62.1% then 58.9%, 9 × 0 + 3 × (600 - 297).
+
+- name: Grandmother has no approved activity
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: {<<: *gran, employment_income: 0}, child: *child}
+  output:
+    wa_child_care_subsidies: 0.0000  # Activity fails for all 12 months.
+
+- name: Both grandparents work and only one reports raising the child
+  period: 2026
+  input: &couple
+    people:
+      <<: *pair
+      grandpa: &grandpa {person_id: 3, age: 62, employment_income: 30_000}
+    tax_units: {family: {members: &three [gran, child, grandpa]}}
+    marital_units: {couple: {members: [gran, grandpa]}, child: {members: [child]}}
+    spm_units: {family: {<<: *unit, members: *three}}
+    households: {family: {<<: *king, members: *three}}
+  output:
+    wa_child_care_subsidies: 7200.0000  # Both wages excluded, 12 × 600.
+
+- name: Grandfather has no approved activity
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *pair, grandpa: {<<: *grandpa, employment_income: 0}}
+  output:
+    wa_child_care_subsidies: 0.0000  # Spouse fails activity for 12 months.
+
+- name: Mother lives with grandmother without parent links
+  period: 2026
+  input: &trio
+    people: &adults
+      <<: *pair
+      # Avoid imputing the other adult on the return as a spouse.
+      other: {person_id: 3, age: 25, employment_income: 10_000, is_tax_unit_spouse: false}
+    tax_units: {family: {members: &members [gran, child, other]}}
+    marital_units: {<<: *single, other: {members: [other]}}
+    spm_units: {family: {<<: *unit, members: *members}}
+    households: {family: {<<: *king, members: *members}}
+  output:
+    wa_child_care_subsidies: 5910.0000  # 49,000 for three, 9 × 510 + 3 × 440.
+
+- name: Child names the resident mother
+  period: 2026
+  input:
+    <<: *trio
+    people: {<<: *adults, child: {<<: *child, parent_1_id: 3}}
+  output:
+    wa_child_care_subsidies: 5910.0000  # 49,000 for three, 9 × 510 + 3 × 440.
+
+- name: Grandmother reports her own son who also names her
+  period: 2026
+  input:
+    <<: *trio
+    people:
+      gran: &parent {<<: *gran, own_children_in_household: 1}
+      child: *child
+      other: {person_id: 3, age: 10, parent_1_id: 1}
+  output:
+    wa_child_care_subsidies: 6303.0000  # 39,000 for three, 9 × 535 + 3 × 496.
+
+- name: Grandmother reports her own child without a parent link
+  period: 2026
+  input:
+    <<: *trio
+    people: {gran: *parent, child: *child, other: &older {person_id: 3, age: 10}}
+  output:
+    wa_child_care_subsidies: 6303.0000  # Combined family, 9 × 535 + 3 × 496.
+
+- name: An unlinked ten-year-old without an own-child count is treated as another grandchild
+  period: 2026
+  input:
+    <<: *trio
+    people: {<<: *pair, other: *older}
+  output:
+    wa_child_care_subsidies: 7200.0000  # Two presumed grandchildren, 12 × 600.
+
+- name: Child names grandmother as parent
+  period: 2026
+  input:
+    <<: *home
+    people: {gran: *gran, child: {<<: *child, parent_1_id: 1}}
+  output:
+    wa_child_care_subsidies: 5910.0000  # 39,000 for two, 9 × 510 + 3 × 440.
+
+- name: Two grandchildren with separate care bills
+  period: 2026
+  input:
+    <<: *trio
+    people: {<<: *pair, other: {person_id: 3, age: 5, wa_wccc_provider_type: CENTER}}
+    spm_units:
+      family: {<<: *unit, members: *members, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+  output:
+    wa_child_care_subsidies: 10800.0000  # No income for two, 12 × (600 + 300).
+
+- name: Last month before the first full month of the rule
+  period: 2024-09
+  input: &boundary
+    <<: *home
+    people:
+      gran: {age: {2024: 60}, employment_income: {2024: 39_000}, is_grandparent_raising_grandchild: {2024: true}}
+      child: {age: {2024: 2}, wa_wccc_provider_type: {2024: CENTER}}
+    households:
+      family: {<<: *return, state_code: {2024: WA}, county_str: {2024: KING_COUNTY_WA}}
+  output:
+    wa_wccc_countable_income: 3250.0000  # 39,000 / 12.
+
+- name: First full month under the rule
+  period: 2024-10
+  input: *boundary
+  output:
+    wa_wccc_countable_income: 0.0000  # Child income only, 0 / 12.
+
+- name: Grandparent entry affects only its own family
+  period: 2026
+  input: &mixed
+    people:
+      gran: *gran
+      child: *child
+      b: *unmarked
+      bc: *child
+      c: *low
+      cc: *dividends
+      mother: &mother {person_id: 1, age: 30, employment_income: 33_000}
+      kid: &kid {<<: *child, parent_1_id: 1}
+    tax_units: {a: *return, b: &b {members: [b, bc]}, c: &c {members: [c, cc]}, d: &d {members: [mother, kid]}}
+    marital_units:
+      <<: *single
+      b: {members: [b]}
+      bc: {members: [bc]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+      mother: {members: [mother]}
+      kid: {members: [kid]}
+    spm_units: {a: *unit, b: &ub {<<: [*b, *unit]}, c: &uc {<<: [*c, *unit]}, d: &ud {<<: [*d, *unit]}}
+    households: {a: *king, b: &hb {<<: [*b, *king]}, c: &hc {<<: [*c, *king]}, d: &hd {<<: [*d, *king]}}
+  output:
+    # 12 × 600, 9 × 510 + 3 × 440, 3 × 303, 9 × 535 + 3 × 496.
+    wa_child_care_subsidies: [7200.0000, 5910.0000, 909.0000, 6303.0000]
+
+- name: Same families in reverse order
+  period: 2026
+  input:
+    <<: *mixed
+    people: {mother: *mother, kid: *kid, c: *low, cc: *dividends, b: *unmarked, bc: *child, gran: *gran, child: *child}
+    tax_units: {d: *d, c: *c, b: *b, a: *return}
+    spm_units: {d: *ud, c: *uc, b: *ub, a: *unit}
+    households: {d: *hd, c: *hc, b: *hb, a: *king}
+  output:
+    # 9 × 535 + 3 × 496, 3 × 303, 9 × 510 + 3 × 440, 12 × 600.
+    wa_child_care_subsidies: [6303.0000, 909.0000, 5910.0000, 7200.0000]

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
+    ssi_need_based_pension,
+)
 
 
 class nc_sa_countable_income(Variable):
@@ -24,6 +27,8 @@ class nc_sa_countable_income(Variable):
         # SA is always a one-person budget: no spousal or parental deeming.
         # SA-3210 IV prints the $20, $65 and one-half exclusions as SA's own
         # rules; they match SSI's, so the SSI exclusion helper applies them.
+        # 10A NCAC 71P .0905 incorporates 42 U.S.C. 1382a(b)(2)(A), so the
+        # $20 exclusion does not apply to a VA pension based on need.
         earned = max_(
             person("ssi_earned_income", period)
             - person("ssi_blind_or_disabled_working_student_exclusion", period),
@@ -81,12 +86,13 @@ class nc_sa_countable_income(Variable):
         # as countable unearned income for people not on SSI.
         # Candidate: us-nc:special-assistance-interest-and-dividends until registered.
         unearned = max_(person("ssi_unearned_income", period), 0)
+        pension = ssi_need_based_pension(person, period)
         # The expenses of blind workers come off after the one-half exclusion, under
         # 42 U.S.C. 1382a(b)(4)(A). SA-3210 IV.B.4-5 takes every worker's off before it.
         # Candidate: us-nc:special-assistance-blind-work-expenses until registered.
-        other_income = _apply_ssi_exclusions_monthly(
+        other_income = pension + _apply_ssi_exclusions_monthly(
             earned,
-            unearned,
+            unearned - pension,
             parameters,
             period,
             impairment_work_expense=where(blind, 0, work_expense),

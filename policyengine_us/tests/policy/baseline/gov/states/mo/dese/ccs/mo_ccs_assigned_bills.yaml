@@ -1,0 +1,457 @@
+# 5 CSR 25-200.060(3)(B) caps payment at the lesser of the rate and actual charges.
+- name: Howard infant keeps the whole bill when the short sibling attends free.
+  period: 2025
+  input: &howard
+    people:
+      a: &parent {age: 30, immigration_status: CITIZEN, weekly_hours_worked: 30, employment_income: 39972}
+      b: &infant
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        mo_ccs_provider_type: LICENSED_CENTER
+        mo_ccs_continuing_provider: true
+      c: &free_short
+        <<: &short
+          age: 8
+          immigration_status: CITIZEN
+          is_tax_unit_dependent: true
+          childcare_hours_per_day: 0.49
+          childcare_attending_days_per_month: 20
+          mo_ccs_provider_type: LICENSED_CENTER
+          mo_ccs_continuing_provider: true
+        shares_childcare_bill: false
+    tax_units:
+      t: {members: &three [a, b, c]}
+    spm_units:
+      s: &bill {members: *three, mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+    households:
+      h: &county {members: *three, state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # min(30000 / 12, 20 * 90) = 1800. (1800 - 20 * 7.50) * 80%
+    # through October, then 1800 - 20 * 5. Annual = 10 * 1320 + 2 * 1700.
+    mo_ccs:
+      2025-06: 1320.0000
+      2025-11: 1700.0000
+    mo_child_care_subsidies: 16600.0000
+
+- name: Howard attendance split starts in October 2024.
+  period: 2024
+  input: *howard
+  output:
+    # September has no assigned infant charge. October pays (1800 - 150) * 80%.
+    mo_ccs:
+      2024-09: 0.0000
+      2024-10: 1320.0000
+
+- name: Warren pays only for registered care in 2025.
+  period: 2025
+  input: &warren
+    people:
+      a: &worker {<<: *parent, employment_income: 32000}
+      b: {<<: &disabled {<<: *infant, is_disabled: true}, shares_childcare_bill: false}
+      c:
+        <<: &preschool
+          age: 4
+          immigration_status: CITIZEN
+          is_tax_unit_dependent: true
+          childcare_hours_per_day: 0.49
+          childcare_attending_days_per_month: 20
+          mo_ccs_provider_type: LICENSED_CENTER
+          mo_ccs_continuing_provider: true
+        shares_childcare_bill: false
+      d:
+        <<: &registered
+          age: 8
+          immigration_status: CITIZEN
+          is_tax_unit_dependent: true
+          childcare_hours_per_day: 2
+          childcare_attending_days_per_month: 16
+          mo_ccs_provider_type: REGISTERED_CENTER
+          mo_ccs_continuing_provider: true
+        shares_childcare_bill: true
+    tax_units:
+      t: {members: &four [a, b, c, d]}
+    spm_units:
+      s: {<<: *bill, members: *four, spm_unit_pre_subsidy_childcare_expenses: 18000}
+    households:
+      h: {members: *four, state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    # Disability waives the fee. min(1500, 16 * 30.80 * 50%) * 12 = 2956.80.
+    mo_ccs:
+      2025-06: 246.4000
+    mo_child_care_subsidies: 2956.8000
+
+- name: Warren pays only for registered care in 2026.
+  period: 2026
+  input: *warren
+  output: &registered_payment
+    # No fee. 16 * 30.80 * 50% = 246.40 each month, times 12.
+    mo_ccs:
+      2026-06: 246.4000
+    mo_child_care_subsidies: 2956.8000
+
+- name: Warren leaves the only paying child blank.
+  period: 2026
+  input:
+    <<: *warren
+    people:
+      a: *worker
+      b: {<<: *disabled, shares_childcare_bill: false}
+      c: {<<: *preschool, shares_childcare_bill: false}
+      d: *registered
+  # Only registered care has charges. 16 * 30.80 * 50% * 12.
+  output: *registered_payment
+
+- name: Warren lists the three charges separately.
+  period: 2026
+  input:
+    <<: *warren
+    people:
+      a: *worker
+      b: {<<: *disabled, pre_subsidy_childcare_expenses: 0}
+      c: {<<: *preschool, pre_subsidy_childcare_expenses: 0}
+      d: {<<: *registered, pre_subsidy_childcare_expenses: 18000}
+  # 0 + 0 + min(18000 / 12, 16 * 30.80 * 50%) monthly, times 12.
+  output: *registered_payment
+
+- name: Two infants split the bill when short visits are free.
+  period: 2026
+  input:
+    people: {a: *parent, b: *infant, c: *infant, d: *free_short}
+    tax_units:
+      t: {members: *four}
+    spm_units:
+      s: {<<: *bill, members: *four, spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      h: {<<: *county, members: *four}
+  output:
+    # 2 * min(36000 / 12 / 2, 1800) - 2 * 100.
+    mo_ccs:
+      2026-06: 2800.0000
+
+- name: One infant attends free but both infants count for fees.
+  period: 2026
+  input:
+    <<: *howard
+    people:
+      a: *parent
+      b: &paid {<<: *infant, shares_childcare_bill: true}
+      c: &free {<<: *infant, shares_childcare_bill: false}
+  output:
+    # min(2500, 1800) - 2 * 100.
+    mo_ccs:
+      2026-06: 1600.0000
+
+- name: Separate charges for two infants give the same payment.
+  period: 2026
+  input:
+    <<: *howard
+    people:
+      a: *parent
+      b: {<<: *infant, pre_subsidy_childcare_expenses: 30000}
+      c: {<<: *infant, pre_subsidy_childcare_expenses: 0}
+  output:
+    # min(30000 / 12, 1800) + 0 - 2 * 100.
+    mo_ccs:
+      2026-06: 1600.0000
+
+- name: The bill covers only visits under half an hour.
+  period: 2026
+  input:
+    <<: *howard
+    people: {a: *parent, b: *free, c: &paid_short {<<: *short, shares_childcare_bill: true}}
+  output:
+    # The infant has no charge and 0.49 hours earns zero. 12 * 0.
+    mo_child_care_subsidies: 0.0000
+
+- name: Both children blank.
+  period: 2026
+  input:
+    <<: *howard
+    people: {a: *parent, b: *infant, c: *short}
+  output: &equal
+    # 12 * (min(2500 / 2, 1800) - 100).
+    mo_child_care_subsidies: 13800.0000
+
+- name: Both children on the bill.
+  period: 2026
+  input:
+    <<: *howard
+    people: {a: *parent, b: *paid, c: *paid_short}
+  # 12 * (1250 - 100).
+  output: *equal
+
+- name: Infant on the bill and sibling blank.
+  period: 2026
+  input:
+    <<: *howard
+    people: {a: *parent, b: *paid, c: *short}
+  # Blank keeps half. 12 * (1250 - 100).
+  output: *equal
+
+- name: Both children off the bill leave no alternative allocation.
+  period: 2026
+  input:
+    <<: *howard
+    people: {a: *parent, b: *free, c: *free_short}
+  # Fall back to equal shares. 12 * (1250 - 100).
+  output: *equal
+
+- name: A sibling without care days cannot take the infant's share.
+  period: 2026
+  input:
+    <<: *howard
+    people:
+      a: *parent
+      b: *free
+      c: {<<: &unknown {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true, childcare_hours_per_day: 0.49, mo_ccs_provider_type: LICENSED_CENTER, mo_ccs_continuing_provider: true}, shares_childcare_bill: true}
+  output:
+    # Only the infant has attendance. 12 * (1800 - 100).
+    mo_child_care_subsidies: 20400.0000
+
+- name: A parent and infant alone have a two-person funding threshold.
+  period: 2026
+  input:
+    people: {a: *parent, b: *infant}
+    tax_units:
+      t: {members: &two [a, b]}
+    spm_units:
+      s: {<<: *bill, members: *two}
+    households:
+      h: {<<: *county, members: *two}
+  output:
+    # 39972 / 12 exceeds 3261 for two. (1800 - 20 * 8.75) * 60%.
+    mo_ccs:
+      2026-06: 975.0000
+
+- name: Assignments stay within each family in a mixed calculation.
+  period: 2026
+  input: &mixed
+    people:
+      a1: *parent
+      b1: *infant
+      c1: *free_short
+      a2: *parent
+      b2: *infant
+      c2: *short
+      a3: *parent
+      b3: *free
+      c3: *paid_short
+      a4: *parent
+      b4: *free
+      c4: *free_short
+      a5: *parent
+      b5: *infant
+      c5: *unknown
+    tax_units:
+      t1: {members: &one [a1, b1, c1]}
+      t2: {members: &second [a2, b2, c2]}
+      t3: {members: &third [a3, b3, c3]}
+      t4: {members: &fourth [a4, b4, c4]}
+      t5: {members: &fifth [a5, b5, c5]}
+    spm_units:
+      s1: {<<: *bill, members: *one}
+      s2: {<<: *bill, members: *second}
+      s3: {<<: *bill, members: *third}
+      s4: {<<: *bill, members: *fourth}
+      s5: {<<: *bill, members: *fifth}
+    households:
+      h1: {<<: *county, members: *one}
+      h2: {<<: *county, members: *second}
+      h3: {<<: *county, members: *third}
+      h4: {<<: *county, members: *fourth}
+      h5: {<<: *county, members: *fifth}
+  output:
+    # Infant alone in care or alone on bill earns 1800 - 100. Equal shares
+    # earn 1250 - 100. Short visits alone earn 0.
+    mo_ccs:
+      2026-06: [1700.0000, 1150.0000, 0.0000, 1150.0000, 1700.0000]
+
+- name: Reversing the families preserves each bill.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      a1: *parent
+      b1: *infant
+      c1: *unknown
+      a2: *parent
+      b2: *free
+      c2: *free_short
+      a3: *parent
+      b3: *free
+      c3: *paid_short
+      a4: *parent
+      b4: *infant
+      c4: *short
+      a5: *parent
+      b5: *infant
+      c5: *free_short
+  output:
+    # 1800 - 100, 1250 - 100, 0, 1250 - 100, 1800 - 100.
+    mo_ccs:
+      2026-06: [1700.0000, 1150.0000, 0.0000, 1150.0000, 1700.0000]
+
+- name: Missing days for a third child leave only the infant in the pooled split.
+  period: 2026
+  input: &missing_days
+    people:
+      a: *parent
+      b: *infant
+      c: *free_short
+      d: {<<: *unknown, shares_childcare_bill: true}
+    tax_units:
+      t: {members: *four}
+    spm_units:
+      s: {<<: *bill, members: *four}
+    households:
+      h: {<<: *county, members: *four}
+  output:
+    # Known limitation if only the third child costs money. The model
+    # assigns the infant min(2500, 1800) - 100 each month.
+    mo_child_care_subsidies: 20400.0000
+
+- name: Separate charges identify the third child as the only one billed.
+  period: 2026
+  input:
+    <<: *missing_days
+    people:
+      a: *parent
+      b: {<<: *infant, pre_subsidy_childcare_expenses: 0}
+      c: {<<: *short, pre_subsidy_childcare_expenses: 0}
+      d: {<<: *unknown, pre_subsidy_childcare_expenses: 30000}
+  output:
+    # Two zero charges and no reported days for the third child. 12 * 0.
+    mo_child_care_subsidies: 0.0000
+
+- name: Three schoolchildren in registered care, the first without an entry and the second off the bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &after_school
+    people:
+      a: &mother {<<: *parent, employment_income: 24000}
+      b: &pupil {<<: *registered, age: 6, childcare_attending_days_per_month: 20, mo_ccs_continuing_provider: false}
+      c: &four_days_off {<<: *pupil, age: 8, childcare_attending_days_per_month: 4, shares_childcare_bill: false}
+      d: &paying {<<: *pupil, age: 10, shares_childcare_bill: true}
+    tax_units:
+      t: {members: *four}
+    spm_units:
+      s: &after_school_bill {<<: *bill, members: *four, spm_unit_pre_subsidy_childcare_expenses: 3744}
+    households:
+      h: &warren_county {members: *four, state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    # The first and third share the bill. min(3744 / 12 / 2, 20 * 13) = 156 each.
+    # 24000 is under 25% of the state median, so the fee is $1 a year.
+    # 12 * 312 - 1 = 3743.
+    mo_child_care_subsidies: 3743.0000
+
+- name: The same family with a charge of zero for the first schoolchild.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      a: *mother
+      b: &zero_charge {<<: *pupil, pre_subsidy_childcare_expenses: 0}
+      c: *four_days_off
+      d: *paying
+  output:
+    # Only the third child has a charge. min(3744 / 12, 20 * 13) = 260 a month.
+    # 260 - 1 / 12 = 259.9167. 12 * 260 - 1 = 3119.
+    mo_ccs:
+      2026-06: 259.9167
+    mo_child_care_subsidies: 3119.0000
+
+- name: The first schoolchild charged zero and the others without an entry.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      a: *mother
+      b: *zero_charge
+      c: {<<: *pupil, age: 8, childcare_attending_days_per_month: 4}
+      d: {<<: *pupil, age: 10}
+  output:
+    # The second and third share 312. min(156, 4 * 13) + min(156, 20 * 13) = 208.
+    # 12 * 208 - 1 = 2495.
+    mo_child_care_subsidies: 2495.0000
+
+- name: Every schoolchild charged zero or off the bill leaves equal shares.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      a: *mother
+      b: *zero_charge
+      c: *four_days_off
+      d: {<<: *pupil, age: 10, pre_subsidy_childcare_expenses: 0}
+  output:
+    # Nobody is left for the bill, so each takes 312 / 3 = 104.
+    # 104 + min(104, 4 * 13) + 104 = 260. 12 * 260 - 1 = 3119.
+    mo_child_care_subsidies: 3119.0000
+
+- name: Howard infant charged zero beside a billed sibling with short visits.
+  period: 2026
+  input:
+    people:
+      a: {<<: *parent, employment_income: 25200}
+      b: {<<: *infant, pre_subsidy_childcare_expenses: 0}
+      c: {<<: *infant, age: 8, is_disabled: true, shares_childcare_bill: false}
+      d: *paid_short
+    tax_units:
+      t: {members: *four}
+    spm_units:
+      s: {<<: *bill, members: *four, spm_unit_pre_subsidy_childcare_expenses: 21600}
+    households:
+      h: {<<: *county, members: *four}
+  output:
+    # The whole bill is for visits of 0.49 hours, which earn nothing. 12 * 0.
+    mo_child_care_subsidies: 0.0000
+
+- name: A zero charge in one family leaves the next family's split alone.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &zero_then_blank
+    people:
+      a1: *mother
+      b1: *zero_charge
+      c1: *four_days_off
+      d1: *paying
+      a2: *mother
+      b2: *pupil
+      c2: *four_days_off
+      d2: *paying
+    tax_units:
+      t1: {members: &front [a1, b1, c1, d1]}
+      t2: {members: &back [a2, b2, c2, d2]}
+    spm_units:
+      s1: {<<: *after_school_bill, members: *front}
+      s2: {<<: *after_school_bill, members: *back}
+    households:
+      h1: {<<: *warren_county, members: *front}
+      h2: {<<: *warren_county, members: *back}
+  output:
+    # As in the two calculations above. 12 * 260 - 1 and 12 * 312 - 1.
+    mo_child_care_subsidies: [3119.0000, 3743.0000]
+
+- name: The same two families in the other order.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *zero_then_blank
+    people:
+      a1: *mother
+      b1: *pupil
+      c1: *four_days_off
+      d1: *paying
+      a2: *mother
+      b2: *zero_charge
+      c2: *four_days_off
+      d2: *paying
+  output:
+    # 12 * 312 - 1 and 12 * 260 - 1.
+    mo_child_care_subsidies: [3743.0000, 3119.0000]
