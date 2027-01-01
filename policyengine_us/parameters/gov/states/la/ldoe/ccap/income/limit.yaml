@@ -1,8 +1,9 @@
 description: Louisiana limits countable income to this share of the state median income for initial eligibility under the Child Care Assistance Program.
 values:
-  # Months before February 2021 keep the limit of February 2022, because the
-  # rules between 2016 and 2021 weren't all read.
+  # Months before the January 20, 2016 rule keep the February 2022 limit
+  # because no earlier rule was reviewed.
   2015-01-01: 0.85
+  2016-01-20: 0.55
   2021-02-01: 0.65
   2022-02-01: 0.85
 
@@ -11,6 +12,10 @@ metadata:
   period: year
   label: Louisiana CCAP income limit as a share of state median income
   reference:
+    - title: Louisiana Register Vol. 42 No. 1 (January 20, 2016), LAC 28:CLXV.509.A.3
+      href: https://www.doa.la.gov/media/exwpdmqs/1601.pdf#page=47
+    - title: Louisiana Register Vol. 47 No. 2 (February 20, 2021), CCAP fiscal statement on the increase from 55% to 65%
+      href: https://www.doa.la.gov/media/4hwpirah/2102.pdf#page=86
     - title: Louisiana Register Vol. 47 No. 2 (February 20, 2021), LAC 28:CLXV.509.A.3
       href: https://www.doa.la.gov/media/4hwpirah/2102.pdf#page=6
     - title: Louisiana Register Vol. 47 No. 5, LR 47:573 (May 20, 2021), LAC 28:CLXV.509.A.3

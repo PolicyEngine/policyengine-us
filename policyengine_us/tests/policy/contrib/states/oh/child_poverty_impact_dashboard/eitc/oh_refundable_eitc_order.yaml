@@ -1,0 +1,176 @@
+- name: Earlier credits exhaust tax but the full Ohio EITC is reported
+  period: 2024
+  reforms: policyengine_us.reforms.states.oh.eitc.oh_refundable_eitc
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandparent: &grandparent
+        age: 70
+        employment_income: 24_500
+        taxable_private_pension_income: 10_000
+      older: {age: 8}
+      younger: {age: 6}
+    tax_units:
+      seniors: &seniors
+        members: [grandparent, older, younger]
+    spm_units:
+      seniors: &care
+        members: [grandparent, older, younger]
+        childcare_expenses: 4_000
+    households:
+      seniors: &senior_home
+        members: [grandparent, older, younger]
+        state_code: OH
+  output:
+    # Retirement, senior and care credits exhaust $395.07 of tax.
+    # 30% x (6,960 - 21.06% x (34,500 - 22,720)) = 1,343.7396.
+    state_eitc: 1_343.7396
+    taxsim_state_eitc: 1_343.7396
+    oh_income_tax: -1_343.7396
+
+- name: Tuition uses all tax left after the joint filing credit
+  period: 2024
+  reforms: policyengine_us.reforms.states.oh.eitc.oh_refundable_eitc
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      first: &first {age: 35, employment_income: 43_500}
+      second: &second {age: 35, employment_income: 6_000}
+      child: &child {age: 10, non_public_school_tuition: 1_000}
+    tax_units:
+      parents: &parents
+        members: [first, second, child]
+    spm_units:
+      parents: *parents
+    households:
+      parents: &parent_home
+        members: [first, second, child]
+        state_code: OH
+  output:
+    # Tax = $360.69 + 2.75% x (49,500 - 3 x 2,150 - 26,050) = $828.19.
+    # rates.yaml represents $360.69 as 26,050 x 0.0138462 = 360.69351.
+    # R.C. 5747.98 leaves 85% x 828.19351 for tuition after joint filing.
+    # Refund = 30% x (4,213 - 15.98% x (49,500 - 29,640)).
+    oh_non_public_school_credits: 703.9645
+    oh_non_refundable_credits: 828.1935
+    oh_income_tax: -311.8116
+    state_eitc: 311.8116
+
+- name: Under current law the Ohio EITC still precedes tuition
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *couple
+  output:
+    # Tuition = 85% x 828.19351 - 311.8116, exhausting the tax.
+    oh_non_public_school_credits: 392.1529
+    state_eitc: 311.8116
+    oh_income_tax: 0.0000
+
+- name: Adoption uses only the tax left after tuition
+  period: 2022
+  reforms: policyengine_us.reforms.states.oh.eitc.oh_refundable_eitc
+  input:
+    state_code: OH
+    eitc: 1_000
+    oh_income_tax_before_non_refundable_credits: 500
+    oh_non_public_school_credits_potential: 400
+    oh_adoption_credit: 200
+    oh_retirement_credit: 0
+    oh_senior_citizen_credit: 0
+    oh_cdcc: 0
+    oh_exemption_credit: 0
+    oh_joint_filing_credit: 0
+  output:
+    # 400 + min(200, 500 - 400) = 500. Refund = 30% x 1,000.
+    oh_non_public_school_credits: 400.0000
+    oh_non_refundable_credits: 500.0000
+    oh_income_tax: -300.0000
+
+- name: With no tax only the refundable credit is available
+  period: 2026
+  reforms: policyengine_us.reforms.states.oh.eitc.oh_refundable_eitc
+  input:
+    state_code: OH
+    eitc: 5_000
+    oh_income_tax_before_non_refundable_credits: 0
+    oh_non_public_school_credits_potential: 400
+  output:
+    # Tuition = min(400, 0). Refund = 30% x 5,000.
+    oh_non_public_school_credits: 0.0000
+    state_eitc: 1_500.0000
+
+- name: No federal EITC leaves the joint and tuition credits unchanged
+  period: 2024
+  reforms: policyengine_us.reforms.states.oh.eitc.oh_refundable_eitc
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: {age: 35, employment_income: 60_000}
+      second: {age: 35, employment_income: 20_000}
+      child: *child
+    tax_units:
+      parents:
+        members: [first, second, child]
+        eitc: 0
+    spm_units:
+      parents: *parents
+    households:
+      parents: *parent_home
+  output:
+    # 360.69351 + 2.75% x (80,000 - 3 x 2,150 - 26,050) = 1,666.94351.
+    # Joint credit = 10% of tax. Subtract it and $1,000 tuition, EITC = 0.
+    oh_non_public_school_credits: 1_000.0000
+    oh_non_refundable_credits: 1_166.6944
+    oh_income_tax: 500.2492
+    state_eitc: 0.0000
+
+- name: Two Ohio refunds and an unrelated Michigan credit
+  period: 2024
+  reforms: policyengine_us.reforms.states.oh.eitc.oh_refundable_eitc
+  absolute_error_margin: 0.001
+  input:
+    people: &everyone
+      grandparent: *grandparent
+      older: {age: 8}
+      younger: {age: 6}
+      first: *first
+      second: *second
+      child: *child
+      michigan: {age: 40}
+    tax_units:
+      seniors: *seniors
+      parents: *parents
+      other: &other {members: [michigan], mi_eitc: 500}
+    spm_units:
+      seniors: *care
+      parents: *parents
+      other: {members: [michigan]}
+    households:
+      seniors: *senior_home
+      parents: *parent_home
+      other: &other_home {members: [michigan], state_code: MI}
+  output:
+    # Ohio pays 30% x [4,479.132, 1,039.372]. Michigan keeps its $500.
+    state_eitc: [1_343.7396, 311.8116, 500.0000]
+
+- name: Michigan first and the Ohio tax units in reverse order
+  period: 2024
+  reforms: policyengine_us.reforms.states.oh.eitc.oh_refundable_eitc
+  absolute_error_margin: 0.001
+  input:
+    people: *everyone
+    tax_units:
+      other: *other
+      parents: *parents
+      seniors: *seniors
+    spm_units:
+      other: {members: [michigan]}
+      parents: *parents
+      seniors: *care
+    households:
+      other: *other_home
+      parents: *parent_home
+      seniors: *senior_home
+  output:
+    # Michigan keeps $500, then Ohio pays 30% x [1,039.372, 4,479.132].
+    state_eitc: [500.0000, 311.8116, 1_343.7396]
