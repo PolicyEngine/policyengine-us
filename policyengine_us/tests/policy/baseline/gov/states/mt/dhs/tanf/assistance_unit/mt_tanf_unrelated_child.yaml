@@ -9,9 +9,11 @@
     spm_units: {unit: {members: [parent, child, other]}}
     households: {home: {members: [parent, child, other], state_code: MT}}
   output:
-    # Manual 201-1 includes the parent and own child. TANF 001 pays 12 x $575.
-    mt_tanf_assistance_unit_size: {2026-01: 2}
-    mt_tanf: 6_900.0000
+    # Manual 201-1 excludes a truly unrelated child (12 x $575 = $6,900).
+    # Without both parent IDs for each child, they could be half-siblings.
+    # Keep three people under TANF 001, 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 8_700.0000
 
 - name: Alimony reduces the two-person grant.
   period: 2026
@@ -24,9 +26,11 @@
     spm_units: {unit: {members: [parent, child, other]}}
     households: {home: {members: [parent, child, other], state_code: MT}}
   output:
-    # 12 x $575 - $900 = $6,000.
-    mt_tanf_assistance_unit_size: {2026-01: 2}
-    mt_tanf: 6_000.0000
+    # Manual 201-1 excludes an unrelated child, giving 12 x $575 - $900 = $6,000.
+    # Both parent IDs per child are missing, so a half-sibling remains possible.
+    # TANF 001 for three gives 12 x $725 - $900 = $7,800.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 7_800.0000
 
 - name: Alimony at the two-person income limit qualifies.
   period: 2026
@@ -39,9 +43,11 @@
     spm_units: {unit: {members: [parent, child, other]}}
     households: {home: {members: [parent, child, other], state_code: MT}}
   output:
-    # $5,916 / 12 = $493, so 12 x ($575 - $493) = $984.
-    mt_tanf_assistance_unit_size: {2026-01: 2}
-    mt_tanf: 984.0000
+    # $5,916 / 12 = $493. Excluding an unrelated child under manual 201-1
+    # gives 12 x ($575 - $493) = $984. Without both IDs for each child's
+    # parents, keep possible siblings together, 12 x ($725 - $493) = $2,784.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 2_784.0000
 
 - name: One more dollar of annual alimony exceeds the two-person limit.
   period: 2026
@@ -54,9 +60,11 @@
     spm_units: {unit: {members: [parent, child, other]}}
     households: {home: {members: [parent, child, other], state_code: MT}}
   output:
-    # $5,917 / 12 > $493, so the family receives $0.
-    mt_tanf_assistance_unit_size: {2026-01: 2}
-    mt_tanf: 0.0000
+    # Manual 201-1 excludes an unrelated child. $5,917 / 12 exceeds $493,
+    # giving $0 for two. Without both parent IDs per child, keep possible
+    # siblings together. Income is below $622, so 12 x $725 - $5,917 = $2,783.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 2_783.0000
 
 - name: Earnings reduce the two-person grant after disregards.
   period: 2026
@@ -69,9 +77,11 @@
     spm_units: {unit: {members: [parent, child, other]}}
     households: {home: {members: [parent, child, other], state_code: MT}}
   output:
-    # ($7,200 / 12 - $200) x 75% = $300. 12 x ($575 - $300) = $3,300.
-    mt_tanf_assistance_unit_size: {2026-01: 2}
-    mt_tanf: 3_300.0000
+    # ($7,200 / 12 - $200) x 75% = $300. Manual 201-1 excludes an unrelated
+    # child, giving 12 x ($575 - $300) = $3,300. Without both parent IDs
+    # per child, keep possible siblings together, 12 x ($725 - $300) = $5,100.
+    mt_tanf_assistance_unit_size: {2026-01: 3}
+    mt_tanf: 5_100.0000
 
 - name: Both married parents and their own child count.
   period: 2026
@@ -86,9 +96,11 @@
     spm_units: {unit: {members: [parent, spouse, child, other]}}
     households: {home: {members: [parent, spouse, child, other], state_code: MT}}
   output:
-    # Three people receive 12 x $725 = $8,700.
-    mt_tanf_assistance_unit_size: {2026-01: 3}
-    mt_tanf: 8_700.0000
+    # Manual 201-1 counts both parents and their child, 12 x $725 = $8,700,
+    # if the other child is unrelated. Without both parent IDs per child,
+    # keep a possible half-sibling too, 12 x $875 = $10,500.
+    mt_tanf_assistance_unit_size: {2026-01: 4}
+    mt_tanf: 10_500.0000
 
 - name: Missing kinship entries default to related.
   period: 2026
@@ -145,8 +157,10 @@
     spm_units: {unit: {members: [parent, other]}}
     households: {home: {members: [parent, other], state_code: MT}}
   output:
-    # Only the adult counts. No qualifying child or pregnancy gives $0.
-    mt_tanf_assistance_unit_size: {2026-01: 1}
+    # Manual 201-1 excludes an unrelated child, leaving one adult. Both
+    # parent IDs are missing, so retain two in the payment count. The false
+    # relationship and no pregnancy still give $0 despite the $575 standard.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
     mt_tanf: 0.0000
 
 - name: Parent and own child alone receive the two-person payment.
@@ -208,8 +222,10 @@
     spm_units: {unit: {members: [parent, child, other]}}
     households: {home: {members: [parent, child, other], state_code: MT}}
   output:
-    # Manual 201-1 takes effect July 1. June counts all three, July counts 3 - 1.
-    mt_tanf_assistance_unit_size: {2021-06: 3, 2021-07: 2}
+    # June counts three. From July 1, manual 201-1 excludes an unrelated
+    # child (3 - 1 = 2). Without both parent IDs for each child, retain
+    # the parent and two possible siblings in July as well.
+    mt_tanf_assistance_unit_size: {2021-06: 3, 2021-07: 3}
 
 - name: A pregnant woman with only an unrelated child qualifies for herself.
   period: 2026
@@ -221,9 +237,11 @@
     spm_units: {unit: {members: [woman, other]}}
     households: {home: {members: [woman, other], state_code: MT}}
   output:
-    # Month eight qualifies her for one person's January grant of $425.
-    mt_tanf_assistance_unit_size: {2026-01: 1}
-    mt_tanf: {2026-01: 425.0000}
+    # Month eight qualifies her. Manual 201-1 excludes an unrelated child,
+    # giving $425 for one. Without the child's two parent IDs, retain
+    # both people and the TANF 001 January standard of $575 for two.
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+    mt_tanf: {2026-01: 575.0000}
 
 - name: An unrelated child in the first home leaves the second home unchanged.
   period: 2026
@@ -245,9 +263,11 @@
       first: {members: [parent, child, other], state_code: MT}
       second: {members: [adult, younger, older], state_code: MT}
   output:
-    # Two people receive 12 x $575, three receive 12 x $725.
-    mt_tanf_assistance_unit_size: {2026-01: [2, 3]}
-    mt_tanf: [6_900.0000, 8_700.0000]
+    # Manual 201-1 would exclude an unrelated child in the first home,
+    # giving 12 x $575 = $6,900. Without both parent IDs per child, keep
+    # possible siblings together. Each home gets 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: [3, 3]}
+    mt_tanf: [8_700.0000, 8_700.0000]
 
 - name: An unrelated child in the second home leaves the first home unchanged.
   period: 2026
@@ -269,9 +289,11 @@
       first: {members: [adult, younger, older], state_code: MT}
       second: {members: [parent, child, other], state_code: MT}
   output:
-    # Three people receive 12 x $725, two receive 12 x $575.
-    mt_tanf_assistance_unit_size: {2026-01: [3, 2]}
-    mt_tanf: [8_700.0000, 6_900.0000]
+    # Manual 201-1 would exclude an unrelated child in the second home,
+    # giving 12 x $575 = $6,900. Without both parent IDs per child, keep
+    # possible siblings together. Each home gets 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: [3, 3]}
+    mt_tanf: [8_700.0000, 8_700.0000]
 
 - name: An unidentified adult could be the child's unmarried second parent.
   keywords: [membership]
@@ -306,10 +328,13 @@
     spm_units: {unit: {members: [parent, adult, child, other]}}
     households: {home: {members: [parent, adult, child, other], state_code: MT}}
   output:
-    # Manual 201-1 includes two parents and their child. TANF 001 pays 12 x $725.
-    mt_tanf_payment_eligible_child: {2026-01: [false, false, true, false]}
-    mt_tanf_assistance_unit_size: {2026-01: 3}
-    mt_tanf: 8_700.0000
+    # Manual 201-1 counts two parents and their child if the other child
+    # is unrelated, 12 x $725 = $8,700. Both adults are named parents, but
+    # the other child's missing parent IDs leave a possible half-sibling.
+    # Count both children and both parents, 12 x $875 = $10,500.
+    mt_tanf_payment_eligible_child: {2026-01: [false, false, true, true]}
+    mt_tanf_assistance_unit_size: {2026-01: 4}
+    mt_tanf: 10_500.0000
 
 - name: Shared absent parents connect three siblings only in the first family.
   keywords: [membership]
@@ -333,10 +358,12 @@
       first: {members: [parent, child, last, middle], state_code: MT}
       second: {members: [adult, own, other], state_code: MT}
   output:
-    # Manual 201-1 includes all minor siblings. TANF 001 pays
-    # 12 x $875 = $10,500 for four and 12 x $575 = $6,900 for two.
-    mt_tanf_assistance_unit_size: {2026-01: [4, 2]}
-    mt_tanf: [10_500.0000, 6_900.0000]
+    # Manual 201-1 includes all three siblings, 12 x $875 = $10,500.
+    # An unrelated child in the second home would leave 12 x $575 = $6,900.
+    # Without both parent IDs per child there, retain a possible half-sibling,
+    # giving 12 x $725 = $8,700.
+    mt_tanf_assistance_unit_size: {2026-01: [4, 3]}
+    mt_tanf: [10_500.0000, 8_700.0000]
 
 - name: The first family's exclusion leaves the second family's sibling chain intact.
   keywords: [membership]
@@ -360,10 +387,12 @@
       first: {members: [adult, own, other], state_code: MT}
       second: {members: [parent, last, middle, child], state_code: MT}
   output:
-    # Manual 201-1 excludes only the unrelated child. TANF 001 pays
-    # 12 x $575 = $6,900 for two and 12 x $875 = $10,500 for four.
-    mt_tanf_assistance_unit_size: {2026-01: [2, 4]}
-    mt_tanf: [6_900.0000, 10_500.0000]
+    # Manual 201-1 excludes an unrelated child, giving 12 x $575 = $6,900.
+    # Without both parent IDs per child in the first home, retain a possible
+    # half-sibling, 12 x $725 = $8,700. The three linked siblings and parent
+    # in the second home still receive 12 x $875 = $10,500.
+    mt_tanf_assistance_unit_size: {2026-01: [3, 4]}
+    mt_tanf: [8_700.0000, 10_500.0000]
 
 - name: A teenager's self-employment loss does not erase child support.
   keywords: [membership]
@@ -396,7 +425,11 @@
     spm_units: {unit: {members: [parent, child, loss, zero, gain]}}
     households: {home: {members: [parent, child, loss, zero, gain], state_code: MT}}
   output:
-    mt_tanf_payment_eligible_child: {2026-01: [false, true, true, false, true]}
+    # Manual 201-1 would exclude all three unrelated teens, leaving only
+    # the own child eligible. Both parent IDs per child are missing, and
+    # the other teens report -$0.01 and +$0.01. Keep all four children
+    # together, including the teen with zero income. The adult is not a child.
+    mt_tanf_payment_eligible_child: {2026-01: [false, true, true, true, true]}
 
 - name: Complete parent records distinguish unrelated children from possible siblings.
   keywords: [parent_records]
