@@ -2222,7 +2222,7 @@ rule = "core.usage.replaced-methods"
 path = "policyengine_us/system.py"
 function = "OwnParameterTreeReformMixin.apply_reform"
 finding = "Simulation.apply_reform"
-reason = "It refuses a reform that puts in place a parameter tree that another system may read."
+reason = "It refuses a reform that puts in place a parameter tree that another system may read, and on a simulation that runs on a core Reform instance it points the reform's inputs that grow with a national total at the total's series per person."
 until = "This package declares what a system and a simulation are made of, and core builds them (https://github.com/PolicyEngine/policyengine-us/issues/13393)."
 
 [[include.exception]]

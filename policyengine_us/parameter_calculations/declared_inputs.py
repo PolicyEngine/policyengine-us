@@ -20,13 +20,20 @@ class InputSeries:
     before its first value, and ``values_list`` holds its dated values, newest
     first. Both read the values core gives the function
     (``CalculationInputs.input_values``), so where a reform changes the input,
-    the reform's values are the ones read.
+    the reform's values are the ones read, on the reform's dates too.
+    ``law_values_list`` holds the law's values alone
+    (``CalculationInputs.law_values``), with no value that a reform sets or
+    that core grows or calculates: where a series ends its observations, for
+    example, which a reform doesn't move.
     """
 
     def __init__(self, inputs: CalculationInputs, path: str):
         self.name = path
         self.values_list = [
             DatedEntry(entry.date, entry.value) for entry in inputs.input_values(path)
+        ]
+        self.law_values_list = [
+            DatedEntry(entry.date, entry.value) for entry in inputs.law_values(path)
         ]
 
     def __call__(self, date: Instant | str) -> float | None:

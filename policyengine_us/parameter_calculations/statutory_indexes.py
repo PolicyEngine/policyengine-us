@@ -32,6 +32,7 @@ from policyengine_us.parameter_calculations.price_indexes import (
     get_irs_cpi,
     get_or_ctc_cpi_base,
     get_projected_cpi_u_for_month,
+    law_values,
 )
 
 
@@ -150,7 +151,8 @@ def medical_care_index(inputs: CalculationInputs) -> dict[str, float]:
     unchained = cpi.cpi_u_medical_care_nsa_august
     chained = cpi.c_cpi_u_medical_care_august
     ratio_2016 = chained("2016-08-01") / unchained("2016-08-01")
-    last_august = max(int(value.instant_str[:4]) for value in chained.values_list)
+    # A value a reform sets is not a published August.
+    last_august = max(int(value.instant_str[:4]) for value in law_values(chained))
     last_chained = chained(f"{last_august}-08-01")
     projection = cpi.cpi_u_medical_care
     values = {}

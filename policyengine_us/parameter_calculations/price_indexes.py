@@ -15,6 +15,33 @@ from policyengine_core.parameters import Parameter, ParameterNode
 from policyengine_core.periods import MONTH, Instant, instant
 
 
+def law_values(series) -> list:
+    """A series' dated values with no value that a reform sets, newest first.
+
+    A calculated parameter reads its inputs as ``InputSeries``, which hold the
+    law's values apart (``law_values_list``); the functions that
+    ``parameters/uprating_extensions.py`` runs read the built tree, whose
+    parameters hold the law's values.
+    """
+    return getattr(series, "law_values_list", series.values_list)
+
+
+def _last_observation(cpi) -> Instant:
+    """The last BLS observation in a monthly price index series.
+
+    February instants can hold CBO's annual projections, so only other
+    instants identify the end of the observed monthly series (one month
+    conservative when observations end exactly on a February). A value that
+    a reform sets, on any day, is not an observation, so only the law's
+    values count.
+    """
+    return max(
+        instant(value.instant_str)
+        for value in law_values(cpi)
+        if not value.instant_str.endswith("-02-01")
+    )
+
+
 def get_average_for_12_months_ending_august(
     cpi: Parameter,
     year: int,
@@ -61,14 +88,7 @@ def get_average_for_12_months_ending_august(
     moves from initial to interim to final estimates), that vintage need not
     be the one a statute reads; see ``get_irs_cpi``.
     """
-    # February instants can hold annual projections, so only non-February
-    # instants identify the end of the observed monthly series (one month
-    # conservative when observations end exactly on a February).
-    last_observation = max(
-        instant(value.instant_str)
-        for value in cpi.values_list
-        if not value.instant_str.endswith("-02-01")
-    )
+    last_observation = _last_observation(cpi)
     window_start = instant(f"{year - 1}-09-01")
     if window_start > last_observation:
         projected = projection(f"{year + 1}-01-01")
@@ -312,11 +332,7 @@ def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     year's projection or an observation, so it is skipped, and the months
     after January interpolate toward the next year's point.
     """
-    last_observation = max(
-        instant(value.instant_str)
-        for value in cpi.values_list
-        if not value.instant_str.endswith("-02-01")
-    )
+    last_observation = _last_observation(cpi)
     if month <= last_observation:
         return cpi(month)
 
