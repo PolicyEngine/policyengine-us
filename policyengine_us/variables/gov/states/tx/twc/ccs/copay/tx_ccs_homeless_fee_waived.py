@@ -19,5 +19,6 @@ class tx_ccs_homeless_fee_waived(Variable):
         "fee, and the year's bill counts only in the other months. Without that "
         "entry the model spreads the bill over twelve months, so months without "
         "care need true here. Every month with care that isn't entered as true "
-        "owes a fee. Before 2027 is_homeless decides."
+        "follows the ordinary fee rules, with the fee set at the last review as "
+        "its ceiling. Before 2027 is_homeless decides."
     )
