@@ -1,0 +1,15 @@
+description: Oregon limits Paid Leave contributions to this amount of a worker's annual wages from one employer before adopting the Social Security wage base.
+values:
+  0000-01-01: null
+  2023-01-01: 132_900
+  2024-01-01: null
+
+metadata:
+  period: year
+  unit: currency-USD
+  label: Oregon Paid Leave fixed taxable wage base
+  reference:
+    - title: Oregon Department of Revenue, 2023 Oregon Combined Payroll Tax Report Instructions, Tax rates and wage bases
+      href: https://www.oregon.gov/dor/forms/FormsPubs/combined-payroll_211-155-2_2023.pdf#page=6
+    - title: ORS 657B.150(9) and applicability note (2023 Edition)
+      href: https://www.oregonlegislature.gov/bills_laws/archive/2023ors657B.pdf#page=9
