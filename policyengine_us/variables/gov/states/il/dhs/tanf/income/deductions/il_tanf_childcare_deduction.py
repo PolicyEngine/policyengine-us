@@ -120,16 +120,24 @@ def il_tanf_family_bill_paid_directly(spm_unit, period):
 
 
 def il_tanf_annual_care_bill(spm_unit, period, parameters):
-    """Before the subsidy list begins, use the gross bill unless net care was entered."""
+    """Before the subsidy list begins, deduct only an entered subsidy."""
     year = period.this_year
     ccdf = parameters(year).gov.hhs.ccdf
     subsidies_available = getattr(ccdf, "child_care_subsidy_programs", None) is not None
-    if not subsidies_available and not has_input_for_period(
-        spm_unit.simulation, "childcare_expenses", year
-    ):
-        bill = get_childcare_bill(spm_unit, year, minors_only=True)
-    else:
+    if subsidies_available:
         bill = spm_unit("childcare_expenses", year)
+    else:
+        subsidy = 0
+        entered = reported(spm_unit, "child_care_subsidies", year)
+        if entered.any():
+            subsidy = entered * max_(spm_unit("child_care_subsidies", year), 0)
+        net = reported(spm_unit, "childcare_expenses", year)
+        if net.all():
+            return spm_unit("childcare_expenses", year)
+        gross = get_childcare_bill(spm_unit, year, minors_only=True)
+        bill = max_(gross - subsidy, 0)
+        if net.any():
+            bill = where(net, spm_unit("childcare_expenses", year), bill)
     # An itemized charge in another family suppresses the automatic split
     # of this family's gross bill. Respect an explicitly entered net zero.
     person = spm_unit.members
@@ -148,7 +156,8 @@ def il_tanf_annual_care_bill(spm_unit, period, parameters):
     if not restore.any():
         return bill
     gross = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-    subsidy = spm_unit("child_care_subsidies", year) if subsidies_available else 0
+    if subsidies_available:
+        subsidy = spm_unit("child_care_subsidies", year)
     return where(restore, max_(gross - subsidy, 0), bill)
 
 
