@@ -238,7 +238,7 @@
     nm_works_benefit_group_size: [3, 2, 2]
     nm_works: [312, 439, 56]
 
-- name: All savings of an undocumented parent count.
+- name: Savings of an undocumented parent without parent links remain in the case's liquid resources.
   period: 2026-01
   absolute_error_margin: 0.01
   input:

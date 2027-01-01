@@ -125,7 +125,5 @@ class nm_works_eligible_group_member(Variable):
 
     def formula(person, period, parameters):
         eligible = has_eligible_status(person, period.this_year, parameters)
-        unresolved = person.spm_unit.any(
-            keeps_roster_place(person, period, eligible)
-        )
+        unresolved = person.spm_unit.any(keeps_roster_place(person, period, eligible))
         return case_member(person, period) & (eligible | unresolved)
