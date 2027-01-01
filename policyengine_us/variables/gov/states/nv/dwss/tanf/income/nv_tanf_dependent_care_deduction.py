@@ -11,6 +11,14 @@ class nv_tanf_dependent_care_deduction(Variable):
     value_type = float
     entity = SPMUnit
     label = "Nevada TANF unreimbursed dependent care deduction"
+    documentation = (
+        "Report necessary care net of reimbursement for each child, including "
+        "zero. Otherwise, general aid is split by bill when coverage differs "
+        "and no net costs are supplied. Nevada aid cannot explain a lower "
+        "net cost for an uncovered child. From August 2025, a second parent "
+        "must report zero hours or no work program to be treated as available. "
+        "Report training or the necessary cost if that parent cannot give care."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.NV
@@ -117,8 +125,9 @@ def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare, reported)
         if not entered.any():
             return estimated
 
-    # A positive net cost shows how much of that bill was reimbursed. Zero can
-    # also mean care that doesn't qualify, so it shows nothing.
+    # A lower net cost outside CCDP coverage cannot use up Nevada aid.
+    # A reported zero can also mean none of the care was necessary.
+    covered = person("nv_ccdp_eligible_child", period)
     settled = reported > 0
     reimbursement = np.zeros(spm_unit.count)
     if nevada.any():
@@ -127,13 +136,18 @@ def nv_tanf_childcare_after_reimbursement(spm_unit, period, childcare, reported)
         reimbursement = where(
             general, spm_unit("child_care_subsidies", period), reimbursement
         )
-    shown = spm_unit.sum(settled * max_(childcare - reported, 0))
+    can_reimburse = covered | spm_unit.project(general)
+    shown = spm_unit.sum(settled * can_reimburse * max_(childcare - reported, 0))
     reimbursement = max_(reimbursement - shown, 0)
-    childcare = where(settled, 0, childcare)
 
     # Pay CCDP-eligible bills first. Split each group's reimbursement
     # proportionally, including when all bills fall in the second group.
-    covered = spm_unit.members("nv_ccdp_eligible_child", period)
+    # Without itemized net costs, a general subsidy could have paid
+    # any bill. Pool both groups to retain the proportional split.
+    itemized = spm_unit.any((childcare > 0) & (reported >= 0))
+    unallocated = general & ~itemized
+    covered = covered | spm_unit.project(unallocated)
+    childcare = where(settled, 0, childcare)
     first = spm_unit.sum(childcare * covered)
     other = spm_unit.sum(childcare * ~covered)
     cost = where(covered, spm_unit.project(first), spm_unit.project(other))
@@ -155,18 +169,21 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     year = period.this_year
     adult = person("age_in_month", period) >= adult_age
     passive = max_(person("passive_partnership_s_corp_income", year), 0)
+    weekly = person("weekly_hours_worked_before_lsr", year)
+    monthly = person("monthly_hours_worked", year)
+    program = person("is_in_work_program", period)
     works = (
         (person("employment_income_before_lsr", year) > 0)
         | (person("self_employment_income_before_lsr", year) != 0)
         | (person("sstb_self_employment_income_before_lsr", year) != 0)
         | (person("tanf_gross_earned_income", period) != 0)
-        | (person("weekly_hours_worked_before_lsr", year) > 0)
+        | (weekly > 0)
         | (person("farm_operations_income", year) != 0)
         | (person("partnership_income", year) > passive)
         | (person("partnership_self_employment_net_earnings", year) != 0)
-        | (person("monthly_hours_worked", year) > 0)
+        | (monthly > 0)
         | (person("hours_worked_last_week", year) > 0)
-        | person("is_in_work_program", period)
+        | program
         | (person("weekly_snap_work_program_hours", year) > 0)
     )
     studies = (
@@ -185,7 +202,14 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
         | person("receives_ssi", period)
         | (person("social_security_disability", year) > 0)
     )
-    free = adult & ~works & ~studies & ~unable
+    # Missing hours and program participation can hide training. Only
+    # this parent's own zero or false answer supports availability.
+    answered = (
+        (has_entry(person, "weekly_hours_worked", year) & (weekly == 0))
+        | (has_entry(person, "monthly_hours_worked", year) & (monthly == 0))
+        | (has_entry(person, "is_in_work_program", period) & ~program)
+    )
+    free = adult & answered & ~works & ~studies & ~unable
 
     unit = spm_unit.members_entity_id
     first, second = co_resident_parent_indices(person, year)
@@ -196,6 +220,13 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     # With no links, infer parents only on a return without a third adult.
     tax = person.tax_unit
     couple = person("is_tax_unit_head_or_spouse", year)
+    # A shared return does not override an outside adult's explicit
+    # zero child count and lack of support duty. Parent IDs above control.
+    outside = (
+        person("nv_tanf_exclude_outside_earnings", period)
+        & has_entry(person, "own_children_in_household", year)
+        & (person("own_children_in_household", year) == 0)
+    )
     no_ids = (person("parent_1_id", year) == 0) & (person("parent_2_id", year) == 0)
     by_return = (
         no_ids
@@ -204,6 +235,7 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
         & (tax.max(where(couple, unit, -np.inf)) == unit)
         & (tax.min(where(couple, unit, np.inf)) == unit)
         & ~tax.any(adult & ~couple)
+        & ~tax.any(couple & outside)
         & tax.any(couple & free)
     )
     other_reason = spm_unit.project(spm_unit("meets_ccdf_activity_test", year))
