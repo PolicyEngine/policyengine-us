@@ -37,24 +37,28 @@ class me_ccap_time_category(Variable):
     )
 
     def formula(person, period, parameters):
-        hours = weekly_care_hours(person, period.this_year)
-        p = parameters(period).gov.states.me.dhhs.ccap.hours
-        if p.uses_simplified_time:
-            return where(
-                hours >= p.full_time_threshold,
-                MECCAPTimeCategory.FULL_TIME,
-                MECCAPTimeCategory.PART_TIME,
-            )
-        return select(
-            [
-                hours >= p.full_time_threshold,
-                hours >= p.part_time_threshold,
-                hours >= p.half_time_threshold,
-            ],
-            [
-                MECCAPTimeCategory.FULL_TIME,
-                MECCAPTimeCategory.PART_TIME,
-                MECCAPTimeCategory.HALF_TIME,
-            ],
-            default=MECCAPTimeCategory.QUARTER_TIME,
+        return category_from_hours(person, period, parameters)
+
+
+def category_from_hours(person, period, parameters):
+    hours = weekly_care_hours(person, period.this_year)
+    p = parameters(period).gov.states.me.dhhs.ccap.hours
+    if p.uses_simplified_time:
+        return where(
+            hours >= p.full_time_threshold,
+            MECCAPTimeCategory.FULL_TIME,
+            MECCAPTimeCategory.PART_TIME,
         )
+    return select(
+        [
+            hours >= p.full_time_threshold,
+            hours >= p.part_time_threshold,
+            hours >= p.half_time_threshold,
+        ],
+        [
+            MECCAPTimeCategory.FULL_TIME,
+            MECCAPTimeCategory.PART_TIME,
+            MECCAPTimeCategory.HALF_TIME,
+        ],
+        default=MECCAPTimeCategory.QUARTER_TIME,
+    )

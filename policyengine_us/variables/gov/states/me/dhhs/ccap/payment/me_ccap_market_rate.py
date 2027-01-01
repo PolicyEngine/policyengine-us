@@ -11,14 +11,14 @@ from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_region im
     MECCAPRegion,
 )
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_time_category import (
-    weekly_care_hours,
+    category_from_hours,
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
 
 
-def _outside_care(person, period):
+def _outside_care(person, period, entered_category):
     """Eligible children entered with zero care hours beside a sibling in care.
 
     Blank hours, a charge of the child's own, an after-school bill, days of
@@ -26,10 +26,10 @@ def _outside_care(person, period):
     """
     year = period.this_year
     child = person("me_ccap_eligible_child", period)
-    # A sibling can receive care even if too old for assistance.
-    in_care = weekly_care_hours(person, year) > 0
     entered_zero = np.zeros(person.count, dtype=bool)
-    shows_care = person("childcare_attending_days_per_month", year) > 0
+    shows_care = entered_category | (
+        person("childcare_attending_days_per_month", year) > 0
+    )
     shows_care |= person("after_school_expenses", year) > 0
     for name in (
         "childcare_hours_per_week",
@@ -43,7 +43,8 @@ def _outside_care(person, period):
     shows_care |= reports_childcare_charge(person, year) & (charge > 0)
     shares = "shares_childcare_bill"
     shows_care |= reported(person, shares, year) & person(shares, year)
-    return child & entered_zero & ~shows_care & person.spm_unit.any(in_care)
+    # A sibling can receive care even if too old for assistance.
+    return child & entered_zero & ~shows_care & person.spm_unit.any(shows_care)
 
 
 class me_ccap_market_rate(Variable):
@@ -60,8 +61,8 @@ class me_ccap_market_rate(Variable):
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCSP%20Rules%2011.26.19.pdf#page=26",
     )
     documentation = """
-    From December 2019, a child with zero reported hours and no other sign of
-    care has no rate when somebody else in the home has care hours.
+    From December 2019, a child with zero reported hours or days and no other
+    sign of care has no rate when somebody else in the home receives care.
     A child whose hours and days are all blank keeps the lowest rate.
     If the child receives care but the hours are unknown, enter the child's
     own positive charge in pre_subsidy_childcare_expenses.
@@ -72,6 +73,17 @@ class me_ccap_market_rate(Variable):
         region = person.household("me_ccap_region", period)
         age_group = person("me_ccap_age_group", period)
         time_category = person("me_ccap_time_category", period)
+        entered_category = reported(person, "me_ccap_time_category", period)
+        if entered_category.any() and not entered_category.all():
+            # One entered category replaces the formula for every row.
+            # Recover the hours-based categories for people without an entry.
+            categories = time_category.possible_values
+            calculated = categories.encode(
+                category_from_hours(person, period, parameters)
+            )
+            time_category = categories.encode(
+                where(entered_category, time_category, calculated)
+            )
         provider_type = person("me_ccap_provider_type", period)
 
         def rate_for(provider_rates):
@@ -139,4 +151,4 @@ class me_ccap_market_rate(Variable):
         # child in care. December 2019 is its first full month.
         if period.start.date < date(2019, 12, 1):
             return rate
-        return where(_outside_care(person, period), 0, rate)
+        return where(_outside_care(person, period, entered_category), 0, rate)

@@ -202,3 +202,134 @@
   output:
     # The teenager is too old and zero days excludes the younger child under §6.A.1.a.
     me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
+
+# Sections 4.C and 6.A.1.a: the 13-year-old is too old, the 8-year-old
+# receives no care. The other home has two full-time schoolchildren.
+# Region 1: min(20,000, 2 x 214 x 52) / 12 = 1,666.6667 with no fee.
+- name: Only the teenager has weekly hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &weekly {<<: *blank, age: {2026: 13}, childcare_hours_per_week: {2026: 40}}
+  output: &none
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
+    me_ccap: 0.0000
+
+- name: Only the teenager has a bill.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &billed
+        <<: *blank
+        age: {2026: 13}
+        pre_subsidy_childcare_expenses: {2026: 20_000}
+  output: *none
+
+- name: Only the teenager has a time category.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &category
+        <<: *blank
+        age: {2026: 13}
+        me_ccap_time_category: {2026-06: FULL_TIME}
+  output: *none
+
+- name: Only the teenager has hours, a bill and a time category.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &all {<<: [*weekly, *billed, *category]}
+  output: *none
+
+- name: Teenager with weekly hours first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: &teen_first
+      p1: *parent
+      a1: *weekly
+      b1: *zero
+      p2: *parent
+      a2: &twelve {<<: *teen, age: {2026: 12}}
+      b2: &eight {<<: *teen, age: {2026: 8}}
+  output: &first_unpaid
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000, 0.0000, 214.0000, 214.0000]
+    me_ccap: [0.0000, 1_666.6667]
+
+- name: Two children in care first, then a teenager with weekly hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: &teen_last
+      p1: *parent
+      a1: *twelve
+      b1: *eight
+      p2: *parent
+      a2: *weekly
+      b2: *zero
+  output: &last_unpaid
+    me_ccap_market_rate: [0.0000, 214.0000, 214.0000, 0.0000, 0.0000, 0.0000]
+    me_ccap: [1_666.6667, 0.0000]
+
+- name: Teenager with a bill first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_first, a1: *billed}
+  output: *first_unpaid
+
+- name: Two children in care first, then a teenager with a bill.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_last, a2: *billed}
+  output: *last_unpaid
+
+- name: Teenager with a time category first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_first, a1: *category}
+  output: *first_unpaid
+
+- name: Two children in care first, then a teenager with a time category.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_last, a2: *category}
+  output: *last_unpaid
+
+- name: Teenager with all three entries first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_first, a1: *all}
+  output: *first_unpaid
+
+- name: Two children in care first, then a teenager with all three entries.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_last, a2: *all}
+  output: *last_unpaid
