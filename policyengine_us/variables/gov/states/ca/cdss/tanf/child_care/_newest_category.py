@@ -13,8 +13,8 @@ def newest_category(person, name, period):
     simulation = person.simulation
     holder = simulation.get_holder(name)
 
-    def categories(month):
-        return np.asarray(person(name, month).decode_to_str()).astype(str)
+    def names(categories):
+        return np.asarray(categories.decode_to_str()).astype(str)
 
     earlier = [
         month
@@ -22,11 +22,10 @@ def newest_category(person, name, period):
         if month.start <= period.start
     ]
     if not earlier:
-        return categories(period)
-    default = holder.variable.default_value.name
-    newest = np.full(person.count, default)
+        return names(person(name, period))
+    newest = default = names(holder.default_array())
     for month in sorted(earlier, key=lambda month: month.start):
-        category = categories(month)
+        category = names(person(name, month))
         entered = input_rows(person, name, month, category != default)
         newest = np.where(entered, category, newest)
     return newest
