@@ -153,3 +153,38 @@
     <<: *students
     tax_units: {family: *family, single: *single}
   output: {wa_cascade_care_savings: [11100.0000, 2220.0000]}
+
+- name: Explicit nonbuyer beside an undocumented adult with no payer entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &flags
+    <<: *pair
+    people:
+      a: {<<: *adult, pays_aca_premium: false}
+      b: *adult
+    tax_units:
+      nonbuyer: &no_plan {members: [a]}
+      inferred: &inferred {members: [b]}
+  # No premium versus 12 * min(250, 400 * 1.5974).
+  output: {wa_cascade_care_savings: [0.0000, 3000.0000]}
+
+- name: Undocumented adult before the explicit nonbuyer in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &reverse_flags
+    <<: *flags
+    tax_units: {inferred: *inferred, nonbuyer: *no_plan}
+  output: {wa_cascade_care_savings: [3000.0000, 0.0000]}
+
+- name: Explicit nonbuyer before the undocumented adult in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: *flags
+  # No premium versus 12 * min(185, 400 * 1.5974).
+  output: {wa_cascade_care_savings: [0.0000, 2220.0000]}
+
+- name: Undocumented adult before the explicit nonbuyer in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: *reverse_flags
+  output: {wa_cascade_care_savings: [2220.0000, 0.0000]}

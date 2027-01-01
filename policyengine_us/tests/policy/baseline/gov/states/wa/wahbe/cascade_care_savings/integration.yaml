@@ -760,7 +760,7 @@
       fourth: {<<: *home, members: [d]}
   output: {wa_cascade_care_savings: [3_000, 900, 0, 0]}
 
-- name: A payer entry makes an omitted flag indistinguishable from false in another home.
+- name: A payer entry leaves an unrelated undocumented adult's award unchanged.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -773,7 +773,9 @@
     households:
       first: *home
       second: {<<: *home, members: [b]}
-  output: {wa_cascade_care_savings: [0, 3_000]}
+  # PY2026 Section 5(1)(c)-(d): both premiums exceed $250 each month.
+  # Each household receives 12 * $250, whether inferred or reported.
+  output: {wa_cascade_care_savings: [3000.0000, 3000.0000]}
 
 - name: Two undocumented spouses receive two annual awards in 2026.
   period: 2026

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium_by_month import (
     premium_input,
 )
@@ -11,17 +12,16 @@ def state_premium(tax_unit, period, parameters):
         np.float64
     )
     p = parameters(period).gov.states.wa.wahbe.cascade_care_savings
-    # Core stores omitted payer flags as false across the whole input array.
-    if not p.in_effect or has_input_for_period(
-        tax_unit.simulation, "pays_aca_premium", period
-    ):
+    if not p.in_effect:
         return federal
 
     person = tax_unit.members
     members = person("wa_cascade_care_savings_member_eligible", period)
+    entered = reported(person, "pays_aca_premium", period)
     reprice = (federal.sum(axis=0) == 0) & tax_unit.any(
-        members & ~person("is_aca_ptc_immigration_status_eligible", period)
+        members & ~entered & ~person("is_aca_ptc_immigration_status_eligible", period)
     )
+    members = members & (~entered | person("pays_aca_premium", period))
     if not reprice.any():
         return federal
     coverage = add(person, period, parameters(period).gov.aca.ineligible_coverage)
@@ -111,7 +111,7 @@ class wa_cascade_care_savings(Variable):
         "bars an eligible member from the federal credit does Washington "
         "price all eligible members together for all twelve months. It keeps "
         "the federal benchmark if any eligible member has other coverage or "
-        "anyone in the simulation supplies pays_aca_premium for the year. An entered annual "
+        "each status-barred member reports a payer flag for the year. An entered annual "
         "plan price takes precedence. Otherwise each reported monthly price "
         "limits that month's aid, with the benchmark filling missing months. "
         "The cap subtracts the federal credit from the lower price "
