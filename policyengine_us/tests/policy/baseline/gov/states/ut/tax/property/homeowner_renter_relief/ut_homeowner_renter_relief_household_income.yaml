@@ -444,3 +444,54 @@
     # Under the modeled exclusion, 51,000 - 24,000 = 27,000.
     # This checks selection without asserting a historical credit rate.
     ut_homeowner_renter_relief_household_income: 27_000.0000
+
+- name: Utah closing - entered income limit in the applicable year
+  period: 2025
+  input:
+    people:
+      r1: {age: 70, rent: 12_000, ssi: 0}
+      r2: {age: 70, rent: 12_000, ssi: 0}
+      r3: {age: 70, rent: 12_000, ssi: 0}
+      o1: {age: 70, real_estate_taxes: 1_300, ssi: 0}
+      o2: {age: 70, real_estate_taxes: 1_300, ssi: 0}
+      o3: {age: 70, real_estate_taxes: 1_300, ssi: 0}
+    tax_units:
+      a: {members: [r1]}
+      b: {members: [r2]}
+      c: {members: [r3]}
+      d: {members: [o1]}
+      e: {members: [o2]}
+      f: {members: [o3]}
+    households:
+      renter_below:
+        members: [r1]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 47_000, 2025: 44_220.99}
+      renter_at:
+        members: [r2]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 47_000, 2025: 44_221}
+      renter_above:
+        members: [r3]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 28_000, 2025: 44_221.01}
+      owner_below:
+        members: [o1]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 44_220.99, 2025: 47_000}
+      owner_at:
+        members: [o2]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 44_221, 2025: 47_000}
+      owner_above:
+        members: [o3]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 44_221.01, 2025: 28_000}
+  output:
+    # The 2025 schedule includes 44,221 but excludes 44,221.01.
+    # Use 2025 income for rent and 2024 income for property tax.
+    # At and just below the limit, 12,000 x 2.5% = 300 and 1,300
+    # of tax both exceed the 262 maximum.
+    ut_homeowner_renter_relief_pre_one_claimant_eligible: [true, true, false, true, true, false]
+    ut_renters_credit: [262.0000, 262.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+    ut_homeowners_credit: [0.0000, 0.0000, 0.0000, 262.0000, 262.0000, 0.0000]
