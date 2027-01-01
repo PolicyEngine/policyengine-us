@@ -4,7 +4,8 @@
 # zero, unearned income, Social Security and Railroad Retirement net of Medicare
 # premiums, interest and dividends of $120 or more per member, retirement
 # withdrawals at 73 or older, W-2 cash grants, less court-ordered child support
-# paid. Unemployment compensation is ignored.
+# paid. Unemployment compensation is ignored. From October 1, 2026 the PY2027
+# manual also ignores gambling winnings (Table 3.6).
 
 - name: Case 1, earnings of a 16-year-old and an 18-year-old high school student are excluded.
   period: 2026
@@ -371,3 +372,30 @@
     # Each unearned source is floored at zero per member:
     # 40,000 + max(-2,500, 0) = 40,000. Without the floor, 37,500.
     wi_wheap_countable_income: 40_000
+
+- name: Case 13, gambling winnings are ignored in FFY2027 while W-2 cash still counts.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 29
+        unemployment_compensation: 4_200
+        gambling_winnings: 650
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        heating_type: NATURAL_GAS
+        tanf: 3_648
+        snap: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # Case 9's household under the PY2027 manual. Table 3.6: "Lottery winnings,
+    # Bingo, or any other income from gambling will be ignored." Only the W-2
+    # cash of 3,648 counts.
+    wi_wheap_countable_income: 3_648

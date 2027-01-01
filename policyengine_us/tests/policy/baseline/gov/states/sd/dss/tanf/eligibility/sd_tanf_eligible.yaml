@@ -16,7 +16,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_demographic_tanf_eligible: true
         sd_tanf_income_eligible: true
         sd_tanf_resources_eligible: true
     households:
@@ -41,7 +40,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        is_demographic_tanf_eligible: false
         sd_tanf_income_eligible: true
         sd_tanf_resources_eligible: true
     households:
@@ -49,7 +47,7 @@
         members: [person1]
         state_code: SD
   output:
-    # Demographic: false (no minor child or pregnancy)
+    # Demographic: false (no dependent child)
     # Other criteria met but demographic fails
     sd_tanf_eligible: false
 
@@ -66,7 +64,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_demographic_tanf_eligible: true
         sd_tanf_income_eligible: false
         sd_tanf_resources_eligible: true
     households:
@@ -91,7 +88,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_demographic_tanf_eligible: true
         sd_tanf_income_eligible: true
         sd_tanf_resources_eligible: false
     households:
@@ -116,7 +112,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        is_demographic_tanf_eligible: true
         sd_tanf_income_eligible: true
         sd_tanf_resources_eligible: true
     households:
@@ -138,7 +133,6 @@
     spm_units:
       spm_unit:
         members: [person1]
-        is_demographic_tanf_eligible: false
         sd_tanf_income_eligible: false
         sd_tanf_resources_eligible: false
     households:
@@ -148,3 +142,76 @@
   output:
     # Multiple criteria fail
     sd_tanf_eligible: false
+
+- name: Pregnancy without a dependent child does not qualify
+  period: 2026-07
+  input:
+    people:
+      adult:
+        age:
+          2026: 30
+        is_pregnant:
+          2026: true
+        is_citizen_or_legal_immigrant:
+          2026: true
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: SD
+  output:
+    # Age 30 exceeds both child age limits. Zero dependent children means a $0 grant.
+    sd_tanf_eligible: false
+    sd_tanf: 0
+
+- name: Only full-time secondary students qualify past the ordinary child age limit
+  period: 2026-07
+  input:
+    people:
+      younger:
+        age:
+          2026: 17
+      non_student:
+        age:
+          2026: 18
+      part_time:
+        age:
+          2026: 18
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: false
+      full_time:
+        age:
+          2026: 18
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+      older:
+        age:
+          2026: 19
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+    spm_units:
+      first:
+        members: [younger]
+      second:
+        members: [non_student]
+      third:
+        members: [part_time]
+      fourth:
+        members: [full_time]
+      fifth:
+        members: [older]
+    households:
+      household:
+        members: [younger, non_student, part_time, full_time, older]
+        state_code:
+          2026: SD
+  output:
+    # 17 < 18. At 18 only the full-time secondary student is under 19.
+    # At 19 even the full-time student has reached the limit.
+    sd_tanf_eligible: [true, false, false, true, false]

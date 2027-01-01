@@ -1,0 +1,169 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    has_parent_ids,
+    household_member_indices,
+    is_parent_of_child_in_spm_unit,
+    linked_child_count,
+)
+
+
+class NVTANFSupportStatus(Enum):
+    UNSPECIFIED = "Unspecified"
+    OUTSIDE_NO_DUTY = "Outside the case with no support duty"
+    OBLIGATED_PARENT = "Parent with a support duty"
+
+
+class nv_tanf_support_status(Variable):
+    value_type = Enum
+    possible_values = NVTANFSupportStatus
+    default_value = NVTANFSupportStatus.UNSPECIFIED
+    entity = Person
+    label = "Nevada TANF monthly support determination"
+    definition_period = MONTH
+    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
+    documentation = (
+        "Use OUTSIDE_NO_DUTY or OBLIGATED_PARENT when parent IDs are incomplete. "
+        "A linked parent retains the duty. UNSPECIFIED preserves the ordinary "
+        "wage treatment when the relationship is unclear. Do not use "
+        "OUTSIDE_NO_DUTY for a stepparent whose income A-640.7 deems to "
+        "the case or for a parent of a minor parent."
+    )
+
+
+class nv_tanf_is_obligated_parent(Variable):
+    value_type = bool
+    entity = Person
+    label = "Parent responsible for a Nevada TANF dependent child"
+    definition_period = MONTH
+    defined_for = StateCode.NV
+    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
+
+    def formula_2025_08_01(person, period, parameters):
+        child = person("nv_tanf_is_dependent_child", period)
+        # A named parent retains the duty even if the determination differs.
+        linked = is_parent_of_child_in_spm_unit(
+            person, period, child & has_parent_ids(person, period.this_year)
+        )
+        status = person("nv_tanf_support_status", period)
+        determined = status == NVTANFSupportStatus.OBLIGATED_PARENT
+        unspecified = status == NVTANFSupportStatus.UNSPECIFIED
+        inferred = _parent_by_count(person, period, child)
+        return linked | determined | (unspecified & inferred)
+
+
+def _parent_by_count(person, period, child):
+    year = period.this_year
+    count = person("own_children_in_household", year)
+    if not (count > 0).any():
+        return np.zeros(person.count, dtype=bool)
+    remaining = count - linked_child_count(person, period)
+    # A named absent parent is not a blank slot.
+    blank = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    first, second = co_resident_parent_indices(person, period)
+    index = np.arange(person.count)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    marriage = person.marital_unit.reference_entity.members_entity_id
+    couple = person.marital_unit.nb_persons() == 2
+    age = person("age", year)
+    open_child = np.zeros(person.count, dtype=bool)
+    alternatives = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        named = (first[member] == index) | (second[member] == index)
+        unlinked = (member >= 0) & (member != index) & ~named
+        dependent = child[member] & (unit[member] == unit)
+        open_child |= unlinked & dependent & blank[member]
+        # A grown child or a child in another case can explain the count.
+        younger = age - age[member] >= PARENT_AGE_GAP
+        spouse = couple & (marriage[member] == marriage)
+        alternatives += unlinked & younger & ~dependent & ~spouse
+    return open_child & (remaining > alternatives)
+
+
+class nv_tanf_exclude_outside_earnings(Variable):
+    value_type = bool
+    entity = Person
+    label = "Exclude Nevada TANF earnings of an outside adult without a support duty"
+    definition_period = MONTH
+    defined_for = StateCode.NV
+    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
+    documentation = (
+        "Exclude both wages and other income from the regular TANF budget. "
+        "From the August 2025 A-600 edition, infer an outside grandparent only "
+        "when a parent names them, every dependent child names two distinct "
+        "parents and the grandparent is outside the assistance unit."
+    )
+
+    def formula_2025_08_01(person, period, parameters):
+        year = period.this_year
+        child = person("nv_tanf_is_dependent_child", period)
+        first = person("parent_1_id", year)
+        second = person("parent_2_id", year)
+        complete = (first != 0) & (second != 0) & (first != second)
+        parent = person("nv_tanf_is_obligated_parent", period)
+        grandparent = is_parent_of_child_in_spm_unit(
+            person, period, parent & has_parent_ids(person, year)
+        )
+        outside = (
+            grandparent
+            & ~person("nv_tanf_is_assistance_unit_member", period)
+            & person.spm_unit.any(child)
+            & ~person.spm_unit.any(child & ~complete)
+        )
+        status = person("nv_tanf_support_status", period)
+        determined = status == NVTANFSupportStatus.OUTSIDE_NO_DUTY
+        adult_age = parameters(
+            period
+        ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        adult = person("age_in_month", period) >= adult_age
+        return adult & ~child & ~parent & (outside | determined)
+
+
+class nv_tanf_gross_earned_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Nevada TANF gross earned income after the student exemption"
+    unit = USD
+    definition_period = MONTH
+    reference = (
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/tanf/TANF_State_Plan_FINAL__Effective_12.31.20.pdf#page=17",
+        # PDF pages 16-17, 44, 50
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/eligibility--payments/chapter-a-700-income.pdf#page=16",
+    )
+    defined_for = StateCode.NV
+
+    def formula(person, period, parameters):
+        return nv_tanf_earnings_without_business_losses(person, period)
+
+    def formula_2020_12_31(person, period, parameters):
+        p = parameters(period).gov.states.nv.dwss.tanf.income
+        year = period.this_year
+        minor_student = person("nv_tanf_is_dependent_child", period) & person(
+            "is_full_time_student", year
+        )
+
+        # The window starts with the first month of assistance in the year.
+        # With no reported prior enrollment, start it in the month evaluated.
+        window_elapsed = False
+        for offset in range(period.start.month - p.student_earnings_exemption_months):
+            month = year.first_month.offset(offset, MONTH)
+            window_elapsed = window_elapsed | person.spm_unit("is_tanf_enrolled", month)
+
+        exempt = minor_student & np.logical_not(window_elapsed)
+        earnings = nv_tanf_earnings_without_business_losses(person, period)
+        outside = person("nv_tanf_exclude_outside_earnings", period)
+        return where(exempt | outside, 0, earnings)
+
+
+def nv_tanf_earnings_without_business_losses(person, period):
+    earnings = person("tanf_gross_earned_income", period)
+    simulation = person.simulation
+    holder = simulation.get_holder("tanf_gross_earned_income")
+    if period in holder.get_input_periods(simulation.branch_name):
+        return max_(earnings, 0)
+
+    # The federal TANF aggregate includes these signed nonfarm amounts.
+    business_losses = min_(person("self_employment_income_before_lsr", period), 0)
+    business_losses += min_(person("sstb_self_employment_income_before_lsr", period), 0)
+    return max_(earnings - business_losses, 0)

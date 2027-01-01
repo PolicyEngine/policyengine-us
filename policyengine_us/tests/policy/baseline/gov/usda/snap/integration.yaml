@@ -344,3 +344,99 @@
     meets_snap_categorical_eligibility: true
     is_snap_eligible: true
     snap: 15
+
+- name: Single adult without dependents in Texas with no income or hours is ineligible in March 2020 under the time limit.
+  period: 2020-03
+  input:
+    age:
+      2020: 30
+    is_disabled:
+      2020: false
+    state_code:
+      2020: TX
+  output:
+    # 7 U.S.C. 2015(o)(2): no exemption, no work and no waiver.
+    is_snap_eligible: false
+    snap: 0
+
+- name: The same adult receives the maximum allotment in April 2020, when section 2301 of Public Law 116-127 suspended the time limit.
+  period: 2020-04
+  input:
+    age:
+      2020: 30
+    is_disabled:
+      2020: false
+    state_code:
+      2020: TX
+  output:
+    # With no income, the allotment is the FY 2020 maximum for one person
+    # in the 48 states and DC, $194 (USDA FNS, SNAP Fiscal Year 2020
+    # Cost-of-Living Adjustments). In April 2020 emergency allotments only
+    # raised households to the maximum, so this one got none.
+    is_snap_eligible: true
+    snap: 194
+
+- name: A government disability pension for a permanent disability brings the medical deduction and an uncapped shelter deduction in Indiana in January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  # Two people aged 40, each alone, with $1,609 a month from a federal disability
+  # pension, $1,600 in rent, $145 in medical costs and no utility bills. Only the
+  # first has a permanent disability, so only the first is a disabled member (7
+  # U.S.C. 2012(j)(3)). Both are entered as meeting the work rules for adults
+  # without dependents, to show the deductions alone. Indiana has no standard
+  # medical deduction and keeps cents.
+  input:
+    people:
+      permanent:
+        age:
+          2026: 40
+        disability_benefits:
+          2026: 19_308
+        disability_benefits_from_federal_plan:
+          2026: 19_308
+        is_permanently_and_totally_disabled:
+          2026: true
+        pre_subsidy_rent:
+          2026: 19_200
+        other_medical_expenses:
+          2026: 1_740
+        meets_snap_abawd_work_requirements: true
+      not_permanent:
+        age:
+          2026: 40
+        disability_benefits:
+          2026: 19_308
+        disability_benefits_from_federal_plan:
+          2026: 19_308
+        pre_subsidy_rent:
+          2026: 19_200
+        other_medical_expenses:
+          2026: 1_740
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit_1:
+        members: [permanent]
+        snap_utility_allowance_type: NONE
+      spm_unit_2:
+        members: [not_permanent]
+        snap_utility_allowance_type: NONE
+    households:
+      household_1:
+        members: [permanent]
+        state_code:
+          2026: IN
+      household_2:
+        members: [not_permanent]
+        state_code:
+          2026: IN
+  output:
+    # $145 less the $35 disregard. The deduction is only for elderly or disabled
+    # members (7 U.S.C. 2014(e)(5)).
+    snap_excess_medical_expense_deduction: [110, 0]
+    # First: 1,609 - 209 - 110 = 1,290, and 1,600 - 645 = 955 with no cap.
+    # Second: 1,609 - 209 = 1,400, and 1,600 - 700 = 900, capped at 744 (7 U.S.C.
+    # 2014(e)(6)(B)).
+    snap_excess_shelter_expense_deduction: [955, 744]
+    # First: net 335, 30% is 100.50, up to 101, and 298 - 101 = 197.
+    # Second: net 656, 30% is 196.80, up to 197, and 298 - 197 = 101.
+    snap: [197, 101]

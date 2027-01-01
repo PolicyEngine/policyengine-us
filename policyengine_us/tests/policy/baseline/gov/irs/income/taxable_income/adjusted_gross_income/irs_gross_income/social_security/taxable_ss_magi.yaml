@@ -201,3 +201,71 @@
     taxable_ss_magi: 0
     tax_unit_taxable_social_security: 2_500
     adjusted_gross_income: -500
+
+- name: Only the caregiver's excluded wages leave section 86 income
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      caregiver:
+        <<: &ordinary
+          age: 50
+          employment_income: 15_000
+          taxable_interest_income: 6_500
+          social_security: 36_000
+        qualified_medicaid_waiver_payments: 10_000
+        adjusted_gross_income_person: 13_750
+      lower_wages:
+        <<: *ordinary
+        employment_income: 5_000
+      full_wages: *ordinary
+    tax_units:
+      caregiver: {members: [caregiver]}
+      lower_wages: {members: [lower_wages]}
+      full_wages: {members: [full_wages]}
+    spm_units:
+      caregiver: {members: [caregiver]}
+      lower_wages: {members: [lower_wages]}
+      full_wages: {members: [full_wages]}
+    households:
+      caregiver: {members: [caregiver], state_code: IL}
+      lower_wages: {members: [lower_wages], state_code: IL}
+      full_wages: {members: [full_wages], state_code: IL}
+  output:
+    irs_employment_income: [15_000, 5_000, 15_000]
+    # Notice 2014-7 and IRC 131 exclude 10,000 once. IRC 86(b)(2)
+    # leaves 5,000 wages + 6,500 interest before half the benefits.
+    taxable_ss_magi: [11_500, 11_500, 21_500]
+    tax_unit_combined_income_for_social_security_taxability: [29_500, 29_500, 39_500]
+    # IRC 86(a): 50% of 4,500, or 4,500 + 85% of 5,500 at full wages.
+    taxable_social_security: [2_250, 2_250, 9_175]
+    adjusted_gross_income: [13_750, 13_750, 30_675]
+    # Only the caregiver enters personal AGI. Add 36,000 - 2,250 to
+    # 13,750 for 47,500, above 213% of 21,640 (46,093.20).
+    il_fpp_income_level: [2.195009, 2.195009, 2.657116]
+    il_fpp_income_eligible: [false, false, false]
+
+- name: Before Notice 2014-7 waiver pay stays in the filer's section 86 income
+  period: 2013
+  input: &waiver_start
+    state_code: IL
+    age: 50
+    employment_income: 15_000
+    qualified_medicaid_waiver_payments: 10_000
+    taxable_interest_income: 6_500
+    social_security: 36_000
+    # No retirement contributions or self-employment deductions.
+    pre_tax_contributions: 0
+    traditional_ira_deduction: 0
+    self_employed_health_insurance_ald: 0
+    self_employed_pension_contribution_ald: 0
+  output:
+    taxable_ss_magi: 21_500
+    tax_unit_taxable_social_security: 9_175
+
+- name: Notice 2014-7 excludes qualified pay in the 2014 tax year
+  period: 2014
+  input: *waiver_start
+  output:
+    taxable_ss_magi: 11_500
+    tax_unit_taxable_social_security: 2_250

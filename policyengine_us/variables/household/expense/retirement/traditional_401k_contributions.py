@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import (
+    elective_deferral_scales,
+)
 
 
 class traditional_401k_contributions(Variable):
@@ -7,15 +10,15 @@ class traditional_401k_contributions(Variable):
     label = "Traditional 401(k) contributions"
     unit = USD
     documentation = (
-        "Traditional 401(k) contributions after applying the combined "
-        "401(k) and 403(b) elective deferral limit. If desired deferrals "
-        "exceed the limit, PolicyEngine preserves desired allocation shares "
-        "by scaling each deferral in the shared limit group proportionally."
+        "Enter the actual annual payment here to reserve it before requests. "
+        "Otherwise requests share federal room proportionally within plan "
+        "limits. A Roth catch-up requirement caps pretax contributions."
     )
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/uscode/text/26/402#g"
 
     def formula(person, period, parameters):
-        desired = person("traditional_401k_contributions_desired", period)
-        scale = person("elective_deferral_contribution_scale", period)
-        return desired * scale
+        allowance = person("k403b_usable_long_service_catch_up_allowance", period)
+        return elective_deferral_scales(
+            person, period, parameters, allowance
+        ).traditional_401k

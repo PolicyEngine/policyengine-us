@@ -594,3 +594,115 @@
     # income must still be less than $5,050 (Rev. Proc. 2023-34 section 3.24),
     # and an unrelated person must still live with the filer all year.
     is_qualifying_relative_dependent: [false, true, false, false]
+
+- name: Only qualifying workshop wages of a permanently and totally disabled person are excluded
+  period: 2023
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      mixed: &disabled_parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 6_000
+        sheltered_workshop_pay: 2_000
+      less_workshop: {<<: *disabled_parent, sheltered_workshop_pay: 1_000}
+      below: {<<: *disabled_parent, sheltered_workshop_pay: 1_300.01}
+      at: {<<: *disabled_parent, sheltered_workshop_pay: 1_300}
+      above: {<<: *disabled_parent, sheltered_workshop_pay: 1_299.99}
+      ordinary: {<<: *disabled_parent, is_permanently_and_totally_disabled: false}
+      capped:
+        <<: *disabled_parent
+        employment_income: 1_000
+        taxable_interest_income: 4_700
+    tax_units:
+      unit:
+        members: [filer, mixed, less_workshop, below, at, above, ordinary, capped]
+  output:
+    # IRC 152(d)(4), Pub. 501 (2023) p. 19. Subtracting from 6,000 leaves
+    # 4,000, 5,000, 4,699.99, 4,700, 4,700.01 and 6,000. Only amounts
+    # below 4,700 pass. The cap leaves 1,000 + 4,700 - 1,000 = 4,700.
+    is_qualifying_relative_dependent: [false, true, false, true, false, false, false, false]
+
+- name: Workshop wages leave counted income just below, at and above the 2024 limit
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      below: &parent_2024
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        employment_income: 6_000
+        sheltered_workshop_pay: 950.01
+      at: {<<: *parent_2024, sheltered_workshop_pay: 950}
+      above: {<<: *parent_2024, sheltered_workshop_pay: 949.99}
+      zero: {<<: *parent_2024, sheltered_workshop_pay: 0}
+    tax_units:
+      unit: {members: [filer, below, at, above, zero]}
+  output:
+    # Rev. Proc. 2023-34 section 3.24. 6,000 less workshop pay leaves
+    # 5,049.99, 5,050, 5,050.01 and 6,000. Only the first is below 5,050.
+    is_qualifying_relative_dependent: [false, true, false, false, false]
+
+- name: Only a parent below the rounded 2028 exemption qualifies the filer for head of household
+  period: 2028
+  input:
+    people:
+      filer1: &filer_2028
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 65_000
+      below: &parent_2028
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        tax_filer_provides_over_half_of_support: true
+        employment_income: 5_599
+      filer2: *filer_2028
+      at: {<<: *parent_2028, employment_income: 5_600}
+      filer3: *filer_2028
+      between: {<<: *parent_2028, employment_income: 5_610}
+      filer4: *filer_2028
+      above: {<<: *parent_2028, employment_income: 5_628}
+    tax_units:
+      unit1: {members: [filer1, below]}
+      unit2: {members: [filer2, at]}
+      unit3: {members: [filer3, between]}
+      unit4: {members: [filer4, above]}
+    households:
+      home1: {members: [filer1, below], state_name: TX}
+      home2: {members: [filer2, at], state_name: TX}
+      home3: {members: [filer3, between], state_name: TX}
+      home4: {members: [filer4, above], state_name: TX}
+  output:
+    # IRC 151(d)(4) and 1(f)(7) give 2,000 + floor((5,627.98 - 2,000) / 50)
+    # x 50 = 5,600. Only 5,599 is strictly below it under IRC 152(d)(1)(B).
+    is_qualifying_relative_dependent: [false, true, false, false, false, false, false, false]
+    # Under IRC 2(b), only the first filer supports a qualifying parent.
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE, SINGLE, SINGLE]
+
+- name: Entered gross income already reflects the 2020 unemployment exclusion
+  period: 2020
+  input:
+    people:
+      first: &head_2020 {age: 50, is_tax_unit_head: true}
+      parent: &supported
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        unemployment_compensation: 5_000
+        dependent_gross_income: 4_300
+      second: *head_2020
+      other: {<<: *supported, dependent_gross_income: 4_299.99}
+    tax_units:
+      first_unit: {members: [first, parent]}
+      second_unit: {members: [second, other]}
+    households:
+      first_home: {members: [first, parent]}
+      second_home: {members: [second, other]}
+  output:
+    # Compare the supplied totals directly. Only 4,299.99 is below 4,300.
+    is_qualifying_relative_dependent: [false, false, false, true]

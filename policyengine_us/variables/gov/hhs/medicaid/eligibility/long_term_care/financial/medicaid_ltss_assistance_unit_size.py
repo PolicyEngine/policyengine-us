@@ -49,6 +49,8 @@ class medicaid_ltss_assistance_unit_size(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.602",
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/g-6100-institutional-eligibility-budgets",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-358-436",
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-358-381",
+        "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/e-1700-things-are-not-income",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=67",
     )
 
@@ -347,8 +349,10 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                     _raw_e_sum = _raw_e_sum + _v
                 if "employment_income" in _e_sources:
                     _w = np.maximum(_exact_annual_64_local("employment_income"), 0.0)
-                    # The list medicaid_ltss_gross_earned_income subtracts, so
-                    # this annual total agrees with it.
+                    # Only a Texas couple's unit size reads this. Texas counts
+                    # income as SSI does (1 TAC 358.381(a)) and leaves these
+                    # amounts out (MEPD E-1710 and E-1780). It is the list that
+                    # medicaid_ltss_gross_earned_income subtracts.
                     _pt_sources = parameters(
                         year
                     ).gov.irs.gross_income.fica_pre_tax_contributions

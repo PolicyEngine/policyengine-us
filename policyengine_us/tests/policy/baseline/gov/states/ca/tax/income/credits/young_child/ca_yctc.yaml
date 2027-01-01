@@ -513,7 +513,7 @@
     ca_yctc: 0
 
 # R&TC 17052.1(a)(1) starts the YCTC in tax year 2019. At $100 of
-# wages, CalEITC is $100 * 34% * 85% = $28.90, with no tax liability.
+# wages before 2022, CalEITC is $100 * 34% * 85% = $28.90, with no tax liability.
 - name: Case 1, California young child credit does not exist in 2017.
   period: 2017
   absolute_error_margin: 0.01
@@ -563,8 +563,8 @@
 # R&TC 17052.1(a)-(c); annual FTB 3514 line 24 amounts, 2019-2025.
 # CalEITC retains the statutory 34% rate and 85% factor before FTB
 # table banding. The finite grid checks zero/positive earnings, ages 5/6
-# and California/Nevada in 2018, 2019 and 2022. The 2026 cases check
-# age exclusion only; the published 2026 maximum remains a separate gap.
+# and California/Nevada in 2018, 2019 and 2022. Case 14 checks age
+# exclusion in 2026. The earnings boundaries are tested below.
 - name: Case 3, California young child credit and final tax in 2019.
   period: 2019
   absolute_error_margin: 0.01
@@ -628,10 +628,11 @@
     households:
       household: {members: [person1, person2], state_code: CA}
   output:
-    ca_eitc: 28.9
+    # FTB 3514 gives $75.50 × 0.289 = $21.8195 rounded to $22.
+    ca_eitc: 22
     ca_yctc: 1083
-    ca_refundable_credits: 1111.9
-    ca_income_tax: -1111.9
+    ca_refundable_credits: 1105  # 1083 + 22
+    ca_income_tax: -1105
 - name: Case 7, California young child credit and final tax in 2023.
   period: 2023
   absolute_error_margin: 0.01
@@ -644,10 +645,11 @@
     households:
       household: {members: [person1, person2], state_code: CA}
   output:
-    ca_eitc: 28.9
+    # FTB 3514 gives $75.50 × 0.289 = $21.8195 rounded to $22.
+    ca_eitc: 22
     ca_yctc: 1117
-    ca_refundable_credits: 1145.9
-    ca_income_tax: -1145.9
+    ca_refundable_credits: 1139  # 1117 + 22
+    ca_income_tax: -1139
 - name: Case 8, California young child credit and final tax in 2024.
   period: 2024
   absolute_error_margin: 0.01
@@ -660,10 +662,11 @@
     households:
       household: {members: [person1, person2], state_code: CA}
   output:
-    ca_eitc: 28.9
+    # FTB 3514 gives $75.50 × 0.289 = $21.8195 rounded to $22.
+    ca_eitc: 22
     ca_yctc: 1154
-    ca_refundable_credits: 1182.9
-    ca_income_tax: -1182.9
+    ca_refundable_credits: 1176  # 1154 + 22
+    ca_income_tax: -1176
 - name: Case 9, California young child credit and final tax in 2025.
   period: 2025
   absolute_error_margin: 0.01
@@ -676,10 +679,11 @@
     households:
       household: {members: [person1, person2], state_code: CA}
   output:
-    ca_eitc: 28.9
+    # FTB 3514 gives $75.50 × 0.289 = $21.8195 rounded to $22.
+    ca_eitc: 22
     ca_yctc: 1189
-    ca_refundable_credits: 1217.9
-    ca_income_tax: -1217.9
+    ca_refundable_credits: 1211  # 1189 + 22
+    ca_income_tax: -1211
 - name: Case 10, California excludes a child aged six from its young child credit in 2026.
   period: 2026
   absolute_error_margin: 0.01
@@ -692,10 +696,11 @@
     households:
       household: {members: [person1, person2], state_code: CA}
   output:
-    ca_eitc: 28.9
+    # FTB 3514 gives $75.50 × 0.289 = $21.8195 rounded to $22.
+    ca_eitc: 22
     ca_yctc: 0
-    ca_refundable_credits: 28.9
-    ca_income_tax: -28.9
+    ca_refundable_credits: 22  # 0 + 22
+    ca_income_tax: -22
 - name: Case 11, young child credit bounds across age income and state in 2018.
   period: 2018
   absolute_error_margin: 0.01
@@ -825,9 +830,11 @@
       household8: {members: *id024, state_code: NV}
   output:
     ca_yctc: [1083, 1083, 0, 0, 0, 0, 0, 0]
-    ca_eitc: [0, 28.9, 0, 28.9, 0, 0, 0, 0]
-    ca_refundable_credits: [1083, 1111.9, 0, 28.9, 0, 0, 0, 0]
-    ca_income_tax: [-1083, -1111.9, 0, -28.9, 0, 0, 0, 0]
+    # FTB 3514 gives $75.50 × 0.289 = $21.8195 rounded to $22.
+    # Adding $1,083 for the five-year-old gives $1,105 in column two.
+    ca_eitc: [0, 22, 0, 22, 0, 0, 0, 0]
+    ca_refundable_credits: [1083, 1105, 0, 22, 0, 0, 0, 0]
+    ca_income_tax: [-1083, -1105, 0, -22, 0, 0, 0, 0]
 - name: Case 14, California young child credit age exclusion across income and state in 2026.
   period: 2026
   absolute_error_margin: 0.01
@@ -869,9 +876,10 @@
       household8: {members: *id032, state_code: NV}
   output:
     ca_yctc: [0, 0, 0, 0, 0, 0, 0, 0]
-    ca_eitc: [0, 28.9, 0, 28.9, 0, 0, 0, 0]
-    ca_refundable_credits: [0, 28.9, 0, 28.9, 0, 0, 0, 0]
-    ca_income_tax: [0, -28.9, 0, -28.9, 0, 0, 0, 0]
+    # FTB 3514 gives $75.50 × 0.289 = $21.8195 rounded to $22, the only refund.
+    ca_eitc: [0, 22, 0, 22, 0, 0, 0, 0]
+    ca_refundable_credits: [0, 22, 0, 22, 0, 0, 0, 0]
+    ca_income_tax: [0, -22, 0, -22, 0, 0, 0, 0]
 - name: Case 15, California young child credit at earnings of 25_000 in 2019.
   period: 2019
   absolute_error_margin: 0.01
@@ -925,6 +933,51 @@
   output:
     ca_yctc: 0
 
+# Line 23b disregards utilization limits. The pro forma loss is -$1,500, so
+# -$1,500 - (-$1,500) + (-$36,000) = -$36,000. The loss exceeds $35,640 and the
+# credit is $0.
+- name: Separate California RDP reverses the pro forma capital loss cap for YCTC
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, short_term_capital_gains: -36_000}
+      child: {age: 3, ca_is_qualifying_child_for_caleitc: true}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        eitc_spouses_lived_apart_last_six_months: true
+        ca_federal_agi_adjustment: 1_500
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    adjusted_gross_income: -3_000
+    ca_agi: -1_500
+    ca_yctc: 0
+
+# With the federal AGI fallback, the embedded loss is -$3,000. Removing it gives
+# -$3,000 - (-$3,000) + (-$35,640) = -$35,640. The loss is at the limit and the
+# credit is $1,189.
+- name: Separate California RDP keeps the federal loss cap when pro forma AGI is absent
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, short_term_capital_gains: -35_640}
+      child: {age: 3, ca_is_qualifying_child_for_caleitc: true}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    adjusted_gross_income: -3_000
+    ca_agi: -3_000
+    ca_yctc: 1_189
+
 - name: The net loss test counts the whole capital loss when the federal limit is $0
   period: 2025
   absolute_error_margin: 0.01
@@ -951,4 +1004,308 @@
     # California AGI 1,000 less the unlimited loss 37,000 is a net loss of
     ca_agi: 1_000
     # 36,000, above the loss threshold.
+    ca_yctc: 0
+
+# Line 23b restores $36,000 and $35,640 respectively. The third parent's
+# own Schedule D is empty, so changing filing status cannot change its cap.
+- name: Recalculated loss limit belongs only to the filers on the adjusted return
+  period: 2025
+  input:
+    people:
+      a: {age: 30, short_term_capital_gains: -36_000}
+      b: {age: 30, short_term_capital_gains: -35_640}
+      c: {age: 30}
+      d: {age: 3}
+      e: {age: 3}
+      f: {age: 3, short_term_capital_gains: -38_000}
+    tax_units:
+      recalculated:
+        members: [a, d]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+        ca_federal_agi_adjustment: 1_500
+      unchanged:
+        members: [b, e]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+      dependent_loss:
+        members: [c, f]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      first: {members: [a, d], state_code: CA}
+      second: {members: [b, e], state_code: CA}
+      third: {members: [c, f], state_code: CA}
+  output:
+    ca_agi: [-1_500, -3_000, 0]
+    ca_yctc: [0, 1_189, 1_189]
+
+- name: A dependent's capital loss does not count against the filers' loss limit
+  # FTB 3514 line 23b measures the filers' own net loss; the child's loss is on
+  # the child's own return, so the parent keeps the credit.
+  period: 2025
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        age: 35
+      child:
+        age: 3
+        short_term_capital_gains: -40_000
+    household:
+      state_code: CA
+  output:
+    ca_yctc: 1_189
+
+- name: A dependent's gain cannot restore the credit past the filer's loss limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -40_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+    household:
+      state_code: CA
+  output:
+    # The filer has a $40,000 loss before the federal cap.
+    ca_yctc: 0
+
+- name: A dependent's gain cannot put the filer past the credit's loss limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -30_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 50_000
+    household:
+      state_code: CA
+  output:
+    # The filer has a $30,000 loss before the federal cap.
+    ca_yctc: 1_189
+
+- name: California young child credit one dollar below the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 28_356}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    # 28,356 < 28,357, so the reduction is $0.
+    ca_yctc: 1_229
+
+- name: California young child credit at the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 28_357}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    # 1,229 - 0 × 21.58 = 1,229.
+    ca_yctc: 1_229
+
+- name: California young child credit one dollar above the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 28_358}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    # 1,229 - 1 / 100 × 21.58 = 1,228.7842.
+    ca_yctc: 1_228.7842
+
+- name: California young child credit halfway through the phase-out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 31_204}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    # 1,229 - 2,847 / 100 × 21.58 = 614.6174.
+    ca_yctc: 614.6174
+
+- name: California young child credit at the last eligible whole dollar
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 34_050}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    # 1,229 - 5,693 / 100 × 21.58 = 0.4506.
+    ca_yctc: 0.4506
+
+- name: California young child credit at the exclusive CalEITC limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 34_051}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    # 34,051 is not below 34,051, so CalEITC and the credit are $0.
+    ca_yctc: 0
+
+- name: California young child credit one dollar above the CalEITC limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 34_052}
+      child: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: CA}
+  output:
+    # 34,052 > 34,051, so CalEITC and the credit are $0.
+    ca_yctc: 0
+
+- name: Joint parents exclude a dependent's loss and count their own full loss against the 2025 YCTC limit
+  period: 2025
+  input:
+    people:
+      head1: {age: 35}
+      spouse1: {age: 34, is_tax_unit_spouse: true}
+      child1: {age: 3, is_tax_unit_dependent: true, short_term_capital_gains: -38_000}
+      head2: {age: 35, short_term_capital_gains: -38_000}
+      spouse2: {age: 34, is_tax_unit_spouse: true}
+      child2: {age: 3, is_tax_unit_dependent: true}
+      head3: {age: 35, short_term_capital_gains: -35_639.99}
+      spouse3: {age: 34, is_tax_unit_spouse: true}
+      child3: {age: 3, is_tax_unit_dependent: true}
+      head4: {age: 35, short_term_capital_gains: -35_640}
+      spouse4: {age: 34, is_tax_unit_spouse: true}
+      child4: {age: 3, is_tax_unit_dependent: true}
+      head5: {age: 35, short_term_capital_gains: -35_640.01}
+      spouse5: {age: 34, is_tax_unit_spouse: true}
+      child5: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      dependent_loss:
+        members: [head1, spouse1, child1]
+        filing_status: JOINT
+        ca_federal_agi_adjustment: -1_500
+      parent_loss: {members: [head2, spouse2, child2], filing_status: JOINT}
+      below_limit: {members: [head3, spouse3, child3], filing_status: JOINT}
+      at_limit: {members: [head4, spouse4, child4], filing_status: JOINT}
+      above_limit: {members: [head5, spouse5, child5], filing_status: JOINT}
+    households:
+      home1: {members: [head1, spouse1, child1], state_code: CA}
+      home2: {members: [head2, spouse2, child2], state_code: CA}
+      home3: {members: [head3, spouse3, child3], state_code: CA}
+      home4: {members: [head4, spouse4, child4], state_code: CA}
+      home5: {members: [head5, spouse5, child5], state_code: CA}
+  output:
+    ca_eitc_earned_income: [0, 0, 0, 0, 0]
+    adjusted_gross_income: [0, -3_000, -3_000, -3_000, -3_000]
+    ca_agi: [-1_500, -3_000, -3_000, -3_000, -3_000]
+    # FTB 3514 line 23b gives -1,500 - 0 + 0 = -1,500 for the child's loss
+    # and -3,000 - (-3,000) - 38,000 = -38,000 for the parent's loss.
+    # A net loss of exactly $35,640 still qualifies under R&TC 17052.1(b).
+    ca_yctc: [1_189, 0, 1_189, 1_189, 0]
+
+- name: A dependent's $39,000 loss leaves the parents' 2026 YCTC intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35}
+      spouse: {age: 34, is_tax_unit_spouse: true}
+      child: {age: 3, is_tax_unit_dependent: true, short_term_capital_gains: -39_000}
+    tax_units:
+      joint:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        ca_federal_agi_adjustment: -1_500
+    households:
+      home: {members: [head, spouse, child], state_code: CA}
+  output:
+    ca_eitc_earned_income: 0
+    adjusted_gross_income: 0
+    ca_agi: -1_500
+    # FTB 3514 line 23b leaves -1,500 - 0 + 0 = -1,500.
+    ca_yctc: 1_229
+
+- name: 2026 self-employment loss at the limit keeps the young child credit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income: -36_852
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 8, limit of $36,852:
+    # https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+    ca_yctc: 1_229
+
+- name: 2026 self-employment loss one dollar above the limit gets no young child credit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income: -36_853
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 8, limit of $36,852:
+    # https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
     ca_yctc: 0

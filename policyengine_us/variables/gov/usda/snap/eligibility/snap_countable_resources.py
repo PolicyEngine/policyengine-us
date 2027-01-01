@@ -9,7 +9,8 @@ class snap_countable_resources(Variable):
         "Countable resources tested against SNAP resource limits: the "
         "unit's SNAP assets, less the resources of members who receive SSI "
         "or public assistance (TANF cash), which 7 CFR 273.8(e)(17) "
-        "excludes."
+        "excludes, and the resources of excluded institution residents "
+        "under 7 CFR 273.11(d)."
     )
     unit = USD
     definition_period = MONTH

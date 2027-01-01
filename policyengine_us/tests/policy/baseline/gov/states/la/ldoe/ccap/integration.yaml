@@ -32,9 +32,9 @@
     la_ccap_income_eligible: true  # $4,500 vs $5,700 limit.
     la_ccap_activity_eligible: true
     la_ccap_eligible: true
-    # Infant: min($1,300, $68 x 21.67 = $1,473.33) - $2 x 21.67 = $1,256.67.
-    # Preschooler: min($800, $31.50 x 21.67 = $682.50) - $43.33 = $639.17.
-    la_ccap: 1_895.83
+    # Infant: min($1,300, $68 x 21.67 = $1,473.33) - $44 = $1,256.
+    # Preschooler: min($800, $31.50 x 21.67 = $682.50) - $44 = $638.50.
+    la_ccap: 1_894.50
 
 - name: Case 2, the same family under the 2024 sliding fee scale.
   period: 2025-01
@@ -64,8 +64,8 @@
     # 2024 scale, 3 persons: $4,500 falls in the $3 band ($4,200-$4,503).
     la_ccap_daily_copay: 3
     la_ccap_income_eligible: true  # $4,500 vs $5,173 limit.
-    # Infant: $1,300 - $3 x 21.67 = $1,235; preschooler: $682.50 - $65 = $617.50.
-    la_ccap: 1_852.5
+    # Infant: $1,300 - $66 = $1,234; preschooler: $682.50 - $66 = $616.50.
+    la_ccap: 1_850.50
 
 - name: Case 3, foster child bypasses income and activity tests with no copay.
   period: 2026-01

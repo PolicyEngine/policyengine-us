@@ -29,7 +29,7 @@ def works_required_hours(person, period, parameters, parent):
 class mt_tanf_is_working(Variable):
     value_type = bool
     entity = Person
-    label = "Person is working under the work requirement for Montana Temporary Assistance for Needy Families (TANF)"
+    label = "Montana TANF parent reaches the participation threshold through paid work"
     definition_period = MONTH
     reference = "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF705.1.pdf#page=1"
     defined_for = StateCode.MT

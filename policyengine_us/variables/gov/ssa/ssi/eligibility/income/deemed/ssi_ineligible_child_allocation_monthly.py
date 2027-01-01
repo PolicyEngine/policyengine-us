@@ -9,6 +9,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
     ssi_earned_in_month,
     ssi_student_exclusion,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._receives_public_income_maintenance import (
+    receives_public_income_maintenance,
+)
 
 
 class ssi_ineligible_child_allocation_monthly(Variable):
@@ -56,9 +59,7 @@ def ssi_child_allocation(
         ineligible_child = person("is_ssi_ineligible_child", period)
     # 416.1163(b) excludes children receiving public income maintenance.
     if receives_public_assistance is None:
-        receives_public_assistance = person(
-            "ssi_receives_public_income_maintenance", period
-        )
+        receives_public_assistance = receives_public_income_maintenance(person, period)
     allocated = ineligible_child & ~receives_public_assistance
     if base_amount is None:
         rates = parameters(period).gov.ssa.ssi.amount

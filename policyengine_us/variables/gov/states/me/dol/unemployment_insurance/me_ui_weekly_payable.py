@@ -16,12 +16,16 @@ class me_ui_weekly_payable(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dol.unemployment_insurance.partial
-        wba = person("me_ui_weekly_benefit_amount", period)
         allowance = person("me_ui_dependent_allowance", period)
-        earnings = person("me_ui_gross_weekly_earnings", period)
-        reduced_wba = max_(wba - max_(earnings - p.disregard, 0), 0)
-        # A week with earnings at or above the WBA plus the excess earnings
-        # cap is not a week of partial unemployment, so nothing is payable,
-        # including the dependents' allowance.
-        excess_earnings = earnings >= wba + p.excess_earnings_cap
-        return where(excess_earnings, 0, np.floor(reduced_wba + allowance))
+        return weekly_with_allowance(person, period, p, allowance)
+
+
+def weekly_with_allowance(person, period, p, allowance):
+    wba = person("me_ui_weekly_benefit_amount", period)
+    earnings = person("me_ui_gross_weekly_earnings", period)
+    reduced_wba = max_(wba - max_(earnings - p.disregard, 0), 0)
+    # A week with earnings at or above the WBA plus the excess earnings
+    # cap is not a week of partial unemployment, so nothing is payable,
+    # including the dependents' allowance.
+    excess_earnings = earnings >= wba + p.excess_earnings_cap
+    return where(excess_earnings, 0, np.floor(reduced_wba + allowance))

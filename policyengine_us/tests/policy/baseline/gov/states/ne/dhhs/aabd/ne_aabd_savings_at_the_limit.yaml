@@ -1,0 +1,37 @@
+# Three balances of $2,000.00 in all add up to $2,000.0001 in 32 bits. In whole
+# cents they are at the limit of $2,000 (42 U.S.C. 1382(a)(3)), and one cent more
+# is above it.
+- name: Savings of exactly $2,000 in three accounts pass, and one cent more fails
+  period: 2026-01
+  input:
+    people:
+      at_limit:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+        bank_account_assets: {2026: 338.48}
+        stock_assets: {2026: 514.46}
+        bond_assets: {2026: 1_147.06}
+      above_limit:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+        bank_account_assets: {2026: 338.49}
+        stock_assets: {2026: 514.46}
+        bond_assets: {2026: 1_147.06}
+    households:
+      a: {members: [at_limit], state_code: {2026: NE}}
+      b: {members: [above_limit], state_code: {2026: NE}}
+  output:
+    ne_aabd_eligible: [true, false]
+
+- name: A single retiree qualifies through SSI when the stored savings total rounds up
+  period: 2026-01
+  input:
+    state_code: {2026: NE}
+    age: {2026: 75}
+    ssi_countable_resources: {2026: 2_000.0001}
+    social_security_retirement: {2026: 8_400}
+    takes_up_ssi_if_eligible: {2026: true}
+  output:
+    # $338.48 + $514.46 + $1,147.06 = $2,000 at the limit, stored as $2,000.0001.
+    # $8,400 / 12 - $20 = $680 exceeds $564 but falls below the $994 SSI rate.
+    ne_aabd_eligible: true

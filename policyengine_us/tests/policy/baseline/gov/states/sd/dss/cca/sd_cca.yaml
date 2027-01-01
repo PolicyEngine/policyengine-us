@@ -2,7 +2,7 @@
 # DSS caps a family's payment at billed expenses and summed eligible-child
 # reimbursement ceilings, subtracts the co-payment, and floors the result at zero.
 # Before August 2026, the model multiplies hourly county rates by
-# ceil(weekly care hours * 4.3). The hourly schedules start July 1, 2024.
+# ceil(weekly care hours * 4.3). The hourly schedules start October 1, 2022.
 # From August 2026, weekly rates convert to months with 52 / 12.
 # sd_child_care_subsidies aggregates monthly payments over the year.
 
@@ -68,7 +68,8 @@
     people:
       person1:
         age: 30
-        employment_income: 47_500  # countable 3,800, above 170% FPL
+        employment_income: 12_000
+        interest_income: 32_880  # $3,740 gross; $3,700 for the fee
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -76,7 +77,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # pins 170% FPL to 3,400/mo
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24_000  # 2,000/mo
     households:
@@ -85,9 +85,9 @@
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD
   output:
-    # rate 780 capped below expenses; copay (3,800 - 3,400) x 5% = 20.
-    # benefit = 780 - 20 = 760.
-    sd_cca: 760
+    # Copay = floor(($3,700 - $21,640 * 1.70 / 12) * 0.05) = $31.
+    # The $180 weekly rate gives $780 monthly. $780 - $31 = $749.
+    sd_cca: 749
 
 - name: Case 4, two eligible children, per-child rates summed.
   period: 2027-01
@@ -178,7 +178,7 @@
     people:
       person1:
         age: 30
-        employment_income: 100_000  # 8,333.33/mo gross; countable 8,000
+        employment_income: 67_500  # $5,400 monthly countable income
       person2:
         age: 8  # school age
         sd_cca_provider_type: LICENSED_CENTER
@@ -186,9 +186,8 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        spm_unit_fpg: 24_000  # 170% FPL = 3,400/mo
-        hhs_smi: 120_000  # 10,000/mo; 85% = 8,500/mo continuing ceiling
-        is_sd_cca_enrolled: true  # continuing recipient, 85% SMI tier
+        is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 1_200  # 100/mo billed
     households:
@@ -197,11 +196,10 @@
         state_code: SD
         county_str: AURORA_COUNTY_SD  # rural
   output:
-    sd_cca_eligible: true  # countable 8,000 <= 8,500 (85% SMI, enrolled)
-    # copay = (8,000 - 3,400) x 5% = 230.
-    sd_cca_copay: 230
-    # rural licensed center full-time school age 150/wk x 52/12 = 650 monthly
-    # cap; expenses 100 bind, capped at 100; benefit = max(100 - 230, 0) = 0.
+    sd_cca_eligible: true  # $5,400 stays below the $5,683.81 continuing ceiling
+    # Floor(($5,400 - $21,640 * 1.70 / 12) * 0.05) = $116, capped at $112 (< $5,625 * 0.02).
+    sd_cca_copay: 112
+    # Billed expenses of $100 bind. The benefit is max($100 - $112, $0).
     sd_cca: 0
 
 - name: Case 8, child with no care hours, no reimbursement despite billed expenses.
@@ -406,7 +404,7 @@
     people:
       person1:
         age: 30
-        employment_income: 47500
+        employment_income: 41_250  # $39,600 after the disregard is within the $42,719.60 limit
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -416,15 +414,14 @@
         members: [person1, person2]
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 24000
-        spm_unit_fpg: 24000
     households:
       household:
         members: [person1, person2]
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD
   output:
-    # Countable income = $47,500 / 12 * 0.96 = $3,800.
-    # Co-payment = ($3,800 - 1.7 * $24,000 / 12) * 0.05 = $20.
+    # Sliding-fee income = $41,250 / 12 * 0.96 = $3,300.
+    # Floor(($3,300 - 1.70 * $20,440 / 12) * 0.05) = $20.
     # Benefit = min($653.60, $2,000) - $20 = $633.60.
     sd_cca: 633.6
 
@@ -435,7 +432,7 @@
     people:
       person1:
         age: 30
-        employment_income: 100000
+        interest_income: 60_720
       person2:
         age: 0.5
         sd_cca_provider_type: FAMILY_DAY_CARE
@@ -445,18 +442,18 @@
         members: [person1, person2]
         meets_ccdf_activity_test: true
         spm_unit_pre_subsidy_childcare_expenses: 1200
-        spm_unit_fpg: 24000
-        hhs_smi: 120000
         is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
     households:
       household:
         members: [person1, person2]
         state_code: SD
         county_str: MINNEHAHA_COUNTY_SD
   output:
-    # Countable income = $100,000 / 12 * 0.96 = $8,000.
-    # Co-payment = ($8,000 - $3,400) * 0.05 = $230.
-    # Benefit = max(min($653.60, $100) - $230, 0) = $0.
+    # $60,720 / 12 = $5,060, below the $5,092.32 continuing ceiling.
+    # Floor(($5,060 - 1.70 * $20,440 / 12) * 0.05) = $108, capped at $101.
+    sd_cca_copay: 101
+    # Benefit = max(min($653.60, $100) - $101, 0) = $0.
     sd_cca: 0
 
 - name: Case 17, DSS sums the hourly ceilings for both eligible children.
@@ -557,7 +554,7 @@
     # The weekly infant rate gives $180 * 52 / 12 = $780.
     sd_cca: 780
 
-- name: Case 20, The model starts calculating hourly payments in July 2024.
+- name: Case 20, June 2024 pays the hourly rate of July 2022.
   period: 2024-06
   absolute_error_margin: 0.01
   input:
@@ -588,11 +585,12 @@
         county_str:
           2024: MINNEHAHA_COUNTY_SD
   output:
-    # June 2024 has a rate ceiling, and the payment gate remains false.
+    # DSS Reimbursement Guide (December 2023, p. 6) pays hourly.
+    # Only the infant receives the July 2022 rate. 40 * 4.3 * $3.20 = $550.40.
     sd_cca_hourly_rate: [0, 3.2]
-    sd_cca: 0
+    sd_cca: 550.4000
 
-- name: Case 21, DSS pays hourly rates from July 2024.
+- name: Case 21, DSS pays hourly rates in July 2024.
   period: 2024-07
   absolute_error_margin: 0.01
   input:
@@ -814,3 +812,1937 @@
     # 100 * 4.3 = 430 monthly hours exactly. 430 * $3.80 = $1,634.00,
     # under the $2,000 monthly expenses.
     sd_cca: 1_634
+
+- name: A January applicant at the prior-year guideline limit pays the prior-year copay.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 44_203.50
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # Income and the limit both equal $21,150 * 2.09 = $44,203.50 annually.
+    sd_cca_income_eligible: true
+    # Floor(($44,203.50 - $21,150 * 1.70) / 12 * 0.05) = $34.
+    sd_cca_copay: 34
+    # $6 * ceil(40 * 4.3) - $34 = $998.
+    sd_cca: 998
+    sd_cca_fpg: 21_150
+
+- name: January and February applicants use the prior-year poverty guideline.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 44_400
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # $44,400 exceeds $21,150 * 2.09 = $44,203.50. In March,
+    # $44,400 is below the new $21,640 * 2.09 = $45,227.60 limit.
+    sd_cca_income_eligible:
+      2026-01: false
+      2026-02: false
+      2026-03: true
+    sd_cca:
+      2026-01: 0
+      2026-02: 0
+      # $6 * ceil(40 * 4.3) - floor(($44,400 - $21,640 * 1.70) / 12 * 0.05).
+      2026-03: 1_001
+    sd_cca_fpg:
+      2026-01: 21_150
+      2026-02: 21_150
+      2026-03: 21_640
+
+- name: The phase-out copay cap increases the September benefit.
+  period: 2026-09
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        interest_income:
+          2026: 64_260
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled: true
+        sd_cca_at_redetermination: true
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    # $64,260 / 12 = $5,355, below $111,183 * 0.68 * 0.85 / 12.
+    sd_cca_income_eligible: true
+    # 2% of $5,355 is $107.10. The copay is capped at $107.
+    sd_cca_copay: 107
+    # $276 * 52 / 12 - $107 = $1,089.
+    sd_cca: 1_089
+
+- name: A January 2025 applicant uses the 2024 poverty guideline.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 30
+        interest_income: 43_200
+      infant:
+        age: 0.5
+        childcare_hours_per_week: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    # $43,200 exceeds $20,440 * 2.09 = $42,719.60.
+    sd_cca_fpg: 20_440
+    sd_cca_income_eligible: false
+    sd_cca_copay: 0
+    sd_cca: 0
+
+- name: A January reapplication after certification ends uses the gross phase-out cap.
+  period: 2027-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 67_500
+      infant:
+        age: 0.5
+        childcare_hours_per_week: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled: false
+        sd_cca_at_redetermination: true
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    # $67,500 * 0.96 / 12 = $5,400, within the $5,683.81 phase-out limit.
+    sd_cca_income_eligible: true
+    # Floor(($5,625 * 0.96 - $21,640 * 1.70 / 12) * 0.05) = $116.
+    # The largest whole dollar below $5,625 * 0.02 = $112.50 is $112.
+    sd_cca_copay: 112
+    # $276 * 52 / 12 - $112 = $1,084.
+    sd_cca: 1_084
+
+- name: An October raise does not increase the fee assigned in September.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      infant:
+        age:
+          2026: 0.5
+        childcare_hours_per_week:
+          2026: 40
+        sd_cca_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, infant]
+        is_sd_cca_enrolled:
+          2026-10: true
+        sd_cca_gross_income:
+          2026-09: 3_600
+          2026-10: 5_350
+        sd_cca_certified_copay:
+          2026-10: 26
+        meets_ccdf_activity_test:
+          2026: true
+        spm_unit_pre_subsidy_childcare_expenses:
+          2026: 24_000
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2026: SD
+        county_str:
+          2026: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: true
+      2026-10: true
+    # September fee: floor(($3,600 - $21,640 * 1.70 / 12) * 0.05) = $26.
+    # October is in the same certification, so the assigned $26 still applies.
+    sd_cca_copay:
+      2026-09: 26
+      2026-10: 26
+    # $276 * 52 / 12 - $26 = $1,170 in both months.
+    sd_cca:
+      2026-09: 1_170
+      2026-10: 1_170
+
+# Each family is tested alone and beside an unrelated enrolled family.
+# The second family pays the scale on $48,000, with no renewal or assigned fee.
+# The default provider is a licensed center. All children receive 40 hours a week.
+
+- name: Adjusted wages qualify all year at two fee levels alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 44248}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2025-01: 32
+      2025-02: 32
+      2025-03: 27
+      2025-12: 27
+    sd_child_care_subsidies: 3266
+
+- name: Adjusted wages qualify all year at two fee levels beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 44248}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2025-01: [32, 55]
+      2025-02: [32, 55]
+      2025-03: [27, 50]
+      2025-12: [27, 50]
+    sd_child_care_subsidies: [3266, 2990]
+
+- name: Adjusted wages qualify in January and February alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 42725}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2025-01: 26
+      2025-02: 26
+      2025-03: 21
+      2025-12: 21
+    sd_child_care_subsidies: 3338
+
+- name: Adjusted wages qualify in January and February beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 42725}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2025-01: [26, 55]
+      2025-02: [26, 55]
+      2025-03: [21, 50]
+      2025-12: [21, 50]
+    sd_child_care_subsidies: [3338, 2990]
+
+- name: Interest exactly at the March ceiling alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 44203.5}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca:
+      2025-01: 0
+      2025-02: 0
+    sd_child_care_subsidies: 2660
+
+- name: Interest exactly at the March ceiling beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 44203.5}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca:
+      2025-01: [0, 245]
+      2025-02: [0, 245]
+    sd_child_care_subsidies: [2660, 2990]
+
+- name: Interest one cent over the March ceiling alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 44203.51}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 0
+
+- name: Interest one cent over the March ceiling beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 44203.51}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [0, 2990]
+
+- name: A minor applicant renews in October alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 17, is_tax_unit_head: true, employment_income: 45000}
+      p0_1: {age: 1, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+        sd_cca_at_redetermination: {2025-10: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 2700
+
+- name: A minor applicant renews in October beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 17, is_tax_unit_head: true, employment_income: 45000}
+      p0_1: {age: 1, childcare_hours_per_week: 40}
+      p1_0: {age: 35, is_tax_unit_head: true, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false, 2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false, 2025-11: false, 2025-12: false}
+        sd_cca_at_redetermination: {2025-10: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [2700, 2990]
+
+- name: The 2025 median stays in effect in October alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 62400}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2025-09: false
+      2025-10: false
+
+- name: The 2025 median stays in effect in October beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 62400}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2025-09: [false, true]
+      2025-10: [false, true]
+
+- name: An unknown fee uses the scale alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 2690
+
+- name: An unknown fee uses the scale beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [2690, 2990]
+
+- name: An explicit annual default fee uses the scale alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_certified_copay: -1
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 2690
+
+- name: An explicit annual default fee uses the scale beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_certified_copay: -1
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [2690, 2990]
+
+- name: An assigned zero fee lasts through December alone.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_certified_copay: {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0, 2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 3600
+
+- name: An assigned zero fee lasts through December beside another family.
+  period: 2025
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_certified_copay: {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0, 2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [3600, 2990]
+
+- name: Infant care spans both reimbursement schedules alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 46000}
+      p0_1: {age: 0.5, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-01: 34
+      2026-03: 30
+    sd_child_care_subsidies: 12836
+
+- name: Infant care spans both reimbursement schedules beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 46000}
+      p0_1: {age: 0.5, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-01: [34, 50]
+      2026-03: [30, 46]
+    sd_child_care_subsidies: [12836, 3040]
+
+- name: March fee on adjusted wages alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 47000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-03: true
+    sd_cca_copay:
+      2026-03: 34
+
+- name: March fee on adjusted wages beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 47000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-03: [true, true]
+    sd_cca_copay:
+      2026-03: [34, 46]
+
+- name: Wages just inside the March ceiling alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 47112.08}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-03: true
+
+- name: Wages just inside the March ceiling beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 47112.08}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-03: [true, true]
+
+- name: Wages just outside the March ceiling alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 47112.09}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-03: false
+
+- name: Wages just outside the March ceiling beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 47112.09}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-03: [false, true]
+
+- name: Mixed income exactly at the September ceiling alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 10000, interest_income: 35627.6}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: true
+
+- name: Mixed income exactly at the September ceiling beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 10000, interest_income: 35627.6}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: [true, true]
+
+- name: Mixed income one cent over the September ceiling alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 10000, interest_income: 35627.61}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: false
+
+- name: Mixed income one cent over the September ceiling beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 10000, interest_income: 35627.61}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: [false, true]
+
+- name: Enrolled earnings below the adjusted September limit alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 65000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: true
+    sd_cca_copay:
+      2026-09: 106
+
+- name: Enrolled earnings below the adjusted September limit beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, employment_income: 65000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: [true, true]
+    sd_cca_copay:
+      2026-09: [106, 46]
+
+- name: Monthly countable income drops in July alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        sd_cca_countable_income: {2026-01: 3744, 2026-02: 3744, 2026-03: 3744, 2026-04: 3744, 2026-05: 3744, 2026-06: 3744, 2026-07: 2784, 2026-08: 2784, 2026-09: 2784, 2026-10: 2784, 2026-11: 2784, 2026-12: 2784}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 2868
+
+- name: Monthly countable income drops in July beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        sd_cca_countable_income: {2026-01: 3744, 2026-02: 3744, 2026-03: 3744, 2026-04: 3744, 2026-05: 3744, 2026-06: 3744, 2026-07: 2784, 2026-08: 2784, 2026-09: 2784, 2026-10: 2784, 2026-11: 2784, 2026-12: 2784}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_countable_income: {2026-01: 4000.0, 2026-02: 4000.0, 2026-03: 4000.0, 2026-04: 4000.0, 2026-05: 4000.0, 2026-06: 4000.0, 2026-07: 4000.0, 2026-08: 4000.0, 2026-09: 4000.0, 2026-10: 4000.0, 2026-11: 4000.0, 2026-12: 4000.0}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [2868, 3040]
+
+- name: Twelve people just under the September median limit alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 141758.32}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p0_2: {age: 3, childcare_hours_per_week: 40}
+      p0_3: {age: 3, childcare_hours_per_week: 40}
+      p0_4: {age: 3, childcare_hours_per_week: 40}
+      p0_5: {age: 3, childcare_hours_per_week: 40}
+      p0_6: {age: 3, childcare_hours_per_week: 40}
+      p0_7: {age: 3, childcare_hours_per_week: 40}
+      p0_8: {age: 3, childcare_hours_per_week: 40}
+      p0_9: {age: 3, childcare_hours_per_week: 40}
+      p0_10: {age: 3, childcare_hours_per_week: 40}
+      p0_11: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: true
+
+- name: Twelve people just under the September median limit beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 141758.32}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p0_2: {age: 3, childcare_hours_per_week: 40}
+      p0_3: {age: 3, childcare_hours_per_week: 40}
+      p0_4: {age: 3, childcare_hours_per_week: 40}
+      p0_5: {age: 3, childcare_hours_per_week: 40}
+      p0_6: {age: 3, childcare_hours_per_week: 40}
+      p0_7: {age: 3, childcare_hours_per_week: 40}
+      p0_8: {age: 3, childcare_hours_per_week: 40}
+      p0_9: {age: 3, childcare_hours_per_week: 40}
+      p0_10: {age: 3, childcare_hours_per_week: 40}
+      p0_11: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: [true, true]
+
+- name: Twelve people just over the September median limit alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 141758.33}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p0_2: {age: 3, childcare_hours_per_week: 40}
+      p0_3: {age: 3, childcare_hours_per_week: 40}
+      p0_4: {age: 3, childcare_hours_per_week: 40}
+      p0_5: {age: 3, childcare_hours_per_week: 40}
+      p0_6: {age: 3, childcare_hours_per_week: 40}
+      p0_7: {age: 3, childcare_hours_per_week: 40}
+      p0_8: {age: 3, childcare_hours_per_week: 40}
+      p0_9: {age: 3, childcare_hours_per_week: 40}
+      p0_10: {age: 3, childcare_hours_per_week: 40}
+      p0_11: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      h0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: false
+
+- name: Twelve people just over the September median limit beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 141758.33}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p0_2: {age: 3, childcare_hours_per_week: 40}
+      p0_3: {age: 3, childcare_hours_per_week: 40}
+      p0_4: {age: 3, childcare_hours_per_week: 40}
+      p0_5: {age: 3, childcare_hours_per_week: 40}
+      p0_6: {age: 3, childcare_hours_per_week: 40}
+      p0_7: {age: 3, childcare_hours_per_week: 40}
+      p0_8: {age: 3, childcare_hours_per_week: 40}
+      p0_9: {age: 3, childcare_hours_per_week: 40}
+      p0_10: {age: 3, childcare_hours_per_week: 40}
+      p0_11: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1, p0_2, p0_3, p0_4, p0_5, p0_6, p0_7, p0_8, p0_9, p0_10, p0_11]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_income_eligible:
+      2026-09: [false, true]
+
+- name: Enrollment and renewal in October alone alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 60000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: true, 2026-11: false, 2026-12: false}
+        sd_cca_at_redetermination: {2026-10: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 204
+
+- name: Enrollment and renewal in October alone beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 60000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: true, 2026-11: false, 2026-12: false}
+        sd_cca_at_redetermination: {2026-10: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [204, 3040]
+
+- name: A failed October renewal ends the prior certification alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: false, 2026-11: false, 2026-12: false}
+        sd_cca_gross_income: {2026-01: 2500, 2026-02: 2500, 2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500, 2026-07: 2500, 2026-08: 2500, 2026-09: 2500, 2026-10: 6000, 2026-11: 4100, 2026-12: 4100}
+        sd_cca_at_redetermination: {2026-10: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: 2700
+
+- name: A failed October renewal ends the prior certification beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: false, 2026-11: false, 2026-12: false}
+        sd_cca_gross_income: {2026-01: 2500, 2026-02: 2500, 2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500, 2026-07: 2500, 2026-08: 2500, 2026-09: 2500, 2026-10: 6000, 2026-11: 4100, 2026-12: 4100}
+        sd_cca_at_redetermination: {2026-10: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_gross_income: {2026-01: 4000.0, 2026-02: 4000.0, 2026-03: 4000.0, 2026-04: 4000.0, 2026-05: 4000.0, 2026-06: 4000.0, 2026-07: 4000.0, 2026-08: 4000.0, 2026-09: 4000.0, 2026-10: 4000.0, 2026-11: 4000.0, 2026-12: 4000.0}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_child_care_subsidies: [2700, 3040]
+
+- name: October fee exceeds the bill and ends that month alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 66000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 1200
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        sd_cca_at_redetermination: {2026-10: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-10: 109
+      2026-11: 0
+      2026-12: 0
+      2026: 109
+    sd_child_care_subsidies: 0
+
+- name: October fee exceeds the bill and ends that month beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 66000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 1200
+        is_sd_cca_enrolled: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        sd_cca_at_redetermination: {2026-10: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-10: [109, 46]
+      2026-11: [0, 46]
+      2026-12: [0, 46]
+      2026: [109, 560]
+    sd_child_care_subsidies: [0, 3040]
+
+- name: A September fee expires at renewal alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_at_redetermination: {2026-10: true}
+        sd_cca_certified_copay: {2026-01: 25, 2026-02: 25, 2026-03: 25, 2026-04: 25, 2026-05: 25, 2026-06: 25, 2026-07: 25, 2026-08: 25, 2026-09: 25}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-01: 25
+      2026-02: 25
+      2026-03: 25
+      2026-04: 25
+      2026-05: 25
+      2026-06: 25
+      2026-07: 25
+      2026-08: 25
+      2026-09: 25
+      2026-10: 71
+      2026-11: 71
+      2026-12: 71
+    sd_child_care_subsidies: 3162
+
+- name: A September fee expires at renewal beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 54000}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_at_redetermination: {2026-10: true}
+        sd_cca_certified_copay: {2026-01: 25, 2026-02: 25, 2026-03: 25, 2026-04: 25, 2026-05: 25, 2026-06: 25, 2026-07: 25, 2026-08: 25, 2026-09: 25}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-01: [25, 50]
+      2026-02: [25, 50]
+      2026-03: [25, 46]
+      2026-04: [25, 46]
+      2026-05: [25, 46]
+      2026-06: [25, 46]
+      2026-07: [25, 46]
+      2026-08: [25, 46]
+      2026-09: [25, 46]
+      2026-10: [71, 46]
+      2026-11: [71, 46]
+      2026-12: [71, 46]
+    sd_child_care_subsidies: [3162, 3040]
+
+- name: A September renewal cap continues without an entered October fee alone.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 64200}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_at_redetermination: {2026-09: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-09: 106
+      # Both months stay strictly below $5,350 x 2% = $107.
+      2026-10: 106
+
+- name: A September renewal cap continues without an entered October fee beside another family.
+  period: 2026
+  input:
+    people:
+      p0_0: {age: 35, interest_income: 64200}
+      p0_1: {age: 3, childcare_hours_per_week: 40}
+      p1_0: {age: 35, interest_income: 48000}
+      p1_1: {age: 3, childcare_hours_per_week: 40}
+    spm_units:
+      s0:
+        members: [p0_0, p0_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_at_redetermination: {2026-09: true}
+      s1:
+        members: [p1_0, p1_1]
+        meets_ccdf_activity_test: true
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      h0:
+        members: [p0_0, p0_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      h1:
+        members: [p1_0, p1_1]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca_copay:
+      2026-09: [106, 46]
+      # $107 - $1 = $106. The lower floor((48,000 - 36,788) / 240) = $46 remains.
+      2026-10: [106, 46]
+
+- name: Before March 2024 the poverty guideline of the calendar year applies.
+  period: 2024-02
+  input:
+    people:
+      parent:
+        age:
+          2024: 30
+      infant:
+        age:
+          2024: 0.5
+    spm_units:
+      family:
+        members: [parent, infant]
+    households:
+      household:
+        members: [parent, infant]
+        state_code:
+          2024: SD
+  output:
+    # The 2024 guideline for two people: $15,060 + $5,380 = $20,440.
+    sd_cca_fpg: 20_440
+
+- name: Teen filers without dependents keep the earnings exclusion.
+  period: 2026
+  input:
+    people:
+      adult0: {age: 42, is_tax_unit_head: true, employment_income: 41020}
+      child0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      sibling0: {age: 16, is_tax_unit_head: true, employment_income: 17000}
+      adult1: {age: 42, is_tax_unit_head: true, employment_income: 38000}
+      child1: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      sibling1: {age: 16, is_tax_unit_head: true, employment_income: 17000}
+    tax_units:
+      family0: {members: [adult0, child0]}
+      filer0: {members: [sibling0]}
+      family1: {members: [adult1, child1]}
+      filer1: {members: [sibling1]}
+    spm_units:
+      unit0:
+        members: [adult0, child0, sibling0]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+      unit1:
+        members: [adult1, child1, sibling1]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+    households:
+      home0: {members: [adult0, child0, sibling0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home1: {members: [adult1, child1, sibling1], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # 39,379.20 and 36,480 are below 45,305. Both receive 12 x 300.
+    sd_child_care_subsidies: [3600, 3600]
+
+- name: Interest one cent below, at and above the next whole dollar fee.
+  period: 2025
+  input:
+    people:
+      adult0: {age: 42, interest_income: 36194.99}
+      child0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      adult1: {age: 42, interest_income: 36195}
+      child1: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      adult2: {age: 42, interest_income: 36195.01}
+      child2: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    tax_units:
+      family0: {members: [adult0, child0]}
+      family1: {members: [adult1, child1]}
+      family2: {members: [adult2, child2]}
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+      unit1:
+        members: [adult1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+      unit2:
+        members: [adult2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+    households:
+      home0: {members: [adult0, child0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home1: {members: [adult1, child1], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home2: {members: [adult2, child2], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # Two $6 fees, then floor((interest - 35,955) / 240) for ten months.
+    sd_child_care_subsidies: [3588, 3578, 3578]
+
+- name: Three people one cent below a dollar of monthly fees.
+  period: 2026
+  input:
+    people:
+      adult0: {age: 42, interest_income: 46683.99}
+      child0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      sibling0: {age: 8}
+    tax_units:
+      family0: {members: [adult0, child0, sibling0]}
+    spm_units:
+      unit0:
+        members: [adult0, child0, sibling0]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+    households:
+      home0: {members: [adult0, child0, sibling0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # Two $5 fees then floor(239.99 / 240) = 0.
+    sd_child_care_subsidies: 3590
+
+- name: December renewal with missing and reported gross beside continuing care.
+  period: 2026
+  input:
+    people:
+      adult0: {age: 42}
+      child0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      adult1: {age: 42}
+      child1: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      adult2: {age: 42, interest_income: 64200}
+      child2: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    tax_units:
+      family0: {members: [adult0, child0]}
+      family1: {members: [adult1, child1]}
+      family2: {members: [adult2, child2]}
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_at_redetermination: {2026-12: true}
+        sd_cca_countable_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 5300}
+      unit1:
+        members: [adult1, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_at_redetermination: {2026-12: true}
+        sd_cca_countable_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 5300}
+        sd_cca_gross_income: {2026-12: 5500}
+      unit2:
+        members: [adult2, child2]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home0: {members: [adult0, child0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home1: {members: [adult1, child1], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home2: {members: [adult2, child2], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # 3,600 less 105 or 109 at renewal. The continuing family pays 12 x 106.
+    sd_child_care_subsidies: [3495, 3491, 2328]
+
+- name: Continuing phase-out without an assigned fee.
+  period: 2026
+  input:
+    people:
+      adult0: {age: 42, interest_income: 64200}
+      child0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    tax_units:
+      family0: {members: [adult0, child0]}
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home0: {members: [adult0, child0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # 12 x (300 - (5,350 x 2% - 1)).
+    sd_child_care_subsidies: 2328
+
+- name: Continuing phase-out with the annual default fee.
+  period: 2026
+  input:
+    people:
+      adult0: {age: 42, interest_income: 64200}
+      child0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+    tax_units:
+      family0: {members: [adult0, child0]}
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+        meets_ccdf_activity_test: true
+        is_sd_cca_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        sd_cca_certified_copay: -1
+    households:
+      home0: {members: [adult0, child0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # The default leaves the $106 ceiling in place for twelve months.
+    sd_child_care_subsidies: 2328
+
+- name: Only the approved infant has a reason for hourly care.
+  period: 2025
+  input:
+    people:
+      adult0: {age: 42}
+      child0: {age: 0.5, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10, receives_or_needs_protective_services: true, sd_cca_protective_services_asset_waiver_approved: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}, pre_subsidy_childcare_expenses: 1200}
+      sibling0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 8400}
+    tax_units:
+      family0: {members: [adult0, child0, sibling0]}
+    spm_units:
+      unit0:
+        members: [adult0, child0, sibling0]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        spm_unit_assets: 1000001
+    households:
+      home0: {members: [adult0, child0, sibling0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # 12 x min(100, 43 x 6) = 1,200.
+    sd_child_care_subsidies: 1200
+
+- name: Weekly care with pooled, partial and complete bills in separate homes.
+  period: 2026
+  input:
+    people:
+      adult0: {age: 42}
+      child0: {age: 0.5, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10, receives_or_needs_protective_services: true, sd_cca_protective_services_asset_waiver_approved: {2026-09: true}}
+      sibling0: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      adult1: {age: 42}
+      child1: {age: 0.5, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10, receives_or_needs_protective_services: true, sd_cca_protective_services_asset_waiver_approved: {2026-09: true}, pre_subsidy_childcare_expenses: 1200}
+      sibling1: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      adult2: {age: 42}
+      child2: {age: 0.5, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10, receives_or_needs_protective_services: true, sd_cca_protective_services_asset_waiver_approved: {2026-09: true}, pre_subsidy_childcare_expenses: 1200}
+      sibling2: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 8400}
+      adult3: {age: 42, is_full_time_student: true}
+      child3: {age: 0.5, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10, receives_or_needs_protective_services: true, sd_cca_protective_services_asset_waiver_approved: {2026-09: true}, pre_subsidy_childcare_expenses: 1200}
+      sibling3: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 8400}
+      adult4: {age: 42}
+      child4: {age: 0.5, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10, receives_or_needs_protective_services: true, sd_cca_protective_services_asset_waiver_approved: {2026-09: true}, pre_subsidy_childcare_expenses: 1200}
+      sibling4: {age: 4, sd_cca_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 8400}
+    tax_units:
+      family0: {members: [adult0, child0, sibling0]}
+      family1: {members: [adult1, child1, sibling1]}
+      family2: {members: [adult2, child2, sibling2]}
+      family3: {members: [adult3, child3, sibling3]}
+      family4: {members: [adult4, child4, sibling4]}
+    spm_units:
+      unit0:
+        members: [adult0, child0, sibling0]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        spm_unit_assets: 1000001
+      unit1:
+        members: [adult1, child1, sibling1]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        spm_unit_assets: 1000001
+      unit2:
+        members: [adult2, child2, sibling2]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        spm_unit_assets: 1000001
+      unit3:
+        members: [adult3, child3, sibling3]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        spm_unit_assets: 1000001
+      unit4:
+        members: [adult4, child4, sibling4]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        spm_unit_assets: 0
+    households:
+      home0: {members: [adult0, child0, sibling0], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home1: {members: [adult1, child1, sibling1], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home2: {members: [adult2, child2, sibling2], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home3: {members: [adult3, child3, sibling3], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+      home4: {members: [adult4, child4, sibling4], state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # 69 x 52 / 12 = 299. Itemized infant care costs 100. Both children together cost 800.
+    sd_cca:
+      2026-09: [299, 299, 100, 800, 100]
+
+- name: Only the second family needs its gross income calculated from wages.
+  period: 2026
+  input:
+    people:
+      adult0: {age: {2026: 42}}
+      child0: {age: {2026: 4}}
+      adult1: {age: {2026: 35}, employment_income: 24000}
+      child1: {age: {2026: 6}}
+    tax_units:
+      family0: {members: [adult0, child0]}
+      family1: {members: [adult1, child1]}
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        sd_cca_gross_income: {2026-09: 1500}
+      unit1: {members: [adult1, child1]}
+    households:
+      home0: {members: [adult0, child0], state_code: {2026: SD}}
+      home1: {members: [adult1, child1], state_code: {2026: SD}}
+  output:
+    # The first family reports $1,500 with no earnings to disregard.
+    # The second counts $24,000 / 12 x (1 - 4%) = $1,920.
+    sd_cca_countable_income:
+      2026-09: [1500, 1920]
+
+- name: A child receiving protective services has a single family bill for informal care.
+  period: 2026
+  input:
+    state_code: {2026: SD}
+    age: {2026: 4}
+    receives_or_needs_protective_services: true
+    childcare_hours_per_week: 40
+    sd_cca_provider_type: {2026-09: INFORMAL}
+    spm_unit_pre_subsidy_childcare_expenses: 3600
+  output:
+    # Full-time informal care allows $116.25 x 52 / 12 = $503.75 per month.
+    # Protective services waive the fee, so min($3,600 / 12, $503.75) - $0 = $300.
+    sd_cca:
+      2026-09: 300

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class ct_tfa_eligible(Variable):
@@ -10,9 +11,22 @@ class ct_tfa_eligible(Variable):
     defined_for = StateCode.CT
 
     def formula(spm_unit, period, parameters):
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        immigration_status_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        person = spm_unit.members
+        member = person("ct_tfa_member", period)
+        if has_input_for_period(
+            spm_unit.simulation, "is_demographic_tanf_eligible", period
+        ):
+            demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        else:
+            demographic_eligible = spm_unit.any(
+                member
+                & (
+                    person("ct_tfa_child", period)
+                    | person("is_pregnant", period.this_year)
+                )
+            )
+        immigration_status_eligible = spm_unit.any(
+            member & person("is_citizen_or_legal_immigrant", period.this_year)
         )
         resources_eligible = spm_unit("ct_tfa_resources_eligible", period)
         income_eligible = spm_unit("ct_tfa_income_eligible", period)

@@ -1,0 +1,10 @@
+description: California states the CalEITC amount at which the final phase-out begins at this adjustment factor.
+values:
+  2019-01-01: 0.85
+metadata:
+  unit: /1
+  period: year
+  label: CalEITC final phase-out base adjustment factor
+  reference:
+    - title: California Revenue and Taxation Code 17052(o)(1)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052

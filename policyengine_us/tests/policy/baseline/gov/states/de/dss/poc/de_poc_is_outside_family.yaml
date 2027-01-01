@@ -1,0 +1,457 @@
+- name: A parent earning $50000 with a dependent student earning $12000.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 50000}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 50000}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child]}
+      b_family: {members: [b_parent, b_student, b_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child], state_code: {2026: DE}}
+  output:
+    # Only the first family excludes the adult from both income and size. Deduct 7% above 150% FPG.
+    de_poc:
+      2026-01: [0, 0]
+      2026-10: [0, 0]
+
+- name: A parent earning $36000 with a dependent grandparent.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      a_grandparent: {age: {2026: 65}, is_tax_unit_dependent: {2026: true}, social_security_retirement: {2026: 14000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      b_grandparent: {age: {2026: 65}, is_tax_unit_dependent: {2026: true}, social_security_retirement: {2026: 14000}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_grandparent, a_child]}
+      b_family: {members: [b_parent, b_grandparent, b_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_grandparent, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_grandparent, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_grandparent, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_grandparent, b_child], state_code: {2026: DE}}
+  output:
+    # 1,105 in January and 1,215.50 in October less 210 and 291.67.
+    de_poc:
+      2026-01: [895, 813.33]
+      2026-10: [1005.50, 923.83]
+
+- name: A parent earning $42000 with a dependent student earning $14000.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 42000}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 14000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 42000}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 14000}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child]}
+      b_family: {members: [b_parent, b_student, b_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child], state_code: {2026: DE}}
+  output:
+    # 1,105 and 1,215.50 less 245. The second family qualifies only in October, less 326.67.
+    de_poc:
+      2026-01: [860, 0]
+      2026-10: [970.50, 888.83]
+
+- name: A couple earning $60000 with a dependent student earning $10000.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 30000}, is_tax_unit_dependent: {2026: false}}
+      a_spouse: {age: {2026: 34}, employment_income: {2026: 30000}, is_tax_unit_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 10000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 30000}, is_tax_unit_dependent: {2026: false}}
+      b_spouse: {age: {2026: 34}, employment_income: {2026: 30000}, is_tax_unit_spouse: {2026: true}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 10000}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_spouse, a_student, a_child]}
+      b_family: {members: [b_parent, b_spouse, b_student, b_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_spouse, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_spouse, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_spouse, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_spouse, b_student, b_child], state_code: {2026: DE}}
+  output:
+    # 1,215.50 less 350 and 408.33 in October.
+    de_poc:
+      2026-01: [0, 0]
+      2026-10: [865.50, 807.17]
+
+- name: A parent earning $50000 with a dependent student earning $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 50000}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 0}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 50000}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 0}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child]}
+      b_family: {members: [b_parent, b_student, b_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child], state_code: {2026: DE}}
+  output:
+    # 1,105 and 1,215.50 less 291.67 for the second family.
+    de_poc:
+      2026-01: [0, 813.33]
+      2026-10: [0, 923.83]
+
+- name: The fee waiver limit of $32460 excludes the adult student.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 32459.99}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 32460}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      c_parent: {age: {2026: 35}, employment_income: {2026: 32460.01}, is_tax_unit_dependent: {2026: false}}
+      c_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      c_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child]}
+      b_family: {members: [b_parent, b_student, b_child]}
+      c_family: {members: [c_parent, c_student, c_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      c_family: {members: [c_parent, c_student, c_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child], state_code: {2026: DE}}
+      c_family: {members: [c_parent, c_student, c_child], state_code: {2026: DE}}
+  output:
+    # 1,105 and 1,215.50 less 189.35 only above the waiver limit.
+    de_poc:
+      2026-01: [1105, 1105, 915.65]
+      2026-10: [1215.50, 1215.50, 1026.15]
+
+- name: The January application limit of $43280 excludes the adult student.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 43279.99}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 43280}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      c_parent: {age: {2026: 35}, employment_income: {2026: 43280.01}, is_tax_unit_dependent: {2026: false}}
+      c_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      c_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child]}
+      b_family: {members: [b_parent, b_student, b_child]}
+      c_family: {members: [c_parent, c_student, c_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      c_family: {members: [c_parent, c_student, c_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child], state_code: {2026: DE}}
+      c_family: {members: [c_parent, c_student, c_child], state_code: {2026: DE}}
+  output:
+    # 1,105 - 252.47 = 852.53 at or below the limit.
+    de_poc:
+      2026-01: [852.53, 852.53, 0]
+
+- name: The October application limit of $48708 excludes the adult student.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 48707.99}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 48708}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      c_parent: {age: {2026: 35}, employment_income: {2026: 48708.01}, is_tax_unit_dependent: {2026: false}}
+      c_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      c_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child]}
+      b_family: {members: [b_parent, b_student, b_child]}
+      c_family: {members: [c_parent, c_student, c_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      c_family: {members: [c_parent, c_student, c_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child], state_code: {2026: DE}}
+      c_family: {members: [c_parent, c_student, c_child], state_code: {2026: DE}}
+  output:
+    # 1,215.50 - 284.13 = 931.37 at or below the limit.
+    de_poc:
+      2026-10: [931.37, 931.37, 0]
+
+- name: The October ongoing SMI limit of $74807.07 excludes the adult student.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 74807.06}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 74807.07}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      c_parent: {age: {2026: 35}, employment_income: {2026: 74807.08}, is_tax_unit_dependent: {2026: false}}
+      c_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      c_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child]}
+      b_family: {members: [b_parent, b_student, b_child]}
+      c_family: {members: [c_parent, c_student, c_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}, de_poc_enrolled: {2026-01: true, 2026-10: true}, de_poc_at_redetermination: {2026-10: false}}
+      b_family: {members: [b_parent, b_student, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}, de_poc_enrolled: {2026-01: true, 2026-10: true}, de_poc_at_redetermination: {2026-10: false}}
+      c_family: {members: [c_parent, c_student, c_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}, de_poc_enrolled: {2026-01: true, 2026-10: true}, de_poc_at_redetermination: {2026-10: false}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child], state_code: {2026: DE}}
+      c_family: {members: [c_parent, c_student, c_child], state_code: {2026: DE}}
+  output:
+    # 1,215.50 - 436.37 = 779.13 at or below the limit.
+    de_poc:
+      2026-10: [779.13, 779.13, 0]
+
+- name: January SMI for seven people excludes an adult student.
+  period: 2026-01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 144698}, is_tax_unit_dependent: {2026: false}}
+      a_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      a_child1: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      a_child2: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      a_child3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      a_child4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      a_child5: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 144699}, is_tax_unit_dependent: {2026: false}}
+      b_student: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income: {2026: 12000}, de_poc_is_outside_family: {2026: true}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_child1: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      b_child2: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      b_child3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      b_child4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      b_child5: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      a_family: {members: [a_parent, a_student, a_child, a_child1, a_child2, a_child3, a_child4, a_child5]}
+      b_family: {members: [b_parent, b_student, b_child, b_child1, b_child2, b_child3, b_child4, b_child5]}
+    spm_units:
+      a_family: {members: [a_parent, a_student, a_child, a_child1, a_child2, a_child3, a_child4, a_child5], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}, de_poc_enrolled: {2026-01: true, 2026-10: true}, de_poc_at_redetermination: {2026-10: false}}
+      b_family: {members: [b_parent, b_student, b_child, b_child1, b_child2, b_child3, b_child4, b_child5], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}, de_poc_enrolled: {2026-01: true, 2026-10: true}, de_poc_at_redetermination: {2026-10: false}}
+    households:
+      a_family: {members: [a_parent, a_student, a_child, a_child1, a_child2, a_child3, a_child4, a_child5], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_student, b_child, b_child1, b_child2, b_child3, b_child4, b_child5], state_code: {2026: DE}}
+  output:
+    # 85% of the adjusted median falls between these annual amounts.
+    de_poc_income_eligible:
+      2026-01: [true, false]
+
+- name: A grandmother raising her grandchild can report that she is outside the family.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_grandmother: {age: {2026: 60}, employment_income: {2026: 50000}, is_tax_unit_dependent: {2026: false}, de_poc_is_outside_family: {2026: true}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_grandmother: {age: {2026: 60}, employment_income: {2026: 50000}, is_tax_unit_dependent: {2026: false}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      a_family: {members: [a_grandmother, a_child]}
+      b_family: {members: [b_grandmother, b_child]}
+    spm_units:
+      a_family: {members: [a_grandmother, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_grandmother, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_grandmother, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_grandmother, b_child], state_code: {2026: DE}}
+  output:
+    # No fee when excluded. 255 then 280.50 times 52 / 12.
+    de_poc:
+      2026-01: [1105, 0]
+      2026-10: [1215.50, 0]
+
+- name: A dependent second parent earns $4000 in addition to $59164.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 59164}, is_tax_unit_dependent: {2026: false}}
+      other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}}
+      child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, other_parent, child]}
+    spm_units:
+      family: {members: [parent, other_parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9588}}
+    households:
+      family: {members: [parent, other_parent, child], state_code: {2026: DE}}
+  output:
+    # Count both parents regardless of parent IDs or own-child counts. Compare with $54,640 and $61,476.
+    de_poc:
+      2026-01: 0
+      2026-10: 0
+
+- name: A dependent second parent earns $4000 in addition to $61000.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 61000}, is_tax_unit_dependent: {2026: false}}
+      other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}}
+      child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, other_parent, child]}
+    spm_units:
+      family: {members: [parent, other_parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9300}}
+    households:
+      family: {members: [parent, other_parent, child], state_code: {2026: DE}}
+  output:
+    # Count both parents regardless of parent IDs or own-child counts. Compare with $54,640 and $61,476.
+    de_poc:
+      2026-01: 0
+      2026-10: 0
+
+- name: A dependent second parent earns $4000 in addition to $54000.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 54000}, is_tax_unit_dependent: {2026: false}}
+      a_other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}}
+      a_child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 54000}, is_tax_unit_dependent: {2026: false}, own_children_in_household: {2026: 1}}
+      b_other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      b_child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      c_parent: {age: {2026: 35}, employment_income: {2026: 54000}, is_tax_unit_dependent: {2026: false}, person_id: {2026: 21}}
+      c_other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 22}}
+      c_child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, parent_1_id: {2026: 21}, parent_2_id: {2026: 22}, person_id: {2026: 23}}
+      d_parent: {age: {2026: 35}, employment_income: {2026: 54000}, is_tax_unit_dependent: {2026: false}, own_children_in_household: {2026: 1}}
+      d_other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}}
+      d_child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      e_parent: {age: {2026: 35}, employment_income: {2026: 54000}, is_tax_unit_dependent: {2026: false}, own_children_in_household: {2026: 1}, person_id: {2026: 41}}
+      e_other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, person_id: {2026: 42}}
+      e_child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, parent_1_id: {2026: 41}, parent_2_id: {2026: 42}, person_id: {2026: 43}}
+    tax_units:
+      a_family: {members: [a_parent, a_other_parent, a_child]}
+      b_family: {members: [b_parent, b_other_parent, b_child]}
+      c_family: {members: [c_parent, c_other_parent, c_child]}
+      d_family: {members: [d_parent, d_other_parent, d_child]}
+      e_family: {members: [e_parent, e_other_parent, e_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_other_parent, a_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9300}}
+      b_family: {members: [b_parent, b_other_parent, b_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9300}}
+      c_family: {members: [c_parent, c_other_parent, c_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9300}}
+      d_family: {members: [d_parent, d_other_parent, d_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9300}}
+      e_family: {members: [e_parent, e_other_parent, e_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9300}}
+    households:
+      a_family: {members: [a_parent, a_other_parent, a_child], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_other_parent, b_child], state_code: {2026: DE}}
+      c_family: {members: [c_parent, c_other_parent, c_child], state_code: {2026: DE}}
+      d_family: {members: [d_parent, d_other_parent, d_child], state_code: {2026: DE}}
+      e_family: {members: [e_parent, e_other_parent, e_child], state_code: {2026: DE}}
+  output:
+    # 190 x 52 / 12 - 58,000 x 7% / 12 = 485.
+    de_poc:
+      2026-01: [0, 0, 0, 0, 0]
+      2026-10: [485, 485, 485, 485, 485]
+
+- name: A dependent second parent earns $4000 in addition to $40000.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 40000}, is_tax_unit_dependent: {2026: false}}
+      other_parent: {age: {2026: 32}, employment_income: {2026: 4000}, is_tax_unit_dependent: {2026: true}}
+      child: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, other_parent, child]}
+    spm_units:
+      family: {members: [parent, other_parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 9300}}
+    households:
+      family: {members: [parent, other_parent, child], state_code: {2026: DE}}
+  output:
+    # 190 x 52 / 12 - 44,000 x 7% / 12 = 566.67.
+    de_poc:
+      2026-01: 566.67
+      2026-10: 566.67
+
+- name: A dependent mother and her child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 20}, employment_income: {2026: 45000}, is_tax_unit_dependent: {2026: true}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child], state_code: {2026: DE}}
+  output:
+    # October only. 1,215.50 - 262.50 = 953.
+    de_poc:
+      2026-01: 0
+      2026-10: 953
+
+- name: A grandmother claims a daughter and grandchild.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 45}, employment_income: {2026: 50000}, is_tax_unit_dependent: {2026: false}}
+      daughter: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, daughter, child]}
+    spm_units:
+      family: {members: [parent, daughter, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, daughter, child], state_code: {2026: DE}}
+  output:
+    # Count all three. 1,105 then 1,215.50 less 291.67.
+    de_poc:
+      2026-01: 813.33
+      2026-10: 923.83

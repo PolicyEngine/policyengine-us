@@ -633,3 +633,206 @@
     tanf: 0
     is_snap_eligible: false
     snap: 0
+
+- name: An undocumented parent's wages count for the citizen child
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 960}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 1
+    nc_tanf: 1824
+
+- name: Only the citizen child sets the payment size
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 2172
+
+- name: A monthly payment of $25.125 meets the minimum
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 5160}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 301.5
+
+- name: One more dollar of monthly wages puts the payment below $25
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 5172}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 0
+
+- name: An undocumented parent's pension counts in full
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, pension_income: 3600}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 372
+
+- name: An undocumented parent's savings exceed the resource limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, bank_account_assets: 3001}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 0
+
+- name: Two undocumented parents and one undocumented sibling leave one eligible child
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED}
+      spouse: {age: 38, immigration_status: UNDOCUMENTED}
+      sibling: {age: 15, immigration_status: UNDOCUMENTED}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, spouse, sibling, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, spouse, sibling, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 1
+    nc_tanf: 2172
+
+- name: An undocumented sibling's child support is excluded
+  period: 2026
+  input:
+    people:
+      parent: {age: 39}
+      sibling: {age: 15, immigration_status: UNDOCUMENTED, child_support_received: 2400}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, sibling, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 2
+    nc_tanf: 2832
+
+- name: An undocumented sibling's savings are excluded
+  period: 2026
+  input:
+    people:
+      parent: {age: 39}
+      sibling: {age: 15, immigration_status: UNDOCUMENTED, bank_account_assets: 4000}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, sibling, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: Support reported by an undocumented parent for the citizen child counts
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, child_support_received: 1200}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 1572
+
+- name: No one in an undocumented family qualifies
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED}
+      child: {age: 8, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 0
+    nc_tanf: 0
+
+- name: A citizen parent and child both qualify
+  period: 2026
+  input:
+    people:
+      parent: {age: 39}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: A refugee parent and citizen child both qualify
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: REFUGEE}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf: 2832

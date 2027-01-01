@@ -1,0 +1,170 @@
+- name: Case 1, DC individual and couple limits.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [DC, DC], 2027: [DC, DC]}
+    medicaid_medically_needy_uses_couple_standard:
+      2026: [false, true]
+      2027: [false, true]
+  output:
+    # Half the two-person guideline, with 95% of that for one from 2027.
+    medicaid_medically_needy_income_limit:
+      2026: [10_278.96, 10_820.04]
+      2027: [10_579.63, 11_136.46]
+
+- name: Case 2, CT individual and couple limits.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2027: [CT, CT], 2028: [CT, CT]}
+    medicaid_medically_needy_uses_couple_standard:
+      2027: [false, true]
+      2028: [false, true]
+  output:
+    # January uses the previous March's limits. In 2028, $875 and $1,187 monthly.
+    medicaid_medically_needy_income_limit:
+      2027: [10_212, 13_836]
+      2028: [10_500, 14_244]
+
+- name: Case 3, MA individual and couple limits.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2027: [MA, MA], 2028: [MA, MA]}
+    medicaid_medically_needy_uses_couple_standard:
+      2027: [false, true]
+      2028: [false, true]
+  output:
+    # The fixed monthly standards remain $522 and $650.
+    medicaid_medically_needy_income_limit:
+      2027: [6_264, 7_800]
+      2028: [6_264, 7_800]
+
+- name: Case 4, CT individual and couple limits using historical TFA payments.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.hhs.medicaid.eligibility.categories.medically_needy.limit.income.ct.temporary_family_assistance_rate: 1.59
+    state_code: {2025: [CT, CT], 2026: [CT, CT], 2027: [CT, CT]}
+    medicaid_medically_needy_uses_couple_standard:
+      2025: [false, true]
+      2026: [false, true]
+      2027: [false, true]
+  output:
+    # Apply the method to the 2024–26 guidelines to reproduce published limits.
+    medicaid_medically_needy_income_limit:
+      2025: [9_636, 13_080]
+      2026: [10_020, 13_536]
+      2027: [10_212, 13_836]
+
+- name: Case 5, DC senior with $13500 in medical expenses in 2027.
+  period: 2027
+  input:
+    state_code: DC
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 24_000
+    medicaid_medically_needy_medical_expenses: 13_500
+    ssi_countable_resources: 1_000
+  output:
+    is_medically_needy_for_medicaid: true
+
+- name: Case 6, DC senior with $13420.36 in medical expenses in 2027.
+  period: 2027
+  input:
+    state_code: DC
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 24_000
+    medicaid_medically_needy_medical_expenses: 13_420.36
+    ssi_countable_resources: 1_000
+  output:
+    is_medically_needy_for_medicaid: false
+
+- name: Case 7, DC senior with $13420.38 in medical expenses in 2027.
+  period: 2027
+  input:
+    state_code: DC
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 24_000
+    medicaid_medically_needy_medical_expenses: 13_420.38
+    ssi_countable_resources: 1_000
+  output:
+    is_medically_needy_for_medicaid: true
+
+- name: Case 8, New York senior with $33500 in assets in 2027.
+  period: 2027
+  input:
+    state_code: NY
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 25_000
+    medicaid_medically_needy_medical_expenses: 5_000
+    ssi_countable_resources: 33_500
+  output:
+    is_medically_needy_for_medicaid: true
+
+- name: Case 9, New York senior with $34004 in assets in 2027.
+  period: 2027
+  input:
+    state_code: NY
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 25_000
+    medicaid_medically_needy_medical_expenses: 5_000
+    ssi_countable_resources: 34_004
+  output:
+    is_medically_needy_for_medicaid: true
+
+- name: Case 10, New York senior with $34005 in assets in 2027.
+  period: 2027
+  input:
+    state_code: NY
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 25_000
+    medicaid_medically_needy_medical_expenses: 5_000
+    ssi_countable_resources: 34_005
+  output:
+    is_medically_needy_for_medicaid: false
+
+- name: Case 11, New York senior with $33038 in assets in 2026.
+  period: 2026
+  input:
+    state_code: NY
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 25_000
+    medicaid_medically_needy_medical_expenses: 5_000
+    ssi_countable_resources: 33_038
+  output:
+    is_medically_needy_for_medicaid: true
+
+- name: Case 12, New York senior with $33039 in assets in 2026.
+  period: 2026
+  input:
+    state_code: NY
+    age: 70
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_ssi_recipient_for_medicaid: false
+    ssi_countable_income: 25_000
+    medicaid_medically_needy_medical_expenses: 5_000
+    ssi_countable_resources: 33_039
+  output:
+    is_medically_needy_for_medicaid: false
