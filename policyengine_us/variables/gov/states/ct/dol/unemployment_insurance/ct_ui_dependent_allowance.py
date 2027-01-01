@@ -96,11 +96,14 @@ class ct_ui_dependent_allowance(Variable):
     ct_ui_in_loco_parentis_claimant_id names the claimant who failed is counted
     by no one, which is the model's choice.
 
-    Without costs or a positive share, tax-unit dependency stands in for
-    support. Otherwise the model reads "mainly" as more than half for both
-    shared and designated children. The statute leaves a largest contribution
-    below a majority unresolved. Costs alone imply zero payment. Enter both
-    amounts for the current year when support changes.
+    For shared and designated children the model reads "mainly" as more
+    than half. The statute leaves a largest contribution below a majority
+    unresolved. A positive current share takes priority. Otherwise the
+    latest year with positive costs or a positive payment still counts,
+    even if it is an earlier year. With positive costs, an entered zero
+    excludes the child. A blank payment or missing costs leave tax-unit
+    dependency as the proxy for support. Update both amounts when support
+    changes.
     Only the head or spouse of the tax unit
     claiming the child can count it, so a claimant who is a dependent in
     someone else's tax unit gets no child allowance. § 31-234 applies the

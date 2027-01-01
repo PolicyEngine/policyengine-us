@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     parent_id_links,
 )
@@ -6,6 +7,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
 )
 from policyengine_us.variables.household.demographic.person._support_figures import (
+    PAYMENTS,
     support_figures,
 )
 
@@ -21,10 +23,10 @@ class ct_ui_shared_children(Variable):
 
     A positive share_of_care_and_support_costs_paid_by_tax_filer for this
     year takes priority. Otherwise the latest year with a positive payment
-    or cost supplies both figures. With care_and_support_costs alone,
-    care_and_support_payments_from_tax_filer counts as zero. Without costs
-    or a positive share, dependency stands in for support. Update both
-    amounts when support changes. For example, enter $8,400 paid towards
+    or cost supplies both figures, even if it is an earlier year. With
+    positive costs, an entered zero payment excludes the child. A blank
+    payment or missing costs leave dependency as the test for support.
+    Update both amounts when support changes. For example, enter $8,400 paid towards
     $12,000 of costs for each child now supported at 70%.
     """
 
@@ -95,6 +97,9 @@ def mainly_supported_elsewhere(person, period):
     share = person(
         "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
     )
-    _, costs, _ = support_figures(person, period)
-    # Positive costs distinguish zero contribution from an unknown share.
-    return ((share > 0) | (costs > 0)) & (share <= 0.5)
+    _, costs, sources = support_figures(person, period)
+    payment_entered = np.zeros(person.count, dtype=bool)
+    for year, from_year in sources:
+        payment_entered |= from_year & reported(person, PAYMENTS, year)
+    known_support = (share > 0) | ((costs > 0) & payment_entered)
+    return known_support & (share <= 0.5)
