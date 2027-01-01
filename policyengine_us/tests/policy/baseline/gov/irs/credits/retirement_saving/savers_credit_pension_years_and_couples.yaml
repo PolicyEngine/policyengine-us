@@ -1,0 +1,211 @@
+# Form 8880 lines 3-10 and 26 USC 25B(d)(2)(B), (D).
+- name: Supplied dependent roles remove the inferred joint tax limit
+  period: 2026
+  input:
+    people:
+      filer: {age: 60, employment_income: 34_800, roth_ira_contributions_desired: 2_300, tax_unit_role_input: HEAD}
+      partner: {age: 42, taxable_private_pension_income: 2_700, is_related_to_head_or_spouse: false, tax_unit_role_input: DEPENDENT}
+      child: {age: 17, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      filer: {members: [filer]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [filer, partner, child]}
+    households:
+      home: {members: [filer, partner, child], state_code: TX}
+  # 50% * min(2,300, 2,000) = 1,000.
+  output:
+    savers_credit: 1_000.0000
+
+- name: Spouses in one marital unit subtract the pension twice across two columns
+  period: 2026
+  input: &couple
+    people: &pair
+      earner: &earner {age: 61, employment_income: 45_900, roth_ira_contributions_desired: 2_000}
+      retiree: &retiree {age: 62, taxable_public_pension_income: 2_000, roth_ira_contributions_desired: 2_000}
+    marital_units: &married
+      couple: &joint {members: [earner, retiree]}
+    tax_units: *married
+    households:
+      house: &house {members: [earner, retiree], state_code: TX}
+  # Each column has 2,000 - 2,000 = 0.
+  output: &zero
+    savers_credit_qualified_contributions: [0.0000, 0.0000]
+    savers_credit: 0.0000
+
+- name: Entered joint status overrides separate marital units
+  period: 2026
+  input: &explicit
+    <<: *couple
+    marital_units: &split {earner: {members: [earner]}, retiree: {members: [retiree]}}
+    tax_units: {couple: {<<: *joint, filing_status: JOINT}}
+  # Both subtract 2,000 from 2,000.
+  output: *zero
+
+- name: Entire insurer annuity stays excluded after uprating
+  period: 2026
+  input: &annuity
+    state_code: TX
+    age: 60
+    employment_income: 11_000
+    roth_ira_contributions_desired: 1_500
+    taxable_private_pension_income: {2024: 10_000}
+    savers_credit_other_annuity_income: {2024: 10_000}
+  # Equal amounts cancel in all three years, leaving 50% * 1,500.
+  output:
+    savers_credit_qualified_contributions: 1_500.0000
+    savers_credit: 750.0000
+
+- name: Partial insurer annuity leaves an employer pension
+  period: 2026
+  input:
+    <<: *annuity
+    savers_credit_other_annuity_income: {2024: 4_000}
+  # 10,000 - 4,000 = 6,000 exceeds 1,500.
+  output:
+    savers_credit: 0.0000
+
+- name: Prior and current pensions together exceed savings
+  period: 2026
+  input: &single
+    state_code: TX
+    age: 60
+    employment_income: 29_000
+    roth_ira_contributions_desired: 2_000
+    taxable_private_pension_income: {2025: 2_500, 2026: 800}
+  # max(2,000 - 2,500 - 800, 0) * 10% = 0.
+  output:
+    savers_credit: 0.0000
+
+- name: One dollar remains after both pensions
+  period: 2026
+  input:
+    <<: *single
+    taxable_private_pension_income: {2025: 1_199, 2026: 800}
+  # (2,000 - 1,199 - 800) * 10% = 0.10.
+  output:
+    savers_credit_qualified_contributions: 1.0000
+    savers_credit: 0.1000
+
+- name: Pension at start of testing period
+  period: 2026
+  input:
+    <<: *single
+    taxable_private_pension_income: {2024: 2_000, 2025: 0, 2026: 0}
+  # 10% * (2,000 - 2,000) = 0.
+  output:
+    savers_credit: 0.0000
+
+- name: Pension before testing period
+  period: 2026
+  input:
+    <<: *single
+    taxable_private_pension_income: {2023: 2_000, 2024: 0, 2025: 0, 2026: 0}
+  # 10% * (2,000 - 0) = 200.
+  output:
+    savers_credit: 200.0000
+
+- name: Spouses filed jointly in both years
+  period: 2026
+  input: &earlier
+    <<: *couple
+    people:
+      earner: *earner
+      retiree: {<<: *retiree, taxable_public_pension_income: {2025: 2_000, 2026: 0}}
+  # Both columns subtract the earlier 2,000 from 2,000.
+  output: *zero
+
+- name: Spouses filed separately in the pension year
+  period: 2026
+  input:
+    <<: *earlier
+    tax_units:
+      couple: {<<: *joint, filing_status: {2025: SEPARATE, 2026: JOINT}}
+  # Only the retiree subtracts 2,000, leaving 50% * 2,000 for the earner.
+  output:
+    savers_credit_qualified_contributions: [2_000.0000, 0.0000]
+    savers_credit: 1_000.0000
+
+- name: Prior pension leaves ABLE savings intact from 2027
+  period: 2027
+  input:
+    age: 60
+    state_code: TX
+    employment_income: 22_000
+    able_contributions_person: 800
+    taxable_private_pension_income: {2026: 2_000, 2027: 0}
+  # 800 less zero ABLE distributions gives 50% * 800 = 400.
+  output:
+    savers_credit_qualified_contributions: 800.0000
+    savers_credit: 400.0000
+
+- name: First listed credit year includes pensions back to 2015
+  period: 2017
+  input:
+    age: 60
+    employment_income: 15_000
+    roth_ira_contributions_desired: 2_000
+    taxable_private_pension_income: {2015: 1_999, 2016: 0, 2017: 0}
+  # 2017 Form 8880 line 4 leaves 2,000 - 1,999 = 1.
+  output:
+    savers_credit_qualified_contributions: 1.0000
+
+- name: Mother's earlier pension leaves the worker's savings alone
+  period: 2026
+  input:
+    people:
+      worker: &worker {age: 40, employment_income: 36_000, roth_ira_contributions_desired: 400}
+      mother: &pensioner {age: 62, taxable_private_pension_income: {2025: 5_000, 2026: 0}}
+    marital_units: {worker: {members: [worker]}, mother: {members: [mother]}}
+    tax_units: {family: {members: [worker, mother]}}
+    households: {home: {members: [worker, mother], state_code: TX}}
+  # Only a spouse's payments count. 50% * 400 = 200, below (36,000 - 32,200) * 10%.
+  output:
+    savers_credit: 200.0000
+
+- name: Worker with a mother beside a worker with a spouse
+  period: 2026
+  input:
+    people: {worker: *worker, mother: *pensioner, husband: *worker, wife: *pensioner}
+    marital_units: {worker: {members: [worker]}, mother: {members: [mother]}, couple: {members: [husband, wife]}}
+    tax_units: {family: {members: [worker, mother]}, couple: {members: [husband, wife]}}
+    households: {home: {members: [worker, mother], state_code: TX}, house: {members: [husband, wife], state_code: TX}}
+  # The mother's 5,000 leaves 50% * 400 = 200. The wife's 5,000 exceeds 400.
+  output:
+    savers_credit_qualified_contributions: [400.0000, 0.0000, 0.0000, 0.0000]
+    savers_credit: [200.0000, 0.0000]
+
+- name: Worker with a spouse beside a worker with a mother
+  period: 2026
+  input:
+    people: {husband: *worker, wife: *pensioner, worker: *worker, mother: *pensioner}
+    marital_units: {couple: {members: [husband, wife]}, worker: {members: [worker]}, mother: {members: [mother]}}
+    tax_units: {couple: {members: [husband, wife]}, family: {members: [worker, mother]}}
+    households: {house: {members: [husband, wife], state_code: TX}, home: {members: [worker, mother], state_code: TX}}
+  # The same two homes in the other order.
+  output:
+    savers_credit_qualified_contributions: [0.0000, 0.0000, 400.0000, 0.0000]
+    savers_credit: [0.0000, 200.0000]
+
+- name: Insurer annuity beside an employer pension
+  period: 2026
+  input:
+    people:
+      annuitant: &annuitant {age: 60, roth_ira_contributions_desired: 1_500, employment_income: 11_000, taxable_private_pension_income: {2024: 10_000}, savers_credit_other_annuity_income: {2024: 10_000}}
+      retiree: &employer {age: 60, roth_ira_contributions_desired: 1_500, employment_income: 11_000, taxable_private_pension_income: {2024: 10_000}}
+    tax_units: {first: {members: [annuitant]}, second: {members: [retiree]}}
+    households: {first: {members: [annuitant], state_code: TX}, second: {members: [retiree], state_code: TX}}
+  # The annuity cancels the pension in each year, so 1,500 stays. 10,000 exceeds 1,500.
+  output:
+    savers_credit_qualified_contributions: [1_500.0000, 0.0000]
+
+- name: Employer pension beside an insurer annuity
+  period: 2026
+  input:
+    people: {retiree: *employer, annuitant: *annuitant}
+    tax_units: {first: {members: [retiree]}, second: {members: [annuitant]}}
+    households: {first: {members: [retiree], state_code: TX}, second: {members: [annuitant], state_code: TX}}
+  # The same two homes in the other order.
+  output:
+    savers_credit_qualified_contributions: [0.0000, 1_500.0000]

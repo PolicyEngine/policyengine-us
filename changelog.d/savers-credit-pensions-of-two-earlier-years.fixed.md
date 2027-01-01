@@ -1,0 +1,1 @@
+Count employer pensions from the two preceding years for the saver's credit, share them between spouses who file jointly for both the credit year and the year of the payment, and keep excluded annuities indexed with pension income. In 2026, a single filer of 60 with $29,000 of wages, $2,000 saved and a $2,000 pension in 2024 gets $0 instead of $200.
