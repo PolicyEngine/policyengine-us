@@ -123,7 +123,7 @@
   output:
     ca_fera_eligible: false
 
-- name: Case 12, a two-person household at 250% of the poverty line is not eligible in model year 2025.
+- name: Case 12, a two-person household at 250% of the poverty line qualifies from June 2025.
   period: 2025
   input:
     household_size: 2
@@ -132,7 +132,44 @@
     ca_care_eligible: false
     state_code: CA
   output:
-    # The utilities enrolled one- and two-person households from June 1, 2025,
-    # but the yearly eligibility reads the three-person minimum in force on
-    # January 1, 2025.
+    # CPUC draft resolution E-5448, p. 3: applications opened June 1, 2025.
+    # Seven qualifying months make the household eligible for the year.
+    ca_fera_eligible: true
+
+- name: FERA transition, an adult on CARE receives no FERA.
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 30_000
+    tenant_pays_utilities: true
+    pre_subsidy_electricity_expense: 2_400
+  output:
+    ca_care_eligible: true
     ca_fera_eligible: false
+    ca_fera: 0.0000
+
+- name: FERA transition, one adult above 250% of the guideline receives no FERA.
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 60_000
+    tenant_pays_utilities: true
+    pre_subsidy_electricity_expense: 2_400
+  output:
+    ca_care_eligible: false
+    ca_fera_eligible: false
+    ca_fera: 0.0000
+
+- name: FERA transition, one adult with utilities in rent receives no FERA.
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 48_000
+    tenant_pays_utilities: false
+    pre_subsidy_electricity_expense: 2_400
+  output:
+    ca_fera_eligible: false
+    ca_fera: 0.0000

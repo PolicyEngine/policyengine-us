@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class pa_ui_weekly_compensation(Variable):
@@ -33,8 +34,8 @@ class pa_ui_weekly_compensation(Variable):
         rate = person("pa_ui_weekly_benefit_amount", period).astype(int)
         credit_share = int(round(p.credit_rate * 10_000))
         credit = max_(-(-rate * credit_share // 10_000), p.minimum_credit)
-        earnings_cents = np.round(
-            max_(person("pa_ui_gross_weekly_earnings", period), 0) * 100
+        earnings_cents = whole_cents(
+            max_(person("pa_ui_gross_weekly_earnings", period), 0)
         ).astype(int)
         unemployed = earnings_cents < (rate + credit) * 100
         excess = max_(-(-earnings_cents // 100) - credit, 0)

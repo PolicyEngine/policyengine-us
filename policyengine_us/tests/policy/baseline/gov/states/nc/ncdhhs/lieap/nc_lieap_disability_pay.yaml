@@ -1,0 +1,110 @@
+# NC Energy Programs Manual 300.09 B.4.a.iv and 300.12 B, natural gas.
+# $21,000 / 12 = $1,750, above the $1,695 limit. Only the state pension
+# qualifies here for the $85 deduction, leaving $1,665 in the $300 band.
+- name: State disability retirement qualifies for the medical deduction.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    is_permanently_and_totally_disabled: true
+    disability_benefits: 21_000
+    disability_benefits_from_state_or_local_plan: 21_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    nc_lieap_income: 19_980.0000
+    nc_lieap: 300.0000
+
+- name: Temporary pay from a state job still held goes in disability benefits alone.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    is_permanently_and_totally_disabled: true
+    disability_benefits: 21_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    is_usda_disabled: false
+    nc_lieap_income: 21_000.0000
+    nc_lieap: 0.0000
+
+- name: An explicit no corrects temporary pay entered as a state pension.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    is_permanently_and_totally_disabled: true
+    disability_benefits: 21_000
+    disability_benefits_from_state_or_local_plan: 21_000
+    receives_permanent_state_or_local_disability_retirement: false
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    nc_lieap: 0.0000
+
+- name: FERS disability retirement qualifies under USDA rules only.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    is_permanently_and_totally_disabled: true
+    disability_benefits: 21_000
+    disability_benefits_from_federal_plan: 21_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    is_usda_disabled: true
+    nc_lieap: 0.0000
+
+- name: State pension first and unrelated temporary pay second.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    is_permanently_and_totally_disabled: [true, true]
+    disability_benefits: [21_000, 21_000]
+    disability_benefits_from_state_or_local_plan: [21_000, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_000, 1_000]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    is_usda_disabled: [true, false]
+    nc_lieap: [300.0000, 0.0000]
+
+- name: Temporary pay first and unrelated state pension second.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    is_permanently_and_totally_disabled: [true, true]
+    disability_benefits: [21_000, 21_000]
+    disability_benefits_from_state_or_local_plan: [0, 21_000]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_000, 1_000]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    is_usda_disabled: [false, true]
+    nc_lieap: [0.0000, 300.0000]

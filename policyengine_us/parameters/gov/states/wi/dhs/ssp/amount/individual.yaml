@@ -1,7 +1,7 @@
 description: Wisconsin provides this amount as the individual payment under the State Supplementary Payment program.
 values:
   # Unchanged since 1994 (Operations Memo 26-12).
-  2018-01-01: 83.78
+  2017-01-01: 83.78
   2026-05-01: 92.16
 
 metadata:
@@ -9,6 +9,10 @@ metadata:
   period: month
   label: Wisconsin SSP individual payment amount
   reference:
+    - title: SSA State Assistance Programs for SSI Recipients, Wisconsin Table 1 (2011)
+      href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/wi.html
+    - title: Wisconsin Medicaid Eligibility Handbook 39.4.1, Release 17-01
+      href: https://www.emhandbooks.wisconsin.gov/meh-ebd/history/17-01/17-01_39.4.htm
     - title: Wisconsin DMS Operations Memo 26-12, Increase to SSI State Supplementary Payments
       href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-12.pdf#page=2
     - title: Wisconsin Medicaid Eligibility Handbook 39.4.1, Release 18-01 (2018 SSI payment level with the state supplement, $833.78 and $1,257.05)

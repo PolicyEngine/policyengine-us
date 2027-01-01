@@ -130,7 +130,7 @@
       "2026-01": [132, 244, 244, 0]
       "2026": [1584, 2928, 2928, 0]
 
-- name: Only included children qualify and pregnancy month six qualifies in January alone
+- name: A parent whose only child gets SSI qualifies alone, with or without a pregnancy
   period: 2026
   input:
     people:
@@ -160,8 +160,10 @@
       couple: {members: [couple_parent, couple_spouse], state_code: LA}
   output:
     la_fitap:
-      "2026-01": [0, 244, 376, 0]
-      "2026": [0, 244, 4512, 0]
+      # C-122-FITAP lets either parent qualify all year regardless of pregnancy.
+      # 12 x $244, the grant for one person, is $2,928.
+      "2026-01": [244, 244, 376, 0]
+      "2026": [2928, 2928, 4512, 0]
 
 - name: SSI alone and ordinary wages and rent retain their grants
   period: 2026

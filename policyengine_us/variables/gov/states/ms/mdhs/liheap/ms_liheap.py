@@ -118,6 +118,25 @@ class ms_liheap(Variable):
             min_(rent_energy_amount, max_(rent_energy_room, 0)),
             0,
         )
+        if period.start.year >= 2026:
+            subsidized = spm_unit(
+                "receives_housing_assistance", period
+            ) | spm_unit.household("is_in_public_housing", period)
+            # Rule 6.1 A reserves landlord evidence for unsubsidized renters
+            # in this model. Subsidized households get only their own bills paid.
+            rent_energy_payment = where(subsidized, 0, rent_energy_payment)
+            # With a separate heating fuel bill and no electric bill, treat
+            # an itemized energy charge in the rent as electricity.
+            electricity_in_rent = (
+                ~heat_in_rent
+                & ~subsidized
+                & receives_electric_column
+                & (heating_payment > 0)
+                & (electricity == 0)
+            )
+            rent_energy_payment = where(
+                electricity_in_rent, min_(electric_cap, itemized), rent_energy_payment
+            )
         # FY2026 source gaps (sizes 11/15 and upper ranges for 10/18/20) and
         # sizes above 20 also return zero as coverage gaps, not legal
         # ineligibility. The FY2027 matrix has no gaps through size 20.

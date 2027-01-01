@@ -7,7 +7,7 @@ metadata:
   period: year
   label: Hawaii CCAP co-payment rate by FPG ratio
   reference:
-    # The model uses this approximation through August 2021. It borrows
+    # January 2020 through August 2021 uses this approximation. It borrows
     # Exhibit II percentages. The predecessor's Exhibit III uses different
     # dollar thresholds and rates up to 90%.
     - title: HAR 17-798.2-14(b) and Exhibit III, pages 29 and 52

@@ -1,0 +1,326 @@
+# Becker County family child care, DHS-6441F p. 6, 36 hours a week for each
+# child: $205 for a baby plus $190 from age 2 is $395 x 52 = $20,540, below the
+# $36,000 bill. DHS-6413 gives no copay at $15,000. Minn. R. 3400.0040, subp. 5
+# asks every parent, so an inactive father (0 < 20 hours) leaves no aid.
+
+- name: Both separate filers count both children and each child names one parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The father works 0 < 20 hours.
+      pairMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      pairBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      pairSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      pairFather: {age: 34, own_children_in_household: 2, person_id: 2}
+    marital_units:
+      pairMother: {members: [pairMother]}
+      pairBaby: {members: [pairBaby]}
+      pairSibling: {members: [pairSibling]}
+      pairFather: {members: [pairFather]}
+    tax_units:
+      pair: {members: [pairMother, pairBaby, pairSibling]}
+      pairFather: {members: [pairFather]}
+    spm_units:
+      pair: {members: [pairMother, pairBaby, pairSibling, pairFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+    households:
+      pair: {members: [pairMother, pairBaby, pairSibling, pairFather], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_activity_eligible: {2026-01: [false]}
+    mn_child_care_subsidies: [0]
+
+- name: A grandmother who counts only the mother stays out of the activity test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Her one own child is the mother.
+      grandmotherMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      grandmotherBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      grandmotherSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      grandmotherGrandmother: {age: 55, own_children_in_household: 1, person_id: 2}
+    marital_units:
+      grandmotherMother: {members: [grandmotherMother]}
+      grandmotherBaby: {members: [grandmotherBaby]}
+      grandmotherSibling: {members: [grandmotherSibling]}
+      grandmotherGrandmother: {members: [grandmotherGrandmother]}
+    tax_units:
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling]}
+      grandmotherGrandmother: {members: [grandmotherGrandmother]}
+    spm_units:
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling, grandmotherGrandmother], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+    households:
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling, grandmotherGrandmother], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_activity_eligible: {2026-01: [true]}
+    mn_child_care_subsidies: [20540]
+
+- name: Counts of every child at home complete the parent links.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The father works 0 < 20 hours.
+      pairMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      pairBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      pairSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      pairFather: {age: 34, own_children_in_household: 2, person_id: 2}
+      # Both parents work 20 hours. $20,540 - 26 x $2 for $26,000.
+      workingMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      workingBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      workingSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      workingFather: {age: 34, own_children_in_household: 2, employment_income: 11_000, weekly_hours_worked_before_lsr: 20, person_id: 2}
+      # Her one own child is the mother.
+      grandmotherMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      grandmotherBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      grandmotherSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      grandmotherGrandmother: {age: 55, own_children_in_household: 1, person_id: 2}
+      # The friend reports no child.
+      friendMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      friendBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      friendSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      friendFriend: {age: 34, own_children_in_household: 0, person_id: 2}
+      # Her two own children are the mother and the uncle.
+      uncleMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      uncleBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      uncleSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      uncleGrandmother: {age: 55, own_children_in_household: 2, person_id: 2}
+      uncleUncle: {age: 25, own_children_in_household: 0, person_id: 5}
+      # At 50 he can count the mother as a child, but not both others.
+      olderMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      olderBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      olderSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      olderFather: {age: 50, own_children_in_household: 2, person_id: 2}
+      # The older child is past the age for care, and the father counts both.
+      teenMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      teenBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      teenTeen: {age: 14, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1}
+      teenFather: {age: 34, own_children_in_household: 2, person_id: 2}
+      # Three children, and the father counts all of them.
+      threeMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 3, person_id: 1}
+      threeBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      threeToddler: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      threeSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1}
+      threeFather: {age: 34, own_children_in_household: 3, person_id: 2}
+      # The children name both parents.
+      namedMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      namedBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      namedSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      namedFather: {age: 34, own_children_in_household: 2, person_id: 2}
+    marital_units:
+      pairMother: {members: [pairMother]}
+      pairBaby: {members: [pairBaby]}
+      pairSibling: {members: [pairSibling]}
+      pairFather: {members: [pairFather]}
+      workingMother: {members: [workingMother]}
+      workingBaby: {members: [workingBaby]}
+      workingSibling: {members: [workingSibling]}
+      workingFather: {members: [workingFather]}
+      grandmotherMother: {members: [grandmotherMother]}
+      grandmotherBaby: {members: [grandmotherBaby]}
+      grandmotherSibling: {members: [grandmotherSibling]}
+      grandmotherGrandmother: {members: [grandmotherGrandmother]}
+      friendMother: {members: [friendMother]}
+      friendBaby: {members: [friendBaby]}
+      friendSibling: {members: [friendSibling]}
+      friendFriend: {members: [friendFriend]}
+      uncleMother: {members: [uncleMother]}
+      uncleBaby: {members: [uncleBaby]}
+      uncleSibling: {members: [uncleSibling]}
+      uncleGrandmother: {members: [uncleGrandmother]}
+      uncleUncle: {members: [uncleUncle]}
+      olderMother: {members: [olderMother]}
+      olderBaby: {members: [olderBaby]}
+      olderSibling: {members: [olderSibling]}
+      olderFather: {members: [olderFather]}
+      teenMother: {members: [teenMother]}
+      teenBaby: {members: [teenBaby]}
+      teenTeen: {members: [teenTeen]}
+      teenFather: {members: [teenFather]}
+      threeMother: {members: [threeMother]}
+      threeBaby: {members: [threeBaby]}
+      threeToddler: {members: [threeToddler]}
+      threeSibling: {members: [threeSibling]}
+      threeFather: {members: [threeFather]}
+      namedMother: {members: [namedMother]}
+      namedBaby: {members: [namedBaby]}
+      namedSibling: {members: [namedSibling]}
+      namedFather: {members: [namedFather]}
+    tax_units:
+      pair: {members: [pairMother, pairBaby, pairSibling]}
+      pairFather: {members: [pairFather]}
+      working: {members: [workingMother, workingBaby, workingSibling]}
+      workingFather: {members: [workingFather]}
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling]}
+      grandmotherGrandmother: {members: [grandmotherGrandmother]}
+      friend: {members: [friendMother, friendBaby, friendSibling]}
+      friendFriend: {members: [friendFriend]}
+      uncle: {members: [uncleMother, uncleBaby, uncleSibling]}
+      uncleGrandmother: {members: [uncleGrandmother]}
+      uncleUncle: {members: [uncleUncle]}
+      older: {members: [olderMother, olderBaby, olderSibling]}
+      olderFather: {members: [olderFather]}
+      teen: {members: [teenMother, teenBaby, teenTeen]}
+      teenFather: {members: [teenFather]}
+      three: {members: [threeMother, threeBaby, threeToddler, threeSibling]}
+      threeFather: {members: [threeFather]}
+      named: {members: [namedMother, namedBaby, namedSibling]}
+      namedFather: {members: [namedFather]}
+    spm_units:
+      pair: {members: [pairMother, pairBaby, pairSibling, pairFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      working: {members: [workingMother, workingBaby, workingSibling, workingFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling, grandmotherGrandmother], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      friend: {members: [friendMother, friendBaby, friendSibling, friendFriend], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      uncle: {members: [uncleMother, uncleBaby, uncleSibling, uncleGrandmother, uncleUncle], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      older: {members: [olderMother, olderBaby, olderSibling, olderFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      teen: {members: [teenMother, teenBaby, teenTeen, teenFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      three: {members: [threeMother, threeBaby, threeToddler, threeSibling, threeFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      named: {members: [namedMother, namedBaby, namedSibling, namedFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+    households:
+      pair: {members: [pairMother, pairBaby, pairSibling, pairFather], state_code: MN, county: BECKER_COUNTY_MN}
+      working: {members: [workingMother, workingBaby, workingSibling, workingFather], state_code: MN, county: BECKER_COUNTY_MN}
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling, grandmotherGrandmother], state_code: MN, county: BECKER_COUNTY_MN}
+      friend: {members: [friendMother, friendBaby, friendSibling, friendFriend], state_code: MN, county: BECKER_COUNTY_MN}
+      uncle: {members: [uncleMother, uncleBaby, uncleSibling, uncleGrandmother, uncleUncle], state_code: MN, county: BECKER_COUNTY_MN}
+      older: {members: [olderMother, olderBaby, olderSibling, olderFather], state_code: MN, county: BECKER_COUNTY_MN}
+      teen: {members: [teenMother, teenBaby, teenTeen, teenFather], state_code: MN, county: BECKER_COUNTY_MN}
+      three: {members: [threeMother, threeBaby, threeToddler, threeSibling, threeFather], state_code: MN, county: BECKER_COUNTY_MN}
+      named: {members: [namedMother, namedBaby, namedSibling, namedFather], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_activity_eligible: {2026-01: [false, true, true, true, true, false, false, false, false]}
+    mn_child_care_subsidies: [0, 20488, 20540, 20540, 20540, 0, 0, 0, 0]
+
+- name: Counts of every child at home complete the parent links in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The children name both parents.
+      namedMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      namedBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      namedSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      namedFather: {age: 34, own_children_in_household: 2, person_id: 2}
+      # Three children, and the father counts all of them.
+      threeMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 3, person_id: 1}
+      threeBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      threeToddler: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      threeSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 5, parent_1_id: 1}
+      threeFather: {age: 34, own_children_in_household: 3, person_id: 2}
+      # The older child is past the age for care, and the father counts both.
+      teenMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      teenBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      teenTeen: {age: 14, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1}
+      teenFather: {age: 34, own_children_in_household: 2, person_id: 2}
+      # At 50 he can count the mother as a child, but not both others.
+      olderMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      olderBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      olderSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      olderFather: {age: 50, own_children_in_household: 2, person_id: 2}
+      # Her two own children are the mother and the uncle.
+      uncleMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      uncleBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      uncleSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      uncleGrandmother: {age: 55, own_children_in_household: 2, person_id: 2}
+      uncleUncle: {age: 25, own_children_in_household: 0, person_id: 5}
+      # The friend reports no child.
+      friendMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      friendBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      friendSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      friendFriend: {age: 34, own_children_in_household: 0, person_id: 2}
+      # Her one own child is the mother.
+      grandmotherMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      grandmotherBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      grandmotherSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      grandmotherGrandmother: {age: 55, own_children_in_household: 1, person_id: 2}
+      # Both parents work 20 hours. $20,540 - 26 x $2 for $26,000.
+      workingMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      workingBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      workingSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      workingFather: {age: 34, own_children_in_household: 2, employment_income: 11_000, weekly_hours_worked_before_lsr: 20, person_id: 2}
+      # The father works 0 < 20 hours.
+      pairMother: {age: 35, employment_income: 15_000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2, person_id: 1}
+      pairBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 3, parent_1_id: 1}
+      pairSibling: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 36, mn_ccap_provider_type: FAMILY_CHILD_CARE, person_id: 4, parent_1_id: 1}
+      pairFather: {age: 34, own_children_in_household: 2, person_id: 2}
+    marital_units:
+      namedMother: {members: [namedMother]}
+      namedBaby: {members: [namedBaby]}
+      namedSibling: {members: [namedSibling]}
+      namedFather: {members: [namedFather]}
+      threeMother: {members: [threeMother]}
+      threeBaby: {members: [threeBaby]}
+      threeToddler: {members: [threeToddler]}
+      threeSibling: {members: [threeSibling]}
+      threeFather: {members: [threeFather]}
+      teenMother: {members: [teenMother]}
+      teenBaby: {members: [teenBaby]}
+      teenTeen: {members: [teenTeen]}
+      teenFather: {members: [teenFather]}
+      olderMother: {members: [olderMother]}
+      olderBaby: {members: [olderBaby]}
+      olderSibling: {members: [olderSibling]}
+      olderFather: {members: [olderFather]}
+      uncleMother: {members: [uncleMother]}
+      uncleBaby: {members: [uncleBaby]}
+      uncleSibling: {members: [uncleSibling]}
+      uncleGrandmother: {members: [uncleGrandmother]}
+      uncleUncle: {members: [uncleUncle]}
+      friendMother: {members: [friendMother]}
+      friendBaby: {members: [friendBaby]}
+      friendSibling: {members: [friendSibling]}
+      friendFriend: {members: [friendFriend]}
+      grandmotherMother: {members: [grandmotherMother]}
+      grandmotherBaby: {members: [grandmotherBaby]}
+      grandmotherSibling: {members: [grandmotherSibling]}
+      grandmotherGrandmother: {members: [grandmotherGrandmother]}
+      workingMother: {members: [workingMother]}
+      workingBaby: {members: [workingBaby]}
+      workingSibling: {members: [workingSibling]}
+      workingFather: {members: [workingFather]}
+      pairMother: {members: [pairMother]}
+      pairBaby: {members: [pairBaby]}
+      pairSibling: {members: [pairSibling]}
+      pairFather: {members: [pairFather]}
+    tax_units:
+      named: {members: [namedMother, namedBaby, namedSibling]}
+      namedFather: {members: [namedFather]}
+      three: {members: [threeMother, threeBaby, threeToddler, threeSibling]}
+      threeFather: {members: [threeFather]}
+      teen: {members: [teenMother, teenBaby, teenTeen]}
+      teenFather: {members: [teenFather]}
+      older: {members: [olderMother, olderBaby, olderSibling]}
+      olderFather: {members: [olderFather]}
+      uncle: {members: [uncleMother, uncleBaby, uncleSibling]}
+      uncleGrandmother: {members: [uncleGrandmother]}
+      uncleUncle: {members: [uncleUncle]}
+      friend: {members: [friendMother, friendBaby, friendSibling]}
+      friendFriend: {members: [friendFriend]}
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling]}
+      grandmotherGrandmother: {members: [grandmotherGrandmother]}
+      working: {members: [workingMother, workingBaby, workingSibling]}
+      workingFather: {members: [workingFather]}
+      pair: {members: [pairMother, pairBaby, pairSibling]}
+      pairFather: {members: [pairFather]}
+    spm_units:
+      named: {members: [namedMother, namedBaby, namedSibling, namedFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      three: {members: [threeMother, threeBaby, threeToddler, threeSibling, threeFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      teen: {members: [teenMother, teenBaby, teenTeen, teenFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      older: {members: [olderMother, olderBaby, olderSibling, olderFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      uncle: {members: [uncleMother, uncleBaby, uncleSibling, uncleGrandmother, uncleUncle], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      friend: {members: [friendMother, friendBaby, friendSibling, friendFriend], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling, grandmotherGrandmother], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      working: {members: [workingMother, workingBaby, workingSibling, workingFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      pair: {members: [pairMother, pairBaby, pairSibling, pairFather], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+    households:
+      named: {members: [namedMother, namedBaby, namedSibling, namedFather], state_code: MN, county: BECKER_COUNTY_MN}
+      three: {members: [threeMother, threeBaby, threeToddler, threeSibling, threeFather], state_code: MN, county: BECKER_COUNTY_MN}
+      teen: {members: [teenMother, teenBaby, teenTeen, teenFather], state_code: MN, county: BECKER_COUNTY_MN}
+      older: {members: [olderMother, olderBaby, olderSibling, olderFather], state_code: MN, county: BECKER_COUNTY_MN}
+      uncle: {members: [uncleMother, uncleBaby, uncleSibling, uncleGrandmother, uncleUncle], state_code: MN, county: BECKER_COUNTY_MN}
+      friend: {members: [friendMother, friendBaby, friendSibling, friendFriend], state_code: MN, county: BECKER_COUNTY_MN}
+      grandmother: {members: [grandmotherMother, grandmotherBaby, grandmotherSibling, grandmotherGrandmother], state_code: MN, county: BECKER_COUNTY_MN}
+      working: {members: [workingMother, workingBaby, workingSibling, workingFather], state_code: MN, county: BECKER_COUNTY_MN}
+      pair: {members: [pairMother, pairBaby, pairSibling, pairFather], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_activity_eligible: {2026-01: [false, false, false, false, true, true, true, true, false]}
+    mn_child_care_subsidies: [0, 0, 0, 0, 20540, 20540, 20540, 20488, 0]
