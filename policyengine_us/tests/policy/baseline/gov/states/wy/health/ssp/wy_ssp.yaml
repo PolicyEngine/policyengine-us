@@ -575,3 +575,85 @@
       second: {members: [yearly], state_code: WY}
   output:
     wy_ssp: [240, 0]
+
+- name: Wyoming spouse eligibility - one eligible senior with an undocumented spouse
+  period: 2019-01
+  input:
+    people:
+      senior: {age: 71}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+    marital_units:
+      pair: {members: [senior, spouse]}
+    tax_units:
+      unit: {members: [senior, spouse]}
+    households:
+      home: {members: [senior, spouse], state_code: WY}
+  output:
+    # 2018 HB0001, Section 048, footnote 2(a). One individual at $25.
+    wy_ssp: [25.0000, 0.0000]
+
+- name: Wyoming spouse eligibility - one eligible senior beside two eligible spouses
+  period: 2019-01
+  input:
+    people:
+      senior: {age: 71}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+      first: {age: 71}
+      second: {age: 69}
+    marital_units:
+      mixed: {members: [senior, spouse]}
+      both: {members: [first, second]}
+    tax_units:
+      unit1: {members: [senior, spouse]}
+      unit2: {members: [first, second]}
+    households:
+      home1: {members: [senior, spouse], state_code: WY}
+      home2: {members: [first, second], state_code: WY}
+  output:
+    # One individual at $25 and two eligible spouses at $27.80 each.
+    wy_ssp: [25.0000, 0.0000, 27.8000, 27.8000]
+
+- name: Wyoming spouse eligibility - two eligible spouses before one eligible senior
+  period: 2019-01
+  input:
+    people:
+      first: {age: 71}
+      second: {age: 69}
+      senior: {age: 71}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+    marital_units:
+      both: {members: [first, second]}
+      mixed: {members: [senior, spouse]}
+    tax_units:
+      unit2: {members: [first, second]}
+      unit1: {members: [senior, spouse]}
+    households:
+      home2: {members: [first, second], state_code: WY}
+      home1: {members: [senior, spouse], state_code: WY}
+  output:
+    # Two spouses at $27.80 each, then one individual at $25.
+    wy_ssp: [27.8000, 27.8000, 25.0000, 0.0000]
+
+- name: Wyoming spouse eligibility - hosted senior with a January zero beside an undated winner
+  period: 2019-01
+  input:
+    people:
+      senior:
+        age: 71
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        gambling_winnings: {2019: 12}
+        wy_ssp_monthly_gambling_winnings: {2019-01: 0}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+      winner: {age: 71, gambling_winnings: {2019: 12}}
+    marital_units:
+      mixed: {members: [senior, spouse]}
+      single: {members: [winner]}
+    tax_units:
+      unit1: {members: [senior, spouse]}
+      unit2: {members: [winner]}
+    households:
+      home1: {members: [senior, spouse], state_code: WY}
+      home2: {members: [winner], state_code: WY}
+  output:
+    # Hosted individual gets $28.72. Only the winner has $12 / 12 = $1.
+    wy_ssp: [28.7200, 0.0000, 0.0000]

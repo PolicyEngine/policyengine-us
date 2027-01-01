@@ -28,6 +28,12 @@ class wy_ssp(Variable):
         arrangement = person("ssi_federal_living_arrangement", period)
         categories = arrangement.possible_values
         couple = person("ssi_couple_computation_applies", period)
+        # From the 2016 appropriation, the per-spouse rate requires an
+        # SSI-eligible spouse. Preserve the estimate for an unknown spouse.
+        if period.start >= (2016, 7, 1):
+            spouse = person("ssi_co_resident_spouse_index", period.this_year)
+            eligible = person("is_ssi_eligible", period)
+            couple = couple & ((spouse < 0) | eligible[np.maximum(spouse, 0)])
         # The budgets specify amounts per spouse, not per couple. For codes
         # C and D they give no separate rate, so retain the prior estimate.
         return select(

@@ -1,0 +1,1 @@
+Wyoming now pays the individual SSI supplement when a recipient's spouse is ineligible for SSI from July 2016 through June 2021. For a full year, that changes $333.60 to $300 in the recipient's own household and $366.84 to $344.64 in another person's household.
