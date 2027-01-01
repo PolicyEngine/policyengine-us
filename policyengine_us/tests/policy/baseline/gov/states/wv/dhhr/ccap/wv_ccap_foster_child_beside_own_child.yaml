@@ -1,0 +1,180 @@
+# Manual §§3.2.4.3-4 and Appendix A. Each place costs min(8,520 / 12, 20 x 38) = $710.
+- name: One foster child beside an own child above the family limit.
+  period: 2026
+  input: &home
+    people: &high
+      parent: &parent {person_id: 1, age: 45, employment_income: 60_000, weekly_hours_worked_before_lsr: 40}
+      own: &own
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+      foster: &foster {<<: *own, person_id: 3, is_in_foster_care: true}
+    tax_units: &three {unit: {members: [parent, own, foster]}}
+    spm_units: *three
+    households: {home: {members: [parent, own, foster], state_code: WV}}
+  # $5,000 > $3,151 for two. Only the foster child gets 12 x $710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Two foster children beside an own child above the family limit.
+  period: 2026
+  input:
+    people: {<<: *high, second: {<<: *foster, person_id: 4}}
+    tax_units: &four {unit: {members: [parent, own, foster, second]}}
+    spm_units: *four
+    households: {home: {members: [parent, own, foster, second], state_code: WV}}
+  # $5,000 > $3,151. Both foster children qualify, 2 x 12 x $710.
+  output: {wv_ccap: 17_040.0000}
+
+- name: Only the own child owes a fee.
+  period: 2026
+  input:
+    <<: *home
+    people: &low
+      <<: *high
+      parent: &worker {<<: *parent, employment_income: 30_000}
+  # $2,500 for two. 8,520 + 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 15_300.0000}
+
+- name: Own family exactly at the two-person limit.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *high, parent: {<<: *parent, employment_income: 37_812}}
+  # $3,151 qualifies. 8,520 + 12 x (710 - 20 x 9.25).
+  output: {wv_ccap: 14_820.0000}
+
+- name: Own family one dollar over the monthly limit.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *high, parent: {<<: *parent, employment_income: 37_824}}
+  # $3,152 > $3,151. Foster child alone gets 12 x $710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Foster child alone attends below the parents' income limit.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *low, own: &absent {<<: *own, childcare_attending_days_per_month: 0}}
+  # Foster income $0, fee $0. 12 x $710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Foster child alone attends above the parents' income limit.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *high, own: *absent}
+  # Exclude $5,000 of parental earnings. 12 x $710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Foster child stays home while own child attends.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *low, foster: {<<: *foster, childcare_attending_days_per_month: 0}}
+  # Existing limitation: $2,500 < $3,981 for three and fee still waived. 12 x $710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: Neither child qualifies without parental activity.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *high, parent: {<<: *parent, employment_income: 0, weekly_hours_worked_before_lsr: 0}}
+  # Zero hours fails §3.2.4.4. 12 x ($0 + $0).
+  output: {wv_ccap: 0.0000}
+
+- name: Foster income does not raise the own family's fee.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *low, foster: {<<: *foster, social_security: 12_000}}
+  # $1,000 < $2,322. 8,520 + 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 15_300.0000}
+
+- name: Foster income exactly at the one-person limit.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *low, foster: {<<: *foster, social_security: 27_864}}
+  # 27,864 / 12 = 2,322 qualifies. 8,520 + 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 15_300.0000}
+
+- name: Foster income one dollar over the monthly limit.
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *low, foster: {<<: *foster, social_security: 27_876}}
+  # $2,323 > $2,322. Own child alone gets 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 6_780.0000}
+
+- name: September precedes the family rules.
+  period: 2024-09
+  input: &boundary
+    people:
+      parent: {person_id: {2024: 1}, age: {2024: 45}, employment_income: {2024: 60_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      own: &own_2024
+        person_id: {2024: 2}
+        age: {2024: 4}
+        is_tax_unit_dependent: {2024: true}
+        immigration_status: {2024: CITIZEN}
+        wv_ccap_provider_type: {2024: CENTER}
+        wv_ccap_quality_tier: {2024: TIER_II}
+        childcare_attending_days_per_month: {2024: 20}
+        pre_subsidy_childcare_expenses: {2024: 8_520}
+      foster: {<<: *own_2024, person_id: {2024: 3}, is_in_foster_care: {2024: true}}
+    tax_units: *three
+    spm_units: *three
+    households: {home: {members: [parent, own, foster], state_code: {2024: WV}}}
+  # Before October the starting case pays $0 for both places.
+  output: {wv_ccap: 0.0000}
+
+- name: October separates the foster child.
+  period: 2024-10
+  input: *boundary
+  # $5,000 > $3,151. One foster place at 8,520 / 12.
+  output: {wv_ccap: 710.0000}
+
+- name: High income, lower income and own child only in separate households.
+  period: 2026
+  input:
+    people:
+      <<: *high
+      p: &p {<<: *worker, person_id: 4}
+      c: &c {<<: *own, person_id: 5}
+      f: &f {<<: *foster, person_id: 6}
+      mother: &mother {<<: *worker, person_id: 7}
+      child: &child {<<: *own, person_id: 8}
+    tax_units: &forward
+      a: &a {members: [parent, own, foster]}
+      b: &b {members: [p, c, f]}
+      c: &single {members: [mother, child]}
+    spm_units: *forward
+    households:
+      a: &first {<<: *a, state_code: WV}
+      b: &second {<<: *b, state_code: WV}
+      c: &third {<<: *single, state_code: WV}
+  # 12 x 710, 12 x (710 + 565), 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: [8_520.0000, 15_300.0000, 6_780.0000]}
+
+- name: Own child only, lower income and high income in reverse order.
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *child
+      p: *p
+      c: *c
+      f: *f
+      parent: *parent
+      own: *own
+      foster: *foster
+    tax_units: &reverse {a: *single, b: *b, c: *a}
+    spm_units: *reverse
+    households: {a: *third, b: *second, c: *first}
+  # 12 x (710 - 20 x 7.25), 12 x (565 + 710), 12 x 710.
+  output: {wv_ccap: [6_780.0000, 15_300.0000, 8_520.0000]}

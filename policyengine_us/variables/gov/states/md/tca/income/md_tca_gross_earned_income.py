@@ -34,7 +34,11 @@ class md_tca_gross_earned_income(Variable):
             & ~person.spm_unit.any(parent)
         )
         child = child_by_age_or_school(person, year, p) & ~(parent | minor_parent)
-        excluded = child | (person("ssi", period) > 0)
+        excluded = (
+            child
+            | (person("ssi", period) > 0)
+            | person("md_tca_excluded_adult_child", period)
+        )
         wages, business = earnings_in_cents(person, period, parameters)
         annual = wages + business
         # A direct monthly total has no reliable breakdown. Zero can be padding.
@@ -47,7 +51,11 @@ class md_tca_gross_earned_income(Variable):
                     person.simulation, gross, month
                 ):
                     reported |= person(gross, month) != 0
-            annual = where(reported, annual_cents(monthly) * MONTHS_IN_YEAR, annual)
+            # A yearly entry arrives as twelve float32 twelfths. Restore whole
+            # cents before dropping cents so a whole dollar isn't lost.
+            annual = where(
+                reported, np.round(annual_cents(monthly) * MONTHS_IN_YEAR), annual
+            )
         return where(excluded, 0, budget_earnings(annual, p))
 
 

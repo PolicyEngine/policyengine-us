@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.meets_medically_needy_limits_without_part_b_premium import (
     premium_in_expenses,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    yearly_federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     spouses_split_by_facility,
 )
@@ -53,8 +56,8 @@ class has_aged_or_disabled_medicaid_besides_msp(Variable):
             eligible = eligible | person(
                 "meets_medically_needy_limits_without_part_b_premium", period
             )
-        return eligible & person(
-            "is_federal_medicaid_immigration_status_eligible", period
+        return eligible & yearly_federal_medicaid_immigration_status_eligible(
+            person, period, parameters
         )
 
 
