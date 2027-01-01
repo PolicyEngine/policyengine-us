@@ -1,1 +1,0 @@
-Under Ohio's optional refundable earned income credit, a 2024 grandparent with two children now sees the full $1,343.74 credit reported instead of $0. In 2024, a joint filing couple with wages of $43,500 and $6,000, one child and $1,000 of qualifying tuition now receives a $703.96 tuition credit instead of $392.15, yielding a $311.81 refund instead of $0.

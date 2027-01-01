@@ -1,3 +1,12 @@
+## [2.305.9] - 2027-01-01
+
+### Fixed
+
+- Fixed Alaska Adult Public Assistance taking the 7.65% deduction from self-employment profit twice when partial monthly earnings clearly reflect net income or match the annual net average. In 2026, a recipient with $12,000 in December wages, $33,360 in profit and $1,440 in Social Security who enters net earnings of $2,567.33 for each month from January to November now receives $55 instead of $1,221. Partial entries above monthly gross profit can still look gross. For example, with $12,000 in wages, $19,212 in profit and $1,440 in pension income, entering only $1,978.53 for July through December still gives $2,160. Enter all twelve months of net earnings to get $1,794 for that schedule.
+- Under Ohio's optional refundable earned income credit, a 2024 grandparent with two children now sees the full $1,343.74 credit reported instead of $0. In 2024, a joint filing couple with wages of $43,500 and $6,000, one child and $1,000 of qualifying tuition now receives a $703.96 tuition credit instead of $392.15, yielding a $311.81 refund instead of $0.
+- Use earned income for Washington's Working Families Tax Credit income limit from tax year 2028 so that pensions and unemployment benefits do not disqualify otherwise eligible workers.
+
+
 ## [2.305.8] - 2027-01-01
 
 ### Fixed
