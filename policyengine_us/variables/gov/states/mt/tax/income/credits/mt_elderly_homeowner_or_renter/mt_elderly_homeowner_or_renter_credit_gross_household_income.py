@@ -283,6 +283,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
             + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security
             + losses
+            + head * person.tax_unit("net_operating_loss_deduction", period)
             + excluded_foreign_income
             + lost_capital_gains
         )

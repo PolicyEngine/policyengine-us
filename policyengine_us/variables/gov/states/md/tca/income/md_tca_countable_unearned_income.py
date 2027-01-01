@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
+    entered as has_own_entry,
+)
 
 
 class md_tca_countable_unearned_income(Variable):
@@ -51,8 +54,10 @@ def countable_unearned(spm_unit, period, parameters, on_ssi, outside):
     student = person("is_in_secondary_school", year) & (
         person("age", year) < p.child_student_age_limit
     )
-    child = (person("is_child", year) | student) & ~person(
-        "is_tax_unit_head_or_spouse", year
+    child = (
+        (person("is_child", year) | student)
+        & ~person("is_tax_unit_head_or_spouse", year)
+        & ~person("md_tca_excluded_adult_child", period)
     )
     children = spm_unit.sum(child & ~outside)
     ambiguous = spm_unit.any(child & outside)
@@ -67,9 +72,14 @@ def countable_unearned(spm_unit, period, parameters, on_ssi, outside):
 
 def child_by_age_or_school(person, year, p):
     # Expected graduation during the year the student turns 19 is unknown.
+    # A pupil without an entry for full-time school counts as full time. An
+    # entry for somebody else makes is_full_time_student false for that pupil.
+    full_time = person("is_full_time_student", year) | ~has_own_entry(
+        person, "is_full_time_student", year
+    )
     student = (
         person("is_in_secondary_school", year)
-        & person("is_full_time_student", year)
+        & full_time
         & (person("age", year) < p.child_student_age_limit)
     )
     return person("is_child", year) | student
@@ -117,5 +127,8 @@ def monthly_unearned(person, period, parameters):
                 reported |= person(gross, month) != 0
         total = where(reported, np.trunc(entered), total)
         support = where(reported, max_(0, min_(support, total)), support)
+    include = ~person("md_tca_excluded_adult_child", period)
+    total = where(include, total, 0)
+    support = where(include, support, 0)
     adult_support = support * ~child
     return total - adult_support, adult_support, support * child

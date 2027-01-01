@@ -436,3 +436,68 @@
     # An extra annual cent puts the deficit below $88 (KEESM 7402).
     ks_tanf_maximum_benefit: [881, 881, 881]
     ks_tanf: [88, 88, 87]
+
+- name: KS counts support held by a parent on SSI for a child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: KS}
+  output:
+    # $13,200 / 12 = $1,100 fails the income test even before removing assigned support.
+    tanf_child_support_income: [0, 13_200]
+    ks_tanf: 0
+
+- name: KS counts the same support paid directly to the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: KS}
+  output:
+    # $13,200 / 12 = $1,100 fails the income test even before removing assigned support.
+    tanf_child_support_income: [0, 13_200]
+    ks_tanf: 0
+
+- name: KS counts support once when neither family member receives SSI.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 34, child_support_received: 1_200}
+      child: {age: 12, child_support_for_beneficiary: 1_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    # KEESM 6220 removes assigned support for payment. $309 - ($100 - $100) = $309.
+    ks_tanf: 309

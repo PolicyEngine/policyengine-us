@@ -347,7 +347,7 @@
     # ($1,000 − $85)/2 = $457.50 in a separate one-person PAA budget.
     md_paa_countable_income: [0, 457.50]
 
-- name: MD excludes student wages despite a spouse's $2400 farm loss.
+- name: MD counts student wages in full beside a spouse's $2400 farm loss.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -370,10 +370,10 @@
         members: [applicant, spouse]
         state_code: MD
   output:
-    # All twelve $800 months fit within the $9,730 annual exclusion.
-    md_paa_countable_income: [0, 0]
+    # COMAR 07.03.07.08 has no student exclusion: 12 * ($800 - $85) / 2 = $4,290.
+    md_paa_countable_income: [4_290, 0]
 
-- name: MD excludes student wages despite a spouse's $4800 farm loss.
+- name: MD counts student wages in full beside a spouse's $4800 farm loss.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -396,5 +396,5 @@
         members: [applicant, spouse]
         state_code: MD
   output:
-    # All twelve $800 months fit within the $9,730 annual exclusion.
-    md_paa_countable_income: [0, 0]
+    # COMAR 07.03.07.08 has no student exclusion: 12 * ($800 - $85) / 2 = $4,290.
+    md_paa_countable_income: [4_290, 0]
