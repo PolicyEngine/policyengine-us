@@ -44,10 +44,19 @@ def parent_activity(person, period, parameters):
     year = period.this_year
     p = parameters(period).gov.states.va.dss.ccsp.activity
     student = person("is_full_time_student", year)
+    unanswered = np.ones(person.count, dtype=bool)
+    if has_input_for_period(person.simulation, "is_full_time_student", year):
+        unanswered = ~entered_by_person(person, "is_full_time_student", year)
+        # Core stores false for everybody without an entry once one person has
+        # one. Work their answer out from the variable's own sources.
+        attends = (
+            person("is_full_time_college_student", year)
+            | person("is_in_k12_school", year)
+            | person("is_in_secondary_school", year)
+        )
+        student = np.where(unanswered, attends, student)
     if (period.start.year, period.start.month) >= (2023, 5):
-        missing = person("age", year) < 18
-        if has_input_for_period(person.simulation, "is_full_time_student", year):
-            missing &= ~entered_by_person(person, "is_full_time_student", year)
+        missing = unanswered & (person("age", year) < 18)
         in_school = True
         if has_input_for_period(person.simulation, "is_in_k12_school", year):
             entered = entered_by_person(person, "is_in_k12_school", year)

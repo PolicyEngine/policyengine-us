@@ -12,6 +12,9 @@ from policyengine_us.variables.gov.states.va.dss.ccsp.va_ccsp_reimbursable_days 
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class va_ccsp(Variable):
@@ -52,7 +55,14 @@ def _payment(spm_unit, period, parameters, eligible_child):
         # without a charge, split the rest. A parent's charge is the family's.
         year = period.this_year
         in_care = children_in_care(spm_unit, period)
-        priced = in_care & reports_childcare_charge(person, year)
+        # A child whom the program doesn't cover, such as one of 13, can have a
+        # charge or an entered share too. It isn't paid for the other children.
+        parent = (linked_child_count(person, year) > 0) | (
+            person("own_children_in_household", year) > 0
+        )
+        other_child = (person("age", year) < 18) & ~parent & ~in_care
+        left_out = uncovered | (other_child & person.spm_unit.any(uncovered))
+        priced = (in_care | other_child) & reports_childcare_charge(person, year)
         charges = priced * person("pre_subsidy_childcare_expenses", year) / 12
         answered = reported(person, "shares_childcare_bill", year)
         named = answered & person("shares_childcare_bill", year)
@@ -60,8 +70,8 @@ def _payment(spm_unit, period, parameters, eligible_child):
         splits = where(person.spm_unit.any(named), named, others) & ~priced
         rest = max_(expenses - spm_unit.sum(charges), 0)
         share = rest / max_(spm_unit.sum(splits), 1)
-        excluded = spm_unit.sum(charges * uncovered)
-        excluded += share * spm_unit.sum(splits & uncovered)
+        excluded = spm_unit.sum(charges * left_out)
+        excluded += share * spm_unit.sum(splits & left_out)
         expenses = max_(expenses - excluded, 0)
     monthly_mrr = spm_unit.sum(daily_mrr * reimbursable_days * eligible_child)
     capped_expenses = min_(expenses, monthly_mrr)
