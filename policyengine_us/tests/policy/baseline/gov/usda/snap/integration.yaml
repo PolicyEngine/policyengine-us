@@ -375,3 +375,139 @@
     # raised households to the maximum, so this one got none.
     is_snap_eligible: true
     snap: 194
+
+- name: A government disability pension for a permanent disability brings the medical deduction and an uncapped shelter deduction in Indiana in January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  # Two people aged 40, each alone, with $1,609 a month from a federal disability
+  # pension, $1,600 in rent, $145 in medical costs and no utility bills. Only the
+  # first has a permanent disability, so only the first is a disabled member (7
+  # U.S.C. 2012(j)(3)). Both are entered as meeting the work rules for adults
+  # without dependents, to show the deductions alone. Indiana has no standard
+  # medical deduction and keeps cents.
+  input:
+    people:
+      permanent:
+        age:
+          2026: 40
+        disability_benefits:
+          2026: 19_308
+        disability_benefits_from_federal_plan:
+          2026: 19_308
+        is_permanently_and_totally_disabled:
+          2026: true
+        pre_subsidy_rent:
+          2026: 19_200
+        other_medical_expenses:
+          2026: 1_740
+        meets_snap_abawd_work_requirements: true
+      not_permanent:
+        age:
+          2026: 40
+        disability_benefits:
+          2026: 19_308
+        disability_benefits_from_federal_plan:
+          2026: 19_308
+        pre_subsidy_rent:
+          2026: 19_200
+        other_medical_expenses:
+          2026: 1_740
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit_1:
+        members: [permanent]
+        snap_utility_allowance_type: NONE
+      spm_unit_2:
+        members: [not_permanent]
+        snap_utility_allowance_type: NONE
+    households:
+      household_1:
+        members: [permanent]
+        state_code:
+          2026: IN
+      household_2:
+        members: [not_permanent]
+        state_code:
+          2026: IN
+  output:
+    # $145 less the $35 disregard. The deduction is only for elderly or disabled
+    # members (7 U.S.C. 2014(e)(5)).
+    snap_excess_medical_expense_deduction: [110, 0]
+    # First: 1,609 - 209 - 110 = 1,290, and 1,600 - 645 = 955 with no cap.
+    # Second: 1,609 - 209 = 1,400, and 1,600 - 700 = 900, capped at 744 (7 U.S.C.
+    # 2014(e)(6)(B)).
+    snap_excess_shelter_expense_deduction: [955, 744]
+    # First: net 335, 30% is 100.50, up to 101, and 298 - 101 = 197.
+    # Second: net 656, 30% is 196.80, up to 197, and 298 - 197 = 101.
+    snap: [197, 101]
+
+# Ohio Adm. Code 5101:4-2-02(B)(1): from October 1, 2024 the gross income limit for
+# categorical eligibility is 200 percent of the poverty guideline without an elderly
+# or disabled member too. For two people 130 percent is $2,136.33 in September 2024
+# (2023 guideline, $19,720), and Ohio's table gives $3,407 from October.
+# https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+- name: Ohio parent with $2,600 a month, last month of the 130 percent limit
+  period: 2024-09
+  absolute_error_margin: 0.01
+  input: &ohio_parent
+    people:
+      parent: &ohio_worker
+        age: {2024: 35}
+        employment_income: {2024: 31_200}
+        employment_income_before_lsr: {2024: 31_200}
+        weekly_hours_worked_before_lsr: {2024: 40}
+        pre_subsidy_rent: {2024: 18_000}
+      child:
+        age: {2024: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        snap_utility_allowance_type: NONE
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2024: OH}
+  output:
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+- name: Ohio parent with $2,600 a month, first month of the 200 percent limit
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input: *ohio_parent
+  output:
+    meets_snap_categorical_eligibility: true
+    # $2,600 - $520 (20%) - $204 = $1,876. Rent of $1,500 is $562 over half of that,
+    # under the $712 cap, so net income is $1,314.
+    snap_net_income: 1_314
+    # 30% is $394.20, up to $395, and $536 - $395 = $141.
+    snap: 141
+
+- name: Ohio parent with $3,500 a month, over the 200 percent limit
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *ohio_worker
+        employment_income: {2024: 42_000}
+        employment_income_before_lsr: {2024: 42_000}
+      child:
+        age: {2024: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        snap_utility_allowance_type: NONE
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2024: OH}
+  output:
+    meets_snap_categorical_eligibility: false
+    snap: 0

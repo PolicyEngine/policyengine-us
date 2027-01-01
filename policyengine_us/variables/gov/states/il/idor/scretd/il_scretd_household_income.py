@@ -38,6 +38,7 @@ class il_scretd_household_income(Variable):
         # above_the_line_deductions. Losses and above-the-line deductions
         # reduce income, as on IL-1017 Worksheet A lines 9 to 13.
         agi = tax_unit("adjusted_gross_income", period)
+        agi = agi + tax_unit("net_operating_loss_deduction", period)
         additions = tax_unit_non_dep_add(
             tax_unit,
             period,
@@ -61,13 +62,15 @@ class il_scretd_household_income(Variable):
             person = tax_unit.members
             filer = ~person("is_tax_unit_dependent", period)
             own_gain = person("capital_gains", period)
-            own_carryover = max_(0, person("long_term_capital_loss_carryover", period))
+            own_carryover = max_(
+                0, person("total_long_term_capital_loss_carryover", period)
+            )
             own_deduction = max_(0, own_gain + own_carryover) - max_(0, own_gain)
             return agi + additions + tax_unit.sum(filer * own_deduction)
         carryover = max_(
             0,
             tax_unit_non_dep_add(
-                tax_unit, period, ["long_term_capital_loss_carryover"]
+                tax_unit, period, ["total_long_term_capital_loss_carryover"]
             ),
         )
         filing_status = tax_unit("filing_status", period)
@@ -77,9 +80,10 @@ class il_scretd_household_income(Variable):
             net_capital_gain, -loss_limit
         )
         # Not modelled: (B) Illinois income tax paid, which an individual
-        # does not deduct in computing AGI; (G) net operating loss and
-        # short-term capital loss carryover deductions, which have no input;
-        # and the distributions under 35 ILCS 5/203(a)(2)(X) and American
+        # does not deduct in computing AGI; (G) net operating loss
+        # deductions, which have no input, and the short-term capital loss
+        # carryover deduction (total_short_term_capital_loss_carryover); and the
+        # distributions under 35 ILCS 5/203(a)(2)(X) and American
         # Recovery and Reinvestment Act payments that section 3.07 leaves out
         # of income.
         return agi + additions + carryover_deduction

@@ -389,3 +389,17 @@
     # and only lines 2 and 6 bring in minor children's amounts, so the 600
     # adds nothing: 20,000.
     mo_ptc_gross_income: 20_000
+
+- name: A homeowner starts Form MO-PTS with AGI after the business subtraction
+  period: 2025
+  input:
+    age: 70
+    state_code: MO
+    tenure_type: OWNED_OUTRIGHT
+    social_security_retirement: 14_000
+    s_corp_income: 10_000
+    bank_account_assets: 10_000
+  output:
+    # Line 1 is 10,000 - 2,000. Add back 14,000 of Social Security.
+    mo_adjusted_gross_income: 8_000
+    mo_ptc_gross_income: 22_000

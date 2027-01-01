@@ -48,3 +48,16 @@
     ga_liheap_household_size: 0
   output:
     ga_liheap_income_limit: 0
+
+# FY2027 matrix step 1 Level II tops for all 16 sizes, taken from the published table
+# rather than from the model formula or parameters.
+
+- name: Case 5, all sixteen published FY2027 annual limits apply in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA]
+    ga_liheap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+  output:
+    ga_liheap_income_limit: [35_916, 46_967, 58_018, 69_070, 80_121, 91_172, 93_244, 95_316, 97_388,
+      99_460, 101_532, 103_605, 105_677, 107_749, 109_821, 111_893]

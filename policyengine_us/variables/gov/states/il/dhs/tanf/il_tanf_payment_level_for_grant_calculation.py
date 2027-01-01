@@ -58,6 +58,11 @@ class il_tanf_payment_level_for_grant_calculation(Variable):
         # Calculate child-only levels from the whole-dollar family standard.
         whole_base_payment = np.floor(base_payment + 0.5)
         child_only_payment = np.floor(p.child_only_rate * whole_base_payment + 0.5)
+        # WAG 25-06-02 lists $435 for two in October 2021 despite a $435.50
+        # FPG calculation. Only the adult-and-child branch uses this table.
+        published_amount = p.earlier_family_amount.calc(unit_size)
+        base_payment = where(published_amount > 0, published_amount, base_payment)
+
         # MR 25.39 publishes whole-dollar family levels before income.
         if period.start.date >= date(2025, 10, 1):
             base_payment = whole_base_payment

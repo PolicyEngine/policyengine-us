@@ -1,0 +1,405 @@
+# Form 7206. Below the wage base, line 8 is profit x (1 - .9235 x .153 / 2).
+- name: 1. Smaller Schedule C business limits premiums and increases AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    sstb_self_employment_income: 1_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.0196078431
+    is_self_employed: true
+    health_insurance_premiums: 10_000
+  output:
+    # 1,000 - 70.64775. AGI = 51,000 - 3,603.03525 - 929.35225.
+    self_employed_health_insurance_earned_income_limit: 929.3523
+    self_employed_health_insurance_ald_person: 929.3523
+    adjusted_gross_income: 46_467.6125
+
+- name: 2. Larger Schedule C business
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    sstb_self_employment_income: 1_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.9803921569
+  output:
+    self_employed_health_insurance_earned_income_limit: 46_467.6125
+
+- name: 3. Share without a named kind
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    sstb_self_employment_income: 1_000
+    self_employed_health_insurance_plan_business_share: 0.0196078431
+  output:
+    self_employed_health_insurance_earned_income_limit: 929.3523
+
+- name: 4. Plan business has a loss despite positive total profit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    sstb_self_employment_income: 1_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0
+  output:
+    self_employed_health_insurance_earned_income_limit: 0.0000
+
+- name: 5. One quarter of farm profit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 10_000
+    farm_operations_income: 40_000
+    self_employed_health_insurance_plan_business: SCHEDULE_F
+    self_employed_health_insurance_plan_business_share: 0.25
+  output:
+    self_employed_health_insurance_earned_income_limit: 9_293.5225
+
+- name: 6. Two fifths of partnership earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    partnership_self_employment_net_earnings: 30_000
+    self_employed_health_insurance_plan_business: PARTNERSHIP
+    self_employed_health_insurance_plan_business_share: 0.4
+  output:
+    self_employed_health_insurance_earned_income_limit: 11_152.2270
+
+- name: 7. Line 11 counts only wages from the plan corporation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 50_000
+    s_corp_shareholder_medicare_wages: 50_000
+    self_employed_health_insurance_plan_business: S_CORPORATION
+    self_employed_health_insurance_plan_business_share: 0.2
+  output:
+    self_employed_health_insurance_earned_income_limit: 10_000.0000
+
+- name: 8. Other Schedule C plans carry all 5,000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    self_employed_pension_contributions_desired: 5_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.2
+  output:
+    self_employed_health_insurance_earned_income_limit: 9_293.5225
+
+- name: 9. Other plans carry only their 4,646.76125 of earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 20_000
+    self_employed_pension_contributions_desired: 8_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.75
+  output:
+    self_employed_health_insurance_earned_income_limit: 10_587.0450
+
+- name: 10. With deferrals exhausted the shared employer room is 3,717.409
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 20_000
+    self_employed_pension_contributions_desired: 3_000
+    employment_income: 50_000
+    traditional_401k_contributions_desired: 23_500
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.75
+  output:
+    self_employed_health_insurance_earned_income_limit: 13_940.2838
+
+- name: 11. Shared employer room plus deferrals covers 40,000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 120_000
+    self_employed_pension_contributions_desired: 40_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 55_761.1350
+
+- name: 12. Other partnership carries only 11,152.227 plus 23,500
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    partnership_self_employment_net_earnings: 120_000
+    self_employed_pension_contributions_desired: 40_000
+    self_employed_health_insurance_plan_business: PARTNERSHIP
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 50_413.3620
+
+- name: 13. Other farms carry 27,880.5675 leaving 2,119.4325 on line 9
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    farm_operations_income: 40_000
+    self_employed_pension_contributions_desired: 30_000
+    self_employed_health_insurance_plan_business: SCHEDULE_F
+    self_employed_health_insurance_plan_business_share: 0.25
+  output:
+    self_employed_health_insurance_earned_income_limit: 7_174.0900
+
+- name: 14. Other partnership limited to earnings of 16,728.3405
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    partnership_self_employment_net_earnings: 30_000
+    self_employed_pension_contributions_desired: 20_000
+    self_employed_health_insurance_plan_business: PARTNERSHIP
+    self_employed_health_insurance_plan_business_share: 0.4
+  output:
+    self_employed_health_insurance_earned_income_limit: 7_880.5675
+
+- name: 15. Retirement plan only under farm
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    farm_operations_income: 50_000
+    self_employed_pension_contributions_desired: 30_000
+    self_employed_pension_plan_business: SCHEDULE_F
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 23_233.8063
+
+- name: 16. Only Schedule C retirement plans carry the 30,000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    farm_operations_income: 50_000
+    self_employed_pension_contributions_desired: 30_000
+    self_employed_pension_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 16_467.6125
+
+- name: 17. Other own businesses carry 10,222.87475 below shared employer room
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    farm_operations_income: 6_000
+    partnership_self_employment_net_earnings: 50_000
+    self_employed_pension_contributions_desired: 60_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.9
+  output:
+    self_employed_health_insurance_earned_income_limit: 41_634.9808
+
+- name: 18. Other own businesses use full shared employer room of 10,408.7452
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    farm_operations_income: 6_000
+    partnership_self_employment_net_earnings: 50_000
+    self_employed_pension_contributions_desired: 60_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.8
+  output:
+    self_employed_health_insurance_earned_income_limit: 37_174.0900
+
+- name: 19. Separate limits leave 8,515.1413 for own plans including 3,996.214675 elsewhere
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 43_000
+    partnership_self_employment_net_earnings: 43_000
+    self_employed_pension_contributions_desired: 60_000
+    self_employed_partnership_has_separate_pension_limits: true
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.9
+  output:
+    self_employed_health_insurance_earned_income_limit: 31_447.0055
+
+- name: 20. Separate limits allow other own plans to cover 8,515.1413
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 43_000
+    partnership_self_employment_net_earnings: 43_000
+    self_employed_pension_contributions_desired: 60_000
+    self_employed_partnership_has_separate_pension_limits: true
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 19_981.0734
+
+- name: 21. Share above one
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 30_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 1.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 27_880.5675
+
+- name: 22. Negative share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 30_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: -0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 0.0000
+
+- name: 23. Loss for the kind
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: -1_000
+    farm_operations_income: 10_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 0.0000
+
+- name: 24. Farm share and kind carry forward from 2022
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    farm_operations_income:
+      2022: 10_000
+      2023: 20_000
+    self_employed_health_insurance_plan_business:
+      2022: SCHEDULE_F
+    self_employed_health_insurance_plan_business_share:
+      2022: 0.5
+  output:
+    self_employed_health_insurance_earned_income_limit: 9_293.5225
+
+# Above the OASDI cap, C line 8 = 288,823 x (1 - .9235 x .029 / 2).
+# Other C plans carry the remaining 2%, leaving line 8 less 40,000.
+- name: 25. Schedule C beats corporation wages of 244,955.41 after allocation
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    employment_income: 249_954.5
+    s_corp_shareholder_medicare_wages: 249_954.5
+    s_corp_income: 20_000
+    sstb_self_employment_income: 288_823
+    self_employed_pension_contributions_desired: 40_000
+    self_employed_health_insurance_ald_person: 10_000
+    self_employed_health_insurance_plan_business_share: 0.98
+  output:
+    self_employed_health_insurance_earned_income_limit: 244_955.4434
+    qualified_business_income: 20_000.0000
+
+- name: 26. Corporation wins by less than three cents and bears the deduction
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 40
+    employment_income: 249_954.5625
+    s_corp_shareholder_medicare_wages: 249_954.5625
+    s_corp_income: 20_000
+    sstb_self_employment_income: 288_823
+    self_employed_pension_contributions_desired: 40_000
+    self_employed_health_insurance_ald_person: 10_000
+    self_employed_health_insurance_plan_business_share: 0.98
+  output:
+    self_employed_health_insurance_earned_income_limit: 244_955.4713
+    qualified_business_income: 10_000.0000
+
+- name: Only the first household reports a share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        self_employment_income: 50_000
+        sstb_self_employment_income: 1_000
+        self_employed_health_insurance_plan_business: SCHEDULE_C
+        self_employed_health_insurance_plan_business_share: 0.0196078431
+        is_self_employed: true
+        health_insurance_premiums: 10_000
+      second:
+        self_employment_income: 50_000
+        sstb_self_employment_income: 1_000
+        self_employed_health_insurance_plan_business: SCHEDULE_C
+        is_self_employed: true
+        health_insurance_premiums: 10_000
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first]}
+      b: {members: [second]}
+  output:
+    self_employed_health_insurance_ald_person: [929.3523, 10_000.0000]
+
+- name: Only the second household reports a share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        self_employment_income: 50_000
+        sstb_self_employment_income: 1_000
+        self_employed_health_insurance_plan_business: SCHEDULE_C
+        is_self_employed: true
+        health_insurance_premiums: 10_000
+      second:
+        self_employment_income: 50_000
+        sstb_self_employment_income: 1_000
+        self_employed_health_insurance_plan_business: SCHEDULE_C
+        self_employed_health_insurance_plan_business_share: 0.0196078431
+        is_self_employed: true
+        health_insurance_premiums: 10_000
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first]}
+      b: {members: [second]}
+  output:
+    self_employed_health_insurance_ald_person: [10_000.0000, 929.3523]
+
+- name: Spouses have independent shares
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        self_employment_income: 50_000
+        sstb_self_employment_income: 1_000
+        self_employed_health_insurance_plan_business: SCHEDULE_C
+        self_employed_health_insurance_plan_business_share: 0.0196078431
+      second:
+        self_employment_income: 20_000
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home: {members: [first, second]}
+  output:
+    self_employed_health_insurance_earned_income_limit: [929.3523, 18_587.0450]
+
+- name: Website sends explicit defaults for blank inputs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 50_000
+    sstb_self_employment_income: 1_000
+    self_employed_health_insurance_plan_business_share: 1
+    self_employed_health_insurance_plan_business: UNSPECIFIED
+    self_employed_pension_plan_business: ALL
+    self_employed_partnership_has_separate_pension_limits: false
+    self_employed_pension_contributions_desired: 0
+  output:
+    self_employed_health_insurance_earned_income_limit: 47_396.9648

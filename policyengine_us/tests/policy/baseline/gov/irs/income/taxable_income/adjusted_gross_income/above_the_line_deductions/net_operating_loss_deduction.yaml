@@ -1,0 +1,154 @@
+- name: Schedule 1 line 8a reduces AGI but leaves current earnings and losses alone
+  period: 2025
+  input:
+    state_code: TX
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    net_operating_loss_deduction: 10_000.0000
+    adjusted_gross_income: 40_000.0000
+    irs_gross_income: 50_000.0000
+    loss_ald: 0.0000
+    eitc_earned_income: 50_000.0000
+    # 1,192.50 + 12% of (24,250 - 11,925).
+    income_tax: 2_671.5000
+
+- name: Both balances are fully deductible in 2020
+  period: 2020
+  input:
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 40_000
+    net_operating_loss_carryforward_before_2018: 1_000
+  output:
+    net_operating_loss_deduction: 41_000.0000
+    adjusted_gross_income: 9_000.0000
+
+- name: The 2021 limit excludes older losses from the remaining base
+  period: 2021
+  input:
+    age: 40
+    state_code: TX
+    employment_income: 50_000
+    net_operating_loss_carryforward_before_2018: 10_000
+    net_operating_loss_carryforward_after_2017: 40_000
+  output:
+    # 10,000 + .8 * (50,000 - 12,550 - 10,000).
+    net_operating_loss_deduction: 31_960.0000
+
+- name: Older losses can exhaust taxable income and still reduce AGI
+  period: 2025
+  input:
+    employment_income: 50_000
+    net_operating_loss_carryforward_before_2018: 40_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    net_operating_loss_deduction: 40_000.0000
+    adjusted_gross_income: 10_000.0000
+    taxable_income: 0.0000
+
+- name: Filers keep older losses and divide the newer limit in a one to three ratio
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40_000
+        net_operating_loss_carryforward_before_2018: 8_500
+        net_operating_loss_carryforward_after_2017: 10_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+        net_operating_loss_carryforward_after_2017: 30_000
+      child:
+        age: 10
+        net_operating_loss_carryforward_before_2018: 20_000
+        net_operating_loss_carryforward_after_2017: 20_000
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    # .8 * (80,000 - 31,500 - 8,500) = 32,000.
+    net_operating_loss_deduction: 40_500.0000
+    net_operating_loss_deduction_person: [16_500.0000, 24_000.0000, 0.0000]
+
+- name: A capped loss and negative entries on unrelated returns stay separate
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 50_000
+        net_operating_loss_carryforward_after_2017: 40_000
+      b:
+        age: 40
+        employment_income: 50_000
+        net_operating_loss_carryforward_before_2018: -100
+        net_operating_loss_carryforward_after_2017: -100
+    tax_units:
+      first:
+        members: [a]
+      second:
+        members: [b]
+    households:
+      first:
+        members: [a]
+        state_code: TX
+      second:
+        members: [b]
+        state_code: NY
+  output:
+    net_operating_loss_deduction: [27_400.0000, 0.0000]
+    adjusted_gross_income: [22_600.0000, 50_000.0000]
+
+- name: The limit uses the standard deduction even when the lower AGI makes itemizing worthwhile
+  period: 2025
+  input:
+    state_code: TX
+    age: 40
+    employment_income: 50_000
+    other_medical_expenses: 18_500
+    net_operating_loss_carryforward_after_2017: 40_000
+  output:
+    # 18,500 - 7.5% of 22,600 + 535 of sales tax.
+    taxable_income_deductions: 17_340.0000
+    taxable_income_before_net_operating_loss_deduction: 34_250.0000
+    net_operating_loss_deduction: 27_400.0000
+
+- name: Lower combined income reduces taxable Social Security
+  period: 2025
+  input:
+    state_code: TX
+    age: 67
+    taxable_private_pension_income: 30_000
+    social_security_retirement: 20_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    # Half of (30,000 - 10,000 + 10,000 - 25,000).
+    taxable_social_security: 2_500.0000
+    adjusted_gross_income: 22_500.0000
+    income_tax: 0.0000
+
+- name: Medicaid and marketplace income follow AGI while cash and food benefits keep their own income
+  period: 2025
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 25_000
+    net_operating_loss_carryforward_after_2017: 6_000
+    marketplace_csr_eligible: true
+    pell_grant_uses_second_preceding_tax_year: false
+  output:
+    medicaid_household_income: 19_000.0000
+    aca_magi: 19_000.0000
+    marketplace_csr_category: AV_94
+    pell_grant_primary_income: 19_000.0000
+    medicare_irmaa_tax_year_magi: 19_000.0000
+    income_driven_repayment_adjusted_gross_income: 19_000.0000
+    snap: 72.0000
+    tanf: 0.0000
+    ssi: 0.0000

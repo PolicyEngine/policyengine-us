@@ -1,10 +1,9 @@
 description: South Dakota limits eligibility to children below this age under the Child Care Assistance program.
 
-# A child is eligible if under age 13; a child who turns 13 during the
-# eligibility period keeps care through the end of that period or until they
-# turn 14, whichever occurs first (Manual Section 4.3), which the flat cutoff
-# does not model. Dated to the modeled program start month (2026-08-01; the
-# weekly rate era takes effect 8/3/2026).
+# For children who turn 13 during certification, sd_cca_care_continues_at_13
+# records continued care through certification or until age 14, whichever
+# comes first (Manual Section 4.3). The model uses August 1 for the weekly
+# rate schedule effective August 3, 2026.
 values:
   2026-08-01: 13
 

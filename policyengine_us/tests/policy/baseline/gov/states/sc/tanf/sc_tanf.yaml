@@ -254,3 +254,68 @@
   output:
     # Need standard 2,256; floor(2,256 x 0.4046 = 912.78) = 912.
     sc_tanf: 912
+
+- name: SC counts support held by a parent on SSI for a child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: SC}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the one-person need standard all year.
+    tanf_child_support_income: [0, 13_200]
+    sc_tanf: 0
+
+- name: SC counts the same support paid directly to the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: SC}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the one-person need standard all year.
+    tanf_child_support_income: [0, 13_200]
+    sc_tanf: 0
+
+- name: SC counts support once when neither family member receives SSI.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 34, child_support_received: 1_200}
+      child: {age: 12, child_support_for_beneficiary: 1_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: SC}
+  output:
+    # Section 8.15 gives floor(($881 - $100) x 0.4046) = $315.
+    sc_tanf: 315

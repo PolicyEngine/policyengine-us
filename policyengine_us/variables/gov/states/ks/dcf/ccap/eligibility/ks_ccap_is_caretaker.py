@@ -42,7 +42,8 @@ class ks_ccap_is_caretaker(Variable):
         younger = person("age", year) < person.tax_unit("age_head", year)
         inferred = filer | (tested_age & parent & (linked | younger))
         status = person("ks_ccap_caretaker_status", period)
-        return where(
+        outside = person("ks_ccap_is_outside_case", period)
+        return ~outside & where(
             status == status.possible_values.UNSTATED,
             inferred,
             status == status.possible_values.CARETAKER,

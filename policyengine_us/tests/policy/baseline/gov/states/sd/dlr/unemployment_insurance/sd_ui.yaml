@@ -43,3 +43,58 @@
       claimant:
         # 29 paid weeks * $200 = $5,800, capped at MBA = 26 * $200 = $5,200.
         sd_ui: 5_200
+
+- name: Wages that grow to just below a whole dollar of the weekly amount
+  period: 2028
+  input:
+    people:
+      claimant:
+        sd_ui_high_quarter_wages: {2027: 7_842.78}
+        sd_ui_base_period_wages: {2027: 13_865.78}
+        weeks_unemployed: {2028: 11}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2027: SD, 2028: SD}
+  output:
+    # The highest quarter grows to about 8,033.9998, and 8,033.9998 / 26 = 308.99999: 308.
+    # About 6,169.85 is outside it, more than 20 x 308 = 6,160 but less than 20 x 309.
+    # 10 x 308 = 3,080.
+    sd_ui_monetarily_eligible: true
+    sd_ui_weekly_benefit_amount: 308
+    sd_ui: 3_080
+
+- name: Wages that grow to just below a whole dollar of the maximum benefit
+  period: 2027
+  input:
+    people:
+      claimant:
+        sd_ui_high_quarter_wages: {2026: 1_400}
+        sd_ui_base_period_wages: {2026: 2_705.66}
+        weeks_unemployed: {2027: 20}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: SD, 2027: SD}
+  output:
+    # The total grows to about 2,789.9999, and a third of it is 929.99997: 929. The weekly
+    # amount is 55, and 19 x 55 = 1,045 stops there.
+    sd_ui_weekly_benefit_amount: 55
+    sd_ui: 929
+
+- name: Wages that grow over two years to just below a whole dollar of the maximum benefit
+  period: 2032
+  input:
+    people:
+      claimant:
+        sd_ui_high_quarter_wages: {2030: 17_541.22}
+        sd_ui_base_period_wages: {2030: 35_082.43}
+        weeks_unemployed: {2032: 30}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2030: SD, 2031: SD, 2032: SD}
+  output:
+    # The total grows to about 37,373.9999994, and a third of it is 12,457.9999998: 12,457.
+    # 29 x 575 = 16,675 and 26 x 575 = 14,950 are more.
+    sd_ui: 12_457
