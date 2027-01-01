@@ -6,7 +6,10 @@ from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import benchmark_prem
 
 
 def state_premium(tax_unit, period, parameters):
-    federal = add(tax_unit, period, ["slcsp"]).astype(np.float64)
+    months = period.get_subperiods(MONTH)
+    federal = np.stack([tax_unit("slcsp", month) for month in months]).astype(
+        np.float64
+    )
     p = parameters(period).gov.states.wa.wahbe.cascade_care_savings
     # Core stores omitted payer flags as false across the whole input array.
     if not p.in_effect or has_input_for_period(
@@ -16,7 +19,7 @@ def state_premium(tax_unit, period, parameters):
 
     person = tax_unit.members
     members = person("wa_cascade_care_savings_member_eligible", period)
-    reprice = (federal == 0) & tax_unit.any(
+    reprice = (federal.sum(axis=0) == 0) & tax_unit.any(
         members & ~person("is_aca_ptc_immigration_status_eligible", period)
     )
     if not reprice.any():
@@ -29,20 +32,21 @@ def state_premium(tax_unit, period, parameters):
         return federal
 
     # Price members together so only the three oldest children count.
-    annual = np.zeros_like(federal)
-    for month in period.get_subperiods(MONTH):
-        annual += benchmark_premium(tax_unit, month, parameters, members, members)
+    prices = np.stack(
+        [
+            benchmark_premium(tax_unit, month, parameters, members, members)
+            for month in months
+        ]
+    ).astype(np.float64)
     # A silver plan can be entered as a share of the benchmark price.
     ratio = tax_unit("selected_marketplace_plan_benchmark_ratio", period)
-    annual *= where(bronze, 1, min_(ratio, 1))
-    return where(reprice, annual, federal)
+    prices *= where(bronze, 1, min_(ratio, 1))
+    return where(reprice, prices, federal)
 
 
-def entered_plan_premium(tax_unit, period):
+def entered_plan_premium(tax_unit, period, benchmarks):
     # Calculating a plan price would read enrollment, which depends on this aid.
     annual = premium_input(tax_unit, "selected_marketplace_plan_premium_proxy", period)
-    if (annual >= 0).all():
-        return annual
     monthly = np.stack(
         [
             premium_input(
@@ -51,8 +55,8 @@ def entered_plan_premium(tax_unit, period):
             for month in period.get_subperiods(MONTH)
         ]
     )
-    complete = (monthly >= 0).all(axis=0)
-    return where((annual < 0) & complete, monthly.sum(axis=0, dtype=np.float64), annual)
+    prices = where(monthly >= 0, min_(monthly, benchmarks), benchmarks)
+    return annual, prices, monthly
 
 
 class wa_cascade_care_savings(Variable):
@@ -108,8 +112,9 @@ class wa_cascade_care_savings(Variable):
         "price all eligible members together for all twelve months. It keeps "
         "the federal benchmark if any eligible member has other coverage or "
         "anyone in the simulation supplies pays_aca_premium for the year. An entered annual "
-        "plan price or, in its absence, twelve entered monthly prices further "
-        "limit aid. The cap subtracts the federal credit from the lower price "
+        "plan price takes precedence. Otherwise each reported monthly price "
+        "limits that month's aid, with the benchmark filling missing months. "
+        "The cap subtracts the federal credit from the lower price "
         "and floors the result at zero. If all buyers report the same number "
         "of family Medicaid months, prices, credit and aid leave them out. "
         "The Cascade "
@@ -130,11 +135,28 @@ class wa_cascade_care_savings(Variable):
         # Section 5(1)(d) limits both net premiums by the same available credit.
         # An entered price already leaves out months of family Medicaid.
         share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
-        premium = state_premium(tax_unit, period, parameters) * share
-        plan = entered_plan_premium(tax_unit, period)
+        benchmarks = state_premium(tax_unit, period, parameters)
+        premium = benchmarks.sum(axis=0) * share
+        plan, prices, monthly = entered_plan_premium(tax_unit, period, benchmarks)
+        # Without dates for family Medicaid, retain the annual calculation
+        # unless the premium schedule identifies the Marketplace months.
+        complete = (monthly >= 0).all(axis=0)
+        aligned = complete & (
+            (monthly > 0).sum(axis=0) == np.rint(share * MONTHS_IN_YEAR)
+        )
+        premium = where(
+            (plan < 0) & complete,
+            min_(premium, monthly.sum(axis=0, dtype=float)),
+            premium,
+        )
         premium = where(plan >= 0, min_(premium, plan), premium)
         aca_ptc = tax_unit("aca_ptc_for_marketplace_months", period)
         cap = max_(0, premium - aca_ptc)
         annual = min_(base_annual, cap)
+        dated = (plan < 0) & (monthly >= 0).any(axis=0) & ((share == 1) | aligned)
+        months = max_(1, MONTHS_IN_YEAR * share)
+        net = max_(0, prices - aca_ptc / months)
+        awards = min_(base_annual / months, net)
+        annual = where(dated, awards.sum(axis=0), annual)
         eligible = tax_unit("wa_cascade_care_savings_eligible", period)
         return where(eligible, annual, 0)

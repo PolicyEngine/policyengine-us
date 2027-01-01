@@ -652,13 +652,14 @@
       2026-12: 75
   output: {wa_cascade_care_savings: 900}
 
-- name: A missing December price leaves the annual benchmark in place.
+- name: A missing December price uses the benchmark only for December.
   period: 2026
   absolute_error_margin: 0.01
   input:
     <<: *adult
     monthly_selected_marketplace_plan_premium_proxy: {<<: *months, 2026-12: -1}
-  output: {wa_cascade_care_savings: 3_000}
+  # PY2026 Section 5(1)(c)-(d): 11 * $75 + min($250, $420 * 1.5974).
+  output: {wa_cascade_care_savings: 1075.0000}
 
 - name: The annual plan price takes precedence over monthly prices.
   period: 2026
