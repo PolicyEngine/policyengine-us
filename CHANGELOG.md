@@ -1,3 +1,18 @@
+## [2.306.5] - 2027-01-01
+
+### Fixed
+
+- Fixed child care rate calculations that stopped when a household lacked a usable county in Minnesota CCAP, Wisconsin Shares, or Maryland's informal Child Care Scholarship program. Each household now uses its own valid county entry or the state's first county alphabetically.
+- Fixed Hawaii's 20% TANF reduction from September 2009 for families with minor parents. In 2026, a student and an excused school leaver raising a child with no head entered receive $11,820 instead of $9,456 at zero income after two full months.
+- Restored Oklahoma's earned income credit for heads of household who lived apart from their spouse for the last six months and support an adult child at home. At $8,000 of wages in 2026, that can mean $26.90 a year instead of $0. Identify the parent with the child's parent_1_id or parent_2_id. If you enter is_separated, enter HEAD_OF_HOUSEHOLD as filing_status for an eligible parent or the credit can stay at $0 even with parent IDs.
+
+  The filer's own_children_in_household count can identify a child unless other linked children use up the count or the dependent names two other parents. Without links, a dependent brother, sister, niece or nephew can still look like a child if the count is positive or you enter HEAD_OF_HOUSEHOLD. That can overstate the credit by $26.90 a year. Link the actual child to the filer or enter SEPARATE when appropriate. If the child lived at home for half the year or less, enter false for eitc_child_lived_with_taxpayer_more_than_half_year to avoid the same overpayment.
+- Federal income tax now allows only the taxable share of the standard deduction for filers with income exempt under section 933 (Puerto Rico) or 931 (American Samoa), measured by gross income before the business and rental expenses that a filer enters and before a loss of the other holding period. A couple with $40,000 of exempt Puerto Rico income and $50,000 of federal pay owes $3,357.33 before credits in 2026 instead of $1,780.00. Filers without reported exempt territory income see no change.
+- Wyoming POWER now compares income with the payment standard in cents and rounds monthly payments down to whole dollars from July 2026. For a parent and child who pay for their shelter, receive $1,206 in annual child support and have no other income, the 2026 benefit falls from $9,168 to $9,165.
+- Corrected Georgia child care fees, Wisconsin Shares income and Wyoming child care activity eligibility for minors who file alone, live with an adult and have no reported children.
+  Preserved minor parents' status when another household reports a parent. Wyoming still pays nothing when a claimed second parent, named by the child's parent IDs, and a separately filing minor are both idle and no exemption applies.
+
+
 ## [2.306.4] - 2027-01-01
 
 ### Fixed
