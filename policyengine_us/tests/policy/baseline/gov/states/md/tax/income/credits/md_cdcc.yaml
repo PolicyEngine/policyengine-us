@@ -68,3 +68,57 @@
     md_income_tax_before_credits: 1000000
   output:
     md_cdcc: 24
+
+# 2026 Form 502CR, Part B and its table, PDF pages 6-7:
+# https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2026/502cr.pdf#page=6
+- name: 2026 single filer at the $115,700 limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    cdcc: 1_000
+    filing_status: SINGLE
+    adjusted_gross_income: 115_700
+    state_code: MD
+    md_income_tax_before_credits: 1_000_000
+  output:
+    # 43 steps of $2,000 above $30,000: 32% x (1 - 0.43) = 0.1824, as in the table.
+    md_cdcc: 182.4
+
+- name: 2026 single filer one dollar above the limit gets no credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    cdcc: 1_000
+    filing_status: SINGLE
+    adjusted_gross_income: 115_701
+    state_code: MD
+    md_income_tax_before_credits: 1_000_000
+  output:
+    # The table gives 0.0000 from $115,701.
+    md_cdcc: 0
+
+- name: 2026 joint filers at the $179,850 limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    cdcc: 1_000
+    filing_status: JOINT
+    adjusted_gross_income: 179_850
+    state_code: MD
+    md_income_tax_before_credits: 1_000_000
+  output:
+    # 44 steps of $3,000 above $50,000: 32% x (1 - 0.44) = 0.1792, as in the table.
+    md_cdcc: 179.2
+
+- name: 2026 joint filers one dollar above the limit get no credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    cdcc: 1_000
+    filing_status: JOINT
+    adjusted_gross_income: 179_851
+    state_code: MD
+    md_income_tax_before_credits: 1_000_000
+  output:
+    # The table gives 0.0000 from $179,851.
+    md_cdcc: 0

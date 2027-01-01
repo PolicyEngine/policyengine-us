@@ -6,11 +6,12 @@
 #   Family of 3: 26_650 -> 200% = 53_300, 235% = 62_627.50
 #
 # MCCA rates: region(int) x provider(enum) x age(enum) x time(hours/day>=5 FT)
-# Copay formula:
+# 55 Pa. Code § 3042.98, May 6, 2024 chart in force in January 2025:
 #   rate = 5% if adjusted_income <= 100% FPIG, else 7%
-#   weekly = max(round(adjusted_income * rate / 52), $5)
+#   limit = round(adjusted_income * rate / 52)
+#   weekly = max(min(chart[family size, adjusted income], limit), $5)
 #   monthly = weekly * 52 / 12
-# Benefit = min(expenses - copay, MCCA max monthly)
+# Benefit = max(min(expenses, MCCA max monthly) - copay, 0)
 # Min dept payment = $5/week = $21.67/month
 
 - name: Case 1, eligible low income family with positive benefit.
@@ -64,9 +65,8 @@
     # Adjusted income 24,000, FPG fam 2 = 21,150
     # 24,000 > 21,150 -> rate = 7%
     # round(24,000 * 0.07 / 52) = round(32.31) = 32
-    # max(32, 5) = $32/week
-    # Monthly: 32 * 52 / 12 = 138.67
-    pa_ccw_copay: 138.67
+    # Size 2 chart at $24,000: min(23, 32) * 52 / 12 = 99.67
+    pa_ccw_copay: 99.67
 
     # === MCCA Rate ===
     # Region 1, CENTER, PRE_SCHOOL, FT (8hrs >= 5) = $42.35/day
@@ -80,9 +80,8 @@
     # Monthly expenses: 12,000 / 12 = 1,000
     # MCCA max: 847
     # Capped expenses: min(1,000, 847) = 847
-    # Benefit: max(847 - 138.67, 0) = 708.33
-    # 708.33 >= 21.67 (min dept payment) -> OK
-    pa_ccw: 708.33
+    # Benefit: 847 - 23 * 52 / 12 = 747.33, above the minimum.
+    pa_ccw: 747.33
 
 - name: Case 2, enrolled family at redetermination level.
   period: 2025-01
@@ -135,9 +134,8 @@
     # Adjusted income 60,000, FPG fam 3 = 26,650
     # 60,000 > 26,650 -> rate = 7%
     # round(60,000 * 0.07 / 52) = round(80.77) = 81
-    # max(81, 5) = $81/week
-    # Monthly: 81 * 52 / 12 = 351
-    pa_ccw_copay: 351
+    # Size 3 chart at $60,000: min(80, 81) * 52 / 12 = 346.67
+    pa_ccw_copay: 346.67
 
     # === MCCA Rate ===
     # Region 5, FAMILY, PRE_SCHOOL, FT (7hrs >= 5) = $45.37/day
@@ -149,11 +147,8 @@
 
     # === Benefit ===
     # Monthly expenses: 10,000 / 12 = 833.33
-    # Uncapped: max(833.33 - 351, 0) = 482.33
-    # MCCA max: 998.14
-    # Benefit: min(482.33, 998.14) = 482.33
-    # 482.33 >= 21.67 -> OK
-    pa_ccw: 482.33
+    # Benefit: min(10,000 / 12, 998.14) - 80 * 52 / 12 = 486.67
+    pa_ccw: 486.67
 
 - name: Case 3, income over 200 percent FPIG new applicant ineligible.
   period: 2025-01
@@ -238,9 +233,8 @@
     # Adjusted income 36,000, FPG fam 3 = 26,650
     # 36,000 > 26,650 -> rate = 7%
     # round(36,000 * 0.07 / 52) = round(48.46) = 48
-    # max(48, 5) = $48/week
-    # Monthly: 48 * 52 / 12 = 208
-    pa_ccw_copay: 208
+    # Size 3 chart at $36,000: min(37, 48) * 52 / 12 = 160.33
+    pa_ccw_copay: 160.33
 
     # === MCCA Rates ===
     # child1: Region 1, CENTER, OLD_TODDLER, FT (8hrs) = $46.38/day
@@ -256,8 +250,8 @@
     # Monthly expenses: 20,000 / 12 = 1,666.67
     # MCCA max: 927.60 + 558.20 = 1,485.80
     # Capped expenses: min(1,666.67, 1,485.80) = 1,485.80
-    # Benefit: max(1,485.80 - 208, 0) = 1,277.80
-    pa_ccw: 1_277.80
+    # Benefit: 1,485.80 - 37 * 52 / 12 = 1,325.47
+    pa_ccw: 1_325.47
 
 - name: Case 5, MCCA rate lookup high-rate region 17.
   period: 2025-01
@@ -298,9 +292,8 @@
     # Adjusted income 30,000, FPG fam 2 = 21,150
     # 30,000 > 21,150 -> rate = 7%
     # round(30,000 * 0.07 / 52) = round(40.38) = 40
-    # max(40, 5) = $40/week
-    # Monthly: 40 * 52 / 12 = 173.33
-    pa_ccw_copay: 173.33
+    # Size 2 chart at $30,000: min(31, 40) * 52 / 12 = 134.33
+    pa_ccw_copay: 134.33
 
     # === MCCA Rate ===
     # Region 17, CENTER, INFANT, FT = $77.45/day
@@ -312,10 +305,8 @@
 
     # === Benefit ===
     # Monthly expenses: 18,000 / 12 = 1,500
-    # Uncapped: max(1,500 - 173.33, 0) = 1,326.67
-    # MCCA max: 1,703.90
-    # Benefit: min(1,326.67, 1,703.90) = 1,326.67
-    pa_ccw: 1_326.67
+    # Benefit: min(1,500, 1,703.90) - 31 * 52 / 12 = 1,365.67
+    pa_ccw: 1_365.67
 
 - name: Case 6, stepparent deduction reduces adjusted income.
   period: 2025-01
@@ -380,9 +371,8 @@
     # Adjusted income 46,632, FPG fam 3 = 26,650
     # 46,632 > 26,650 -> rate = 7%
     # round(46,632 * 0.07 / 52) = round(62.78) = 63
-    # max(63, 5) = $63/week
-    # Monthly: 63 * 52 / 12 = 273
-    pa_ccw_copay: 273
+    # Size 3 chart at $46,632: min(54, 63) * 52 / 12 = 234.00
+    pa_ccw_copay: 234.00
 
     # === MCCA Rate ===
     # Region 5, CENTER, SCHOOL_AGE, PT (4hrs < 5) = $35.97/day
@@ -394,10 +384,8 @@
 
     # === Benefit ===
     # Monthly expenses: 8,000 / 12 = 666.67
-    # Uncapped: max(666.67 - 273, 0) = 393.67
-    # MCCA max: 719.40
-    # Benefit: min(393.67, 719.40) = 393.67
-    pa_ccw: 393.67
+    # Benefit: min(8,000 / 12, 719.40) - 54 * 52 / 12 = 432.67
+    pa_ccw: 432.67
 
 - name: Case 7, TANF enrolled family ineligible per 3042.15(a).
   period: 2025-01

@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
     meal_input_mask,
 )
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_categorical_eligibility_months import (
+    covered_months,
+)
 from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
     _school_meal_child_categorical_eligibility,
 )
@@ -15,6 +18,9 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_lunch_tier impo
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
     compute_school_meal_tier,
+)
+from policyengine_us.variables.gov.usda.school_meals.state_has_universal_free_school_meals import (
+    outside_state_school_meals,
 )
 
 # Supplied tiers, daily subsidies or paid daily subsidies fix the meal values
@@ -45,6 +51,61 @@ def school_meal_values_reform_changed(system, period):
     )
 
 
+def pupil_meal_tier(
+    spm_unit,
+    period,
+    parameters,
+    meal,
+    child_tier,
+    *,
+    include_household_category=True,
+    last_year_limits=False,
+):
+    """Replace only the universal component for excluded private pupils."""
+    excluded = outside_state_school_meals(spm_unit.members, period, parameters)
+    if not excluded.any():
+        return child_tier
+
+    overrides = (
+        "school_meal_tier",
+        "state_has_universal_free_school_meals",
+        f"school_meal_{meal}_tier",
+    )
+    if meal == "breakfast":
+        overrides += ("state_has_universal_free_school_breakfast",)
+    system = spm_unit.simulation.tax_benefit_system
+    for name in overrides:
+        if reform_changed_variable(system, name, period):
+            return child_tier
+        excluded &= ~spm_unit.project(meal_input_mask(spm_unit, name, period))
+    if not excluded.any():
+        return child_tier
+
+    tier = SchoolMealTier.encode(
+        compute_school_meal_tier(
+            spm_unit,
+            period,
+            parameters,
+            include_household_category=include_household_category,
+            last_year_limits=last_year_limits,
+            include_state_universal=False,
+        )
+    )
+    if meal == "breakfast":
+        fallback = school_meal_breakfast_tier_from(
+            spm_unit,
+            period,
+            parameters,
+            tier,
+            last_year_limits=last_year_limits,
+            include_state_universal=False,
+        )
+    else:
+        fallback = school_meal_lunch_tier_from(spm_unit, period, parameters, tier)
+    indices = np.asarray(SchoolMealTier.encode(fallback))
+    return where(excluded, spm_unit.project(indices), child_tier)
+
+
 def _school_meal_tiers_without_household_category(
     spm_unit, period, parameters, last_year_limits=False
 ):
@@ -72,11 +133,16 @@ def _school_meal_tiers_without_household_category(
     tiers = {}
     for meal, meal_tier in meal_tiers.items():
         meal_tier = SchoolMealTier.encode(meal_tier)
-        child_tier = where(
-            child_categorical,
-            SchoolMealTier.FREE.index,
+        child_tier = pupil_meal_tier(
+            spm_unit,
+            period,
+            parameters,
+            meal,
             spm_unit.project(np.asarray(meal_tier)),
+            include_household_category=False,
+            last_year_limits=last_year_limits,
         )
+        child_tier = where(child_categorical, SchoolMealTier.FREE.index, child_tier)
         tiers[meal] = (
             meal_tier.decode_to_str(),
             EnumArray(child_tier, SchoolMealTier).decode_to_str(),
@@ -141,7 +207,7 @@ def school_meal_daily_rate(
     return result
 
 
-def school_meal_household_category_share(spm_unit, period):
+def school_meal_household_category_share(spm_unit, period, parameters):
     """Return the SPM units whose household categorical eligibility covers
     part of the year, and the share of the year it covers.
 
@@ -169,11 +235,11 @@ def school_meal_household_category_share(spm_unit, period):
     category = spm_unit("meets_school_meal_categorical_eligibility", period)
     if not category.any():
         return None
-    months = spm_unit("school_meal_categorical_eligibility_months", period)
+    months, _ = covered_months(spm_unit, period, parameters)
     part_year = category & (months < MONTHS_IN_YEAR)
     if not part_year.any():
         return None
-    return part_year, np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR
+    return part_year, months / MONTHS_IN_YEAR
 
 
 def _without_prior_approval(spm_unit, period):
@@ -188,6 +254,21 @@ def _without_prior_approval(spm_unit, period):
     if not entered.any():
         return entered
     return entered & ~spm_unit(name, prior)
+
+
+def _share_before_reported_receipt(spm_unit, period):
+    """Return the share of the year before the first month of reported SNAP or
+    TANF, at most January through June.
+
+    A determination that rests on the receipt lasts through June, even if the
+    receipt ends earlier. Entered months, or an entered categorical eligibility
+    of false, don't change this share.
+    """
+    months = np.full(spm_unit.count, JANUARY_TO_JUNE)
+    for index, month in enumerate(period.get_subperiods(MONTH)[:JANUARY_TO_JUNE]):
+        received = add(spm_unit, month, ["receives_snap", "receives_tanf"]) > 0
+        months = where(received, min_(months, index), months)
+    return months / MONTHS_IN_YEAR
 
 
 def school_meal_last_year_limits_share(spm_unit, period, parameters):
@@ -226,13 +307,12 @@ def school_meal_last_year_limits_share(spm_unit, period, parameters):
     ):
         return None
     category = spm_unit("meets_school_meal_categorical_eligibility", period)
-    covered = np.zeros(spm_unit.count)
+    before_july = np.zeros(spm_unit.count)
     if category.any():
-        months = spm_unit("school_meal_categorical_eligibility_months", period)
-        covered = where(category, np.clip(months, 0, MONTHS_IN_YEAR), 0)
-    # The category runs through December, so it covers January to June last.
-    months = min_(JANUARY_TO_JUNE, MONTHS_IN_YEAR - covered)
-    return where(changes_in_july, months, 0) / MONTHS_IN_YEAR
+        # Months counted through December reach January to June last.
+        _, through_december = covered_months(spm_unit, period, parameters)
+        before_july = where(category, max_(through_december - JANUARY_TO_JUNE, 0), 0)
+    return where(changes_in_july, JANUARY_TO_JUNE - before_july, 0) / MONTHS_IN_YEAR
 
 
 def school_meal_annual_daily_rate(
@@ -246,7 +326,7 @@ def school_meal_annual_daily_rate(
     January through June.
     """
     rate = school_meal_daily_rate(spm_unit, period, parameters, net=net, tier=tier)
-    share = school_meal_household_category_share(spm_unit, period)
+    share = school_meal_household_category_share(spm_unit, period, parameters)
     last_year_share = school_meal_last_year_limits_share(spm_unit, period, parameters)
     if share is None and last_year_share is None:
         return rate
@@ -266,6 +346,9 @@ def school_meal_annual_daily_rate(
             rate,
         )
     if last_year_share is not None:
+        last_year_share = min_(
+            last_year_share, _share_before_reported_receipt(spm_unit, period)
+        )
         last_year_rate = school_meal_daily_rate(
             spm_unit,
             period,
@@ -292,7 +375,8 @@ class school_meal_daily_subsidy(Variable):
         "the tiers without it. In the states that "
         "states_with_income_limits_from_july lists, January through June count "
         "at the previous limits only with an explicit false prior-year "
-        "is_approved_for_free_or_reduced_price_school_meals input. Prior "
+        "is_approved_for_free_or_reduced_price_school_meals input, and only "
+        "before the first month of reported SNAP or TANF. Prior "
         "approval or an unknown answer retains the annual tiers, as does a "
         "supplied poverty guideline or ratio. "
         "Units without schoolchildren retain their "

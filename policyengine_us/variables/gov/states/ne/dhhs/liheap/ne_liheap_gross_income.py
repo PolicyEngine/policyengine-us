@@ -9,7 +9,15 @@ def sum_cents(entity, period, sources):
     cents = 0
     for source in sources:
         amount = add(entity, period, [source])
-        cents = cents + np.rint(np.asarray(amount, dtype=np.float64) * 100)
+        source_cents = np.rint(np.asarray(amount, dtype=np.float64) * 100)
+        if source == "strike_benefits":
+            # 475 NAC 3-002.03(A) and 7 CFR 273.9(c)(1) exclude goods.
+            # Adjust the source once, whichever list supplies it, before
+            # prorating an excluded member's remaining cash income.
+            goods = entity("strike_benefits_in_kind", period).astype(np.float64)
+            goods_cents = np.rint(goods * 100)
+            source_cents -= clip(goods_cents, 0, max_(source_cents, 0))
+        cents = cents + source_cents
     return cents
 
 
@@ -46,7 +54,8 @@ def exact_gross_income(spm_unit, period, parameters):
     p = parameters(period).gov.usda.snap.income.sources
     person = spm_unit.members
     # Gross roomer and boarder receipts do not identify net earnings
-    # or where they were reported. Keep reported rent unearned.
+    # or where they were reported. snap_rental_income leaves out the net
+    # rent already counted in earnings on the basis of management hours.
     # Whole cents in double precision, source by source, as for earned income.
     unearned_cents = max_(sum_cents(person, period, p.unearned), 0)
     # 475 NAC 3-002.02(B) also counts income that the model's shared SNAP

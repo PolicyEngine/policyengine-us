@@ -31,7 +31,9 @@ def rate_gains_less_losses(tax_unit, period):
     )
     carryover = max_(
         0,
-        tax_unit_non_dep_add(tax_unit, period, ["long_term_capital_loss_carryover"]),
+        tax_unit_non_dep_add(
+            tax_unit, period, ["total_long_term_capital_loss_carryover"]
+        ),
     )
     return collectibles + section_1202_gain - net_short_term_capital_loss - carryover
 

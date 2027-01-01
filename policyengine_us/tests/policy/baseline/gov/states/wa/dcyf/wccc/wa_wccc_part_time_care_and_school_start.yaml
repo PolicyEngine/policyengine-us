@@ -263,3 +263,53 @@
     # 1 and 2: 23 x $53.18 x 12. 3: another family with 20 hours of work in the
     # same run, 23 x $26.59 x 12.
     wa_child_care_subsidies: [14_677.68, 14_677.68, 7_338.84]
+
+- name: Approved work and part-time college hours determine the estimated care package.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent0: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 109}
+      child0: &preschooler {age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, childcare_attending_days_per_month: 10}
+      parent1: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+      child1: *preschooler
+      parent2: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 111}
+      child2: *preschooler
+      parent3: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: -1}
+      child3: *preschooler
+      parent4: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+      child4: {<<: *preschooler, wa_wccc_authorized_half_day_units: 10}
+      parent5: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+      spouse: {age: 32, employment_income: 6_000, weekly_hours_worked_before_lsr: 20}
+      child5: *preschooler
+      parent6: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true}
+      child6: *preschooler
+    tax_units:
+      below: {members: [parent0, child0]}
+      at_limit: {members: [parent1, child1]}
+      above: {members: [parent2, child2]}
+      unknown: {members: [parent3, child3]}
+      scheduled: {members: [parent4, child4]}
+      couple: {members: [parent5, spouse, child5]}
+      missing: {members: [parent6, child6]}
+    spm_units:
+      below: {members: [parent0, child0], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      at_limit: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      above: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      unknown: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      scheduled: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      couple: {members: [parent5, spouse, child5], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      missing: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+    households:
+      below: {members: [parent0, child0], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      at_limit: {members: [parent1, child1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      above: {members: [parent2, child2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      unknown: {members: [parent3, child3], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      scheduled: {members: [parent4, child4], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      couple: {members: [parent5, spouse, child5], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      missing: {members: [parent6, child6], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # 20 hours/week gives 86 2/3 hours/month. At 110 approved hours the
+    # package rises from 10 to 30 half days at $26.59 each for 12 months,
+    # unless a schedule or the other parent limits care to ten days.
+    wa_child_care_subsidies: [3_190.80, 9_572.40, 9_572.40, 3_190.80, 3_190.80, 3_190.80, 3_190.80]
