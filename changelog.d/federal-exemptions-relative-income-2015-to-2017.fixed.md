@@ -1,0 +1,1 @@
+For 2015 to 2017, the federal exemption deduction now excludes a relative whose gross income reaches the exemption amount ($4,000 in 2015 and $4,050 in 2016 and 2017) unless the relative qualifies as a child. A child aged 19 to 23 still counts if the full-time student question is unanswered.
