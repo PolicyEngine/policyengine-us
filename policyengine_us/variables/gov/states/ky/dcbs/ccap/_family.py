@@ -301,6 +301,46 @@ def unsettled_adult(person, period):
     return parents(person, period, care_role(person, period), child)[2]
 
 
+def open_filer(person, period, role, child, filer):
+    """A filer who could be the other parent of a claimed parent's child."""
+    # Section 7(2) counts the applicant and responsible adult. Estimate
+    # responsibility only between the first full months of the two rules.
+    if not (2016, 9) <= (period.start.year, period.start.month) < (2019, 6):
+        return False
+
+    year = period.this_year
+    tax = person.tax_unit
+    tax_id = tax.reference_entity.members_entity_id
+    age = person("age_in_month", period)
+    first, second = co_resident_parent_indices(person, year)
+    named = np.maximum(first, second)
+    blank_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    eligible = (
+        child
+        & blank_id
+        & (named >= 0)
+        & (age[named] >= 18)
+        & ~filer[named]
+        & (tax_id[named] == tax_id)
+    )
+    youngest = tax.min(np.where(eligible, age, np.inf))
+
+    # As in parents(), an all-zero default is not a child-count report.
+    counts = person("own_children_in_household", year)
+    evidence = person.household.any(counts > 0) | household_has_parent_ids(person, year)
+    answered = reported(person, "own_children_in_household", year) & evidence
+    return (
+        filer
+        & (role == 0)
+        & ~tax.any(filer & (role == 2))
+        & ~answered
+        & ~reported(person, "is_parent", year)
+        & (linked_child_count(person, year) == 0)
+        & (age >= 18)
+        & (age >= youngest + PARENT_AGE_GAP)
+    )
+
+
 def caregivers(person, period):
     year = period.this_year
     role = care_role(person, period)
@@ -329,4 +369,9 @@ def caregivers(person, period):
         & (person.tax_unit.any(child) | ~person.spm_unit.any(child))
     )
     primary = known | other | estimated
-    return primary | unsettled | (unknown & spouse_of(person, year, primary))
+    return (
+        primary
+        | unsettled
+        | open_filer(person, period, role, child, filer)
+        | (unknown & spouse_of(person, year, primary))
+    )

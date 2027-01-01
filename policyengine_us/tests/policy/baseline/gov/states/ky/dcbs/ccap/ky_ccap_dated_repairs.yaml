@@ -323,3 +323,251 @@
   output:
     # Section 8(6)(b)1.b rounds both to $115,120. 240 x ($41 - $25).
     ky_ccap: [3_840.0000, 3_840.0000]
+
+- name: A child names only the claimed parent in 2018.
+  keywords: [open_filer]
+  period: 2018
+  input: &possible_pair
+    people: &pair_people
+      filer: &claimant {age: 38, person_id: 11, tax_unit_role_input: HEAD, employment_income: 19_371, weekly_hours_worked_before_lsr: 35}
+      parent: &claimed {age: 37, person_id: 12, tax_unit_role_input: DEPENDENT, employment_income: 1_650, weekly_hours_worked_before_lsr: 6}
+      child: &named_one {<<: *kid, age: 5, person_id: 13, parent_2_id: 12, pre_subsidy_childcare_expenses: 9_600}
+    marital_units: &singles
+      f: {members: [filer]}
+      p: {members: [parent]}
+      c: {members: [child]}
+    tax_units: &pair_return
+      left: &pair_members {members: [filer, parent, child]}
+    spm_units: *pair_return
+    households:
+      left: &pair_home {<<: *pair_members, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output: &pair_award
+    # Section 4(1)(b) requires 40 combined and 5 each. 35 + 6 = 41.
+    # ($19,371 + $1,650) / 12 = $1,751.75 for three. The $7 daily
+    # fee costs 20 x $7 a month, leaving 240 x ($40 - $7) a year.
+    ky_ccap_countable_income: {2018-01: 1_751.7500}
+    ky_ccap_family_size: {2018-01: 3}
+    ky_ccap_copay: {2018-01: 140.0000}
+    ky_ccap: 7_920.0000
+
+- name: The filer reports no responsibility and the parent works only six hours.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, ky_ccap_is_applicant_or_responsible_adult: 2}
+  output: {ky_ccap: 0.0000}
+
+- name: The filer reports zero children and the claimed parent reports one.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, own_children_in_household: 0}
+      parent: {<<: *claimed, own_children_in_household: 1}
+  output: {ky_ccap: 0.0000}
+
+- name: A child names both the filer and the claimed parent.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      child: &named_both {<<: *named_one, parent_1_id: 11}
+  output: *pair_award
+
+- name: Four hours falls short even when the filer works 35.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      parent: {<<: *claimed, weekly_hours_worked_before_lsr: 4}
+  output: {ky_ccap: 0.0000}
+
+- name: A nonworking filer and a claimed parent working 35 hours fail the couple test.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, weekly_hours_worked_before_lsr: 0}
+      parent: {<<: *claimed, weekly_hours_worked_before_lsr: 35}
+  output: {ky_ccap: 0.0000}
+
+- name: In June 2019 the named parent alone works only six hours.
+  keywords: [open_filer]
+  period: 2019
+  input: *possible_pair
+  output:
+    ky_ccap: {2019-06: 0.0000}
+
+- name: The child naming one parent comes first beside a child naming both.
+  keywords: [open_filer]
+  period: 2018
+  input: &both_homes
+    people:
+      <<: *pair_people
+      head: *claimant
+      adult: *claimed
+      kid: *named_both
+    marital_units:
+      <<: *singles
+      h: {members: [head]}
+      a: {members: [adult]}
+      k: {members: [kid]}
+    tax_units: &two_returns
+      left: *pair_members
+      right: &other_members {members: [head, adult, kid]}
+    spm_units: *two_returns
+    households:
+      left: *pair_home
+      right: &other_home {<<: *pair_home, members: [head, adult, kid]}
+  output: {ky_ccap: [7_920.0000, 7_920.0000]}
+
+- name: The child naming both parents comes first beside a child naming one.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *both_homes
+    people:
+      head: *claimant
+      adult: *claimed
+      kid: *named_both
+      filer: *claimant
+      parent: *claimed
+      child: *named_one
+    tax_units: &reversed_returns {right: *other_members, left: *pair_members}
+    spm_units: *reversed_returns
+    households: {right: *other_home, left: *pair_home}
+  output: {ky_ccap: [7_920.0000, 7_920.0000]}
+
+- name: A grandparent with no role or child report looks like a second parent.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, age: 62}
+      parent: {<<: *claimed, age: 30}
+  # Same inferred fee as the couple. A nonresponsible grandparent needs role 2.
+  output: *pair_award
+
+- name: Five hours makes exactly forty combined with the filer.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      parent: {<<: *claimed, weekly_hours_worked_before_lsr: 5}
+  output: *pair_award
+
+- name: Thirty-nine hours fails even when each parent works at least five.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, weekly_hours_worked_before_lsr: 33}
+  output: {ky_ccap: 0.0000}
+
+- name: The first full month under section 7 is September 2016.
+  keywords: [open_filer]
+  period: 2016
+  input: *possible_pair
+  output:
+    ky_ccap_is_caretaker:
+      2016-08: [false, true, false]
+      2016-09: [true, true, false]
+      2016-10: [true, true, false]
+
+- name: The possible filer rule ends in June 2019.
+  keywords: [open_filer]
+  period: 2019
+  input: *possible_pair
+  output:
+    ky_ccap_is_caretaker:
+      2019-05: [true, true, false]
+      2019-06: [false, true, false]
+      2019-07: [false, true, false]
+
+- name: The filer must be eighteen even with a twelve-year gap.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, monthly_age: {2018-01: 17, 2018-02: 18, 2018-03: 19}}
+  output:
+    ky_ccap_is_caretaker:
+      2018-01: [false, true, false]
+      2018-02: [true, true, false]
+      2018-03: [true, true, false]
+
+- name: The adult filer must be at least twelve years older than the child.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, monthly_age: {2018-01: 18, 2018-02: 19, 2018-03: 20}}
+      child: {<<: *named_one, age: 7}
+  output:
+    ky_ccap_is_caretaker:
+      2018-01: [false, true, false]
+      2018-02: [true, true, false]
+      2018-03: [true, true, false]
+
+- name: A grandparent reporting role two leaves only the six-hour parent.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, age: 62, ky_ccap_is_applicant_or_responsible_adult: 2}
+      parent: {<<: *claimed, age: 30}
+  output: {ky_ccap: 0.0000}
+
+- name: An explicit negative parent answer rules out the filer.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, is_parent: false}
+  output: {ky_ccap: 0.0000}
+
+- name: A spouse reporting role two prevents either joint filer from being inferred.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    people:
+      filer: *claimant
+      parent: *claimed
+      child: *named_one
+      spouse: {age: 39, person_id: 14, tax_unit_role_input: SPOUSE, ky_ccap_is_applicant_or_responsible_adult: 2}
+    marital_units:
+      couple: {members: [filer, spouse]}
+      p: {members: [parent]}
+      c: {members: [child]}
+    tax_units: &joint_return
+      joint: {members: [filer, parent, child, spouse]}
+    spm_units: *joint_return
+    households:
+      home: {<<: *pair_home, members: [filer, parent, child, spouse]}
+  output:
+    ky_ccap_is_caretaker: {2018-01: [false, true, false, false]}
