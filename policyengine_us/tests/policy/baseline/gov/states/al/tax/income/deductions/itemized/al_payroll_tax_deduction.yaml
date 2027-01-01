@@ -1,0 +1,195 @@
+# Alabama Form 40, Schedule A line 6. Only the filers' taxes qualify.
+# https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=19
+- name: Dependent wages and business income stay off each parent's Schedule A
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40_000}
+      child1: {age: 16}
+      parent2: {age: 35, employment_income: 40_000}
+      child2: {age: 16, employment_income: 4_000}
+      parent3: {age: 35, employment_income: 40_000}
+      child3: {age: 16, self_employment_income: 4_000}
+      parent4: {age: 35, employment_income: 40_000}
+      child4: {age: 16, employment_income: 4_000, self_employment_income: 4_000}
+    tax_units:
+      no_income: {members: [parent1, child1]}
+      wages: {members: [parent2, child2]}
+      business: {members: [parent3, child3]}
+      both: {members: [parent4, child4]}
+    households:
+      home1: {members: [parent1, child1], state_code: AL}
+      home2: {members: [parent2, child2], state_code: AL}
+      home3: {members: [parent3, child3], state_code: AL}
+      home4: {members: [parent4, child4], state_code: AL}
+  output:
+    tax_unit_dependents: [1, 1, 1, 1]
+    # FICA = 40,000 * 7.65%. The child's $306 and/or $565.18 are excluded.
+    employee_payroll_tax: [3_060, 3_366, 3_060, 3_366]
+    al_itemized_deductions: [3_060, 3_060, 3_060, 3_060]
+    # Taxable = 40,000 - 3,060 - 4,000. Tax = 110 + 5% * (32,940 - 3,000).
+    al_income_tax: [1_607, 1_607, 1_607, 1_607]
+
+- name: Joint filers include both spouses and return-level payroll taxes once
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 36, employment_income: 30_000}
+      spouse: {age: 35, employment_income: 10_000, self_employment_income: 4_000}
+      child: {age: 16, employment_income: 4_000}
+    tax_units:
+      joint:
+        members: [head, spouse, child]
+        additional_medicare_tax: 25
+        employee_state_payroll_tax: 10
+    households:
+      home: {members: [head, spouse, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 4,000 * 92.35% * 15.3% + 25 + 10.
+    al_payroll_tax_deduction: 3_660.18
+
+- name: A dependent's FICA cannot push the parent above the standard deduction
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 30_000, real_estate_taxes: 1_690}
+      child: {age: 16, employment_income: 4_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 30,000 * 7.65% + 1,690 of the parent's property taxes = 3,985.
+    al_itemized_deductions: 3_985
+    al_standard_deduction: 3_985
+    al_taxable_income: 22_015 # 30,000 - 3,985 - 4,000
+
+- name: Abolishing employee payroll tax leaves the filer's self-employment tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    gov.contrib.ubi_center.flat_tax.abolish_payroll_tax: true
+    employment_income: 40_000
+    self_employment_income: 4_000
+  output:
+    al_payroll_tax_deduction: 565.18 # 4,000 * 92.35% * 15.3%
+
+- name: Abolishing self-employment tax leaves employee FICA
+  period: 2025
+  input:
+    state_code: AL
+    gov.contrib.ubi_center.flat_tax.abolish_self_emp_tax: true
+    employment_income: 40_000
+    self_employment_income: 4_000
+  output:
+    al_payroll_tax_deduction: 3_060 # 40,000 * 7.65%
+
+- name: An entered total of employee payroll tax counts as entered
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      exempt: {age: 40, employment_income: 60_000}
+      medicare_only: {age: 40, employment_income: 60_000}
+      part: {age: 40, employment_income: 60_000}
+    tax_units:
+      exempt: {members: [exempt], employee_payroll_tax: 0}
+      medicare_only: {members: [medicare_only], employee_payroll_tax: 870}
+      part: {members: [part], employee_payroll_tax: 2_500}
+    households:
+      exempt: {members: [exempt], state_code: AL}
+      medicare_only: {members: [medicare_only], state_code: AL}
+      part: {members: [part], state_code: AL}
+  output:
+    al_payroll_tax_deduction: [0, 870, 2_500]
+    # Nobody itemizes more than the standard deduction of 2,500. Federal tax =
+    # 1,192.50 + 12% * (60,000 - 15,750 - 11,925) = 5,071.50. Taxable =
+    # 60,000 - 2,500 - 5,071.50 - 1,500 = 50,928.50.
+    # Tax = 110 + 5% * (50,928.50 - 3,000) = 2,506.425.
+    al_income_tax: [2_506.4250, 2_506.4250, 2_506.4250]
+
+- name: An entered total of the whole return leaves out the child's part
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40_000}
+      child1: {age: 16, employment_income: 4_000}
+      parent2: {age: 35, employment_income: 40_000}
+      child2: {age: 16, employment_income: 4_000}
+      parent3: {age: 35, employment_income: 40_000}
+      child3: {age: 16, employment_income: 4_000}
+    tax_units:
+      whole: {members: [parent1, child1], employee_payroll_tax: 3_366}
+      above: {members: [parent2, child2], employee_payroll_tax: 307}
+      equal: {members: [parent3, child3], employee_payroll_tax: 306}
+    households:
+      whole: {members: [parent1, child1], state_code: AL}
+      above: {members: [parent2, child2], state_code: AL}
+      equal: {members: [parent3, child3], state_code: AL}
+  output:
+    # The child's 4,000 * 7.65% = 306 comes off each total.
+    al_payroll_tax_deduction: [3_060, 1, 0]
+
+- name: Both spouses count beside a supported parent when the roles are entered
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, employment_income: 54_000, is_tax_unit_head: true}
+      spouse: {age: 40, employment_income: 32_000, is_tax_unit_spouse: true}
+      grandparent: {age: 68, is_tax_unit_dependent: true}
+    tax_units:
+      joint: {members: [head, spouse, grandparent], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, grandparent], state_code: AL}
+  output:
+    al_payroll_tax_deduction: 6_579 # (54,000 + 32,000) * 7.65%
+
+- name: A dependent's FICA cannot push the parent above the standard deduction with pooled property taxes
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 30_000}
+      child: {age: 16, employment_income: 4_000, real_estate_taxes: 1_690}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 30,000 * 7.65% + 1,690 pooled property taxes = 3,985.
+    al_itemized_deductions: 3_985
+    al_standard_deduction: 3_985
+    al_taxable_income: 22_015 # 30,000 - 3,985 - 4,000
+
+- name: Schedule A line 6 combines the entered employee total with earlier years' tax
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 60_000
+    employee_payroll_tax: 870
+    al_self_employment_tax_paid_for_earlier_years: 1_000
+  output:
+    # Line 6 includes the actual $870 withheld plus $1,000 paid for 2024.
+    al_payroll_tax_deduction: 1_870.0000
+
+- name: Schedule A line 6 excludes a dependent's wages in 2017
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16, employment_income: 4_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 2017 Form 40, Schedule A line 6 counts only the filer's FICA.
+    # (40,000 + 4,000) * 7.65% - 4,000 * 7.65% = 3,060.
+    al_itemized_deductions: 3_060.0000

@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income
     magi_dependents,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
-    filer_social_security_addition,
+    filer_social_security_addition_person,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
@@ -53,8 +53,8 @@ class il_fpp_income_level(Variable):
         # Medicaid MAGI, not household income or unmodified AGI.
         magi, has_magi = reported_amount(person, "medicaid_magi_person", period)
 
-        # A calculated medicaid_magi_person divides some amounts of the return
-        # equally between spouses. Take those halves out again.
+        # Replace the filer's share of the return's net benefits with their
+        # own untaxed amount, even when the other spouse repaid benefits.
         # The shared filing test already excludes waiver pay for dependents.
         dependent = magi_dependents(person, period)
         waiver_pay = where(
@@ -66,13 +66,13 @@ class il_fpp_income_level(Variable):
         if "tax_exempt_social_security" in additions:
             # Each person's benefits are their own (IRS Publication 915). A
             # dependent's are already in medicaid_magi_person.
-            shared = filer_social_security_addition(person.tax_unit, period, dependent)
+            allocated = filer_social_security_addition_person(person, period, dependent)
             untaxed = max_(
                 0,
                 person("social_security", period)
                 - person("taxable_social_security", period),
             )
-            income = income - shared * equal_share + where(dependent, 0, untaxed)
+            income = income - allocated + where(dependent, 0, untaxed)
         filer = ~person("is_tax_unit_dependent", period)
         filers = person.tax_unit.sum(filer)
         if "section_911_excluded_income" in additions:

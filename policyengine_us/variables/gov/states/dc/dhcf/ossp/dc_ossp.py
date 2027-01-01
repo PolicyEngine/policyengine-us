@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
 
 
 class dc_ossp(Variable):
@@ -12,6 +15,8 @@ class dc_ossp(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.49",
         "https://www.ssa.gov/pubs/EN-05-11162.pdf#page=2",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320430",
+        "https://www.law.cornell.edu/cfr/text/20/416.501",
+        "https://www.law.cornell.edu/cfr/text/20/416.2015",
     )
 
     def formula(person, period, parameters):
@@ -35,4 +40,5 @@ class dc_ossp(Variable):
             federal = person("ssi_amount_if_eligible", period)
             couple = max_(0, p.couple[arrangement] - max_(0, income - federal))
             supplement = where(deeming, min_(individual, couple), supplement)
-        return supplement
+        starts_later = ssi_payment_deferred(person, period, parameters)
+        return where(starts_later, 0, supplement)

@@ -1,0 +1,143 @@
+- name: Four Nebraska exemptions in 2015
+  period: 2015
+  input: {state_code: NE, tax_unit_size: 4}
+  output:
+    # Form 1040N line 19, 4 x $130.
+    ne_exemptions: 520.0000
+
+- name: Four Nebraska exemptions in 2016
+  period: 2016
+  input: {state_code: NE, tax_unit_size: 4}
+  output:
+    # Form 1040N line 19, 4 x $131.
+    ne_exemptions: 524.0000
+
+- name: Four Nebraska exemptions in 2017
+  period: 2017
+  input: {state_code: NE, tax_unit_size: 4}
+  output:
+    # Form 1040N line 18, 4 x $132.
+    ne_exemptions: 528.0000
+
+- name: Four Nebraska exemptions in 2018
+  period: 2018
+  input: {state_code: NE, tax_unit_size: 4}
+  output:
+    # Form 1040N line 18, 4 x $134.
+    ne_exemptions: 536.0000
+
+- name: Four Nebraska exemptions in 2019
+  period: 2019
+  input: {state_code: NE, tax_unit_size: 4}
+  output:
+    # Form 1040N line 18, 4 x $137.
+    ne_exemptions: 548.0000
+
+- name: Four Nebraska exemptions in 2020
+  period: 2020
+  input: {state_code: NE, tax_unit_size: 4}
+  output:
+    # Form 1040N line 18, 4 x $140.
+    ne_exemptions: 560.0000
+
+- name: Four Nebraska exemptions retain the 2021 rate
+  period: 2021
+  input: {state_code: NE, tax_unit_size: 4}
+  output:
+    # 4 x $142.
+    ne_exemptions: 568.0000
+
+- name: One Nebraska exemption in 2017
+  period: 2017
+  input: {state_code: NE, tax_unit_size: 1}
+  output:
+    # 1 x $132.
+    ne_exemptions: 132.0000
+
+- name: Three Nebraska exemptions in 2017
+  period: 2017
+  input: {state_code: NE, tax_unit_size: 3}
+  output:
+    # 3 x $132.
+    ne_exemptions: 396.0000
+
+- name: Nebraska tax after four exemptions in 2015
+  period: 2015
+  input:
+    state_code: NE
+    tax_unit_size: 4
+    ne_income_tax_before_credits: 900
+    income_tax_before_credits: 1_000
+  output:
+    # $900 - 4 x $130.
+    ne_income_tax_before_refundable_credits: 380.0000
+
+- name: Nebraska tax after four exemptions in 2020
+  period: 2020
+  input:
+    state_code: NE
+    tax_unit_size: 4
+    ne_income_tax_before_credits: 900
+    income_tax_before_credits: 1_000
+  output:
+    # $900 - 4 x $140.
+    ne_income_tax_before_refundable_credits: 340.0000
+
+- name: Nebraska tax just above the 2015 credit
+  period: 2015
+  input:
+    state_code: NE
+    tax_unit_size: 4
+    ne_income_tax_before_credits: 540
+    income_tax_before_credits: 1_000
+  output:
+    # $540 - 4 x $130.
+    ne_income_tax_before_refundable_credits: 20.0000
+
+- name: Nebraska tax equals the 2015 credit
+  period: 2015
+  input:
+    state_code: NE
+    tax_unit_size: 4
+    ne_income_tax_before_credits: 520
+    income_tax_before_credits: 1_000
+  output:
+    # $520 - 4 x $130.
+    ne_income_tax_before_refundable_credits: 0.0000
+
+- name: Excess Nebraska credit in 2015 cannot produce a refund
+  period: 2015
+  input:
+    state_code: NE
+    tax_unit_size: 4
+    ne_income_tax_before_credits: 500
+    income_tax_before_credits: 1_000
+  output:
+    # max(0, $500 - 4 x $130).
+    ne_income_tax_before_refundable_credits: 0.0000
+
+- name: Kansas residents receive no Nebraska credit in 2017
+  period: 2017
+  input: {state_code: KS, tax_unit_size: 4}
+  output:
+    # 0 Nebraska exemptions x $132.
+    ne_exemptions: 0.0000
+
+- name: Nebraska and Iowa households receive separate credits in 2017
+  period: 2017
+  input:
+    people:
+      parent: {age: 40}
+      child1: {age: 12}
+      child2: {age: 10}
+      child3: {age: 8}
+      neighbor: {age: 35}
+    tax_units:
+      ne_unit: {members: [parent, child1, child2, child3]}
+      ia_unit: {members: [neighbor]}
+    households:
+      ne_home: {members: [parent, child1, child2, child3], state_code: NE}
+      ia_home: {members: [neighbor], state_code: IA}
+  output:
+    # Nebraska 4 x $132, Iowa 0 x $132.
+    ne_exemptions: [528.0000, 0.0000]
