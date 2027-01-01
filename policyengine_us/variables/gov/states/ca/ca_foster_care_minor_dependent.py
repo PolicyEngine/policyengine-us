@@ -1,3 +1,5 @@
+from policyengine_core.holders.helpers import get_input_branch
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
     effective_placement,
@@ -14,6 +16,17 @@ class ca_foster_care_minor_dependent(Variable):
     label = "California foster care minor dependent"
     definition_period = MONTH
     defined_for = StateCode.CA
+
+    def set_input(holder, period, array):
+        # Normal annual dispatch keeps existing monthly inputs, including
+        # false placeholders created for parents with no entry.
+        if period.unit == YEAR and getattr(holder.simulation, "_ltss_init_done", False):
+            branch = get_input_branch(holder)
+            for month in period.get_subperiods(MONTH):
+                entered = reported(holder.population, holder.variable.name, month)
+                if entered.any() and not entered.all():
+                    holder.set_input(month, array, branch_name=branch)
+        set_input_dispatch_by_period(holder, period, array)
 
     def formula(person, period, parameters):
         return dependent_by_placement(person, period, parameters)
