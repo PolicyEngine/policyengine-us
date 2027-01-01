@@ -60,7 +60,11 @@
   period: 2026
   absolute_error_margin: 0.01
   input:
-    people: {elder: *turns_65, spouse: {age: 40}}
+    people:
+      elder: *turns_65
+      spouse:
+        age: 40
+        ca_ala_general_assistance_unable_to_work: {2026: true}
     tax_units: &pair_units {tax: {members: [elder, spouse]}}
     marital_units: *pair_units
     spm_units: {family: {members: [elder, spouse]}}

@@ -68,15 +68,19 @@
 - name: A grown child has a separate case
   period: 2026
   absolute_error_margin: 0.02
-  input:
-    people: {elder: *elder, child: {age: 40}}
+  input: &separate
+    people:
+      elder: *elder
+      child: &unable
+        age: 40
+        ca_ala_general_assistance_unable_to_work: {2026: true}
     tax_units: {parent: {members: [elder]}, child: {members: [child]}}
     marital_units: {parent: {members: [elder]}, child: {members: [child]}}
     spm_units: {family: {members: [elder, child]}}
     households:
       home: {<<: *home, members: [elder, child]}
   output:
-    # Section 9-4-3.1 separates cases. Parent gets 0, child gets 12 x 336.
+    # Sections 9-4-3.1 and 9-2-4.31. Parent gets 0, exempt child gets 12 x 336.
     ca_ala_general_assistance: 4_032.0000
 
 - name: Partial CAPI reduces the single grant
@@ -95,7 +99,7 @@
   absolute_error_margin: 0.02
   input:
     <<: *couple
-    people: {elder: *partial, spouse: {age: 40}}
+    people: {elder: *partial, spouse: *unable}
   output:
     # 12 x (548 - 100) = 5,376.
     ca_ala_general_assistance: 5_376.0000
@@ -155,7 +159,7 @@
   absolute_error_margin: 0.02
   input:
     <<: *couple
-    people: {elder: {age: 70, ssi: 12_000}, spouse: {age: 40}}
+    people: {elder: {age: 70, ssi: 12_000}, spouse: *unable}
   output:
     # Section 9-5-1.78 excludes SSI spouse income, leaving 12 x 336.
     ca_ala_general_assistance: 4_032.0000
@@ -167,7 +171,7 @@
     <<: *couple
     people:
       elder: {age: 70, immigration_status: UNDOCUMENTED}
-      spouse: {age: 40}
+      spouse: *unable
   output:
     # WIC 18938 bars CAPI. The citizen gets 12 x 336.
     ca_ala_general_assistance: 4_032.0000
@@ -178,7 +182,7 @@
   input:
     <<: *single
     people:
-      elder: &younger {<<: *elder, age: 40}
+      elder: &younger {<<: [*unable, *elder]}
   output:
     # No countable income, so 12 x 336.
     ca_ala_general_assistance: 4_032.0000
@@ -252,3 +256,13 @@
     # The first gets 12 x (336 - 100). Core #810 stores 0 for the
     # missing person entry, leaving the second with 12 x 336.
     ca_ala_general_assistance: [2_832.0000, 4_032.0000]
+
+- name: A grown child who can work receives three months in a separate case
+  period: 2026
+  input:
+    <<: *separate
+    people: {elder: *elder, child: {age: 40}}
+  output:
+    # GA 9-4-3.1 separates the cases. Full CAPI leaves the parent $0.
+    # Under 9-2-4.1 and 9-5-0.11 the child gets 3 x $336 = $1,008.
+    ca_ala_general_assistance: 1_008.0000
