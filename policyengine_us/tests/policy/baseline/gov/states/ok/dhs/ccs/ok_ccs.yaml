@@ -1,0 +1,50 @@
+- name: A family enrolled in January keeps its renewal limit all year alone.
+  period: 2027
+  input:
+    people:
+      p: &parent {age: 40}
+      c: &child
+        age: 4
+        childcare_attending_days_per_month: 20
+        ok_ccs_star_level: STAR_5
+    spm_units:
+      renewing: &renewing
+        members: [p, c]
+        ok_ccs_activity_eligible: true
+        ok_ccs_countable_income: 42_000
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+        ok_ccs_enrolled: {2027-01: true}
+    households:
+      first: &first {members: [p, c], state_code: OK}
+  output:
+    # $3,500 <= $3,829 renewal limit. C-4 and C-4-B give
+    # 12 * (20 * $41.30 - $223) = $7,236.
+    ok_ccs: 7_236.0000
+
+- name: A January enrollee beside a February applicant keeps the renewal limit.
+  period: 2027
+  input:
+    people: &pair {p: *parent, c: *child, q: *parent, d: *child}
+    spm_units:
+      renewing: *renewing
+      applying: &applying
+        <<: *renewing
+        members: [q, d]
+        ok_ccs_enrolled: {2027-02: false}
+    households: &homes
+      first: *first
+      second: &second {members: [q, d], state_code: OK}
+  output:
+    # The applicant gets only January's $826 - $223. From February
+    # $3,500 exceeds $3,008 for entry but is within $3,829 for renewal.
+    ok_ccs: [7_236.0000, 603.0000]
+
+- name: A February applicant first cannot reset a January enrollee.
+  period: 2027
+  input:
+    people: {q: *parent, d: *child, p: *parent, c: *child}
+    spm_units: {applying: *applying, renewing: *renewing}
+    households: {second: *second, first: *first}
+  output:
+    # One versus twelve months at $826 - $223.
+    ok_ccs: [603.0000, 7_236.0000]

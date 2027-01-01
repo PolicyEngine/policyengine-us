@@ -51,10 +51,8 @@ class ok_ccs_enrolled(Variable):
         "The model reads this input in the month of an application or renewal, "
         "and in a month with no application or renewal recorded in the last 12. "
         "An entry for one family does not count as an entry for another. "
-        "But in a month with an entry, the model stores false from then on "
-        "for families without one. If a family's renewal is not recorded "
-        "12 months after an approval, enter true again for it in each such "
-        "month while it is still enrolled. Enter false after a refusal, and "
+        "Each family's last answer holds until its next entry. "
+        "Enter false after a refusal, and "
         "after two months in a row over the Appendix C-4 limit."
     )
     defined_for = StateCode.OK

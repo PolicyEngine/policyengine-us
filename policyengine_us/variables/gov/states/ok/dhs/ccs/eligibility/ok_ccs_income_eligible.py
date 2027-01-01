@@ -107,6 +107,19 @@ def _months_followed(period, parameters):
         yield period.offset(-months_ago, MONTH)
 
 
+def _enrollment_before(spm_unit, month):
+    """Start the record walk with each family's last earlier answer."""
+    simulation = spm_unit.simulation
+    holder = simulation.get_holder("ok_ccs_enrolled")
+    enrolled = np.zeros(spm_unit.count, dtype=bool)
+    for earlier in sorted(holder.get_input_periods(simulation.branch_name)):
+        if earlier.start >= month.start:
+            break
+        entered = reported(spm_unit, "ok_ccs_enrolled", earlier)
+        enrolled = where(entered, spm_unit("ok_ccs_enrolled", earlier), enrolled)
+    return enrolled
+
+
 def _follow_records(spm_unit, period, parameters):
     """Follow each family's applications and renewals up to this month.
 
@@ -121,12 +134,14 @@ def _follow_records(spm_unit, period, parameters):
     months_over = np.zeros(spm_unit.count)
     in_effect = parameters.gov.states.ok.dhs.ccs.income.smi_rate.in_effect
     # The last month returns below.
-    for month in _months_followed(period, parameters):  # pragma: no branch
+    months = list(_months_followed(period, parameters))
+    enrolled = _enrollment_before(spm_unit, months[0])
+    for month in months:  # pragma: no branch
         recorded = spm_unit("ok_ccs_certified_assets", month) >= 0
         months_since = months_since + 1
         # Only the family's own false entry during an approval shows it left.
         entered = reported(spm_unit, "ok_ccs_enrolled", month)
-        enrolled = spm_unit("ok_ccs_enrolled", month)
+        enrolled = where(entered, spm_unit("ok_ccs_enrolled", month), enrolled)
         closed = closed | (approved & entered & ~enrolled)
         # A renewal is due 12 months after the last one (OAC 340:40-9-1(b)), so a
         # family recorded in that month renews unless it has its own entry for
