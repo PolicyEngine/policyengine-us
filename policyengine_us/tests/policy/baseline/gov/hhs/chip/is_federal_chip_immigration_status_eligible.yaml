@@ -105,3 +105,28 @@
   output:
     is_medicaid_lawfully_residing_option_eligible: [false, true, false, true, true, true]
     is_federal_chip_immigration_status_eligible: [false, true, false, true, true, false]
+
+- name: Case 5, a recent arrival under a Compact of Free Association passes from 2025.
+  period: 2025
+  input:
+    state_code: {2024: MO, 2025: MO}
+    immigration_status: {2024: COFA_RESIDENT, 2025: COFA_RESIDENT}
+    years_since_us_entry: {2024: 0, 2025: 1}
+    age: {2024: 9, 2025: 10}
+  output:
+    # The law changed on March 9, 2024, and a year uses the rule on January 1.
+    # Missouri elected no lawfully residing option.
+    is_federal_chip_immigration_status_eligible:
+      2024: false
+      2025: true
+
+- name: Case 6, a recent arrival under a Compact of Free Association still passes after the October 2026 limits.
+  period: 2027
+  input:
+    state_code: MO
+    immigration_status: COFA_RESIDENT
+    years_since_us_entry: 1
+    age: 10
+  output:
+    # 42 U.S.C. 1396b(v)(5)(B)(iv) keeps Compact residents.
+    is_federal_chip_immigration_status_eligible: true
