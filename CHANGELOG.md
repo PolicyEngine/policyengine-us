@@ -1,3 +1,12 @@
+## [2.306.14] - 2027-01-01
+
+### Fixed
+
+- Indiana TANF now excludes a dependent full-time student's earnings, raising 2026 cash aid from $4,956 to $6,156 for a parent of two whose 16-year-old earns $4,800.
+  For a 16- or 17-year-old who left school, the default assumption of full-time attendance gives the family $1,200 too much a year at those wages unless you enter `is_full_time_student: false` or `is_in_k12_school: false`.
+- Kansas child care aid now counts profit from a law, health, consulting or other service practice starting in July 2021. In 2026, a Finney County parent with $90,000 in annual practice profit and a one-year-old in full-time care no longer receives the full $750 monthly bill in aid, unless the family is on TANF. The earnings of a dependent of 18 who still attends high school no longer count, unless the dependent is a parent. From January 2026, the entered unmarried partner of a parent who heads the household counts in the family when a grandparent lives with them and stays outside it.
+
+
 ## [2.306.13] - 2027-01-01
 
 ### Fixed
