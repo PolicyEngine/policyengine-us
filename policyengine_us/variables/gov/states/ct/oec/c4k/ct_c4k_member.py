@@ -33,7 +33,8 @@ class ct_c4k_member(Variable):
         couple = person.tax_unit.any(person("is_tax_unit_spouse", year)) & (
             person.tax_unit.nb_persons() == 2
         )
-        separate_child = linked & ((person.tax_unit.nb_persons() == 1) | couple)
+        linked_couple = couple & person.tax_unit.any(linked)
+        separate_child = (linked & (person.tax_unit.nb_persons() == 1)) | linked_couple
         # An inferred tax role alone cannot identify a family in an
         # adult-only unit, including a prior year with missing child ages.
         grown = ~minor & (dependent | separate_child) & person.spm_unit.any(minor)
@@ -91,7 +92,8 @@ class ct_c4k_member(Variable):
         protected = (
             parent
             | may_be_parent
-            | (spouse & ~(linked & couple))
+            | (linked_couple & person.tax_unit.any(parent))
+            | (spouse & ~linked_couple)
             | cash_member
             | (person("is_household_head", year) & ~separate_child)
             | (person("is_tax_unit_head", year) & ~separate_child)
