@@ -83,6 +83,23 @@ ignore_jobs = [
 # --- Formulas -------------------------------------------------------------------
 
 [[rule]]
+id = "us.formulas.capital-loss-carryover-readers"
+category = "formulas"
+statement = "Formulas and income lists count total_long_term_capital_loss_carryover and total_short_term_capital_loss_carryover, not one of the inputs that they add. The check finds an input's name written out as a whole string, not one put together from pieces."
+rationale = "policyengine_us/tests/code_health/test_capital_loss_carryover_readers.py"
+scope = ["policyengine_us/**/*.py", "policyengine_us/parameters/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_us/tests/code_health/test_capital_loss_carryover_readers.py"]
+[[rule.ci]]
+workflow = ".github/workflows/python-tests.yaml"
+job = "RestPython"
+invocation = "rest_python_shards.py run"
+
+[[rule]]
 id = "us.formulas.core-public-equivalents"
 category = "formulas"
 statement = "Package code doesn't read a parameter node's private _children mapping, and no package module assigns a name that core's model_api already exports."
@@ -1370,6 +1387,30 @@ function = "allowance_change_date"
 finding = "amount.values_list"
 reason = "It reads only the date on which Maine's allowance for a child changes. The amounts themselves come from the formula's own parameters argument."
 until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ssa/social_security/ss_aime.py"
+function = "_compute_aime"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "Average indexed earnings follow the same year of eligibility as the basic Social Security amount. The retirement age of each year decides which year that is, so the function needs the ages of many years. A formula's own parameters argument is asked for one day at a time."
+until = "Core lets a formula read a parameter for each person's own year, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ssa/social_security/ss_pia.py"
+function = "ss_pia.formula"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "The basic Social Security amount follows the formula of the year in which each worker turned 62 and every cost-of-living increase since then. The workers of one calculation turned 62 in different years, so the formula needs the amounts of many years. A formula's own parameters argument is asked for one day at a time."
+until = "Core lets a formula read a parameter for each person's own year, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/variables/gov/ssa/social_security/ss_wep_reduction.py"
+function = "ss_wep_reduction.formula"
+finding = "person.simulation.tax_benefit_system.parameters"
+reason = "The pension reduction follows the first rate and the bend points of the year in which each worker turned 62. The workers of one calculation turned 62 in different years, so the formula needs the amounts of many years. A formula's own parameters argument is asked for one day at a time."
+until = "Core lets a formula read a parameter for each person's own year, or this row says why the read must stay."
 
 # --- Core's shared usage rules ---------------------------------------------------
 
