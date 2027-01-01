@@ -1,1 +1,1 @@
-Corrected Iowa modified income for federal deductions, losses, lump sums and loss carryovers, and fixed low-income tax relief and the alternate tax for married separate filers.
+Corrected Iowa modified income for federal deductions, losses, lump sums and loss carryovers. For married separate filers, low-income tax relief and the alternate tax now use both spouses' income. If the spouse has no return in the calculation, enter that income as `ia_nonfiling_spouse_modified_income`, with 0 if there is none. Without an entry the filer pays regular tax.
