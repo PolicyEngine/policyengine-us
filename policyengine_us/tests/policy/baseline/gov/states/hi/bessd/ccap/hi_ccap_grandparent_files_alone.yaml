@@ -1049,3 +1049,91 @@
       - - {name: hi_ccap_countable_income, period: 2026-01, min: 4_749, max: 4_750, count: 2}
   output:
     hi_ccap_income_eligible: {2026-01: [true, false]}
+
+# Exhibit II for two. January pays $600 - 9% x $4,749 = $172.59,
+# then nothing at $4,750. The other home enters $5,000 and gets nothing.
+# The other eleven months pay 11 x ($600 - 7% x $3,200) = $4,136.
+- name: January chart beside a monthly entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &chart_first
+    people:
+      m1: &chart_mother {<<: *mother, person_id: 1}
+      g1: *grandmother
+      c1: &chart_child {<<: *child, parent_1_id: 1, parent_2_id: 99}
+      m2: *richer_m2
+      g2: *g2
+      c2: *c2
+    tax_units:
+      family1: *family1
+      separate1: *separate1
+      family2: *family2
+      separate2: *separate2
+    families:
+      first: *january
+      second: *second
+    spm_units:
+      first: &chart_unit {<<: [*january, *unit]}
+      second: &entered_unit {<<: [*second, *unit], hi_ccap_countable_income: {2026-01: 5_000}}
+    households:
+      first: *january_home
+      second: *second_home
+    axes:
+      - - &chart {name: hi_ccap_countable_income, period: 2026-01, min: 4_749, max: 4_750, count: 2}
+  output:
+    hi_ccap: {2026-01: [172.5900, 0.0000, 0.0000, 0.0000]}
+    hi_child_care_subsidies: [4308.5900, 0.0000, 4136.0000, 0.0000]
+
+# Reverse the homes. Only the second receives $4,136 plus January's $172.59 or $0.
+- name: January chart beside a monthly entry in reverse
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &chart_second
+    people:
+      m2: *richer_m2
+      g2: *g2
+      c2: *c2
+      m1: *chart_mother
+      g1: *grandmother
+      c1: *chart_child
+    tax_units:
+      family2: *family2
+      separate2: *separate2
+      family1: *family1
+      separate1: *separate1
+    families:
+      second: *second
+      first: *january
+    spm_units:
+      second: *entered_unit
+      first: *chart_unit
+    households:
+      second: *second_home
+      first: *january_home
+    axes:
+      - - {<<: *chart, index: 1}
+  output:
+    hi_ccap: {2026-01: [0.0000, 172.5900, 0.0000, 0.0000]}
+    hi_child_care_subsidies: [0.0000, 4308.5900, 0.0000, 4136.0000]
+
+# $600 - 9% x $4,748.99 = $172.5909. The $4,749 ceiling is inclusive.
+- name: January chart beside a monthly entry within one cent of the limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *chart_first
+    axes:
+      - - &cent_chart {<<: *chart, min: 4_748.99, max: 4_749.01, count: 3}
+  output:
+    hi_ccap: {2026-01: [172.5909, 0.0000, 172.5900, 0.0000, 0.0000, 0.0000]}
+
+# The same 9% copay through $4,749 and no aid one cent above, in reverse.
+- name: January chart beside a monthly entry within one cent in reverse
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *chart_second
+    axes:
+      - - {<<: *cent_chart, index: 1}
+  output:
+    hi_ccap: {2026-01: [0.0000, 172.5909, 0.0000, 172.5900, 0.0000, 0.0000]}

@@ -65,6 +65,9 @@ def annual_income_cents(spm_unit, period, parameters):
     direct = np.zeros(spm_unit.count)
     if entered.any():
         monthly = spm_unit(name, period).astype(np.float64)
+        # Chart values have no individual entry. Omitted rows hold zero,
+        # so any nonzero amount was supplied.
+        entered |= monthly != 0
         direct = np.rint(monthly * 100) * MONTHS_IN_YEAR
     if entered.all():
         return direct
