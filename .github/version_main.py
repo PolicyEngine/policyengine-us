@@ -5,17 +5,18 @@ long for a runner, so the first one to get a runner may version main's newest
 commit, and with it every merge before it. It does so once main has been quiet
 for QUIET seconds. Without that time, a row of merges would make many versions,
 each with a full test run. If main never gets quiet, the job makes the version once
-LIMIT seconds have passed since the first merge without one. That leaves two minutes
-to finish within half an hour.
+LIMIT seconds have passed since the first merge without one. That leaves three
+minutes, or several attempts, to finish within half an hour.
 
-Until then, a job whose merge isn't main's newest commit has nothing to do: the
-newest merge's own job waits. So each merge gets its version unless the newest
-merge's job fails, is cancelled or never starts ([skip ci]). Then the next merge's
-job makes it, or any of these jobs when somebody runs it again.
+Until then, two jobs wait: the newest merge's, and that of the first merge without a
+version. Either is enough, so main gets its version even if one of them has no runner
+yet, fails or never starts ([skip ci]). The jobs of the merges in between have
+nothing to do. If no job is left, the next merge's makes the version, or any of these
+jobs when somebody runs it again.
 
 A merge can land while a version is being made. GitHub refuses the push then. The
 job waits by the same rule again, and makes the version from main's new newest
-commit unless another job does so first.
+commit unless another job does so first. Only the job's own time limit ends this.
 
 Everything about main comes from `git fetch`. Any command that fails, fails the
 job: it ends well only if main has the version or another job will make it.
@@ -30,9 +31,8 @@ import tomllib
 MESSAGE = "Update PolicyEngine US"  # push.yaml's release jobs look for exactly this.
 AUTHOR = "Github Actions[bot]"
 QUIET = 3 * 60
-LIMIT = 28 * 60
+LIMIT = 27 * 60
 POLL = 15
-ATTEMPTS = 10
 # A merge that changes these is versioned only by a job that has them.
 RECIPE = (".github/workflows/push.yaml", ".github/version_main.py")
 CHANGED = ("pyproject.toml", "uv.lock", "CHANGELOG.md", "changelog.d")
@@ -139,7 +139,8 @@ def wait_for_turn(merge, tried=None):
         if not contains(tip, merge):
             raise SystemExit(f"main ({tip}) doesn't contain {merge}.")
         merges = unversioned(tip)
-        if not merges or tried and tried not in [commit for commit, _ in merges]:
+        commits = [commit for commit, _ in merges]
+        if not merges or tried and tried not in commits:
             notice(f"Main has a version that includes {tried or merge}.")
             return None
         if not same_recipe(merge, tip):
@@ -148,8 +149,8 @@ def wait_for_turn(merge, tried=None):
         left = seconds_left(merges, time.monotonic() - since)
         if not left:
             return tip
-        if tip != merge and not tried:
-            notice(f"Main has a newer merge, {tip}. Its own job makes the version.")
+        if not tried and merge not in (commits[0], commits[-1]):
+            notice(f"The job of {commits[0]} or {commits[-1]} makes the version.")
             return None
         time.sleep(min(POLL, left))
 
@@ -191,10 +192,7 @@ def push(commit):
 def main():
     merge = os.environ["GITHUB_SHA"]
     tried = None
-    for _ in range(ATTEMPTS):
-        tip = wait_for_turn(merge, tried)
-        if tip is None:
-            return
+    while tip := wait_for_turn(merge, tried):
         tried = tried or tip
         commit = commit_version(tip)
         newest = push(commit)
@@ -204,7 +202,6 @@ def main():
         if newest == tip:
             raise SystemExit(f"The push failed, and main is still at {tip}.")
         print(f"Main moved from {tip} to {newest}. Again from there.", flush=True)
-    raise SystemExit(f"Main moved during each of {ATTEMPTS} attempts.")
 
 
 if __name__ == "__main__":

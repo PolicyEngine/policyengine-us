@@ -281,13 +281,24 @@ def test_an_older_merge_versions_a_quiet_main_and_everything_on_it(main):
     assert main.show("CHANGELOG.md") == "1.0.1\none\ntwo"
 
 
-def test_an_older_merge_leaves_a_busy_main_to_the_newest_one(main, capfd):
-    older = main.merge("one")
+def test_a_merge_in_between_leaves_a_busy_main_to_the_others(main, capfd):
+    oldest, middle = main.merge("one"), main.merge("two")
     main.move_clock(START + 10 * MINUTE)
-    newest = main.merge("two")
-    assert main.job(older) == []
-    assert f"Main has a newer merge, {newest}" in capfd.readouterr().out
+    newest = main.merge("three")
+    assert main.job(middle) == []
+    assert f"The job of {newest} or {oldest} makes" in capfd.readouterr().out
     assert main.tip() == newest and not main.slept
+
+
+def test_the_first_merge_waits_for_a_busy_main_too(main):
+    # The job of a newer merge may have no runner yet when the time is up.
+    oldest = main.merge("first")
+    main.move_clock(START + 27 * MINUTE - 75)
+    main.merge("later")
+    main.plans = [(START + 27 * MINUTE - 15, lambda: main.merge("last"))]
+    assert main.job(oldest) == CHECKS
+    assert main.now == START + 27 * MINUTE
+    assert main.subjects() == ["Merge first", "Merge later", "Merge last", VERSION]
 
 
 def test_a_merge_that_has_its_version_needs_no_other(main, capfd):
@@ -310,13 +321,15 @@ def test_any_later_job_makes_a_version_that_a_cancelled_job_left_out(main):
     assert main.subjects() == ["Merge one", VERSION, "Merge two", VERSION]
 
 
-@pytest.mark.parametrize("second, takes, made", [(0, 45, 28.75), (30, 40, 29.33)])
+@pytest.mark.parametrize(
+    "second, takes, made", [(0, 45, 27.75), (30, 40, 28.33), (20, 45, 29.25)]
+)
 def test_a_main_that_never_gets_quiet_gets_a_version_within_30_minutes(
     main, second, takes, made
 ):
-    # A merge every minute for 40 minutes. Each merge's job gets a runner at once,
-    # and only the newest one's waits. In the second case a merge comes in while the
-    # job makes the version, so that it has to do so twice.
+    # A merge every minute for 40 minutes, and every job gets a runner at once. In the
+    # last two cases merges come in while the job makes the version, so that it has to
+    # do so two or three times.
     every, count = MINUTE, 41
     checkout = main.checkout("main")
     merges, versions = [], []
@@ -396,7 +409,7 @@ def test_a_version_on_a_merged_branch_is_not_mains_version(main):
 
 
 @pytest.mark.parametrize(
-    "merges, check", [(1, "guard 1"), (1, "bump"), (9, "lock --refresh")]
+    "merges, check", [(1, "guard 1"), (1, "bump"), (11, "lock --refresh")]
 )
 def test_merges_during_the_job_go_into_its_version(main, merges, check):
     merge = main.merge("one")
@@ -412,15 +425,18 @@ def test_merges_during_the_job_go_into_its_version(main, merges, check):
 
 
 def test_a_merge_during_the_job_starts_the_quiet_time_again(main):
-    merge = main.merge("one")
+    main.merge("one")
+    merge = main.merge("two")
     main.plans = [
-        (START + 190, lambda: main.merge("two")),
-        (START + 250, lambda: main.merge("three")),
+        (START + 190, lambda: main.merge("three")),
+        (START + 250, lambda: main.merge("four")),
     ]
     main.move_clock(START + 180)
+    # By now two's is a merge in between, but its job stays.
     assert main.job(merge, takes=15) == CHECKS * 2
     assert main.now == START + 250 + 3 * MINUTE + 15
-    assert main.subjects() == ["Merge one", "Merge two", "Merge three", VERSION]
+    names = ("one", "two", "three", "four")
+    assert main.subjects() == [*(f"Merge {name}" for name in names), VERSION]
 
 
 def test_a_job_that_waits_again_stops_when_another_one_made_the_version(main, capfd):
@@ -455,16 +471,6 @@ def test_a_new_attempt_starts_without_the_last_ones_files(main):
     assert not (checkout / "stray").exists()
     assert "left" not in (checkout / ".github/release_lock.py").read_text()
     assert main.subjects() == ["Merge one", "Merge two", VERSION]
-
-
-def test_a_main_that_moves_every_time_fails_the_job(main):
-    merge = main.merge("one")
-    for turn in range(1, 12):
-        main.during("lock --refresh", turn, main.merging(f"during{turn}"))
-    main.move_clock(START + 3 * MINUTE)
-    with pytest.raises(SystemExit, match="each of 10 attempts"):
-        main.job(merge)
-    assert VERSION not in main.subjects()
 
 
 @pytest.mark.parametrize("merged_since", [False, True])
