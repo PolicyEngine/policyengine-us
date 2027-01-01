@@ -10,6 +10,7 @@ The dataset is three synthetic people, not survey data.
 """
 
 import gc
+import re
 
 import numpy as np
 import pandas as pd
@@ -410,8 +411,11 @@ def test_a_structural_reform_class_reaches_the_data(baseline):
         )
 
 
-def test_a_reformed_cbo_oasi_outlay_series_reaches_the_extended_data():
-    """Only a test input reads the by-type dollar total, not a model formula."""
+def test_a_reform_input_on_a_total_with_no_series_is_refused():
+    """CBO's retired-worker outlays have no series per person, and the build
+    no longer makes one when an input needs it. A reform's input that grows
+    with them is refused as the reform applies, rather than grow with the
+    total and count population growth twice."""
     from policyengine_us.model_api import YEAR, Person
 
     outlays = "calibration.gov.cbo.oasdi.oasi.outlays.retired_workers"
@@ -429,33 +433,15 @@ def test_a_reformed_cbo_oasi_outlay_series_reaches_the_extended_data():
 
     dataset = _dataset()
     dataset.person["retired_worker_outlays_probe"] = [100.0, 40.0, 0.0]
-    # Synthetic totals, not CBO estimates: $300bn / 300m = $1,000 in
-    # 2024; $540bn / 360m = $1,500 in 2025. Thus the input grows by
-    # 1.5 (not the total's 1.8): [100, 40, 0] -> [150, 60, 0].
-    reform = {
-        outlays: {
-            "2024-01-01.2024-12-31": 300e9,
-            "2025-01-01.2025-12-31": 540e9,
-        },
-        POPULATION: {
-            "2024-01-01.2024-12-31": 300e6,
-            "2025-01-01.2025-12-31": 360e6,
-        },
-    }
-    sim = Microsimulation(
-        dataset=dataset,
-        dataset_end_year=2025,
-        reform=(DeclaresProbeInput, reform),
-    )
-    column = "retired_worker_outlays_probe"
-    policy = sim.tax_benefit_system
-    path = per_capita_path(outlays)
-    assert policy.variables[column].uprating == path
-    series = policy.parameters.get_child(path)
-    assert series("2024-01-01") == pytest.approx(1_000.0)
-    assert series("2025-01-01") == pytest.approx(1_500.0)
-    np.testing.assert_allclose(_column(sim.dataset, 2024, column), [100, 40, 0])
-    np.testing.assert_allclose(_column(sim.dataset, 2025, column), [150, 60, 0])
+    with pytest.raises(
+        ValueError,
+        match=re.escape(
+            f"which has no series per person at {per_capita_path(outlays)}"
+        ),
+    ):
+        Microsimulation(
+            dataset=dataset, dataset_end_year=2025, reform=DeclaresProbeInput
+        )
 
 
 def test_a_supplied_system_and_a_reform_age_on_the_reformed_clone(baseline):
