@@ -397,3 +397,141 @@
   output:
     oh_liheap_income_limit: [81_602, 77_540]
     oh_liheap: [931, 0]
+
+# 42 USC 8624(i)(3): the absent parent is named, but the adult at home
+# reports one child and no id links that child. Exclude the child's SSI.
+# 50,000 + 27,541 > max(69,945, 77,540), so pay 0.
+- name: SSI exclusion with one absent parent and one unlinked parent in 2023
+  period: 2023
+  input: &partial
+    <<: *base
+    people: &partial_home
+      <<: *people
+      a: {<<: *adult, own_children_in_household: 1}
+  output: *denied23
+
+# 50,000 + 32,887 > max(75,840, 82,886), so pay 0.
+- name: SSI exclusion with one absent parent and one unlinked parent in 2024
+  period: 2024
+  input:
+    <<: *partial
+    people: {<<: *partial_home, worker: *worker24}
+  output: {oh_liheap_income_limit: 82_886, oh_liheap: 0}
+
+# Both ids name absent parents. Under (b)(2)(A), 77,541 <= 81,602, so pay 931.
+- name: SSI exclusion does not apply with two known absent parents
+  period: 2023
+  input:
+    <<: *partial
+    people: {<<: *partial_home, child: {<<: *child, parent_2_id: 98}}
+  output: *paid23
+
+# The federal ceiling is inclusive. At or below it, pay the 150% row
+# calculated above. One cent above it, the excluded SSI cannot qualify.
+- name: SSI exclusion one cent below the 2023 ceiling
+  period: 2023
+  input:
+    <<: *partial
+    people: {<<: *partial_home, worker: {<<: *worker, employment_income: 27_539.99}}
+  output: {oh_liheap_income_limit: 77_540, oh_liheap: 931}
+
+- name: SSI exclusion at the 2023 ceiling
+  period: 2023
+  input:
+    <<: *partial
+    people: {<<: *partial_home, worker: {<<: *worker, employment_income: 27_540}}
+  output: {oh_liheap_income_limit: 77_540, oh_liheap: 931}
+
+- name: SSI exclusion one cent above the 2023 ceiling
+  period: 2023
+  input:
+    <<: *partial
+    people: {<<: *partial_home, worker: {<<: *worker, employment_income: 27_540.01}}
+  output: {oh_liheap_income_limit: 77_540, oh_liheap: 0}
+
+- name: SSI exclusion one cent below the 2024 ceiling
+  period: 2024
+  input:
+    <<: *partial
+    people: {<<: *partial_home, worker: {<<: *worker, employment_income: 32_885.99}}
+  output: {oh_liheap_income_limit: 82_886, oh_liheap: 632}
+
+- name: SSI exclusion at the 2024 ceiling
+  period: 2024
+  input:
+    <<: *partial
+    people: {<<: *partial_home, worker: {<<: *worker, employment_income: 32_886}}
+  output: {oh_liheap_income_limit: 82_886, oh_liheap: 632}
+
+- name: SSI exclusion one cent above the 2024 ceiling
+  period: 2024
+  input:
+    <<: *partial
+    people: {<<: *partial_home, worker: {<<: *worker, employment_income: 32_886.01}}
+  output: {oh_liheap_income_limit: 82_886, oh_liheap: 0}
+
+# Under (i)(3), the ten-year-old lives with parent 41. The other home's
+# is_child entry cannot change that. Only the adult's SSI qualifies:
+# 77,541 > 77,540 but 77,541 <= 81,602, so pay 0 and 931 respectively.
+- name: SSI exclusion for a linked child before a home reporting is_child
+  period: 2023
+  input: &paired
+    people:
+      <<: *both
+      a: &mother {<<: *adult, person_id: 41}
+      child: &linked {<<: *child, parent_1_id: 41}
+      worker2: *worker_ssi
+      a2: *recipient
+      child2: &reported_child {<<: *no_benefit, is_child: true}
+    spm_units: {first: *unit, second: *unit2}
+    households: {first: *home, second: *home2}
+  output: &excluded_first
+    oh_liheap_income_limit: [77_540, 81_602]
+    oh_liheap: [0, 931]
+
+- name: SSI exclusion for a linked child after a home reporting is_child
+  period: 2023
+  input:
+    <<: *paired
+    people:
+      <<: *both
+      worker: *worker_ssi
+      a: *recipient
+      child: *reported_child
+      a2: *mother
+      child2: *linked
+  output: &excluded_second
+    oh_liheap_income_limit: [81_602, 77_540]
+    oh_liheap: [931, 0]
+
+# Under (i)(2), reduced SSI cannot qualify the first home. Both have
+# 50,000 + 21,541 + 6,000 = 77,541. Only the own-household recipient
+# gets the 81,602 limit and 931 payment, in either order.
+- name: SSI exclusion for reduced SSI before an explicit own household
+  period: 2023
+  input:
+    <<: *paired
+    people: &two_adults
+      <<: *both
+      worker: *worker_ssi
+      worker2: *worker_ssi
+      child: *no_benefit
+      a: &reduced
+        <<: *recipient
+        ssi_lives_in_another_persons_household: &season
+          2023-01: true
+          2023-02: true
+          2023-03: true
+          2023-04: true
+          2023-05: true
+        ssi_receives_shelter_from_others_in_household: *season
+        ssi_others_pay_all_meals: *season
+      a2: *own_home
+  output: *excluded_first
+
+- name: SSI exclusion for reduced SSI after an explicit own household
+  period: 2023
+  input:
+    <<: *paired
+    people: {<<: *two_adults, a: *own_home, a2: *reduced}
+  output: *excluded_second

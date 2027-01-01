@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    linked_child_count,
 )
 
 
@@ -14,12 +15,24 @@ def receives_by_may(spm_unit, period):
     SSI count from January to May. TANF and the pension are yearly entries.
     8624(i) leaves out SSI that is reduced in a medical facility or by one third
     in another person's household, and a child's SSI beside a parent. A child
-    whose parent ids are blank is taken to live with a parent.
+    with both parent IDs blank is assumed to live with a parent. With one ID
+    blank, the same assumption applies if someone at home reports more children
+    than the parent IDs identify.
     """
     person = spm_unit.members
     first, second = co_resident_parent_indices(person, period)
-    with_parent = person("is_child", period) & (
-        ~has_parent_ids(person, period) | (first >= 0) | (second >= 0)
+    one_blank = (person("parent_1_id", period) == 0) | (
+        person("parent_2_id", period) == 0
+    )
+    more_children = person("own_children_in_household", period) > linked_child_count(
+        person, period
+    )
+    # Another household's is_child input can mask the age test for this child.
+    with_parent = (person("age", period) < 18) & (
+        ~has_parent_ids(person, period)
+        | (first >= 0)
+        | (second >= 0)
+        | (one_blank & person.household.any(more_children))
     )
     receives = (spm_unit("tanf", period) > 0) | spm_unit.any(
         person("receives_veterans_pension", period)
@@ -27,7 +40,14 @@ def receives_by_may(spm_unit, period):
     for number in range(5):
         month = period.first_month.offset(number, "month")
         living = person("ssi_federal_living_arrangement", month)
-        own_household = living == living.possible_values.OWN_HOUSEHOLD
+        # An explicit arrangement elsewhere can leave this person with the
+        # default OWN_HOUSEHOLD despite evidence of a reduced rate.
+        reduced = person("ssi_medical_facility_rate_applies", month) | (
+            person("ssi_lives_in_another_persons_household", month)
+            & person("ssi_receives_shelter_from_others_in_household", month)
+            & person("ssi_others_pay_all_meals", month)
+        )
+        own_household = (living == living.possible_values.OWN_HOUSEHOLD) & ~reduced
         ssi = (person("ssi", month) > 0) & own_household & ~with_parent
         receives = receives | spm_unit.any(ssi) | (spm_unit("snap", month) > 0)
     return receives
