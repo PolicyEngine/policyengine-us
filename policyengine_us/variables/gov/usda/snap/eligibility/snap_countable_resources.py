@@ -50,6 +50,7 @@ class snap_countable_resources(Variable):
             ("is_usda_disabled", year),
         )
         entered = [a for a in answers if has_input_for_period(person.simulation, *a)]
+        missed = np.zeros(person.count, dtype=bool)
         if entered:
             # Not every benefit can be calculated before 2015. As before, the
             # savings of a student without an answer count in those years.
@@ -84,6 +85,13 @@ class snap_countable_resources(Variable):
                     | person("is_disabled", year)
                     | usda_disabled
                     | p.age_threshold.calc(age).astype(bool)
+                )
+                missed = (
+                    exempt
+                    & ~person("meets_snap_non_parent_student_exception", period)
+                    & ~reported(
+                        person, "meets_snap_non_parent_student_exception", period
+                    )
                 )
             for name, when in entered:
                 student = student & (reported(person, name, when) | ~exempt)
@@ -121,12 +129,13 @@ class snap_countable_resources(Variable):
                 person("parent_2_id", year) == 0
             )
             filer = person("is_tax_unit_head_or_spouse", year)
-            # The parent exception settles this for filers, unless another
-            # family's entry replaced its formula.
+            # A missed exemption can give the unit's only child care claim
+            # to a parent who already qualifies without it.
             name = "meets_snap_parent_exception"
             answered = reported(person, name, period)
             formula_ran = not has_input_for_period(person.simulation, name, period)
-            caregiver = ~(answered | (filer & formula_ran)) & (
+            settled = filer & formula_ran & ~spm_unit.project(spm_unit.any(missed))
+            caregiver = ~(answered | settled) & (
                 named | possible_parent(young & (missing | neither_here))
             )
 
