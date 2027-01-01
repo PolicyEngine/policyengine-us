@@ -28,6 +28,12 @@ KEEP_RUNNING_WITH_SYSTEM_CA = (
     "${{ !cancelled() && steps.system-ca.outcome == 'success' }}"
 )
 PLANNED_MATRIX = "${{ fromJSON(needs.RestPlan.outputs.matrix) }}"
+# The whole condition of a release job. It names no status function, so GitHub
+# starts the job only after everything it needs succeeded.
+RELEASE_ONLY = (
+    "(github.repository == 'PolicyEngine/policyengine-us') "
+    "&& (github.event.head_commit.message == 'Update PolicyEngine US')"
+)
 
 
 def action(name):
@@ -144,12 +150,13 @@ def test_uncapped_matrices_keep_a_pr_at_36_runners_at_once():
 
 
 def test_contrib_starts_beside_baseline():
-    # On releases it used to wait for Baseline, which made the run 30 minutes
-    # longer. Publish needs both, so neither can fail unnoticed.
+    # On releases it used to wait for Baseline and then ran for 40 to 50 minutes
+    # more. Publish needs both, so neither can fail unnoticed.
     for jobs in (JOBS, PUSH_JOBS):
         assert needs(jobs["Contrib"]) == needs(jobs["Baseline"]) == ["ReleaseLock"]
     assert "if" not in JOBS["Contrib"]
-    assert PUSH_JOBS["Contrib"]["if"] == PUSH_JOBS["Baseline"]["if"]
+    for name in ("Baseline", "Contrib"):
+        assert " ".join(PUSH_JOBS[name]["if"].split()) == RELEASE_ONLY
 
 
 def test_publish_waits_for_every_release_suite():
@@ -165,11 +172,15 @@ def test_publish_waits_for_every_release_suite():
         "Microsimulation",
         "SPM",
     }
-    # Its needs hold it back only while no condition asks to run after a failure.
-    for name in needs(PUSH_JOBS["Publish"]) + ["Publish"]:
-        assert not PUSH_JOBS[name].get("continue-on-error"), name
-    for status in ("always()", "cancelled()", "failure()"):
-        assert status not in PUSH_JOBS["Publish"]["if"]
+    assert " ".join(PUSH_JOBS["Publish"]["if"].split()) == RELEASE_ONLY
+    for name in [*needs(PUSH_JOBS["Publish"]), "Publish"]:
+        job = PUSH_JOBS[name]
+        assert not [
+            part for part in (job, *job["steps"]) if "continue-on-error" in part
+        ]
+        # Only the collector runs after a failure, to report it.
+        if name not in ("ReleaseLockTests", "Rest"):
+            assert " ".join(job["if"].split()) == RELEASE_ONLY, name
 
 
 def test_yaml_suites_run_two_memory_aware_workers_per_runner():

@@ -224,7 +224,7 @@ jobs:
     name: Full Suite - SPM
     runs-on: ubuntu-latest
     # 55 minutes in release run 53051331847: the SPM tests 14, test_microsim.py 38.
-    # 70 and 71 in the two runs before #14669 made national runs faster.
+    # 70 and 71 in release runs 53046066490 and 52979288030, before #14669.
     timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: 1
