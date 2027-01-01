@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
     payments_count_on_return,
 )
+from policyengine_us.variables.household.expense.tax.casualty_loss_from_declared_disaster import (
+    loss_from_declared_disaster,
+)
 
 
 # The person-level expenses each itemized deduction is built from. A deduction
@@ -33,6 +36,23 @@ def _share(numerator, denominator):
     mask = denominator > 0
     share[mask] = numerator[mask] / denominator[mask]
     return share
+
+
+def _filer_casualty_loss(person, period, parameters, filer):
+    """The part of each filer's loss that the federal deduction counts.
+
+    Without a stated disaster loss somebody entered the deduction itself. Then
+    every loss counts that no filer rules out, or else the whole losses.
+    """
+    loss = filer * person("casualty_loss", period)
+    if parameters(period).gov.irs.deductions.itemized.casualty.active:
+        return loss
+    for count_if_not_stated in (True, False):
+        disaster = filer * loss_from_declared_disaster(
+            person, period, count_if_not_stated
+        )
+        loss = where(person.tax_unit.sum(disaster) > 0, disaster, loss)
+    return loss
 
 
 def _split_property_tax(
@@ -188,6 +208,10 @@ class de_itemized_deductions_indv(Variable):
                 expense = (
                     payments_count_on_return(person.tax_unit.reference_entity, period)
                     * expense
+                )
+            elif deduction == "casualty_loss_deduction":
+                expense = _filer_casualty_loss(
+                    person, period, parameters, head_or_spouse
                 )
             elif deduction in FILER_ONLY_DEDUCTIONS:
                 expense = head_or_spouse * expense

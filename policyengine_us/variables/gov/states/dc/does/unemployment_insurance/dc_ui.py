@@ -92,13 +92,15 @@ class dc_ui(Variable):
     - Example: a claim filed Monday, February 3, 2025 has a year that began
       February 2 and a base period that ended September 30, 2024. Take out pay
       received from October 1, 2024 to February 1, 2025.
-    - Single precision does not hold every cent above $131,072. The limits that
-      D.C. compares wages with are all far lower, so if every figure is entered,
-      this does not move a claimant across one. But a total left that is a few
-      cents short can count as the full total, and a figure left blank then
-      comes from the full record. So enter every figure, above all the number of
-      quarters. dc_ui_monetarily_eligible allows for the missing cents when it
-      checks the wages left against the full record.
+    - The total left always counts as entered. The number of quarters left can stay
+      blank if the total and the highest quarter left are entered. The highest
+      quarter left can stay blank if nothing was lost, or if it gives the maximum
+      weekly benefit amount even after losing all that was lost. With both blank and
+      wages lost, the other entries must also show that two quarters are left. They
+      do if the total left is more than the full record's highest quarter. The law
+      takes pay out of two quarters at most, so they also do if the full record has
+      four quarters, or if it has three and the total left is less than its highest
+      one. Otherwise the model refuses the claim. To be safe, enter all three.
     - If the new year begins six or more calendar quarters after the quarter in
       which the earlier year began, the new base period holds no such pay. In
       the example, that is a new year from July 2026 on.
@@ -227,12 +229,12 @@ class dc_ui(Variable):
       dc_ui_base_period_wages_after_removal and
       dc_ui_quarters_with_wages_after_removal. The four in dollars grow with
       incomes when carried over. That does not change whether the ten times is
-      met, but it can change the wage tests and the weekly benefit amount. The
-      1.5-times test reads grown wages to the nearest cent. So a total close to
-      1.5 times the highest quarter, or to $35 or $70 less, can land on the
-      other side of that line. That can cost $1 a week, or at the $70 the whole
-      claim. Entering the wages again avoids it. If only some are entered again, the wages
-      left can grow past the full ones, and the model then refuses the claim.
+      met, but it can change the wage tests with limits in dollars and the weekly
+      benefit amount. If the total is less than 1.5 times the highest quarter, the
+      difference grows too and can pass $35 or $70. That can cost $1 a week, or at
+      the $70 the whole claim. Entering the wages again avoids it. If only some are
+      entered again, the wages left can grow past the full ones, and the model then
+      refuses the claim.
       dc_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and dc_ui_gross_weekly_earnings, which grows with

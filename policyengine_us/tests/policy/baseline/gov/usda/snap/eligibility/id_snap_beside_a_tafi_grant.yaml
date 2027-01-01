@@ -263,3 +263,21 @@
     # Reverse the same two $309 monthly grants and $2,094 annual SNAP.
     id_tafi: [3_708, 0, 3_708, 0]
     snap: [0, 0, 0, 2_094]
+
+# Idaho has no broad-based eligibility from July 2026. 7 CFR 273.2(j)(2)(ix)(D)
+# leaves a resident of an institution out of the household, so everybody in it
+# gets TAFI. 273.11(d) leaves out her $7,400. At home she counts with it.
+- name: A grandmother in a nursing home in July and at home in August
+  period: 2026
+  input:
+    <<: *three
+    people:
+      daughter: *parent
+      child: *young
+      grandmother:
+        <<: *rich
+        ssi_lives_in_medical_treatment_facility: {2026-07: true, 2026-08: false}
+  output:
+    id_tafi: {2026-07: 309, 2026-08: 309}
+    meets_snap_categorical_eligibility: {2026-07: true, 2026-08: false}
+    snap_countable_resources: {2026-07: 0, 2026-08: 7_400}
