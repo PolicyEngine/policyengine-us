@@ -3405,7 +3405,7 @@
     # Both days were Sundays, 52 weeks apart. So the earlier claim can have had 2023's
     # maximum too: 6 x 712 = 4,272, not 6 x 661 = 3,966.
     ut_ui_meets_requalifying_test: {2023: [false, false, true], 2024: [false, false, true]}
-    # 20,000 / 26 - 5 = 764.
+    # 20,000 / 26 = 769 without the fraction, less 5 = 764.
     ut_ui_weekly_benefit_amount: {2023: [712, 712, 712], 2024: [712, 712, 712]}
 
 - name: A repeat claim from December 28, 2014, in 2015

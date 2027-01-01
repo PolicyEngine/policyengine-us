@@ -169,8 +169,26 @@ class ut_ui(Variable):
       describing the same claim.
 
     Claims that continue past January 1, and later claims. Each calendar year
-    is worked out on its own. The model charges a new waiting week and gives a
-    new maximum benefit in each one, whatever the claim has already used.
+    is worked out on its own, but a claim has one waiting week and one maximum
+    benefit.
+    - For a claim that began last year, enter its start day, as explained under
+      the amounts fixed when a claim takes effect, and what it was paid before
+      January 1 in unemployment_insurance_benefits_already_paid. The model takes
+      that off the maximum benefit, and charges no second waiting week if it is
+      above zero.
+    - If no amount is entered, the model uses its own benefit for last year, if
+      that year has the claim's start day and weeks_unemployed. A week out of work
+      for which the claim could be paid then also shows that the waiting week was
+      served. Enter an earlier paid benefit year, and the pay since, for both
+      years. If last year leaves it out, the model takes the claim to have met
+      the test for a later benefit year then.
+    - Someone who lived in another state last year needs the amount entered: the
+      model works out Utah benefits only for a year with Utah as the state. So
+      does a claim from 2014 in 2015, the first year that the model computes.
+    - If neither is entered, the model charges a waiting week and gives the whole
+      maximum benefit, which can be too little or too much. Zero as the amount
+      paid doesn't show whether the waiting week was served. Then the model
+      charges one, unless last year's weeks show it.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
@@ -270,9 +288,13 @@ class ut_ui(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ut.dws.unemployment_insurance
-        weeks_paid = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
-        return min_(
-            person("ut_ui_weekly_payable", period) * weeks_paid,
-            person("ut_ui_maximum_benefit_amount", period),
-        )
+        weekly_payable = person("ut_ui_weekly_payable", period)
+        # The maximum is a total for the benefit year, so what the claim was paid before
+        # this year comes off it.
+        maximum_benefit_amount = person("ut_ui_maximum_benefit_amount", period)
+        already_paid = person("ut_ui_benefits_already_paid", period)
+        left_to_pay = max_(maximum_benefit_amount - already_paid, 0)
+        weeks_unemployed = person("weeks_unemployed", period)
+        waiting_weeks = person("ut_ui_waiting_weeks", period)
+        weeks_paid = max_(weeks_unemployed - waiting_weeks, 0)
+        return min_(weekly_payable * weeks_paid, left_to_pay)

@@ -1,0 +1,362 @@
+# MPP 44-133.54 and 44-315.34-.38. Compare family MAP less whole-dollar
+# income with AU MAP each month. The second rate starts in October 2026.
+- &case
+  name: 1. Undocumented parent and citizen child
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &pair
+    people: &one
+      a: &excluded {age: 35, immigration_status: UNDOCUMENTED}
+      c: &child {age: 8}
+    marital_units: {a: {members: [a]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, c]}}
+    spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
+    households:
+      h: &home {members: [a, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # 9 x min(930, 734) + 3 x min(947, 747).
+  output: {ca_tanf: 8847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1a. One cent below the first reduction
+  input: {<<: *pair, people: {a: {<<: *excluded, employment_income: 11927.99}, c: *child}}
+  # $196 counts. 930 - 196 = 734, then 947 - 196 exceeds 747.
+  output: {ca_tanf: 8847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1b. First reduction
+  input: {<<: *pair, people: {a: {<<: *excluded, employment_income: 11928}, c: *child}}
+  # $197 counts. 9 x 733 + 3 x 747.
+  output: {ca_tanf: 8838, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1c. Family income limits the payment all year
+  input: {<<: *pair, people: {a: {<<: *excluded, employment_income: 18000}, c: *child}}
+  # $450 counts. 9 x 480 + 3 x 497.
+  output: {ca_tanf: 5811, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1d. Exactly the minimum in September
+  input: {<<: *pair, people: {a: {<<: *excluded, employment_income: 29280}, c: *child}}
+  # $920 counts. 9 x 10 + 3 x 27.
+  output: {ca_tanf: 171, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1e. Below the minimum in September
+  input: {<<: *pair, people: {a: {<<: *excluded, employment_income: 29304}, c: *child}}
+  # $921 counts. Withhold $9, pay 3 x 26.
+  output: {ca_tanf: 78, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1f. Region 2
+  input: {<<: *pair, households: {h: {<<: *home, county_str: FRESNO_COUNTY_CA}}}
+  # One aided child in Fresno. 9 x 695 + 3 x 708.
+  output: {ca_tanf: 8379, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1g. Exempt parent
+  input: {<<: *pair, people: {a: {<<: *excluded, workers_compensation: 6000}, c: *child}}
+  # Exempt table for both maxima. 9 x 809 + 3 x 824.
+  output: {ca_tanf: 9753, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1h. Before the October 2026 increase
+  period: 2025
+  # 12 x 734.
+  output: {ca_tanf: 8808, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 1i. First modeled year
+  period: 2015
+  # 12 x 350.
+  output: {ca_tanf: 4200, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 2. Citizen parent with undocumented spouse and citizen child
+  input: &three
+    people: &two
+      a: &adult {age: 35}
+      b: &spouse {age: 33, immigration_status: UNDOCUMENTED}
+      c: *child
+    marital_units: {ab: {members: [a, b]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: {members: [a, b, c], is_tanf_enrolled: true}}
+    households: {h: {<<: *home, members: [a, b, c]}}
+  # Two aided. 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 2a. The excluded spouse earns wages
+  input:
+    <<: *three
+    people: {<<: *two, b: {<<: *spouse, employment_income: 24000}}
+  # $700 counts. 9 x 475 + 3 x 496.
+  output: {ca_tanf: 5763, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 2b. Both unmarried parents identified by the child
+  input: &separate
+    <<: *three
+    people:
+      a: {<<: *adult, person_id: 1}
+      b: {<<: *spouse, person_id: 2}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units: {t: {members: [a, c]}, other: {members: [b]}}
+    marital_units: &singles {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+  # Both parents count in family MAP. Two aided, 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 3. Two undocumented parents and two citizen children
+  input: &four
+    people: &parents
+      a: *excluded
+      b: *spouse
+      c: *child
+      d: &young {age: 5}
+    marital_units: {ab: {members: [a, b]}, c: {members: [c]}, d: {members: [d]}}
+    tax_units: {t: {members: [a, b, c, d]}}
+    spm_units: {s: {members: [a, b, c, d], is_tanf_enrolled: true}}
+    households: {h: {<<: *home, members: [a, b, c, d]}}
+  # Two children aided. 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 3a. One of two excluded parents earns wages
+  input:
+    <<: *four
+    people: {<<: *parents, a: {<<: *excluded, employment_income: 36000}}
+  # $1,200 counts. 9 x (1416 - 1200) + 3 x (1441 - 1200).
+  output: {ca_tanf: 2667, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 4. One of two children undocumented
+  input: &siblings
+    <<: *three
+    people: {a: *adult, b: &ineligible {age: 8, immigration_status: UNDOCUMENTED}, c: *young}
+    marital_units: *singles
+  # Parent and younger child. 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 4a. The eligible child is an 18-year-old pupil
+  input:
+    <<: *siblings
+    people: {a: {age: 45}, b: *ineligible, c: {age: 18, is_in_secondary_school: true}}
+  # Parent and pupil. 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 5. Caretaker of a child on SSI
+  input:
+    <<: *siblings
+    people: {a: *adult, b: *ineligible, c: {age: 5, receives_ssi: true}}
+  # MPP 82-820.23. Only the caretaker receives aid, 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 6. Pregnant citizen with an undocumented spouse and citizen child
+  input: &six
+    <<: *three
+    people: &expecting
+      a: &mother {age: 26, is_pregnant: true}
+      b: {age: 29, immigration_status: UNDOCUMENTED}
+      c: *young
+  # Two aided plus $100. 9 x 1030 + 3 x 1047.
+  output: {ca_tanf: 12411, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 7. Pregnant citizen and undocumented child
+  input: {<<: *pair, people: {a: *mother, c: {age: 5, immigration_status: UNDOCUMENTED}}}
+  # MPP 82-836.1. One aided plus $100, 9 x 834 + 3 x 847.
+  output: {ca_tanf: 10047, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 8. Pregnant citizen married to an undocumented spouse without children
+  input: &eight
+    <<: *pair
+    people: &couple
+      a: &pregnant {age: 30, is_pregnant: true}
+      c: &husband {age: 32, immigration_status: UNDOCUMENTED}
+    marital_units: {ac: {members: [a, c]}}
+  # One aided plus $100. 9 x 834 + 3 x 847.
+  output: {ca_tanf: 10047, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 8a. Excluded husband earns wages
+  input: {<<: *eight, people: {a: *pregnant, c: {<<: *husband, employment_income: 18000}}}
+  # $450 counts against family MAP plus $100. 9 x 580 + 3 x 597.
+  output: {ca_tanf: 7011, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: 9. The only child is undocumented
+  input: {<<: *pair, people: {a: *adult, c: *ineligible}}
+  # MPP 82-820.2. No eligible child or exception, $0.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: 9a. Parent earns wages but the only child is undocumented
+  input: {<<: *pair, people: {a: {age: 35, employment_income: 18000}, c: *ineligible}}
+  # No unit even though 930 - 450 is positive.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: 9b. The 18-year-old citizen is out of school
+  input:
+    <<: *separate
+    people: {a: {age: 45}, b: {age: 18, is_in_secondary_school: false}, c: *ineligible}
+  # No eligible child, so neither adult receives aid.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: 10. Pregnancy payment brings the grant to the minimum
+  input: {<<: *six, people: {<<: *expecting, a: {<<: *mother, employment_income: 37560}}}
+  # $1,265 counts. 9 x (1275 - 1265) + 3 x (1296 - 1265).
+  output: {ca_tanf: 183, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 10a. Pregnancy payment leaves the grant one dollar short
+  input: {<<: *six, people: {<<: *expecting, a: {<<: *mother, employment_income: 37584}}}
+  # $1,266 counts. Withhold $9, pay 3 x 30.
+  output: {ca_tanf: 90, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 10b. Only one dollar left before October
+  input: {<<: *six, people: {<<: *expecting, a: {<<: *mother, employment_income: 37799}}}
+  # $1,274 counts. Withhold $1, pay 3 x 22.
+  output: {ca_tanf: 66, ca_tanf_mixed_status_aided_members: 2}
+
+- <<: *case
+  name: 11. Undocumented pregnant woman with citizen spouse and no child
+  input: {<<: *eight, people: {a: {<<: *pregnant, immigration_status: UNDOCUMENTED}, c: {age: 32}}}
+  # MPP 82-832.1(b). No eligible pregnancy or child, $0.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: Default citizen statuses
+  input: {<<: *pair, people: {a: *adult, c: *child}}
+  # Full two-person MAP, 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Explicit citizens
+  input: {<<: *pair, people: {a: {age: 35, immigration_status: CITIZEN}, c: {age: 8, immigration_status: CITIZEN}}}
+  # Both eligible, 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Permanent resident parent
+  input: {<<: *pair, people: {a: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT}, c: *child}}
+  # Both eligible, 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Both undocumented
+  input: {<<: *pair, people: {a: *excluded, c: *ineligible}}
+  # Zero eligible members, $0.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: Citizen family with undocumented brother
+  input: {<<: *separate, people: {a: *adult, b: {age: 40, immigration_status: UNDOCUMENTED}, c: *child}}
+  # Other adult, preserve 12 x 1175 x 2/3.
+  output: {ca_tanf: 9400, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Undocumented parent with citizen brother
+  input: {<<: *separate, people: {a: *excluded, b: {age: 30}, c: *child}}
+  # Other adult, preserve 12 x 1175 x 2/3.
+  output: {ca_tanf: 9400, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Unmarried undocumented father without parent IDs
+  input: {<<: *separate, people: *two}
+  # Cannot distinguish from a brother, preserve 12 x 1175 x 2/3.
+  output: {ca_tanf: 9400, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Only ages suggest a couple
+  input:
+    people: *couple
+    spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
+    households: {h: *home}
+  # No entered relationship, preserve 9 x (930 / 2 + 100) + 3 x (947 / 2 + 100).
+  output: {ca_tanf: 6805.5000, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Two eligible adults with a pregnancy and an undocumented child
+  input: {<<: *three, people: {a: *mother, b: {age: 29}, c: {age: 5, immigration_status: UNDOCUMENTED}}}
+  # Preserve (9 x 1175 + 3 x 1196) x 2/3 + 1200.
+  output: {ca_tanf: 10642, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Only child has a federally qualified trafficking status
+  input: {<<: *pair, people: {a: *adult, c: {age: 8, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}}}
+  # MPP 42-431.23 and .3. Both eligible, 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Only child has a federally qualified status that the state list lacks
+  input: {<<: *pair, people: {a: *adult, c: {age: 8, immigration_status: CUBAN_HAITIAN_ENTRANT}}}
+  # Preserve (9 x 930 + 3 x 947) / 2 pending state status coverage.
+  output: {ca_tanf: 5605.5000, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Independent households in order 1, 9, 11, citizens and brother
+  input: &batch
+    people:
+      a: *excluded
+      c: *child
+      x: *adult
+      y: *ineligible
+      m: {<<: *pregnant, immigration_status: UNDOCUMENTED}
+      n: {age: 32}
+      d: *adult
+      e: *child
+      f: *adult
+      g: *child
+      h: {age: 40, immigration_status: UNDOCUMENTED}
+    marital_units:
+      a: {members: [a]}
+      c: {members: [c]}
+      x: {members: [x]}
+      y: {members: [y]}
+      mn: {members: [m, n]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      a: {members: [a, c]}
+      x: {members: [x, y]}
+      m: {members: [m, n]}
+      d: {members: [d, e]}
+      f: {members: [f, g]}
+      h: {members: [h]}
+    spm_units:
+      a: &sa {members: [a, c], is_tanf_enrolled: true}
+      x: &sx {members: [x, y], is_tanf_enrolled: true}
+      m: &sm {members: [m, n], is_tanf_enrolled: true}
+      d: &sd {members: [d, e], is_tanf_enrolled: true}
+      f: &sf {members: [f, g, h], is_tanf_enrolled: true}
+    households:
+      a: *home
+      x: &hx {<<: *home, members: [x, y]}
+      m: &hm {<<: *home, members: [m, n]}
+      d: &hd {<<: *home, members: [d, e]}
+      f: &hf {<<: *home, members: [f, g, h]}
+  output:
+    # One-person MAP, two empty units, two-person MAP, 12 x 1175 x 2/3.
+    ca_tanf: [8847, 0, 0, 11211, 9400]
+    ca_tanf_mixed_status_aided_members: [1, 0, 0, -1, -1]
+
+- <<: *case
+  name: Independent households in reverse order
+  input:
+    <<: *batch
+    spm_units: {f: *sf, d: *sd, m: *sm, x: *sx, a: *sa}
+    households: {f: *hf, d: *hd, m: *hm, x: *hx, a: *home}
+  output:
+    # 12 x 1175 x 2/3, two-person MAP, two empty units, one-person MAP.
+    ca_tanf: [9400, 11211, 0, 0, 8847]
+    ca_tanf_mixed_status_aided_members: [-1, -1, 0, 0, 1]

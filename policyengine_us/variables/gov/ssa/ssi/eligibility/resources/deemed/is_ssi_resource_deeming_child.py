@@ -65,6 +65,8 @@ class is_ssi_resource_deeming_child(Variable):
             & _child_by_month(person, period)
             & ~_ssi_is_married(person, year)
             & ~person("is_household_head", year)
+            # POMS SI 01310.140 B.1.b requires a shared residence.
+            & ~person.household("is_homeless", year)
             & ~person("ssi_lives_in_medical_treatment_facility", period)
             & ~person("ssi_resource_deeming_waiver", period)
             & ~person("ssi_resource_deeming_child_is_ineligible", period)
