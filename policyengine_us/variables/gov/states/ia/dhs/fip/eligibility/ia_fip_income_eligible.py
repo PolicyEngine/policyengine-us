@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    independent_budgets,
+)
 
 
 class ia_fip_income_eligible(Variable):
@@ -33,8 +36,14 @@ class ia_fip_income_eligible(Variable):
         net_income_eligible = spm_unit("ia_fip_net_income_eligible", period)
         countable_income_eligible = spm_unit("ia_fip_countable_income_eligible", period)
 
-        return where(
+        eligible = where(
             is_enrolled,
             gross_income_eligible & countable_income_eligible,
             gross_income_eligible & net_income_eligible & countable_income_eligible,
         )
+        groups = independent_budgets(
+            spm_unit, period, parameters(period).gov.states.ia.dhs.fip
+        )
+        if groups is None:
+            return eligible
+        return groups.passes(spm_unit, groups.income, eligible)

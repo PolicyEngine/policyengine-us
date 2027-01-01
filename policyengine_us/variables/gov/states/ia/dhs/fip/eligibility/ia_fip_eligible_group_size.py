@@ -5,6 +5,11 @@ class ia_fip_eligible_group_size(Variable):
     value_type = int
     entity = SPMUnit
     label = "Iowa FIP eligible group size"
+    documentation = (
+        "Total group members in the SPM unit. When unmarried parents have "
+        "independent grants, each standard uses that family's own size. "
+        "Two groups of two therefore report four people here."
+    )
     unit = "person"
     definition_period = MONTH
     defined_for = StateCode.IA

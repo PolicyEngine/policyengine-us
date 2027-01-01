@@ -1,6 +1,9 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    independent_budgets,
+)
 
 
 class ia_fip_resources_eligible(Variable):
@@ -78,7 +81,13 @@ class ia_fip_resources_eligible(Variable):
             equity = ~excluded * equity
         countable_equity = spm_unit.sum(equity)
         # Compare balances at cent precision.
-        return np.round(cash_assets + countable_equity, 2) <= limit
+        eligible = np.round(cash_assets + countable_equity, 2) <= limit
+        groups = independent_budgets(
+            spm_unit, period, parameters(period).gov.states.ia.dhs.fip
+        )
+        if groups is None:
+            return eligible
+        return groups.passes(spm_unit, groups.resources, eligible)
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip.resources

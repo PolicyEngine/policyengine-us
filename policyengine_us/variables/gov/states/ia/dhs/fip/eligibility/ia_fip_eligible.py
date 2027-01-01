@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    independent_budgets,
+)
 
 
 class ia_fip_eligible(Variable):
@@ -39,4 +42,11 @@ class ia_fip_eligible(Variable):
         has_eligible_group = spm_unit("ia_fip_eligible_group_size", period) > 0
         resources_eligible = spm_unit("ia_fip_resources_eligible", period)
         income_eligible = spm_unit("ia_fip_income_eligible", period)
-        return has_child & has_eligible_group & resources_eligible & income_eligible
+        eligible = has_child & has_eligible_group & resources_eligible & income_eligible
+        groups = independent_budgets(
+            spm_unit, period, parameters(period).gov.states.ia.dhs.fip
+        )
+        if groups is None:
+            return eligible
+        # The same family must pass both tests.
+        return groups.passes(spm_unit, groups.resources & groups.income, eligible)
