@@ -203,3 +203,138 @@
   output:
     # $0 × 3.4275%, $50,000 × (3.74% + 3.735%).
     pa_philadelphia_wage_tax_person: [0.0000, 3737.5000]
+
+- name: Philadelphia monthly pay before and after the July 2023 change
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_half: &first_half
+        age: 45
+        pa_philadelphia_wage_tax_resident: true
+        pa_philadelphia_wage_tax_taxable_wages: 50_000
+        employment_income: 50_000
+        monthly_employment_income:
+          2023-01: 8_000
+          2023-02: 8_000
+          2023-03: 8_000
+          2023-04: 8_000
+          2023-05: 8_000
+          2023-06: 10_000
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 0
+          2023-11: 0
+          2023-12: 0
+      second_half:
+        <<: *first_half
+        monthly_employment_income:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 10_000
+          2023-08: 8_000
+          2023-09: 8_000
+          2023-10: 8_000
+          2023-11: 8_000
+          2023-12: 8_000
+      below:
+        <<: *first_half
+        employment_income: 49999.99
+      above:
+        <<: *first_half
+        employment_income: 50000.01
+      reduced:
+        <<: *first_half
+        pa_philadelphia_wage_tax_reduced_rate_eligible: true
+    households:
+      household:
+        members: [first_half, second_half, below, above, reduced]
+        state_code: PA
+  output:
+    # $50,000 × 3.79% through June or 3.75% from July.
+    # A cent short or over uses $25,000 × (3.79% + 3.75%). Reduced: $50,000 × 1.5%.
+    pa_philadelphia_wage_tax_person: [1895.0000, 1875.0000, 1885.0000, 1885.0000, 750.0000]
+
+- name: Philadelphia monthly pay for a resident paid only after June 2022
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    pa_philadelphia_wage_tax_resident: true
+    pa_philadelphia_wage_tax_taxable_wages: 192_000
+    employment_income: 192_000
+    monthly_employment_income:
+      2022-01: 0
+      2022-02: 0
+      2022-03: 0
+      2022-04: 0
+      2022-05: 0
+      2022-06: 0
+      2022-07: 32_000
+      2022-08: 32_000
+      2022-09: 32_000
+      2022-10: 32_000
+      2022-11: 32_000
+      2022-12: 32_000
+  output:
+    # Six payments of $32,000 × 3.79% from July 1, 2022.
+    pa_philadelphia_wage_tax_person: 7276.8000
+
+- name: Philadelphia monthly pay for a nonresident followed by an unrelated annual earner
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      scheduled: &scheduled
+        age: 45
+        pa_philadelphia_wage_tax_resident: false
+        pa_philadelphia_wage_tax_taxable_wages: 192_000
+        employment_income: 192_000
+        monthly_employment_income:
+          2021-01: 0
+          2021-02: 0
+          2021-03: 0
+          2021-04: 0
+          2021-05: 0
+          2021-06: 0
+          2021-07: 32_000
+          2021-08: 32_000
+          2021-09: 32_000
+          2021-10: 32_000
+          2021-11: 32_000
+          2021-12: 32_000
+      annual: &annual
+        age: 45
+        pa_philadelphia_wage_tax_resident: false
+        pa_philadelphia_wage_tax_taxable_wages: 192_000
+        employment_income: 192_000
+    tax_units:
+      first: {members: [scheduled]}
+      second: {members: [annual]}
+    households:
+      first: {members: [scheduled], state_code: NJ}
+      second: {members: [annual], state_code: NJ}
+  output:
+    # $192,000 × 3.4481% from July, $96,000 × (3.5019% + 3.4481%) if even.
+    pa_philadelphia_wage_tax_person: [6620.3520, 6672.0000]
+
+- name: Philadelphia monthly pay for a nonresident following an unrelated annual earner
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      annual: *annual
+      scheduled: *scheduled
+    tax_units:
+      first: {members: [annual]}
+      second: {members: [scheduled]}
+    households:
+      first: {members: [annual], state_code: NJ}
+      second: {members: [scheduled], state_code: NJ}
+  output:
+    # $96,000 × (3.5019% + 3.4481%) if even, $192,000 × 3.4481% from July.
+    pa_philadelphia_wage_tax_person: [6672.0000, 6620.3520]

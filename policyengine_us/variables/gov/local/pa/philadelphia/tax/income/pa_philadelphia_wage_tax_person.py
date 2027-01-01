@@ -1,14 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class pa_philadelphia_wage_tax_person(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "Philadelphia wage tax for each person"
     documentation = (
         "Philadelphia employee wage or earnings tax on the person's own "
         "taxable wages, at the rate for the person's resident status. "
-        "A calendar year averages the rates before and after July 1."
+        "Allocate taxable wages in proportion to monthly pay when all twelve "
+        "amounts match annual employment income in total. Otherwise assume "
+        "equal pay across the requested year's months."
     )
     definition_period = YEAR
     unit = USD
@@ -24,23 +28,35 @@ class pa_philadelphia_wage_tax_person(Variable):
         if not np.any(taxable_wages):
             return 0
 
-        # The city changes its rates on July 1. Yearly wages don't say in
-        # which months they were paid, so they count as paid evenly, and the
-        # year's rate is the average of its months' rates.
-        months = [
-            parameters(month).gov.local.pa.philadelphia.tax.income
-            for month in period.get_subperiods(MONTH)
-        ]
-
-        def average_rate(name):
-            return np.mean([getattr(p, name) for p in months])
+        months = period.get_subperiods(MONTH)
+        # Exclude values carried over from another month. An input array can
+        # still contain missing entries (-1) for individual people.
+        weights = None
+        if all(
+            has_input_for_period(person.simulation, "monthly_employment_income", month)
+            for month in months
+        ):
+            pay = np.asarray(
+                [person("monthly_employment_income", month) for month in months],
+                dtype=np.float64,
+            )
+            total = pay.sum(axis=0)
+            annual = person("employment_income", period).astype(np.float64)
+            usable = (
+                np.all(pay >= 0, axis=0)
+                & np.isfinite(total)
+                & (total > 0)
+                & (np.rint(total * 100) == np.rint(annual * 100))
+            )
+            weights = where(usable, pay, 1.0)
 
         resident = person("pa_philadelphia_wage_tax_resident", period)
         reduced_rate_eligible = person(
             "pa_philadelphia_wage_tax_reduced_rate_eligible", period
         )
-        standard_rate = where(
-            resident, average_rate("resident_rate"), average_rate("nonresident_rate")
-        )
-        rate = where(reduced_rate_eligible, average_rate("reduced_rate"), standard_rate)
-        return taxable_wages * rate
+        rates = []
+        for month in months:
+            p = parameters(month).gov.local.pa.philadelphia.tax.income
+            standard_rate = where(resident, p.resident_rate, p.nonresident_rate)
+            rates.append(where(reduced_rate_eligible, p.reduced_rate, standard_rate))
+        return taxable_wages * np.average(rates, axis=0, weights=weights)
