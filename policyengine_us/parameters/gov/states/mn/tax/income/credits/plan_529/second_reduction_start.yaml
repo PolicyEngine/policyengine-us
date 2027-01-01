@@ -15,10 +15,12 @@ metadata:
   period: year
   label: Minnesota joint 529 credit second reduction threshold
   uprating:
-    parameter: gov.irs.uprating
+    index:
+      parameter: gov.irs.uprating
     rounding:
       type: nearest
       interval: 10
+      halves: even
   reference:
     - title: 2018 Minnesota Statutes 290.0684, subd. 2
       href: https://www.revisor.mn.gov/statutes/2018/cite/290.0684
