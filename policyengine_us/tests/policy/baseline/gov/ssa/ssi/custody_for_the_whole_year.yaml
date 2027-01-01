@@ -36,8 +36,8 @@
   output:
     ssi: 0
 
-# February 10 to November 20. January, February, November and December pay.
-- name: Only the eight interior months are excluded.
+# Custody in ten months doesn't show which of them were full.
+- name: Custody from February to November leaves every month payable.
   period: 2026
   input:
     state_code: AZ
@@ -57,11 +57,11 @@
     ssi:
       2026-01: 994
       2026-02: 994
-      2026-03: 0
-      2026-10: 0
+      2026-03: 994
+      2026-10: 994
       2026-11: 994
       2026-12: 994
-      2026: 3_976 # 4 x $994
+      2026: 11_928 # 12 x $994
 
 - name: March alone cannot establish a full month.
   period: 2026
@@ -110,8 +110,8 @@
       2027-12: [0, 1_029]
       2027: [0, 12_348] # 12 x $1,029
 
-# Specify the ten full months separately for a January 10 to December 20 stay.
-- name: Report partial endpoints as false and the full months explicitly.
+# In custody from February 1 until the release on December 1.
+- name: Ten months with custody, each entered as full.
   period: 2026
   input:
     state_code: AZ
@@ -161,7 +161,7 @@
       2026-12: 994
       2026: 11_928 # 12 x $994
 
-- name: September to February establish full custody in January across years.
+- name: Six months across the turn of the year leave January payable.
   period: 2026
   input:
     state_code: AZ
@@ -175,12 +175,12 @@
       2026-02: true
   output:
     ssi:
-      2026-01: 0
+      2026-01: 994
       2026-02: 994
       2026-12: 994
-      2026: 10_934 # 11 x $994
+      2026: 11_928 # 12 x $994
 
-- name: December to May establish full custody from January to April.
+- name: Custody from December to May leaves January to April payable.
   period: 2026
   input:
     state_code: AZ
@@ -194,10 +194,10 @@
       2026-05: true
   output:
     ssi:
-      2026-01: 0
-      2026-04: 0
+      2026-01: 994
+      2026-04: 994
       2026-05: 994
-      2026: 7_952 # 8 x $994
+      2026: 11_928 # 12 x $994
 
 - name: The medical rate still applies during reported custody.
   period: 2026-01
