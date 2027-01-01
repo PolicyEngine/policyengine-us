@@ -1,0 +1,117 @@
+# 475 NAC 3-002.02(B)(vi) counts strike pay. Under 3-002.03(A) and
+# 7 CFR 273.9(c)(1), the goods included in that pay are excluded.
+- name: Case 1, reporting goods leaves another household's cash benefit unchanged.
+  period: 2027
+  input:
+    people:
+      goods:
+        age: 72
+        social_security_retirement: 15_000
+        strike_benefits: 2_000
+        strike_benefits_in_kind: 2_000
+        ssi: 0
+        general_assistance: 0
+        ne_aabd: 0
+      cash:
+        age: 72
+        social_security_retirement: 15_000
+        strike_benefits: 2_000
+        tax_exempt_strike_benefits: 2_000
+        ssi: 0
+        general_assistance: 0
+        ne_aabd: 0
+    spm_units:
+      first:
+        members: [goods]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        has_cooling_expense: true
+        ne_liheap_dwelling_type: SINGLE_FAMILY
+        tanf: 0
+      second:
+        members: [cash]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        has_cooling_expense: true
+        ne_liheap_dwelling_type: SINGLE_FAMILY
+        tanf: 0
+    households:
+      first: {members: [goods], state_code: NE}
+      second: {members: [cash], state_code: NE}
+  output:
+    # 15,000 + 2,000 less goods. Tax-exempt cash still counts.
+    # FY2027 single-family tables at 94% and 107% of 15,960.
+    ne_liheap_gross_income: [15_000.0000, 17_000.0000]
+    ne_liheap: [550, 400]
+    ne_liheap_cooling: [595, 525]
+
+- name: Case 2, mixed strike pay at the FY2027 tier endpoint and limits on reported goods.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE, NE]
+    age: [72, 72, 72, 72]
+    social_security_retirement: [15_000, 15_000, 15_000, 15_000]
+    strike_benefits: [2_000, 2_000, 2_000, 2_000]
+    strike_benefits_in_kind: [1_040, 1_039.99, 3_000, -100]
+    ssi: [0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0]
+    general_assistance: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200, 1_200]
+    has_cooling_expense: [true, true, true, true]
+  output:
+    # Subtract 1,040, 1,039.99, 2,000 and 0 from 17,000.
+    # The 100% row includes 15,960. One more cent enters the 130% row.
+    ne_liheap_gross_income: [15_960.0000, 15_960.0100, 15_000.0000, 17_000.0000]
+    ne_liheap: [550, 400, 550, 400]
+    ne_liheap_cooling: [595, 525, 595, 525]
+
+- name: Case 3, prorate only an excluded member's cash strike pay.
+  period: 2027
+  input:
+    people:
+      eligible:
+        age: 72
+        social_security_retirement: 15_000
+        ssi: 0
+        general_assistance: 0
+        ne_aabd: 0
+      excluded:
+        age: 41
+        immigration_status: UNDOCUMENTED
+        strike_benefits: 4_000
+        strike_benefits_in_kind: 2_400
+        ssi: 0
+        general_assistance: 0
+        ne_aabd: 0
+    spm_units:
+      unit:
+        members: [eligible, excluded]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        has_cooling_expense: true
+        tanf: 0
+    households:
+      home: {members: [eligible, excluded], state_code: NE}
+  output:
+    # 475 NAC 3-002.06(A)-(B): 15,000 + (4,000 - 2,400) / 2 = 15,800.
+    # One eligible member, just under the 15,960 guideline.
+    ne_liheap_household_size: 1
+    ne_liheap_gross_income: 15_800.0000
+    ne_liheap: 550
+    ne_liheap_cooling: 595
+
+- name: Case 4, exclude goods once if SNAP also lists strike pay.
+  period: 2027
+  input:
+    gov.usda.snap.income.sources.unearned: [strike_benefits, interest_income]
+    state_code: NE
+    age: 45
+    strike_benefits: 6_000
+    strike_benefits_in_kind: 2_000
+    interest_income: 500
+    tanf: 0
+  output:
+    # 6,000 - 2,000 + 500 = 4,500.
+    ne_liheap_gross_income: 4_500.0000

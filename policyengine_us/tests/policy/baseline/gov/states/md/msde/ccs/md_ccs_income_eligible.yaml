@@ -1171,7 +1171,7 @@
       first: {members: [at], state_code: MD}
       second: {members: [above], state_code: MD}
   output:
-    # Both round to $12,313.04 × 12 = $147,756.48, above $147,756.
+    # $12,313.0425 × 12 = $147,756.51 and $12,313.043 × 12 = $147,756.516, both above $147,756.
     md_ccs_income_eligible: [false, false]
 
 - name: Two earners exceed the printed continuation limit.

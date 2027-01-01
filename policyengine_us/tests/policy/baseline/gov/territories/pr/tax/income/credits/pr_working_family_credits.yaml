@@ -1,0 +1,1430 @@
+- name: One parent with one child receives the payroll refund
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 765
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: One parent with two children receives the local earned income credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    pr_earned_income_credit: 6576
+    household_refundable_state_tax_credits: 6576
+
+- name: Three children reach the Puerto Rico credit maximum
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 25000
+      child1:
+        age: 9
+      child2:
+        age: 8
+      child3:
+        age: 7
+    tax_units:
+      unit:
+        members: [head, child1, child2, child3]
+    households:
+      home:
+        members: [head, child1, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1912.5
+    pr_earned_income_credit: 7774
+    household_refundable_state_tax_credits: 7774
+
+- name: Federal tax limits the refund for a parent earning 45000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 45000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 2175
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Joint filers with two children begin the local credit phaseout
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2]
+    households:
+      home:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 2295
+    pr_earned_income_credit: 6541.62
+    household_refundable_state_tax_credits: 6541.62
+
+- name: Joint filers with one child have limited unused CTC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, spouse, child1]
+    households:
+      home:
+        members: [head, spouse, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1350
+    pr_earned_income_credit: 500.65
+    household_refundable_state_tax_credits: 500.65
+
+- name: Childless residents aged 40 and 22 qualify only for the local credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 12000
+      head_2:
+        age: 22
+        employment_income: 12000
+    tax_units:
+      unit_1:
+        members: [head_1]
+      unit_2:
+        members: [head_2]
+    households:
+      home_1:
+        members: [head_1]
+        state_code: PR
+      home_2:
+        members: [head_2]
+        state_code: PR
+  output:
+    eitc: [0, 0]
+    refundable_ctc: [0, 0]
+    pr_earned_income_credit: [1794, 1794]
+    household_refundable_state_tax_credits: [1794, 1794]
+
+- name: Issue 13539 - parent aged 67 receives both measures of the refund
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 765
+    pr_refundable_ctc: 765
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: One child does not qualify for the payroll route before 2022
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Full refundability in 2021 for a nine-year-old
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit:
+        members: [head, child1]
+    households:
+      home:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 3000
+    # 33.98% of $10,000 is $3,398, below the $3,500 maximum.
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: Payroll tax exceeds the phase-in on 20000 of taxable federal pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 40000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2]
+        puerto_rico_income: 20000
+    households:
+      home:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 3060
+    ctc_phase_in_relevant_earnings: 2625
+    pr_earned_income_credit: 3103.62
+    household_refundable_state_tax_credits: 3103.62
+
+- name: Payroll route and local two-child maximum in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    # 40% of $20,000 is $8,000, capped at $5,684 for two children.
+    pr_earned_income_credit: 5684
+    household_refundable_state_tax_credits: 5684
+
+- name: Local wages a cent below, at and a cent above the federal threshold
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 2499.99
+      child1_1:
+        age: 9
+      head_2:
+        age: 40
+        employment_income: 2500
+      child1_2:
+        age: 9
+      head_3:
+        age: 40
+        employment_income: 2500.01
+      child1_3:
+        age: 9
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1]
+      unit_2:
+        members: [head_2, child1_2]
+      unit_3:
+        members: [head_3, child1_3]
+    households:
+      home_1:
+        members: [head_1, child1_1]
+        state_code: PR
+      home_2:
+        members: [head_2, child1_2]
+        state_code: PR
+      home_3:
+        members: [head_3, child1_3]
+        state_code: PR
+  output:
+    eitc: [0, 0, 0]
+    refundable_ctc: [191.249235, 191.25, 191.250765]
+    pr_earned_income_credit: [849.496602, 849.5, 849.503398]
+    household_refundable_state_tax_credits: [849.496602, 849.5, 849.503398]
+
+- name: Texas and Puerto Rico families in the same calculation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1, child2_1]
+      unit_2:
+        members: [head_2, child1_2, child2_2]
+    households:
+      home_1:
+        members: [head_1, child1_1, child2_1]
+        state_code: TX
+      home_2:
+        members: [head_2, child1_2, child2_2]
+        state_code: PR
+  output:
+    eitc: [7152, 0]
+    refundable_ctc: [2625, 1530]
+    pr_earned_income_credit: [0, 6576]
+    household_refundable_state_tax_credits: [0, 6576]
+
+- name: Guam and the Virgin Islands retain mirror credits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1, child2_1]
+      unit_2:
+        members: [head_2, child1_2, child2_2]
+    households:
+      home_1:
+        members: [head_1, child1_1, child2_1]
+        state_code: GU
+      home_2:
+        members: [head_2, child1_2, child2_2]
+        state_code: VI
+  output:
+    eitc: [7152, 7152]
+    refundable_ctc: [2625, 2625]
+    pr_earned_income_credit: [0, 0]
+    household_refundable_state_tax_credits: [0, 0]
+
+- name: Military parent retains federal credits only
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+        is_military: true
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 7152
+    refundable_ctc: 2625
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+- name: Joint filers earning 90000 have no refund
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 90000
+      spouse:
+        age: 38
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2]
+    households:
+      home:
+        members: [head, spouse, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 0
+    household_refundable_state_tax_credits: 0
+
+# A blank or zero exemption treats $20,000 as local even for federal workers.
+# With $5 of exempt bank interest, 15% × ($20,000 - $2,500) beats $1,530.
+- name: Local wages and federal pay with zero or positive exempt income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+      head_3:
+        age: 40
+        employment_income: 20000
+        taxable_interest_income: 5
+      child1_3:
+        age: 9
+      child2_3:
+        age: 8
+    tax_units:
+      unit_1:
+        members: [head_1, child1_1, child2_1]
+      unit_2:
+        members: [head_2, child1_2, child2_2]
+        puerto_rico_income: 0
+      unit_3:
+        members: [head_3, child1_3, child2_3]
+        puerto_rico_income: 5
+    households:
+      home_1:
+        members: [head_1, child1_1, child2_1]
+        state_code: PR
+      home_2:
+        members: [head_2, child1_2, child2_2]
+        state_code: PR
+      home_3:
+        members: [head_3, child1_3, child2_3]
+        state_code: PR
+  output:
+    eitc: [0, 0, 0]
+    refundable_ctc: [1530, 1530, 2625]
+    ctc_phase_in_relevant_earnings: [0, 0, 2625]
+    pr_earned_income_credit: [6576, 6576, 6576]
+    household_refundable_state_tax_credits: [6576, 6576, 6576]
+
+- name: Puerto Rico credit is included in household credits in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+    households:
+      home:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    pr_earned_income_credit: 6072
+    household_refundable_state_tax_credits: 6072
+
+- name: 2021 private wages of 10000 for one filer with 1 qualifying child
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 3000
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: 2021 private wages of 20000 for one filer with 2 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, child1, child2]
+    households:
+      home1:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 6000
+    pr_earned_income_credit: 5500
+    household_refundable_state_tax_credits: 5500
+
+- name: 2021 private wages of 12000 for one filer with 0 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 12000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 1500
+    household_refundable_state_tax_credits: 1500
+
+- name: 2021 private wages of 25000 for one filer with 3 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 25000
+      child1:
+        age: 9
+      child2:
+        age: 8
+      child3:
+        age: 7
+    tax_units:
+      unit1:
+        members: [head, child1, child2, child3]
+    households:
+      home1:
+        members: [head, child1, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 9000
+    pr_earned_income_credit: 5131.6
+    household_refundable_state_tax_credits: 5131.6
+
+- name: 2021 private wages of 30000 for joint filers with 2 qualifying children
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      spouse:
+        age: 40
+      child2:
+        age: 9
+      child3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, spouse, child2, child3]
+    households:
+      home1:
+        members: [head, spouse, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 6000
+    pr_earned_income_credit: 3781
+    household_refundable_state_tax_credits: 3781
+
+- name: 2022 private wages of 10000 for one filer with 1 qualifying child
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10000
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 765
+    pr_earned_income_credit: 3398
+    household_refundable_state_tax_credits: 3398
+
+- name: 2022 private wages of 20000 for one filer with 2 qualifying children
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, child1, child2]
+    households:
+      home1:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 1530
+    pr_earned_income_credit: 5684
+    household_refundable_state_tax_credits: 5684
+
+- name: 2022 private wages of 12000 for one filer with 0 qualifying children
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 12000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 0
+    pr_earned_income_credit: 1517
+    household_refundable_state_tax_credits: 1517
+
+- name: 2022 private wages of 30000 for joint filers with 2 qualifying children
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      spouse:
+        age: 40
+      child2:
+        age: 9
+      child3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, spouse, child2, child3]
+    households:
+      home1:
+        members: [head, spouse, child2, child3]
+        state_code: PR
+  output:
+    eitc: 0
+    refundable_ctc: 2295
+    pr_earned_income_credit: 4236.6
+    household_refundable_state_tax_credits: 4236.6
+
+- name: Two-child phase-out starts above 21000
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20999.99
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 21000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+      head_3:
+        age: 40
+        employment_income: 21000.01
+      child1_3:
+        age: 9
+      child2_3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head_1, child1_1, child2_1]
+      unit2:
+        members: [head_2, child1_2, child2_2]
+      unit3:
+        members: [head_3, child1_3, child2_3]
+    households:
+      home1:
+        members: [head_1, child1_1, child2_1]
+        state_code: PR
+      home2:
+        members: [head_2, child1_2, child2_2]
+        state_code: PR
+      home3:
+        members: [head_3, child1_3, child2_3]
+        state_code: PR
+  output:
+    eitc: [0, 0, 0]
+    pr_earned_income_credit: [5500, 5500, 5499.9966]
+    household_refundable_state_tax_credits: [5500, 5500, 5499.9966]
+
+- name: Puerto Rico and Texas before the 2021 expansion
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 20000
+      child1_1:
+        age: 9
+      child2_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 20000
+      child1_2:
+        age: 9
+      child2_2:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head_1, child1_1, child2_1]
+      unit2:
+        members: [head_2, child1_2, child2_2]
+    households:
+      home1:
+        members: [head_1, child1_1, child2_1]
+        state_code: PR
+      home2:
+        members: [head_2, child1_2, child2_2]
+        state_code: TX
+  output:
+    eitc: [0, 5778.898]
+    pr_earned_income_credit: [0, 0]
+    household_refundable_state_tax_credits: [0, 0]
+
+- name: A retiree in another household does not affect a working parent
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 10000
+      child1_1:
+        age: 9
+      head_2:
+        age: 70
+        social_security_retirement: 15800
+    tax_units:
+      unit1:
+        members: [head_1, child1_1]
+      unit2:
+        members: [head_2]
+    households:
+      home1:
+        members: [head_1, child1_1]
+        state_code: PR
+      home2:
+        members: [head_2]
+        state_code: PR
+  output:
+    eitc: [0, 0]
+    refundable_ctc: [3000, 0]
+    pr_earned_income_credit: [3398, 0]
+    household_refundable_state_tax_credits: [3398, 0]
+
+- name: Wages of a Texas and a Puerto Rico family count in 2014 without the federal gross income parameters
+  period: 2014
+  # IRC 24(d)(1)(B)(i), 15% of earnings above $3,000 in 2014:
+  # 15% x ($20,000 - $3,000) = $2,550. The model starts in 2015. For 2014 it counts
+  # local wages in Puerto Rico too, though IRC 933 exempts them ($0 by law).
+  input:
+    people:
+      tx_parent: {age: 40, employment_income: 20_000}
+      tx_child_1: {age: 9}
+      tx_child_2: {age: 8}
+      pr_parent: {age: 40, employment_income: 20_000}
+      pr_child_1: {age: 9}
+      pr_child_2: {age: 8}
+    tax_units:
+      tx: {members: [tx_parent, tx_child_1, tx_child_2]}
+      pr: {members: [pr_parent, pr_child_1, pr_child_2]}
+    households:
+      tx: {members: [tx_parent, tx_child_1, tx_child_2], state_code: TX}
+      pr: {members: [pr_parent, pr_child_1, pr_child_2], state_code: PR}
+  output:
+    ctc_phase_in_relevant_earnings: [2_550, 2_550]
+
+- name: Entered exempt income doesn't stop a calculation for 2014.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_exempt: {age: 40, employment_income: 20_000}
+      first_exempt: {age: 9}
+      second_exempt: {age: 8}
+      parent_cent: {age: 40, employment_income: 20_000}
+      first_cent: {age: 9}
+      second_cent: {age: 8}
+      parent_five: {age: 40, employment_income: 20_000}
+      first_five: {age: 9}
+      second_five: {age: 8}
+      parent_blank: {age: 40, employment_income: 20_000}
+      first_blank: {age: 9}
+      second_blank: {age: 8}
+      parent_texas: {age: 40, employment_income: 20_000}
+      first_texas: {age: 9}
+      second_texas: {age: 8}
+    tax_units:
+      exempt: {members: [parent_exempt, first_exempt, second_exempt], puerto_rico_income: 20000}
+      cent: {members: [parent_cent, first_cent, second_cent], puerto_rico_income: 0.01}
+      five: {members: [parent_five, first_five, second_five], puerto_rico_income: 5}
+      blank: {members: [parent_blank, first_blank, second_blank]}
+      texas: {members: [parent_texas, first_texas, second_texas]}
+    households:
+      exempt: {members: [parent_exempt, first_exempt, second_exempt], state_code: PR}
+      cent: {members: [parent_cent, first_cent, second_cent], state_code: PR}
+      five: {members: [parent_five, first_five, second_five], state_code: PR}
+      blank: {members: [parent_blank, first_blank, second_blank], state_code: PR}
+      texas: {members: [parent_texas, first_texas, second_texas], state_code: TX}
+  output:
+    # Exempt income counts from 2015. For 2014 all pay does: 15% x ($20,000 - $3,000)
+    # = $2,550. By law the first four are $0, $2,549.9985, $2,549.25 and $0 for local pay.
+    ctc_phase_in_relevant_earnings: [2_550, 2_550, 2_550, 2_550, 2_550]
+
+- name: Entered taxable earnings of a federal employee count beside a family with local pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      federal_parent: {age: 40, employment_income: 12_000}
+      federal_child: {age: 8}
+      local_parent: {age: 40, employment_income: 12_000}
+      local_child: {age: 8}
+    tax_units:
+      federal: {members: [federal_parent, federal_child], actc_earned_income: 12_000, puerto_rico_income: 0}
+      local: {members: [local_parent, local_child]}
+    households:
+      federal: {members: [federal_parent, federal_child], state_code: PR}
+      local: {members: [local_parent, local_child], state_code: PR}
+  output:
+    # Federal pay is taxable (26 U.S.C. 933(1)): 15% x ($12,000 - $2,500) = $1,425.
+    # Local pay is exempt, so the payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [1_425, 0]
+    refundable_ctc: [1_425, 918]
+
+- name: Entered taxable earnings of a federal employee count after a family with local pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      local_parent: {age: 40, employment_income: 12_000}
+      local_child: {age: 8}
+      federal_parent: {age: 40, employment_income: 12_000}
+      federal_child: {age: 8}
+    tax_units:
+      local: {members: [local_parent, local_child]}
+      federal: {members: [federal_parent, federal_child], actc_earned_income: 12_000, puerto_rico_income: 0}
+    households:
+      local: {members: [local_parent, local_child], state_code: PR}
+      federal: {members: [federal_parent, federal_child], state_code: PR}
+  output:
+    # Federal pay is taxable (26 U.S.C. 933(1)): 15% x ($12,000 - $2,500) = $1,425.
+    # Local pay is exempt, so the payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [0, 1_425]
+    refundable_ctc: [918, 1_425]
+
+- name: Entered taxable earnings start to count above 2,500 dollars
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_at: {age: 40, employment_income: 12_000}
+      child_at: {age: 8}
+      parent_above: {age: 40, employment_income: 12_000}
+      child_above: {age: 8}
+    tax_units:
+      at: {members: [parent_at, child_at], actc_earned_income: 2_500}
+      above: {members: [parent_above, child_above], actc_earned_income: 2_510}
+    households:
+      at: {members: [parent_at, child_at], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+  output:
+    # 15% x $0 and 15% x $10.
+    ctc_phase_in_relevant_earnings: [0, 1.50]
+
+- name: With no taxable earnings entered, interest doesn't count as earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, taxable_interest_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], actc_earned_income: 0, puerto_rico_income: 12_000}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # All pay is exempt, so only the payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: 0
+    refundable_ctc: 918
+
+- name: In 2014 exempt rent doesn't lower entered taxable earnings
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 8_000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], actc_earned_income: 8_000, puerto_rico_income: 4_000}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # 15% x ($8,000 - $3,000) = $750. The $4,000 of rent isn't earned.
+    ctc_phase_in_relevant_earnings: 750
+
+- name: A federal employee keeps the refund before a family that enters gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      federal_parent: {age: 40, employment_income: 20_000, taxable_interest_income: 5}
+      federal_child_1: {age: 9}
+      federal_child_2: {age: 8}
+      other_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      other_child: {age: 8}
+    tax_units:
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], puerto_rico_income: 5}
+      other: {members: [other_parent, other_child]}
+    households:
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], state_code: PR}
+      other: {members: [other_parent, other_child], state_code: PR}
+  output:
+    # Federal employee: the $5 of interest is exempt and the pay isn't, so
+    # 15% x ($20,000 - $2,500) = $2,625, above payroll tax of 7.65% x $20,000 = $1,530.
+    # Other family: exempt local pay, so payroll tax of 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [2_625, 0]
+    refundable_ctc: [2_625, 918]
+
+- name: A federal employee keeps the refund after a family that enters gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      other_child: {age: 8}
+      federal_parent: {age: 40, employment_income: 20_000, taxable_interest_income: 5}
+      federal_child_1: {age: 9}
+      federal_child_2: {age: 8}
+    tax_units:
+      other: {members: [other_parent, other_child]}
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], puerto_rico_income: 5}
+    households:
+      other: {members: [other_parent, other_child], state_code: PR}
+      federal: {members: [federal_parent, federal_child_1, federal_child_2], state_code: PR}
+  output:
+    # Federal employee: the $5 of interest is exempt and the pay isn't, so
+    # 15% x ($20,000 - $2,500) = $2,625, above payroll tax of 7.65% x $20,000 = $1,530.
+    # Other family: exempt local pay, so payroll tax of 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [0, 2_625]
+    refundable_ctc: [918, 2_625]
+
+- name: Pay counts in full when only one spouse enters gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 12_000, taxable_interest_income: 5, irs_gross_income: 12_005}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 5}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+  output:
+    # Gross income is $12,005 + $8,000 = $20,005. Without the $5 of exempt interest
+    # it covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    ctc_phase_in_relevant_earnings: 2_625
+    refundable_ctc: 2_625
+
+- name: Exempt rent lowers taxable pay only above its own amount beside entered gross income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at: {age: 40, employment_income: 20_000, rental_income: 10_000}
+      child_at: {age: 8}
+      other_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      other_child: {age: 8}
+      parent_above: {age: 40, employment_income: 20_000, rental_income: 10_000}
+      child_above: {age: 8}
+    tax_units:
+      at: {members: [parent_at, child_at], puerto_rico_income: 10_000}
+      other: {members: [other_parent, other_child]}
+      above: {members: [parent_above, child_above], puerto_rico_income: 10_005}
+    households:
+      at: {members: [parent_at, child_at], state_code: PR}
+      other: {members: [other_parent, other_child], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+  output:
+    # $30,000 - $10,000 covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    # $30,000 - $10,005 leaves $19,995: 15% x ($19,995 - $2,500) = $2,624.25.
+    ctc_phase_in_relevant_earnings: [2_625, 0, 2_624.25]
+
+- name: Entered gross income doesn't change earnings in 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_before: {age: 40, employment_income: 20_000}
+      child_before: {age: 8}
+      parent_at: {age: 40, employment_income: 8_000, irs_gross_income: 12_000}
+      child_at: {age: 8}
+      parent_above: {age: 40, employment_income: 8_000, irs_gross_income: 12_000}
+      child_above: {age: 8}
+      parent_after: {age: 40, employment_income: 20_000}
+      child_after: {age: 8}
+    tax_units:
+      before: {members: [parent_before, child_before], puerto_rico_income: 5}
+      at: {members: [parent_at, child_at], puerto_rico_income: 4_000}
+      above: {members: [parent_above, child_above], puerto_rico_income: 4_005}
+      after: {members: [parent_after, child_after], puerto_rico_income: 5}
+    households:
+      before: {members: [parent_before, child_before], state_code: PR}
+      at: {members: [parent_at, child_at], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+      after: {members: [parent_after, child_after], state_code: PR}
+  output:
+    # Exempt income counts from 2015. For 2014 all pay does: 15% x ($20,000 - $3,000)
+    # = $2,550 and 15% x ($8,000 - $3,000) = $750.
+    # By law $5 of exempt pay takes off 15% x $5 = $0.75, all but the second family's.
+    ctc_phase_in_relevant_earnings: [2_550, 750, 750, 2_550]
+
+- name: Exempt rent of a federal employee doesn't lower earnings in 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], puerto_rico_income: 4_000}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # 15% x ($8,000 - $3,000) = $750. The $4,000 of rent isn't earned.
+    ctc_phase_in_relevant_earnings: 750
+
+- name: Exempt rent in 2014 before a family that enters gross income
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child: {age: 8}
+      other_parent: {age: 40, employment_income: 20_000, irs_gross_income: 20_000}
+      other_child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], puerto_rico_income: 4_000}
+      other: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child], state_code: PR}
+      other: {members: [other_parent, other_child], state_code: TX}
+  output:
+    # 15% x ($8,000 - $3,000) = $750. Texas: 15% x ($20,000 - $3,000) = $2,550.
+    ctc_phase_in_relevant_earnings: [750, 2_550]
+
+- name: Exempt rent in 2014 after a family that enters gross income
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: {age: 40, employment_income: 20_000, irs_gross_income: 20_000}
+      other_child: {age: 8}
+      parent: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [other_parent, other_child]}
+      unit: {members: [parent, child], puerto_rico_income: 4_000}
+    households:
+      other: {members: [other_parent, other_child], state_code: TX}
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # Texas: 15% x ($20,000 - $3,000) = $2,550. 15% x ($8,000 - $3,000) = $750.
+    ctc_phase_in_relevant_earnings: [2_550, 750]
+
+- name: From 2015 exempt income above the rent lowers taxable pay
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child_at: {age: 8}
+      parent_above: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child_above: {age: 8}
+      local_parent: {age: 40, employment_income: 8_000}
+      local_child: {age: 8}
+    tax_units:
+      at: {members: [parent_at, child_at], puerto_rico_income: 4_000}
+      above: {members: [parent_above, child_above], puerto_rico_income: 4_005}
+      local: {members: [local_parent, local_child]}
+    households:
+      at: {members: [parent_at, child_at], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+      local: {members: [local_parent, local_child], state_code: PR}
+  output:
+    # $12,000 - $4,000 covers all pay: 15% x ($8,000 - $3,000) = $750.
+    # $12,000 - $4,005 = $7,995: 15% x ($7,995 - $3,000) = $749.25.
+    # A blank entry means local pay, which is exempt (26 U.S.C. 933).
+    ctc_phase_in_relevant_earnings: [750, 749.25, 0]
+
+- name: Pay of a spouse who leaves gross income blank counts beside exempt rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 10_000}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+  output:
+    # The head's $22,000 holds $10,000 of exempt rent. $22,000 + $8,000 - $10,000
+    # covers all pay: 15% x ($20,000 - $2,500) = $2,625, above payroll tax of $1,530.
+    ctc_phase_in_relevant_earnings: 2_625
+    refundable_ctc: 2_625
+
+- name: Spouses with one blank gross income before another family
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+      above_head: {age: 40, employment_income: 8_000}
+      above_spouse: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      above_child_1: {age: 9}
+      above_child_2: {age: 8}
+      local_parent: {age: 40, employment_income: 12_000}
+      local_child: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 10_000}
+      above: {members: [above_head, above_spouse, above_child_1, above_child_2], puerto_rico_income: 10_005}
+      local: {members: [local_parent, local_child]}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+      above: {members: [above_head, above_spouse, above_child_1, above_child_2], state_code: PR}
+      local: {members: [local_parent, local_child], state_code: PR}
+  output:
+    # $30,000 - $10,000 covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    # $30,000 - $10,005 leaves $19,995: 15% x ($19,995 - $2,500) = $2,624.25.
+    # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [2_625, 2_624.25, 0]
+    refundable_ctc: [2_625, 2_624.25, 918]
+
+- name: Spouses with one blank gross income after another family
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      local_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      local_child: {age: 8}
+      head: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      local: {members: [local_parent, local_child]}
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 10_000}
+    households:
+      local: {members: [local_parent, local_child], state_code: PR}
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+  output:
+    # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
+    # $22,000 + $8,000 - $10,000 covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    ctc_phase_in_relevant_earnings: [0, 2_625]
+    refundable_ctc: [918, 2_625]
+
+- name: Entered earned income counts in full beside 5 dollars of exempt income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], eitc_earned_income: 20_000, puerto_rico_income: 5}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # Earned income is only what gross income includes (26 U.S.C. 32(c)(2)(A)(i)), so the
+    # $5 isn't part of it: 15% x ($20,000 - $2,500) = $2,625.
+    ctc_phase_in_relevant_earnings: 2_625
+
+- name: Exempt rent doesn't lower entered earned income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_parent: {age: 40, rental_income: 10_000}
+      at_child_1: {age: 9}
+      at_child_2: {age: 8}
+      local_parent: {age: 40, employment_income: 12_000}
+      local_child: {age: 8}
+      above_parent: {age: 40, rental_income: 10_000}
+      above_child_1: {age: 9}
+      above_child_2: {age: 8}
+    tax_units:
+      at: {members: [at_parent, at_child_1, at_child_2], eitc_earned_income: 20_000, puerto_rico_income: 10_000}
+      local: {members: [local_parent, local_child]}
+      above: {members: [above_parent, above_child_1, above_child_2], eitc_earned_income: 20_000, puerto_rico_income: 10_005}
+    households:
+      at: {members: [at_parent, at_child_1, at_child_2], state_code: PR}
+      local: {members: [local_parent, local_child], state_code: PR}
+      above: {members: [above_parent, above_child_1, above_child_2], state_code: PR}
+  output:
+    # Exempt income of $10,000, all of it rent, and of $10,005 both leave the entered
+    # $20,000 whole: 15% x ($20,000 - $2,500) = $2,625.
+    # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [2_625, 0, 2_625]
+    refundable_ctc: [2_625, 918, 2_625]
+
+- name: Entered earned income counts in full with no exempt income entered
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_parent: {age: 40, employment_income: 12_000}
+      first_child: {age: 8}
+      blank_parent: {age: 40}
+      blank_child_1: {age: 9}
+      blank_child_2: {age: 8}
+      zero_parent: {age: 40}
+      zero_child_1: {age: 9}
+      zero_child_2: {age: 8}
+      at_parent: {age: 40}
+      at_child: {age: 8}
+      above_parent: {age: 40}
+      above_child: {age: 8}
+      last_parent: {age: 40, employment_income: 12_000}
+      last_child: {age: 8}
+    tax_units:
+      first: {members: [first_parent, first_child]}
+      blank: {members: [blank_parent, blank_child_1, blank_child_2], eitc_earned_income: 20_000}
+      zero: {members: [zero_parent, zero_child_1, zero_child_2], eitc_earned_income: 20_000, puerto_rico_income: 0}
+      at: {members: [at_parent, at_child], eitc_earned_income: 2_500}
+      above: {members: [above_parent, above_child], eitc_earned_income: 2_510}
+      last: {members: [last_parent, last_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: PR}
+      blank: {members: [blank_parent, blank_child_1, blank_child_2], state_code: PR}
+      zero: {members: [zero_parent, zero_child_1, zero_child_2], state_code: PR}
+      at: {members: [at_parent, at_child], state_code: PR}
+      above: {members: [above_parent, above_child], state_code: PR}
+      last: {members: [last_parent, last_child], state_code: PR}
+  output:
+    # Earned income is only what gross income includes (26 U.S.C. 32(c)(2)(A)(i)):
+    # 15% x ($20,000 - $2,500) = $2,625, 15% x $0 = $0 and 15% x $10 = $1.50.
+    # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [0, 2_625, 2_625, 0, 1.5, 0]
+    refundable_ctc: [918, 2_625, 2_625, 0, 1.5, 918]
+
+- name: Medicaid waiver pay counts beside exempt income if the parent elects it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: true, rental_income: 10_000}
+      at_child_1: {age: 9}
+      at_child_2: {age: 8}
+      above_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: true, rental_income: 10_000}
+      above_child_1: {age: 9}
+      above_child_2: {age: 8}
+      declined_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: false, rental_income: 10_000}
+      declined_child_1: {age: 9}
+      declined_child_2: {age: 8}
+      local_parent: {age: 40, employment_income: 20_000, qualified_medicaid_waiver_payments: 10_000, elects_medicaid_waiver_payments_in_actc_earned_income: true}
+      local_child_1: {age: 9}
+      local_child_2: {age: 8}
+    tax_units:
+      at: {members: [at_parent, at_child_1, at_child_2], puerto_rico_income: 10_000}
+      above: {members: [above_parent, above_child_1, above_child_2], puerto_rico_income: 10_005}
+      declined: {members: [declined_parent, declined_child_1, declined_child_2], puerto_rico_income: 10_000}
+      local: {members: [local_parent, local_child_1, local_child_2], puerto_rico_income: 10_000}
+    households:
+      at: {members: [at_parent, at_child_1, at_child_2], state_code: PR}
+      above: {members: [above_parent, above_child_1, above_child_2], state_code: PR}
+      declined: {members: [declined_parent, declined_child_1, declined_child_2], state_code: PR}
+      local: {members: [local_parent, local_child_1, local_child_2], state_code: PR}
+  output:
+    # $10,000 of wages, $10,000 of elected waiver pay and $10,000 of rent, less $10,000 of
+    # exempt rent, cover all pay: 15% x ($20,000 - $2,500) = $2,625.
+    # Less $10,005 they leave $19,995: 15% x ($19,995 - $2,500) = $2,624.25.
+    # Without the election only the $10,000 of wages count: 15% x ($10,000 - $2,500) = $1,125.
+    # With $10,000 of exempt pay and no rent only the waiver pay counts: $1,125 again.
+    # Payroll tax of 7.65% x $20,000 = $1,530 is above $1,125.
+    ctc_phase_in_relevant_earnings: [2_625, 2_624.25, 1_125, 1_125]
+    refundable_ctc: [2_625, 2_624.25, 1_530, 1_530]

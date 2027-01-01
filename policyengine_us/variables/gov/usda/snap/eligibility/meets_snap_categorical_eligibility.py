@@ -65,10 +65,9 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     savings = np.zeros(person.count, dtype=float)
     for source in snap.asset_test.sources:
         savings += np.round(person(source, period.this_year).astype(float), 2)
-    # 7 CFR 273.11(c)-(d): excluded members' savings count, but an
-    # ineligible student is not a household member.
-    student = person("is_snap_ineligible_student", period)
-    savings = where(receives_ssi | student, 0, max_(savings, 0))
+    # 7 CFR 273.11(d) excludes nonhousehold members' savings.
+    nonmember = person("is_snap_nonhousehold_member", period)
+    savings = where(receives_ssi | nonmember, 0, max_(savings, 0))
     total = spm_unit.sum(savings)
     of_unit = spm_unit.sum(where(outside, 0, savings))
     candidate = outside & person("ar_tea_may_be_unshown_parent", period)
@@ -183,7 +182,11 @@ class meets_snap_categorical_eligibility(Variable):
         spm_level_programs = [program for program in programs if program != "ssi"]
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        all_members_receive_ssi = spm_unit.all(receives_ssi)
+        # 7 CFR 273.2(j)(2)(i),(ix)(D) requires someone outside the institution.
+        in_institution = person("is_snap_institution_resident", period)
+        all_members_receive_ssi = spm_unit.any(~in_institution) & spm_unit.all(
+            receives_ssi | in_institution
+        )
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
         # the whole SPM unit except in Kansas and Arkansas. Arkansas TEA counts
