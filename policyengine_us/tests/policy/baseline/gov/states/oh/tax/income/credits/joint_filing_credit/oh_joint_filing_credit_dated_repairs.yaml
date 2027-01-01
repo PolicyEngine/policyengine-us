@@ -41,3 +41,42 @@
     households: {other: *other, home: *home}
   output:
     oh_joint_filing_credit: [0.0000, 650.0000]
+
+- name: A claimed adult earning 9,600 does not qualify for the exemption credit
+  period: 2025
+  input:
+    people:
+      h: &parent {age: 50, employment_income: 20_850.01}
+      s: &spouse {age: 48, employment_income: 10_000}
+      c: &adult {age: 27, employment_income: 9_600}
+    tax_units: {a: &parents {members: [h, s, c]}}
+    households: {home: &family {members: [h, s, c], state_code: OH}}
+  output:
+    # R.C. 5747.022: 30,850.01 - 2 x 2,400 = 26,050.01 < 30,000.
+    # Only the two filers qualify, so 2 x 20 = 40.
+    oh_exemption_credit: 40.0000
+
+- name: Parents claiming an ineligible adult beside parents with a qualifying child
+  period: 2025
+  input:
+    people: &families
+      h: *parent
+      s: *spouse
+      c: *adult
+      i: *parent
+      t: *spouse
+      d: {age: 10}
+    tax_units: {a: *parents, b: &parents2 {members: [i, t, d]}}
+    households: {home: *family, other: &family2 {members: [i, t, d], state_code: OH}}
+  output:
+    # With the child, 30,850.01 - 7,200 < 30,000 and 3 x 20 = 60 before tax limits.
+    oh_exemption_credit_potential: [40.0000, 60.0000]
+
+- name: Parents with a qualifying child first and an ineligible adult second
+  period: 2025
+  input:
+    people: *families
+    tax_units: {b: *parents2, a: *parents}
+    households: {other: *family2, home: *family}
+  output:
+    oh_exemption_credit_potential: [60.0000, 40.0000]

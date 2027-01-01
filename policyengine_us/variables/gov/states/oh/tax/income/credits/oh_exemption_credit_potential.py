@@ -23,6 +23,12 @@ class oh_exemption_credit_potential(Variable):
         # The statute pays the credit only below $30,000, not at it.
         amount_per_exemption = p.amount.calc(modified_agi_less_exemptions)
 
-        exemptions = tax_unit("exemptions_count", period)
+        # Ohio applies the IRC 152 dependent tests from 2025 in the model.
+        if period.start.year >= 2025:
+            exemptions = add(
+                tax_unit, period, ["oh_personal_exemptions_eligible_person"]
+            )
+        else:
+            exemptions = tax_unit("exemptions_count", period)
 
         return amount_per_exemption * exemptions
