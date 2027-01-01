@@ -311,3 +311,192 @@
     <<: *two_children
     people: {<<: *partner_family, younger: {<<: *younger_child, age: 22}}
   output: *no_child_exemption
+
+# 42 U.S.C. 1396p(f)(2)(A)(ii) asks about "such individual's child". With no
+# parent ID and no child count, the entries are the same for the owner's child
+# and for the partner's child of an earlier relationship. The federal maximum,
+# $1,130,000 in 2026, stays the limit for such an owner.
+- name: Annual home screen with nothing entered about whose child it is
+  period: 2026
+  input: &open_question
+    people:
+      partner: &silent_partner {age: 38, person_id: 1, tax_unit_role_input: HEAD}
+      owner: &silent_owner
+        age: 35
+        person_id: 2
+        tax_unit_role_input: DEPENDENT
+        receives_medicaid_long_term_care_services: true
+        home_equity: 900_000
+      child: &silent_child {age: 5, person_id: 3, tax_unit_role_input: DEPENDENT}
+    tax_units: {home: {members: [partner, owner, child]}}
+    households: {home: {members: [partner, owner, child], state_code: TX}}
+    marital_units: {}
+  output: &may_be_the_owners
+    medicaid_home_equity_limit_family_exception: [false, false, false]
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true]
+
+- name: Annual home screen at the maximum with nothing entered about the child
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: *silent_partner
+      owner: {<<: *silent_owner, home_equity: 1_130_000}
+      child: *silent_child
+  output: *may_be_the_owners
+
+- name: Annual home screen above the maximum with nothing entered about the child
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: *silent_partner
+      owner: {<<: *silent_owner, home_equity: 1_130_001}
+      child: *silent_child
+  output: &not_the_owners
+    medicaid_home_equity_limit_family_exception: [false, false, false]
+    is_medicaid_long_term_care_home_equity_eligible: [true, false, true]
+
+- name: Annual home screen with a blind child of 25 and nothing entered about the parents
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: {<<: *silent_partner, age: 52}
+      owner: {<<: *silent_owner, age: 50}
+      child: {<<: *silent_child, age: 25, is_blind: true}
+  output: *may_be_the_owners
+
+# The same families once an entry answers the question.
+- name: Annual home screen with the owner named as the child's parent
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: *silent_partner
+      owner: *silent_owner
+      child: {<<: *silent_child, parent_1_id: 2}
+  output:
+    medicaid_home_equity_limit_family_exception: [false, true, false]
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true]
+
+- name: Annual home screen with only the partner named as the child's parent
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: *silent_partner
+      owner: *silent_owner
+      child: {<<: *silent_child, parent_1_id: 1}
+  output: *not_the_owners
+
+- name: Annual home screen with no family exception entered for the owner
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: *silent_partner
+      owner: {<<: *silent_owner, medicaid_home_equity_limit_family_exception: false}
+      child: *silent_child
+  output: *not_the_owners
+
+# Somebody six years younger isn't the owner's child. Without a child of the
+# owner at home, $900,000 is $148,000 over the Texas limit.
+- name: Annual home screen with a sister of 18 on the parents' return
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: {<<: *silent_partner, age: 50}
+      owner: {<<: *silent_owner, age: 24}
+      child: {<<: *silent_child, age: 18}
+  output: *not_the_owners
+
+- name: Annual home screen with the head's unrelated housemate of 18
+  period: 2026
+  input:
+    <<: *open_question
+    people:
+      partner: {age: 48, person_id: 1, tax_unit_role_input: DEPENDENT}
+      owner: {<<: *silent_owner, age: 50, tax_unit_role_input: HEAD}
+      child: {<<: *silent_child, age: 18, is_related_to_head_or_spouse: false}
+  output: *not_the_owners
+
+# The second owner enters that no child of theirs lives at home. Core then
+# stores zero for the first owner too, who entered nothing.
+- name: Annual home screen with a silent owner beside one who reports no child
+  period: 2026
+  input:
+    people:
+      partner: *silent_partner
+      owner: *silent_owner
+      child: *silent_child
+      partner_2: *silent_partner
+      owner_2: &childless_owner {<<: *silent_owner, own_children_in_household: 0}
+      partners_child: *silent_child
+    tax_units:
+      a: &silent_family {members: [partner, owner, child]}
+      b: &answered_family {members: [partner_2, owner_2, partners_child]}
+    households:
+      a: {<<: *silent_family, state_code: TX}
+      b: {<<: *answered_family, state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true, true, false, true]
+
+- name: Annual home screen with the owner who reports no child first
+  period: 2026
+  input:
+    people:
+      partner_2: *silent_partner
+      owner_2: *childless_owner
+      partners_child: *silent_child
+      partner: *silent_partner
+      owner: *silent_owner
+      child: *silent_child
+    tax_units: {b: *answered_family, a: *silent_family}
+    households:
+      b: {<<: *answered_family, state_code: TX}
+      a: {<<: *silent_family, state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false, true, true, true, true]
+
+# Core stores false for everybody who doesn't enter the exception. The first
+# owner's spouse lives at home and still lifts the limit.
+- name: Annual home screen with a couple beside an owner who enters no exception
+  period: 2026
+  input:
+    people:
+      owner: &married_owner
+        age: 70
+        receives_medicaid_long_term_care_services: true
+        home_equity: 900_000
+      spouse: &resident_spouse {age: 68}
+      single: &no_exception
+        <<: *married_owner
+        medicaid_home_equity_limit_family_exception: false
+    tax_units:
+      couple: &couple {members: [owner, spouse]}
+      single: &single {members: [single]}
+    marital_units: {couple: *couple, single: *single}
+    households:
+      couple: {<<: *couple, state_code: TX}
+      single: {<<: *single, state_code: TX}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, false]
+
+- name: Annual home screen with the owner who enters no exception first
+  period: 2026
+  input:
+    people:
+      single: *no_exception
+      owner: *married_owner
+      spouse: *resident_spouse
+    tax_units: {single: *single, couple: *couple}
+    marital_units: {single: *single, couple: *couple}
+    households:
+      single: {<<: *single, state_code: TX}
+      couple: {<<: *couple, state_code: TX}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [false, true, true]

@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial.medicaid_ltss_home_equity_eligible import (
     state_home_equity_limit,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.medicaid_home_equity_limit_family_exception import (
+    may_have_own_child,
+    resident_family_exception,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -48,7 +52,9 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
     documentation = (
         "Annual January snapshot. From 2026 apply the Texas, Delaware and "
         "Wyoming elections to non-agricultural homes. Other states retain "
-        "the federal maximum. In every state a spouse or qualifying child "
+        "the federal maximum. So does an owner on another person's return who "
+        "lives with a possible child if no parent ID or child count is "
+        "entered. In every state a spouse or qualifying child "
         "entered as living in the home, a granted hardship waiver and unbroken "
         "coverage since before 2006 lift the limit if they hold in January. "
         "Use the monthly screen for midyear changes."
@@ -60,7 +66,7 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
             "receives_medicaid_long_term_care_services", period
         )
         home_is_agricultural = person("home_is_on_agricultural_land", period)
-        family_exception = person("medicaid_home_equity_limit_family_exception", period)
+        family_exception = resident_family_exception(person, period, parameters)
         home_equity = person("home_equity", period)
         limit = p.home_equity.limit
         exempt = np.zeros(person.count, dtype=bool)
@@ -80,6 +86,13 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
                     state_home_equity_limit(state, p, annual=True),
                     limit,
                 )
+            # Nothing entered tells whether the child at home is the owner's,
+            # so the exception may hold. Keep the maximum for this owner.
+            limit = where(
+                may_have_own_child(person, period, parameters),
+                p.home_equity.limit,
+                limit,
+            )
             # A missing month ends uninterrupted coverage. Only January counts.
             exempt = person(
                 "medicaid_ltss_grandfathered_pre_2006_home_equity", period.first_month
