@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    reported_false,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -13,6 +16,7 @@ class ak_atap_assistance_unit_size(Variable):
     label = "Alaska ATAP assistance unit size"
     definition_period = MONTH
     reference = (
+        "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.27.900&secEnd=47.27.900",
         "https://health.alaska.gov/en/services/alaska-temporary-assistance/",
         # PDF pages 2-3
         "http://dpaweb.hss.state.ak.us/POLICY/PDF/TA-Standards.pdf#page=2",
@@ -79,6 +83,24 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
         known_parent,
         fallback_caretaker,
     )
+    # AS 47.27.900(9)(A)(ii): at 18 only a full-time pupil is a dependent
+    # child. Core reads a blank is_full_time_student as false once somebody
+    # else has an entry, so only the pupil's own answer counts. A chart can turn
+    # that answer into true, so the value itself has to be false too.
+    own_income = person("tanf_gross_earned_income", period) + person(
+        "tanf_gross_unearned_income", period
+    )
+    part_time_pupil = (
+        child
+        & (person("age_in_month", period) >= p.non_student)
+        & reported_false(person, "is_full_time_student", year)
+        & ~person("is_full_time_student", year)
+    )
+    # A part-time pupil's income still counts here. Until it's left out too, a
+    # home with such income keeps its size.
+    counted_income = person.spm_unit.any(part_time_pupil & (own_income != 0))
+    part_time_pupil = part_time_pupil & ~counted_income
+    child = child & ~(part_time_pupil & person.spm_unit.any(child & ~part_time_pupil))
     # Identify parents of qualifying children across the SPM unit, keeping
     # unlinked parents when a qualifying child has an omitted parent slot.
     open_child = child & has_open_parent_slot

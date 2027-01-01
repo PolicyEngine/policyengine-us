@@ -9,6 +9,8 @@ metadata:
       href: https://www.dfa.arkansas.gov/wp-content/uploads/2024_Final_AdditionalTaxCreditforQualifiedIndividuals_FI.pdf
     - title: Arkansas 2025 AR1000F and AR1000NR Instructions
       href: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=25
+    - title: Arkansas 2026 AR1000F and AR1000NR Instructions, Additional Tax Credit for Qualified Individuals Table
+      href: https://www.dfa.arkansas.gov/wp-content/uploads/2026_AR1000F_and_AR1000NR_Instructions.pdf#page=27
     - title: Arkansas Code of 1987 Title 26 Subtitle 5 Chapter 51 Subchapter 5 Section 26-51-501
       href: https://law.justia.com/codes/arkansas/title-26/subtitle-5/chapter-51/subchapter-5/section-26-51-501/
   label: Arkansas additional tax credit for qualified individuals reduction start
@@ -22,3 +24,4 @@ values:
   2023-01-01: 25_000
   2024-01-01: 25_800
   2025-01-01: 26_500
+  2026-01-01: 27_300

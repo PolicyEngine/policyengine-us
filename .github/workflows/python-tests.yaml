@@ -177,7 +177,8 @@ jobs:
     name: Full Suite - Microsimulation
     runs-on: ubuntu-latest
     # 43 to 56 minutes on GitHub's faster machines in December 2026, more than
-    # 60 on the slower ones (issue 13694).
+    # 60 on the slower ones (issue 13694). That was with test_microsim.py, about
+    # 25 minutes, which runs in the SPM job now.
     timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: 1
@@ -205,13 +206,11 @@ jobs:
       - name: Turn off default branching
         shell: bash
         run: bash ./update_itemization.sh
-      # Dataset compatibility. The SPM simulation/API contracts run in the SPM
-      # job: both suites on one runner took 44-60 minutes in November 2026 and
-      # hit the 60-minute timeout on release runs 44389486017 and 44576070741.
+      # test_microsim.py runs separately on the SPM runner.
       - name: Run microsimulation tests
         env:
           PYTEST_ADDOPTS: "--durations=0 -v --junitxml=simulation-microsimulation.xml -p no:unraisableexception -p no:threadexception"
-        run: /usr/bin/time -v -o simulation-microsimulation-resources.txt uv run --no-sync make test-microsimulation
+        run: /usr/bin/time -v -o simulation-microsimulation-resources.txt uv run --no-sync make test-microsimulation-compatibility
       - name: Upload simulation timing and memory reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -221,15 +220,13 @@ jobs:
             simulation-*.xml
             simulation-*-resources.txt
   SPM:
-    # Starts on the runner Microsimulation frees, so a PR holds no more runners
-    # at once than before. Release runs (push.yaml) start both together.
-    needs: [Microsimulation]
-    # Runs after a failed Microsimulation but stops when the run is cancelled.
+    # Independent of Microsimulation. Run the full-population file serially here.
     if: ${{ !cancelled() }}
     name: Full Suite - SPM
     runs-on: ubuntu-latest
-    # 17-23 minutes of tests in November 2026.
-    timeout-minutes: 45
+    # SPM took about 15 minutes and the dataset file at least 25 in December.
+    # The file comes from the Microsimulation job, so its limit applies here too.
+    timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: 1
     steps:
@@ -253,10 +250,10 @@ jobs:
       - name: Turn off default branching
         shell: bash
         run: bash ./update_itemization.sh
-      - name: Run SPM Python tests
+      - name: Run SPM and full-population tests
         env:
           PYTEST_ADDOPTS: "--durations=0 -v --junitxml=simulation-spm.xml -p no:unraisableexception -p no:threadexception"
-        run: /usr/bin/time -v -o simulation-spm-resources.txt uv run --no-sync make test-other-python-spm
+        run: /usr/bin/time -v -o simulation-spm-resources.txt uv run --no-sync make test-spm-and-dataset
       - name: Upload SPM timing and memory reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -264,4 +261,5 @@ jobs:
           name: spm-test-timings
           path: |
             simulation-spm.xml
+            simulation-dataset.xml
             simulation-spm-resources.txt

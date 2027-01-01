@@ -1,1 +1,0 @@
-D.C. cash aid (TANF, POWER and General Assistance for Children) no longer uses the October 2016 payment levels for earlier months. A family of three without income gets $5,493 for 2016 instead of $6,096.

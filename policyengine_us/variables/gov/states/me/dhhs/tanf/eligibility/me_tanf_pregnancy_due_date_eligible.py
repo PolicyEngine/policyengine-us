@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 def _possible_entry(person, name, period, blank):
@@ -11,26 +12,6 @@ def _possible_entry(person, name, period, blank):
     value = person(name, period)
     entered = has_input_for_period(person.simulation, name, period)
     return value, entered & (value > blank)
-
-
-def _reported_zero(person, period):
-    """With only monthly inputs, Core can fill other people's rows with zero."""
-    simulation = person.simulation
-    situation = getattr(simulation, "situation_input", None) or getattr(
-        simulation, "_ltss_builder_input", None
-    )
-    rows = (situation or {}).get("people")
-    if not rows or person.count % len(rows):
-        # Without individual records only a sole person's zero is unambiguous.
-        return person.count == 1
-    reported = []
-    for row in rows.values():
-        months = row.get("current_pregnancy_month")
-        reported.append(
-            isinstance(months, dict) and months.get(str(period)) is not None
-        )
-    # Each point on a simulation axis repeats the original people in order.
-    return np.tile(reported, person.count // len(rows))
 
 
 class me_tanf_pregnancy_due_date_eligible(Variable):
@@ -63,13 +44,12 @@ class me_tanf_pregnancy_due_date_eligible(Variable):
             same_year = months_since < earlier.start.month - 1
             # A January default cannot end a pregnancy reported last year.
             own_zero = (
-                has_input_for_period(person.simulation, name, earlier)
+                reported(person, name, earlier)
                 & (value == 0)
                 & (last_entry > 0)
                 & same_year
             )
             if np.any(own_zero):
-                own_zero = own_zero & _reported_zero(person, earlier)
                 # A yearly date beyond the ended pregnancy's last possible
                 # month belongs to a later pregnancy. Count from the last
                 # entry through this zero, then forward to the due month.

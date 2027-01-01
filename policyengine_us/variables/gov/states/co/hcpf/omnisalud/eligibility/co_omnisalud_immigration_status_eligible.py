@@ -1,12 +1,26 @@
 from policyengine_us.model_api import *
 
 
-def visa_or_authorized_applicant(person, period):
+def lawful_status_without_credit(person, period, parameters):
+    """Whether a lawful status keeps a person out of the federal credit.
+
+    Undocumented people, asylum applicants without lawful presence and
+    DACA recipients before 2025 have rules of their own in this program.
+    """
+    p = parameters(period).gov.states.co.hcpf.omnisalud.eligibility
     status = person("immigration_status", period)
-    return (status == status.possible_values.NONIMMIGRANT) | (
-        (status == status.possible_values.ASYLUM_APPLICANT)
-        & person("has_asylum_application_employment_authorization", period)
+    names = status.possible_values
+    applicant = status == names.ASYLUM_APPLICANT
+    own_rule = (
+        (status == names.UNDOCUMENTED)
+        | person("is_asylum_applicant_without_lawful_presence", period)
+        | (
+            applicant
+            & ~person("has_asylum_application_employment_authorization", period)
+        )
+        | ((status == names.DACA) & p.covers_daca)
     )
+    return ~own_rule & ~person("is_aca_ptc_immigration_status_eligible", period)
 
 
 class co_omnisalud_immigration_status_eligible(Variable):
@@ -27,9 +41,9 @@ class co_omnisalud_immigration_status_eligible(Variable):
     ACA subsidies due to their immigration status. This includes:
     - Undocumented immigrants (adults only starting 2025)
     - ASYLUM_APPLICANT without lawful presence, on the same terms
-    - Adult visa holders and work-authorized asylum applicants when
-      Public Law 119-21 section 71301 bars the credit from 2027
-    - DACA recipients (before 2025 - they move to regular ACA in 2025)
+    - DACA recipients before 2025 and eligible DACA adults from 2026
+    - Adults whose lawful status bars the credit under Public Law 119-21
+      section 71301 from 2027, including refugees and asylees
 
     Starting 2025, undocumented children and pregnant individuals move to
     Health First Colorado (Medicaid).
@@ -63,9 +77,7 @@ class co_omnisalud_immigration_status_eligible(Variable):
         undocumented_pregnant_covered = (
             undocumented & is_pregnant & p.covers_undocumented_children
         )
-        status_barred = visa_or_authorized_applicant(person, period) & ~person(
-            "is_aca_ptc_immigration_status_eligible", period
-        )
+        status_barred = lawful_status_without_credit(person, period, parameters)
         adult_covered = (undocumented | status_barred) & ~is_child & ~is_pregnant
         daca_covered = is_daca & p.covers_daca
 

@@ -1,0 +1,86 @@
+# IA-25-0019, pp. 5 and 14. Annual screens read the January standard.
+- name: Iowa uses its prior pregnancy limit at the start of 2025.
+  period: 2025
+  input:
+    people:
+      applicant_1:
+        medicaid_income_level: 3.8
+      applicant_2:
+        medicaid_income_level: 3.81
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code: IA
+      home_2:
+        members:
+        - applicant_2
+        state_code: IA
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+  output:
+    is_pregnant_for_medicaid_fc:
+    - true
+    - false
+- name: Iowa applies 215 percent plus five points to new pregnancy applications.
+  period: 2026
+  input:
+    people:
+      applicant_1:
+        is_pregnant: true
+        medicaid_income_level: 2.2
+      applicant_2:
+        is_pregnant: true
+        medicaid_income_level: 2.21
+      applicant_3:
+        is_pregnant: true
+        medicaid_income_level: 2.5
+      applicant_4:
+        is_pregnant: true
+        medicaid_income_level: 3.8
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code: IA
+      home_2:
+        members:
+        - applicant_2
+        state_code: IA
+      home_3:
+        members:
+        - applicant_3
+        state_code: IA
+      home_4:
+        members:
+        - applicant_4
+        state_code: IA
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+      unit_3:
+        members:
+        - applicant_3
+      unit_4:
+        members:
+        - applicant_4
+  output:
+    is_pregnant_for_medicaid_fc:
+    - true
+    - false
+    - false
+    - false
+    is_pregnant_for_medicaid:
+    - true
+    - false
+    - false
+    - false

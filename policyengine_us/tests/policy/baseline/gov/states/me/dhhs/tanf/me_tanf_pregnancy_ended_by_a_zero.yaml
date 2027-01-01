@@ -476,3 +476,40 @@
       2026-08: [436.0000, 0.0000]
       2026-10: [448.0000, 0.0000]
       2026: [1320.0000, 0.0000]
+
+- name: Plain lists without individual records give everybody's own zero.
+  period: 2026
+  input:
+    age: [32, 32]
+    state_code: [ME, ME]
+    is_pregnant: [true, true]
+    current_pregnancy_month: {2026-10: [7, 6], 2026-11: [0, 7]}
+  output:
+    me_tanf:
+      # The November zero ends the first pregnancy. The second is in month seven.
+      2026-10: [448, 0]
+      2026-11: [0, 448]
+      2026-12: [0, 448]
+      # 1 × $448 and 2 × $448.
+      2026: [448, 896]
+
+- name: A zero for the whole year is no end, and a zero for a later month is.
+  period: 2026
+  input:
+    people:
+      yearly: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 0, 2026-10: 6}}
+      ended: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 0, 2026-10: 7, 2026-11: 0}}
+    spm_units:
+      first: {members: [yearly]}
+      second: {members: [ended]}
+    households:
+      first: {members: [yearly], state_code: ME}
+      second: {members: [ended], state_code: ME}
+  output:
+    me_tanf:
+      # The first reaches month seven in November. Only the second enters an end.
+      2026-10: [0, 448]
+      2026-11: [448, 0]
+      2026-12: [448, 0]
+      # 2 × $448 and 1 × $448.
+      2026: [896, 448]
