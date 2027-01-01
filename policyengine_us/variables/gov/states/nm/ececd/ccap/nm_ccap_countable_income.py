@@ -36,8 +36,19 @@ def people_who_count(person, period, *, for_family_size=False):
         person, year
     )
     may_be_parent = np.zeros(person.count, dtype=bool)
+    if for_family_size:
+        child_or_sibling = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(unit):
         in_care = (member >= 0) & child[member]
+        if for_family_size:
+            # Check both parents, even when the child names two at home.
+            for home in (first[member], second[member]):
+                related = (first == home) | (second == home)
+                for mine in ids:
+                    related |= (mine != 0) & (
+                        (mine == ids[0][home]) | (mine == ids[1][home])
+                    )
+                child_or_sibling |= in_care & (home >= 0) & related
         # With one known parent at home, rule out that parent's parents,
         # grown children and siblings, along with their spouses.
         home = np.maximum(first[member], second[member])
@@ -65,6 +76,7 @@ def people_who_count(person, period, *, for_family_size=False):
             grandparent[index[parent & (index >= 0)]] = True
         return (
             ~outside
+            | ~couple.any(child_or_sibling)
             | couple.any(grandparent)
             | ~person("is_adult", year)
             | person("is_tax_unit_dependent", year)
