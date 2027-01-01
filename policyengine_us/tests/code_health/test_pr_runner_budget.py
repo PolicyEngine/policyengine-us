@@ -164,6 +164,8 @@ def test_publish_waits_for_every_release_suite():
     assert set(needs(PUSH_JOBS["Publish"])) == {
         "ReleaseLock",
         "ReleaseLockTests",
+        "Lint",
+        "SystemCA",
         "Baseline",
         "HouseholdAPIPartners",
         "Contrib",
@@ -182,6 +184,21 @@ def test_publish_waits_for_every_release_suite():
         # Only the collector runs after a failure, to report it.
         if name not in ("ReleaseLockTests", "Rest"):
             assert job["if"] == RELEASE_ONLY, name
+
+
+def test_formatting_and_the_certificate_guard_fail_releases_separately():
+    # Each job ends with the one check it is named for, run as on pull requests.
+    pr = {step["name"]: step.get("run") for step in action("pr-validation")}
+    for job, check in (
+        ("Lint", "Check formatting"),
+        ("SystemCA", "Test system certificate trust guard"),
+    ):
+        *setup, last = PUSH_JOBS[job]["steps"]
+        assert last == {"name": check, "run": pr[check]}
+        assert [step["run"] for step in setup if "run" in step] == [
+            "uv sync --locked --extra dev"
+        ]
+        assert not any("if" in step for step in setup)
 
 
 def test_yaml_suites_run_two_memory_aware_workers_per_runner():
