@@ -112,3 +112,32 @@
   output:
     il_hbwd_countable_assets: [2000.0000, 41000.0000, 41000.0000]
     il_hbwd_asset_eligible: [true, false, false]
+
+- name: A disabled adult with rent alone beside one earning a dollar a month
+  period: 2025
+  input: &rent
+    people:
+      landlord: &landlord {age: 32, is_disabled: true, rental_income: 27000}
+      employee: &employee {<<: *landlord, employment_income: 12}
+    tax_units: &rent_groups
+      a: {members: [landlord]}
+      b: {members: [employee]}
+    families: *rent_groups
+    spm_units: *rent_groups
+    households:
+      a: {members: [landlord], state_code: IL}
+      b: {members: [employee], state_code: IL}
+  output:
+    # 120.510(l)(1): $27000 / 12 = $2250 rent shows no covered work.
+    # Only the second adult earns wages ($12 / 12 = $1).
+    il_hbwd_employment_eligible: {"2025-06": [false, true]}
+
+- name: An adult earning a dollar a month precedes a disabled adult with rent alone
+  period: 2025
+  input:
+    <<: *rent
+    people:
+      employee: *employee
+      landlord: *landlord
+  output:
+    il_hbwd_employment_eligible: {"2025-06": [true, false]}
