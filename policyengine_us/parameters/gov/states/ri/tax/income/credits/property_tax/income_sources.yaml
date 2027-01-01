@@ -2,6 +2,9 @@ description: Rhode Island counts these income sources, and adds back these losse
 
 values:
   2021-01-01:
+    # Section 44-33-3(7) bars business losses but is silent on carryovers.
+    # Preserve income before the federal deduction pending clarification.
+    - net_operating_loss_deduction
     # R.I. Gen. Laws 44-33-3(7): "income" is federal adjusted gross income
     # plus "all non-taxable income".
     - adjusted_gross_income

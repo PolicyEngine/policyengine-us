@@ -1,0 +1,472 @@
+- name: Addison couple in the expansion year
+  period: 2026
+  input: &addison
+    state_code: VT
+    county: ADDISON_COUNTY_VT
+    tax_unit_size: 2
+    exemptions_count: 2
+    vt_renter_credit_income: 0
+    rent: 12_000
+  output:
+    vt_renter_credit: 2_157  # 1,438 x 12 x 12.5%
+
+- name: Addison after the expansion
+  period: 2027
+  input: *addison
+  output:
+    vt_renter_credit: 1_963  # 1,636 x 12 x 10% = 1,963.20
+
+# HUD hasn't published the fiscal year 2028 rent, so this amount rests on the
+# 2027 rent carried forward and is no published figure.
+- name: Addison carries forward the latest rent
+  period: 2028
+  input: *addison
+  output:
+    vt_renter_credit: 1_963  # 1,636 x 12 x 10% = 1,963.20
+
+- name: Chittenden single renter rounds up
+  period: 2026
+  input: &single
+    <<: *addison
+    county: CHITTENDEN_COUNTY_VT
+    tax_unit_size: 1
+    exemptions_count: 1
+  output:
+    vt_renter_credit: 2_477  # 1,651 x 1.5 = 2,476.50
+
+- name: Chittenden single renter after expansion
+  period: 2027
+  input: *single
+  output:
+    vt_renter_credit: 2_063  # 1,719 x 1.2 = 2,062.80
+
+- name: Addison at lower limit
+  period: 2026
+  input:
+    <<: *addison
+    vt_renter_credit_income: 27_650
+  output:
+    vt_renter_credit: 2_157  # 2,157 x 32,280 / 32,280
+
+- name: Addison just inside phase-out
+  period: 2026
+  input:
+    <<: *addison
+    vt_renter_credit_income: 27_700
+  output:
+    vt_renter_credit: 2_154  # 2,157 x 32,230 / 32,280
+
+- name: Addison just below upper limit
+  period: 2026
+  input:
+    <<: *addison
+    vt_renter_credit_income: 59_900
+  output:
+    vt_renter_credit: 2  # 2,157 x 30 / 32,280
+
+- name: Addison at upper limit
+  period: 2026
+  input:
+    <<: *addison
+    vt_renter_credit_income: 59_930
+  output:
+    vt_renter_credit: 0  # 2,157 x 0 / 32,280
+
+- name: Addison above upper limit
+  period: 2026
+  input:
+    <<: *addison
+    vt_renter_credit_income: 59_931
+  output:
+    vt_renter_credit: 0  # 59,931 > 59,930
+
+# Chittenden base = round(2,833 x 1.5) = 4,250. Spread = 81,060 - 37,400.
+- name: Chittenden cap binds after phase-out
+  period: 2026
+  input: &four
+    <<: *single
+    tax_unit_size: 4
+    exemptions_count: 4
+    vt_renter_credit_income: 47_600
+  output:
+    vt_renter_credit: 3_250  # 4,250 x 33,460 / 43,660 exceeds 3,250
+
+- name: Chittenden phase-out just under cap
+  period: 2026
+  input:
+    <<: *four
+    vt_renter_credit_income: 47_700
+  output:
+    vt_renter_credit: 3_247  # 4,250 x 33,360 / 43,660
+
+- name: Chittenden uses full HUD rent before phase-out
+  period: 2026
+  input: &partial
+    <<: *four
+    vt_renter_credit_income: 60_000
+  output:
+    # 4,250 x 21,060 / 43,660. A base held to 3,250 first would give 1,568.
+    vt_renter_credit: 2_050
+
+# HUD hasn't published the fiscal year 2027 income limits, so this amount rests on
+# the 2026 limits carried forward and is no published figure.
+- name: Chittenden uses latest limits in 2027
+  period: 2027
+  input: *partial
+  output:
+    vt_renter_credit: 1_647  # (2,845 x 1.2) x 21,060 / 43,660
+
+- name: Chittenden above revised limit
+  period: 2026
+  input:
+    <<: *four
+    vt_renter_credit_income: 82_000
+  output:
+    vt_renter_credit: 0  # 82,000 > 81,060
+
+- name: Addison studio with no exemptions
+  period: 2026
+  input:
+    <<: *addison
+    tax_unit_size: 1
+    exemptions_count: 0
+  output:
+    vt_renter_credit: 1_676  # 1,117 x 1.5 = 1,675.50
+
+- name: Franklin uses statewide average
+  period: 2026
+  input: &franklin
+    <<: *addison
+    county: FRANKLIN_COUNTY_VT
+    tax_unit_size: 3
+    exemptions_count: 3
+  output:
+    vt_renter_credit: 2_678  # (21,424 / 12) x 1.5
+
+- name: Franklin statewide average rounds up
+  period: 2027
+  input: *franklin
+  output:
+    vt_renter_credit: 2_414  # 2,011.25 x 1.2 = 2,413.50
+
+- name: Grand Isle uses statewide average
+  period: 2026
+  input:
+    <<: *addison
+    county: GRAND_ISLE_COUNTY_VT
+  output:
+    vt_renter_credit: 2_068  # (16,544 / 12) x 1.5
+
+- name: Essex one bedroom rounds up
+  period: 2026
+  input: &essex
+    <<: *single
+    county: ESSEX_COUNTY_VT
+  output:
+    vt_renter_credit: 1_379  # 919 x 1.5 = 1,378.50
+
+- name: Essex one bedroom after expansion
+  period: 2027
+  input: *essex
+  output:
+    vt_renter_credit: 1_286  # 1,072 x 1.2
+
+- name: Addison shared home
+  period: 2026
+  input:
+    <<: *addison
+    rent_is_shared_with_another_tax_unit: true
+  output:
+    vt_renter_credit: 1_079  # 2,157 / 2 = 1,078.50
+
+- name: Subsidized Addison rent in 2026
+  period: 2026
+  input: &subsidized
+    <<: *addison
+    housing_assistance: 50
+    rent: 5_000
+  output:
+    vt_renter_credit: 625  # 5,000 x 12.5%
+
+- name: Subsidized Addison rent in 2027
+  period: 2027
+  input: *subsidized
+  output:
+    vt_renter_credit: 500  # 5,000 x 10%
+
+- name: Subsidized rent rounds to the maximum
+  period: 2026
+  input:
+    <<: *subsidized
+    rent: 25_999
+  output:
+    vt_renter_credit: 3_250  # 25,999 x 12.5% = 3,249.875
+
+- name: Subsidized rent hits higher maximum
+  period: 2026
+  input: &high
+    <<: *subsidized
+    rent: 40_000
+  output:
+    vt_renter_credit: 3_250  # min(40,000 x 12.5%, 3,250)
+
+- name: Subsidized rent returns to ordinary maximum
+  period: 2027
+  input: *high
+  output:
+    vt_renter_credit: 2_500  # min(40,000 x 10%, 2,500)
+
+- name: Addison parent and child with wages
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 20_000
+        rent: 14_400
+      child:
+        age: 8
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+  output:
+    vt_renter_credit_income: 20_000  # wages only
+    vt_renter_credit: 2_157  # 20,000 < 27,650 so 1,438 x 1.5
+
+- name: Addison and Chittenden in separate homes
+  period: 2026
+  input: &homes
+    people:
+      parent: {age: 35, rent: 12_000}
+      child: {age: 8}
+      single: {age: 30, rent: 12_000}
+    tax_units:
+      family: &family
+        members: [parent, child]
+        vt_renter_credit_income: 0
+      individual: &individual
+        members: [single]
+        vt_renter_credit_income: 0
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [single]}
+    households:
+      a: &a
+        members: [parent, child]
+        state_code: VT
+        county: ADDISON_COUNTY_VT
+      b: &b
+        members: [single]
+        state_code: VT
+        county: CHITTENDEN_COUNTY_VT
+  output:
+    vt_renter_credit: [2_157, 2_477]  # [1,438, 1,651] x 1.5
+
+- name: Chittenden and Addison in reverse order
+  period: 2026
+  input:
+    <<: *homes
+    tax_units:
+      individual: *individual
+      family: *family
+    households:
+      b: *b
+      a: *a
+  output:
+    vt_renter_credit: [2_477, 2_157]  # [1,651, 1,438] x 1.5
+
+- name: Addison beside a New Hampshire renter
+  period: 2026
+  input:
+    <<: *homes
+    households:
+      a: *a
+      b:
+        members: [single]
+        state_code: NH
+        county: GRAFTON_COUNTY_NH
+  output:
+    vt_renter_credit: [2_157, 0]  # 1,438 x 1.5, no Vermont credit in NH
+
+- name: Addison with explicit defaults
+  period: 2026
+  input:
+    <<: *addison
+    rent_is_shared_with_another_tax_unit: false
+    housing_assistance: 0
+    vt_renter_credit_months_rented: -1
+    vt_renter_credit_domicile_status: UNREPORTED
+  output:
+    vt_renter_credit: 2_157  # 1,438 x 1.5 for the full year
+
+- name: Addison before expansion
+  period: 2025
+  input: *addison
+  output:
+    vt_renter_credit: 1_692  # 1,410 x 1.2
+
+# Through 2025 the phase-out starts from a base held to the 2,500 maximum.
+- name: Chittenden four people before expansion
+  period: 2025
+  input: *partial
+  output:
+    vt_renter_credit: 1_341  # 2,500 x (84,370 - 60,000) / (84,370 - 38,950)
+
+# From 2026 it starts from the full rent in every county. The rent is HUD's for
+# fiscal year 2027. The income limits are those of 2026 carried forward, so this
+# amount is no published figure.
+- name: Washington three people use full HUD rent before phase-out in 2027
+  period: 2027
+  input:
+    <<: *addison
+    county: WASHINGTON_COUNTY_VT
+    tax_unit_size: 3
+    exemptions_count: 3
+    vt_renter_credit_income: 50_000
+  output:
+    vt_renter_credit: 1_244  # (2,230 x 1.2) x 16,690 / 35,890
+
+# 32 V.S.A. 6066(b)(1)(E) prorates the credit "by the number of calendar months
+# in the taxable year during which the claimant rented the homestead", and (c)
+# asks for six months and a full year's domicile. Both hold in every year.
+- name: Addison parent and child who rented six months
+  period: 2026
+  input: &six_months
+    <<: *addison
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    vt_renter_credit: 1_079  # 2,157 x 6/12 = 1,078.50
+
+- name: Chittenden single renter who rented six months
+  period: 2026
+  input:
+    <<: *single
+    vt_renter_credit_months_rented: 6
+  output:
+    vt_renter_credit: 1_239  # 2,477 x 6/12 = 1,238.50
+
+- name: Addison parent and child who rented six months after the expansion
+  period: 2027
+  input: *six_months
+  output:
+    vt_renter_credit: 982  # 1,963 x 6/12 = 981.50
+
+- name: Addison parent and child who rented twelve months
+  period: 2026
+  input:
+    <<: *six_months
+    vt_renter_credit_months_rented: 12
+  output:
+    vt_renter_credit: 2_157  # the same as without an entry
+
+- name: Addison parent and child who rented five months
+  period: 2026
+  input:
+    <<: *six_months
+    vt_renter_credit_months_rented: 5
+  output:
+    vt_renter_credit: 0  # 5 < 6 months, 6066(c)(3)
+
+- name: Addison parent and child who moved to Vermont during the year
+  period: 2026
+  input:
+    <<: *six_months
+    vt_renter_credit_months_rented: 9
+    vt_renter_credit_domicile_status: NOT_FULL_YEAR
+  output:
+    vt_renter_credit: 0  # not domiciled for the entire year, 6066(c)(1)
+
+- name: Addison months reported only for 2025 don't carry into 2026
+  period: 2026
+  input:
+    <<: *addison
+    vt_renter_credit_months_rented: {2025: 6}
+    vt_renter_credit_domicile_status: {2025: NOT_FULL_YEAR}
+  output:
+    vt_renter_credit: 2_157  # no entry for 2026 counts as the whole year
+
+# The months apply to HUD's full rent and the maximum to the result.
+- name: Chittenden four people who rented six months
+  period: 2026
+  input: &four_six_months
+    <<: *four
+    vt_renter_credit_income: 20_000
+    vt_renter_credit_months_rented: 6
+  output:
+    vt_renter_credit: 2_125  # 2,833 x 1.5 = 4,250, x 6/12
+
+- name: Chittenden three exemptions and six months
+  period: 2026
+  input: &three_six_months
+    <<: *four_six_months
+    exemptions_count: 3
+  output:
+    vt_renter_credit: 2_059  # 2,745 x 1.5 = 4,118, x 6/12
+
+- name: Chittenden four people who rented six months after the expansion
+  period: 2027
+  input: *four_six_months
+  output:
+    vt_renter_credit: 1_707  # 2,845 x 1.2 = 3,414, x 6/12
+
+- name: Chittenden three exemptions and six months after the expansion
+  period: 2027
+  input: *three_six_months
+  output:
+    vt_renter_credit: 1_640  # 2,733 x 1.2 = 3,280, x 6/12
+
+- name: Chittenden four people who rented nine months stay under the maximum
+  period: 2026
+  input:
+    <<: *four_six_months
+    vt_renter_credit_months_rented: 9
+  output:
+    vt_renter_credit: 3_188  # 4,250 x 9/12 = 3,187.50
+
+- name: Chittenden four people who rented ten months reach the maximum
+  period: 2026
+  input:
+    <<: *four_six_months
+    vt_renter_credit_months_rented: 10
+  output:
+    vt_renter_credit: 3_250  # 4,250 x 10/12 = 3,541.67
+
+- name: Subsidized Addison rent isn't prorated by the months
+  period: 2026
+  input:
+    <<: *subsidized
+    vt_renter_credit_months_rented: 6
+  output:
+    vt_renter_credit: 625  # 5,000 x 12.5%, 6066(b)(1)(D) and (E)
+
+- name: Six months in Addison beside a Chittenden renter without an entry
+  period: 2026
+  input:
+    <<: *homes
+    tax_units:
+      family: &family_six_months
+        <<: *family
+        vt_renter_credit_months_rented: 6
+        vt_renter_credit_domicile_status: FULL_YEAR
+      individual: *individual
+  output:
+    vt_renter_credit: [1_079, 2_477]  # 2,157 x 6/12, then the whole year
+
+- name: Chittenden renter without an entry beside six months in Addison
+  period: 2026
+  input:
+    <<: *homes
+    tax_units:
+      individual: *individual
+      family: *family_six_months
+    households:
+      b: *b
+      a: *a
+  output:
+    vt_renter_credit: [2_477, 1_079]

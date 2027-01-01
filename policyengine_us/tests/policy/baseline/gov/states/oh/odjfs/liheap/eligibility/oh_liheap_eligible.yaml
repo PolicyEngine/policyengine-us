@@ -1,4 +1,4 @@
-# Ohio income and eligibility components only; no payment schedule or final award is asserted.
+# Ohio income and eligibility, including payments at the federal ceiling.
 
 # 2025-2026 application p1: the $27,387 limit is inclusive; the FY2026 plan and the
 # Guidelines have no asset test.
@@ -331,9 +331,10 @@
     oh_liheap_eligible: true
 
 # 2022-2023 Guidelines E-2.2 (p7) apply 175% FPG to every size: size 9 limit
-# (13,590 + 8 x 4,720) x 1.75 = 89,862.5 -> 89,862. Wages 50,000 + 30,000 = 80,000 qualify;
-# 60% SMI (floor(0.6 x 93,649) = 56,189 x 1.41 = 79,226) would have denied them.
-- name: Case 14, a nine member household in 2023 uses the poverty guideline limit.
+# (13,590 + 8 x 4,720) x 1.75 = 89,862.5 -> 89,862. The federal ceiling is the greater
+# of 1.5 x 51,350 = 77,025 and floor(56,189 x 1.41) = 79,226, using floor(0.6 x 93,649).
+# Wages of 50,000 + 30,000 = 80,000 exceed 79,226.
+- name: Case 14, a nine member household in 2023 exceeds the federal ceiling.
   period: 2023
   input:
     people:
@@ -396,8 +397,8 @@
   output:
     oh_liheap_household_size: 9
     oh_liheap_countable_income: 80_000
-    oh_liheap_income_limit: 89_862
-    oh_liheap_eligible: true
+    oh_liheap_income_limit: 79_226
+    oh_liheap_eligible: false
 
 # Threshold edge: in 2027 the floor uses the lagged 2026 guideline (LIHEAP IM 2026-01).
 # Size 17 (set directly): limit floor(floor(0.6 x 117,810) x 1.65) = floor(70,686 x 1.65)
@@ -491,3 +492,118 @@
     oh_liheap_countable_income: 96_000
     oh_liheap_income_limit: 97_546
     oh_liheap_eligible: true
+
+# Franklin County propane, one member aged 60. Hold the first wage at $50,000
+# so the second wage preserves one-cent differences around each ceiling.
+# At the 150% row in 2023, (731.50 - 150 x 1.33) x 1.75 = 931.
+# SNAP qualifies under 42 USC 8624(b)(2)(A)(iii) despite the (B) ceiling.
+# $77,541 <= floor(1.75 x (13,590 + 7 x 4,720)) = $81,602.
+- name: Case 18, SNAP qualifies eight members one dollar above the 2023 federal ceiling.
+  period: 2023
+  input: &franklin_propane
+    people: &eight_members
+      elder: {age: 60, immigration_status: CITIZEN, ssi: 0, employment_income: 50_000}
+      worker: &worker {age: 35, immigration_status: CITIZEN, ssi: 0, employment_income: 27_541}
+      third: &adult {age: 35, immigration_status: CITIZEN, ssi: 0}
+      fourth: *adult
+      fifth: *adult
+      sixth: *adult
+      seventh: *adult
+      eighth: *adult
+    spm_units:
+      unit:
+        members: &members [elder, worker, third, fourth, fifth, sixth, seventh, eighth]
+        heating_type: PROPANE
+        heating_expense: 1_200
+        oh_pipp_plus_enrolled: false
+    households:
+      home:
+        members: *members
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap_household_size: 8
+    oh_liheap_income_limit: 81_602
+    oh_liheap_eligible: true
+    oh_liheap: 931
+
+- name: Case 19, eight members one cent below the 2023 federal ceiling.
+  period: 2023
+  input:
+    <<: *franklin_propane
+    people:
+      <<: *eight_members
+      worker: {<<: *worker, employment_income: 27_539.99}
+  output:
+    oh_liheap_eligible: true
+    oh_liheap: 931
+
+- name: Case 20, eight members at the 2023 federal ceiling.
+  period: 2023
+  input:
+    <<: *franklin_propane
+    people:
+      <<: *eight_members
+      worker: {<<: *worker, employment_income: 27_540.00}
+  output:
+    oh_liheap_eligible: true
+    oh_liheap: 931
+
+# SNAP qualifies under 42 USC 8624(b)(2)(A)(iii) despite the (B) ceiling.
+# $77,540.01 <= floor(1.75 x (13,590 + 7 x 4,720)) = $81,602.
+# At the 150% row, (731.50 - 150 x 1.33) x 1.75 = $931.
+- name: Case 21, SNAP qualifies eight members one cent above the 2023 federal ceiling.
+  period: 2023
+  input:
+    <<: *franklin_propane
+    people:
+      <<: *eight_members
+      worker: {<<: *worker, employment_income: 27_540.01}
+  output:
+    oh_liheap_eligible: true
+    oh_liheap: 931
+
+# At the 150% row in 2024, (475 - 150 x 0.76) x 1.75 = 631.75 -> 632.
+- name: Case 22, eight members one dollar above the 2024 federal ceiling.
+  period: 2024
+  input:
+    <<: *franklin_propane
+    people:
+      <<: *eight_members
+      worker: {<<: *worker, employment_income: 32_887.00}
+  output:
+    oh_liheap_eligible: false
+    oh_liheap: 0
+
+- name: Case 23, eight members one cent below the 2024 federal ceiling.
+  period: 2024
+  input:
+    <<: *franklin_propane
+    people:
+      <<: *eight_members
+      worker: {<<: *worker, employment_income: 32_885.99}
+  output:
+    oh_liheap_eligible: true
+    oh_liheap: 632
+
+- name: Case 24, eight members at the 2024 federal ceiling.
+  period: 2024
+  input:
+    <<: *franklin_propane
+    people:
+      <<: *eight_members
+      worker: {<<: *worker, employment_income: 32_886.00}
+  output:
+    oh_liheap_eligible: true
+    oh_liheap: 632
+
+- name: Case 25, eight members one cent above the 2024 federal ceiling.
+  period: 2024
+  input:
+    <<: *franklin_propane
+    people:
+      <<: *eight_members
+      worker: {<<: *worker, employment_income: 32_886.01}
+  output:
+    oh_liheap_eligible: false
+    oh_liheap: 0

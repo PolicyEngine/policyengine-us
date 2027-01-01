@@ -11,6 +11,9 @@ from policyengine_us.model_api import (
     select,
     where,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
     sum_monthly_averages,
@@ -49,6 +52,15 @@ def gets_ssi(person, period):
 def entered_units(population):
     """The row of the SPM unit in which each person was entered."""
     return population.simulation.populations["spm_unit"].members_entity_id
+
+
+def tied_to_family(person, period, minor, first, second):
+    """Whether a parent ID ties each person to a parent or child at home."""
+    age = person("age", period.this_year)
+    can_have_parent = person.household.max(age) - age >= YOUNGEST_PARENT_AGE
+    tied = (first >= 0) | (second >= 0)
+    tied |= (linked_child_count(person, period) > 0) & ~(minor & can_have_parent)
+    return tied
 
 
 def family_units(person, period, parameters):
@@ -98,10 +110,7 @@ def family_units(person, period, parameters):
     has_minor = np.bincount(family, weights=minor)[label] > 0
     shared = np.bincount(chosen, weights=has_minor, minlength=unit.max() + 1) > 1
 
-    age = person("age", period.this_year)
-    can_have_parent = person.household.max(age) - age >= YOUNGEST_PARENT_AGE
-    tied = (first >= 0) | (second >= 0)
-    tied |= (linked_child_count(person, period) > 0) & ~(minor & can_have_parent)
+    tied = tied_to_family(person, period, minor, first, second)
     legal = person("is_citizen_or_legal_immigrant", period.this_year)
     has_child = linked_child_count(person, period, minor & ~teen_parent) > 0
     has_brother = np.any(
@@ -222,24 +231,34 @@ def payment_standard(families, period, parameters, size, no_shelter_cost=False):
         )
     # Entered rent is already net of subsidy. Never request calculated
     # rent here, since it depends on housing assistance.
+    remaining = gross_rent
     if has_input_for_period(simulation, "rent", year):
-        reported_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
-        # DCF 2420.0342. Allocate only the remaining net rent to
-        # unreported months, allowing one cent of rounding per report.
-        report_count = 0
-        for month in year.get_subperiods(MONTH):
-            if has_input_for_period(simulation, "fl_tca_tenant_rent", month):
-                amount = spm_unit("fl_tca_tenant_rent", month)
-                report_count = report_count + (amount >= 0)
-                reported_rent = reported_rent - max_(cents(amount), 0)
+        net_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+        if not has_input_for_period(simulation, "pre_subsidy_rent", year):
+            # The engine carries an earlier year's gross rent over. In a
+            # family that entered rent for this year, that rent counts.
+            entered = spm_unit.any(reported(spm_unit.members, "rent", year))
+            gross_rent = where(entered, 0, gross_rent)
+        remaining = where(gross_rent == 0, net_rent, gross_rent)
+        tenant_rent = where(gross_rent == 0, net_rent, tenant_rent)
+
+    # DCF 2420.0342 uses the obligation for each month. We spread the
+    # balance evenly across missing months, allowing a cent per report.
+    report_count = 0
+    for month in year.get_subperiods(MONTH):
+        if has_input_for_period(simulation, "fl_tca_tenant_rent", month):
+            amount = spm_unit("fl_tca_tenant_rent", month)
+            report_count = report_count + (amount >= 0)
+            remaining = remaining - max_(cents(amount), 0)
+    if np.any(report_count):
         remaining_months = max_(MONTHS_IN_YEAR - report_count, 1)
-        # Keep annual cents for the shelter threshold comparison.
-        reported_rent = where(
-            reported_rent > report_count,
-            reported_rent * MONTHS_IN_YEAR / remaining_months,
-            0,
+        # Keep annual cents. Gross rent only bounds the tenant's share
+        # because a subsidy may have covered part of a reported month.
+        share = where(
+            remaining > report_count, remaining * MONTHS_IN_YEAR / remaining_months, 0
         )
-        tenant_rent = where(gross_rent == 0, reported_rent, tenant_rent)
+        estimate = where(gross_rent == 0, share, np.minimum(tenant_rent, share))
+        tenant_rent = where(report_count > 0, estimate, tenant_rent)
     if has_input_for_period(simulation, "fl_tca_tenant_rent", period):
         rent = spm_unit("fl_tca_tenant_rent", period)
         tenant_rent = where(rent >= 0, cents(rent) * MONTHS_IN_YEAR, tenant_rent)
@@ -365,7 +384,7 @@ def is_child_in_own_unit(person, period, parameters):
     )
 
 
-def young_family_is_split(person, period, parameters):
+def young_family_is_split(person, period, parameters, *, residence=False):
     """Whether a child and a parent may have two SPM units, and a parent is under 19.
 
     ``family_units`` puts a family together if parent ids tie everybody in the
@@ -374,18 +393,20 @@ def young_family_is_split(person, period, parameters):
     parent is whoever a parent id names. If the ids leave a parent open, anybody can be
     who is at least ``YOUNGEST_PARENT_AGE`` years older, except a relative whom the ids
     show. If everybody in the household receives SSI, nobody can get a grant (DCF
-    2220.0409). An entry of fl_tca_is_in_filing_unit settles who is in the group.
+    2220.0409). A filing entry settles membership but not residence.
     """
     split = np.zeros(person.count, dtype=bool)
-    if has_input_for_period(person.simulation, "fl_tca_is_in_filing_unit", period):
+    if not residence and has_input_for_period(
+        person.simulation, "fl_tca_is_in_filing_unit", period
+    ):
         return split
     year = period.this_year
     age = person("age", year)
     limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.student
     household = person.household
     unit = person.spm_unit.reference_entity.members_entity_id
-    child = ~reached_age_limit(person, period, parameters)
-    child &= ~is_linked_teen_parent(person, period, child)
+    under_limit = ~reached_age_limit(person, period, parameters)
+    child = under_limit & ~is_linked_teen_parent(person, period, under_limit)
     youngest = household.min(np.where(child, age, np.inf))
     can_be_young_parent = (age < limit) & (age - youngest >= YOUNGEST_PARENT_AGE)
     rows = np.flatnonzero(
@@ -398,7 +419,10 @@ def young_family_is_split(person, period, parameters):
         return split
 
     first, second = co_resident_parent_indices(person, period)
-    parent_open = (first[rows] < 0) | (second[rows] < 0)
+    # An empty second slot doesn't connect two fully identified families.
+    minor = under_limit & (person.marital_unit.nb_persons() < 2)
+    tied = tied_to_family(person, period, minor, first, second)
+    parent_open = household.any(~tied)[rows] & ((first[rows] < 0) | (second[rows] < 0))
     in_other_unit = np.zeros(rows.size, dtype=bool)
     is_young = np.zeros(rows.size, dtype=bool)
     for member in household_member_indices(person):
@@ -542,6 +566,15 @@ def can_be_parent(person, period, children):
     youngest = person.spm_unit.min(np.where(children, age, np.inf))
     old_enough = age - youngest >= YOUNGEST_PARENT_AGE
     return old_enough & ~ids_show_sibling(person, period, children)
+
+
+def shares_parent(person, year, row):
+    """Whether a parent id of each person is also one of the person in ``row``.
+
+    The id can name a parent who lives elsewhere. Mask a ``row`` of -1.
+    """
+    ids = [person(name, year) for name in ("parent_1_id", "parent_2_id")]
+    return np.any([(a != 0) & (a == b[row]) for a in ids for b in ids], axis=0)
 
 
 def lives_with_own_parent(person, period, years_older):

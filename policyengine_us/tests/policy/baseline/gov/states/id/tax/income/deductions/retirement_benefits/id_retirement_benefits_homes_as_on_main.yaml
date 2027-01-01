@@ -1,0 +1,282 @@
+- name: A disability award alone does not identify a qualifying public pension.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 63
+    taxable_public_pension_income: 32_000
+    social_security_disability: 11_000
+    taxable_interest_income: 35_000
+  output:
+    # Taxable SSDI ($9,350) comes off again. ($67,000 - $15,750 - $4,811)
+    # x 5.3% = $2,461.27, plus $10 less $155.
+    id_retirement_benefits_deduction: 0
+    id_income_tax: 2_316.2700
+
+- name: An explicit disability classification admits the qualifying pension at 63.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 63
+    taxable_public_pension_income: 32_000
+    social_security_disability: 11_000
+    taxable_interest_income: 35_000
+    id_retirement_benefits_disability_classification: DISABLED
+  output:
+    # $2,316.27 - $32,000 x 5.3%.
+    id_retirement_benefits_deduction: 32_000
+    id_income_tax: 620.2700
+
+- name: The public pension test also applies before 2025.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 63
+    taxable_public_pension_income: 20_000
+    social_security_disability: 10_000
+  output:
+    # ($20,000 - $14,600 - $4,673) x 5.695% + $10 - $120.
+    id_retirement_benefits_deduction: 0
+    id_income_tax: -68.6000
+
+- name: VA payments admit only the military pay at 63.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 63
+    military_retirement_pay: 11_000
+    taxable_public_pension_income: 22_000
+    veterans_benefits: 12_000
+  output:
+    id_retirement_benefits_deduction: 11_000
+
+- name: A disability award admits military pay without work at 50.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 50
+    military_retirement_pay: 36_000
+    social_security_disability: 10_000
+  output:
+    id_retirement_benefits_deduction: 36_000
+
+- name: Two unrelated families with identical earnings and different marital units.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, employment_income: 27_000, military_retirement_pay: 36_000}
+      b: {age: 44}
+      c: {age: 7}
+      d: {age: 50, employment_income: 27_000, military_retirement_pay: 36_000}
+      e: {age: 44}
+      f: {age: 7}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      mde: {members: [d, e]}
+      mf: {members: [f]}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+    families:
+      f1: {members: [a, b, c]}
+      f2: {members: [d, e, f]}
+    spm_units:
+      s1: {members: [a, b, c]}
+      s2: {members: [d, e, f]}
+    households:
+      h1: {members: [a, b, c], state_code: ID}
+      h2: {members: [d, e, f], state_code: ID}
+  output:
+    id_retirement_benefits_deduction: [36_000, 0]
+    # Unmarried parents pay $10 less 3 x $155.
+    # Married parents pay ($63,000 - $31,500 - $9,622) x 5.3% = $1,159.53,
+    # less $205 for the child, plus $10 less $465.
+    id_income_tax: [-455.0000, 499.5300]
+
+- name: A separately supplied cent of taxable wages takes farm income over the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 50
+    military_retirement_pay: 37_000
+    farm_operations_income: 15_750
+    irs_employment_income: 0.01
+  output:
+    # $15,750.01 exceeds $15,750. Only $10 less $155 remains.
+    id_retirement_benefits_deduction: 37_000
+    id_income_tax: -145.0000
+
+- name: Inferred spouses in separate marital units must exceed the 2025 single threshold.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, employment_income: 15_749.99, military_retirement_pay: 36_000}
+      b: {age: 44}
+      c: {age: 7}
+      d: {age: 50, employment_income: 15_750, military_retirement_pay: 36_000}
+      e: {age: 44}
+      f: {age: 7}
+      g: {age: 50, employment_income: 15_750.01, military_retirement_pay: 36_000}
+      h: {age: 44}
+      i: {age: 7}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+      me: {members: [e]}
+      mf: {members: [f]}
+      mg: {members: [g]}
+      mh: {members: [h]}
+      mi: {members: [i]}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+    families:
+      f1: {members: [a, b, c]}
+      f2: {members: [d, e, f]}
+      f3: {members: [g, h, i]}
+    spm_units:
+      s1: {members: [a, b, c]}
+      s2: {members: [d, e, f]}
+      s3: {members: [g, h, i]}
+    households:
+      h1: {members: [a, b, c], state_code: ID}
+      h2: {members: [d, e, f], state_code: ID}
+      h3: {members: [g, h, i], state_code: ID}
+  output:
+    # Section 6012(f) requires more than $15,750.
+    id_retirement_benefits_deduction: [0, 0, 36_000]
+
+- name: Inferred spouses in separate marital units need at least the 2026 single threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 50, employment_income: 16_099.99, military_retirement_pay: 36_000}
+      b: {age: 44}
+      c: {age: 7}
+      d: {age: 50, employment_income: 16_100, military_retirement_pay: 36_000}
+      e: {age: 44}
+      f: {age: 7}
+      g: {age: 50, employment_income: 16_100.01, military_retirement_pay: 36_000}
+      h: {age: 44}
+      i: {age: 7}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+      me: {members: [e]}
+      mf: {members: [f]}
+      mg: {members: [g]}
+      mh: {members: [h]}
+      mi: {members: [i]}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+      t3: {members: [g, h, i]}
+    families:
+      f1: {members: [a, b, c]}
+      f2: {members: [d, e, f]}
+      f3: {members: [g, h, i]}
+    spm_units:
+      s1: {members: [a, b, c]}
+      s2: {members: [d, e, f]}
+      s3: {members: [g, h, i]}
+    households:
+      h1: {members: [a, b, c], state_code: ID}
+      h2: {members: [d, e, f], state_code: ID}
+      h3: {members: [g, h, i], state_code: ID}
+  output:
+    # Section 6012(a)(1) includes equality at $16,100.
+    id_retirement_benefits_deduction: [0, 36_000, 36_000]
+
+- name: Supplied roles decide the filing threshold even with separate marital units.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 50
+        employment_income: 27_000
+        military_retirement_pay: 36_000
+        tax_unit_role_input: HEAD
+      b: {age: 44, tax_unit_role_input: DEPENDENT}
+      c: {age: 7, tax_unit_role_input: DEPENDENT}
+      d:
+        age: 50
+        employment_income: 27_000
+        military_retirement_pay: 36_000
+        tax_unit_role_input: HEAD
+      e: {age: 44, tax_unit_role_input: SPOUSE}
+      f: {age: 7, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+      md: {members: [d]}
+      me: {members: [e]}
+      mf: {members: [f]}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+    families:
+      f1: {members: [a, b, c]}
+      f2: {members: [d, e, f]}
+    spm_units:
+      s1: {members: [a, b, c]}
+      s2: {members: [d, e, f]}
+    households:
+      h1: {members: [a, b, c], state_code: ID}
+      h2: {members: [d, e, f], state_code: ID}
+  output:
+    # $27,000 exceeds $23,625 for a head of household but falls below $31,500.
+    id_retirement_benefits_deduction: [36_000, 0]
+
+- name: Four separately supplied cents bring farm income exactly to the 2025 limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 50
+    military_retirement_pay: 37_000
+    farm_operations_income: 15_749.96
+    irs_employment_income: 0.04
+  output:
+    # $15,749.96 + $0.04 = $15,750, which does not exceed the limit.
+    id_retirement_benefits_deduction: 0
+
+- name: Five separately supplied cents take farm income one cent over the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 50
+    military_retirement_pay: 37_000
+    farm_operations_income: 15_749.96
+    irs_employment_income: 0.05
+  output:
+    id_retirement_benefits_deduction: 37_000
+
+- name: Six separately supplied cents take farm income two cents over the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 50
+    military_retirement_pay: 37_000
+    farm_operations_income: 15_749.96
+    irs_employment_income: 0.06
+  output:
+    id_retirement_benefits_deduction: 37_000

@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    COMBINED_COVERAGE,
+    supplement_ignores_limit,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
@@ -10,11 +15,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living
 def ca_in_title_xix_facility(person, period):
     """Whether a person lives in a Title XIX medical facility (MPP 49-050.26).
 
-    Reads both the California input and SSI's living arrangement.
+    Reads both the California input and SSI's living arrangement. The yearly
+    input doesn't count for a child whose $30 rate in a private facility
+    depends on private insurance (POMS SI SF01415.110 A).
     """
-    arrangement = person("ssi_federal_living_arrangement", period)
-    return person("ca_in_medical_care_facility", period.this_year) | (
-        arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+    arrangement = person("ssi_state_supplement_living_arrangement", period)
+    return ~supplement_ignores_limit(person, period) & (
+        person("ca_in_medical_care_facility", period.this_year)
+        | (arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY)
     )
 
 
@@ -31,6 +39,11 @@ def ca_state_supplement_rates(person, period, parameters, joint):
       (WIC 12200(a)), and a disabled child under 18 the disabled minor share
       (WIC 12200(f)). The no-cooking allowance goes only with the aged or
       disabled share (WIC 12200(e)), not the blind or disabled minor shares.
+    - Child on SSI's $30 rate because of private insurance: in a private
+      facility the blind or disabled share without the no-cooking allowance
+      (POMS SI SF01415.110 A, code A). In a public one no share: SI 00520.011
+      F.4 needs a state rate for these children, and the facility share needs
+      Medicaid to pay most of the cost (SI SF01415.170 A, code J).
     The couple rate is for the whole couple. In a joint computation the
     category counts cover the person and the spouse SSI's spouse test
     identifies, whatever their tax roles.
@@ -44,8 +57,12 @@ def ca_state_supplement_rates(person, period, parameters, joint):
     p = parameters(period).gov.states.ca.cdss.state_supplement.payment_standard
     fbr = parameters(period).gov.ssa.ssi.amount
     age = person("age_in_month", period)
-    child = person("is_tax_unit_dependent", period.this_year) & (
-        age < p.dependent.age_limit
+    private_insurance = person(COMBINED_COVERAGE, period)
+    private_facility = supplement_ignores_limit(person, period)
+    child = (
+        person("is_tax_unit_dependent", period.this_year)
+        & (age < p.dependent.age_limit)
+        & ~private_facility
     )
     blind = person("is_blind", period.this_year)
     aged_or_disabled = (age >= p.aged_or_disabled.age_threshold) | person(
@@ -55,11 +72,25 @@ def ca_state_supplement_rates(person, period, parameters, joint):
     # and the microdata do not set it, so the no-cooking allowance (+$128.87
     # a month in 2026, +$257.74 for a couple) applies only when the input is
     # set to false (issue 10296).
-    no_cooking = ~person.household(
+    no_cooking = ~private_facility & ~person.household(
         "living_arrangements_allow_for_food_preparation", period.this_year
     )
     medical_facility = ca_in_title_xix_facility(person, period)
-    out_of_home_care = person("in_out_of_home_care_facility", period.this_year)
+    # A month in a private medical facility isn't one in a nonmedical home.
+    out_of_home_care = (
+        person("in_out_of_home_care_facility", period.this_year) & ~private_facility
+    )
+    # POMS SI SF01415.120 B.4 excludes an SSI recipient living with an
+    # ineligible spouse from code B. A CAPI recipient's spouse can qualify
+    # for CAPI despite failing SSI's noncitizen test.
+    if np.any(out_of_home_care):
+        spouse = _ssi_spouse_index(person, period)
+        safe_spouse = np.maximum(spouse, 0)
+        eligible = person("is_ssi_eligible", period)
+        ineligible_spouse_at_home = (
+            (spouse >= 0) & ~eligible[safe_spouse] & ~medical_facility[safe_spouse]
+        )
+        out_of_home_care = out_of_home_care & ~(eligible & ineligible_spouse_at_home)
 
     community_individual = max_(
         blind * p.blind.single,
@@ -71,8 +102,8 @@ def ca_state_supplement_rates(person, period, parameters, joint):
         ),
     )
     individual = select(
-        [medical_facility, out_of_home_care],
-        [p.allowance.medical_care_facility, p.allowance.out_of_home_care],
+        [private_insurance & ~private_facility, medical_facility, out_of_home_care],
+        [0, p.allowance.medical_care_facility, p.allowance.out_of_home_care],
         default=community_individual,
     )
 

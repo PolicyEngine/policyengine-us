@@ -2,6 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     spouse_in_unit,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class me_tanf_is_assistance_unit_member(Variable):
@@ -12,6 +17,8 @@ class me_tanf_is_assistance_unit_member(Variable):
     reference = (
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=31",
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=33",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=34",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=87",
     )
     defined_for = StateCode.ME
 
@@ -19,11 +26,56 @@ class me_tanf_is_assistance_unit_member(Variable):
         return np.ones(person.count, dtype=bool)
 
     def formula_2019_10_01(person, period, parameters):
-        # Rule 124A II F(1)(a). Receipt can be reported even with a zero award.
-        return ~(
-            person("receives_ssi", period)
+        # Rule 118A, II F(1)(c) and Rule 124A, II F(1)(a). The child-only
+        # chart starts in October 2019. An adult sibling can care for a
+        # child when their parent is outside the grant (Rule 124A II E(2)).
+        # SSI receipt can be reported even with a zero award.
+        member = ~(
+            ~person("me_tanf_immigration_eligible_person", period)
+            | person("receives_ssi", period)
             | (person("ssi", period) > 0)
             | person("me_tanf_excluded_from_assistance_group", period)
+        )
+        year = period.this_year
+        units = person.spm_unit.reference_entity.members_entity_id
+        couples = person.marital_unit.reference_entity.members_entity_id
+        with_parent = np.zeros(person.count, dtype=bool)
+        parent_in_couple = np.zeros(person.count, dtype=bool)
+        child_in_other_unit = np.zeros(person.count, dtype=bool)
+        for parent in co_resident_parent_indices(person, year):
+            linked = parent >= 0
+            same_unit = units[parent] == units
+            with_parent |= linked & same_unit & member[parent]
+            child_in_other_unit[parent[linked & ~same_unit]] = True
+            parent_in_couple |= linked & (couples[parent] == couples)
+
+        # Rule 124A II A(2). A grown child living with a participating
+        # parent must still meet the age and school tests to count as a child.
+        limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
+        grown = with_parent & (person("age_in_month", period) >= limit.non_student)
+        if not np.any(grown):
+            return member
+
+        # A child can live in the same home on a separate grant.
+        parent_here = (
+            is_parent_of_child_in_spm_unit(person, year, has_parent_ids(person, year))
+            | child_in_other_unit
+            | (person("own_children_in_household", year) > 0)
+        )
+        # Default marital units can pair a parent and an adult child.
+        home = person.household.reference_entity.members_entity_id
+        couple = person.marital_unit
+        spouse_here = (
+            (couple.nb_persons() == 2)
+            & (couple.min(home) == couple.max(home))
+            & ~parent_in_couple
+        )
+        return member & (
+            ~grown
+            | person("me_tanf_is_dependent_child", period)
+            | parent_here
+            | person("is_pregnant", year)
+            | spouse_here
         )
 
 

@@ -3,11 +3,11 @@ tax year they come from.
 
 ``calibration.gov.irs.soi.agi.total_agi`` holds tax year 2020 values from IRS
 SOI Publication 1304 Table 1.1 and ``number_of_returns`` holds tax year 2021
-values. ``uprate_parameters`` grows each amount forward from its latest dated
+values. Core's growth step grows each amount forward from its latest dated
 value, so keying a scale to a year before its data inflates every later year:
 ``total_agi`` sat at 2015-01-01 and its 2020 amounts were about 40% above the
-published table. ``CountryTaxBenefitSystem`` then backdates each parameter's
-earliest value to 2015-01-01, so years before the first dated amount still
+published table. The build then copies each parameter's earliest value back to
+2015-01-01, so years before the first dated amount still
 evaluate.
 """
 

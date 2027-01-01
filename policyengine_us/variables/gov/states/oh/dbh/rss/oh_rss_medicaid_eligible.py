@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_optional_senior_or_disabled_asset_eligible import (
+    _optional_asset_eligible,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_optional_senior_or_disabled_for_medicaid import (
+    _optional_senior_or_disabled,
+)
 
 
 class oh_rss_medicaid_eligible(Variable):
@@ -28,6 +34,15 @@ class oh_rss_medicaid_eligible(Variable):
 
     # The August 2016 rule requires a determination even without enrollment.
     def formula_2016_08_01(person, period, parameters):
+        # OAC 5160:1-3-02.4(B)(4) and 5160:1-3-05.1(B)(8), (C)(1)
+        # allow equality from August, before the next annual calculation.
+        year = period.this_year
+        assets = _optional_asset_eligible(person, year, parameters, limit_month=period)
+        optional = _optional_senior_or_disabled(person, year, parameters, assets)
+        abd = person("is_ssi_recipient_for_medicaid", year) | optional
+        return abd & person("is_medicaid_immigration_status_eligible", year)
+
+    def formula_2017_01_01(person, period, parameters):
         year = period.this_year
         # Test the ABD pathways directly. An expansion category can take
         # precedence in medicaid_category even when ABD also applies.
