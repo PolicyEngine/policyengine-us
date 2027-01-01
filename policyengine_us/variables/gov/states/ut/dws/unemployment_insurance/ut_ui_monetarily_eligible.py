@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 from policyengine_us.variables.gov.states._ui_wage_records import ui_wage_record_fits
+from policyengine_us.variables.gov.states.ut.dws.unemployment_insurance._first_claims import (
+    FIRST_CLAIM_DAY,
+)
 
 
 class ut_ui_monetarily_eligible(Variable):
@@ -63,7 +65,7 @@ class ut_ui_monetarily_eligible(Variable):
                 person,
                 period,
                 parameters,
-                f"{FIRST_MODELED_YEAR}-01-01",
+                FIRST_CLAIM_DAY,
                 reaches_minimum,
             )
             & (bpw_cents * 10_000 >= hqw_cents * multiple_basis_points)

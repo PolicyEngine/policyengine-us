@@ -9,16 +9,18 @@ from policyengine_us.variables.gov.states._ui_prior_weekly_amount import (
 )
 
 
-def test_a_negative_start_day_needs_the_reported_or_the_new_amount():
+def test_a_negative_start_day_needs_the_reported_amount_or_last_years_test():
     maximum = Parameter("maximum", {"2025-01-01": 350})
     days = np.array([-304, -1, 0, 1, 4, -304, -304])
     prior = np.array([0, 0, 0, 0, 0, 300, 300], dtype=np.float32)
     pay = np.array([1e5, 1e5, 2_800, 2_800, 2_799.99, 2_400, 2_399.99])
     passes = meets_prior_amount_test(pay, 8, prior, maximum, 2026, start_day=days)
     assert passes.tolist() == [False, False, True, True, False, True, False]
-    # With the new amount of 400: 8 x 400 = 3,200.
+    # With the new amount passed, a claim from 2025 is tested by 2024's 320: 8 x 320 =
+    # 2,560.
+    maximum = Parameter("maximum", {"2024-01-01": 320, "2025-01-01": 350})
     new = np.full(7, 400, dtype=np.float32)
-    pay = np.array([3_200, 3_199.99, 2_800, 2_800, 2_799.99, 2_400, 2_399.99])
+    pay = np.array([2_560, 2_559.99, 2_800, 2_800, 2_799.99, 2_400, 2_399.99])
     passes = meets_prior_amount_test(pay, 8, prior, maximum, 2026, new, days)
     assert passes.tolist() == [True, False, True, True, False, True, False]
 

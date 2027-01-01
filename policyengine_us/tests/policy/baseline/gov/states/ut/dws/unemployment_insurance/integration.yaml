@@ -417,11 +417,12 @@
 
 # The same two claims with the start day entered. Persons 1 and 2 claim from March 2,
 # 2025, day -305 of 2026. That claim was used up by May 31, 2025, so the law pays
-# nothing in 2026. It has 2025's maximum: 6 x $777 = $4,662 <= $4,700. The model gives
-# each year a new maximum benefit (issue #12887), so both get 7 x $777 = $5,439, whether
-# the earlier weekly amount is entered or not. Person 3 claims from January 4, 2026, day
-# 4: after a waiting week the law pays 7 x $806 = $5,642. Person 4 has person 1's claim
-# and pay of $4,661.99, a cent short of the test.
+# nothing in 2026. Its own maximum is 2025's $777. The claim before it began in March
+# 2024 or earlier, at $746 or less: 6 x $746 = $4,476 <= $4,700. The model gives each
+# year a new maximum benefit (issue #12887), so both get 7 x $777 = $5,439, whether the
+# earlier weekly amount is entered or not. Person 3 claims from January 4, 2026, day 4:
+# after a waiting week the law pays 7 x $806 = $5,642. Person 4 has person 1's claim and
+# pay of $4,475.99, a cent short of the test.
 - name: 8 weeks in 2026, start day entered, claims from March 2025 and January 2026
   period: 2026
   absolute_error_margin: 0
@@ -432,8 +433,8 @@
     ut_ui_quarters_with_wages: [2, 2, 2, 2]
     weeks_unemployed: [8, 8, 8, 8]
     unemployment_insurance_received_in_prior_benefit_year: [true, true, true, true]
-    unemployment_insurance_prior_weekly_benefit_amount: [0, 777, 0, 0]
-    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_700, 4_700, 4_700, 4_661.99]
+    unemployment_insurance_prior_weekly_benefit_amount: [0, 746, 0, 0]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [4_700, 4_700, 4_700, 4_475.99]
     unemployment_insurance_benefit_year_start_day: [-305, -305, 4, -305]
   output:
     ut_ui_meets_requalifying_test: [true, true, true, false]

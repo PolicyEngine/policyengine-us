@@ -27,14 +27,16 @@ def meets_prior_amount_test(
 
     A negative start day says that the claim began last year, so it may have used up
     its benefits. With no reported amount, such a claim fails the test. In Utah, which
-    passes the new claim's amount, it needs enough pay for that amount.
+    passes the new claim's amount, it is tested as it was last year: its own earlier
+    claim began before last January 1.
     """
     ceiling = highest_prior_maximum(maximum, year)
+    if start_day is not None:
+        last_years = 0 if new is None else highest_prior_maximum(maximum, year - 1)
+        ceiling = np.where(start_day < 0, last_years, ceiling)
     if new is not None:
         ceiling = np.minimum(ceiling, new)
         prior = np.minimum(prior, new)
-    if start_day is not None:
-        ceiling = np.where(start_day < 0, 0 if new is None else new, ceiling)
 
     pay_cents = whole_cents(pay)
     ceiling_cents = whole_cents(ceiling)

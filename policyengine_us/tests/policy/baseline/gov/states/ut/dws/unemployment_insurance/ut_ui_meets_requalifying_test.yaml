@@ -3334,3 +3334,33 @@
     # claim pays up to $777: 9 x 777 = 6,993.
     ut_ui_meets_requalifying_test: [false, true]
     ut_ui: [0, 6_993]
+
+- name: A repeat claim from November 2025 is tested the same in 2025 and in 2026
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        ut_ui_high_quarter_wages: {2025: 22_000, 2026: 22_000}
+        ut_ui_base_period_wages: {2025: 35_000, 2026: 35_000}
+        ut_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 4_476, 2026: 4_476}
+        # November 2, 2025 is day 306 of 2025 and 60 days before 2026.
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+      a_cent_short:
+        ut_ui_high_quarter_wages: {2025: 22_000, 2026: 22_000}
+        ut_ui_base_period_wages: {2025: 35_000, 2026: 35_000}
+        ut_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_received_in_prior_benefit_year: {2025: true, 2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2025: 4_475.99, 2026: 4_475.99}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    households:
+      household:
+        members: [claimant, a_cent_short]
+        state_code: {2025: UT, 2026: UT}
+  output:
+    # The claim before this one began in 2024 or earlier, at $746 or less: 6 x 746 = 4,476.
+    ut_ui_meets_requalifying_test: {2025: [true, false], 2026: [true, false]}
+    # 22,000 / 26 - 5 = 841, above 2025's $777.
+    ut_ui_weekly_benefit_amount: {2025: [777, 777], 2026: [777, 777]}

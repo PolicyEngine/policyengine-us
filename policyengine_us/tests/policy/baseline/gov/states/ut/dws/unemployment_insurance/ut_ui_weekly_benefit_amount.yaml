@@ -111,3 +111,15 @@
   output:
     # 22,100 / 26 - 5 = 845, above 2025's $777 and 2026's $806.
     ut_ui_weekly_benefit_amount: [806, 806, 806, 806, 777, 777]
+
+- name: A claim from December 28, 2014 and one from January 4, 2015, in 2015
+  period: 2015
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [24_000, 24_000]
+    ut_ui_base_period_wages: [40_000, 40_000]
+    ut_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_benefit_year_start_day: [-4, 4]
+  output:
+    # 24,000 / 26 - 5 = 918, above 2014's $487 and 2015's $496.
+    ut_ui_weekly_benefit_amount: [487, 496]

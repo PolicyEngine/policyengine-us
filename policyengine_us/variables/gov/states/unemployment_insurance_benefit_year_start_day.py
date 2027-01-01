@@ -26,7 +26,7 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "unemployment_insurance_benefits_already_paid (see ak_ui). For a repeat "
         "claim with no earlier weekly amount entered, a negative day means that "
         "Idaho, Mississippi, Nevada and South Carolina pay nothing, and that "
-        "Utah tests pay against the new weekly amount alone. "
+        "Utah tests pay as in the year before. "
         "For requalification in "
         "Hawaii, Louisiana, Connecticut, Maine and Rhode Island, count a "
         "negative day back from the first day. In 2027, -292 means January "

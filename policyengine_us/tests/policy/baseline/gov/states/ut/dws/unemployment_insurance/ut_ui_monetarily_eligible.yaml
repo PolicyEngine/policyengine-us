@@ -201,3 +201,15 @@
   output:
     # 2025 asks for $5,300 and 2026 for $5,500.
     ut_ui_monetarily_eligible: [true, false, false, true]
+
+- name: The monetary requirement of 2014 for a claim that runs into 2015
+  period: 2015
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [1_500, 1_500, 1_500]
+    ut_ui_base_period_wages: [3_300, 3_299.99, 3_399.99]
+    ut_ui_quarters_with_wages: [3, 3, 3]
+    unemployment_insurance_benefit_year_start_day: [-4, -4, 4]
+  output:
+    # 2014 asks for $3,300 and 2015 for $3,400.
+    ut_ui_monetarily_eligible: [true, false, false]

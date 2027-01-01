@@ -18,8 +18,7 @@ class ut_ui_meets_requalifying_test(Variable):
     the earlier year must have paid benefits; the model follows
     R994-403-104g(3), which lifts the test if it paid none. With no earlier
     amount, use the lower of the new amount and the highest maximum in force
-    before this calendar year. Claims that began last year (a negative start day)
-    use the new amount. Compare whole cents. ut_ui says
+    before the calendar year in which this claim began. Compare whole cents. ut_ui says
     what to enter.
     """
 

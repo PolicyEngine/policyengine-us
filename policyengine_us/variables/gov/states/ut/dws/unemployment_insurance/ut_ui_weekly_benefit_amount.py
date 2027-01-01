@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
+from policyengine_us.variables.gov.states.ut.dws.unemployment_insurance._first_claims import (
+    FIRST_CLAIM_DAY,
+)
 
 
 class ut_ui_weekly_benefit_amount(Variable):
@@ -41,5 +43,5 @@ class ut_ui_weekly_benefit_amount(Variable):
             return min_(statutory_amount, p.max_amount)
 
         return read_at_claim_start(
-            person, period, parameters, f"{FIRST_MODELED_YEAR}-01-01", weekly_amount
+            person, period, parameters, FIRST_CLAIM_DAY, weekly_amount
         )
