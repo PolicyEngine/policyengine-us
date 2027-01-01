@@ -1,16 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
     identified_parent,
     is_parent_of_child_in_spm_unit,
 )
 
 
-def _idle_second_parents(spm_unit, period, asked, hours):
-    """Adults whom a child names beside a parent who is asked, with no activity.
+def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
+    """Idle parents identified by a pair of links or an unambiguous count.
 
-    Both of the child's parent ids must name people of this unit. A count
-    of own children names nobody, and one id alone shows no second parent.
     Section 505 puts brothers and sisters and their parents in one unit, so a
     child without care days counts only beside a brother or sister in care.
     """
@@ -31,6 +31,33 @@ def _idle_second_parents(spm_unit, period, asked, hours):
         pair = pair & (units[own] == units) & (units[other] == units)
         pair = pair & asked[other] & (needs_care[own] | needs_care[other])
         second[own[pair]] = True
+    # A count names no particular child. Use it only if every child at
+    # home could bring this adult into the unit under §§505 and 701.C.
+    count = "own_children_in_household"
+    counted = reported(person, count, year) & (person(count, year) > 0)
+    if np.any(counted):
+        minor = person("is_child", year)
+        young = person("age", year) < age_limit
+        first, last = rows
+        both_named = (person("parent_1_id", year) != 0) & (
+            person("parent_2_id", year) != 0
+        )
+        index = np.arange(person.count)
+        care_at_home = np.zeros(person.count, dtype=bool)
+        for member in household_member_indices(person):
+            at_home = (member >= 0) & minor[member]
+            care_at_home |= at_home & in_care[member]
+            other_parents = (
+                both_named[member] & (first[member] != index) & (last[member] != index)
+            )
+            possible = (
+                (units[member] == units)
+                & child[member]
+                & (young[member] | in_care[member])
+                & ~other_parents
+            )
+            counted &= ~at_home | possible
+        second |= counted & care_at_home
     # These entries leave open whether the parent takes part in an approved
     # activity or is excused: study, training, pay without hours, a disability,
     # and reported POWER receipt, which another home's is_tanf_enrolled hides.
@@ -136,7 +163,10 @@ class wy_ccap_activity_eligible(Variable):
         # Manual section 701.C (September 2025) asks both parents who live with
         # the child, whoever claims whom as a dependent.
         if (period.start.year, period.start.month) >= (2025, 9):
-            idle = idle | _idle_second_parents(spm_unit, period, is_caretaker, hours)
+            p = parameters(period).gov.states.wy.dfs.ccap.eligibility
+            idle = idle | _idle_second_parents(
+                spm_unit, period, is_caretaker, hours, p.child_age_limit
+            )
         # Every non-disabled caretaker must work, and at least one caretaker
         # must work, so a unit whose only caretakers are idle and disabled
         # does not qualify through the disability exception.

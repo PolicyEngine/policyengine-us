@@ -1,0 +1,1 @@
+Wyoming child care assistance now applies the work requirement to an idle second parent whose reported child count establishes parenthood despite missing parent IDs. For a two-year-old in full-day center care 20 days a month, this can reduce 2026 assistance from $7,468.80 to $0.
