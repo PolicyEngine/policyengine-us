@@ -1,0 +1,260 @@
+# 20 CFR 416.501 and 416.2015(c) apply the same first payment month to
+# SSI and Hawaii's supplement. See POMS SI 01415.058 A and E for Hawaii.
+- name: Community care payments start in March for a February 15 birthday.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    hi_oss_care_facility_type: &community_care
+      2026-01: COMMUNITY_CARE
+      2026-02: COMMUNITY_CARE
+      2026-03: COMMUNITY_CARE
+      2026-04: COMMUNITY_CARE
+      2026-05: COMMUNITY_CARE
+      2026-06: COMMUNITY_CARE
+      2026-07: COMMUNITY_CARE
+      2026-08: COMMUNITY_CARE
+      2026-09: COMMUNITY_CARE
+      2026-10: COMMUNITY_CARE
+      2026-11: COMMUNITY_CARE
+      2026-12: COMMUNITY_CARE
+  output:
+    # March through December pays 10 × $829 and 10 × $994.
+    hi_oss: 8_290.0000
+    ssi: 9_940.0000
+
+- name: Domiciliary care II payments start in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    hi_oss_care_facility_type:
+      2026-01: DOMICILIARY_CARE_II
+      2026-02: DOMICILIARY_CARE_II
+      2026-03: DOMICILIARY_CARE_II
+      2026-04: DOMICILIARY_CARE_II
+      2026-05: DOMICILIARY_CARE_II
+      2026-06: DOMICILIARY_CARE_II
+      2026-07: DOMICILIARY_CARE_II
+      2026-08: DOMICILIARY_CARE_II
+      2026-09: DOMICILIARY_CARE_II
+      2026-10: DOMICILIARY_CARE_II
+      2026-11: DOMICILIARY_CARE_II
+      2026-12: DOMICILIARY_CARE_II
+  output:
+    # March through December pays 10 × $937 and 10 × $994.
+    hi_oss: 9_370.0000
+    ssi: 9_940.0000
+
+- name: A state-only community care award also starts in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    social_security_retirement: 14_400
+    hi_oss_care_facility_type: *community_care
+  output:
+    # $14,400 / 12 - $20 = $1,180 counts, exceeding $994 by $186.
+    # SSI is zero and Hawaii pays 10 × ($829 - $186).
+    hi_oss: 6_430.0000
+    ssi: 0.0000
+
+- name: Medicaid facility payments start in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    ssi_federal_living_arrangement:
+      2026-01: MEDICAL_TREATMENT_FACILITY
+      2026-02: MEDICAL_TREATMENT_FACILITY
+      2026-03: MEDICAL_TREATMENT_FACILITY
+      2026-04: MEDICAL_TREATMENT_FACILITY
+      2026-05: MEDICAL_TREATMENT_FACILITY
+      2026-06: MEDICAL_TREATMENT_FACILITY
+      2026-07: MEDICAL_TREATMENT_FACILITY
+      2026-08: MEDICAL_TREATMENT_FACILITY
+      2026-09: MEDICAL_TREATMENT_FACILITY
+      2026-10: MEDICAL_TREATMENT_FACILITY
+      2026-11: MEDICAL_TREATMENT_FACILITY
+      2026-12: MEDICAL_TREATMENT_FACILITY
+  output:
+    # March through December pays 10 × $45 and 10 × $30.
+    hi_oss: 450.0000
+    ssi: 300.0000
+
+- name: A February 1 birthday starts payments in February.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 1
+    hi_oss_care_facility_type: *community_care
+  output:
+    # Age 65 on January 31 (20 CFR 416.120(c)(4)) gives 11 × $829 and 11 × $994.
+    hi_oss: 9_119.0000
+    ssi: 10_934.0000
+
+- name: A January 1 birthday starts payments in January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 1
+    hi_oss_care_facility_type: *community_care
+  output:
+    # Age 65 on December 31 of the prior year gives 12 × $829 and 12 × $994.
+    hi_oss: 9_948.0000
+    ssi: 11_928.0000
+
+- name: A December 2 birthday leaves no payable month this year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+    hi_oss_care_facility_type: *community_care
+  output:
+    # Age 65 on December 1 gives 0 × $829 and 0 × $994 before January.
+    hi_oss: 0.0000
+    ssi: 0.0000
+
+- name: An omitted birth month keeps the annual age assumption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    hi_oss_care_facility_type: *community_care
+  output:
+    # No known attainment month, so keep 12 × $829 and 12 × $994.
+    hi_oss: 9_948.0000
+    ssi: 11_928.0000
+
+- name: Disability already qualifies the resident before the birthday.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    is_ssi_disabled: true
+    hi_oss_care_facility_type: *community_care
+  output:
+    # Continuing eligibility gives 12 × $829 and 12 × $994.
+    hi_oss: 9_948.0000
+    ssi: 11_928.0000
+
+- name: An age-only claim at 64 pays nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 64
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    hi_oss_care_facility_type: *community_care
+  output:
+    # Below 65 all year gives 0 × $829 and 0 × $994.
+    hi_oss: 0.0000
+    ssi: 0.0000
+
+- name: A resident turning 66 receives both payments all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 66
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    hi_oss_care_facility_type: *community_care
+  output:
+    # Already 65 in January gives 12 × $829 and 12 × $994.
+    hi_oss: 9_948.0000
+    ssi: 11_928.0000
+
+- name: A joint claim continues when the younger spouse turns 65.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older:
+        age: 70
+        is_tax_unit_head: true
+        hi_oss_care_facility_type: *community_care
+      younger:
+        age: 65
+        is_tax_unit_spouse: true
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        hi_oss_care_facility_type: *community_care
+    marital_units:
+      couple: {members: [older, younger]}
+    tax_units:
+      couple: {members: [older, younger]}
+    households:
+      home: {members: [older, younger], state_code: HI}
+  output:
+    # Each spouse gets 12 × ($1,995 / 2) and 12 × ($1,491 / 2).
+    hi_oss: [11_970.0000, 11_970.0000]
+    ssi: [8_946.0000, 8_946.0000]
+
+- name: A February birthday in the first home leaves the second home unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      known:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        hi_oss_care_facility_type: *community_care
+      unknown:
+        age: 65
+        hi_oss_care_facility_type: *community_care
+    households:
+      a: {members: [known], state_code: HI}
+      b: {members: [unknown], state_code: HI}
+  output:
+    # Multiply $829 and $994 by 10 months for the first home and 12 for the second.
+    hi_oss: [8_290.0000, 9_948.0000]
+    ssi: [9_940.0000, 11_928.0000]
+
+- name: A February birthday in the second home leaves the first home unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown:
+        age: 65
+        hi_oss_care_facility_type: *community_care
+      known:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+        hi_oss_care_facility_type: *community_care
+    households:
+      b: {members: [unknown], state_code: HI}
+      a: {members: [known], state_code: HI}
+  output:
+    # Multiply $829 and $994 by 12 months for the first home and 10 for the second.
+    hi_oss: [9_948.0000, 8_290.0000]
+    ssi: [11_928.0000, 9_940.0000]

@@ -5,6 +5,8 @@ metadata:
   period: month
   label: New York SSP couple amount
   reference:
+    - title: New York Social Services Law section 209(2)(a)-(b) and (f) (2017)
+      href: https://law.justia.com/codes/new-york/2017/sos/article-5/title-6/209/
     - title: New York 2026 SSI and SSP maximum monthly benefit levels
       href: https://opwdd.ny.gov/system/files/documents/2025/11/25-inf-06-attachment-1.pdf#page=1
     - title: New York Social Services Law section 209(2)(a)-(b)
@@ -12,8 +14,10 @@ metadata:
 
 # Congregate care couples have two times the individual standard of need
 # (Social Services Law 209(2)(c)-(e)); ny_ssp computes those payments.
+# Section 209(2) gives combined standards. Subtracting federal SSI
+# ($735 individual and $1,103 couple in 2017) gives the state share.
 LIVING_ALONE:
-  2026-01-01: 104
+  2017-01-01: 104
 
 LIVING_WITH_OTHERS:
-  2026-01-01: 46
+  2017-01-01: 46

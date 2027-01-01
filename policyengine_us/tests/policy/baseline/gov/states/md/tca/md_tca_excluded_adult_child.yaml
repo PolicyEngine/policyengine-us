@@ -90,3 +90,35 @@
     md_tca_countable_unearned_income: 100
     md_tca_countable_income: 100
     md_tca: 512
+
+- name: Case 5, the care of an incapacitated grown child outside the unit is deducted.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1, employment_income: 10_400, monthly_hours_worked: 50}
+      child: {age: 5, person_id: 2}
+      adult:
+        age: 22
+        person_id: 3
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        is_incapable_of_self_care: true
+        care_expenses: 1_200
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child, adult], state_code: MD}
+  output:
+    # COMAR 07.03.03.13 E(3)(c) allows payments for the care of "an incapacitated
+    # adult living in the home", here $1,200 / 12 = $100, under the cap of
+    # $100 for each of two people in care.
+    md_tca_excluded_adult_child: [false, false, true]
+    md_tca_assistance_unit_size: 2
+    md_tca_childcare_deduction: 100
+    # $10,400 / 52 * 4 = $800. The applicant test counts $800 * 80% - $100 = $540,
+    # under the standard of $612. Payment: $612 - ($800 * 60% - $100) = $232.
+    md_tca_countable_income: 540
+    md_tca: 232
