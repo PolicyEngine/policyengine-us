@@ -112,11 +112,12 @@
     snap_utility_allowance_type:
       2026-08: [NONE, SUA]
 
-# July 4 falls after the July observation. August first applies the condition.
+# The worker's true entry in August represents a certification before July 4
+# that continues under USDA's August 29, 2025 notice until recertification.
 # Worker: 1,200 - 240 - 204 = 756. 800 + 434 - 378 exceeds the 712 cap.
 # Net 44 gives 292 - 14 = 278. Without SUA, net 334 gives 292 - 101 = 191.
 # Retiree: 1,196 - (800 + 434 - 598) = 560, giving 292 - 168 = 124.
-- name: Texas first requires an elderly or disabled member in August 2025
+- name: Texas keeps the allowance in August 2025 for a worker certified before July 4
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -132,13 +133,13 @@
   output:
     snap_utility_allowance_type:
       2025-07: [SUA, SUA]
-      2025-08: [NONE, SUA]
+      2025-08: [SUA, SUA]
     snap_utility_allowance:
       2025-07: [434, 434]
-      2025-08: [0, 434]
+      2025-08: [434, 434]
     snap:
       2025-06: [278, 124]
-      2025-08: [191, 124]
+      2025-08: [278, 124]
 
 # October starts coverage in the model. Emergency allotments do not affect the SUA.
 - name: Texas starts reading the entry in October 2021
@@ -283,7 +284,8 @@
     snap: 1_671
 
 # California gives elderly households SUA under always_standard. Hawaii
-# has no modeled SUA. The Texas renter of 40 lacks a qualifying member.
+# has no modeled SUA. The Texas renter's pre-July 4 certification still
+# counts in January but expires by June under 7 CFR 273.10(f).
 - name: A report leaves automatic coverage and eligibility limits intact
   period: 2026
   input:
@@ -297,7 +299,8 @@
     has_snap_qualifying_energy_assistance: [true, false, true, true]
   output:
     snap_utility_allowance_type:
-      2026-01: [SUA, SUA, NONE, NONE]
+      2026-01: [SUA, SUA, NONE, SUA]
+      2026-07: [SUA, SUA, NONE, NONE]
 
 - name: California gives an elderly renter SUA without an answer
   period: 2026
