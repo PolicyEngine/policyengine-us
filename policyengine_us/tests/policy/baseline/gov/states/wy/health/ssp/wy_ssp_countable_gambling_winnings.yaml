@@ -155,3 +155,252 @@
     # The model applies the sole-income test throughout. $12 / 12 = $1 > $0.
     wy_ssp_eligible: {2018-08: false, 2018-09: false, 2018-10: false}
     wy_ssp: {2018-08: 0, 2018-09: 0, 2018-10: 0}
+
+# W.S. 42-2-103(d): the payment is due "for each month the condition exists".
+- name: Winnings entered only for the year count in every month.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    # One $12 prize, won in July and entered only in the annual total.
+    gambling_winnings: {2026: 12}
+  output:
+    # $12 / 12 = $1 of other income in January, so SSP is $0.
+    wy_ssp_countable_gambling_winnings: 1
+    wy_ssp_eligible: false
+    wy_ssp: 0
+
+- name: The same prize entered in July ends only July's supplement.
+  period: 2026
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    gambling_winnings: {2026: 12}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+  output:
+    # $20 * 11 months = $220. July has $12 of other income and pays $0.
+    wy_ssp: 220
+
+# The model carries gambling_winnings into later years, but not the monthly input.
+- name: The annual total carried into 2027 counts when no 2027 month is entered.
+  period: 2027
+  input:
+    state_code: {2026: WY, 2027: WY}
+    age: {2026: 71, 2027: 72}
+    gambling_winnings: {2026: 12}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+  output:
+    # The carried total divided by 12 is about $1 each month, so no month pays.
+    wy_ssp: 0
+
+- name: Winnings of $10 a month entered for 2026 and 2027 end the 2027 supplement.
+  period: 2027
+  input:
+    state_code: {2026: WY, 2027: WY}
+    age: {2026: 71, 2027: 72}
+    gambling_winnings: {2026: 120, 2027: 120}
+    wy_ssp_monthly_gambling_winnings: {2026: 120, 2027: 120}
+  output:
+    # $120 / 12 = $10 of other income in each month of 2027, so SSP is $0.
+    wy_ssp: 0
+
+- name: Large prizes entered in the months received leave no income in January.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    # $131,071.01 + $1 = $131,072.01.
+    gambling_winnings: {2026: 131_072.01}
+    wy_ssp_monthly_gambling_winnings: {2026-06: 131_071.01, 2026-07: 1}
+  output:
+    # January has $0 of other income and pays $20.
+    # June has $131,071.01 and July has $1, so both pay $0.
+    wy_ssp: {2026-01: 20, 2026-06: 0, 2026-07: 0}
+
+- name: One cent received in January ends January's supplement beside large prizes.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    # $0.01 + $131,071.01 + $1 = $131,072.02.
+    gambling_winnings: {2026: 131_072.02}
+    wy_ssp_monthly_gambling_winnings: {2026-01: 0.01, 2026-06: 131_071.01, 2026-07: 1}
+  output:
+    # January has $0.01 of other income, above $0, so SSP is $0.
+    wy_ssp: 0
+
+- name: No supplement is calculated before 2015.
+  period: 2014
+  input:
+    state_code: {2014: WY}
+    age: {2014: 71}
+  output:
+    # The first rate in the model is for 2015.
+    wy_ssp: 0
+
+- name: The first modeled rate applies in January 2015.
+  period: 2015-01
+  input:
+    state_code: {2015: WY}
+    age: {2015: 71}
+  output:
+    # The rate before July 2021 for one person in their own household.
+    wy_ssp: 25
+
+- name: Zero annual winnings in 2027 replace the prior year's prize.
+  period: 2027
+  input:
+    state_code: {2026: WY, 2027: WY}
+    age: {2026: 71, 2027: 72}
+    gambling_winnings: {2026: 12, 2027: 0}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+  output:
+    wy_ssp: 240
+
+- name: Zero in the monthly input for all of 2027 excludes the carried total.
+  period: 2027
+  input:
+    state_code: {2026: WY, 2027: WY}
+    age: {2026: 71, 2027: 72}
+    gambling_winnings: {2026: 12}
+    wy_ssp_monthly_gambling_winnings: {2026-07: 12, 2027: 0}
+  output:
+    wy_ssp: 240
+
+- name: A cent left below $131,072 still counts in an omitted month.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    gambling_winnings: {2026: 131_071.99}
+    wy_ssp_monthly_gambling_winnings: {2026-06: 131_070.98, 2026-07: 1}
+  output:
+    # ($131,071.99 - $131,070.98 - $1) / 12 is positive.
+    wy_ssp: 0
+
+- name: A negative entry excludes the month's share without reducing another month.
+  period: 2026-01
+  input:
+    state_code: {2026: WY}
+    age: {2026: 71}
+    gambling_winnings: {2026: 12}
+    wy_ssp_monthly_gambling_winnings: {2026-01: -0.01}
+  output:
+    wy_ssp_countable_gambling_winnings: {2026-01: 0, 2026-02: 1}
+    wy_ssp: {2026-01: 20, 2026-02: 0}
+
+# A month may be written without its leading zero or with its unit.
+- name: A prize entered for 2026-7 ends only July's supplement.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026-7: 12}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220. July has $12 of other income and pays $0.
+    wy_ssp: {2026-01: 20, 2026-06: 20, 2026-07: 0, 2026-08: 20, 2026: 220}
+
+- name: A prize entered for month:2026-07 ends only July's supplement.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {"month:2026-07": 12}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220.
+    wy_ssp: 220
+
+- name: Eleven zeros without leading zeros leave a December prize.
+  period: 2026
+  input:
+    people:
+      winner:
+        age: 71
+        gambling_winnings: 9
+        wy_ssp_monthly_gambling_winnings:
+          {2026-1: 0, 2026-2: 0, 2026-3: 0, 2026-4: 0, 2026-5: 0, 2026-6: 0,
+           2026-7: 0, 2026-8: 0, 2026-9: 0, 2026-10: 0, 2026-11: 0}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220. December has $9 / 12 = $0.75 and pays $0.
+    wy_ssp: {2026-01: 20, 2026-09: 20, 2026-11: 20, 2026-12: 0, 2026: 220}
+
+- name: A prize entered for July of the year before does not date this year's.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2025-7: 12}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $12 / 12 = $1 of other income in each month of 2026.
+    wy_ssp: 0
+
+- name: A prize entered for 2026-7 stays in July beside a whole-year entry.
+  period: 2026
+  input: &july_and_yearly
+    people:
+      july: &july {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026-7: 12}}
+      yearly: &yearly {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026: 12}}
+    households:
+      first: {members: [july], state_code: WY}
+      second: {members: [yearly], state_code: WY}
+  output:
+    # $20 * 11 months = $220, and $12 / 12 = $1 in every month of the second.
+    wy_ssp: [220, 0]
+
+- name: The whole-year entry first gives the same amounts.
+  period: 2026
+  input:
+    <<: *july_and_yearly
+    people:
+      yearly: *yearly
+      july: *july
+  output:
+    wy_ssp: [0, 220]
+
+# Core also takes the first day of a month.
+- name: A prize entered for July 1 ends only July's supplement.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220. July has $36 of other income and pays $0.
+    wy_ssp: {2026-01: 20, 2026-06: 20, 2026-07: 0, 2026-08: 20, 2026: 220}
+
+- name: Dates keep each person's own month beside a whole-year entry.
+  period: 2026
+  input:
+    people:
+      date: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}}
+      unit: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"day:2026-07-01": 36}}
+      noTotal: {age: 71, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}}
+      fee: {age: 71, gambling_winnings: 36, wy_ssp_monthly_gambling_winnings: {"2026-07-01": 36}, wy_ssp_gambling_winnings_deductions: {2026-07: 36}}
+      yearly: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026: 12}}
+    households:
+      first: {members: [date], state_code: WY}
+      second: {members: [unit], state_code: WY}
+      third: {members: [noTotal], state_code: WY}
+      fourth: {members: [fee], state_code: WY}
+      fifth: {members: [yearly], state_code: WY}
+  output:
+    # $20 * 11 months = $220. The fee leaves $36 - $36 = $0 in July, so all
+    # twelve months pay $240. The last person has $1 in every month.
+    wy_ssp: [220, 220, 220, 240, 0]
+
+- name: A zero entered for March 1 pays March.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 18, wy_ssp_monthly_gambling_winnings: {"2026-03-01": 0}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $18 / 12 = $1.50 of other income in each of the other months.
+    wy_ssp: {2026-02: 0, 2026-03: 20, 2026-04: 0, 2026: 20}

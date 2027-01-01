@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
+    reported,
 )
 
 
@@ -76,16 +77,15 @@ class tx_ceap_eligible(Variable):
                 received = received | report
             monthly_snap.append(received)
 
-        # For partial years, keep an entered December decision. Otherwise
-        # use December eligibility before Texas's zero-allotment rule.
+        # For partial years, keep a December decision that this household
+        # entered. Otherwise use December eligibility before Texas's
+        # zero-allotment rule.
         december = first_month.offset(11)
-        december_eligible = spm_unit("is_snap_eligible", december)
-        if not has_input_for_period(simulation, "is_snap_eligible", december):
-            december_eligible = where(
-                spm_unit("tx_snap_meets_allotment_requirement", december),
-                december_eligible,
-                spm_unit("is_snap_eligible_before_allotment_requirement", december),
-            )
+        december_eligible = where(
+            reported(spm_unit, "is_snap_eligible", december),
+            spm_unit("is_snap_eligible", december),
+            spm_unit("is_snap_eligible_before_allotment_requirement", december),
+        )
         snap = np.all(monthly_snap, axis=0) | (
             np.any(monthly_snap, axis=0) & december_eligible
         )
