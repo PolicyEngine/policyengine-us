@@ -45618,6 +45618,38 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12179
   state: unreviewed
+- id: us-ca:calworks-unborn-childs-father-needs
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Do the needs of an undocumented father of an unborn child count in the CalWORKs family maximum if he has no income and the pregnant person has no child at home?
+  sources:
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 82-832.1(c)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 44-133.51, .514 and .521 (PDF pages 52-53)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=52
+  - kind: agency-practice
+    citation: Los Angeles County DPSS CalWORKs ePolicy 44-205.6, Father of Unborn, released September 8, 2020, on my.dpss.lacounty.gov under CalWORKs, composition
+    url: null
+  - kind: guidance
+    citation: CDSS All-County Letter 97-57, October 6, 1997
+    url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl97/97-57.PDF
+  readings:
+    statute: No. An excluded parent's needs count only if he has income, and 44-133.514 names fathers of unborn children among these parents. The exception in 44-133.521 is for people who would be eligible but for their alien status. Section 82-832.1(c) excludes an unborn child's father whatever his status.
+    other: Yes. The county counts the needs of a parent of the unborn without income if that parent is undocumented. The state letter says that the needs of an undocumented live-in spouse must be considered.
+  example: In Los Angeles in 2025 a pregnant citizen earns $18,000 and lives with her undocumented husband, who has no income. The yearly grant is $4,608 if his needs don't count and $6,960 if they do. Without any income it is $10,008 either way.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/eligibility/ca_tanf_pregnant_person_only.py
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/ca_tanf_grant_before_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15125
+  state: unreviewed
+  note: Pull request 15125 counted his needs. The code now follows the manual. The sources still need capturing.
 - id: us-me:tanf-secondary-student-age-limit
   program: tanf
   years:

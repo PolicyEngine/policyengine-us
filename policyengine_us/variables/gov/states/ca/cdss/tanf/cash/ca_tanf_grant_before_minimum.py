@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
 )
 
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_countable_income_recipient import (
+    months_that_count,
     recipient_income,
     yearly_income,
 )
@@ -69,7 +70,11 @@ def monthly_income(spm_unit, period, parameters, annual_amount, has_other_adult)
     earned = earnings[period.start.month - 1] * MONTHS_IN_YEAR / 100
     if changed and not is_set_directly(spm_unit, year, "ca_tanf_earned_income_person"):
         annual_earned = yearly_income(
-            spm_unit, year, p.sources.earned, "ca_tanf_earned_income"
+            spm_unit,
+            year,
+            p.sources.earned,
+            "ca_tanf_earned_income",
+            share=months_that_count(spm_unit, year, parameters),
         )
         earned = where(varies, earned, annual_earned)
     amount = recipient_income(spm_unit, year, p, earned)
