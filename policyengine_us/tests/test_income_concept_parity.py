@@ -650,6 +650,9 @@ RULED_READS = {
     "nj_ssp": {"ssi"},
     "nv_oss": {"ssi"},
     "vt_aabd_federal": {"ssi"},
+    # The income test reads the support that came in to give each child the share
+    # that is for it. The payment never returns that support.
+    "nd_tanf": {"child_support_received"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -784,6 +787,8 @@ READS_BY_COMPUTED_NAME = {
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",
+    # It asks whether nd_tanf_child_support_received is an input in the same way.
+    "nd_tanf",
     "ne_aabd",
     "mo_ssp",
     "reduced_price_school_meals",
