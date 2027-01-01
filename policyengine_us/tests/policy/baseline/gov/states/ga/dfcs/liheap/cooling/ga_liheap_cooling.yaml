@@ -239,8 +239,9 @@
     households:
       limit: {members: [a], state_code: GA}
   output:
-    # The amounts of FY2025 apply to earlier years: Level I pays 500.
-    ga_liheap_cooling: 500
+    # FY2024 ends Level I at 95,238 x 0.52 x 0.236 = 11,687.61 for one person, so
+    # 12,000 is Level II, which pays 400 (GA_BenefitMatrix_2024.pdf).
+    ga_liheap_cooling: 400
 
 - name: Recent income rounds to whole dollars a year at the Level I limit.
   period: 2025
