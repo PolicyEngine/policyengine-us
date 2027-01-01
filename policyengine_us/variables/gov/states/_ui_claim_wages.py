@@ -16,7 +16,13 @@ def claim_wages(person):
     reads last year's amount as it was.
 
     Use it only for wages of the base period, not for earnings in the weeks claimed.
+
+    A recalculation with other start days (with_start_days) brings its own reader,
+    because the claim rests on the same wages whatever start day is tried.
     """
+    reader = getattr(person, "claim_wages", None)
+    if reader is not None:
+        return reader
 
     def read(name, period):
         wages = person(name, period)

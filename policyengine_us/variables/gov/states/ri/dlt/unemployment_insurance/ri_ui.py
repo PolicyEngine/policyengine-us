@@ -70,8 +70,8 @@ class ri_ui(Variable):
       The model reads it as the general one, as the state's FAQ does. Nor does
       the law say which date's wage applies.
       The model uses the wage when the benefit year began for this test
-      and January 1 for the base-period tests in § 28-44-11(b)(1). That
-      is the model's choice. The state's FAQ likewise uses one current wage for
+      and the one of January 1 of the year it began for the base-period tests
+      in § 28-44-11(b)(1). That is the model's choice. The state's FAQ likewise uses one current wage for
       all of them. For a claim filed in January before the year's first Sunday,
       the benefit year began in December, and no source found says which wage
       applies. The test does not use
@@ -172,14 +172,13 @@ class ri_ui(Variable):
 
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
-    whatever the claim has already used, and it applies the new year's minimum
-    wage and weekly minimum and maximum.
+    whatever the claim has already used, and it applies the new year's weekly
+    minimum and maximum. The § 28-44-11(b)(1) tests use the minimum wage of the
+    year the claim began, if its start day is entered as a negative number.
     - A 2025 start entered in 2026 requires 80 x $15 = $1,200 for
       requalification. A 2026 start entered in 2027 requires $1,280. Claims
       with the high earnings described above keep $1,280 and $1,360.
-      The earliest wage available is the 2025 wage. The other wage tests
-      can still refuse continuing claims. For example, a 2026 claim with
-      two $3,200 quarters and no other wages fails the 2027 minimums.
+      The earliest wage available is the 2025 wage.
     - The weekly minimum ($77 in 2025, $82 in 2026 and $87 from 2027) raises no
       payment. A claim with enough wages to pass a year's wage tests already
       has a weekly benefit amount at or above that year's minimum.

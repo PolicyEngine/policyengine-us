@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple,
@@ -36,11 +37,17 @@ class ri_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ri.dlt.unemployment_insurance.eligibility
         # A claim that began last year was tested with last year's minimum wage.
-        last_year = parameters(
-            period.last_year
-        ).gov.states.ri.dlt.unemployment_insurance.eligibility
+        # Parameters have no values before the first modeled year.
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
-        minimum_wage = where(start_day < 0, last_year.minimum_wage, p.minimum_wage)
+        began_last_year = start_day < 0
+        minimum_wage = p.minimum_wage
+        if period.start.year > FIRST_MODELED_YEAR and began_last_year.any():
+            last_year = parameters(
+                period.last_year
+            ).gov.states.ri.dlt.unemployment_insurance.eligibility
+            minimum_wage = where(
+                began_last_year, last_year.minimum_wage, p.minimum_wage
+            )
         high_quarter = claim_wages(person)("ri_ui_high_quarter_wages", period)
         base_period = claim_wages(person)("ri_ui_base_period_wages", period)
         regular_test = (

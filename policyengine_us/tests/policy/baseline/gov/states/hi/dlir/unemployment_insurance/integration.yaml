@@ -201,3 +201,51 @@
         state_code: {2025: HI, 2026: HI}
   output:
     hi_ui_weekly_benefit_amount: {2025: 500, 2026: 500}
+
+# 18,000 / 21 = 857.1, or 858, but at most $835 for a claim from 2025 and $868 for one from 2026.
+# The claim from December 28, 2025 needs 26 x 835 = 21,710 of wages, and has 22,000. One from
+# 2026 needs 26 x 858 = 22,308. Without the amount already paid the model still pays 2026's
+# rate: 4 x 858 = 3,432. By law it is 4 x 835 = 3,340, as with zero entered as paid.
+- name: A claim that runs past January 1 is tested with its own year's maximum
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      blank:
+        age: {2025: 40, 2026: 40}
+        hi_ui_base_period_wages: {2025: 22_000}
+        hi_ui_high_quarter_wages: {2025: 18_000}
+        hi_ui_quarters_with_wages: {2025: 2}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+      zero_paid:
+        age: {2025: 40, 2026: 40}
+        hi_ui_base_period_wages: {2025: 22_000}
+        hi_ui_high_quarter_wages: {2025: 18_000}
+        hi_ui_quarters_with_wages: {2025: 2}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+        unemployment_insurance_benefits_already_paid: {2026: 0}
+    families:
+      families:
+        members: [blank, zero_paid]
+    spm_units:
+      spm_units:
+        members: [blank, zero_paid]
+    marital_units:
+      marital_unit_blank:
+        members: [blank]
+      marital_unit_zero_paid:
+        members: [zero_paid]
+    tax_units:
+      tax_unit_blank:
+        members: [blank]
+      tax_unit_zero_paid:
+        members: [zero_paid]
+    households:
+      household:
+        members: [blank, zero_paid]
+        state_code: {2025: HI, 2026: HI}
+  output:
+    hi_ui_monetarily_eligible: [true, true]
+    hi_ui: [3_432, 3_340]

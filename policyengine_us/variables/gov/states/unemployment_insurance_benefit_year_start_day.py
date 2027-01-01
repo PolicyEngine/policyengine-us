@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class unemployment_insurance_benefit_year_start_day(Variable):
@@ -222,6 +223,13 @@ def with_start_days(person, period, parameters, variables, days, inputs=None):
             return results[name]
         return person(name, when)
 
+    def read_wages(name, when):
+        # The claim's own start day says whether it keeps last year's wages.
+        if when == period and name in results:
+            return results[name]
+        return claim_wages(person)(name, when)
+
+    read.claim_wages = read_wages
     for name in variables:
         if has_input_for_period(person.simulation, name, period):
             results[name] = person(name, period)

@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
 )
+from policyengine_us.variables.gov.states.hi.dlir.unemployment_insurance.hi_ui_weekly_benefit_amount import (
+    claim_amount_for_tests,
+)
 
 
 class hi_ui_monetarily_eligible(Variable):
@@ -47,7 +50,8 @@ class hi_ui_monetarily_eligible(Variable):
         p = parameters(period).gov.states.hi.dlir.unemployment_insurance.eligibility
         # HRS § 383-22(b) weekly benefit amount: rounded up to a whole dollar,
         # with the $5 minimum and the annual maximum.
-        weekly_benefit_amount = person("hi_ui_weekly_benefit_amount", period)
+        # A claim that runs past January 1 was tested with the maximum of its own year.
+        weekly_benefit_amount = claim_amount_for_tests(person, period, parameters)
         base_period_wages = claim_wages(person)("hi_ui_base_period_wages", period)
         quarters_with_wages = person("hi_ui_quarters_with_wages", period)
         meets_wages_test = base_period_wages >= p.wba_multiple * weekly_benefit_amount
