@@ -1,0 +1,79 @@
+# C.G.S. 19a-754c(b)(1) covers the enrolled Silver premium.
+- name: Benchmark couple covered from October beside a couple without monthly entries
+  period: 2026
+  input: &couples
+    gov.abolitions.aca_ptc: true
+    people: &spouses
+      a: &head {age: 62, social_security_retirement: 32_000}
+      b: &spouse {age: 60}
+      c: *head
+      d: *spouse
+    tax_units:
+      first: &october
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        slcsp: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: &fall
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 1_000
+          2026-11: 1_000
+          2026-12: 1_000
+      second: &annual
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        slcsp: 12_000
+    households:
+      one: {members: [a, b], state_code: CT}
+      two: {members: [c, d], state_code: CT}
+  output:
+    # No credit. 12,000 / 12 times 3 and 12 covered months.
+    assigned_ct_covered_connecticut: [3_000.0000, 12_000.0000]
+
+- name: Couple without monthly entries first and October couple second
+  period: 2026
+  input:
+    <<: *couples
+    tax_units:
+      first: {<<: *annual, members: [a, b]}
+      second: {<<: *october, members: [c, d]}
+  output:
+    # 12 and 3 months at 1,000 each.
+    assigned_ct_covered_connecticut: [12_000.0000, 3_000.0000]
+
+- name: Benchmark couples covered from July and October
+  period: 2026
+  input:
+    <<: *couples
+    tax_units:
+      first: &july
+        <<: *october
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *fall
+          2026-07: 1_000
+          2026-08: 1_000
+          2026-09: 1_000
+      second: {<<: *october, members: [c, d]}
+  output:
+    # 6 and 3 months at 1,000 each.
+    assigned_ct_covered_connecticut: [6_000.0000, 3_000.0000]
+
+- name: Benchmark couples covered from October and July
+  period: 2026
+  input:
+    <<: *couples
+    tax_units:
+      first: *october
+      second: {<<: *july, members: [c, d]}
+  output:
+    # 3 and 6 months at 1,000 each.
+    assigned_ct_covered_connecticut: [3_000.0000, 6_000.0000]

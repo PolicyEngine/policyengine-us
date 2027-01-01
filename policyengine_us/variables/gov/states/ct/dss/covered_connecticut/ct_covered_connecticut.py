@@ -45,8 +45,8 @@ class ct_covered_connecticut(Variable):
         "they can be claimed on another return. Without a ratio entry, without "
         "take-up or for a bronze plan, the model uses the benchmark premium. "
         "Reported months of family Medicaid come off. So do months entered at "
-        "$0 in monthly_selected_marketplace_plan_premium_proxy, but only for a "
-        "plan with its own ratio. "
+        "$0 in monthly_selected_marketplace_plan_premium_proxy, including at "
+        "the benchmark when the quoted prices agree with it. "
         "A cheaper plan can cost less than the credit, so the model floors "
         "the remaining premium at zero. When only some "
         "members with the credit qualify, the model estimates their share "
@@ -103,17 +103,21 @@ class ct_covered_connecticut(Variable):
             1,
         )
         # Aid follows the months of coverage. Months of family Medicaid have no
-        # dates, so a month already entered at $0 doesn't come off twice. The
-        # benchmark estimate ignores the entered months, a known limitation.
+        # dates, so a month already entered at $0 doesn't come off twice.
+        months = period.get_subperiods(MONTH)
         monthly_premium = "monthly_selected_marketplace_plan_premium_proxy"
         entered = np.stack(
-            [
-                premium_input(tax_unit, monthly_premium, month)
-                for month in period.get_subperiods(MONTH)
-            ]
+            [premium_input(tax_unit, monthly_premium, month) for month in months]
         )
+        # A default ratio of one can also stand for an unknown plan.
+        # Keep that estimate if a positive quote contradicts the benchmark.
+        benchmark = np.stack([tax_unit("aca_ptc_slcsp", month) for month in months])
+        conflicts = (
+            (entered > 0) & (np.rint(entered * 100) != np.rint(benchmark * 100))
+        ).any(axis=0)
+        use_months = chosen_silver & ((price_ratio != 1) | ~conflicts)
         covered = min_(
-            where(price_ratio == 1, 1, (entered != 0).mean(axis=0)),
+            where(use_months, (entered != 0).mean(axis=0), 1),
             tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
         )
         plan_residual = where(
