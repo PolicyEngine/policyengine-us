@@ -11,8 +11,10 @@ class fcc_monthly_broadband_cost(Variable):
     label = "Monthly broadband bill before Lifeline"
     documentation = (
         "Enter the bill before Lifeline for each known month, including zero "
-        "outside the service period. Blank months and -1 entries share the "
-        "remaining annual cost equally before Lifeline, with a floor of zero. "
+        "outside the service period. Divide a bill covering several months "
+        "equally among those months. Include the bills in annual broadband_cost. "
+        "For Lifeline, blank months and -1 entries share the remaining annual "
+        "cost before Lifeline equally, with a floor of zero. "
         "If no bills are entered, each month uses one twelfth of annual cost "
         "after Lifeline."
     )
