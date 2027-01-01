@@ -1,0 +1,170 @@
+- name: Only the taxed public building's $2,500 reaches the table deduction
+  period: 2024
+  input: &rental
+    people:
+      first:
+        <<: &tenant {age: 65, rent: 8_000, takes_up_ssi_if_eligible: false}
+        nm_property_tax_rebate_taxed_rent_share: 0.3125
+    tax_units:
+      one: &single {members: [first], filing_status: SINGLE, nm_modified_gross_income: 15_000}
+    households:
+      a: &taxed {members: [first], state_code: NM, is_in_public_housing: true, nm_public_housing_pays_property_tax: true}
+  output:
+    # 6% of $2,500 less $150.
+    nm_property_tax_rebate: 0.0000
+
+- name: Half the rent qualifies in taxed public housing
+  period: 2024
+  input: &half_rental
+    <<: *rental
+    people:
+      first: &half {<<: *tenant, nm_property_tax_rebate_taxed_rent_share: 0.5}
+  output:
+    # 6% of $4,000 less $150.
+    nm_property_tax_rebate: 90.0000
+
+- name: Share first applies in 2021
+  period: 2021
+  input: *half_rental
+  output:
+    nm_property_tax_rebate: 90.0000
+
+- name: Share has no effect before 2021
+  period: 2020
+  input: *half_rental
+  output:
+    # 6% of $8,000 less $150 exceeds the $250 cap.
+    nm_property_tax_rebate: 250.0000
+
+- name: Untaxed public building excludes all rent even with a share
+  period: 2024
+  input:
+    <<: *half_rental
+    households:
+      a: {<<: *taxed, nm_public_housing_pays_property_tax: false}
+  output:
+    nm_property_tax_rebate: 0.0000
+
+- name: Outside public housing the share has no effect
+  period: 2024
+  input:
+    <<: *half_rental
+    households:
+      a: {<<: *taxed, is_in_public_housing: false}
+  output:
+    nm_property_tax_rebate: 250.0000
+
+- name: Apply the share to rent including landlord assistance
+  period: 2024
+  input:
+    <<: *rental
+    people:
+      first: {<<: *tenant, rent: 4_500, nm_property_tax_rebate_taxed_rent_share: 0.75}
+    tax_units:
+      one: {<<: *single, nm_modified_gross_income: 16_000}
+    spm_units:
+      unit: {members: [first], housing_assistance: 1_500}
+  output:
+    # 6% of (75% of $6,000) less $180.
+    nm_property_tax_rebate: 90.0000
+
+- name: Only one spouse on a joint return paid untaxed rent
+  period: 2024
+  input: &couple
+    people:
+      first: {<<: *half, age: 66, rent: 4_000}
+      second: {<<: *tenant, rent: 4_000}
+    tax_units:
+      one: {<<: *single, members: [first, second], filing_status: JOINT}
+    households:
+      a: {<<: *taxed, members: [first, second]}
+  output:
+    # 6% of ($2,000 + $4,000) less $150.
+    nm_property_tax_rebate: 210.0000
+
+- name: Separate filers halve the excess after applying the paying spouse's share
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      first: {<<: *half, age: 66}
+      second: {age: 65, takes_up_ssi_if_eligible: false}
+    tax_units:
+      one: {members: [first], filing_status: SEPARATE, nm_modified_gross_income: 7_500}
+      two: {members: [second], filing_status: SEPARATE, nm_modified_gross_income: 7_500}
+    marital_units:
+      spouses: {members: [first, second]}
+  output:
+    # (6% of $4,000 less $150) / 2 each.
+    nm_property_tax_rebate: [45.0000, 45.0000]
+
+- name: An entered share leaves the next household's default intact
+  period: 2024
+  input: &neighbors
+    people:
+      first: *half
+      second: *tenant
+    tax_units:
+      one: *single
+      two: {<<: *single, members: [second]}
+    households:
+      a: *taxed
+      b: {<<: *taxed, members: [second]}
+  output:
+    nm_property_tax_rebate: [90.0000, 250.0000]
+
+- name: An entered share leaves the preceding household's default intact
+  period: 2024
+  input:
+    <<: *neighbors
+    people:
+      first: *tenant
+      second: *half
+  output:
+    nm_property_tax_rebate: [250.0000, 90.0000]
+
+- name: A full share and an excessive share both count all rent
+  period: 2024
+  input:
+    <<: *neighbors
+    people:
+      first: {<<: *tenant, nm_property_tax_rebate_taxed_rent_share: 1}
+      second: {<<: *tenant, nm_property_tax_rebate_taxed_rent_share: 1.5}
+  output:
+    nm_property_tax_rebate: [250.0000, 250.0000]
+
+- name: Negative share cannot reduce the rebate on property taxes
+  period: 2024
+  input:
+    <<: *neighbors
+    people:
+      first: &negative {<<: *tenant, nm_property_tax_rebate_taxed_rent_share: -0.5}
+      second: {<<: *negative, real_estate_taxes: 200}
+  output:
+    # No qualifying rent. The second return gets $200 less $150.
+    nm_property_tax_rebate: [0.0000, 50.0000]
+
+- name: Excessive share is limited even below the rebate cap
+  period: 2024
+  input:
+    <<: *rental
+    people:
+      first: {<<: *tenant, rent: 4_000, nm_property_tax_rebate_taxed_rent_share: 1.5}
+  output:
+    # 6% of $4,000 less $150.
+    nm_property_tax_rebate: 90.0000
+
+- name: The share leaves the other tenant's assistance allocation unchanged
+  period: 2024
+  input:
+    <<: *neighbors
+    people:
+      first: {<<: *half, rent: 4_000}
+      second: {<<: *tenant, rent: 4_000}
+    households:
+      a: {<<: *taxed, members: [first, second]}
+    spm_units:
+      unit: {members: [first, second], housing_assistance: 4_000}
+  output:
+    # Each gets $2,000 of aid. 6% of $3,000 or $6,000 less $150.
+    nm_property_tax_rebate: [30.0000, 210.0000]

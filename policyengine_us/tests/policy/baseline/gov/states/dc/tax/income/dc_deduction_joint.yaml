@@ -139,3 +139,49 @@
     dc_itemized_deductions: 0
     dc_deduction_joint: 15_000
     dc_income_tax_before_credits: 12_425
+
+- name: 2026 standard deduction filer adds the 47-1803.04(e) additional deductions.
+  period: 2026
+  input:
+    tax_unit_itemizes: false
+    dc_standard_deduction: 33_300
+    dc_itemized_deductions: 10_000
+    dc_additional_deductions: 12_000
+    state_code: DC
+  output:
+    # 33,300 + 12,000
+    dc_deduction_joint: 45_300
+
+- name: 2026 itemizer includes the additional deductions below the phaseout threshold.
+  period: 2026
+  input:
+    tax_unit_itemizes: true
+    dc_standard_deduction: 15_000
+    itemized_deductions_less_salt: 18_000
+    dc_additional_deductions: 4_000
+    state_code: DC
+  output:
+    # 18,000 + 4,000
+    dc_deduction_joint: 22_000
+
+- name: Disallowed interest changes only its own DC election alongside an unrelated itemizer
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, employment_income: 50_000, investment_interest_expense: 20_000}
+      owner: {age: 40, employment_income: 50_000, deductible_mortgage_interest: 20_000}
+    tax_units:
+      worker: {members: [worker], overtime_income_deduction: 2_000}
+      owner: {members: [owner]}
+    households:
+      worker: {members: [worker], state_code: DC}
+      owner: {members: [owner], state_code: DC}
+  output:
+    # Form 4952 limits the worker to min(20,000, 0). The owner keeps
+    # mortgage interest above the $16,100 federal standard deduction.
+    dc_investment_interest_deduction: [0, 0]
+    # D.C. Code § 47-1803.04(a)(1) and (e) include overtime in the
+    # worker's itemized alternative: $0 interest + $2,000 overtime = $2,000.
+    dc_itemized_deductions: [2_000, 20_000]
+    # Only the worker adds $2,000 of overtime to the $15,000 DC standard.
+    dc_deduction_joint: [17_000, 20_000]

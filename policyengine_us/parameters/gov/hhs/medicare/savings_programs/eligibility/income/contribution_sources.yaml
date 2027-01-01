@@ -3,7 +3,7 @@ values:
   # Same start as the SSI unearned income source list these come from.
   1975-01-01:
     - alimony_income
-    - child_support_received
+    - ssi_child_support_income
     - financial_assistance
 metadata:
   unit: list

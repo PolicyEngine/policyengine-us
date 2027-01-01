@@ -12,10 +12,186 @@
     oh_joint_filing_credit_eligible: true
     oh_joint_filing_credit_potential: 3
   output:
-    oh_eitc: 80
-    oh_cdcc: 20
-    oh_senior_citizen_credit: 0
-    oh_retirement_credit: 0
+    # R.C. 5747.98: 100 - 20 - 30 - 40 - 5 - 3 leaves 2 for EITC.
+    oh_retirement_credit: 20
+    oh_senior_citizen_credit: 30
+    oh_cdcc: 40
+    oh_exemption_credit: 5
+    oh_joint_filing_credit: 3
+    oh_eitc: 2
     oh_non_public_school_credits: 0
-    oh_exemption_credit: 0
-    oh_joint_filing_credit: 0
+    oh_non_refundable_credits: 100
+
+- name: Ohio joint filing credit reduces the EITC available to a working couple
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income: 30_000
+      parent2:
+        age: 35
+        employment_income: 6_000
+      child1:
+        age: 4
+      child2:
+        age: 2
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+        childcare_expenses: 4_000
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: OH
+  output:
+    # Schedule lines 11-13: 370.32 - 170 - 80 = 120.32.
+    # Joint credit = 15% x 120.32. EITC = min(1,686.18, 120.32 - 18.05).
+    oh_income_tax_before_non_refundable_credits: 370.32
+    oh_cdcc: 170
+    oh_exemption_credit: 80
+    oh_tax_before_joint_filing_credit: 120.32
+    oh_joint_filing_credit: 18.05
+    oh_eitc_potential: 1_686.18
+    oh_eitc: 102.27
+    taxsim_state_eitc: 102.27
+    state_eitc: 102.27
+    oh_non_refundable_credits: 370.32
+    oh_income_tax: 0
+
+- name: School credit uses the balance after joint filing and earned income credits
+  period: 2024
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 100
+    oh_exemption_credit_potential: 0
+    oh_joint_filing_credit_eligible: true
+    oh_joint_filing_credit_potential: 10
+    oh_eitc_potential: 80
+    oh_non_public_school_credits_potential: 30
+  output:
+    # School credit = min(30, 100 - 10 - 80).
+    oh_joint_filing_credit: 10
+    oh_eitc: 80
+    oh_non_public_school_credits: 10
+    oh_non_refundable_credits: 100
+    oh_income_tax: 0
+
+- name: School credit exhausts liability before adoption in 2022
+  period: 2022
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 100
+    oh_exemption_credit_potential: 0
+    oh_joint_filing_credit_eligible: true
+    oh_joint_filing_credit_potential: 10
+    oh_eitc_potential: 80
+    oh_non_public_school_credits_potential: 30
+    oh_adoption_credit: 20
+  output:
+    # 10 + 80 + 10 = 100. None of the raw 20 adoption credit applies.
+    oh_joint_filing_credit: 10
+    oh_eitc: 80
+    oh_non_public_school_credits: 10
+    oh_adoption_credit: 20
+    oh_non_refundable_credits: 100
+    oh_income_tax: 0
+
+- name: Adoption fills only the last ten dollars of liability in 2022
+  period: 2022
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 90
+    oh_exemption_credit_potential: 0
+    oh_eitc_potential: 80
+    oh_adoption_credit: 20
+  output:
+    # Aggregate = 80 + min(20, 90 - 80), leaving the raw credit intact.
+    oh_eitc: 80
+    oh_adoption_credit: 20
+    oh_non_refundable_credits: 90
+    oh_income_tax: 0
+
+- name: The same raw adoption amount is outside the 2023 aggregate
+  period: 2023
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 90
+    oh_exemption_credit_potential: 0
+    oh_eitc_potential: 80
+    oh_adoption_credit: 20
+  output:
+    # Only EITC applies, leaving 90 - 80 = 10 in tax.
+    oh_eitc: 80
+    oh_non_refundable_credits: 80
+    oh_income_tax: 10
+
+- name: Zero liability precludes even the first nonrefundable credit
+  period: 2024
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 0
+    oh_retirement_credit_potential: 20
+    oh_eitc_potential: 80
+  output:
+    # Both credits are capped at zero.
+    oh_retirement_credit: 0
+    oh_eitc: 0
+    oh_non_refundable_credits: 0
+    oh_income_tax: 0
+
+- name: Retirement and senior credits exactly exhaust liability before care
+  period: 2021
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 50
+    oh_retirement_credit_potential: 20
+    oh_senior_citizen_credit_potential: 30
+    oh_cdcc_potential: 40
+    oh_eitc_potential: 80
+  output:
+    # 50 - 20 - 30 = 0 before care and EITC.
+    oh_retirement_credit: 20
+    oh_senior_citizen_credit: 30
+    oh_cdcc: 0
+    oh_eitc: 0
+    oh_non_refundable_credits: 50
+    oh_income_tax: 0
+
+- name: Unrelated Ohio filers cap senior credits against their own remaining tax
+  period: 2024
+  input:
+    people:
+      first:
+        age: 70
+      second:
+        age: 70
+    tax_units:
+      first_return:
+        members: [first]
+        oh_income_tax_before_non_refundable_credits: 25
+        oh_retirement_credit_potential: 20
+        oh_senior_citizen_credit_potential: 30
+        oh_exemption_credit_potential: 0
+      second_return:
+        members: [second]
+        oh_income_tax_before_non_refundable_credits: 100
+        oh_senior_citizen_credit_potential: 30
+        oh_exemption_credit_potential: 0
+    households:
+      first_home:
+        members: [first]
+        state_code: OH
+      second_home:
+        members: [second]
+        state_code: OH
+  output:
+    # First: 25 - 20 leaves 5 for senior credit. Second: 100 - 30 = 70.
+    oh_retirement_credit: [20, 0]
+    oh_senior_citizen_credit: [5, 30]
+    oh_non_refundable_credits: [25, 30]
+    oh_income_tax: [0, 70]

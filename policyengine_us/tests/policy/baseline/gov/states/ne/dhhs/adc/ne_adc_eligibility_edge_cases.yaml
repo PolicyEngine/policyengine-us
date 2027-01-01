@@ -82,12 +82,12 @@
       2026-04: false
       2026-05: true
       2026-06: true
-    # Two grant members receive $897 × 55% = $493.35, paid as $493, from May.
+    # Head, spouse and unborn child get $1,067 × 55% = $586.85, paid as $586 from May.
     ne_adc:
       2026-01: 0
       2026-04: 0
-      2026-05: 493
-      2026-06: 493
+      2026-05: 586
+      2026-06: 586
 
 - name: ADC uses the countable assets available that month
   period: 2026-01
