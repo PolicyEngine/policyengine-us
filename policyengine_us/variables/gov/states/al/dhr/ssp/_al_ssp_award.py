@@ -2,10 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applies import (
+    ssi_own_support_counts,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.al.dhr.ssp.al_ssp_non_ssi import receives_ssi
+
+QUARTERS_IN_YEAR = 4
 
 
 def _annual_cents(amount):
@@ -32,6 +37,15 @@ def _in_kind_support(person, period, parameters):
         np.float64(p.amount.individual) * p.income.ism.pmv_fbr_fraction
         + p.income.exclusions.general
     )
+    # Federal SSI shares support between spouses. Remove only support
+    # attributed to the member solely through the other spouse.
+    if np.any(sole_member) and not has_input_for_period(
+        person.simulation, "ssi_in_kind_support_and_maintenance_monthly", period
+    ):
+        own = ssi_own_support_counts(person, period, parameters)
+        spouse = _ssi_spouse_index(person, period)
+        spouse_only = (spouse >= 0) & ~own & own[np.maximum(spouse, 0)]
+        in_kind = where(sole_member & spouse_only, 0, in_kind)
     return where(sole_member, min_(in_kind, cap), in_kind)
 
 
@@ -42,7 +56,8 @@ def _in_kind_cents(person, period, parameters):
 def _income_cents(person, period, parameters):
     # Round each annual source before combining sources or spouses.
     year = period.this_year
-    sources = parameters(year).gov.ssa.ssi.income.sources
+    income = parameters(year).gov.ssa.ssi.income
+    sources = income.sources
 
     def cents(name):
         return _annual_cents(person(name, year))
@@ -54,6 +69,19 @@ def _income_cents(person, period, parameters):
     unearned = 0
     for name in sources.unearned:
         unearned = unearned + cents(name)
+    # DHR 12225(E) and (G) count interest and dividends. 12205(C)(2) leaves
+    # out amounts received once a quarter of $20 or less a month, 4 x $20 a
+    # year, and 12230(D)(8) leaves out less than a dollar a month. The entries
+    # don't show how often a source pays, so a year's total up to $80 stays out.
+    investment = 0
+    for name in income.exclusions.unearned_sources:
+        investment = investment + cents(name)
+    limit = (
+        parameters(period).gov.states.al.dhr.ssp.infrequent_unearned_income_limit
+        * QUARTERS_IN_YEAR
+        * 100
+    )
+    unearned = unearned + where(investment > limit, investment, 0)
 
     # Core fills omitted rows of a supplied total with zero. Keep those
     # people's source budgets, including annual cents at the strict limits.
