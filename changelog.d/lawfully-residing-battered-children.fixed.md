@@ -1,0 +1,1 @@
+Count qualified battered noncitizens and people with T status or a prima facie T application for Medicaid and CHIP after the five-year wait through September 2026 and without the wait where states cover lawfully residing children or pregnant people. This can also increase Medicare premium assistance and Lifeline benefits and reduce below-poverty premium tax credits through 2025.
