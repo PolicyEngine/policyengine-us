@@ -749,3 +749,220 @@
       home: {members: [a, b, child], state_code: NH}
   # 1449 < 1491 in every month. Pay 12 x 994 and 12 x 27.
   output: {people: {child: {ssi: 11928, nh_ssp: 324}}}
+
+# 416.1165(g)(7) deems nothing from the month after the 18th birthday on.
+# Until then (6800 - 85) / 2 - 1491 - 20 = 1846.50 > 994, so nothing is paid.
+- name: Lower earner claims a child who turns 18 in March
+  period: 2026
+  input: &birthday
+    <<: *home
+    people: &march_family
+      a: &lower {<<: *a, employment_income: 21600}
+      b: *away
+      child: &march_child
+        <<: *child
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+  # April to December pay 9 x 994.
+  output: {people: {child: {ssi: 8946}}}
+
+- name: Higher earner claims a child who turns 18 in March
+  period: 2026
+  input:
+    <<: *birthday
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b, child]}
+  # Neither income counts from April on. Pay 9 x 994.
+  output: {people: {child: {ssi: 8946}}}
+
+- name: Child who turns 18 in November on separate returns
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: &november_child
+        <<: *child
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18
+          2026-12: 18
+  # Only December pays 994.
+  output: {people: {child: {ssi: 994}}}
+
+- name: Only the month of the 18th birthday entered
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: {<<: *child, age: 17, monthly_age: {2026-03: 18}}
+  # The later months without an entry don't start the deeming again.
+  output: {people: {child: {ssi: 8946}}}
+
+- name: Yearly age 17 without monthly ages
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: {<<: *child, age: 17}
+  # A child all year. 1846.50 > 994 in every month.
+  output: {people: {child: {ssi: 0}}}
+
+- name: Yearly age 18 without monthly ages
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: {<<: *child, age: 18}
+  # An adult all year. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: March birthday before a November birthday in another home
+  period: 2026
+  input:
+    people:
+      <<: *march_family
+      c: *lower
+      d: *away
+      other: *november_child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  # 9 x 994 and 1 x 994, as for each home alone.
+  output: {people: {child: {ssi: 8946}, other: {ssi: 994}}}
+
+- name: March birthday after a November birthday in another home
+  period: 2026
+  input:
+    people:
+      a: *lower
+      b: *away
+      child: *november_child
+      c: *lower
+      d: *away
+      other: *march_child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  output: {people: {child: {ssi: 994}, other: {ssi: 8946}}}
+
+# If one home enters the calculated age_in_month, Core stores 0 for the other.
+- name: March birthday before a home that enters the calculated monthly age
+  period: 2026
+  input:
+    people:
+      <<: *march_family
+      c: *earning_a
+      d: *earning_b
+      other: &entered_age
+        <<: *child
+        age_in_month: &age_10
+          2026-01: 10
+          2026-02: 10
+          2026-03: 10
+          2026-04: 10
+          2026-05: 10
+          2026-06: 10
+          2026-07: 10
+          2026-08: 10
+          2026-09: 10
+          2026-10: 10
+          2026-11: 10
+          2026-12: 10
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  # 9 x 994 and 12 x 547.50, as for each home alone.
+  output: {people: {child: {ssi: 8946}, other: {ssi: 6570}}}
+
+- name: March birthday after a home that enters the calculated monthly age
+  period: 2026
+  input:
+    people:
+      a: *earning_a
+      b: *earning_b
+      child: *entered_age
+      c: *lower
+      d: *away
+      other: *march_child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  output: {people: {child: {ssi: 6570}, other: {ssi: 8946}}}
+
+- name: Older of two blind siblings turns 18 in March
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *split
+    people:
+      <<: *earners
+      child: *march_child
+      brother: *blind
+  # Until March each bears (1957.50 - 1491) / 2 - 20 = 213.25. From April on
+  # the younger bears 466.50 - 20 = 446.50 alone. The older gets
+  # 3 x 780.75 + 9 x 994, the younger 3 x 780.75 + 9 x 547.50.
+  output: {people: {child: {ssi: 11288.25}, brother: {ssi: 7269.75}}}
+
+- name: Missouri Medicaid after the 18th birthday
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people: &missouri_earners
+      a: {<<: *a, employment_income: 48000}
+      b: {<<: *b, employment_income: 30000}
+      child: *march_child
+    households:
+      home: {members: [a, b, child], state_code: MO}
+  # (6500 - 85) / 2 - 1491 = 1716.50 a month until March, then nothing.
+  output:
+    people:
+      child:
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 5149.50
+
+# Missouri reads the birth month, so a yearly age of 18 counts to June.
+- name: Missouri Medicaid for an older sibling with a June birth month
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *split
+    people:
+      <<: *missouri_earners
+      child: {<<: *child, age: 18, social_security_birth_month: 6}
+      brother: *blind
+    households:
+      home: {members: [a, b, child, brother], state_code: MO}
+  # 1716.50 / 2 = 858.25 each until June, then 1716.50 for the younger.
+  output:
+    people:
+      child:
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 5149.50
+      brother:
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 15448.50

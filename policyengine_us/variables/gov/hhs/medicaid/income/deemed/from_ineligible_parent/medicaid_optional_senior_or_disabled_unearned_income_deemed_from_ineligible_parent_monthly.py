@@ -28,6 +28,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_is_married,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
+    _deeming_ended,
     _spouse_filing_elsewhere,
     _with_spouse_unit,
 )
@@ -86,6 +87,9 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person, period, ineligible_parent
         )
         spouse_files_elsewhere = spouse_files_elsewhere & ~virginia
+        eligible_child = eligible_child & ~_deeming_ended(
+            person, period, spouse_files_elsewhere
+        )
         earned = ssi_earned_in_month(person, period)
         # A state that counts the interest and dividends SSI excludes counts
         # a parent's too. Connecticut deems "the deemor's gross unearned

@@ -1,0 +1,9 @@
+description: Minnesota adds this share of the original student loan amount to interest in limiting the credit.
+values:
+  2017-01-01: 0.1
+metadata:
+  unit: /1
+  label: Minnesota student loan credit original loan rate
+  reference:
+    - title: Minnesota Statutes 290.0682, subd. 2(b)(3)
+      href: https://www.revisor.mn.gov/statutes/cite/290.0682#stat.290.0682.2

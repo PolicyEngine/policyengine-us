@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -98,6 +101,26 @@ def _spouse_filing_elsewhere(person, period, ineligible_parent):
         & (tax_unit[safe_spouse] != tax_unit)
     )
     return safe_spouse, elsewhere
+
+
+def _deeming_ended(person, period, elsewhere):
+    """Children of a pool from two returns who turned 18 in an earlier month.
+
+    20 CFR 416.1165(g)(7): "In the month following the month in which you
+    attain age 18 and thereafter, we do not deem your ineligible parent's
+    income to you". So neither parent's income counts from then on. A child
+    without monthly ages keeps the yearly age, and so does a child whose
+    parents' income comes from one return.
+    """
+    child = person.tax_unit.any(elsewhere) & person("is_child", period.this_year)
+    if not np.any(child):
+        return child
+    adult = person.filled_array(False)
+    month = period.last_month
+    while month.start.year == period.start.year:
+        adult = adult | (each_age_in_month(person, month) >= 18)
+        month = month.last_month
+    return child & adult
 
 
 def _with_spouse_unit(person, safe_spouse, elsewhere, unit_values):

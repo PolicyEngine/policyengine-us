@@ -59,3 +59,130 @@
         state_code: CA
   output:
     ca_additions: 0
+
+# Schedule CA (540), Part I, line 2a.
+- name: Case 4, California includes receipts after a federal repeal election.
+  period: 2024
+  input:
+    state_code: CA
+    age: 59
+    employment_income: 52_000
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_income: 30_000
+  output:
+    adjusted_gross_income: 52_000
+    ca_federal_agi: 52_000
+    ca_additions: 30_000
+    ca_agi: 82_000
+
+- name: Case 5, an unmodified 2018 agreement is already in federal AGI.
+  period: 2024
+  input:
+    state_code: CA
+    age: 59
+    employment_income: 52_000
+    divorce_year: 2018
+    alimony_income: 30_000
+  output:
+    adjusted_gross_income: 82_000
+    ca_additions: 0
+    ca_agi: 82_000
+
+- name: Case 6, a 2020 agreement needs no election in 2025.
+  period: 2025
+  input:
+    state_code: CA
+    age: 59
+    employment_income: 52_000
+    divorce_year: 2020
+    alimony_income: 30_000
+    ca_alimony_agreement_modified_after_2025: "YES"
+  output:
+    adjusted_gross_income: 52_000
+    ca_additions: 30_000
+    ca_agi: 82_000
+
+- name: Case 7, only an explicitly unchanged older agreement adds receipts in 2026.
+  period: 2026
+  input:
+    people:
+      unchanged:
+        age: 59
+        employment_income: 52_000
+        divorce_year: 2020
+        alimony_income: 30_000
+        ca_alimony_agreement_modified_after_2025: "NO"
+      changed:
+        age: 59
+        employment_income: 52_000
+        divorce_year: 2020
+        alimony_income: 30_000
+        ca_alimony_agreement_modified_after_2025: "YES"
+      blank:
+        age: 59
+        employment_income: 52_000
+        divorce_year: 2020
+        alimony_income: 30_000
+      unknown:
+        age: 59
+        employment_income: 52_000
+        divorce_year: 2020
+        alimony_income: 30_000
+        ca_alimony_agreement_modified_after_2025: UNSPECIFIED
+      recent:
+        age: 59
+        employment_income: 52_000
+        divorce_year: 2026
+        alimony_income: 30_000
+    tax_units:
+      unit1: {members: [unchanged]}
+      unit2: {members: [changed]}
+      unit3: {members: [blank]}
+      unit4: {members: [unknown]}
+      unit5: {members: [recent]}
+    families:
+      family1: {members: [unchanged]}
+      family2: {members: [changed]}
+      family3: {members: [blank]}
+      family4: {members: [unknown]}
+      family5: {members: [recent]}
+    households:
+      home1: {members: [unchanged], state_code: CA}
+      home2: {members: [changed], state_code: CA}
+      home3: {members: [blank], state_code: CA}
+      home4: {members: [unknown], state_code: CA}
+      home5: {members: [recent], state_code: CA}
+  output:
+    adjusted_gross_income: [52_000, 52_000, 52_000, 52_000, 52_000]
+    ca_additions: [30_000, 0, 0, 0, 0]
+    ca_agi: [82_000, 52_000, 52_000, 52_000, 52_000]
+
+- name: Case 8, a dependent reports alimony on their own return.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 59
+        employment_income: 52_000
+      student:
+        age: 23
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_full_time_student: true
+        divorce_year: 2024
+        alimony_income: 30_000
+    tax_units:
+      unit:
+        members: [parent, student]
+    marital_units:
+      parent: {members: [parent]}
+      student: {members: [student]}
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    adjusted_gross_income: 52_000
+    ca_additions: 0
+    ca_agi: 52_000

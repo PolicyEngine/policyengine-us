@@ -27,3 +27,57 @@
     state_code: MD
   output:
     md_refundable_cdcc: 0
+
+# 2026 Resident Booklet, Worksheet 21B:
+# https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2026/resident-booklet.pdf#page=27
+- name: 2026 single filer at the $62,900 limit gets the refund
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 62_900
+    cdcc: 1_000
+    md_income_tax_before_credits: 10
+    state_code: MD
+  output:
+    # 17 steps of $2,000 above $30,000: $1,000 x 0.2656 - $10 of tax.
+    md_refundable_cdcc: 255.6
+
+- name: 2026 single filer one dollar above the limit gets no refund
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 62_901
+    cdcc: 1_000
+    md_income_tax_before_credits: 10
+    state_code: MD
+  output:
+    # Worksheet 21B stops above $62,900.
+    md_refundable_cdcc: 0
+
+- name: 2026 joint filers at the $94,350 limit get the refund
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: JOINT
+    adjusted_gross_income: 94_350
+    cdcc: 1_000
+    md_income_tax_before_credits: 10
+    state_code: MD
+  output:
+    # 15 steps of $3,000 above $50,000: $1,000 x 32% x 0.85 - $10 of tax.
+    md_refundable_cdcc: 262
+
+- name: 2026 joint filers one dollar above the limit get no refund
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: JOINT
+    adjusted_gross_income: 94_351
+    cdcc: 1_000
+    md_income_tax_before_credits: 10
+    state_code: MD
+  output:
+    # Worksheet 21B stops above $94,350.
+    md_refundable_cdcc: 0

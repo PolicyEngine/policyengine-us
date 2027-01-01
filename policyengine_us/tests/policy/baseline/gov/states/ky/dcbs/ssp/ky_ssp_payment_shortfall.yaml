@@ -48,7 +48,7 @@
       2026-02: [false, false]
       2026-03: [false, false]
 
-- name: PCH standard starts in January 2026
+- name: Personal care home standard increases in January 2026
   period: 2026-01
   input:
     age: {2025: 70, 2026: 70}
@@ -56,8 +56,8 @@
     ky_ssp_category: {2025-12: PCH, 2026-01: PCH}
     ssi: {2025-12: 994, 2026-01: 994}
   output:
-    # Existing schedule before MS 1200 is zero. January pays $1,610 - $994.
-    ky_ssp: {2025-12: 0, 2026-01: 616}
+    # MS 1200(A)(1). Subtract the same $994 from $1,583 and $1,610.
+    ky_ssp: {2025-12: 589, 2026-01: 616}
 
 - name: Same-home couples split their combined shortfall in every month
   period: 2026-02

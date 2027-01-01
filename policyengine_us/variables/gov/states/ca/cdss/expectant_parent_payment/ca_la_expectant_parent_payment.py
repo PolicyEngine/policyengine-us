@@ -18,5 +18,5 @@ class ca_la_expectant_parent_payment(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.cdss.expectant_parent_payment.amount
-        is_in_group_home = is_residential(person, period, parameters)
+        is_in_group_home = is_residential(person, period, parameters, infant=False)
         return where(is_in_group_home, p.group_home, p.base)

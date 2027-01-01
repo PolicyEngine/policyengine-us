@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import credit_exclusion
 
 
 class ny_dependent_care_addback(Variable):
@@ -17,7 +18,7 @@ class ny_dependent_care_addback(Variable):
     def formula_2021(tax_unit, period, parameters):
         # IT-558 A-022 reverses only the temporary section 129(a)(2)(D)
         # increase. Section 129(a)(2)(C) still governs marital status.
-        exclusion = tax_unit("dependent_care_assistance_exclusion", period)
+        exclusion = credit_exclusion(tax_unit, period, parameters)
         caps = parameters(
             period.last_year
         ).gov.irs.gross_income.dependent_care_assistance_programs.reduction_amount
