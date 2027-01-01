@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
     income_is_in_case,
+)
+from policyengine_us.variables.gov.hhs.tanf.cash.income._military_pension import (
+    counted_military_pension,
 )
 
 
@@ -11,6 +15,37 @@ def _farm_rent(person, year):
         return rent
     parent = person("is_tax_unit_head_or_spouse", year)
     return where(parent & income_is_in_case(person, year), rent, 0)
+
+
+def is_clear_member(person, year):
+    """Include minors, the head and spouse. Others keep the earlier result.
+
+    If the spouse could be a grown child, the whole home keeps that result.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    maybe_grown_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    # LAC 67:III.1229(G) leaves out the income of disqualified alien siblings.
+    child = (age < 18) & person("is_citizen_or_legal_immigrant", year)
+    member = child | head | spouse
+    return member & ~home.any(maybe_grown_child)
+
+
+def fitap_military_pension(person, period):
+    """Each person's yearly military pension that counts in the filing unit.
+
+    This test decides about pensions and income_is_in_case about farm rent. They
+    differ for months on SSI, for relatives and for a spouse who may be a child.
+    """
+    yearly = counted_military_pension(person, period)
+    if not np.any(yearly > 0):
+        return yearly
+    # C-120-FITAP: an adult who isn't a child's parent can be outside the unit.
+    outside = person("la_fitap_outside_filing_unit", period)
+    return where(is_clear_member(person, period.this_year) & ~outside, yearly, 0)
 
 
 class la_fitap_countable_income(Variable):
@@ -39,8 +74,9 @@ class la_fitap_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
+        pension = spm_unit.sum(fitap_military_pension(person, period)) / MONTHS_IN_YEAR
         p = parameters(period).gov
-        income = add(
+        income = pension + add(
             spm_unit,
             period,
             ["la_fitap_earned_income_after_disregard", "tanf_gross_unearned_income"],
@@ -106,4 +142,4 @@ class la_fitap_countable_income(Variable):
             + farm_rent
             + where(all_children_included, adult_support, 0)
         )
-        return where(applies, countable, previous)
+        return where(applies, countable + pension, previous)

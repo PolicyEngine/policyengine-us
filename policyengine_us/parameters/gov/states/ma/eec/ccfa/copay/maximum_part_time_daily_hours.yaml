@@ -1,11 +1,11 @@
-description: Massachusetts charges the half-day parent fee for care of at most this many hours per day under the Child Care Financial Assistance program.
+description: Massachusetts uses this maximum daily duration to estimate part-time care for the Child Care Financial Assistance parent fee when no authorization applies.
 
 # The 2022 guide sets the half-day parent fee at 6 or fewer hours per day. No
 # fee-side source restates an hour boundary after that. The 2024-07-01 value is
 # an assumption: it follows the FY2025 rate sheet's part-time definition for
-# reimbursement, so that a child is not part time for payment and full time
-# for the fee. The May 2026 consolidated policies tie the half fee to a
-# part-time authorization instead, which the model does not track:
+# reimbursement. Under the May 2026 consolidated policies, a part-time
+# authorization determines the half fee. Only when authorization is
+# NOT_STATED does the model still use this daily limit:
 # https://www.mass.gov/doc/eec-ccfa-2026-04-income-eligible-consolidated-policies-may-6-2026/download#page=46
 # Keep these values in step with the second threshold of
 # reimbursement_rates/amount_ratio.yaml.

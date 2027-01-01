@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
+from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
+    msa_couple_total,
 )
 
 
@@ -29,6 +29,6 @@ class mn_msa_resource_eligible(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         countable_resources = person("ssi_countable_resources", period.this_year)
         unit_resources = round_to_cents(
-            _ssi_couple_total(person, period.this_year, countable_resources)
+            msa_couple_total(person, period.this_year, countable_resources)
         )
         return receives_ssi | (unit_resources <= p.asset_limit.non_ssi_track)

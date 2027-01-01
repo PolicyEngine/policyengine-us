@@ -1,4 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.tax.income._separate_filers import (
+    separate_filer_carries_loss,
+)
+
+
+def _not_single_or_disqualified(tax_unit, period):
+    filing_status = tax_unit("filing_status", period)
+    nonsingle = filing_status != filing_status.possible_values.SINGLE
+    disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
+    return nonsingle & ~disqualified
 
 
 class ia_alternate_tax_eligible(Variable):
@@ -15,10 +25,13 @@ class ia_alternate_tax_eligible(Variable):
         # benefit a claimed dependent loses when the claimant's income is high.
         "https://www.legis.iowa.gov/docs/code/2024/422.5.pdf#page=1",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
-        filing_status = tax_unit("filing_status", period)
-        nonsingle = filing_status != filing_status.possible_values.SINGLE
-        disqualified = tax_unit("ia_claimed_filer_income_disqualified", period)
-        return nonsingle & ~disqualified
+        return _not_single_or_disqualified(tax_unit, period)
+
+    def formula_2023(tax_unit, period, parameters):
+        eligible = _not_single_or_disqualified(tax_unit, period)
+        # Iowa Code 422.5(2)(b) and (3)(b): an election by either spouse to
+        # carry a net operating loss bars both separate returns.
+        return eligible & ~separate_filer_carries_loss(tax_unit, period)
