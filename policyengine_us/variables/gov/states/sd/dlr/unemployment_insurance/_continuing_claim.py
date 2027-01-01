@@ -20,10 +20,10 @@ def has_earlier_benefit_year(person, period):
 def continues_last_years_claim(person, period):
     """Return whether each claim began earlier and last year's inputs describe it.
 
-    They need last year's start day and weeks out of work (is_last_years_claim). If they
-    leave out an earlier benefit year that this year's inputs have, they describe the
-    claim as one that can't lose wages, and its benefit last year could be too high. So
-    they don't count then.
+    They need last year's start day and weeks out of work (is_last_years_claim). A
+    claimant who falls short of the four-times test can lose wages. If last year's inputs
+    then leave out the earlier benefit year, they still hold those wages, and last year's
+    benefit is too high. So they don't count.
     """
     same_claim = is_last_years_claim(
         person, period, LONGEST_BENEFIT_YEAR_DAYS, is_entered=has_weeks_entered
@@ -33,7 +33,8 @@ def continues_last_years_claim(person, period):
     left_out = has_earlier_benefit_year(person, period) & ~has_earlier_benefit_year(
         person, period.last_year
     )
-    return same_claim & ~left_out
+    loses_wages = ~person("sd_ui_meets_requalifying_test", period)
+    return same_claim & ~(left_out & loses_wages)
 
 
 def had_payable_week_last_year(person, period, waiting_weeks):
