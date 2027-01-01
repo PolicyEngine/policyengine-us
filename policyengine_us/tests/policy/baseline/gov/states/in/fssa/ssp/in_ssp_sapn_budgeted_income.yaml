@@ -183,3 +183,89 @@
     ssi: [30, 30, 30]
     in_ssp_sapn_budgeted_income: [30, 40, 40]
     in_ssp: [22, 12, 12]
+
+- name: Case 8, a business loss leaves wages in the budget and net profit counts before SSI's deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 120
+        farm_operations_income: -1_200
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        employment_income: 120
+        self_employment_income: 1_200
+        farm_operations_income: -1_200
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person3:
+        age: 70
+        self_employment_income: 120
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: IN}
+      household2: {members: [person2], state_code: IN}
+      household3: {members: [person3], state_code: IN}
+  output:
+    # Each person has $30 SSI and $10 a month that counts, so $52 - $40 = $12.
+    # Medicaid Policy Manual 3410.15.00 keeps the first person's loss off the
+    # wages, which would otherwise leave $22. The second person's two
+    # businesses net to $0. SSI takes 7.65% off the third person's profit,
+    # which would leave $30 + $9.24 and pay $13.
+    ssi: [30, 30, 30]
+    in_ssp_sapn_budgeted_income: [40, 40, 40]
+    in_ssp: [12, 12, 12]
+
+- name: Case 9, each facility spouse's budget holds only that spouse's own income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        farm_operations_income: -480
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        employment_income: 240
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person3:
+        age: 70
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person4:
+        age: 70
+        pension_income: 480
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple1: {members: [person1, person2]}
+      couple2: {members: [person3, person4]}
+    tax_units:
+      couple1: {members: [person1, person2]}
+      couple2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: IN}
+      household2: {members: [person3, person4], state_code: IN}
+  output:
+    # Each couple gets SSI's $60 less what it counts. The first couple's farm
+    # loss takes up the wages for SSI, so each gets $30. Indiana keeps that
+    # loss off the other spouse's $20 of wages. SSI counts $40 - $20 = $20 of
+    # the second couple's pension, so each gets $20. The spouse without income
+    # has only that $20, not half of what SSI counts for the couple.
+    ssi: [30, 30, 20, 20]
+    in_ssp_sapn_budgeted_income: [30, 50, 20, 60]

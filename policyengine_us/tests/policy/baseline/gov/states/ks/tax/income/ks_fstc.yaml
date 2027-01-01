@@ -702,3 +702,183 @@
     # The filer stays claimable, so no own exemption (IRC 151(d)(2)):
     # 0 filers + 1 child under 18 = 1; 1 x $125.
     ks_fstc_potential: 125
+
+# 2022 K-40, page 17, question B: either spouse must have been born
+# before January 1, 1967 to qualify by age. Two exemptions x $125 = $250.
+- name: Kansas joint filers aged 40 and 55 at year-end
+  period: 2022
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 55
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: KS
+  output:
+    ks_fstc_potential: 0
+
+- name: Kansas joint filers aged 55 and 40 at year-end
+  period: 2022
+  input:
+    people:
+      head:
+        age: 55
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: KS
+  output:
+    ks_fstc_potential: 0
+
+- name: Kansas joint filers aged 40 and 56 at year-end
+  period: 2022
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 56
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: KS
+  output:
+    ks_fstc_potential: 250
+
+- name: Kansas joint filers aged 56 and 40 at year-end
+  period: 2022
+  input:
+    people:
+      head:
+        age: 56
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: KS
+  output:
+    ks_fstc_potential: 250
+
+- name: Blind and disabled filers each qualify at 55 while a third filer does not
+  period: 2022
+  input:
+    people:
+      blind:
+        age: 55
+        employment_income: 20_000
+      disabled:
+        age: 55
+        employment_income: 20_000
+      other:
+        age: 55
+        employment_income: 20_000
+    tax_units:
+      first:
+        members: [blind]
+        filing_status: SINGLE
+        blind_head: true
+      second:
+        members: [disabled]
+        filing_status: SINGLE
+        head_is_disabled: true
+      third:
+        members: [other]
+        filing_status: SINGLE
+    households:
+      first:
+        members: [blind]
+        state_code: KS
+      second:
+        members: [disabled]
+        state_code: KS
+      third:
+        members: [other]
+        state_code: KS
+  output:
+    ks_fstc_potential: [125, 125, 0]
+
+# Single filer with one exemption. ($20,000 - $3,500 - $2,250) x 3.1%
+# = $441.75. Only the filer born in 1966 gets $125, leaving $316.75.
+- name: Kansas resident buying food in Kansas born in 1968 (age 54)
+  period: 2022
+  input:
+    state_code: KS
+    filing_status: SINGLE
+    age: 54
+    employment_income: 20_000
+  output:
+    birth_year: 1968
+    ks_income_tax_before_credits: 441.75
+    ks_fstc_potential: 0
+    ks_fstc: 0
+    ks_income_tax: 441.75
+
+- name: Kansas resident buying food in Kansas born in 1967 (age 55)
+  period: 2022
+  input:
+    state_code: KS
+    filing_status: SINGLE
+    age: 55
+    employment_income: 20_000
+  output:
+    birth_year: 1967
+    ks_income_tax_before_credits: 441.75
+    ks_fstc_potential: 0
+    ks_fstc: 0
+    ks_income_tax: 441.75
+
+- name: Kansas resident buying food in Kansas born in 1966 (age 56)
+  period: 2022
+  input:
+    state_code: KS
+    filing_status: SINGLE
+    age: 56
+    employment_income: 20_000
+  output:
+    birth_year: 1966
+    ks_income_tax_before_credits: 441.75
+    ks_fstc_potential: 125
+    ks_fstc: 125
+    ks_income_tax: 316.75

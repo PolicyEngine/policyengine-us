@@ -1,0 +1,23 @@
+description: These states limit universal free school meals or universal free school breakfasts to public schools.
+values:
+  0000-01-01: []
+  2022-07-01: [CA]
+  2023-07-01: [CA, CO]
+  2025-07-01: [AR, CA, CO, DE]
+  2026-07-01: [AR, CA, CO, DE, SC]
+
+metadata:
+  unit: list
+  period: year
+  label: States with universal free meals or breakfasts in public schools only
+  reference:
+    - title: "California Education Code § 49501.5, Assembly Education Committee analysis of AB 1178 #page 2-3"
+      href: https://aedn.assembly.ca.gov/sites/aedn.assembly.ca.gov/files/AB%201178%20%28Luz%20Rivas%29.pdf#page=2
+    - title: Colorado HB22-1414 - Healthy Meals For All Public School Students
+      href: https://leg.colorado.gov/bills/hb22-1414
+    - title: Arkansas Act 123 of 2025, § 6-18-722(f)(1)
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2FACT123.pdf#page=2
+    - title: Delaware 14 Del. C. § 4137C(b), 85 Del. Laws c. 110
+      href: https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=650776#page=1
+    - title: South Carolina 2026-27 Appropriations Act, Part IB, proviso 1.103(B)
+      href: https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1b.htm#s1

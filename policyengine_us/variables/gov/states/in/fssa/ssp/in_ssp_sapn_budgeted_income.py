@@ -1,6 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    supplied_budget_value,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_earned_income_before_nese_deduction,
+    ssi_self_employment_net,
 )
 
 
@@ -14,13 +21,17 @@ class in_ssp_sapn_budgeted_income(Variable):
     reference = (
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-7-1-1",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-1.1-5",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-17",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-21",
-        # PDF pages 4, 32
+        # PDF pages 4, 12-14, 32, 35
         "https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=4",
+        "https://www.ssa.gov/OP_Home/ssact/title19/1924.htm#act-1924-b",
     )
     documentation = (
         "Includes reduced SSI and the resident's other income before SSI "
-        "eligibility disregards. When only SSI countable income is available, "
+        "eligibility disregards, never a spouse's income. Self-employment "
+        "counts as net profit before SSI's deduction from it, and a net loss "
+        "does not reduce wages. When only SSI countable income is entered, "
         "it approximates the other income. For special Medicaid deductions, "
         "such as sheltered workshop expenses or spousal allocations, supply "
         "the post-eligibility budget including SSI before the personal allowance. "
@@ -39,14 +50,23 @@ class in_ssp_sapn_budgeted_income(Variable):
         month_unearned = person("medicaid_ltss_reported_gross_unearned_income", period)
         earned_entered = month_earned >= 0
         unearned_entered = month_unearned >= 0
-        # 405 IAC 2-3-21(1) restores income disregarded for eligibility.
+        # 405 IAC 2-3-21(1) restores income disregarded for eligibility. PM
+        # 3410.15.00 budgets net profit, and a business loss "cannot be used to
+        # offset or reduce other, non-self-employment income (i.e. wages)".
+        year = period.this_year
+        profit = ssi_self_employment_net(
+            person, year, parameters(period).gov.ssa.ssi.income.sources
+        )
+        annual_earned = ssi_earned_income_before_nese_deduction(
+            person, year, parameters
+        ) + max_(-profit, 0)
         earned = where(
             earned_entered,
             month_earned,
-            max_(person("ssi_earned_income", period), 0),
+            max_(annual_earned, 0) / MONTHS_IN_YEAR,
         )
         sources = ssi_gross_unearned_sources(parameters, period)
-        annual_unearned = max_(add(person, period.this_year, sources), 0)
+        annual_unearned = max_(add(person, year, sources), 0)
         # The month's unearned entry can include SSI, which is added below.
         entry_ssi = max_(person("medicaid_ltss_ssi_income", period), 0)
         unearned = where(
@@ -63,9 +83,15 @@ class in_ssp_sapn_budgeted_income(Variable):
         aid = person("medicaid_ltss_va_aid_and_attendance_income", period)
         non_income = max_(person("medicaid_ltss_excluded_non_income", period), 0)
         excluded = min_(unearned, non_income + clip(aid, 0, aid_limit))
+        # SSI countable income stands in only when a caller enters it. The
+        # calculated amount can hold a spouse's income, which is not the
+        # resident's own (405 IAC 2-3-17(b)(1), 2-3-21(1)).
+        entered = supplied_budget_value(
+            person, period, "ssi_countable_income_monthly", "ssi_countable_income"
+        )
         other = where(
             earned_entered | unearned_entered | (gross > 0),
             gross - excluded,
-            person("ssi_countable_income_monthly", period),
+            0 if entered is None else entered,
         )
         return person("ssi", period) + max_(other, 0)

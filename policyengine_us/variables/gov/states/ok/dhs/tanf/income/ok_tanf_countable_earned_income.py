@@ -10,10 +10,24 @@ def _earnings_after_work_expense(spm_unit, period):
     )
 
 
+def program_pay(spm_unit, period):
+    if (period.start.year, period.start.month) < (2020, 7):
+        return spm_unit.filled_array(0.0)
+    person = spm_unit.members
+    member = person("ok_tanf_is_assistance_unit_member", period)
+    wages = person("ok_tanf_subsidized_employment_wages", period)
+    # A gross program-only entry cannot exceed pay left after the student
+    # exclusion and the earner's single work expense.
+    remaining = person("ok_tanf_earned_income_after_work_expense_person", period)
+    return spm_unit.sum(member * min_(max_(wages, 0), remaining))
+
+
 def ordinary_countable_earned_income(spm_unit, period, parameters):
-    # OAC 340:10-3-33(2) exempts half of the rest, whatever the earnings.
+    # OAC 340:10-3-33(2) exempts half of nonprogram pay after work expenses.
     rate = parameters(period).gov.states.ok.dhs.tanf.income.disregard.rate
-    return _earnings_after_work_expense(spm_unit, period) * (1 - rate)
+    program = program_pay(spm_unit, period)
+    other = _earnings_after_work_expense(spm_unit, period) - program
+    return program + other * (1 - rate)
 
 
 class ok_tanf_countable_earned_income(Variable):

@@ -1,0 +1,39 @@
+- name: Case 1, a manager in 2025 has the salary level the regulation states.
+  period: 2025
+  input:
+    is_executive_administrative_professional: true
+  output:
+    # $684 per week * 52 weeks
+    fsla_overtime_salary_threshold: 35_568
+
+- name: Case 2, the salary level is the same in 2026.
+  period: 2026
+  input:
+    is_executive_administrative_professional: true
+  output:
+    fsla_overtime_salary_threshold: 35_568
+
+- name: Case 3, the highly compensated level is the same in 2026.
+  period: 2026
+  input:
+    is_executive_administrative_professional: false
+  output:
+    fsla_overtime_salary_threshold: 107_432
+
+- name: Case 4, a salaried manager above the 2026 salary level is exempt.
+  period: 2026
+  input:
+    is_executive_administrative_professional: true
+    is_paid_hourly: false
+    employment_income: 37_000
+  output:
+    is_eligible_for_fsla_overtime: false
+
+- name: Case 5, a salaried manager below the 2026 salary level is not exempt.
+  period: 2026
+  input:
+    is_executive_administrative_professional: true
+    is_paid_hourly: false
+    employment_income: 35_000
+  output:
+    is_eligible_for_fsla_overtime: true
