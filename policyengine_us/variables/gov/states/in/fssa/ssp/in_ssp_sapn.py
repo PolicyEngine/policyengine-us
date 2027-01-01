@@ -31,5 +31,6 @@ class in_ssp_sapn(Variable):
         couple_budgeted = _ssi_couple_total(person, period.this_year, budgeted)
         couple_amount = clip(2 * pna - couple_budgeted, 0, p.sapn.amount.couple)
         amount = where(is_couple, couple_amount / 2, individual_amount)
-        # 405 IAC 7-1-1(c) rounds each recipient's half dollar up.
-        return np.floor(amount + 0.5)
+        # 405 IAC 7-1-1(c) rounds each recipient's half dollar up. Clear the
+        # storage error of a couple's sum first.
+        return np.floor(np.round(amount, 3) + 0.5)

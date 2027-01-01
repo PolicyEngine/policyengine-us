@@ -269,3 +269,46 @@
     # has only that $20, not half of what SSI counts for the couple.
     ssi: [30, 30, 20, 20]
     in_ssp_sapn_budgeted_income: [30, 50, 20, 60]
+
+- name: Case 10, cents from several sources add up to an exact half dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 99
+        self_employment_income: 514.90
+        farm_operations_income: -475.90
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 22.20
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person3:
+        age: 70
+        pension_income: 205.80
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      single: {members: [person1]}
+      couple: {members: [person2, person3]}
+    tax_units:
+      single: {members: [person1]}
+      couple: {members: [person2, person3]}
+    households:
+      household1: {members: [person1], state_code: IN}
+      household2: {members: [person2, person3], state_code: IN}
+  output:
+    # $99 + $514.90 - $475.90 = $138 a year, or $11.50 a month. $52 - $30 -
+    # $11.50 = $10.50, which 405 IAC 7-1-1(c) rounds up to $11. The couple's
+    # pensions are $1.85 and $17.15 a month. ($104 - $60 - $19) / 2 = $12.50
+    # each, which rounds up to $13.
+    ssi: [30, 30, 30]
+    in_ssp_sapn_budgeted_income: [41.50, 31.85, 47.15]
+    in_ssp: [11, 13, 13]

@@ -94,4 +94,6 @@ class in_ssp_sapn_budgeted_income(Variable):
             gross - excluded,
             0 if entered is None else entered,
         )
-        return person("ssi", period) + max_(other, 0)
+        # Count whole cents, so that storage error cannot tip the half-dollar
+        # rounding in 405 IAC 7-1-1(c).
+        return np.round(person("ssi", period) + max_(other, 0), 2)
