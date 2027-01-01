@@ -35,20 +35,20 @@ class medicaid_home_equity_limit_family_exception(Variable):
         related = person("is_related_to_head_or_spouse", period) & qualifying
         has_related_child = person.household.sum(related) > related
         has_own_child = linked_child_count(person, period, qualifying) > 0
-        # A count alone establishes the exception only if every possible
-        # unlinked child in the home qualifies.
-        unnamed = person("own_children_in_household", period) > linked_child_count(
+        # The remaining count must include a qualifying child if it exceeds
+        # the number of possible unlinked children who do not qualify.
+        unnamed = person("own_children_in_household", period) - linked_child_count(
             person, period
         )
-        if np.any(unnamed):
+        if np.any(unnamed > 0):
             own_index = np.arange(person.count)
             age = person("age", period)
             first, second = co_resident_parent_indices(person, period)
             open_id = (person("parent_1_id", period) == 0) | (
                 person("parent_2_id", period) == 0
             )
-            has_candidate = np.zeros(person.count, dtype=bool)
-            has_nonqualifying = np.zeros(person.count, dtype=bool)
+            has_qualifying = np.zeros(person.count, dtype=bool)
+            nonqualifying = np.zeros(person.count, dtype=int)
             for member in household_member_indices(person):
                 candidate = (
                     (member >= 0)
@@ -57,9 +57,9 @@ class medicaid_home_equity_limit_family_exception(Variable):
                     & (first[member] != own_index)
                     & (second[member] != own_index)
                 )
-                has_candidate |= candidate
-                has_nonqualifying |= candidate & ~qualifying[member]
-            has_own_child |= unnamed & has_candidate & ~has_nonqualifying
+                has_qualifying |= candidate & qualifying[member]
+                nonqualifying += candidate & ~qualifying[member]
+            has_own_child |= has_qualifying & (unnamed > nonqualifying)
         return receives_long_term_care & (
             has_resident_spouse
             | (is_head_or_spouse & has_related_child)

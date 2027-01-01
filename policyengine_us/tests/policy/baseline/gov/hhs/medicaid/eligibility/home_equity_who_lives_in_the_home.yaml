@@ -255,3 +255,59 @@
     marital_units: {}
   output:
     is_medicaid_long_term_care_home_equity_eligible: [true, false, true, true, true, true]
+
+# Texas MEPD Appendix XXXI. $900,000 exceeds $752,000 by $148,000.
+# Under 42 USC 1396p(f)(2), two children must include the ten-year-old.
+# The other three people receive no long-term care.
+- name: Annual child count screen with two reported children of 10 and 22
+  period: 2026
+  input: &two_children
+    people: &partner_family
+      partner: {age: 48, person_id: 1, tax_unit_role_input: HEAD, employment_income: 36_000}
+      owner: &dependent_owner
+        age: 45
+        person_id: 2
+        tax_unit_role_input: DEPENDENT
+        own_children_in_household: 2
+        receives_medicaid_long_term_care_services: true
+        home_equity: 900_000
+      younger: &younger_child {age: 10, person_id: 3, tax_unit_role_input: DEPENDENT}
+      older: {age: 22, person_id: 4, tax_unit_role_input: DEPENDENT}
+    tax_units: {home: {members: [partner, owner, younger, older]}}
+    households: {home: {members: [partner, owner, younger, older], state_code: TX}}
+    marital_units: {}
+  output: &child_exemption
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true, true]
+
+- name: Annual child count screen with one reported child who could be 22
+  period: 2026
+  input:
+    <<: *two_children
+    people:
+      <<: *partner_family
+      owner: {<<: *dependent_owner, own_children_in_household: 1}
+  output: &no_child_exemption
+    # The count alone cannot establish that the younger child is the owner's.
+    is_medicaid_long_term_care_home_equity_eligible: [true, false, true, true]
+
+# With both children reported, only the younger one can be under 21.
+- name: Annual child count screen with children of 20 and 22
+  period: 2026
+  input:
+    <<: *two_children
+    people: {<<: *partner_family, younger: {<<: *younger_child, age: 20}}
+  output: *child_exemption
+
+- name: Annual child count screen with children of 21 and 22
+  period: 2026
+  input:
+    <<: *two_children
+    people: {<<: *partner_family, younger: {<<: *younger_child, age: 21}}
+  output: *no_child_exemption
+
+- name: Annual child count screen with two children of 22
+  period: 2026
+  input:
+    <<: *two_children
+    people: {<<: *partner_family, younger: {<<: *younger_child, age: 22}}
+  output: *no_child_exemption
