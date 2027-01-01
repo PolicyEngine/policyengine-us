@@ -4,6 +4,9 @@ from policyengine_us.tools.part_d_lis_payment_inputs import (
     msp_payment_entered,
     payment_allocation,
 )
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    medicaid_pays_facility_care,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -59,6 +62,17 @@ def full_benefit_medicaid_enrolled(person, period):
         "is_medicaid_ineligible_due_to_work_requirement", period
     )
     return enrolled & (~state_only_route | title_xix)
+
+
+def facility_medicaid_enrolled(person, period):
+    """Whether Medicaid pays for a Medicare enrollee's facility care in any month.
+
+    That makes a full-benefit dual eligible (42 CFR 423.772, 423.773(c)(1)).
+    """
+    enrolled = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        enrolled |= medicaid_pays_facility_care(person, month)
+    return enrolled & person("medicare_enrolled", period.this_year)
 
 
 def dated_ssi_receipt(person, period):

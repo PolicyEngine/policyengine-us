@@ -70,7 +70,22 @@ class md_529_deduction(Variable):
 
         # IRC 152(c)(3), (d)(1)(B). When neither adult can be a qualifying
         # child, only the one below the income limit can be a dependent.
-        inferred = ~joint & ~tax_unit("tax_unit_roles_supplied", period)
+        # An entered role or head flag says who files instead.
+        role = members("tax_unit_role_input", period)
+        roles = role.possible_values
+        has_role = tax_unit.any(role != roles.UNSPECIFIED)
+        # Roles for everybody name one head and at most one spouse. Roles for
+        # some need flags that name one head, and a spouse on a joint return.
+        # Any other list stops here.
+        all_roles = tax_unit.all(role != roles.UNSPECIFIED)
+        one_head = tax_unit.sum(role == roles.HEAD) == 1
+        valid = one_head & (tax_unit.sum(role == roles.SPOUSE) <= 1)
+        named = (tax_unit.sum(first) == 1) & (
+            ~joint | (tax_unit.sum(second & ~first) == 1)
+        )
+        if (has_role & ~where(all_roles, valid, named)).any():
+            tax_unit("tax_unit_roles_supplied", period)
+        inferred = ~joint & ~has_role
         if has_input_for_period(members.simulation, "is_tax_unit_head", period):
             inferred = inferred & ~tax_unit.any(first)
         candidates = head_or_spouse_candidates(members, period)
@@ -82,10 +97,24 @@ class md_529_deduction(Variable):
         possible_child = (members("age", period) < age_limit) | members(
             "is_permanently_and_totally_disabled", period
         )
+        # The filer's parent, or somebody who isn't related to the filer, isn't
+        # the filer. Such an entry for one of the two says that the other files.
+        not_filer = members("is_parent_of_filer_or_spouse", period) | ~members(
+            "is_related_to_head_or_spouse", period
+        )
+        # An earlier calculation can have stored the other adult as a dependent
+        # of the inferred head. Only an entered flag rules somebody out here.
+        if not has_input_for_period(
+            members.simulation, "is_tax_unit_dependent", period
+        ):
+            adults = ~members("is_child", period)
+            told = (tax_unit.sum(adults) == 2) & (tax_unit.sum(adults & not_filer) == 1)
+            candidates = where(tax_unit.project(told), adults, candidates)
+        shown = tax_unit.sum(candidates & not_filer) == 1
         check_income = (
             inferred
             & (tax_unit.sum(candidates) == 2)
-            & ~tax_unit.any(candidates & possible_child)
+            & (shown | ~tax_unit.any(candidates & possible_child))
         )
         if check_income.any():
             below = meets_qualifying_relative_income_test(
@@ -98,8 +127,21 @@ class md_529_deduction(Variable):
             )
             identified = check_income & (tax_unit.sum(candidates & below) == 1)
             use_income = tax_unit.project(identified)
-            head = where(use_income, candidates & ~below, head)
-            counts = where(use_income & candidates & below, 0, counts)
+            dependent = where(tax_unit.project(shown), not_filer, below)
+            head = where(use_income, candidates & ~dependent, head)
+            # A dependent who gave can have a count of their own. Somebody who
+            # gave nothing, or who can be a child, can be a beneficiary. That
+            # count holds for the filer, as a minor's does. But if it is the
+            # only one and the filer lists gifts for as many people, it isn't
+            # the filer's number: the rest went to somebody else.
+            only_count = counts == tax_unit.project(tax_unit.sum(counts))
+            all_listed = counts <= tax_unit.project(tax_unit.sum(from_head > 0))
+            own_count = (
+                dependent
+                & ~possible_child
+                & ((amounts > 0) | (only_count & all_listed))
+            )
+            counts = where(use_income & candidates & own_count, 0, counts)
 
         # Section 10-208(o)(2)(i) assigns the subtraction to the contributor.
         # Only remove a dependent's contribution from an unexplained total
@@ -157,4 +199,39 @@ class md_529_deduction(Variable):
         consistent = joint & (head_gifts + spouse_gifts <= eligible)
         available = eligible - where(consistent, head_excess + spouse_excess, 0)
         estimate = min_(available, estimate_limit * max_(pairs, 1))
+
+        # With one personal total, the joint balance belongs to the other
+        # spouse unless it falls short of that spouse's listed gifts.
+        partial = joint & ~complete & (shared == 0) & (head_gifts + spouse_gifts > 0)
+        if partial.any():
+            head_paid = tax_unit.sum(where(head, amounts, 0)).astype(np.int64)
+            spouse_paid = tax_unit.sum(where(spouse, amounts, 0)).astype(np.int64)
+            balance = eligible - head_paid - spouse_paid
+            missing_head = (head_paid == 0) & (spouse_paid > 0) & tax_unit.any(head)
+            missing_spouse = (spouse_paid == 0) & (head_paid > 0) & tax_unit.any(spouse)
+            missing_gifts = where(missing_head, head_gifts, spouse_gifts)
+            infer = (
+                partial
+                & (missing_head | missing_spouse)
+                & (balance > 0)
+                & (balance >= missing_gifts)
+            )
+            # A spouse with no list shares the return's listed beneficiaries.
+            # With a list, contributor counts one more for an unlisted balance.
+            listed = tax_unit.sum((from_head > 0) | (from_spouse > 0)).astype(np.int64)
+            missing = where(tax_unit.project(missing_head), head, spouse)
+            gifts = where(tax_unit.project(missing_head), from_head, from_spouse)
+            inferred_amounts = where(missing, tax_unit.project(balance), 0)
+            inferred_count = where(missing_gifts == 0, listed, 0)
+            _, other_deduction, _, _, _ = contributor(
+                tax_unit,
+                missing,
+                inferred_amounts,
+                counts,
+                inferred_count,
+                gifts,
+                limit,
+            )
+            known_deduction = where(missing_head, spouse_deduction, head_deduction)
+            estimate = where(infer, known_deduction + other_deduction, estimate)
         return where(complete, deduction, estimate) / 100

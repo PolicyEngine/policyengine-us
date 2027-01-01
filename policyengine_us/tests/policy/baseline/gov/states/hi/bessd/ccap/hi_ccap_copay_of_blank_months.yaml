@@ -1,0 +1,103 @@
+# HAR 17-798.3-14 and Exhibit II. The bill is $7,200 / 12 = $600.
+# At the ceiling, $56,988 / 12 = $4,749. 12 x ($600 - 9% x $4,749).
+# Below it, $38,400 / 12 = $3,200. 12 x ($600 - 7% x $3,200).
+- name: December income at the ceiling before a complete year
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people: &people
+      a: &worker
+        age: 25
+        employment_income_before_lsr: 56_988
+        weekly_hours_worked_before_lsr: 40
+      b: &child
+        age: 4
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      c: &lower {<<: *worker, employment_income_before_lsr: 38_400}
+      d: *child
+    tax_units: &units
+      first: &first {members: [a, b]}
+      second: &second {members: [c, d]}
+    families: *units
+    households:
+      first: &home1 {<<: *first, state_code: HI}
+      second: &home2 {<<: *second, state_code: HI}
+    spm_units:
+      first: &partial
+        <<: *first
+        takes_up_tanf_if_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        hi_ccap_countable_income: {2026-12: 4749}
+      second: &full
+        <<: [*second, *partial]
+        hi_ccap_countable_income:
+          <<: &later
+            2026-02: 3200
+            2026-03: 3200
+            2026-04: 3200
+            2026-05: 3200
+            2026-06: 3200
+            2026-07: 3200
+            2026-08: 3200
+            2026-09: 3200
+            2026-10: 3200
+            2026-11: 3200
+            2026-12: 3200
+          2026-01: 3200
+  output: {hi_child_care_subsidies: [2071.0800, 4512.0000]}
+
+- name: December income at the ceiling after a complete year
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &reverse
+    <<: *pair
+    people: {c: *lower, d: *child, a: *worker, b: *child}
+    tax_units: &back {second: *second, first: *first}
+    families: *back
+    households: {second: *home2, first: *home1}
+    spm_units: {second: *full, first: *partial}
+  output: {hi_child_care_subsidies: [4512.0000, 2071.0800]}
+
+- name: December income in the seven percent tier before a complete year
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &low
+    <<: *pair
+    people: {<<: *people, a: *lower}
+    spm_units:
+      first: &dec {<<: *partial, hi_ccap_countable_income: {2026-12: 3200}}
+      second: *full
+  output: {hi_child_care_subsidies: [4512.0000, 4512.0000]}
+
+- name: December income in the seven percent tier after a complete year
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &low_back
+    <<: *reverse
+    people: {c: *lower, d: *child, a: *lower, b: *child}
+    spm_units: {second: *full, first: *dec}
+  output: {hi_child_care_subsidies: [4512.0000, 4512.0000]}
+
+# January alone costs $600 - $224 = $376 unless zero was entered.
+- name: Blank January beside an entered zero
+  period: 2026
+  input:
+    <<: *low
+    spm_units:
+      first: &blank {<<: *partial, hi_ccap_countable_income: *later}
+      second: &zero {<<: *full, hi_ccap_countable_income: {<<: *later, 2026-01: 0}}
+  output:
+    hi_ccap:
+      2026-01: [376.0000, 600.0000]
+
+- name: Entered zero beside a blank January
+  period: 2026
+  input:
+    <<: *low_back
+    spm_units: {second: *zero, first: *blank}
+  output:
+    hi_ccap:
+      2026-01: [600.0000, 376.0000]

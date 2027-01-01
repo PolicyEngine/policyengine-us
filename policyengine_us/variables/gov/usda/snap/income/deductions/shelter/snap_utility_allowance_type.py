@@ -165,7 +165,7 @@ class snap_utility_allowance_type(Variable):
         # is a state option; where the state excludes it, a phone bill does
         # not count toward the two-utility LUA qualification.
         lua_includes_phone = lua.includes_phone[region].astype(bool)
-        has_phone = spm_unit("has_phone_expense", period)
+        has_phone = spm_unit("snap_has_qualifying_phone_expense", period)
         # Without a complete year, keep the previous count in every month.
         has_water_and_sewage = (spm_unit("water_expense", period) > 0) & (
             spm_unit("sewage_expense", period) > 0

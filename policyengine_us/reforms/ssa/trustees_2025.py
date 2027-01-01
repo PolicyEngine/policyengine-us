@@ -204,7 +204,7 @@ def apply_trustees_2025_economic_assumptions(
     )
     # Extend each current-law copy on the same rule from its own values, not
     # from the live cap, so a policy reform's cap can't become a copy's
-    # no-decrease floor when the reform set runs again.
+    # no-decrease floor, whichever is applied first.
     for path in CURRENT_LAW_PAYROLL_CAP_COPIES:
         extend_social_security_payroll_cap(
             parameters,
@@ -215,8 +215,8 @@ def apply_trustees_2025_economic_assumptions(
     # Extend the benefit wage base on the same rule from its own values
     # through 2035. The rule reads the wage base's 1994 base, its value for
     # the year before and the NAWI, but neither the live cap nor a copy, so
-    # a reform that changes only one of those doesn't move the wage base when
-    # the reform set runs again. A reform that means to move it sets the wage
+    # a reform that changes only one of those doesn't move the wage base,
+    # whichever is applied first. A reform that means to move it sets the wage
     # base itself.
     wage_base = parameters.gov.ssa.social_security.wage_base
     extend_social_security_payroll_cap(

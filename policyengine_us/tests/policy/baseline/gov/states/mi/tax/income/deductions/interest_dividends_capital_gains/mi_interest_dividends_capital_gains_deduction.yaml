@@ -12,6 +12,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 10_000
         elderly_disabled_credit: 300
         members: [person1]
         filing_status: SINGLE
@@ -49,6 +50,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 70_000
         elderly_disabled_credit: 300
         members: [person1, person2, person3]
         filing_status: JOINT
@@ -72,6 +74,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 10_000
         elderly_disabled_credit: 300
         members: [person1]
         filing_status: SINGLE
@@ -153,6 +156,7 @@
     tax_units:
       tax_unit:
         mi_interest_dividends_capital_gains_deduction_eligible: true
+        mi_pension_benefit: 10_000
         elderly_disabled_credit: 300
         members: [person1]
         filing_status: SINGLE
@@ -214,6 +218,68 @@
       state_code: MI
   output:
     mi_interest_dividends_capital_gains_deduction: 1_000  # 2,000 + 4,000 - 5,000
+
+- name: Each qualifying retirement source exhausts the senior investment limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI, MI, MI]
+    age: [82, 82, 82, 82]
+    social_security: [20_000, 20_000, 20_000, 20_000]
+    dividend_income: [10_000, 10_000, 10_000, 10_000]
+    taxable_ira_distributions: [30_000, 0, 0, 0]
+    taxable_401k_distributions: [0, 30_000, 0, 0]
+    taxable_roth_conversions: [0, 0, 30_000, 0]
+    taxable_private_pension_income: [0, 0, 0, 30_000]
+  output:
+    # Line 27 exceeds the line 28 limit in each return.
+    mi_pension_benefit: [30_000, 30_000, 30_000, 30_000]
+    mi_interest_dividends_capital_gains_deduction: [0, 0, 0, 0]
+    # ($57,000 AGI - $17,000 taxable Social Security - $30,000 - $5,900) x 4.25%.
+    mi_income_tax: [174.25, 174.25, 174.25, 174.25]
+
+- name: Schedule 1 line 28 limit around the single retirement deduction boundary
+  period: 2025
+  input:
+    state_code: [MI, MI, MI, MI]
+    age: [81, 81, 81, 81]
+    dividend_income: [10_000, 10_000, 10_000, 10_000]
+    taxable_ira_distributions: [14_687, 14_688, 14_689, 0]
+  output:
+    # Limit the dividends to the positive balance of $14,688 minus line 27.
+    mi_interest_dividends_capital_gains_deduction: [1, 0, 0, 10_000]
+
+- name: A younger spouse's early IRA withdrawal and a dependent's retirement pay do not reduce the joint limit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 81
+        is_tax_unit_head: true
+        taxable_interest_income: 40_000
+        military_retirement_pay: 1_000
+        taxable_private_pension_income: 5_000
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        taxable_ira_distributions: 30_000
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+        taxable_private_pension_income: 8_000
+        military_retirement_pay: 2_000
+    tax_unit:
+      members: [head, spouse, child]
+      filing_status: JOINT
+      elderly_disabled_credit: 0
+    household:
+      members: [head, spouse, child]
+      state_code: MI
+  output:
+    # Only the head's pension and separate military subtraction count.
+    mi_pension_benefit: 5_000
+    # $29,376 - $5,000 - $1,000 = $23,376.
+    mi_interest_dividends_capital_gains_deduction: 23_376
 
 - name: A senior deducts fund distributions and leaves out a child's dividends
   period: 2025

@@ -11,6 +11,9 @@ from policyengine_us.model_api import (
     select,
     where,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
     sum_monthly_averages,
@@ -231,6 +234,11 @@ def payment_standard(families, period, parameters, size, no_shelter_cost=False):
     remaining = gross_rent
     if has_input_for_period(simulation, "rent", year):
         net_rent = spm_unit.sum(cents(spm_unit.members("rent", year)))
+        if not has_input_for_period(simulation, "pre_subsidy_rent", year):
+            # The engine carries an earlier year's gross rent over. In a
+            # family that entered rent for this year, that rent counts.
+            entered = spm_unit.any(reported(spm_unit.members, "rent", year))
+            gross_rent = where(entered, 0, gross_rent)
         remaining = where(gross_rent == 0, net_rent, gross_rent)
         tenant_rent = where(gross_rent == 0, net_rent, tenant_rent)
 
@@ -558,6 +566,15 @@ def can_be_parent(person, period, children):
     youngest = person.spm_unit.min(np.where(children, age, np.inf))
     old_enough = age - youngest >= YOUNGEST_PARENT_AGE
     return old_enough & ~ids_show_sibling(person, period, children)
+
+
+def shares_parent(person, year, row):
+    """Whether a parent id of each person is also one of the person in ``row``.
+
+    The id can name a parent who lives elsewhere. Mask a ``row`` of -1.
+    """
+    ids = [person(name, year) for name in ("parent_1_id", "parent_2_id")]
+    return np.any([(a != 0) & (a == b[row]) for a in ids for b in ids], axis=0)
 
 
 def lives_with_own_parent(person, period, years_older):

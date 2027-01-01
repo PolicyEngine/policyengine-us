@@ -1,0 +1,12 @@
+description: New Jersey defers Work First New Jersey work requirements starting at this age.
+# July 4, 2025 extended SNAP's time limit to ages 55-64.
+# Before July these recipients were exempt from the time limit by age.
+values:
+  2025-07-01: 62
+metadata:
+  unit: year
+  period: year
+  label: New Jersey TANF work deferral age
+  reference:
+    - title: N.J.A.C. 10:90-4.10(a)1
+      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-4-10

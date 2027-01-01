@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.tax.income.deductions.retirement.mi_pension_benefit import (
+    pension_benefit_by_return,
+)
 
 
 class mi_interest_dividends_capital_gains_deduction(Variable):
@@ -14,6 +17,7 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
     reference = (
         "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",  # (1)(p)
         "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/BOOK_MI-1040.pdf#page=16",
+        "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf#page=17",
     )
     defined_for = "mi_interest_dividends_capital_gains_deduction_eligible"
 
@@ -43,22 +47,13 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
             income = income + tax_unit.sum(
                 filer * max_(0, -person("capital_gains", period))
             )
-        # The maximum amount of the deduction must be reduced by any deduction for
-        # Military (including Michigan National Guard) retirement benefits
-        # Public and private retirement and pension benefits
-        # Amount used for the federal credit for the elderly and totally and permanently disabled
+        # Schedule 1 line 28 worksheet, line 3, subtracts the full line 27
+        # retirement deduction. Military retirement is deducted separately.
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         military = tax_unit.sum(
             person("mi_military_retirement_subtraction", period) * is_head_or_spouse
         )
-        # The deduction claimed under (1)(f) also holds IRA and other plan
-        # withdrawals. It leaves out a pension that is entered only as a total.
-        pensions = tax_unit.sum(
-            person("taxable_pension_income", period) * is_head_or_spouse
-        )
-        retirement = max_(
-            pensions, tax_unit("mi_retirement_benefits_deduction_tier_one", period)
-        )
+        retirement = pension_benefit_by_return(tax_unit, period)
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 
         reductions = military + retirement + elderly_disabled_credit

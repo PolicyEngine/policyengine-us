@@ -1,0 +1,97 @@
+Source: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+Pages 1-2, text extracted with pdftotext -layout (poppler) from the official authenticated PDF.
+
+Ohio Administrative Code
+Rule 5101:4-2-02 Food assistance: categorically eligible assistance groups.
+Effective: October 1, 2024
+
+
+There are assistance groups that have eligibility factors waived due to receiving specific public
+benefits or services. These assistance groups are considered categorically eligible for the
+supplemental nutrition assistance program (SNAP). When each assistance group member receives or
+is authorized to receive Ohio works first (OWF), supplemental security income (SSI), or a temporary
+assistance to needy families (TANF) funded service as defined in this rule, or any combination of
+these benefits the assistance group is categorically eligible.
+
+
+(A) Who is considered an OWF or SSI recipient?
+
+
+An OWF or SSI recipient is any person:
+
+
+(1) Who receives an OWF or SSI money payment;
+
+
+(2) Whose entire grant is being recouped;
+
+
+(3) Whose grant is in suspended status;
+
+
+(4) Who is eligible for the benefit but is not receiving it because the monthly grant is below a
+minimum amount for a check to be issued; or
+
+
+(5) Whose OWF or SSI has been authorized and the individual has been notified of the decision but
+payment has yet to be received.
+
+
+(B) Who is considered an assistance group receiving a TANF-funded service or benefit?
+
+
+(1) Ohio careline:
+
+
+An assistance group with gross income at or below two hundred per cent of the federal poverty level
+
+
+
+
+                                                  Page 1
+according to their assistance group size that is provided a notice and a text message with a link that
+includes information about Ohio careline services and how to access those services. Assistance
+groups are provided information on approval notices received at application and recertification.
+
+
+(2) Prevention, retention, and contingency (PRC) benefits:
+
+
+(a) An assistance group in which any member is authorized to receive or is receiving benefits or
+services under the PRC program is categorically eligible for SNAP. An assistance group is
+considered authorized to receive PRC as of the date of approval and/or notification of approval.
+
+
+(b) An assistance group that is authorized to receive or is receiving PRC benefits or services is to be
+categorically eligible for SNAP benefits only for the number of months any member of the assistance
+group is authorized to receive or is receiving PRC benefits or services. Certification periods for
+SNAP benefits are to continue to be assigned in accordance with rule 5101:4-5-03 of the
+Administrative Code.
+
+
+(c) An ineligible member of the assistance group authorized to receive or is receiving PRC benefits
+or services is not to be included in the assistance group size when determining the benefit amount.
+The income and resources of the ineligible member is to be determined in accordance with rules
+5101:4-6-13 and 5101:4-6-15 of the Administrative Code.
+
+
+(3) Other TANF-funded services:
+
+
+(a) TANF funds transferred to Title XX or child care development block grant (CCDBG) for child
+care services are not considered funded under Title IV-A of the Social Security Act of 1935 as
+amended (SSA), and are thus not subject to categorical eligibility.
+
+
+(b) All other TANF funds are considered funded under Title IV-A of the SSA, regardless of which
+agency administers the funds and may grant categorical eligibility to assistance groups receiving
+benefits or services from these agencies.
+
+
+(C) What eligibility factors are waived for assistance groups determined categorically eligible?
+
+
+
+
+                                                 Page 2
+

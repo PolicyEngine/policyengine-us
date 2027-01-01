@@ -1,0 +1,346 @@
+# One child uses 2 half days x 5 days x 52 weeks = 520 units per year.
+# Each July chart therefore applies to 260 units of the annual bill.
+# The parents are paid once a month, so a month is a twelfth of the year's wages.
+- name: A family of three earning $24,000 stops paying a fee in July 2023.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &family
+    people: &people
+      parent: &parent
+        age: {2022: 30, 2023: 30, 2024: 30, 2025: 30, 2026: 30}
+        employment_income: {2023: 24000, 2024: 24000}
+        ia_cca_employment_pay_frequency: {2022: MONTHLY, 2023: MONTHLY, 2024: MONTHLY, 2025: MONTHLY, 2026: MONTHLY}
+        weekly_hours_worked_before_lsr: &forty {2022: 40, 2023: 40, 2024: 40, 2025: 40, 2026: 40}
+        is_full_time_student: {2022: false, 2023: false, 2024: false, 2025: false, 2026: false}
+      child: &child
+        age: {2022: 4, 2023: 4, 2024: 4, 2025: 4, 2026: 4}
+        is_tax_unit_dependent: &dependent {2022: true, 2023: true, 2024: true, 2025: true, 2026: true}
+        immigration_status: &citizen {2022: CITIZEN, 2023: CITIZEN, 2024: CITIZEN, 2025: CITIZEN, 2026: CITIZEN}
+        childcare_hours_per_week: *forty
+        childcare_days_per_week: {2022: 5, 2023: 5, 2024: 5, 2025: 5, 2026: 5}
+        ia_cca_provider_type:
+          2022: LICENSED_CENTER
+          2023: LICENSED_CENTER
+          2024: LICENSED_CENTER
+          2025: LICENSED_CENTER
+          2026: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: {2022: 7200, 2023: 7200, 2024: 7200, 2025: 7200, 2026: 7200}
+      sibling: &sibling
+        age: {2022: 8, 2023: 8, 2024: 8, 2025: 8, 2026: 8}
+        is_tax_unit_dependent: *dependent
+        immigration_status: *citizen
+    tax_units:
+      unit: &members
+        members: [parent, child, sibling]
+    spm_units:
+      unit: *members
+    households:
+      home: &home
+        <<: *members
+        state_code: &iowa {2022: IA, 2023: IA, 2024: IA, 2025: IA, 2026: IA}
+  output:
+    ia_child_care_subsidies:
+      2023: 7083.0000  # C/A, 7200 - 260 x 0.45
+      2024: 7200.0000  # A/A, no fee
+
+- name: A family of three earning $26,000 moves from F to C to B.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {2023: 26000, 2024: 26000}
+  output:
+    ia_child_care_subsidies:
+      2023: 6771.0000  # 7200 - 260 x (1.20 + 0.45)
+      2024: 7031.0000  # 7200 - 260 x (0.45 + 0.20)
+
+- name: A family of three earning $32,000 uses each July chart through 2026.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: &higher_income
+        <<: *parent
+        employment_income: {2023: 32000, 2024: 32000, 2025: 32000, 2026: 32000}
+  output:
+    ia_child_care_subsidies:
+      2023: 5731.0000  # N/K, 7200 - 260 x (3.20 + 2.45)
+      2024: 6056.0000  # K/I, 7200 - 260 x (2.45 + 1.95)
+      2025: 6251.0000  # I/H, 7200 - 260 x (1.95 + 1.70)
+      2026: 6381.0000  # H/G, 7200 - 260 x (1.70 + 1.45)
+
+- name: An enrolled family earning $45,000 moves from Z to W to V.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {2023: 45000, 2024: 45000}
+    spm_units: &enrolled
+      unit:
+        <<: *members
+        ia_cca_enrolled:
+          2023-01: true
+          2023-02: true
+          2023-03: true
+          2023-04: true
+          2023-05: true
+          2023-06: true
+          2023-07: true
+          2023-08: true
+          2023-09: true
+          2023-10: true
+          2023-11: true
+          2023-12: true
+          2024-01: true
+          2024-02: true
+          2024-03: true
+          2024-04: true
+          2024-05: true
+          2024-06: true
+          2024-07: true
+          2024-08: true
+          2024-09: true
+          2024-10: true
+          2024-11: true
+          2024-12: true
+  output:
+    ia_child_care_subsidies:
+      2023: 4171.0000  # 7200 - 260 x (6.20 + 5.45)
+      2024: 4431.0000  # 7200 - 260 x (5.45 + 5.20)
+
+- name: A parent working 30 hours qualifies only from July 2022 through June 2023.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: &part_time
+        <<: *parent
+        employment_income: &income {2022: 25000, 2023: 25000, 2024: 25000, 2025: 25000, 2026: 25000}
+        weekly_hours_worked_before_lsr: {2022: 30, 2023: 30, 2024: 30}
+  output:
+    ia_cca:
+      2022-06: 0.0000  # 30 < 32 under the earlier fallback
+      2022-07: 569.6667  # D, 600 - 520 / 12 x 0.70
+      2023-06: 569.6667  # D, 600 - 520 / 12 x 0.70
+      2023-07: 0.0000  # 30 < 32
+    ia_child_care_subsidies:
+      2023: 3418.0000  # 3600 - 260 x 0.70, then 30 < 32
+      2024: 0.0000  # 30 < 32 throughout
+
+- name: Exactly 28 hours meets the earlier minimum.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *part_time
+        weekly_hours_worked_before_lsr: {2023: 28, 2024: 28}
+  output:
+    ia_child_care_subsidies:
+      2023: 3418.0000  # 3600 - 260 x 0.70, then 28 < 32
+      2024: 0.0000  # 28 < 32
+
+- name: A parent working 27 hours misses both minimums.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *part_time
+        weekly_hours_worked_before_lsr: {2023: 27, 2024: 27}
+  output:
+    # 27 < 28 and 27 < 32, so no eligible months.
+    ia_child_care_subsidies: {2023: 0.0000, 2024: 0.0000}
+
+- name: Exactly 32 hours qualifies in all four years at $25,000.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *part_time
+        weekly_hours_worked_before_lsr: {2023: 32, 2024: 32, 2025: 32, 2026: 32}
+  output:
+    ia_child_care_subsidies:
+      2023: 6966.0000  # D/B, 7200 - 260 x (0.70 + 0.20)
+      2024: 7148.0000  # B/A, 7200 - 260 x 0.20
+      2025: 7200.0000  # A/A, no fee
+      2026: 7200.0000  # A/A, no fee
+
+- name: A parent with one child earning $25,000 uses the two-person column.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income: *income
+      child: *child
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: *iowa}
+  output:
+    ia_child_care_subsidies:
+      2023: 5861.0000  # M/J, 7200 - 260 x (2.95 + 2.20)
+      2024: 6121.0000  # J/I, 7200 - 260 x (2.20 + 1.95)
+
+- name: Enrolled special-needs care at $58,000 moves from Exit B to Exit A to sliding AA.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        employment_income: {2023: 58000, 2024: 58000}
+      child:
+        <<: *child
+        is_disabled: {2023: true, 2024: true}
+    spm_units: *enrolled
+  output:
+    ia_child_care_subsidies:
+      2023: 4392.0000  # 6 x 600 x (1 - 0.45) + 6 x 600 x (1 - 0.33)
+      2024: 4335.0000  # 6 x 402 + 3600 - 260 x 6.45
+
+- name: Full-time and part-time families receive their separate 2023 amounts together.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &pair
+    people:
+      parent: *higher_income
+      child: *child
+      sibling: *sibling
+      other_parent: *part_time
+      other_child: *child
+      other_sibling: *sibling
+    tax_units: &units
+      first: *members
+      second: &other
+        members: [other_parent, other_child, other_sibling]
+    spm_units: *units
+    households:
+      first: *home
+      second:
+        <<: *other
+        state_code: *iowa
+  output:
+    # 7200 - 260 x (3.20 + 2.45) and 3600 - 260 x 0.70
+    ia_child_care_subsidies: [5731.0000, 3418.0000]
+
+- name: Reversing the parents reverses the two 2023 awards.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      parent: *part_time
+      child: *child
+      sibling: *sibling
+      other_parent: *higher_income
+      other_child: *child
+      other_sibling: *sibling
+  output:
+    # 3600 - 260 x 0.70 and 7200 - 260 x (3.20 + 2.45)
+    ia_child_care_subsidies: [3418.0000, 5731.0000]
+
+- name: Three-person B floors are inclusive on both sides of each July change.
+  period: 2023-06
+  input:
+    people:
+      below: {}
+      at: {}
+    spm_units:
+      below:
+        members: [below]
+        ia_cca_family_size: &three {2022-06: 3, 2022-07: 3, 2023-06: 3, 2023-07: 3, 2024-06: 3, 2024-07: 3}
+        ia_cca_countable_income:
+          2022-06: 2151.99
+          2022-07: 1919.99
+          2023-06: 1919.99
+          2023-07: 2071.99
+          2024-06: 2071.99
+          2024-07: 2151.99
+      at:
+        members: [at]
+        ia_cca_family_size: *three
+        ia_cca_countable_income:
+          2022-06: 2152
+          2022-07: 1920
+          2023-06: 1920
+          2023-07: 2072
+          2024-06: 2072
+          2024-07: 2152
+    households: &threshold_homes
+      below: {members: [below], state_code: *iowa}
+      at: {members: [at], state_code: *iowa}
+  output:
+    # One cent below each B floor gives A (0), exactly at it gives B (1).
+    ia_cca_sliding_fee_level:
+      2022-06: [0, 1]
+      2022-07: [0, 1]
+      2023-06: [0, 1]
+      2023-07: [0, 1]
+      2024-06: [0, 1]
+      2024-07: [0, 1]
+
+- name: The one-person B and eight-person AA floors use their own charts.
+  period: 2023-01
+  input:
+    people:
+      below: {}
+      at: {}
+    spm_units:
+      below:
+        members: [below]
+        ia_cca_family_size: {2023-01: 1, 2024-01: 8}
+        ia_cca_countable_income: {2023-01: 1132.99, 2024-01: 8329.99}
+      at:
+        members: [at]
+        ia_cca_family_size: {2023-01: 1, 2024-01: 8}
+        ia_cca_countable_income: {2023-01: 1133, 2024-01: 8330}
+    households: *threshold_homes
+  output:
+    ia_cca_sliding_fee_level:
+      2023-01: [0, 1]  # A below 1133, B at 1133
+      2024-01: [25, 26]  # Z below 8330, AA at 8330
+
+- name: The January 2023 AA floor for thirteen people is inclusive.
+  period: 2023-01
+  input:
+    people:
+      below: {}
+      at: {}
+    spm_units:
+      below:
+        members: [below]
+        ia_cca_family_size: 13
+        ia_cca_countable_income: 11569.99
+      at:
+        members: [at]
+        ia_cca_family_size: 13
+        ia_cca_countable_income: 11570
+    households: *threshold_homes
+  output:
+    ia_cca_sliding_fee_level: [25, 26]  # Z below 11570, AA at 11570

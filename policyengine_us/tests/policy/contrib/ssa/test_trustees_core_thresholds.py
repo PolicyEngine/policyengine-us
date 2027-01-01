@@ -79,9 +79,7 @@ def test_reform_leaves_long_run_economic_assumptions_unchanged():
 
 
 def test_reform_only_changes_federal_irs_uprating_parameters():
-    """The reform moves IRS parameters on the CPI indices it names, and
-    parameters that uprate by one of those, such as the joint standard
-    deduction, which follows the single amount."""
+    """The reform moves only IRS parameters on the CPI indices it names."""
     baseline = _parameters()
     reformed = _trustees_parameters()
     reformed_parameters_by_name = {
@@ -107,14 +105,7 @@ def test_reform_only_changes_federal_irs_uprating_parameters():
         )
 
     indices = TRUSTEES_CORE_THRESHOLD_ASSUMPTION["uprating_parameters"]
-    for name, uprating_parameter in uprating_by_name.items():
-        assert (
-            uprating_parameter in indices or uprating_parameter in uprating_by_name
-        ), name
-    assert set(uprating_by_name.values()) >= set(indices)
-    standard = "gov.irs.deductions.standard.amount"
-    for status in ("JOINT", "SURVIVING_SPOUSE"):
-        assert uprating_by_name[f"{standard}.{status}"] == f"{standard}.SINGLE"
+    assert set(uprating_by_name.values()) == set(indices)
 
 
 def test_joint_standard_deduction_stays_twice_the_single_amount():
@@ -302,7 +293,7 @@ def test_head_of_household_stays_its_base_plus_whole_50_dollar_steps():
 
 def test_core_threshold_parameters_list_what_the_reform_changes():
     """The public list crfb-tob-impacts and others can read: every parameter
-    the reform re-projects, leaders before followers, once each."""
+    the reform re-projects, once each."""
     baseline = _parameters()
     reformed = _trustees_parameters()
     listed = trustees_core_threshold_parameters(baseline)
@@ -310,8 +301,6 @@ def test_core_threshold_parameters_list_what_the_reform_changes():
     assert len(names) == len(set(names))
     assert names == [p.name for p in trustees_core_threshold_parameters(baseline)]
     assert set(STANDARD_DEDUCTIONS) <= set(names)
-    for follower in ("JOINT", "SURVIVING_SPOUSE"):
-        assert names.index(f"{STANDARD}.SINGLE") < names.index(f"{STANDARD}.{follower}")
 
     reformed_by_name = {
         parameter.name: parameter

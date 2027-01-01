@@ -1,0 +1,13 @@
+description: The District of Columbia exempts TANF recipients from work requirements starting at this age.
+# July 4, 2025 extended SNAP's time limit to ages 55-64.
+# Before July these recipients were exempt from the time limit by age.
+# "More than 60 years old" starts at 61 in whole years.
+values:
+  2025-07-01: 61
+metadata:
+  unit: year
+  period: year
+  label: District of Columbia TANF work exemption age
+  reference:
+    - title: D.C. Code 4-205.19g(b)(3)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.19g

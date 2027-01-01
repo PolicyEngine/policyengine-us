@@ -34,7 +34,11 @@ class md_tca_gross_earned_income(Variable):
             & ~person.spm_unit.any(parent)
         )
         child = child_by_age_or_school(person, year, p) & ~(parent | minor_parent)
-        excluded = child | (person("ssi", period) > 0)
+        excluded = (
+            child
+            | (person("ssi", period) > 0)
+            | person("md_tca_excluded_adult_child", period)
+        )
         wages, business = earnings_in_cents(person, period, parameters)
         annual = wages + business
         # A direct monthly total has no reliable breakdown. Zero can be padding.
@@ -47,7 +51,11 @@ class md_tca_gross_earned_income(Variable):
                     person.simulation, gross, month
                 ):
                     reported |= person(gross, month) != 0
-            annual = where(reported, annual_cents(monthly) * MONTHS_IN_YEAR, annual)
+            # A yearly entry arrives as twelve float32 twelfths. Restore whole
+            # cents before dropping cents so a whole dollar isn't lost.
+            annual = where(
+                reported, np.round(annual_cents(monthly) * MONTHS_IN_YEAR), annual
+            )
         return where(excluded, 0, budget_earnings(annual, p))
 
 
@@ -65,7 +73,19 @@ def earnings_in_cents(person, period, parameters):
         else:
             wages += amount
     receipts = person("md_tca_business_receipts", year)
-    business = where(receipts >= 0, annual_cents(receipts), max_(profit, 0))
+    # Blank months share only the gross receipts left after reported months.
+    reported = np.zeros_like(wages)
+    blank = np.zeros_like(wages)
+    for month in year.get_subperiods(MONTH):
+        amount = person("md_tca_monthly_business_receipts", month)
+        reported += where(amount >= 0, annual_cents(amount), 0)
+        blank += amount < 0
+    remaining = max_(annual_cents(receipts) - reported, 0)
+    annualized = remaining * MONTHS_IN_YEAR / max_(blank, 1)
+    # Gross receipts cannot be subtracted from net profit.
+    business = where(receipts >= 0, annualized, max_(profit, 0))
+    monthly = person("md_tca_monthly_business_receipts", period)
+    business = where(monthly >= 0, annual_cents(monthly) * MONTHS_IN_YEAR, business)
     return wages, business
 
 
