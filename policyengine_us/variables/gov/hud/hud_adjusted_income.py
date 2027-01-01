@@ -63,7 +63,9 @@ def care_of_children_under_13(spm_unit, period):
     ceiling = max_(bill - left_out, 0)
     # An unassigned bill can cover the child with the most qualifying months.
     unassigned = where(has_older_child, paid * largest_share, paid)
-    paid = where(left_out > 0, min_(paid, ceiling), unassigned)
+    # An itemized charge limits the bill but doesn't extend the months
+    # for which the family's net payment qualifies.
+    paid = where(left_out > 0, min_(unassigned, ceiling), unassigned)
     return where(none_counts, 0, paid)
 
 
