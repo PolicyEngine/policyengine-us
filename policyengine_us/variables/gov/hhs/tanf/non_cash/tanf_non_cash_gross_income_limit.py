@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.non_cash.tanf_non_cash_fpg import (
+    tanf_non_cash_fpg_amounts,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
     snap_monthly_income_standard,
 )
@@ -58,9 +61,16 @@ class tanf_non_cash_gross_income_limit(Variable):
         rounds_up = np.isin(state, limits.gross_limit_rounded_up_states)
         if not np.any(rounds_up):
             return limit
-        # These states round like the federal standards, with the amount for each
-        # person above eight rounded up separately.
-        rounded_limit = snap_monthly_income_standard(
-            spm_unit, period, parameters, gross_limit
-        )
+        # These states round like the federal standards (7 CFR 273.9(a)(3)(i)): up to
+        # eight people in one step, then a rounded amount for each more. Another
+        # state's rate can be infinite, so it's left out of the arithmetic.
+        rate = where(rounds_up, gross_limit, 0)
+        size = spm_unit("tanf_non_cash_unit_size", period)
+        p_snap = parameters(period).gov.usda.snap.income.limit
+        additional_people = max_(size - p_snap.increment_household_size_threshold, 0)
+        _, additional_fpg = tanf_non_cash_fpg_amounts(spm_unit, period, parameters)
+        increment = additional_fpg / MONTHS_IN_YEAR
+        rounded_limit = np.ceil(
+            np.round(rate * (fpg - additional_people * increment), 2)
+        ) + additional_people * np.ceil(np.round(rate * increment, 2))
         return where(rounds_up, rounded_limit, limit)

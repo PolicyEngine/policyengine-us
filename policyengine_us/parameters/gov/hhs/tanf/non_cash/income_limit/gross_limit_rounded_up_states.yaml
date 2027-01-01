@@ -3,8 +3,8 @@ values:
   2014-01-01: []
   # Ohio Adm. Code 5101:4-4-11(A) has the state issue its income standards in change
   # transmittals. The table for October 2024 gives $3,407 for two people, where 200
-  # percent is $3,406.67, and $8,787 for eight plus $897 for each more. The table for
-  # October 2026 rounds the same way. Earlier tables weren't checked.
+  # percent is $3,406.67, and $8,787 for eight plus $897 for each more. The tables for
+  # October 2025 and October 2026 round the same way. Earlier tables weren't checked.
   2024-10-01:
     - OH
 metadata:
@@ -14,6 +14,8 @@ metadata:
   reference:
     - title: Ohio Food Assistance Change Transmittal 101, October 1, 2024, gross income standards (200% of poverty)
       href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+    - title: Ohio Food Assistance Change Transmittal 105, October 1, 2025, gross income standards (200% of poverty)
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2025/FACT_105_-_October_1_2025_Mass_Change.pdf#page=3
     - title: Ohio Food Assistance Change Transmittal 112, October 1, 2026, gross income standards (200% of poverty)
       href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2026/FACT_112_October_1_2026_Mass_Change.pdf#page=3
     - title: Ohio Adm. Code 5101:4-4-11(A), effective February 1, 2021
