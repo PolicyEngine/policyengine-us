@@ -24,6 +24,69 @@ class NYSSPLivingArrangement(Enum):
     NONE = "No eligible New York living arrangement"
 
 
+def calculated_living_arrangement(person, period, parameters):
+    """The arrangement by its own rule, also where another home's entry hides it."""
+    la = NYSSPLivingArrangement
+    care = person("ny_ssp_care_setting", period)
+    federal = person("ssi_federal_living_arrangement", period)
+    medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+    # 42 U.S.C. 1382(e)(1)(G) keeps the supplement of the month before a
+    # protected temporary stay, and OTDA pays it for up to 90 days.
+    protected = person("ssi_temporary_institutionalization_applies", period)
+    in_facility = (
+        person("ssi_lives_in_medical_treatment_facility", period) & ~protected
+    )
+    designated = care == NYSSPCareSetting.DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY
+    excluded = (care == NYSSPCareSetting.EXCLUDED) | (
+        (in_facility | designated) & ~medical & ~protected
+    )
+    other = federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
+    joint = person("ssi_couple_computation_applies", period)
+    # 18 NYCRR 398-4.5(a) defines living alone by the private household.
+    # Foster children ((a)(1)(vi), (a)(2)(ii)), family care residents
+    # ((a)(1)(viii)) and members living in a facility or another care
+    # setting do not end it, but a person in a protected stay is still a
+    # member of the household (POMS SI 00835.020 B.10). The count leaves
+    # out the person themselves, so their own foster status does not matter.
+    housemate = (
+        ~person("is_in_foster_care", period)
+        & ~in_facility
+        & ((care == NYSSPCareSetting.NONE) | (designated & protected))
+    )
+    housemates = person.household.sum(housemate) - housemate
+    # A spouse who lived apart all year isn't in the private household.
+    housemates = housemates - _ssi_absent_spouse_total(
+        person, period.this_year, housemate.astype(int)
+    )
+    spouse = (
+        _ssi_couple_total(person, period.this_year, housemate.astype(int))
+        - housemate
+    )
+    alone = housemates == where(joint, spouse, 0)
+    minor = person("ny_ssp_is_minor", period.this_year)
+    return select(
+        [
+            excluded,
+            medical & designated,
+            medical,
+            care == NYSSPCareSetting.FAMILY_CARE,
+            care == NYSSPCareSetting.RESIDENTIAL_CARE,
+            care == NYSSPCareSetting.ENHANCED_RESIDENTIAL_CARE,
+            other | minor | ~alone,
+        ],
+        [
+            la.NONE,
+            la.DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY,
+            la.RESIDENTIAL_HEALTH_CARE_FACILITY,
+            la.FAMILY_CARE,
+            la.RESIDENTIAL_CARE,
+            la.ENHANCED_RESIDENTIAL_CARE,
+            la.LIVING_WITH_OTHERS,
+        ],
+        default=la.LIVING_ALONE,
+    )
+
+
 class ny_ssp_living_arrangement(Variable):
     value_type = Enum
     entity = Person
@@ -54,67 +117,4 @@ class ny_ssp_living_arrangement(Variable):
     """
 
     def formula(person, period, parameters):
-        la = NYSSPLivingArrangement
-        care = person("ny_ssp_care_setting", period)
-        federal = person("ssi_federal_living_arrangement", period)
-        medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
-        # 42 U.S.C. 1382(e)(1)(G) keeps the supplement of the month before a
-        # protected temporary stay, and OTDA pays it for up to 90 days.
-        protected = person("ssi_temporary_institutionalization_applies", period)
-        in_facility = (
-            person("ssi_lives_in_medical_treatment_facility", period) & ~protected
-        )
-        designated = care == NYSSPCareSetting.DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY
-        excluded = (care == NYSSPCareSetting.EXCLUDED) | (
-            (in_facility | designated) & ~medical & ~protected
-        )
-        other = federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD
-        joint = person("ssi_couple_computation_applies", period)
-        # 18 NYCRR 398-4.5(a) defines living alone by the private household.
-        # Foster children ((a)(1)(vi), (a)(2)(ii)), family care residents
-        # ((a)(1)(viii)) and members living in a facility or another care
-        # setting do not end it, but a person in a protected stay is still a
-        # member of the household (POMS SI 00835.020 B.10). The count leaves
-        # out the person themselves, so their own foster status does not matter.
-        housemate = (
-            ~person("is_in_foster_care", period)
-            & ~in_facility
-            & ((care == NYSSPCareSetting.NONE) | (designated & protected))
-        )
-        housemates = person.household.sum(housemate) - housemate
-        # A spouse who lived apart all year isn't in the private household.
-        housemates = housemates - _ssi_absent_spouse_total(
-            person, period.this_year, housemate.astype(int)
-        )
-        spouse = (
-            _ssi_couple_total(person, period.this_year, housemate.astype(int))
-            - housemate
-        )
-        alone = housemates == where(joint, spouse, 0)
-        minor = person("ny_ssp_is_minor", period.this_year)
-        return select(
-            [
-                excluded,
-                medical & designated,
-                medical,
-                care == NYSSPCareSetting.FAMILY_CARE,
-                care == NYSSPCareSetting.RESIDENTIAL_CARE,
-                care == NYSSPCareSetting.ENHANCED_RESIDENTIAL_CARE,
-                other | minor | ~alone,
-            ],
-            [
-                la.NONE,
-                la.DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY,
-                la.RESIDENTIAL_HEALTH_CARE_FACILITY,
-                la.FAMILY_CARE,
-                la.RESIDENTIAL_CARE,
-                la.ENHANCED_RESIDENTIAL_CARE,
-                la.LIVING_WITH_OTHERS,
-            ],
-            default=la.LIVING_ALONE,
-        )
-
-
-def calculated_living_arrangement(person, period, parameters):
-    """The arrangement by its own rule, also where another home's entry hides it."""
-    return ny_ssp_living_arrangement.formula(person, period, parameters)
+        return calculated_living_arrangement(person, period, parameters)
