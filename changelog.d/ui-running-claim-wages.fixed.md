@@ -1,1 +1,2 @@
 Unemployment claims that run past January 1 keep their base-period wages in Alaska, Connecticut, Delaware, D.C., Hawaii, Idaho, Kansas, Louisiana, Maine, Mississippi, Montana, Nevada, New Jersey, North Dakota, Rhode Island, South Carolina, Utah and Wyoming, if the new year has no entry for them and the claim's start day is entered as a negative number.
+Hawaii and Wyoming test the wages of such a claim with the limits of its own start, and Maine no longer stops for a claim from 2014 in a 2015 run.

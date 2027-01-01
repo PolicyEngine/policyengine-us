@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class me_ui_benefits_already_paid(Variable):
@@ -36,8 +37,9 @@ class me_ui_benefits_already_paid(Variable):
     def formula(person, period, parameters):
         days = person("unemployment_insurance_benefit_year_start_day", period)
         amount = where(weeks_before_this_year(person, period, parameters) > 0, -1, 0)
-        # Ask for the year before only if someone's claim runs over from it.
-        if np.any(days < 0):
+        # Ask for the year before only if someone's claim runs over from it. Parameters
+        # have no values before the first modeled year.
+        if np.any(days < 0) and period.start.year > FIRST_MODELED_YEAR:
             last_year = period.last_year
             began_then = -days <= last_year.size_in_days
             last_days = person(

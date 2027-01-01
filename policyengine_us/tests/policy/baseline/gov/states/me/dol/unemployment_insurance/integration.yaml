@@ -105,3 +105,37 @@
         state_code: {2025: ME, 2026: ME}
   output:
     me_ui_weekly_benefit_amount: {2025: 400, 2026: 400}
+
+# The claim began in 2014, before the first year the model computes, so what it was paid then
+# stays unknown. (6,600 + 6,600) / 2 / 22 = 300. 5 - 1 = 4 weeks x 300 = 1,200.
+- name: A claim from 2014 in the first year the model computes
+  period: 2015
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2014: 40, 2015: 40}
+        me_ui_base_period_wages: {2014: 13_200, 2015: 13_200}
+        me_ui_high_quarter_wages: {2014: 6_600, 2015: 6_600}
+        me_ui_second_high_quarter_wages: {2014: 6_600, 2015: 6_600}
+        weeks_unemployed: {2014: 3, 2015: 5}
+        unemployment_insurance_benefit_year_start_day: {2014: 306, 2015: -60}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2014: ME, 2015: ME}
+  output:
+    me_ui_weekly_benefit_amount: 300
+    me_ui: 1_200
