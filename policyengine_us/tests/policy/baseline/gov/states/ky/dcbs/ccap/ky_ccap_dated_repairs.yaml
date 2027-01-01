@@ -143,3 +143,43 @@
     # One protected month plus October to December below $6,005.
     # $1,560 + 3 x ($1,560 - 20 x $17) = $5,220.
     ky_ccap: 5_220.0000
+
+- name: A protected teenage housemate and a protected dependent in separate homes.
+  period: 2025
+  input: &teens
+    people:
+      p: &high {age: 40, employment_income: 84_000, weekly_hours_worked_before_lsr: 0}
+      c: *child
+      d: &school {<<: *child, age: 8}
+      teen: &teen {age: 16, ky_ccap_is_applicant_or_responsible_adult: 2, receives_or_needs_protective_services: true}
+      q: *high
+      e: *child
+      f: *school
+      sibling: *teen
+    tax_units:
+      parent: {members: [p, c, d]}
+      separate: {members: [teen]}
+      together: &related {members: [q, e, f, sibling]}
+    spm_units:
+      separate: &unrelated {members: [p, c, d, teen]}
+      together: *related
+    households:
+      separate: {<<: *unrelated, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      together: {<<: *related, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $84,000 / 12 = $7,000 exceeds $5,210 and $6,005 for three.
+    # Section 5 exempts only the sibling's family. $18,720 / 12 =
+    # 20 x ($41 + $37). The unwaived fee is 20 x ($22 - $1).
+    ky_ccap_activity_eligible: {2025-01: [false, true]}
+    ky_ccap_income_eligible: {2025-01: [false, true]}
+    ky_ccap_copay: {2025-01: [420.0000, 0.0000]}
+    ky_ccap: {2025-01: [0.0000, 1_560.0000], 2025-12: [0.0000, 1_560.0000]}
+
+- name: The protected sibling's family comes before the teenage housemate's home.
+  period: 2025
+  input:
+    <<: *teens
+    spm_units: {together: *related, separate: *unrelated}
+  output:
+    # Only the sibling's family receives $18,720 / 12 per month.
+    ky_ccap: {2025-01: [1_560.0000, 0.0000], 2025-12: [1_560.0000, 0.0000]}

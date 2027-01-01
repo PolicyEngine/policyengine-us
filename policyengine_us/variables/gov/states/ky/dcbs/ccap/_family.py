@@ -46,7 +46,10 @@ def protection_marks(person, period):
             if answers is not None:
                 supplied = np.array([x is not None for x in answers])
                 foster = np.where(supplied, np.asarray(answers, dtype=bool), foster)
-    return foster | person("receives_or_needs_protective_services", period.this_year)
+    # Section 5 covers the applicant's family, not unrelated residents.
+    member = person("ky_ccap_is_family_member", period)
+    services = person("receives_or_needs_protective_services", period.this_year)
+    return member & (foster | services)
 
 
 def care_role(person, period):
