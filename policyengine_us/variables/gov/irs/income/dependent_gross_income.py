@@ -6,9 +6,8 @@ from policyengine_us.model_api import *
 # turn depends on this variable through the qualifying relative test, so
 # neither is read here.
 DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
-    # Unemployment compensation is counted in full, reported or, when none is
-    # reported, modeled state unemployment insurance. IRC 86(b)(2)(A) also
-    # disregards the IRC 85(c) exclusion when figuring modified AGI.
+    # Start with full compensation for IRC 86(b)(2)(A). Apply IRC 85(c)
+    # separately for gross income, after figuring taxable Social Security.
     "taxable_unemployment_compensation": ["total_unemployment_compensation"],
     # Only the IRC 86 taxable part of Social Security is gross income. It is
     # computed in dependent_taxable_social_security, on the dependent's own
@@ -58,10 +57,37 @@ def dependent_positive_income(person, period, parameters, excluded_sources=()):
     return gross_income
 
 
+def dependent_uc_exclusion(person, period, parameters):
+    """IRC 85(c) on the dependent's return, independent of filer status."""
+    irs = parameters(period).gov.irs
+    exemption = irs.unemployment_compensation.exemption
+    if (
+        not getattr(exemption, "amount", 0)
+        or "taxable_unemployment_compensation" not in irs.gross_income.sources
+    ):
+        return person.filled_array(0.0)
+    received = max_(0, person("total_unemployment_compensation", period))
+    recipient = (
+        person("is_tax_unit_dependent", period)
+        & ~person("is_tax_unit_head_or_spouse", period)
+        & (received > 0)
+    )
+    if not recipient.any():
+        return person.filled_array(0.0)
+    cutoff = where(
+        person("dependent_lives_with_spouse", period),
+        exemption.cutoff["SEPARATE"],
+        exemption.cutoff["SINGLE"],
+    )
+    eligible = recipient & (person("dependent_taxable_uc_agi", period) < cutoff)
+    return eligible * min_(received, exemption.amount)
+
+
 def dependent_gross_income_amount(person, period, parameters, taxable_social_security):
     """A dependent's gross income with this much taxable Social Security."""
     sources = parameters(period).gov.irs.gross_income.sources
     gross_income = dependent_positive_income(person, period, parameters)
+    gross_income -= dependent_uc_exclusion(person, period, parameters)
     gross_income += person("dependent_gross_income_expense_add_back", period)
 
     if "taxable_social_security" in sources:
@@ -87,6 +113,7 @@ class dependent_gross_income(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/61",
+        "https://uscode.house.gov/us/usc/t26/s85/#c",
         "https://www.law.cornell.edu/uscode/text/26/86",
         "https://www.law.cornell.edu/uscode/text/26/152#d_1_B",
         # Treas. Reg. 1.61-6(a): gain realized on the sale or exchange of
