@@ -177,3 +177,129 @@
     households: {first: *staying_me, second: *leaving_me}
   # 1,446 bars payment while the worker counts. After January 8 * 917 + 3 * 943.
   output: {me_tanf: [0, 10_165]}
+
+- name: Grant membership for a college student with a baby
+  period: 2026
+  input:
+    people:
+      grand: &older {age: 45}
+      mother: &college {age: 19, is_full_time_student: true, is_in_secondary_school: false}
+      baby: &one {age: 1}
+    household: &college_me {members: [grand, mother, baby], state_code: ME}
+  # Three members get 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Grant membership for the student before another home with a January age
+  period: 2026
+  input:
+    people:
+      grand: *older
+      mother: *college
+      baby: *one
+      adult: &january {age: 35, age_in_month: {2026-01: 35}}
+      child: *eight
+    tax_units: &students
+      first: &students_unit {members: [grand, mother, baby]}
+      second: &january_unit {members: [adult, child]}
+    spm_units: *students
+    households: {first: *college_me, second: &january_me {<<: *january_unit, state_code: ME}}
+  # Three get 9 * 917 + 3 * 943, two get 9 * 686 + 3 * 705.
+  output: {me_tanf: [11_082, 8_289]}
+
+- name: Grant membership for the student after another home with a January age
+  period: 2026
+  input:
+    people: {adult: *january, child: *eight, grand: *older, mother: *college, baby: *one}
+    tax_units: &students_reverse {first: *january_unit, second: *students_unit}
+    spm_units: *students_reverse
+    households: {first: *january_me, second: *college_me}
+  output: {me_tanf: [8_289, 11_082]}
+
+- name: Grant membership for a mother turning eighteen with an unlinked baby
+  period: 2026
+  input:
+    people:
+      grand: *forty_two
+      mother: &turning {<<: *birthday, farm_operations_income: 0}
+      baby: *one
+    household: *college_me
+  # Rule 124A II E. The mother stays, so 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Grant membership at age gaps of fourteen, fifteen and sixteen without IDs
+  period: 2026
+  input:
+    people:
+      a: *forty_two
+      b: *turning
+      c: {age: 4}
+      d: *forty_two
+      e: *turning
+      f: {age: 3}
+      g: *forty_two
+      h: *turning
+      i: {age: 2}
+    tax_units: &gaps
+      first: &abc {members: [a, b, c]}
+      second: &def {members: [d, e, f]}
+      third: &ghi {members: [g, h, i]}
+    spm_units: *gaps
+    households: &gap_homes
+      first: {<<: *abc, state_code: ME}
+      second: {<<: *def, state_code: ME}
+      third: {<<: *ghi, state_code: ME}
+  # Only the first loses a member in February (917 + 8 * 686 + 3 * 705).
+  output: {me_tanf: [8_520, 11_082, 11_082]}
+
+- name: Grant membership for a reported parent whose child lives elsewhere
+  period: 2026
+  input:
+    people:
+      a: &linked_adult {age: 45, person_id: 1}
+      b: *parent
+      c: {<<: *child, age: 10}
+    household: {<<: *abc, state_code: ME}
+  # Rule 124A II A and E. Two get 9 * 686 + 3 * 705.
+  output: {me_tanf: 8_289}
+
+- name: Grant membership at age gaps of eleven, twelve and thirteen with an open ID
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: {<<: *child, age: 9}
+      d: {age: 45, person_id: 4}
+      e: {age: 20, person_id: 5, parent_1_id: 4, is_parent: true}
+      f: {age: 8, person_id: 6, parent_1_id: 4}
+      g: {age: 45, person_id: 7}
+      h: {age: 20, person_id: 8, parent_1_id: 7, is_parent: true}
+      i: {age: 7, person_id: 9, parent_1_id: 7}
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Only the latter two can include the reported parent.
+  output: {me_tanf: [8_289, 11_082, 11_082]}
+
+- name: Grant membership when one minor answers no and another leaves it blank
+  period: 2026
+  input:
+    people:
+      a: {age: 17, is_tax_unit_dependent: true, me_tanf_minor_maintains_home: false}
+      b: {age: 16, is_tax_unit_dependent: true}
+      c: {age: 1, is_tax_unit_dependent: true}
+    household: {<<: *abc, state_code: ME}
+  # Rule 124A II E(3)(b). Child-only chart 9 * 730 + 3 * 750.
+  output: {me_tanf: 8_820}
+
+- name: Grant membership when both parent IDs name other people
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: {<<: *child, parent_2_id: 99}
+    household: {<<: *abc, state_code: ME}
+  # Both parents are identified. The sibling's report cannot add a third.
+  # Two members get 9 * 686 + 3 * 705.
+  output: {me_tanf: 8_289}
