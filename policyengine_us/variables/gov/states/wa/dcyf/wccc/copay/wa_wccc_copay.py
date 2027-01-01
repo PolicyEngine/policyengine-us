@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_incom
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_smi_limit import (
     annual_smi_limit,
     decimal_values,
+    family_size,
 )
 
 
@@ -127,7 +128,7 @@ def _kept_copay(spm_unit, period, parameters):
     lowest = None
     month = period
     while (month.start.year, month.start.month) >= (2026, 9):
-        size = spm_unit("spm_unit_size", month.this_year)
+        size = family_size(spm_unit, month)
         state = spm_unit.household("state_code_str", month.this_year)
         annual_smi = smi(size, state, "2025-10-01", parameters)
         income = annual_income(spm_unit, month, parameters)
