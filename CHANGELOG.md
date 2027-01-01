@@ -1,3 +1,11 @@
+## [2.305.14] - 2027-01-01
+
+### Fixed
+
+- Minnesota's Family Investment Program counts the farm profit of adult parents and their spouses as earned income from August 2016 onward, unless they get SSI or are under 20 and in school at least half time. A farm loss counts as zero. In June 2026, a parent of 35 with two children and $48,000 in annual farm profit gets no MFIP cash, down from $778 a month.
+- Fixed Maryland's 529 subtraction for joint returns from 2016 onward when partial gift lists and one spouse's total leave a balance for the other spouse. In a sample of 48,010 simulated couples, 28,447 estimates moved closer to the legal amount and 3,019 moved farther away. If one spouse lists $1,000 for one child and the other gives $5,000 without listing gifts, the annual estimate falls from $5,000 to $3,500. That is correct for one child, but two equal gifts allow $6,000. Enter two beneficiaries on the other spouse to avoid a $2,500 annual understatement.
+
+
 ## [2.305.13] - 2027-01-01
 
 ### Fixed

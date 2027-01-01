@@ -1,1 +1,0 @@
-Minnesota's Family Investment Program counts the farm profit of adult parents and their spouses as earned income from August 2016 onward, unless they get SSI or are under 20 and in school at least half time. A farm loss counts as zero. In June 2026, a parent of 35 with two children and $48,000 in annual farm profit gets no MFIP cash, down from $778 a month.
