@@ -125,8 +125,14 @@ class ca_capi_person(Variable):
             (person("is_ssi_spousal_deeming_applies_monthly", period) & ~joint)
             | unpaid_spouse
         ) & ~medical_facility
-        return select(
+        potential = select(
             [mixed, deeming],
             [mixed_benefit, deemed_benefit],
             default=benefit,
         )
+        # When the unit fails, retain potential payments for callers that
+        # apply the unit gate separately. In a passing unit only applicants
+        # who meet their own resource limit can contribute to the grant.
+        unit_passes = person.spm_unit("ca_capi_resource_eligible", period.this_year)
+        passes = person("ca_capi_resource_eligible_person", period.this_year)
+        return where(unit_passes & ~passes, 0, potential)

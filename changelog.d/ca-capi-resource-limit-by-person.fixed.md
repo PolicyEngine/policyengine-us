@@ -1,0 +1,1 @@
+California CAPI now tests each applicant's resources together with their own co-resident spouse's. An unmarried applicant no longer gets the $3,000 couple limit because another couple lives in the same household.

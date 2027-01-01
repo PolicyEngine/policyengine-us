@@ -10,9 +10,15 @@ class ca_capi_resource_eligible(Variable):
     reference = "https://www.cdss.ca.gov/Portals/9/CAPI/CAPI_Regulations-Accessible.pdf"
 
     def formula(spm_unit, period, parameters):
-        # Totals are stored as float32, so compare whole cents with the limit.
+        applicant = spm_unit.members("ca_capi_eligible_person", period)
+        passes = spm_unit.members("ca_capi_resource_eligible_person", period)
+        # Keep the standalone unit test when no applicant is identified.
         resources = round_to_cents(spm_unit("ca_capi_resources", period))
         p = parameters(period).gov.states.ca.cdss.capi.resources
         married = spm_unit("spm_unit_is_married", period)
         resource_limit = where(married, p.limit.couple, p.limit.single)
-        return resources <= resource_limit
+        return where(
+            spm_unit.any(applicant),
+            spm_unit.any(applicant & passes),
+            resources <= resource_limit,
+        )

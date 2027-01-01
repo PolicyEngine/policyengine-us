@@ -1,0 +1,134 @@
+- name: Unmarried grandparent above the individual limit lives with a married child
+  period: 2026
+  input: &home
+    people: &people
+      grandparent: &applicant
+        person_id: 81
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        bank_account_assets: 2_500
+      child: &child {person_id: 82, age: 40, parent_1_id: 81}
+      spouse: &spouse {person_id: 83, age: 38}
+      grandchild: &minor {person_id: 84, age: 9, parent_1_id: 82}
+    marital_units: &marriages
+      single: &single {members: [grandparent]}
+      pair: {members: [child, spouse]}
+      minor: {members: [grandchild]}
+    tax_units: &returns
+      single: *single
+      joint: {members: [child, spouse, grandchild]}
+    families:
+      family: &family {members: [grandparent, child, spouse, grandchild]}
+    spm_units:
+      unit: &unit {<<: *family, childcare_expenses: 0}
+    households:
+      home: &house
+        <<: *family
+        state_code: CA
+        living_arrangements_allow_for_food_preparation: true
+  output:
+    # MPP 49-040.1 and .23. The grandparent is $2,500 - $2,000 = $500 over.
+    ca_capi_resource_eligible: false
+    ca_capi: 0.0000
+
+- name: Grandparent at the individual limit lives with a married child who has savings
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandparent: {<<: *applicant, bank_account_assets: 2_000}
+      child: {<<: *child, bank_account_assets: 1_001}
+  output:
+    # Only $2,000 counts. ACIN I-59-25 gives ($994 + $239.94) x 12.
+    ca_capi: 14_807.2800
+
+- name: Applicant and younger spouse meet the couple limit beside the over-limit grandparent
+  period: 2026
+  input:
+    people:
+      <<: *people
+      claimant: &claimant {<<: *applicant, person_id: 91}
+      partner: &partner {person_id: 92, age: 40, bank_account_assets: 500}
+    marital_units:
+      <<: *marriages
+      couple: &couple {members: [claimant, partner]}
+    tax_units:
+      <<: *returns
+      couple: *couple
+    families:
+      family: *family
+      couple: *couple
+    spm_units:
+      unit: *unit
+      couple: &second {<<: *couple, ca_capi_resources: 3_000, childcare_expenses: 0}
+    households:
+      home: *house
+      other: &other {<<: *house, members: [claimant, partner]}
+  output:
+    # $2,500 > $2,000. The other unit reports $3,000 = the couple limit,
+    # with one eligible applicant receiving $1,233.94 x 12.
+    ca_capi: [0.0000, 14_807.2800]
+
+- name: Couple at the limit comes first beside the over-limit grandparent
+  period: 2026
+  input:
+    people:
+      claimant: *claimant
+      partner: *partner
+      grandparent: *applicant
+      child: *child
+      spouse: *spouse
+      grandchild: *minor
+    marital_units:
+      couple: *couple
+      <<: *marriages
+    tax_units:
+      couple: *couple
+      <<: *returns
+    families:
+      couple: *couple
+      family: *family
+    spm_units:
+      couple: *second
+      unit: *unit
+    households:
+      other: *other
+      home: *house
+  output:
+    # $3,000 qualifies for $1,233.94 x 12. The grandparent is $500 over.
+    ca_capi: [14_807.2800, 0.0000]
+
+- name: Younger spouse puts applicant one cent over the couple limit
+  period: 2026
+  input:
+    people:
+      claimant: *claimant
+      partner: {<<: *partner, bank_account_assets: 500.01}
+    marital_units:
+      couple: *couple
+    households:
+      other: *other
+  output:
+    # $2,500 + $500.01 = $3,000.01 > $3,000.
+    ca_capi_resource_eligible_person: [false, false]
+    ca_capi: 0.0000
+
+- name: Two unmarried applicants share a unit and only one passes
+  period: 2026
+  input:
+    people:
+      grandparent: *applicant
+      claimant: {<<: *claimant, bank_account_assets: 2_000}
+    marital_units: &separate
+      first: *single
+      second: {members: [claimant]}
+    tax_units: *separate
+    households:
+      home: {<<: *house, members: [grandparent, claimant]}
+  output:
+    # $2,500 fails and $2,000 passes. Only the second gets $1,233.94 x 12.
+    ca_capi_resource_eligible_person: [false, true]
+    ca_capi_person: [0.0000, 14_807.2800]
+    ca_capi: 14_807.2800
