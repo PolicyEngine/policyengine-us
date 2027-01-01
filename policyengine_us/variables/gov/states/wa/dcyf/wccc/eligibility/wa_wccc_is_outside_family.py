@@ -67,8 +67,10 @@ def links_show_outside_family(person, period):
     relative = person.filled_array(False)
     grown_child = person.filled_array(False)
     shared_child = child.copy()
+    named_by_child = person.filled_array(False)
     for index in co_resident_parent_indices(person, year):
         local = (index >= 0) & (unit_id[index] == unit_id)
+        named_by_child[index[local & child]] = True
         shared_child &= local & parent[index]
         relative[index[local & parent]] = True
         grown_child |= local & parent[index]
@@ -96,8 +98,9 @@ def links_show_outside_family(person, period):
     one_family = (count == 1) | (
         (count == 2) & unit.any(shared_child | (parent & partners))
     )
-    # An unlinked minor could be the relative's own child.
-    unlinked = ~adult & (ids[0] == 0) & (ids[1] == 0)
+    # An unlinked minor could be the relative's own child. A teen whom
+    # the child in care names as a parent already belongs to the family.
+    unlinked = ~adult & ~named_by_child & (ids[0] == 0) & (ids[1] == 0)
 
     # An unrelated adult could be a second parent unless every eligible
     # child names both parents.
