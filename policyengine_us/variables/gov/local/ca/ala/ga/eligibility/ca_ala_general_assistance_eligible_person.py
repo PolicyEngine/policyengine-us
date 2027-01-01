@@ -5,6 +5,29 @@ from policyengine_us.variables.gov.local.ca.ala.ga._case import spouse_in_case
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     parent_roles,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
+
+
+def aid_for_other_children(person, year, minor):
+    # A missing link leaves open the possibility that the pupil is a parent.
+    unit = person.spm_unit.reference_entity.members_entity_id
+    linked = np.zeros(person.count, dtype=bool)
+    parent = np.zeros(person.count, dtype=bool)
+    linked_children = np.zeros(person.count, dtype=int)
+    for index in co_resident_parent_indices(person, year):
+        resident = index >= 0
+        np.add.at(linked_children, index[resident], 1)
+        known = minor & resident
+        known[resident] &= unit[index[resident]] == unit[resident]
+        linked |= known
+        parent[index[known]] = True
+    parent |= person("own_children_in_household", year) > linked_children
+    return person.spm_unit.any(minor) & ~person.spm_unit.any(minor & ~linked) & ~parent
 
 
 def supported_by_calworks(person, period, parameters):
@@ -13,22 +36,54 @@ def supported_by_calworks(person, period, parameters):
     year = period.this_year
     if period.start.year < FIRST_MODELED_YEAR:
         return np.zeros(person.count, dtype=bool)
-    paid = person.spm_unit("takes_up_tanf_if_eligible", year) & (
-        person.spm_unit("tanf", year) > 0
-    )
-    # A supplied annual amount replaces the computed monthly schedule.
-    if not any(
+    revised = parameters(
+        period
+    ).gov.local.ca.ala.general_assistance.january_2019_rules_apply
+    annual = person.spm_unit("tanf", year).astype(np.float64)
+    paid = person.spm_unit("takes_up_tanf_if_eligible", year) & (annual > 0)
+    grant = "ca_tanf_payable_grant"
+    annual_entry = any(
         has_input_for_period(person.simulation, name, year)
         for name in ("tanf", "tanf_if_takes_up", "ca_tanf")
-    ):
-        paid = paid & (person.spm_unit("ca_tanf_payable_grant", period) > 0)
-
-    # The assistance unit can also count an unrelated adult or older child.
-    limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    in_school = person("is_in_secondary_school", year)
-    child = person("age_in_month", period) < where(
-        in_school, limits.student, limits.non_student
     )
+    if not annual_entry:
+        paid = paid & (person.spm_unit(grant, period) > 0)
+    elif revised:
+        # Only a reconciled schedule establishes that blank months were unpaid.
+        entered_total = np.zeros(person.count)
+        entered_payment = np.zeros(person.count, dtype=bool)
+        for month in year.get_subperiods(MONTH):
+            if has_input_for_period(person.simulation, grant, month):
+                cents = np.rint(person.spm_unit(grant, month).astype(np.float64) * 100)
+                entered_total += cents
+                if month == period:
+                    entered_payment = cents > 0
+        matches = (entered_total > 0) & (entered_total == np.rint(annual * 100))
+        paid = paid & (~matches | entered_payment)
+
+    # 45 CFR 260.30. Secondary attendance implies full time unless
+    # this pupil answered false. Core fills other pupils' blanks with false.
+    limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    age = person("age_in_month", period)
+    in_school = person("is_in_secondary_school", year)
+    adult = age >= limits.non_student
+    child = ~adult | ((age < limits.student) & in_school)
+    if revised and has_input_for_period(
+        person.simulation, "is_full_time_student", year
+    ):
+        part_time = entered_by_person(person, "is_full_time_student", year) & ~person(
+            "is_full_time_student", year
+        )
+        spouse = spouse_in_case(person, period)
+        adult_spouse = (spouse >= 0) & adult[spouse]
+        other_adult = person.spm_unit.sum(adult) > (1 + adult_spouse)
+        child = child & ~(
+            adult
+            & part_time
+            & other_adult
+            & ~person("is_pregnant", year)
+            & aid_for_other_children(person, year, ~adult)
+        )
     # When another adult lives here, the oldest filer is only a guess.
     # Parent IDs can establish the caretaker even with a housemate.
     _, _, _, possible_parent = parent_roles(person, year, parameters)
