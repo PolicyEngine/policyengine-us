@@ -14,6 +14,8 @@ metadata:
     # 1.3 times it from 2024, rounded to the nearest $10. For Franklin and Grand
     # Isle they use the average across Vermont's twelve HUD income-limit areas, rounded
     # to the nearest $10 before the multiplier (32 V.S.A. § 6061(20)).
+  - title: 2026 Renter Credit Website Calculator, 2026 Income Limits sheet
+    href: https://tax.vermont.gov/document/renter-credit-website-calculator
   - title: HUD FY 2026 Section 8 Income Limits, effective May 1, 2026
     href: https://www.huduser.gov/portal/datasets/il/il26/Section8-FY26.xlsx
   - title: 32 V.S.A. §6066. Homestead Property Tax Credit and Renter Credit (b)(B)

@@ -12,6 +12,12 @@ metadata:
     # Through 2025 the computation tables give 10% of annual fair market rent.
     # From 2026 use HUD's own rents for Chittenden County and the unrounded
     # average of the twelve Vermont HUD areas for Franklin and Grand Isle.
+    # HUD's own rents stay in the table where the credit would exceed the maximum,
+    # because 32 V.S.A. 6066(b)(1)(B)(iii) multiplies the income share by the fair
+    # market rent, and the maximum applies to the result. The department's 2026
+    # workbook multiplies the income share by the maximum for those homes.
+  - title: 2026 Renter Credit Website Calculator, Base Credit Amounts sheet
+    href: https://tax.vermont.gov/document/renter-credit-website-calculator
   - title: HUD FY 2026 Fair Market Rents
     href: https://www.federalregister.gov/documents/2025/08/22/2025-16060
   - title: HUD FY 2027 Fair Market Rents

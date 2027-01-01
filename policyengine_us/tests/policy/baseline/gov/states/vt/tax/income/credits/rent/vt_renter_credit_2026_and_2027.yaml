@@ -16,6 +16,8 @@
   output:
     vt_renter_credit: 1_963  # 1,636 x 12 x 10% = 1,963.20
 
+# HUD hasn't published the fiscal year 2028 rent, so this amount rests on the
+# 2027 rent carried forward and is no published figure.
 - name: Addison carries forward the latest rent
   period: 2028
   input: *addison
@@ -103,8 +105,11 @@
     <<: *four
     vt_renter_credit_income: 60_000
   output:
-    vt_renter_credit: 2_050  # 4,250 x 21,060 / 43,660
+    # 4,250 x 21,060 / 43,660. A base held to 3,250 first would give 1,568.
+    vt_renter_credit: 2_050
 
+# HUD hasn't published the fiscal year 2027 income limits, so this amount rests on
+# the 2026 limits carried forward and is no published figure.
 - name: Chittenden uses latest limits in 2027
   period: 2027
   input: *partial
@@ -304,3 +309,24 @@
   input: *addison
   output:
     vt_renter_credit: 1_692  # 1,410 x 1.2
+
+# Through 2025 the phase-out starts from a base held to the 2,500 maximum.
+- name: Chittenden four people before expansion
+  period: 2025
+  input: *partial
+  output:
+    vt_renter_credit: 1_341  # 2,500 x (84,370 - 60,000) / (84,370 - 38,950)
+
+# From 2026 it starts from the full rent in every county. The rent is HUD's for
+# fiscal year 2027. The income limits are those of 2026 carried forward, so this
+# amount is no published figure.
+- name: Washington three people use full HUD rent before phase-out in 2027
+  period: 2027
+  input:
+    <<: *addison
+    county: WASHINGTON_COUNTY_VT
+    tax_unit_size: 3
+    exemptions_count: 3
+    vt_renter_credit_income: 50_000
+  output:
+    vt_renter_credit: 1_244  # (2,230 x 1.2) x 16,690 / 35,890
