@@ -72,4 +72,15 @@ class pa_tanf_gross_earned_income(Variable):
         # reduce wages or profit from another business.
         farm = where(in_case, max_(0, person("farm_operations_income", period)), 0)
         entered = reported(person, "tanf_gross_earned_income", period)
-        return total + where(entered, 0, profit + farm)
+        # 55 Pa. Code § 183.81(1) excludes a pupil's earnings. Use reported
+        # attendance so the default school assumption alone changes no grant.
+        school = person("is_in_secondary_school", year) | (
+            reported(person, "is_in_k12_school", year)
+            & person("is_in_k12_school", year)
+        )
+        pupil = child & where(
+            reported(person, "is_full_time_student", year),
+            person("is_full_time_student", year),
+            school,
+        )
+        return where(pupil, 0, total + where(entered, 0, profit + farm))

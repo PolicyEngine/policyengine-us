@@ -478,3 +478,39 @@
     households: {two: *father_home, one: *linked_home}
   # The father's 4,000 exceeds 497. The second home gets 12 * 497 = 5,964.
   output: {tanf: [0.0000, 5964.0000]}
+
+- name: Dated repair - Philadelphia farmer and a working pupil
+  period: 2026
+  input:
+    <<: *three
+    people: &pupil_family
+      parent: &small_farm {age: 35, farm_operations_income: 4800}
+      a: &pupil {age: 17, employment_income: 4800, is_in_secondary_school: true}
+      b: *older
+  # § 183.81(1) excludes the pupil. 400 - 90 < 587, 400 / 2 - 200 = 0.
+  output: {tanf: 4836.0000}  # 12 * 403
+
+- name: Dated repair - working teenager outside school
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *pupil_family, a: &worker {age: 17, employment_income: 4800}}
+  # 2 * (400 - 90) >= 587, so both incomes count and 800 exceeds 403.
+  output: {tanf: 0.0000}
+
+- name: Dated repair - pupil before unrelated working teenager
+  period: 2026
+  input: &school_pair
+    people: {<<: *pupil_family, farmer: *small_farm, teen: *worker, kid: *older}
+    tax_units: &school_units {first: *members, second: &working_unit {members: [farmer, teen, kid]}}
+    spm_units: *school_units
+    households: {first: *home, second: &working_home {<<: *home, members: [farmer, teen, kid]}}
+  output: {tanf: [4836.0000, 0.0000]}  # 12 * 403, then 800 > 403.
+
+- name: Dated repair - working teenager before unrelated pupil
+  period: 2026
+  input:
+    <<: *school_pair
+    spm_units: {second: *working_unit, first: *members}
+    households: {second: *working_home, first: *home}
+  output: {tanf: [0.0000, 4836.0000]}  # 800 > 403, then 12 * 403.
