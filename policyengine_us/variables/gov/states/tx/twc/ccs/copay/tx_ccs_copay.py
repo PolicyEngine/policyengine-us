@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.tx.twc.ccs.copay.tx_ccs_board_copay import (
     ccs_children_in_care,
 )
@@ -61,6 +64,16 @@ class tx_ccs_copay(Variable):
         region = spm_unit.household("tx_ccs_workforce_board_region", period)
         board_copay = spm_unit("tx_ccs_board_copay", period)
         share = where(p_copay.board.applies[region], board_copay, statewide_copay)
+        # 40 TAC §809.19(a)(2)(B) limits increases to the latest assessment.
+        # A new assessment can replace a lower fee when a child enters care.
+        fee = "tx_ccs_fee_set_at_review"
+        assessed = share
+        for month in period.this_year.get_subperiods(MONTH)[: period.start.month]:
+            entered = reported(spm_unit, fee, month)
+            if np.any(entered):
+                amount = spm_unit(fee, month)
+                assessed = where(entered & (amount >= 0), amount, assessed)
+        share = min_(share, assessed)
         # TWC waived the share of cost for every family in the spring of 2020.
         waived = p_copay.waived
         # 40 TAC §809.19(a)(3) exempts families experiencing homelessness

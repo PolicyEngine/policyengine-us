@@ -1,5 +1,9 @@
 description: Iowa requires each parent to average at least this many hours per week in an approved activity to qualify for Child Care Assistance.
 values:
+  # Keep 32 hours before July 2022 because no earlier source was reviewed.
+  2015-01-01: 32
+  2022-07-01: 28
+  2023-07-01: 32
   2024-07-01: 32
 
 metadata:
@@ -7,5 +11,9 @@ metadata:
   period: week
   label: Iowa CCA weekly activity hours requirement
   reference:
+    - title: 441 IAC 170.2(2), July 12, 2023 edition (28 hours per week)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/07-12-2023.441.170.pdf#page=6
+    - title: Iowa HHS General Letter No. 13-G-55, June 2, 2023 (32 hours from July 1, 2023)
+      href: https://hhs.iowa.gov/media/3616/download
     - title: IAC 441-170.2(2)"b"(2) — Need for service (employment 32 hours per week)
       href: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=6

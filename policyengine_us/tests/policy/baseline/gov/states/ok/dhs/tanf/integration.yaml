@@ -1,7 +1,7 @@
 # Integration tests for Oklahoma TANF - full pipeline testing
 # Tests realistic family scenarios with complete eligibility and benefit calculations
 # OAC 340:10: https://www.law.cornell.edu/regulations/oklahoma/title-340/chapter-10
-# Note: Work expense based on hours: $120 (<30 hrs), $240 (30+ hrs)
+# The $240 expense starts at 30 hours, or 20 for caretakers of children under six.
 # Note: Minimum benefit is $10 - benefits below this are not issued
 
 - name: Scenario 1 - Single parent with 2 children, no income - full benefit
@@ -41,8 +41,7 @@
     ok_tanf: 292
 
 - name: Scenario 2 - Family of 3 with $700 monthly earnings (part-time)
-  # Standard earned income calculation with $120 work expense (<30 hrs)
-  # Benefits below $10 are not issued
+  # Instructions to Staff 3 includes applicants with a child under six.
   period: 2024-01
   absolute_error_margin: 0.5
   input:
@@ -50,7 +49,7 @@
       person1:
         age: 28
         employment_income_before_lsr: 8_400  # $700/month
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 4
         is_in_k12_school: true
@@ -69,18 +68,14 @@
   output:
     # Family size: 3
     # Monthly gross earned income: $700
-    # Work expense deduction: $120 (<30 hrs)
-    # After work expense: $700 - $120 = $580
-    # 50% disregard: $580 * 0.50 = $290
-    # Countable earned income: $290
+    # Children aged 4 and 2 at 20 hours: ($700 - $240) / 2 = $230.
     # Payment standard (family of 3): $292
-    # Calculated benefit: $292 - $290 = $2
-    # But $2 < $10 minimum, so no payment issued
+    # Benefit: $292 - $230 = $62, above the $10 minimum.
     is_person_demographic_tanf_eligible: [false, true, true]
     ok_tanf_eligible: true
-    ok_tanf_countable_income: 290
+    ok_tanf_countable_income: 230
     ok_tanf_payment_standard: 292
-    ok_tanf: 0
+    ok_tanf: 62
 
 - name: Scenario 3 - Single parent with one child, $500 monthly earnings (part-time)
   # Family of 2, uses $120 work expense (<30 hrs)
@@ -167,7 +162,7 @@
       person1:
         age: 32
         employment_income_before_lsr: 14_280  # $1,190/month - just under $1,193 limit
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 7
         is_in_k12_school: true
@@ -189,16 +184,13 @@
     # Monthly gross income: $1,190
     # Max gross income limit (185% of $645): $1,193
     # Just under the limit, so gross income passes.
-    # Work expense: $120 (<30 hrs)
-    # After work expense: $1,190 - $120 = $1,070
-    # 50% disregard: $1,070 * 0.50 = $535
-    # Countable earned income: $535
+    # Child aged 5 at 20 hours: ($1,190 - $240) / 2 = $475.
     # Payment standard: $292
-    # $535 is above $292, so the applicant is ineligible and receives $0.
+    # $475 is above $292, so the applicant is ineligible and receives $0.
     is_person_demographic_tanf_eligible: [false, true, true]
     ok_tanf_income_eligible: false
     ok_tanf_eligible: false
-    ok_tanf_countable_income: 535
+    ok_tanf_countable_income: 475
     ok_tanf: 0
 
 - name: Scenario 6 - Combined earned and unearned income (part-time)
@@ -211,7 +203,7 @@
         age: 29
         employment_income_before_lsr: 4_800  # $400/month earned
         child_support_received: 1_200  # $100/month unearned
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 4
         is_in_k12_school: true
@@ -229,18 +221,14 @@
     # Family size: 2
     # Monthly gross earned: $400, unearned: $100
     # Total gross: $500 (under $923 limit)
-    # Work expense: $120 (<30 hrs)
-    # After work expense: $400 - $120 = $280
-    # 50% disregard: $280 * 0.50 = $140
-    # Countable earned: $140
-    # Countable income: $140 + $100 = $240
+    # Child aged 4 at 20 hours: ($400 - $240) / 2 + $100 = $180.
     # Payment standard (family of 2): $225
-    # $240 is above $225, so the applicant is ineligible and receives $0.
+    # $180 passes the net test. Benefit: $225 - $180 = $45.
     is_person_demographic_tanf_eligible: [false, true]
-    ok_tanf_eligible: false
-    ok_tanf_countable_income: 240
+    ok_tanf_eligible: true
+    ok_tanf_countable_income: 180
     ok_tanf_payment_standard: 225
-    ok_tanf: 0
+    ok_tanf: 45
 
 - name: Scenario 7 - Large family of 5, partial benefit (part-time)
   # Tests larger family size payment standard
@@ -251,7 +239,7 @@
       person1:
         age: 38
         employment_income_before_lsr: 9_600  # $800/month
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 36
       person3:
@@ -278,18 +266,15 @@
     # Monthly gross income: $800
     # Max gross income limit (185% of $933): $1,726
     # Under limit, eligible
-    # Work expense: $120 (<30 hrs)
-    # After work expense: $800 - $120 = $680
-    # 50% disregard: $680 * 0.50 = $340
-    # Countable earned: $340
+    # Child aged 5 at 20 hours: ($800 - $240) / 2 = $280.
     # Payment standard (family of 5): $422
-    # Benefit: $422 - $340 = $82 (>= $10 minimum)
+    # Benefit: $422 - $280 = $142 (>= $10 minimum)
     is_person_demographic_tanf_eligible: [false, false, true, true, true]
     ok_tanf_income_eligible: true
     ok_tanf_eligible: true
-    ok_tanf_countable_income: 340
+    ok_tanf_countable_income: 280
     ok_tanf_payment_standard: 422
-    ok_tanf: 82
+    ok_tanf: 142
 
 - name: Full-time dependent student's earnings do not reduce the grant
   period: 2026-07

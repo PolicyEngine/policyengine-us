@@ -153,3 +153,31 @@
         state_code: WV
   output:
     wv_ccap_activity_eligible: false
+
+- name: Case 7, September 2024 asks the head of the return for activity
+  period: 2024-09
+  input:
+    people:
+      grandmother: {person_id: {2024: 1}, age: {2024: 55}, is_tax_unit_head: {2024: true}, weekly_hours_worked: {2024: 0}, is_full_time_student: {2024: false}}
+      mother: {person_id: {2024: 2}, age: {2024: 25}, is_tax_unit_dependent: {2024: true}, weekly_hours_worked: {2024: 30}, is_full_time_student: {2024: false}}
+      child: {person_id: {2024: 3}, age: {2024: 4}, is_tax_unit_dependent: {2024: true}, parent_1_id: {2024: 2}, immigration_status: {2024: CITIZEN}}
+    tax_units: {unit: {members: [grandmother, mother, child]}}
+    spm_units: {unit: {members: [grandmother, mother, child]}}
+    households: {home: {members: [grandmother, mother, child], state_code: {2024: WV}}}
+  output:
+    # The rule on relatives starts in October 2024. Until then the idle head counts.
+    wv_ccap_activity_eligible: false
+
+- name: Case 8, October 2024 asks only the parent for activity
+  period: 2024-10
+  input:
+    people:
+      grandmother: {person_id: {2024: 1}, age: {2024: 55}, is_tax_unit_head: {2024: true}, weekly_hours_worked: {2024: 0}, is_full_time_student: {2024: false}}
+      mother: {person_id: {2024: 2}, age: {2024: 25}, is_tax_unit_dependent: {2024: true}, weekly_hours_worked: {2024: 30}, is_full_time_student: {2024: false}}
+      child: {person_id: {2024: 3}, age: {2024: 4}, is_tax_unit_dependent: {2024: true}, parent_1_id: {2024: 2}, immigration_status: {2024: CITIZEN}}
+    tax_units: {unit: {members: [grandmother, mother, child]}}
+    spm_units: {unit: {members: [grandmother, mother, child]}}
+    households: {home: {members: [grandmother, mother, child], state_code: {2024: WV}}}
+  output:
+    # The grandmother is outside the family, and the mother works 30 hours.
+    wv_ccap_activity_eligible: true
