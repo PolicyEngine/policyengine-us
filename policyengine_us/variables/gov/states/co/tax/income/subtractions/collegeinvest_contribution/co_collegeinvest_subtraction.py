@@ -1,4 +1,32 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    tax_unit_parent_indices,
+)
+
+
+def _child_or_grandchild_of_earner(person, period, earner):
+    # The intervening parent can live with the family but file separately.
+    parents = [
+        where(home >= 0, home, unit)
+        for home, unit in zip(
+            co_resident_parent_indices(person, period),
+            tax_unit_parent_indices(person, period),
+        )
+    ]
+    units = person.tax_unit.members_entity_id
+    descendant = np.zeros(person.count, dtype=bool)
+    for parent in parents:
+        descendant |= (parent >= 0) & earner[parent] & (units[parent] == units)
+        for slot in parents:
+            grandparent = slot[parent]
+            descendant |= (
+                (parent >= 0)
+                & (grandparent >= 0)
+                & earner[grandparent]
+                & (units[grandparent] == units)
+            )
+    return descendant
 
 
 def _reported_totals(tax_unit, period):
@@ -59,8 +87,10 @@ class co_collegeinvest_subtraction(Variable):
         "an explicit head identify the filer. Otherwise, the head or spouse "
         "files if their gross income is the only positive gross income on "
         "the return and reaches the federal exemption amount, unless they "
-        "are permanently and totally disabled and another adult could file. In other "
-        "cases, count the head's payments or, if the head paid nothing, "
+        "are permanently and totally disabled and another adult could claim "
+        "them as a qualifying child. Parent IDs rule out their children and "
+        "grandchildren as claimants. In other cases, count the head's "
+        "payments or, if the head paid nothing, "
         "the other adult's payments."
     )
     definition_period = YEAR
@@ -93,12 +123,12 @@ class co_collegeinvest_subtraction(Variable):
         limit = parameters(period).gov.irs.income.exemption.amount
         only = tax_unit.sum(income > 0) == 1
         disabled = members("is_permanently_and_totally_disabled", period)
-        another_adult = tax_unit.sum(filers) > 1
-        earner = (
-            tax_unit.project(only)
-            & (income >= limit)
-            & ~(disabled & tax_unit.project(another_adult))
-        )
+        earner = tax_unit.project(only) & (income >= limit)
+        # Disability waives the age test, not the relationship test.
+        # A child or grandchild cannot claim the earner under IRC 152(c)(2).
+        descendant = _child_or_grandchild_of_earner(members, period, earner)
+        another_adult = tax_unit.sum(filers & ~descendant) > 1
+        earner = earner & ~(disabled & tax_unit.project(another_adult))
         filer = where(tax_unit.project(supplied), head & filers, earner)
         # Core can store false head flags here for another family's entry.
         identified = ~joint & tax_unit.any(filer)

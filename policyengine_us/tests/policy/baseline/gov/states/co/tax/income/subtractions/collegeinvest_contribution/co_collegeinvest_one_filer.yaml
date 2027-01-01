@@ -595,3 +595,128 @@
     # C.R.S. 39-22-104(4)(i)(II): min(40,000, 20,000) for the sole filer
     # versus min(40,000, 2 × 20,000) for the sibling reporting two beneficiaries.
     co_collegeinvest_subtraction: [20_000.0000, 40_000.0000]
+
+- name: A disabled parent files while an unrelated disabled sibling can be a dependent
+  keywords: [filer_relationship]
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 54, taxable_private_pension_income: 12_000, is_permanently_and_totally_disabled: true}
+      child: {person_id: 2, parent_1_id: 1, age: 28, investment_in_529_plan_indv: 19_331}
+      older: {person_id: 1, age: 44, taxable_private_pension_income: 10_976, is_permanently_and_totally_disabled: true}
+      younger: {person_id: 2, age: 33, investment_in_529_plan_indv: 18_869}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [older]}
+      d: {members: [younger]}
+    tax_units:
+      family: {members: [parent, child], filing_status: SINGLE}
+      siblings: {members: [older, younger], filing_status: SINGLE}
+    households:
+      one: {members: [parent, child], state_code: CO}
+      two: {members: [older, younger], state_code: CO}
+  output:
+    # IRC 152(c)(2), (d)(1)(B) exclude the parent, who paid zero.
+    # Without tax_unit_role_input, assume the younger sibling files ($18,869).
+    co_collegeinvest_subtraction: [0.0000, 18_869.0000]
+
+- name: A disabled parent's beneficiary count sets the return limit
+  keywords: [filer_relationship]
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 54, taxable_private_pension_income: 85_000, is_permanently_and_totally_disabled: true, count_529_contribution_beneficiaries: 1}
+      child: {person_id: 2, parent_2_id: 1, age: 28, count_529_contribution_beneficiaries: 2}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      family: {members: [parent, child], filing_status: SINGLE, investment_in_529_plan: 33_200}
+    households:
+      one: {members: [parent, child], state_code: CO}
+  output:
+    # C.R.S. 39-22-104(4)(i)(II): min(33,200, 1 × 26,200).
+    co_collegeinvest_subtraction: 26_200.0000
+
+- name: A disabled parent's pension at the qualifying relative income limit
+  keywords: [filer_relationship]
+  period: 2026
+  input:
+    people:
+      low: {person_id: 1, age: 54, taxable_private_pension_income: 5_299.99, is_permanently_and_totally_disabled: true}
+      first: {person_id: 2, parent_1_id: 1, age: 28, investment_in_529_plan_indv: 19_331}
+      equal: {person_id: 3, age: 54, taxable_private_pension_income: 5_300, is_permanently_and_totally_disabled: true}
+      second: {person_id: 4, parent_1_id: 3, age: 28, investment_in_529_plan_indv: 19_331}
+      high: {person_id: 5, age: 54, taxable_private_pension_income: 5_300.01, is_permanently_and_totally_disabled: true}
+      third: {person_id: 6, parent_1_id: 5, age: 28, investment_in_529_plan_indv: 19_331}
+    marital_units:
+      a: {members: [low]}
+      b: {members: [first]}
+      c: {members: [equal]}
+      d: {members: [second]}
+      e: {members: [high]}
+      f: {members: [third]}
+    tax_units:
+      below: {members: [low, first], filing_status: SINGLE}
+      at: {members: [equal, second], filing_status: SINGLE}
+      above: {members: [high, third], filing_status: SINGLE}
+    households:
+      one: {members: [low, first], state_code: CO}
+      two: {members: [equal, second], state_code: CO}
+      three: {members: [high, third], state_code: CO}
+  output:
+    # IRC 152(d)(1)(B), Rev. Proc. 2025-32: only income below $5,300
+    # permits the child to claim the parent and subtract min(19,331, 26,200).
+    co_collegeinvest_subtraction: [19_331.0000, 0.0000, 0.0000]
+
+- name: Older disabled sibling files
+  keywords: [filer_relationship]
+  period: 2026
+  input:
+    people:
+      older: {age: 44, taxable_private_pension_income: 10_976, is_permanently_and_totally_disabled: true, tax_unit_role_input: HEAD}
+      younger: {age: 33, investment_in_529_plan_indv: 18_869, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      siblings: {members: [older, younger], filing_status: SINGLE}
+    households:
+      one: {members: [older, younger], state_code: CO}
+  output:
+    # tax_unit_role_input excludes the dependent's entire $18,869 payment.
+    co_collegeinvest_subtraction: 0.0000
+
+- name: Younger sibling files and claims the disabled sibling
+  keywords: [filer_relationship]
+  period: 2026
+  input:
+    people:
+      older: {age: 44, taxable_private_pension_income: 10_976, is_permanently_and_totally_disabled: true, tax_unit_role_input: DEPENDENT}
+      younger: {age: 33, investment_in_529_plan_indv: 18_869, tax_unit_role_input: HEAD}
+    tax_units:
+      siblings: {members: [older, younger], filing_status: SINGLE}
+    households:
+      one: {members: [older, younger], state_code: CO}
+  output:
+    # tax_unit_role_input identifies the payer as filer: min(18,869, 26,200).
+    co_collegeinvest_subtraction: 18_869.0000
+
+- name: A disabled grandparent cannot be a grandchild's qualifying child
+  keywords: [filer_relationship]
+  period: 2026
+  input:
+    people:
+      grandparent: {person_id: 1, age: 76, taxable_private_pension_income: 12_000, is_permanently_and_totally_disabled: true}
+      parent: {person_id: 2, parent_2_id: 1, age: 54}
+      child: {person_id: 3, parent_1_id: 2, age: 28, investment_in_529_plan_indv: 19_331}
+    marital_units:
+      a: {members: [grandparent]}
+      b: {members: [parent]}
+      c: {members: [child]}
+    tax_units:
+      family: {members: [grandparent, child], filing_status: SINGLE}
+      separate: {members: [parent], filing_status: SINGLE}
+    households:
+      one: {members: [grandparent, parent, child], state_code: CO}
+  output:
+    # IRC 152(c)(2), (d)(1)(B): neither filer made a payment.
+    co_collegeinvest_subtraction: [0.0000, 0.0000]
