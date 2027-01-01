@@ -44,5 +44,9 @@ class ma_tafdc_countable_earned_income(Variable):
         # Per 106 CMR 704.236, the income of a teen parent's parents is deemed
         # to the teen parent's filing unit instead of counted directly, so this
         # is zero for a member left out of a teen parent's unit in the month.
-        in_unit = ~person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        # It is zero as well in months when an unrelated child is outside the
+        # unit.
+        in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        )
         return countable_earned_income * in_unit

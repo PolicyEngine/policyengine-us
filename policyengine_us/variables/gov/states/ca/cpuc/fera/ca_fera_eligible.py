@@ -1,6 +1,15 @@
 from policyengine_us.model_api import *
 
 
+def months_meeting_fera_size_requirement(household, period, parameters):
+    size = household("household_size", period)
+    months = 0
+    for month in period.get_subperiods(MONTH):
+        p = parameters(month).gov.states.ca.cpuc.fera.eligibility
+        months = months + (size >= p.minimum_household_size)
+    return months
+
+
 class ca_fera_eligible(Variable):
     value_type = bool
     entity = Household
@@ -33,9 +42,9 @@ class ca_fera_eligible(Variable):
         # Check not eligible for CARE
         care_eligible = household("ca_care_eligible", period)
         # Check the minimum household size
-        n = household("household_size", period)
+        months = months_meeting_fera_size_requirement(household, period, parameters)
         p = parameters(period).gov.states.ca.cpuc.fera.eligibility
-        eligible_household_size = n >= p.minimum_household_size
+        eligible_household_size = months > 0
         # Check income eligibility with respect to percent of the poverty line.
         # Must be above 200% of the poverty line (CARE requirements), but less
         # than or equal to 250% of the poverty line.
