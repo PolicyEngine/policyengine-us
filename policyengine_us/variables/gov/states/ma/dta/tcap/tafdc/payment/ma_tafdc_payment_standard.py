@@ -15,7 +15,7 @@ class ma_tafdc_payment_standard(Variable):
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.income_limit
         # Per 106 CMR 704.236, a teen parent's parents and their other
         # dependents are not in the teen parent's filing unit. An unrelated
-        # child is outside the unit too.
+        # child is outside the unit too, unless the child is a parent or pregnant.
         left_out = spm_unit.members(
             "ma_tafdc_excluded_from_teen_parent_unit", period
         ) | ~spm_unit.members("ma_tafdc_assistance_unit_member", period)
