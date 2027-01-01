@@ -1,1 +1,0 @@
-For people who first qualify by age, Pennsylvania's supplement for residents of personal care and domiciliary care homes now starts in the month after they turn 65, as SSI does. A personal care resident who turns 65 on February 15, 2026 and qualifies for the full rate receives $6,393 for the year instead of $7,032.30.

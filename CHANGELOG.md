@@ -1,3 +1,15 @@
+## [2.303.9] - 2027-01-01
+
+### Fixed
+
+- Fix Delaware Purchase of Care bill allocation and the activity test for dependent parents. In 2026, a disabled dependent's own bill no longer triggers $13,591.50 for a four-year-old with free care when the dependent has daily or weekly care hours. A toddler with daily care hours who names a dependent teenage parent with no care hours receives $15,457 instead of $0 when that parent reports the family bill. A nine-year-old no longer receives $9,880 when both parents are named and the second is a tax dependent who neither works nor studies, has no disability or inability to care for themselves, and has no other qualifying reason.
+
+  Enter the teenage parent's ID on the toddler to identify the payer when no child count is reported. For a disabled adult's own care, enter the adult's care hours or a zero price for the toddler. When a teen with a child count receives care and the toddler's care is free, enter a zero price for the toddler. Each distinction can change the 2026 payment by $15,457.
+- For people who first qualify by age, Pennsylvania's supplement for residents of personal care and domiciliary care homes now starts in the month after they turn 65, as SSI does. A personal care resident who turns 65 on February 15, 2026 and qualifies for the full rate receives $6,393 for the year instead of $7,032.30.
+- Use the usual weekly hours for Wisconsin Works in the months of a job when `weeks_worked` fills them to within part of a week. In 2026, a parent with one child who works 30 hours a week for 30 weeks from January through July and marks August through December as months without the job gets $3,265 instead of $4,791. With 20 hours a week the parent gets $4,791 instead of $5,554.
+- Washington bronze plans no longer qualify for Cascade Care Savings in 2026 and qualify from 2027 only for members without federal subsidies, except for eligible American Indian and Alaska Native members in either year. A citizen with federal subsidies on bronze who has no such exception now receives $0 instead of up to $660 a year in 2026. Missing both tribal status entries can understate an eligible member's 2026 savings by up to $660 with federal subsidies or $3,000 without them.
+
+
 ## [2.303.8] - 2027-01-01
 
 ### Fixed
