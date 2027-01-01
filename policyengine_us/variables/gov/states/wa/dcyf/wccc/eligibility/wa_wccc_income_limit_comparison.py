@@ -35,7 +35,9 @@ def annual_income_range(spm_unit, period, parameters):
     paid_low, paid_high = annual_cents(
         person("child_support_expense", period.this_year)
     )
-    outside = outside_family(person, period)
+    outside = outside_family(person, period) | person(
+        "wa_wccc_custodian_not_counted", period
+    )
     lowest = where(outside, 0, -paid_high)
     highest = where(outside, 0, -paid_low)
     for name, excluded in countable_sources(person, period, parameters, outside):

@@ -262,3 +262,51 @@
   output:
     # WAC 110-15-0070(1)(k) excludes the minor's earnings. (120 + 6,000 + 12,000) / 12.
     wa_wccc_countable_income: 1_510.0000
+
+- name: A mother claimed by her own mother is asked beside a family that reports membership
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      mother: *linked
+      child: *child
+      grandma: *reported
+      second: &claimed {<<: *linked_b, employment_income: 0, tax_unit_role_input: DEPENDENT}
+      kid: &claimed_kid {<<: *kid, tax_unit_role_input: DEPENDENT}
+      gran: &claimant {person_id: 8, age: 55, employment_income: 30_000, tax_unit_role_input: HEAD}
+    tax_units: {a: *return, ga: *ga, gb: &claims {members: [gran, second, kid]}}
+    marital_units: {<<: *singles, grandma: *ga, second: *s, kid: *k, gran: *gb}
+    spm_units: {a: *extended_a, b: *extended_b}
+    households: {a: *king_a, b: *king_b}
+  output:
+    # The first home keeps 9 × 535 + 3 × 496. In the second the grandmother is
+    # outside the family, and the mother has no activity (WAC 110-15-0020(2)).
+    wa_child_care_subsidies: [6_303.0000, 0.0000]
+
+- name: The same two families in the other order
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people: {second: *claimed, kid: *claimed_kid, gran: *claimant, mother: *linked, child: *child, grandma: *reported}
+    tax_units: {gb: *claims, a: *return, ga: *ga}
+    marital_units: {second: *s, kid: *k, gran: *gb, mother: {members: [mother]}, child: {members: [child]}, grandma: *ga}
+    spm_units: {b: *extended_b, a: *extended_a}
+    households: {b: *king_b, a: *king_a}
+  output:
+    wa_child_care_subsidies: [0.0000, 6_303.0000]  # The same homes as above.
+
+- name: A claimed mother's practice shows her work
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      second: {<<: *claimed, age: 22, sstb_self_employment_income: 3_000}
+      kid: *claimed_kid
+      gran: *claimant
+    tax_units: {gb: *claims}
+    marital_units: {second: *s, kid: *k, gran: *gb}
+    spm_units: {b: *extended_b}
+    households: {b: *king_b}
+  output:
+    # $3,000 for two is under 20% of the median income, so no copay. 12 × 600.
+    wa_child_care_subsidies: 7_200.0000

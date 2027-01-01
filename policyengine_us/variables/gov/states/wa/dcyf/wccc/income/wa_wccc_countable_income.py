@@ -38,7 +38,9 @@ class wa_wccc_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        outside = outside_family(person, period)
+        outside = outside_family(person, period) | person(
+            "wa_wccc_custodian_not_counted", period
+        )
         # Preserve the order of aggregation for households with multiple earners.
         income = 0
         for source, excluded in countable_sources(person, period, parameters, outside):
