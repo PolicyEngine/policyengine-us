@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.tools.own_entries import entered_values as entered_values, reported
+from policyengine_us.tools.own_entries import (
+    defined_by_month,
+    entered_values as entered_values,
+    reported,
+)
 
 
 class de_poc_countable_income(Variable):
@@ -80,5 +84,4 @@ def monthly_income(spm_unit, period, parameters):
 
 def income_period(person, name, month):
     # SSI is monthly, while earnings and most other sources are annual.
-    unit = person.simulation.get_holder(name).variable.definition_period
-    return month if unit == MONTH else month.this_year
+    return month if defined_by_month(person, name) else month.this_year

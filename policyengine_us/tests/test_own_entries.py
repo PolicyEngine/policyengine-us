@@ -298,3 +298,64 @@ def test_spouses_keep_separate_entries(earner, neighbor):
     assert reported(population, "employment_income", YEAR).tolist() == [
         value is not None for value in expected
     ]
+
+
+PRIZE = "wy_ssp_monthly_gambling_winnings"
+# Core reads each of these as July 2026.
+JULY = ["2026-07", "2026-7", "month:2026-07", "2026-07-01", "day:2026-07-01"]
+
+
+@pytest.mark.parametrize("when", JULY)
+def test_month_counts_however_it_is_written(when):
+    people = {"a": {PRIZE: {when: 0}}, "b": {PRIZE: {2026: 12}}, "c": {}}
+    population = Simulation(situation={"people": people}).populations["person"]
+    for month in range(1, 13):
+        own = 0 if month == 7 else None
+        asked = period(f"2026-{month:02}")
+        assert entered_values(population, PRIZE, asked) == [own, 12, None]
+        assert reported(population, PRIZE, asked).tolist() == [month == 7, True, False]
+
+
+@pytest.mark.parametrize("when", JULY)
+def test_chart_month_counts_however_it_is_written(when):
+    axis = {"name": PRIZE, "period": when, "min": 0, "max": 36, "count": 2}
+    sim = Simulation(situation={"people": {"a": {}, "b": {}}, "axes": [[axis]]})
+    people = sim.populations["person"]
+    july, august = period("2026-07"), period("2026-08")
+    assert entered_values(people, PRIZE, july) == [0.0000, None, 36.0000, None]
+    assert reported(people, PRIZE, july).tolist() == [True, False] * 2
+    assert not reported(people, PRIZE, august).any()
+
+
+def test_yearly_chart_of_a_monthly_input_counts_in_each_month():
+    axis = {"name": PRIZE, "period": "2026", "min": 0, "max": 1200, "count": 2}
+    sim = Simulation(situation={"people": {"a": {}, "b": {}}, "axes": [[axis]]})
+    people = sim.populations["person"]
+    for month in ("2026-01", "2026-12"):
+        # $1,200 / 12 = $100.
+        values = entered_values(people, PRIZE, period(month))
+        assert values == [0.0000, None, 100.0000, None]
+        assert reported(people, PRIZE, period(month)).tolist() == [True, False] * 2
+
+
+def test_january_first_is_the_whole_year_only_for_a_yearly_input():
+    dated = {"is_military": {"2026-01-01": False}, PRIZE: {"2026-01-01": 36}}
+    sim = Simulation(situation={"people": {"a": dated, "b": {}}})
+    people = sim.populations["person"]
+    assert entered_values(people, "is_military", YEAR) == [False, None]
+    assert reported(people, "is_military", YEAR).tolist() == [True, False]
+    assert entered_values(people, PRIZE, period("2026-01")) == [36, None]
+    assert entered_values(people, PRIZE, YEAR) == [None, None]
+
+
+def test_wyoming_supplement_follows_a_chart_of_july_winnings():
+    situation = {"people": {"winner": {"age": {2026: 71}}}}
+    for group in ("marital_units", "tax_units", "spm_units", "households"):
+        situation[group] = {"home": {"members": ["winner"]}}
+    situation["households"]["home"]["state_code"] = {2026: "WY"}
+    axis = {"name": PRIZE, "period": "2026-7", "min": 0, "max": 36, "count": 2}
+    situation["axes"] = [[axis]]
+    sim = Simulation(situation=situation)
+    # W.S. 42-2-103(d) pays $20 for each month without other income. A prize
+    # of $36 in July ends July's payment: $20 * 11 = $220.
+    np.testing.assert_array_equal(sim.calculate("wy_ssp", 2026), [240.0000, 220.0000])
