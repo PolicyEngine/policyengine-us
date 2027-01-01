@@ -11,8 +11,8 @@ class wa_pte_owner_occupant(Variable):
         "The bill estimate needs it for a surviving spouse or domestic partner "
         "under wa_pte_partner_death_year. For anyone else it takes payment of "
         "real_estate_taxes as ownership. "
-        "An answer carries into later years until one is entered for anyone in "
-        "the same simulation."
+        "The survivor test carries this tax unit's last answer forward. "
+        "Enter false when the claimant no longer owns and occupies the home."
     )
     definition_period = YEAR
     defined_for = StateCode.WA

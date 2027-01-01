@@ -1,12 +1,63 @@
 from policyengine_us.model_api import *
 
 
+def survivor_fact(population, name, period):
+    """Carry each claimant's own last answer, including false and zero."""
+    value = population(name, period)
+    simulation = population.simulation
+    holder = simulation.get_holder(name)
+    branch = simulation.branch_name
+    years = sorted(
+        (p for p in holder.get_input_periods(branch) if p.start <= period.start),
+        key=lambda p: p.start,
+        reverse=True,
+    )
+    if len(years) < 2 or any(p.unit != YEAR or p.size != 1 for p in years):
+        return value
+
+    # Core fills omitted rows with false or zero. Only a household situation
+    # distinguishes those rows from actual answers. Arrays replace every row.
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    rows = situation.get(population.entity.plural, {})
+    if not rows or population.count % len(rows):
+        return value
+    default = getattr(simulation, "_ltss_builder_default_period", None) or period
+    replacements = getattr(holder, "_ltss_set_inputs", ())
+    missing = np.ones(population.count, dtype=bool)
+    for year in years:
+        if year != years[0]:
+            value = where(missing, population(name, year), value)
+        if (branch, year) in replacements:
+            break
+        answered = []
+        for row in rows.values():
+            entry = row.get(name)
+            if not isinstance(entry, dict):
+                entry = {default: entry}
+            answered.append(
+                any(v is not None and to_period(k) == year for k, v in entry.items())
+            )
+        if not any(answered):
+            break
+        missing &= ~np.resize(answered, population.count)
+        if not missing.any():
+            break
+    return value
+
+
 def qualifies_as_survivor(person, period, assessment_age, threshold):
     # WAC 458-16A-130(2)(d) and (4)(a): a survivor continues the exemption on a
     # home they own and occupy. Paying the property tax alone doesn't show that.
-    owner_occupant = person.tax_unit("wa_pte_owner_occupant", period)
-    death = person("wa_pte_partner_death_year", period)
-    recipient = person("wa_pte_late_partner_received_exemption", period)
+    tax_unit = person.tax_unit.reference_entity
+    owner_occupant = tax_unit.project(
+        survivor_fact(tax_unit, "wa_pte_owner_occupant", period)
+    )
+    death = survivor_fact(person, "wa_pte_partner_death_year", period)
+    recipient = survivor_fact(person, "wa_pte_late_partner_received_exemption", period)
     years_since_death = period.last_year.start.year - death
     return (
         owner_occupant
