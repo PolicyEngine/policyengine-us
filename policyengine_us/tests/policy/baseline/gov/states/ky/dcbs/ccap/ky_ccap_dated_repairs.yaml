@@ -62,3 +62,30 @@
     <<: *grand
     spm_units: {parents: *three, with_gran: *four}
   output: *parent_pay
+
+- name: Thirteen people at twice the guideline and four cents above on yearly wages.
+  period: 2020
+  input: &yearly
+    <<: *monthly
+    people:
+      <<: *large_people
+      parent: {<<: *working, employment_income: 133_040}
+      other: {<<: *working, employment_income: 133_040.04}
+    spm_units:
+      a: &exact {<<: *a, spm_unit_size: 13}
+      b: &above {<<: *b, spm_unit_size: 13}
+  output:
+    # $133,040 / 12 = $11,086.6667, still at 200% of $66,520.
+    # 240 x ($41 - $25) = $3,840. Even $0.04 more fails.
+    ky_ccap_income_eligible: {2020-01: [true, false]}
+    ky_ccap: [3_840.0000, 0.0000]
+
+- name: The thirteen-person family four cents above the yearly limit comes first.
+  period: 2020
+  input:
+    <<: *yearly
+    spm_units: {b: *above, a: *exact}
+  output:
+    # Only the family at $133,040 receives 12 x $320.
+    ky_ccap_income_eligible: {2020-01: [false, true]}
+    ky_ccap: [0.0000, 3_840.0000]
