@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import eitc_filing_status_eligible
+from policyengine_us.variables.household.demographic.tax_unit.surviving_spouse_eligible import (
+    relationship_to_head,
+)
 
 
 class ok_federal_eitc_eligible(Variable):
@@ -69,17 +72,26 @@ class ok_federal_eitc_eligible(Variable):
                 & person("is_separated", period)
             ),
         )
-        # An adult child can count. The inputs cannot distinguish a younger
-        # sibling or niece from a child. Under 152(e) the other parent may
-        # claim the child, so rely on filing status if no dependent is listed.
+        # IRC 7703(b)(1) requires a child under 152(f)(1), even if grown.
+        # Inferred head of household status can come from another relative.
+        # Use entered status or the head's child count only if the IDs
+        # don't show a different relationship.
         dependent = person("is_tax_unit_dependent", period)
+        heads_child, other_relative = relationship_to_head(person, period)
+        child_indicated = reported(tax_unit, "filing_status", period) | tax_unit.any(
+            person("is_tax_unit_head", period)
+            & (person("own_children_in_household", period) > 0)
+        )
         possible_child = tax_unit.any(
             dependent
+            & (heads_child | (tax_unit.project(child_indicated) & ~other_relative))
             & (person("age", period) < person.tax_unit("age_head", period))
             & person("is_related_to_head_or_spouse", period)
             & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
             & ~person("is_parent_or_grandparent_of_filer_or_spouse", period)
         )
+        # Under 152(e) the other parent may claim the child, leaving
+        # no listed dependent on this return.
         considered_unmarried = (
             head_of_household
             & lived_apart

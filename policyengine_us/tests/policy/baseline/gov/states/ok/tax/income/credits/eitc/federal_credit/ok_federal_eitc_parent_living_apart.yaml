@@ -151,6 +151,9 @@
   period: 2026
   input:
     <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1}
     tax_units:
       first: {members: [parent, dependent], eitc_spouses_lived_apart_last_six_months: true}
       second: {members: [spouse]}
@@ -208,3 +211,115 @@
       <<: *returns
       first: {<<: *first, eitc_spouses_lived_apart_last_six_months: false}
   output: *zero
+
+# IRC 7703(b)(1) requires a child under 152(f)(1). A younger relative
+# alone is insufficient. With a son aged 26, the childless rate gives
+# 5% x min($8,000 x 7.65%, $538) = $26.90. The spouse has no earnings.
+- name: Relationship test with inferred status and no evidence of a child
+  period: 2026
+  input: &inferred
+    <<: *home
+    people: &review_people
+      parent: &filer {<<: *parent, age: 48, person_id: 1}
+      spouse: &partner {age: 50, person_id: 2}
+      dependent: &relative {<<: *adult, person_id: 3}
+    tax_units:
+      first: &inferred_first {members: [parent, dependent], eitc_spouses_lived_apart_last_six_months: true}
+      second: &inferred_second {members: [spouse]}
+  output: *zero
+
+- name: Relationship test with inferred status and a niece with zero own children reported by the filer
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      parent: {<<: *filer, own_children_in_household: 0}
+  output: *zero
+
+- name: Relationship test with inferred status and a parent id naming the filer
+  period: 2026
+  input:
+    <<: *inferred
+    people:
+      <<: *review_people
+      dependent: {<<: *relative, parent_1_id: 1}
+  output: *credit
+
+- name: Relationship test with inferred status and a dependent brother
+  period: 2026
+  input:
+    <<: *inferred
+    people: &brother
+      <<: *review_people
+      parent: {<<: *filer, parent_1_id: 7}
+      dependent: {<<: *relative, parent_1_id: 7}
+  output: *zero
+
+- name: Relationship test with a shared parent despite entered head of household status
+  period: 2026
+  input:
+    <<: *home
+    people: *brother
+  output: *zero
+
+# Only the second household reports a child. Its $26.90 must not
+# carry over to the first household, whichever return comes first.
+- name: Relationship test with an inferred niece case before a son shown by count
+  period: 2026
+  input: &two_homes
+    <<: *mixed
+    people:
+      <<: *review_people
+      other_parent: {<<: *parent, age: 48, own_children_in_household: 1}
+      other_spouse: {age: 50}
+      other_dependent: *adult
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      third: &counted {<<: *inferred_first, members: [other_parent, other_dependent]}
+      fourth: &other_return {members: [other_spouse]}
+  output:
+    ok_eitc: [0.0000, 0.0000, 26.9000, 0.0000]
+
+- name: Relationship test with a son shown by count before an inferred niece case
+  period: 2026
+  input:
+    <<: *two_homes
+    tax_units:
+      third: *counted
+      fourth: *other_return
+      first: *inferred_first
+      second: *inferred_second
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000, 0.0000]
+
+# An entered status can stand in for missing IDs only on its own return.
+- name: Relationship test with inferred status before another household's entered status
+  period: 2026
+  input: &mixed_status
+    <<: *two_homes
+    people:
+      <<: *review_people
+      other_parent: *parent
+      other_spouse: *spouse
+      other_dependent: *adult
+    tax_units:
+      first: *inferred_first
+      second: *inferred_second
+      third: *third
+      fourth: *fourth
+  output:
+    ok_eitc: [0.0000, 0.0000, 26.9000, 0.0000]
+
+- name: Relationship test with entered status before another household's inferred status
+  period: 2026
+  input:
+    <<: *mixed_status
+    tax_units:
+      third: *third
+      fourth: *fourth
+      first: *inferred_first
+      second: *inferred_second
+  output:
+    ok_eitc: [26.9000, 0.0000, 0.0000, 0.0000]
