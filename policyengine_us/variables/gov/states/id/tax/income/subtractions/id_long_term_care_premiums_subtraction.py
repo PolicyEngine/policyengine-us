@@ -21,7 +21,18 @@ class id_long_term_care_premiums_subtraction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        person = tax_unit.members
+        available, overlap = long_term_care_amounts(tax_unit, period, parameters)
+        # Line 13 is zero for filers taking the Idaho standard deduction.
+        itemizes = tax_unit("id_itemizes", period)
+        return available - where(itemizes, overlap, 0)
+
+
+def long_term_care_amounts(tax_unit, period, parameters):
+    """Form 39R line 11 less line 14, and the part lost if itemizing."""
+    person = tax_unit.members
+    # Line 11 includes the full premium, even above the federal age limit.
+    premiums = person("long_term_health_insurance_premiums", period)
+    if (premiums > 0).any():
         filer = not_(person("is_tax_unit_dependent", period))
         own_deduction = max_(
             0, person("self_employed_health_insurance_ald_person", period)
@@ -35,8 +46,6 @@ class id_long_term_care_premiums_subtraction(Variable):
         # Check whether Form 7206 also covers more than medical premiums.
         medical_premiums = person("self_employed_health_insurance_premiums", period)
         form_care = form_7206_line_14(person, period) - medical_premiums
-        # Line 11 includes the full premium, even above the federal age limit.
-        premiums = person("long_term_health_insurance_premiums", period)
         # Another return can leave a zero in place of a calculated amount.
         # Preserve explicit zeros and restore only missing entries.
         limits = parameters(period).gov.irs.deductions.itemized.medical
@@ -88,8 +97,7 @@ class id_long_term_care_premiums_subtraction(Variable):
         # Line 12 is line 6 less line 8, the amount used for health insurance.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
         health = tax_unit("id_health_insurance_premiums_itemized_overlap", period)
-        # Line 13 is zero for filers taking the Idaho standard deduction.
-        itemizes = tax_unit("id_itemizes", period)
-        overlap = where(itemizes, min_(schedule_a_care, max_(0, medical - health)), 0)
-        # Line 15 flows to Form 39R, line 19.
-        return max_(0, paid - deducted_elsewhere - overlap)
+        available = max_(0, paid - deducted_elsewhere)
+        overlap = min_(schedule_a_care, max_(0, medical - health))
+        return available, min_(available, overlap)
+    return 0, 0

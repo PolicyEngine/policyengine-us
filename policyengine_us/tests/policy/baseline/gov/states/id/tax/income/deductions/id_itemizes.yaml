@@ -1,0 +1,57 @@
+- name: Single filer keeps the standard deduction when itemizing costs more in care premiums
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: &filer
+        age: 62
+        employment_income: 60_000
+        long_term_health_insurance_premiums: 4_600
+        other_medical_expenses: 1_900
+        charitable_cash_donations: 14_900
+    tax_units:
+      unit: {members: [filer]}
+    households:
+      home: {members: [filer], state_code: ID}
+  output:
+    # Schedule A uses 4,600 + 1,900 - 60,000 * 7.5% = 2,000.
+    # 14,900 + 2,000 < 15,750 + 2,000. Keep all 4,600 on Form 39R.
+    id_itemizes: false
+    # (60,000 - 4,600 - 15,750 - 4,811) * 5.3%.
+    id_income_tax_before_non_refundable_credits: 1_846.4670
+
+- name: Standard filer before an unrelated donor whose gifts exceed the standard deduction
+  period: 2025
+  input:
+    people:
+      filer: *filer
+      donor: &donor
+        <<: *filer
+        charitable_cash_donations: 15_751
+    tax_units:
+      first: {members: [filer]}
+      second: {members: [donor]}
+    households:
+      one: {members: [filer], state_code: ID}
+      two: {members: [donor], state_code: ID}
+  output:
+    # 15,751 + 2,000 beats 15,750 + 2,000 by one dollar.
+    id_itemizes: [false, true]
+    id_long_term_care_premiums_subtraction: [4_600.0000, 2_600.0000]
+
+- name: Donor who itemizes before an unrelated standard filer
+  period: 2025
+  input:
+    people:
+      donor: *donor
+      filer: *filer
+    tax_units:
+      first: {members: [donor]}
+      second: {members: [filer]}
+    households:
+      one: {members: [donor], state_code: ID}
+      two: {members: [filer], state_code: ID}
+  output:
+    # Only the donor loses the 2,000 used on Schedule A.
+    id_itemizes: [true, false]
+    id_long_term_care_premiums_subtraction: [2_600.0000, 4_600.0000]
