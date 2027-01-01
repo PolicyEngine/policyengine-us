@@ -420,3 +420,19 @@
     # 2025 single brackets: 1,192.50 + 12% x 36,550 + 22% x (81,250 - 48,475)
     # = 1,192.50 + 4,386 + 7,210.50.
     income_tax_main_rates: 12_789
+
+- name: DC adds back the reported D-30 loss separately from Schedule D losses
+  period: 2024
+  input:
+    state_code: DC
+    age: 45
+    self_employment_income: -50_000
+    # $30,000 gross minus $80,000 expenses in a qualifying business.
+    dc_d30_deducted_loss: 50_000
+    long_term_capital_gains: -5_000
+    non_sch_d_capital_gains: 3_000
+  output:
+    # $50,000 business + $3,000 offsetting distributions + $2,000 net
+    # capital loss. Only the $50,000 business loss belongs on line 6.
+    loss_ald: 55_000
+    dc_self_employment_loss_addition: 50_000

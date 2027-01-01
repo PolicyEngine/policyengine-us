@@ -1,0 +1,18 @@
+description: Iowa counts this number of paychecks as a month's wages under the Child Care Assistance program.
+metadata:
+  propagate_metadata_to_children: true
+  unit: /1
+  period: month
+  label: Iowa CCA paychecks counted per month
+  reference:
+    - title: IAC 441-170.2(1)"c"(3), December 24, 2014 edition — Income received weekly or once every two weeks
+      href: https://www.legis.iowa.gov/docs/iac/chapter/12-24-2014.441.170.pdf#page=4
+    - title: IAC 441-170.2(1)"c"(3) before ARC 0773D, effective January 1, 2027
+      href: https://www.legis.iowa.gov/docs/iac/chapter/11-11-2026.441.170.pdf#page=4
+    - title: Iowa HHS Employees' Manual 13-G, revised December 25, 2026, page 59 — "Normal months"
+      href: https://hhs.iowa.gov/media/3816/download#page=64
+
+WEEKLY:
+  2015-01-01: 4
+BIWEEKLY:
+  2015-01-01: 2

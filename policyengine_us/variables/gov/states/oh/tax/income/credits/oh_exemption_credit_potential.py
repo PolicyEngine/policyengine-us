@@ -20,7 +20,8 @@ class oh_exemption_credit_potential(Variable):
         personal_exemptions = tax_unit("oh_personal_exemptions", period)
         # Per tax form, amount can be negative
         modified_agi_less_exemptions = modified_agi - personal_exemptions
-        amount_per_exemption = p.amount.calc(modified_agi_less_exemptions, right=True)
+        # The statute pays the credit only below $30,000, not at it.
+        amount_per_exemption = p.amount.calc(modified_agi_less_exemptions)
 
         exemptions = tax_unit("exemptions_count", period)
 

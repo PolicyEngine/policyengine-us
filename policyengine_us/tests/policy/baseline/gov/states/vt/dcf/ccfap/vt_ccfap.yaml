@@ -1,4 +1,4 @@
-- name: Case 1, single child full time licensed center at 250 percent FPL.
+- name: Case 1, single child full time licensed center at 250 percent of the guideline for two.
   absolute_error_margin: 0.01
   period: 2025-01
   input:
@@ -22,16 +22,16 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 15,650 + 5,500 = 21,150
-    # FPL ratio = 52,875 / 21,150 = 2.50
-    # Weekly family share at 2.50 > 2.2501 = $100/wk
-    # Monthly family share = $100 * 52 / 12 = $433.33
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 52,875 / 12 = $4,406.25 falls between $4,303 and $4,841 = $75/wk
+    # Monthly family share = $75 * 52 / 12 = $325.00
     # Child: age 3, preschool, full time, licensed center = $439/wk
     # Monthly rate = $439 * 52 / 12 = $1,902.33
-    # Benefit = max(1,902.33 - 433.33, 0) = $1,469.00
-    vt_ccfap: 1_469.00
+    # Benefit = max(1,902.33 - 325.00, 0) = $1,577.33
+    vt_ccfap: 1_577.33
 
-- name: Case 2, ineligible family gets zero benefit.
+- name: Case 2, family of two above 575 percent of its own guideline draws the rate less the share.
   absolute_error_margin: 0.01
   period: 2025-01
   input:
@@ -55,10 +55,11 @@
         members: [person1, person2]
         state_code: VT
   output:
-    # FPG for family of 2 = 21,150
-    # 575% FPL = 121,612.50
-    # Income 125,000 > 121,612.50, so ineligible
-    vt_ccfap: 0
+    # January 2025 is on the October 6, 2024 schedule, where a family of two
+    # reads the column for 3 or less.
+    # Income 125,000 / 12 = $10,416.67 falls between $10,220 and $10,758 = $350/wk
+    # Benefit = ($439 - $350) * 52 / 12 = $385.67
+    vt_ccfap: 385.67
 
 - name: Case 3, Reach Up eligible family gets full subsidy with no copay.
   absolute_error_margin: 0.01
@@ -93,7 +94,8 @@
 
 - name: Case 4, family share exceeds state rate results in zero benefit.
   absolute_error_margin: 0.01
-  period: 2025-01
+  # January 2026 is on the March 23, 2025 schedule, with the 2025 guidelines.
+  period: 2026-01
   input:
     people:
       person1:
@@ -382,8 +384,9 @@
         state_code: VT
   output:
     # No hours reads as part time, so $240 a week for a preschooler at a licensed
-    # center, less a $100 weekly family share: $140 * 52 / 12 = $606.67.
-    vt_ccfap: 606.67
+    # center. $4,406.25 a month is in the $75 row of the October 6, 2024 schedule
+    # for a family of 3 or less: ($240 - $75) * 52 / 12 = $715.
+    vt_ccfap: 715
 
 - name: Only the child in care draws the rate.
   absolute_error_margin: 0.01
@@ -972,8 +975,10 @@
   output:
     vt_ccfap:
       # Preschooler with a $20,800 / 52 charge and teen with a $5,200 / 52 bill.
-      # min(325, 400) x 52 / 12 = 1,408.33 and min(151, 100) x 52 / 12 = 433.33.
-      2023-12: [1_408.33, 433.33]
+      # Through December 16 the cap gives min(325, 400) and min(151, 100). From
+      # December 17 the rates are 439 and 204, without a cap:
+      # (325 x 16 + 439 x 15) / 31 x 52 / 12 and (100 x 16 + 204 x 15) / 31 x 52 / 12.
+      2023-12: [1_647.37, 651.40]
       # The cap ends, so 439 x 52 / 12 = 1,902.33 and 204 x 52 / 12 = 884.
       2024-01: [1_902.33, 884]
 
@@ -1014,8 +1019,10 @@
   output:
     vt_ccfap:
       # Teen with a $5,200 / 52 bill and preschooler with a $20,800 / 52 charge.
-      # min(151, 100) x 52 / 12 = 433.33 and min(325, 400) x 52 / 12 = 1,408.33.
-      2023-12: [433.33, 1_408.33]
+      # Through December 16 the cap gives min(151, 100) and min(325, 400). From
+      # December 17 the rates are 204 and 439, without a cap:
+      # (100 x 16 + 204 x 15) / 31 x 52 / 12 and (325 x 16 + 439 x 15) / 31 x 52 / 12.
+      2023-12: [651.40, 1_647.37]
       # The cap ends, so 204 x 52 / 12 = 884 and 439 x 52 / 12 = 1,902.33.
       2024-01: [884, 1_902.33]
 
@@ -1618,3 +1625,956 @@
     # Both attend 35 hours (5 x 7). Full-time center rates with no share:
     # ($439 + $371) x 52 / 12 = $3,510 per month.
     vt_ccfap: 3_510
+
+- name: Family of two at $40,000 pays no share because it reads the column for three
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 40_000}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, infant]}
+    households:
+      home: {members: [parent, infant], state_code: VT}
+  output:
+    # The March 22, 2026 schedule charges a family of 3 or less nothing through
+    # $3,984 a month, and $40,000 / 12 = $3,333.33. Full-time infant rate:
+    # $495 x 52 / 12 = $2,145. Two people alone would be at 185 percent.
+    vt_ccfap_family_share: {2026-06: 0}
+    vt_ccfap: {2026-06: 2_145}
+
+- name: Family of two at $124,430.01 with infant care entered by days
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 124_430.01}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, infant]}
+    households:
+      home: {members: [parent, infant], state_code: VT}
+  output:
+    # $10,369.17 a month falls between $9,994 and $10,549 in the column for 3 or
+    # less on the March 23, 2025 schedule, so the share is $325 a week:
+    # ($495 - $325) x 52 / 12 = $736.67.
+    vt_ccfap_income_eligible: true
+    vt_ccfap: 736.67
+
+- name: Family of three at $155,000 qualifies once the 2026 schedule takes effect
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 155_000}
+      partner: {age: 33}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, infant]}
+    households:
+      home: {members: [parent, partner, infant], state_code: VT}
+  output:
+    # $12,916.67 a month is above $12,770, the last row of the March 23, 2025
+    # schedule. The March 22, 2026 schedule runs to $13,091, with a $425 share:
+    # ($495 - $425) x 52 / 12 = $303.33. It covers 10 of March's 31 days.
+    vt_ccfap: {2026-02: 0, 2026-03: 97.85, 2026-04: 303.33}
+
+- name: Share covers a school-age child's rate until the 2026 schedule takes effect
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 122_000}
+      partner: {age: 33}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        vt_ccfap_provider_type: REGISTERED_HOME
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $10,166.67 a month is in the $325 row through $10,549 on the March 23, 2025
+    # schedule, above the $321 rate. From March 22 it is in the $300 row through
+    # $10,245: ($321 - $300) x 52 / 12 = $91, and 10/31 of that in March.
+    vt_ccfap: {2026-02: 0, 2026-03: 29.35, 2026-04: 91}
+
+- name: Family of four whose share falls in March and whose rates rise in July 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 63_600}
+      child_1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+      child_2:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+      child_3:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, child_1, child_2, child_3]}
+    households:
+      home: {members: [parent, child_1, child_2, child_3], state_code: VT}
+  output:
+    # $5,300 a month is in the $75 row, above $5,200, on the October 6, 2024 schedule
+    # and in the $50 row, up to $5,358, from March 23, 2025. Two infants and a toddler
+    # in extended care draw 2 x $640 + $602 = $1,882 a week, and 2 x $672 + $632 =
+    # $1,976 from July 13. In months, by the days of March and July:
+    # rates 6 12/31 x 1,882 + 5 19/31 x 1,976, less shares 2 22/31 x 75 + 9 9/31 x 50,
+    # all x 52 / 12 = $97,256.77.
+    vt_ccfap: 97_256.77
+
+- name: Infant in part-time care, share below the rate from March 23, 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 105_000}
+      partner: {age: 38}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $8,750 a month is in the $275 row, above $8,607, on the October 6, 2024 schedule,
+    # and that share covers the $258 rate. From March 23, 2025 it is in the $250 row, up
+    # to $8,883, and the state pays $8 a week. From July 13 the rate is $271 and the
+    # state pays $21: March $8 x 9/31, July $8 x 12/31 + $21 x 19/31.
+    # (8 x (9/31 + 3 + 12/31) + 21 x (19/31 + 5)) x 52 / 12 = $638.26.
+    vt_ccfap:
+      2025: 638.26
+      2025-02: 0
+      2025-03: 10.06
+      2025-04: 34.67
+      2025-07: 69.19
+      2025-08: 91
+
+- name: Families of eight with care at and just above 25 and 50 hours a week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 111_000}
+      partner_1: {age: 38}
+      sibling_11: {age: 17, is_tax_unit_dependent: true}
+      sibling_12: {age: 16, is_tax_unit_dependent: true}
+      sibling_13: {age: 15, is_tax_unit_dependent: true}
+      sibling_14: {age: 14, is_tax_unit_dependent: true}
+      sibling_15: {age: 13, is_tax_unit_dependent: true}
+      child_1:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 25
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent_2: {age: 40, employment_income: 111_000}
+      partner_2: {age: 38}
+      sibling_21: {age: 17, is_tax_unit_dependent: true}
+      sibling_22: {age: 16, is_tax_unit_dependent: true}
+      sibling_23: {age: 15, is_tax_unit_dependent: true}
+      sibling_24: {age: 14, is_tax_unit_dependent: true}
+      sibling_25: {age: 13, is_tax_unit_dependent: true}
+      child_2:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 25.00005
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent_3: {age: 40, employment_income: 111_000}
+      partner_3: {age: 38}
+      sibling_31: {age: 17, is_tax_unit_dependent: true}
+      sibling_32: {age: 16, is_tax_unit_dependent: true}
+      sibling_33: {age: 15, is_tax_unit_dependent: true}
+      sibling_34: {age: 14, is_tax_unit_dependent: true}
+      sibling_35: {age: 13, is_tax_unit_dependent: true}
+      child_3:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 50
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent_4: {age: 40, employment_income: 111_000}
+      partner_4: {age: 38}
+      sibling_41: {age: 17, is_tax_unit_dependent: true}
+      sibling_42: {age: 16, is_tax_unit_dependent: true}
+      sibling_43: {age: 15, is_tax_unit_dependent: true}
+      sibling_44: {age: 14, is_tax_unit_dependent: true}
+      sibling_45: {age: 13, is_tax_unit_dependent: true}
+      child_4:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 50.00005
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit_1:
+        members: [parent_1, partner_1, sibling_11, sibling_12, sibling_13, sibling_14, sibling_15, child_1]
+      unit_2:
+        members: [parent_2, partner_2, sibling_21, sibling_22, sibling_23, sibling_24, sibling_25, child_2]
+      unit_3:
+        members: [parent_3, partner_3, sibling_31, sibling_32, sibling_33, sibling_34, sibling_35, child_3]
+      unit_4:
+        members: [parent_4, partner_4, sibling_41, sibling_42, sibling_43, sibling_44, sibling_45, child_4]
+    households:
+      home_1:
+        members: [parent_1, partner_1, sibling_11, sibling_12, sibling_13, sibling_14, sibling_15, child_1]
+        state_code: VT
+      home_2:
+        members: [parent_2, partner_2, sibling_21, sibling_22, sibling_23, sibling_24, sibling_25, child_2]
+        state_code: VT
+      home_3:
+        members: [parent_3, partner_3, sibling_31, sibling_32, sibling_33, sibling_34, sibling_35, child_3]
+        state_code: VT
+      home_4:
+        members: [parent_4, partner_4, sibling_41, sibling_42, sibling_43, sibling_44, sibling_45, child_4]
+        state_code: VT
+  output:
+    # $9,250 a month is in the $125 row for 6 or more on both schedules of 2026, up to
+    # $9,889 and then $10,166. Part time is up to 25 hours and extended care is over 50:
+    # ($240 - $125) x 52, ($439 - $125) x 52 twice, and ($597 - $125) x 52.
+    vt_ccfap: [5_980, 16_328, 16_328, 24_544]
+
+- name: Family of seven that qualifies on April 7, 2024 and moves up a row on October 6
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 188_819.99}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      sibling_3: {age: 15, is_tax_unit_dependent: true}
+      sibling_4: {age: 14, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, child]
+    households:
+      home:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, child]
+        state_code: VT
+  output:
+    # $15,735.00 a month is above $11,748, the end of the February 26, 2023 schedule for
+    # 6 or more, and above 350 percent of that guideline for seven people. It is under
+    # 400 percent of the 2024 one, $189,360 a year, and above $13,987, the last row on
+    # the April 7, 2024 schedule. That row's $250 share applies. On the October 6 one it
+    # is in the $300 row, up to $15,735. April has 24 days on the new schedule and
+    # October 26: (($439 - $250) x (24/30 + 5 + 5/31) + ($439 - $300) x (26/31 + 2))
+    # x 52 / 12 = $6,592.15.
+    vt_ccfap: 6_592.15
+
+- name: Family of four a cent above the 375 percent row that qualifies on April 7, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 117_000.01}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, sibling_1, child]}
+    households:
+      home: {members: [parent, partner, sibling_1, child], state_code: VT}
+  output:
+    # $117,000 is $9,750 a month, the end of the $225 row on the April 7, 2024 schedule,
+    # so a cent more is in the $250 row. It is above $8,750, the end of the February 26,
+    # 2023 schedule, which ran through April 6: ($439 - $250) x (24/30 + 8) x 52 / 12.
+    vt_ccfap: 7_207.20
+
+- name: Family of seven above the last printed row that qualifies on April 7, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 181_208}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      sibling_3: {age: 15, is_tax_unit_dependent: true}
+      sibling_4: {age: 14, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, child]
+    households:
+      home:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, child]
+        state_code: VT
+  output:
+    # $15,100.67 a month is above $13,987, the last row for 6 or more on the April 7,
+    # 2024 schedule, and under 400 percent of the 2024 guideline for seven people, so
+    # the last row's $250 share applies. On the October 6 schedule it is in the $300 row,
+    # above $14,861: (($439 - $250) x (24/30 + 5 + 5/31) + ($439 - $300) x (26/31 + 2))
+    # x 52 / 12 = $6,592.15.
+    vt_ccfap: 6_592.15
+
+- name: Family of seven above the last printed row that qualifies on October 6, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 249_139}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      sibling_3: {age: 15, is_tax_unit_dependent: true}
+      sibling_4: {age: 14, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, child]
+    households:
+      home:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, child]
+        state_code: VT
+  output:
+    # $20,761.58 a month is above $20,106, the last row for 6 or more on the October 6,
+    # 2024 schedule, and under 575 percent of the guideline for seven people, $272,205 a
+    # year. The last row's $425 share applies: ($439 - $425) x (26/31 + 2) x 52 / 12.
+    vt_ccfap: 172.22
+
+- name: Family of five in the 300 percent row of the 2026 schedule
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 115_284.01}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, sibling_1, sibling_2, child]}
+    households:
+      home: {members: [parent, partner, sibling_1, sibling_2, child], state_code: VT}
+  output:
+    # $9,607 a month is in the $175 row, above $9,413, on the March 23, 2025 schedule. The
+    # department's web page for the March 22, 2026 schedule ends the $150 row at $9,670,
+    # the exact amount. The printable copy shows $9,607. January, February and 21 days of
+    # March have the $175 share: (264 x (2 + 21/31) + 289 x (10/31 + 9)) x 52 / 12.
+    vt_ccfap: 14_737.95
+
+- name: Family of five within the August 2016 fee scale draws from September
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 79_616}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, sibling_1, sibling_2, child]}
+    households:
+      home: {members: [parent, partner, sibling_1, sibling_2, child], state_code: VT}
+  output:
+    # $6,634.67 a month is above $4,652, the last row for 5 on the June 29, 2014 scale,
+    # and below $7,110, the last row on the August 21, 2016 scale. The model has no other
+    # part of the scale, so it pays $325 less the later $150 share for four months.
+    vt_ccfap: 3_033.33
+
+- name: Family of three within the October 2020 fee scale draws from November
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 62_938}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $5,244.83 a month is above $5,040, the last row on the August 21, 2016 scale, and
+    # below $5,430, the last row on the October 25, 2020 scale. The model pays $325 less
+    # the later $150 share for two months.
+    vt_ccfap: 1_516.67
+
+- name: Family of three qualifies on October 1, 2021 under Act 45
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 65_584}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $5,465.33 a month is above $5,430, the last row on the October 25, 2020 scale. Act 45
+    # set the limit at 350 percent of the guideline from October 1, 2021. The model pays
+    # $325 less the later $150 share for three months.
+    vt_ccfap: 2_275
+
+- name: Family of three a cent above a row of the July 31, 2022 schedule
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 46_056.01}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $3,838 a month is $46,056 a year, the end of the $50 row, so a cent more has the $75
+    # share from August. Through July the model has no fee scale but its last row and
+    # keeps the $50 share: (7 x ($325 - $50) + 5 x ($325 - $75)) x 52 / 12.
+    vt_ccfap: 13_758.33
+
+- name: Parent, preschooler and an adult child who files separately count as three
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, employment_income: 60_000}
+      adult_child: {age: 22, employment_income: 31_000}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      parent_and_child: {members: [parent, child]}
+      adult_child: {members: [adult_child]}
+    spm_units:
+      unit: {members: [parent, adult_child, child]}
+    households:
+      home: {members: [parent, adult_child, child], state_code: VT}
+  output:
+    # No input says how the second adult is related to the child, so the model counts the
+    # whole unit: $91,000 for three. $7,583.33 a month is above $7,251, the end of the
+    # February 26, 2023 schedule, and in the $225 row, up to $8,069, from April 7, 2024:
+    # ($439 - $225) x (24/30 + 8) x 52 / 12.
+    vt_ccfap: 8_160.53
+
+- name: Family of eight above the last printed row in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 175_015}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      sibling_3: {age: 15, is_tax_unit_dependent: true}
+      sibling_4: {age: 14, is_tax_unit_dependent: true}
+      sibling_5: {age: 13, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, sibling_5, child]
+    households:
+      home:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, sibling_5, child]
+        state_code: VT
+  output:
+    # $14,584.58 a month is above $11,748, the last row for 6 or more on the February 26,
+    # 2023 schedule. It is under 350 percent of the 2023 guideline for eight people,
+    # $176,960 a year, and above it on the 2022 one. The last row's $200 share applies on
+    # February's last 3 days and from March. The rate is $439 from December 17:
+    # (($325 - $200) x (3/28 + 9 + 16/31) + ($439 - $200) x 15/31) x 52 / 12.
+    vt_ccfap: 5_713.73
+
+- name: Family of eight above the last printed row in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 258_496}
+      partner: {age: 38}
+      sibling_1: {age: 17, is_tax_unit_dependent: true}
+      sibling_2: {age: 16, is_tax_unit_dependent: true}
+      sibling_3: {age: 15, is_tax_unit_dependent: true}
+      sibling_4: {age: 14, is_tax_unit_dependent: true}
+      sibling_5: {age: 13, is_tax_unit_dependent: true}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, sibling_5, child]
+    households:
+      home:
+        members: [parent, partner, sibling_1, sibling_2, sibling_3, sibling_4, sibling_5, child]
+        state_code: VT
+  output:
+    # $21,541.33 a month is above the last row for 6 or more, $20,676 and then $21,256, and
+    # under 575 percent of the guideline for eight people, $311,362.50 and then $320,390 a
+    # year. The last row's $425 share applies: ($439 - $425) x 52 = $728.
+    vt_ccfap: 728
+
+- name: Family of eight's share covers a school-age child's rate in October 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 121_000}
+      partner: {age: 38}
+      child_1: {age: 17, is_tax_unit_dependent: true}
+      child_2: {age: 16, is_tax_unit_dependent: true}
+      child_3: {age: 15, is_tax_unit_dependent: true}
+      child_4: {age: 14, is_tax_unit_dependent: true}
+      child_5: {age: 13, is_tax_unit_dependent: true}
+      child_6:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        vt_ccfap_provider_type: REGISTERED_HOME
+    spm_units:
+      unit:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+    households:
+      home:
+        members: [parent, partner, child_1, child_2, child_3, child_4, child_5, child_6]
+        state_code: VT
+  output:
+    # $10,083.33 a month falls between $10,072 and $10,847 in the column for 6 or
+    # more on the July 31, 2022 schedule. The $200 share covers the $200 rate.
+    vt_ccfap: {2022-10: 0}
+
+- name: Family of three above the October 2020 fee scale draws nothing in June 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 70_000}
+      partner: {age: 33}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 0
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 7
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $5,833.33 a month is above $5,430, the last row for 3 or less.
+    vt_ccfap: {2021-06: 0}
+
+- name: Family of three at $170,000 whose eligibility is entered has the last share all March 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 170_000}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child], vt_ccfap_eligible: true}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $14,166.67 a month is above $12,770 and $13,091, the last rows before and from
+    # March 22, 2026. The state reviews eligibility once a year, so it can still find the
+    # family eligible. Then the last row's $425 share applies on every day:
+    # ($439 - $425) x 52 / 12.
+    vt_ccfap: {2026-02: 60.67, 2026-03: 60.67, 2026-04: 60.67}
+
+- name: Entered eligibility at $170,000 in March 2026 doesn't count for the family beside it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 170_000}
+      partner_1: {age: 38}
+      child_1:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent_2: {age: 40, employment_income: 170_000}
+      partner_2: {age: 38}
+      child_2:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1], vt_ccfap_income_eligible: true}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+  output:
+    # Both families have the last row's share, $425 x 52 / 12. The second enters
+    # nothing and never qualifies, so the state pays nothing for its child.
+    vt_ccfap: {2026-03: [60.67, 0]}
+    vt_ccfap_family_share: {2026-03: [1_841.67, 1_841.67]}
+
+- name: Family of three at $155,000 whose eligibility is entered has the last share all March 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 155_000}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child], vt_ccfap_eligible: true}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $12,916.67 a month is above $12,770, the last row until March 21, 2026, and
+    # within $13,091, the last row from March 22. The entry covers the 21 days before:
+    # ($439 - $425) x 52 / 12. Without it the family draws 10/31 of that.
+    vt_ccfap: {2026-02: 60.67, 2026-03: 60.67, 2026-04: 60.67}
+
+- name: Entered eligibility at $155,000 in March 2026 doesn't count for the family beside it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 155_000}
+      partner_1: {age: 38}
+      child_1:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent_2: {age: 40, employment_income: 155_000}
+      partner_2: {age: 38}
+      child_2:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1], vt_ccfap_income_eligible: true}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+  output:
+    # Both families have the last row's share, $425 x 52 / 12. The second enters nothing.
+    # It draws nothing here, because the model reads its missing entry as false beside
+    # the first family's.
+    vt_ccfap: {2026-03: [60.67, 0]}
+    vt_ccfap_family_share: {2026-03: [1_841.67, 1_841.67]}
+
+- name: Family of three with an infant in extended care whose eligibility is entered, March 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 170_000}
+      partner: {age: 38}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child], vt_ccfap_eligible: true}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $14,166.67 a month is above $12,372 and $12,770, the last rows before and from
+    # March 23, 2025. Both have a $425 share: ($640 - $425) x 52 / 12.
+    vt_ccfap: {2025-02: 931.67, 2025-03: 931.67, 2025-04: 931.67}
+
+- name: Entered eligibility with an infant in March 2025 doesn't count for the family beside it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 170_000}
+      partner_1: {age: 38}
+      child_1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent_2: {age: 40, employment_income: 170_000}
+      partner_2: {age: 38}
+      child_2:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1], vt_ccfap_income_eligible: true}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+    households:
+      home_1: {members: [parent_1, partner_1, child_1], state_code: VT}
+      home_2: {members: [parent_2, partner_2, child_2], state_code: VT}
+  output:
+    # Both families have the last row's share, $425 x 52 / 12. The second enters
+    # nothing and never qualifies, so the state pays nothing for its infant.
+    vt_ccfap: {2025-03: [931.67, 0]}
+    vt_ccfap_family_share: {2025-03: [1_841.67, 1_841.67]}
+
+- name: Entered eligibility above the last row in February 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 170_000}
+      partner: {age: 38}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child], vt_ccfap_eligible: true}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $14,166.67 a month is above $6,717 and $7,251, the last rows before and from
+    # February 26, 2023. Before July 2023 the schedule only raises a share, so its $200
+    # leaves the model's $250 share for the family's own size: ($474 - $250) x 52 / 12.
+    vt_ccfap: {2023-02: 970.67}
+
+- name: Entered eligibility above the last row in April 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 170_000}
+      partner: {age: 38}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child], vt_ccfap_eligible: true}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # The last row has a $200 share until April 6, 2024 and a $250 share from April 7:
+    # (($640 - $200) x 6/30 + ($640 - $250) x 24/30) x 52 / 12.
+    vt_ccfap: {2024-04: 1_733.33}
+
+- name: Entered eligibility above the last row in October 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 170_000}
+      partner: {age: 38}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child], vt_ccfap_eligible: true}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # The last row has a $250 share until October 5, 2024 and a $425 share from October 6:
+    # (($640 - $250) x 5/31 + ($640 - $425) x 26/31) x 52 / 12.
+    vt_ccfap: {2024-10: 1_053.98}
+
+- name: Entered eligibility above the last row when the infant rate rises in July 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 170_000}
+      partner: {age: 38}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 55
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child], vt_ccfap_eligible: true}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # The rate is $640 until July 12, 2025 and $672 from July 13, and the share is $425:
+    # (($640 - $425) x 12/31 + ($672 - $425) x 19/31) x 52 / 12.
+    vt_ccfap: {2025-07: 1_016.66}
+
+- name: Bill below the state rate in December 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 10_000
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $4,166.67 a month is in the $75 row, above $4,143, on the February 26, 2023 schedule.
+    # Through December 16 the state counts the $10,000 / 52 bill, which is below the $325
+    # rate. From December 17 it counts the $439 rate, whatever the bill:
+    # (($192.31 - $75) x 16/31 + ($439 - $75) x 15/31) x 52 / 12.
+    vt_ccfap: {2023-11: 508.33, 2023-12: 1_025.59}
+
+- name: Share above both rates of December 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 84_000}
+      partner: {age: 38}
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        vt_ccfap_provider_type: REGISTERED_HOME
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # $7,000 a month is in the $200 row. The part-time rate rises from $110 to $149 on
+    # December 17, 2023. The share takes all of both, so nothing moves.
+    vt_ccfap: {2023-11: 0, 2023-12: 0}
+    vt_ccfap_family_share: {2023-12: 866.67}
+
+- name: Two children in a registered home when its rates rise on June 30, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 60_000}
+      partner: {age: 38}
+      toddler:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: REGISTERED_HOME
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: REGISTERED_HOME
+    spm_units:
+      unit: {members: [parent, partner, toddler, child]}
+    households:
+      home: {members: [parent, partner, toddler, child], state_code: VT}
+  output:
+    # $5,000 a month is in the $50 row, which the toddler's rate takes. On June 30 that
+    # rate rises from $285 to $364. The five-year-old's rises from $270, for school age,
+    # to $361, for the preschool group: the older rates have 29 days and the new ones 1.
+    vt_ccfap_child_payment:
+      2024-05: [0, 0, 1_018.33, 1_170]
+      2024-06: [0, 0, 1_029.74, 1_183.14]
+      2024-07: [0, 0, 1_360.67, 1_564.33]
+
+- name: Center care in June 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: VT}
+  output:
+    # The center rates and a four-year-old's group stay on June 30, 2024:
+    # ($439 - $50) x 52 / 12 in each month.
+    vt_ccfap: {2024-05: 1_685.67, 2024-06: 1_685.67, 2024-07: 1_685.67}

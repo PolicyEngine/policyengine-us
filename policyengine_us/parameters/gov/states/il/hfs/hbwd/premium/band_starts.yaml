@@ -1,0 +1,18 @@
+description: Illinois starts the higher earned and unearned income bands for Health Benefits for Workers with Disabilities at these monthly amounts.
+# Both axes start at $0. The last two printed bands overlap at $5,000.
+# As with other upper endpoints, $5,000 stays in the lower band.
+values:
+  2022-04-01: [251, 501, 751, 1_001, 1_251, 1_501, 1_751, 2_001, 2_251, 2_501, 2_751, 3_001, 3_251, 3_501, 3_751, 4_001, 4_251, 4_501, 4_751, 5_001]
+metadata:
+  unit: list
+  period: month
+  label: Illinois HBWD monthly premium band starts in dollars above the first band
+  reference:
+    - title: 89 Ill. Adm. Code § 120.510(n)(3), monthly premium tables
+      href: https://ilga.gov/commission/jcar/admincode/089/089001200I05100R.html
+    - title: Cornell Legal Information Institute, 89 Ill. Adm. Code § 120.510(n)(3)
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510
+    - title: Illinois HFS Health Benefits for Workers with Disabilities Premium Chart, page 1
+      href: https://hfs.illinois.gov/content/dam/soi/en/web/hfs/medicalprograms/hbwd/documents/hfsweb004.pdf#page=1
+    - title: Illinois DHS PM 15-04-03, dropping cents
+      href: https://www.dhs.state.il.us/page.aspx?item=16386

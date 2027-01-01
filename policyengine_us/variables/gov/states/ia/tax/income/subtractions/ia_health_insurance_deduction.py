@@ -25,7 +25,7 @@ class ia_health_insurance_deduction(Variable):
         # PDF pages 72-74
         "https://revenue.iowa.gov/media/4435/download?inline#page=72",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula_2023(tax_unit, period, parameters):
         p = parameters(period).gov.states.ia.tax.income.subtractions.health_insurance

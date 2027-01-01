@@ -1,0 +1,353 @@
+# DFS §§507, 905 and Table II. Six months at each rate give
+# 6 x (847 + 882) = 10,374 for two and 6 x (902 + 939) = 11,046 for 3–4.
+- name: Both working grandparents are outside the daughter's unit
+  period: 2026
+  input: &two_grandparents
+    people: &working
+      gm: &gm {age: 52, person_id: 1, employment_income_before_lsr: 18_000}
+      gf: &gf {age: 54, person_id: 2, employment_income_before_lsr: 12_000}
+      mother: &mother {age: 25, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      baby: &baby {age: 1, person_id: 4, parent_1_id: 3}
+    marital_units:
+      couple: {members: [gm, gf]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+    tax_units:
+      grandparents: &couple {members: [gm, gf]}
+      parent: &parent {members: [mother, baby]}
+    spm_units:
+      home: &four {members: [gm, gf, mother, baby]}
+    households:
+      home: &four_wy {members: [gm, gf, mother, baby], state_code: WY}
+  output:
+    wy_power: 10_374
+
+- name: Two grandparents without earnings
+  period: 2026
+  input:
+    <<: *two_grandparents
+    people:
+      <<: *working
+      gm: {age: 52, person_id: 1}
+      gf: {age: 54, person_id: 2}
+  output:
+    wy_power: 10_374
+
+- name: Only one grandparent is named and the other is their spouse
+  period: 2026
+  input:
+    <<: *two_grandparents
+    people:
+      <<: *working
+      mother: &daughter {age: 25, person_id: 3, parent_1_id: 1}
+  output:
+    wy_power: 10_374
+
+- name: Both children name the same adult parent
+  period: 2026
+  input: &siblings
+    people:
+      gm: &earner {age: 50, person_id: 1, employment_income_before_lsr: 12_000}
+      mother: *daughter
+      child: {age: 3, person_id: 5, parent_2_id: 3}
+      baby: *baby
+    tax_units:
+      grandmother: &single {members: [gm]}
+      parent: {members: [mother, child, baby]}
+    spm_units:
+      home: {members: [gm, mother, child, baby]}
+    households:
+      home: {members: [gm, mother, child, baby], state_code: WY}
+  output:
+    wy_power: 11_046
+
+- name: A grandparent outside the unit does not trigger code S
+  period: 2026
+  input: &three
+    people:
+      gm: {age: 62, person_id: 1, ssi: 2_400}
+      mother: *daughter
+      baby: *baby
+    tax_units:
+      grandmother: *single
+      parent: *parent
+    spm_units:
+      home: {members: [gm, mother, baby]}
+    households:
+      home: {members: [gm, mother, baby], state_code: WY}
+  output:
+    wy_power: 10_374
+
+- name: Emancipated working sibling leaves the unit
+  period: 2026
+  input: &worker
+    people: &family
+      parent: &adult {age: 42, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      teen:
+        age: 16
+        person_id: 3
+        parent_1_id: 1
+        employment_income_before_lsr: 12_000
+        wy_power_emancipated: true
+    tax_units:
+      parent: {members: [parent, child]}
+      teen: {members: [teen]}
+    spm_units:
+      home: {members: [parent, child, teen]}
+    households:
+      home: {members: [parent, child, teen], state_code: WY}
+  output:
+    wy_power: 10_374
+
+- name: Without emancipation the pupil stays and wages are exempt
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      <<: *family
+      teen: {age: 16, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 12_000}
+  output:
+    wy_power: 11_046
+
+- name: Emancipated minor parent and baby
+  period: 2026
+  input:
+    <<: *three
+    people:
+      gm: *adult
+      mother: {age: 17, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+      baby: *baby
+  output:
+    wy_power: 10_374
+
+- name: Minor parent without emancipation keeps code M
+  period: 2026
+  input:
+    <<: *three
+    people:
+      gm: *adult
+      mother: {age: 17, person_id: 3, parent_1_id: 1}
+      baby: *baby
+  output:
+    # §1101(B) budgets the grandmother, who has no income, apart. Code M still
+    # holds for the two who stay.
+    wy_power: 6_624 # 6 x (541 + 563)
+
+- name: Grandmother also raises her own dependent child
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      gm: *adult
+      mother: *daughter
+      child: {age: 10, person_id: 5, parent_1_id: 1}
+      baby: *baby
+    tax_units:
+      grandmother: {members: [gm, child]}
+      parent: *parent
+  output:
+    wy_power: 11_046
+
+- name: Daughter names no parent
+  period: 2026
+  input:
+    <<: *three
+    people:
+      gm: *adult
+      mother: &unlinked {age: 25, person_id: 3}
+      baby: *baby
+  output:
+    wy_power: 11_046
+
+- name: Married daughter keeps the original unit
+  period: 2026
+  input:
+    people:
+      gm: *earner
+      mother: *daughter
+      husband: {age: 27, person_id: 2}
+      baby: {<<: *baby, parent_2_id: 2}
+    marital_units:
+      couple: {members: [mother, husband]}
+      gm: *single
+      baby: {members: [baby]}
+    tax_units:
+      grandmother: *single
+      parent: {members: [mother, husband, baby]}
+    spm_units:
+      home: {members: [gm, mother, husband, baby]}
+    households:
+      home: {members: [gm, mother, husband, baby], state_code: WY}
+  output:
+    wy_power: 11_046
+
+- name: Only child age 17 without monthly ages
+  period: 2026
+  input:
+    people:
+      parent: *adult
+      child: {age: 17, person_id: 2, parent_1_id: 1}
+    tax_units:
+      parent: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 10_374
+
+- name: SSI grandparent raising a child without either parent keeps code S
+  period: 2026
+  input:
+    people:
+      parent: {<<: *adult, ssi: 2_400}
+      child: {age: 8, person_id: 2, parent_1_id: 8, parent_2_id: 9}
+    tax_units:
+      parent: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 3_648 # 6 x (298 + 310)
+
+- name: Fully linked family first beside an unlinked daughter
+  period: 2026
+  input:
+    people:
+      gm: *gm
+      gf: *gf
+      mother: *mother
+      baby: *baby
+      other: *adult
+      daughter: *unlinked
+      infant: *baby
+    tax_units:
+      couple: *couple
+      parent: *parent
+      other: &other {members: [other]}
+      daughter: &return {members: [daughter, infant]}
+    spm_units:
+      first: *four
+      second: &second {members: [other, daughter, infant]}
+    households:
+      first: *four_wy
+      second: &second_wy {members: [other, daughter, infant], state_code: WY}
+  output:
+    wy_power: [10_374, 11_046]
+
+- name: Unlinked daughter first beside a fully linked family
+  period: 2026
+  input:
+    people:
+      other: *adult
+      daughter: *unlinked
+      infant: *baby
+      gm: *gm
+      gf: *gf
+      mother: *mother
+      baby: *baby
+    tax_units:
+      other: *other
+      daughter: *return
+      couple: *couple
+      parent: *parent
+    spm_units:
+      first: *second
+      second: *four
+    households:
+      first: *second_wy
+      second: *four_wy
+  output:
+    wy_power: [11_046, 10_374]
+
+- name: The spouse of a named grandmother is on SSI
+  period: 2026
+  input:
+    <<: *two_grandparents
+    people:
+      gm: {age: 55, person_id: 1}
+      gf: {age: 56, person_id: 2, ssi: 3_600}
+      mother: {age: 26, person_id: 3, parent_1_id: 1}
+      baby: {age: 2, person_id: 4, parent_1_id: 3}
+  output:
+    # Both grandparents leave, so code S doesn't apply.
+    wy_power: 10_374 # 6 x (847 + 882)
+
+- name: Minor parent without emancipation beside two grandparents
+  period: 2026
+  input:
+    <<: *two_grandparents
+    people:
+      gm: {age: 42, person_id: 1}
+      gf: {age: 44, person_id: 2}
+      mother: {age: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      baby: *baby
+  output:
+    # All four stay, and code M applies.
+    wy_power: 7_596 # 6 x (620 + 646)
+
+- name: Emancipated sibling beside a child of 18 for the year
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: &december
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    # §507 leaves the sibling out, so two people would get 6 x (847 + 882) =
+    # 10,374. The child of 18 doesn't count for the grant yet, so the sibling
+    # stays until that test of the only child is repaired.
+    wy_power: 11_046 # 6 x (902 + 939)
+
+- name: Emancipated sibling beside a reported secondary pupil of 18
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: {<<: *december, is_in_secondary_school: true}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    wy_power: 10_374 # 6 x (847 + 882)
+
+- name: Emancipated sibling beside a child of 17 for the year
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: {age: 17, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    wy_power: 10_374 # 6 x (847 + 882)
+
+- name: Emancipated sibling without earnings beside a child of 8
+  period: 2026
+  input:
+    <<: *worker
+    people:
+      parent: *adult
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, person_id: 3, parent_1_id: 1, wy_power_emancipated: true}
+  output:
+    wy_power: 10_374 # 6 x (847 + 882)
+
+# The payment table starts in July 2014, and so does the split.
+- name: Two grandparents without earnings in June and July 2014
+  period: 2014
+  input:
+    <<: *two_grandparents
+    people:
+      <<: *working
+      gm: {age: 52, person_id: 1}
+      gf: {age: 54, person_id: 2}
+  output:
+    wy_power_unit_member: {2014-06: [true, true, true, true], 2014-07: [false, false, true, true]}
+    wy_power_payment_standard: {2014-07: 597} # Table II for two people

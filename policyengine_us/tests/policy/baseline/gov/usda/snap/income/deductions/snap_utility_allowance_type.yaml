@@ -560,3 +560,53 @@
       2020-01: LUA
     snap_utility_allowance:
       2020-01: 329
+
+- name: West Virginia counts water and mixed billed and prepaid service
+  period: 2024
+  input:
+    state_code: WV
+    age: 35
+    employment_income: 18_000
+    rent: 7_200
+    phone_expense: 600
+    phone_expense_is_prepaid_only: false
+    water_expense: 480
+  output:
+    # Two bills give $321. Net = 996 - (600 + 321 - 498) = 573.
+    # SNAP = 292 - ceil(573 * 0.30) = 120.
+    snap_utility_allowance_type:
+      2024-10: LUA
+    snap_utility_allowance:
+      2024-10: 321
+    snap:
+      2024-10: 120
+
+- name: Heating still qualifies for the standard allowance with a prepaid phone
+  period: 2024
+  input:
+    state_code: WV
+    phone_expense: 600
+    phone_expense_is_prepaid_only: true
+    has_heating_cooling_expense: true
+  output:
+    # Heating takes precedence over the zero qualifying phone bills.
+    snap_utility_allowance_type:
+      2024-10: SUA
+
+- name: The prepaid exclusion is limited to West Virginia and cannot create a bill
+  period: 2024
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    spm_units:
+      a: {members: [a], phone_expense: 600, phone_expense_is_prepaid_only: true}
+      b: {members: [b], phone_expense: 0, phone_expense_is_prepaid_only: true}
+    households:
+      a: {members: [a], state_code: GA}
+      b: {members: [b], state_code: WV}
+  output:
+    # Georgia counts one phone. No expense gives zero utilities.
+    count_distinct_utility_expenses: [1, 0]
+    snap_utility_allowance_type:
+      2024-10: [IUA, NONE]

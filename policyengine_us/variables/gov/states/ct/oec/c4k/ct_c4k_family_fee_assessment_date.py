@@ -12,7 +12,7 @@ class ct_c4k_family_fee_assessment_date(Variable):
     documentation = (
         "Enter the effective date of the latest application, redetermination, "
         "or reassessment after an ongoing income decrease for each covered month. "
-        "From October 2024, a missing or future date uses current income and, "
+        "From October 2023, a missing or future date uses current income and, "
         "in October through December, September's standard unless the family "
         "could only enter under the October limit. Dates before model coverage "
         "are treated as missing. Enter complete prior income if it changed. "
