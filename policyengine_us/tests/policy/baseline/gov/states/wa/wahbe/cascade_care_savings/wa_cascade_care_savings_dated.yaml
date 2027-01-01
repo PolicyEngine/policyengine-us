@@ -118,3 +118,38 @@
     <<: *pair
     tax_units: {free: *free, missing: *missing}
   output: {wa_cascade_care_savings: [660.0000, 720.0000]}
+
+- name: Separate visa filer with five nonbuyers beside a family covering four children
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &students
+    people:
+      filer: &visa {age: 51, immigration_status: NONIMMIGRANT, employment_income: 74_500, tax_unit_role_input: HEAD, pays_aca_premium: true}
+      s1: &student {age: 19, immigration_status: NONIMMIGRANT, tax_unit_role_input: DEPENDENT, is_full_time_student: true, pays_aca_premium: false}
+      s2: {<<: *student, age: 20}
+      s3: {<<: *student, age: 21}
+      s4: {<<: *student, age: 22}
+      s5: {<<: *student, age: 23}
+      parent: *visa
+      c1: &paying {<<: *student, age: 20, pays_aca_premium: true}
+      c2: *paying
+      c3: *paying
+      c4: *student
+    households:
+      first: {<<: *home, members: &six [filer, s1, s2, s3, s4, s5]}
+      second: {<<: *home, members: &five [parent, c1, c2, c3, c4]}
+    tax_units:
+      single: &single {members: *six, filing_status: SEPARATE}
+      family: &family {members: *five, filing_status: SEPARATE}
+  # Section 5(1)(c): 12 * 185 for one enrollee. The fourth covered
+  # child adds no premium under 45 CFR 147.102(c)(1), but counts for
+  # assistance, giving 5 * 12 * 185 below the four charged premiums.
+  output: {wa_cascade_care_savings: [2220.0000, 11100.0000]}
+
+- name: Four covered children before five nonpaying students
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *students
+    tax_units: {family: *family, single: *single}
+  output: {wa_cascade_care_savings: [11100.0000, 2220.0000]}

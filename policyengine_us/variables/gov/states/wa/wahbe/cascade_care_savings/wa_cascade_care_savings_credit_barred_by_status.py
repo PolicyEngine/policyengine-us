@@ -1,4 +1,22 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+
+
+def reported_nonbuyer(person, period, parameters):
+    entered = reported(person, "pays_aca_premium", period)
+    if not entered.any():
+        return entered
+    pays = person("pays_aca_premium", period)
+    # 45 CFR 147.102(c)(1): a covered child after the three oldest
+    # pays no additional premium. Rank within the state coverage group,
+    # since status can exclude these children from federal enrollment.
+    p = parameters(period).gov.aca
+    age = person("age", period)
+    child = age <= p.slcsp.max_child_age
+    charged = person.tax_unit.sum(child & pays)
+    youngest = person.tax_unit.min(where(child & pays, age, np.inf))
+    covered = child & (charged >= p.max_child_count) & (age <= youngest)
+    return entered & ~pays & ~covered
 
 
 class wa_cascade_care_savings_credit_barred_by_status(Variable):
@@ -23,6 +41,7 @@ class wa_cascade_care_savings_credit_barred_by_status(Variable):
         # Section 4(3) does not exclude separate filers from state aid.
         return (
             qualifying_status
+            & ~reported_nonbuyer(person, period, parameters)
             & ~person("is_aca_ptc_immigration_status_eligible", period)
             & (coverage == 0)
             & ~person("wa_apple_health_expansion_eligible", period)
