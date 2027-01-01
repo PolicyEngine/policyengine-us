@@ -299,14 +299,11 @@
     households:
       home: {members: [parent, facility_child, home_child], state_code: {2026: TX}}
   output:
-    # 416.212(b): the $30 rate doesn't apply, so both children share the $213.50.
-    # SI 01320.630 C caps the first share at the $50 that brings the modeled $30
-    # rate to zero, and the child at home takes the other $163.50:
-    # $994 - ($163.50 - $20) = $850.50.
-    # The first child's own SSI shows $0 because the model still uses the $30
-    # rate here. The caller supplies the community-rate payment instead.
-    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 50, 163.50]
-    ssi: [0, 0, 850.50]
+    # 416.212(b): the $30 rate doesn't apply, so both children are at the $994
+    # community rate and share the $213.50 equally: $994 - ($106.75 - $20) =
+    # $907.25 each.
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 106.75, 106.75]
+    ssi: [0, 907.25, 907.25]
 
 - name: Only the family reporting attainment gets the birthday month extension
   period: 2026-04

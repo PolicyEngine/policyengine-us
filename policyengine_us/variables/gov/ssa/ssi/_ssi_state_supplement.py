@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -44,6 +47,7 @@ def ssi_state_supplement(
     couple_rate,
     federal_payment_rules=True,
     joint=None,
+    federal_payment_timing=None,
     use_actual_ssi=False,
 ):
     """Apply SSI-based supplement income, couple and spouse-deeming rules.
@@ -56,6 +60,7 @@ def ssi_state_supplement(
     Sources: 20 CFR 416.2025; POMS SI 01320.430 D, SI 02005.030 G,
     SI 02001.005 and SI 02001.010. Callers apply state-specific eligibility.
     Pass joint only where a state's couple test differs from SSI's.
+    Federal payment timing is independent of rounding and the minimum.
     By default a child whose $30 rate depends on private insurance is budgeted
     without that limit, as SSA does for the supplements it pays (POMS SI
     00520.011 F.4). Set use_actual_ssi for a state that pays its own.
@@ -91,6 +96,14 @@ def ssi_state_supplement(
 
     eligible = person("is_ssi_eligible", period) & person(
         "takes_up_ssi_if_eligible", period.this_year
+    )
+    # POMS SI 01415.058 A and 20 CFR 416.2015(c). These states use SSA
+    # for all arrangements handled here. Other callers can opt in by category.
+    if federal_payment_timing is None:
+        state = person.household("state_code_str", period.this_year)
+        federal_payment_timing = np.isin(state, ["CA", "MT", "NV", "NJ"])
+    eligible &= np.logical_not(
+        federal_payment_timing & ssi_payment_deferred(person, period, parameters)
     )
     federal_payment = federal_supplement_payment(payment, parameters, period)
     return eligible * where(federal_payment_rules, federal_payment, payment)

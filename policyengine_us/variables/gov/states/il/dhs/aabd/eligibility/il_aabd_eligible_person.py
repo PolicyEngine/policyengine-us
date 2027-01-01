@@ -17,9 +17,12 @@ class il_aabd_eligible_person(Variable):
         cash_status_eligible = person("il_aabd_cash_status_eligible_person", period)
         # A public institution rules out cash (section 113.70(a)). In other long
         # term care the need is a $30 allowance (WAG 11-01-01), which SSI's $30
-        # rate already covers.
+        # rate already covers. SSI's $30 rate leaves out a protected stay (20 CFR
+        # 416.212).
         # NOTE: adult residents still get the full need standard.
-        child_in_facility = person(
-            "ssi_medical_facility_rate_applies", period
-        ) & person("is_child", period.this_year)
+        child_in_facility = (
+            person("ssi_medical_facility_rate_applies", period)
+            & ~person("ssi_temporary_institutionalization_applies", period)
+            & person("is_child", period.this_year)
+        )
         return financial_eligible & cash_status_eligible & ~child_in_facility

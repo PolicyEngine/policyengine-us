@@ -599,5 +599,7 @@
   output:
     # Half the bill pays $1,250 - $100. The full bill pays min($2,500, $1,800) - $100.
     mo_ccs:
-      2026-06: [1150, 1700, 1150, 1150, 1150]
-    mo_child_care_subsidies: [13800, 20400, 13800, 13800, 13800]
+      # Under 5 CSR 25-200.060(3)(B), c5 is off the bill, so b5 gets
+      # min(30000 / 12, 20 * 90) - 20 * 5 = 1700, or 12 * 1700 = 20400.
+      2026-06: [1150, 1700, 1150, 1150, 1700]
+    mo_child_care_subsidies: [13800, 20400, 13800, 13800, 20400]

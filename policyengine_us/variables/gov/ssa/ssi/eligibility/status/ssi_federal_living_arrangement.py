@@ -51,15 +51,20 @@ class ssi_federal_living_arrangement(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.1132",
         "https://www.law.cornell.edu/cfr/text/20/416.1131",
         "https://www.law.cornell.edu/cfr/text/20/416.1165",
+        "https://www.ecfr.gov/current/title-20/section-416.212",
         "https://www.ecfr.gov/current/title-20/section-416.414",
     )
 
     def formula(person, period, parameters):
+        # Section 416.212 continues the ordinary community calculation.
+        # Keep the underlying coverage test intact for section 416.211.
+        is_medical_facility = person(
+            "ssi_medical_facility_rate_applies", period
+        ) & ~person("ssi_temporary_institutionalization_applies", period)
+
         # Classification priority: medical facility first, then child
         # in parental household, then another person's household,
-        # then own household as residual.
-
-        is_medical_facility = person("ssi_medical_facility_rate_applies", period)
+        # then own household as residual (20 CFR § 416.1132(c)).
         return select(
             [is_medical_facility, *household_arrangements(person, period)],
             [

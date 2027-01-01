@@ -9,8 +9,9 @@ class ks_ui_high_quarter_wages_after_removal(Variable):
     ks_ui says which wages to take out.
 
     Used only for a claimant who falls short of ks_ui_meets_requalifying_test.
-    Left at zero, that claimant gets nothing. If the law takes nothing away,
-    enter the amount in ks_ui_high_quarter_wages here too.
+    Left at zero, that claimant gets nothing, unless the total left is all of
+    ks_ui_base_period_wages. Then the law took nothing away, and this figure is
+    that of the full record.
 
     For a claim that continues past January 1, enter the same amount again for
     the new year. Left out, it grows with incomes, and so can the weekly

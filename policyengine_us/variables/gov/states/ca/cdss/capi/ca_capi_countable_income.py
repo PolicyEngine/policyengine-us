@@ -54,5 +54,5 @@ class ca_capi_countable_income(Variable):
             "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit", period
         )
         return ssi_countable_income(
-            person, period, parameters, parent_deemed=parent_deemed, ism=ism
+            person, period, parameters, parent_deemed=parent_deemed, in_kind_support=ism
         )
