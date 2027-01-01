@@ -27,6 +27,8 @@ class ny_real_property_tax_credit_potential(Variable):
             & person.tax_unit("tax_unit_is_joint", period)
         )
         rent_cents = np.round(person("rent", period).astype(np.float64) * 100)
+        # 606(e)(7)(D) tests rent for the residence across all returns.
+        apartment_cents = tax_unit.max(person.household.sum(rent_cents))
 
         # NOTE: Part RR of Chapter 59 of the Laws of 2025 moved the credit from
         # the household to the qualified taxpayer for tax years from 2025, all
@@ -42,8 +44,7 @@ class ny_real_property_tax_credit_potential(Variable):
             # the adjusted rent "actually paid ... by a household"; IT-214
             # line 19 counts the rent "you and all members of your household
             # paid".
-            paid_cents = tax_unit.max(person.household.sum(rent_cents))
-            apartment_cents = paid_cents
+            paid_cents = apartment_cents
             # 606(e)(6)(A): where two or more members of a household can
             # qualify "and one of them is sixty-five years of age or more",
             # the credit is the one for those aged 65 or older. 606(e)(1)(A)(i)
@@ -62,9 +63,6 @@ class ny_real_property_tax_credit_potential(Variable):
             # 606(e)(1)(F)(ii): rent "actually paid ... by a qualified
             # taxpayer".
             paid_cents = tax_unit.sum(where(property_claimant, rent_cents, 0))
-            # IT-214-I applies the limit to the rented property. Include
-            # dependent payments in the tax unit's rent for the apartment.
-            apartment_cents = tax_unit.sum(rent_cents)
             # 606(e)(3)(B)(i): the elderly amounts need a qualified taxpayer,
             # spouse or claimed dependent aged 65 or older. A return on which
             # a filer can be claimed as a dependent (outside the claimant

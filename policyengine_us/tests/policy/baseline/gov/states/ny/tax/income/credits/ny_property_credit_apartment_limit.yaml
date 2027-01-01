@@ -109,3 +109,80 @@
   period: 2027
   input: *reverse
   output: *reversed
+
+- name: The 2026 rent limit covers every return in the apartment
+  period: 2026
+  input:
+    people:
+      senior: {<<: *filer, employment_income: 2_000, rent: 5_400.25}
+      adult: {<<: *filer, age: 20, employment_income: 7_000, rent: 1_000}
+      parent: &working {<<: *filer, age: 44, employment_income: 12_000, rent: 5_400.24}
+      partner: {<<: *filer, age: 39, employment_income: 0, rent: 750}
+      minor: &minor {<<: *child, age: 10, rent: 0}
+      other_parent: *working
+      dependent_partner: {<<: *child, age: 39, rent: 750}
+      other_minor: *minor
+      renter: {<<: *working, age: 43, rent: 4_200}
+      owner: {<<: *child, age: 12, rent: 0, primary_residence_value: 92_000}
+      lodger: {<<: *filer, age: 20, employment_income: 5_500, rent: 1_600}
+    tax_units:
+      senior_return: {members: [senior]}
+      adult_return: {members: [adult]}
+      parent_return: {members: [parent, minor]}
+      partner_return: {members: [partner]}
+      combined: {members: [other_parent, dependent_partner, other_minor]}
+      renter_return: {members: [renter, owner], ny_real_property_tax_credit_same_home_shares: true}
+      lodger_return: {members: [lodger]}
+    households:
+      relatives: {members: [senior, adult], state_code: NY}
+      separate: {members: [parent, partner, minor], state_code: NY}
+      together: {members: [other_parent, dependent_partner, other_minor], state_code: NY}
+      shared: {members: [renter, owner, lodger], state_code: NY}
+  output:
+    # 606(e)(7)(D): $5,400.25 + $1,000, $5,400.24 + $750 (either
+    # filing arrangement) and $4,200 + $1,600 all exceed $450 x 12
+    # after whole-dollar rounding. Every return in each home gets zero.
+    ny_real_property_tax_credit: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Separate returns share the 2026 apartment limit but keep their own rent equivalent
+  period: 2026
+  input:
+    people:
+      a: *filer
+      b: &second {<<: *filer, age: 20, employment_income: 7_000, rent: 1_199.99}
+      c: *filer
+      d: {<<: *second, rent: 1_200}
+      e: *filer
+      f: {<<: *second, rent: 1_200.01}
+      g: *filer
+      h: {<<: *second, rent: 1_200.49}
+      i: *filer
+      j: {<<: *second, rent: 1_200.50}
+      k: *filer
+      l: {<<: *second, rent: 1_200.51}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+      te: {members: [e]}
+      tf: {members: [f]}
+      tg: {members: [g]}
+      th: {members: [h]}
+      ti: {members: [i]}
+      tj: {members: [j]}
+      tk: {members: [k]}
+      tl: {members: [l]}
+    households:
+      ab: {members: [a, b], state_code: NY}
+      cd: {members: [c, d], state_code: NY}
+      ef: {members: [e, f], state_code: NY}
+      gh: {members: [g, h], state_code: NY}
+      ij: {members: [i, j], state_code: NY}
+      kl: {members: [k, l], state_code: NY}
+  output:
+    # IT-214-I: $5,399.99 through $5,400.49 round to $450 x 12.
+    # $5,400.50 and $5,400.51 round to $5,401, barring both returns.
+    # Below the cutoff the senior gets $375 as above. The second return
+    # has only $1,200 x 25% = $300, below $7,000 x 4.5% = $315.
+    ny_real_property_tax_credit: [375.0000, 0.0000, 375.0000, 0.0000, 375.0000, 0.0000, 375.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
