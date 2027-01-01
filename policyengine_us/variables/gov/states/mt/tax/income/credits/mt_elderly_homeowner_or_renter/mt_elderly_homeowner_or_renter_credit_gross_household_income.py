@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     unrelated_gross_income,
 )
@@ -148,9 +151,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
             care_benefits = np.float32(counted * np.round(line_1e, 2))
         own_deductions = add_with_amounts(person, period, deduction_variables, own)
         dependent_income = is_dependent * (
-            # Schedule E stays net for this credit (MCA 15-30-2337).
             own["dependent_gross_income"]
             + care_benefits
+            # MCA 15-30-2337 includes compensation excluded under IRC 85(c).
+            + dependent_uc_exclusion(person, period, parameters)
+            # Schedule E stays net for this credit (MCA 15-30-2337).
             - person("dependent_gross_income_expense_add_back", period)
             - own_deductions
         )
@@ -211,7 +216,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # net amount supplied directly, and the gain is max(0, net +
         # carryover); the carryover is never counted as a gain the parts did
         # not show.
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         long_term_capital_gains = person("long_term_capital_gains", period)
         short_term_capital_gains = person("short_term_capital_gains", period)
         short_term_gains = max_(0, short_term_capital_gains)

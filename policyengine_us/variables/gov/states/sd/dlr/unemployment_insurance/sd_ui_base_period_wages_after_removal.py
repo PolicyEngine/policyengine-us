@@ -9,16 +9,19 @@ class sd_ui_base_period_wages_after_removal(Variable):
 
     Used only for a claimant who falls short of sd_ui_meets_requalifying_test.
     Left at zero, that claimant gets nothing. If the law takes nothing away,
-    enter the amount in sd_ui_base_period_wages here too. The model does not
-    hold every cent of an amount above $131,072, as sd_ui explains.
+    enter the amount in sd_ui_base_period_wages here too.
 
-    For a claim that continues past January 1, enter the same amount again for
-    the new year. Left out, it grows with incomes, which can change the result.
+    For a claim that continues past January 1, leave the new year out, and enter
+    the day the benefit year began as a negative number. The amount then stays as
+    it is. Without that day it grows with incomes, which can change the result.
+    sd_ui explains.
 
     Direct input; annual data cannot derive South Dakota base-period wages.
     """
 
     value_type = float
+    # Keeps every cent: single precision loses some above $131,072.
+    dtype = np.float64
     entity = Person
     label = "South Dakota UI base-period wages left after the law removes some"
     unit = USD

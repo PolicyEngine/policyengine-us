@@ -1,1 +1,0 @@
-D.C. TANF and POWER now pay fiscal year 2024 levels from October 2023 through September 2024, raising the 2024 benefit for a parent and child with no countable income from $6,876 to $7,128. Units of 11 to 19 people now receive the October 2022 levels starting that month.
