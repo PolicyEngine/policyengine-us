@@ -26,7 +26,7 @@ class is_fl_sr_activity_eligible(Variable):
         #   (c) two-parent family with one parent exempt from work due to age or
         #       disability: the OTHER parent works >= 20 hr/wk.
         # The age/disability exemption is two-parent-only (c). A single parent
-        # who cannot work due to age/disability, a both-exempt couple, or any
+        # who cannot work due to age/disability, two nonworking parents, or any
         # other approved non-work activity (job search/education/training, the
         # 90-day post-unemployment grace per s. 1002.87(5)) is not derivable from
         # employment hours and is captured via meets_ccdf_activity_test below. A
@@ -145,14 +145,16 @@ class is_fl_sr_activity_eligible(Variable):
             linked_pair | shared | spm_unit.any(person("is_tax_unit_spouse", year))
         )
         participating = (hours > 0) | person("is_full_time_student", year)
+        # Exempt parents can still work under (b). Retain the previous
+        # combined-hours proxy when the family relationship is ambiguous.
+        both_active = ~spm_unit.any(is_parent & ~participating)
         two_parent_ok = (
             (n_parents >= 2)
-            & (n_exempt == 0)
-            & (~pair | ~spm_unit.any(is_parent & ~participating))
+            & where(pair, both_active, n_exempt == 0)
             & (combined_parent_hours >= p.activity_hours_two_parent)
         )
         # (c) two-parent, one parent exempt (age/disability) + the other works
-        #     >= 20. A both-exempt couple does not qualify (no working parent).
+        #     >= 20. This is an alternative to the combined-hours test.
         exemption_ok = (n_parents >= 2) & (n_exempt >= 1) & (n_nonexempt_meeting >= 1)
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
         # State Plan s. 2.2.2.h waives the activity requirement for a child who

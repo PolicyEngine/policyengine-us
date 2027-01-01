@@ -250,16 +250,33 @@
   absolute_error_margin: 0.001
   input: &alachua
     people: &three_generations
-      parent: &student {age: 30, employment_income: 19500, weekly_hours_worked_before_lsr: 25, is_full_time_student: true, person_id: 1, parent_1_id: 2}
-      adult: {age: 55, weekly_hours_worked_before_lsr: 0, own_children_in_household: 1, person_id: 2}
-      child: {age: 8, person_id: 3, parent_1_id: 1, immigration_status: CITIZEN, childcare_hours_per_day: 10, childcare_attending_days_per_month: 20, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      parent: &student
+        age: {"2025": 30}
+        employment_income: {"2025": 19500}
+        weekly_hours_worked_before_lsr: {"2025": 25}
+        is_full_time_student: {"2025": true}
+        person_id: {"2025": 1}
+        parent_1_id: {"2025": 2}
+      adult:
+        age: {"2025": 55}
+        weekly_hours_worked_before_lsr: {"2025": 0}
+        own_children_in_household: {"2025": 1}
+        person_id: {"2025": 2}
+      child: &alachua_child
+        age: {"2025": 8}
+        person_id: {"2025": 3}
+        parent_1_id: {"2025": 1}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 10}
+        childcare_attending_days_per_month: {"2025": 20}
+        fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME
     tax_units: &returns
       first: {members: [parent, child]}
       second: {members: [adult]}
     spm_units: &eligible_income
-      family: {members: [parent, adult, child], is_fl_sr_income_eligible: true, fl_sr_copay: 0, meets_ccdf_activity_test: false}
+      family: {members: [parent, adult, child], is_fl_sr_income_eligible: true, fl_sr_copay: 0, meets_ccdf_activity_test: {"2025": false}}
     households:
-      family: {members: [parent, adult, child], state_code: FL, county_str: ALACHUA_COUNTY_FL}
+      family: {members: [parent, adult, child], state_code: {"2025": FL}, county_str: {"2025": ALACHUA_COUNTY_FL}}
   output:
     # (14)(a): 25 >= 20 without study. 20 days x $20.75 = $415.
     is_fl_sr_activity_eligible: true
@@ -272,7 +289,7 @@
     <<: *alachua
     people:
       <<: *three_generations
-      parent: {<<: *student, weekly_hours_worked_before_lsr: 19}
+      parent: {<<: *student, weekly_hours_worked_before_lsr: {"2025": 19}}
   output:
     # 19 < 20 and 19 + 0 < 40 with no other activity entered.
     is_fl_sr_activity_eligible: false
@@ -283,13 +300,29 @@
   absolute_error_margin: 0.001
   input: &baker
     people: &co_parents
-      parent: &worker {age: 34, employment_income: 31200, weekly_hours_worked_before_lsr: 40, person_id: 1}
-      adult: &partner {age: 32, employment_income: 0, weekly_hours_worked_before_lsr: 0, weeks_unemployed: 52, is_disabled: false, is_full_time_student: false, person_id: 2}
-      child: &school_age {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 12, fl_sr_provider_type: LICENSED_EXEMPT}
+      parent: &worker
+        age: {"2025": 34}
+        employment_income: {"2025": 31200}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+        person_id: {"2025": 1}
+      adult: &partner
+        age: {"2025": 32}
+        employment_income: {"2025": 0}
+        weekly_hours_worked_before_lsr: {"2025": 0}
+        weeks_unemployed: {"2025": 52}
+        is_disabled: {"2025": false}
+        is_full_time_student: {"2025": false}
+        person_id: {"2025": 2}
+      child: &school_age
+        <<: *alachua_child
+        parent_2_id: {"2025": 2}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 12}
+        fl_sr_provider_type: LICENSED_EXEMPT
     tax_units: *returns
     spm_units: *eligible_income
     households:
-      family: {members: [parent, adult, child], state_code: FL, county_str: BAKER_COUNTY_FL}
+      family: {members: [parent, adult, child], state_code: {"2025": FL}, county_str: {"2025": BAKER_COUNTY_FL}}
   output:
     # (14)(b): 40 + 0 = 40 but only one participates, 52 weeks > 90 days.
     is_fl_sr_activity_eligible: false
@@ -302,8 +335,47 @@
     <<: *baker
     people:
       <<: *co_parents
-      adult: {<<: *partner, weekly_hours_worked_before_lsr: 1, weeks_unemployed: 0}
+      adult: {<<: *partner, weekly_hours_worked_before_lsr: {"2025": 1}, weeks_unemployed: {"2025": 0}}
   output:
     # Both work and 40 + 1 >= 40. 12 days x $20.46 = $245.52.
     is_fl_sr_activity_eligible: true
     fl_sr: 245.5200
+
+- name: October work test for a disabled parent working 40 hours and spouse working ten
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input: &married
+    <<: *baker
+    people: &couple
+      parent: &disabled {<<: *worker, is_disabled: {"2025": true}}
+      adult:
+        age: {"2025": 32}
+        employment_income: {"2025": 7800}
+        weekly_hours_worked_before_lsr: {"2025": 10}
+        is_tax_unit_spouse: {"2025": true}
+        person_id: {"2025": 2}
+      child:
+        <<: *school_age
+        age: {"2025": 3}
+        childcare_hours_per_day: {"2025": 3}
+        childcare_attending_days_per_month: {"2025": 8}
+        fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME
+    tax_units:
+      joint: {members: [parent, adult, child]}
+  output:
+    # (14)(b): 40 + 10 >= 40 even with a disability. 8 days x $17.63 = $141.04.
+    is_fl_sr_activity_eligible: true
+    fl_sr: 141.0400
+
+- name: October work test for a disabled parent working 29 hours and spouse working ten
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *married
+    people:
+      <<: *couple
+      parent: {<<: *disabled, weekly_hours_worked_before_lsr: {"2025": 29}}
+  output:
+    # (14)(b): 29 + 10 < 40. Under (c) the spouse has only 10 < 20.
+    is_fl_sr_activity_eligible: false
+    fl_sr: 0.0000
