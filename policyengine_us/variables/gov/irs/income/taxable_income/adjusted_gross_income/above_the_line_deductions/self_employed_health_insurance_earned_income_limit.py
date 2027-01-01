@@ -266,9 +266,12 @@ def form_7206_earned_incomes(person, period, parameters, other_line_5_profits=0)
     own_line_8 = schedule_c_line_8 + farm_line_8
     own_businesses_employer_room = reduced_rate * own_line_8
     partnership_employer_room = reduced_rate * partnership_line_8
-    # Elective deferrals can sit in any of the plans.
-    regular, catch_up = pension_deferral_rooms(person, period)
-    deferral_room = regular + catch_up
+    # Only deductible deferrals can carry line 9. Use regular room first
+    # so any required Roth catch-up is excluded exactly once.
+    regular, catch_up, roth = pension_deferral_rooms(person, period)
+    deferral_room = regular + catch_up - roth
+    regular = min_(regular, deferral_room)
+    catch_up = deferral_room - regular
 
     separate = person(
         "self_employed_partnership_has_separate_pension_limits", period

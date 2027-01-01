@@ -1,0 +1,1 @@
+Massachusetts child care parent fees now use the child's reported part-time or full-time authorization from June 2026. Fees still follow daily hours and school schedules when the authorization is unknown.

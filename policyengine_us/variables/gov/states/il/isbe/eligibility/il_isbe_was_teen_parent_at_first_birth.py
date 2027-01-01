@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    entered_values,
-)
+from policyengine_us.tools.own_entries import entered_values, reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -82,7 +80,12 @@ def teens_at_first_birth(spm_unit, period, parameters):
     # Estimate only for minors without IDs. A different child's missing
     # or nonresident parent does not settle this child's parentage.
     filer = person("is_tax_unit_head_or_spouse", period)
-    minor = person("is_child", period) & ~filer
+    # Once one person has an entry, Core stores false for everybody else. A
+    # blank keeps the variable's own rule, the age.
+    child = where(
+        reported(person, "is_child", period), person("is_child", period), age < 18
+    )
+    minor = child & ~filer
     has_ids = has_parent_ids(person, period)
     unlinked_child = minor & ~has_ids
 
@@ -186,8 +189,8 @@ def teens_at_first_birth(spm_unit, period, parameters):
     )
 
     # The interview covers firstborns living elsewhere and supersedes links.
-    reported = person("il_isbe_reported_age_at_first_birth", period)
-    age_at_first_birth = where(reported >= 0, reported, age - oldest_child_age)
+    reported_age = person("il_isbe_reported_age_at_first_birth", period)
+    age_at_first_birth = where(reported_age >= 0, reported_age, age - oldest_child_age)
     p = parameters(period).gov.states.il.isbe.age_threshold
     return (age_at_first_birth >= 0) & (age_at_first_birth < p.teen_parent)
 

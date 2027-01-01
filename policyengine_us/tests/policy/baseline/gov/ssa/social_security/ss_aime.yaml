@@ -12,36 +12,124 @@
 - name: Simple case - constant earnings for one year
   period: 2024
   input:
-    age: 62
+    age: {2024: 62, 2025: 63}
     employment_income:
       2024-01-01: 60_000
     # With only one year of earnings, AIME = $60,000 / 420 months (35 years * 12)
   output:
-    ss_aime: 142.857  # $60,000 / 420 = 142.857...
+    # 42 U.S.C. 415(b)(2)(B)(ii) and (f)(2): the earnings of 2024 count from
+    # January 2025 on. 415(e): $60,000 / 420 = 142.857, cut to $142.
+    ss_aime: {2024: 0, 2025: 142}
 
 - name: Worker with current year earnings only
   period: 2024
   input:
-    age: 62
+    age: {2024: 62, 2025: 63}
     employment_income:
       2024-01-01: 50_000
     # With only one year of earnings, AIME = $50,000 / 420 months
   output:
-    ss_aime: 119.048  # $50,000 / 420 = 119.047...
+    ss_aime: {2024: 0, 2025: 119}  # $50,000 / 420 = 119.047, from January 2025
 
 - name: Worker with current year SSTB self-employment earnings only
   period: 2024
   input:
-    age: 62
+    age: {2024: 62, 2025: 63}
     sstb_self_employment_income:
       2024-01-01: 42_000
   output:
-    ss_aime: 100
+    ss_aime: {2024: 0, 2025: 100}  # $42,000 / 420, from January 2025
 
-# Note: Full AIME calculation requires:
-# 1. Up to 35 years of earnings history
-# 2. Wage indexing to age 60
-# 3. Selection of highest 35 years
-# 4. Division by 420 months
-# These tests will be expanded once period-spanning is implemented
+# Longer careers are in ss_aime_from_earnings.yaml.
+
+- name: Wages are indexed to two years before the year of eligibility
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      born_january_1: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}, social_security_birth_month: 1, social_security_birth_day: 1}
+      born_january_2: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}, social_security_birth_month: 1, social_security_birth_day: 2}
+      no_entry: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}}
+      defaults_entered: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}, social_security_birth_month: 0, social_security_birth_day: 0, social_security_retirement_worker_eligibility_year: 0, social_security_worker_computation_year: 0}
+      retirement_2022: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}, social_security_retirement_worker_eligibility_year: 2022}
+      shared_2022: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}, social_security_worker_computation_year: 2022}
+      shared_2023: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}, social_security_worker_computation_year: 2023}
+      retirement_2022_shared_2023: {age: 65, employment_income: {2010: 41_673.83, 2011: 0}, social_security_retirement_worker_eligibility_year: 2022, social_security_worker_computation_year: 2023}
+    households:
+      home_1: {members: [born_january_1]}
+      home_2: {members: [born_january_2]}
+      home_3: {members: [no_entry]}
+      home_4: {members: [defaults_entered]}
+      home_5: {members: [retirement_2022]}
+      home_6: {members: [shared_2022]}
+      home_7: {members: [shared_2023]}
+      home_8: {members: [retirement_2022_shared_2023]}
+  output:
+    # 42 U.S.C. 415(b)(3)(A). Each earned the average wage of 2010, $41,673.83.
+    # Eligible in 2022: indexed to 2020, $55,628.60 / 420 = 132.45, cut to 132.
+    # Eligible in 2023: indexed to 2021, $60,575.07 / 420 = 144.23, cut to 144.
+    # Born in 1961 with 2022 entered: eligible at 61, so disabled. 1983 to 2021
+    # are 39 years less 5 (415(b)(2)(A)(ii)): $55,628.60 / 408 = 136.34, so 136.
+    # 2022: 90% x 132 = 118.80. 8.7% 129.10, 3.2% 133.20, 2.5% 136.50, 2.8% 140.30.
+    # 2022: 90% x 136 = 122.40. 8.7% 133.00, 3.2% 137.20, 2.5% 140.60, 2.8% 144.50.
+    # 2023: 90% x 144 = 129.60. 3.2% 133.70, 2.5% 137.00, 2.8% 140.80.
+    ss_aime: [132, 144, 144, 144, 136, 136, 144, 136]
+    ss_pia: [140.30, 140.80, 140.80, 140.80, 144.50, 144.50, 140.80, 144.50]
+
+- name: A birth year entered in the second family leaves the first family's indexing alone
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      born_january_1: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 0, 2025: 0, 2026: 0}, social_security_birth_month: 1, social_security_birth_day: 1}
+      blank: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 0, 2025: 0, 2026: 0}}
+      entered: {birth_year: 1957, age: 69, ss_aime_input: 1_000}
+    households:
+      home_1: {members: [born_january_1]}
+      home_2: {members: [blank]}
+      home_3: {members: [entered]}
+  output:
+    # Half the average wage of each year from 2014 to 2023, to the cent.
+    # Born January 1, 1964, eligible in 2025, indexed to 2023:
+    # 10 x 33,310.90 and 6 cents from rounding, / 420 = 793.12, cut to 793.
+    # 90% x 793 = 713.70, 2.8% 733.60.
+    # 62 in 2026, indexed to 2024: 10 x 34,923.29 = 349,232.90, / 420 =
+    # 831.51, cut to 831. 90% x 831 = 747.90.
+    # Born in 1957, eligible in 2019: 90% x 926 + 32% x 74 = 857.08, cut to
+    # 857.00. 1.6% 870.70, 1.3% 882.00, 5.9% 934.00, 8.7% 1,015.20,
+    # 3.2% 1,047.60, 2.5% 1,073.70, 2.8% 1,103.70.
+    ss_aime: [793, 831, 1000]
+    ss_pia: [733.60, 747.90, 1103.70]
+
+- name: A birth year entered in the first family leaves the second family's indexing alone
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      entered: {birth_year: 1957, age: 69, ss_aime_input: 1_000}
+      blank: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 0, 2025: 0, 2026: 0}}
+      born_january_1: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 0, 2025: 0, 2026: 0}, social_security_birth_month: 1, social_security_birth_day: 1}
+    households:
+      home_1: {members: [entered]}
+      home_2: {members: [blank]}
+      home_3: {members: [born_january_1]}
+  output:
+    # Worked out in the case above.
+    ss_aime: [1000, 831, 793]
+    ss_pia: [1103.70, 747.90, 733.60]
+
+- name: The same two workers without another family's birth year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      born_january_1: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 0, 2025: 0, 2026: 0}, social_security_birth_month: 1, social_security_birth_day: 1}
+      blank: {age: 62, employment_income: {2014: 23_240.76, 2015: 24_049.32, 2016: 24_321.08, 2017: 25_160.95, 2018: 26_072.90, 2019: 27_050, 2020: 27_814.30, 2021: 30_287.54, 2022: 31_897.57, 2023: 33_310.90, 2024: 0, 2025: 0, 2026: 0}}
+    households:
+      home_1: {members: [born_january_1]}
+      home_2: {members: [blank]}
+  output:
+    # Worked out two cases above.
+    ss_aime: [793, 831]
+    ss_pia: [733.60, 747.90]
 

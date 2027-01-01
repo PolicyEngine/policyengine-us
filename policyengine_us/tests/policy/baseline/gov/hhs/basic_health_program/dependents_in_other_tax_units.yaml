@@ -1,0 +1,95 @@
+- name: Oregon counts a linked student's required wages once for Basic Health and the credit
+  # $20,000 + $17,000 falls between 133% and 200% of the two-person guideline.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 20000, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      student: {age: 20, employment_income: 17000, is_full_time_student: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [student], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: OR}
+  output:
+    aca_magi: [37000, 17000]
+    is_basic_health_program_eligible: [true, true]
+
+- name: Alaska energy relief counts once in Basic Health income beside a linked student
+  # 200% of the two-person guideline of $21,640 is $43,280. With $200 of relief,
+  # the first parent has $43,250 and the second $43,300. The students need not file.
+  period: 2026
+  input:
+    people:
+      below: {age: 45, employment_income: 43050, ak_energy_relief: 200, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      below_student: {age: 20, employment_income: 5000, ak_energy_relief: 0, is_full_time_student: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above: {age: 45, employment_income: 43100, ak_energy_relief: 200, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      above_student: {age: 20, employment_income: 5000, ak_energy_relief: 0, is_full_time_student: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 3, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      below_claimant: {members: [below], tax_unit_id: 1}
+      below_separate: {members: [below_student], tax_unit_id: 2}
+      above_claimant: {members: [above], tax_unit_id: 3}
+      above_separate: {members: [above_student], tax_unit_id: 4}
+    marital_units:
+      first: {members: [below]}
+      second: {members: [below_student]}
+      third: {members: [above]}
+      fourth: {members: [above_student]}
+    households:
+      below_home: {members: [below, below_student], state_code: OR}
+      above_home: {members: [above, above_student], state_code: OR}
+  output:
+    aca_magi: [43250, 5000, 43300, 5000]
+    is_basic_health_program_eligible: [true, true, false, false]
+
+- name: Oregon keeps a separated student out of the credit's income and in Basic Health's
+  # The student is separated, so the credit's income stays at $20,000 and $17,000. Basic Health
+  # counts the claimed student as before: $37,000 for two, between 133% and 200% of $21,640.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 20000, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      student: {age: 20, employment_income: 17000, is_full_time_student: true, is_separated: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [student], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: OR}
+  output:
+    aca_magi: [20000, 17000]
+    is_basic_health_program_eligible: [true, true]
+
+- name: Oregon's Basic Health payment leaves out separated and unmarried linked students alike
+  # Both parents are eligible with $20,000 + $17,000 for two. The payment works out the credit's
+  # amounts for the parent alone: $20,000 / $15,650 = 127%, so 2.1% x $20,000 = $420. With an
+  # adjusted reference premium of $800 a month it is
+  # ($9,600 - $420) x 0.9454 x 0.95 = $8,244.8334.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, employment_income: 20000, is_tax_unit_head: true, basic_health_program_enrolled: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      separated: {age: 20, employment_income: 17000, is_full_time_student: true, is_separated: true, is_tax_unit_head: true, basic_health_program_enrolled: false, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      other_parent: {age: 45, employment_income: 20000, is_tax_unit_head: true, basic_health_program_enrolled: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      unmarried: {age: 20, employment_income: 17000, is_full_time_student: true, is_tax_unit_head: true, basic_health_program_enrolled: false, medicaid_claiming_tax_unit_id: 3, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1, basic_health_program_adjusted_reference_premium: 9600}
+      second: {members: [separated], tax_unit_id: 2, basic_health_program_adjusted_reference_premium: 0}
+      third: {members: [other_parent], tax_unit_id: 3, basic_health_program_adjusted_reference_premium: 9600}
+      fourth: {members: [unmarried], tax_unit_id: 4, basic_health_program_adjusted_reference_premium: 0}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [separated]}
+      third: {members: [other_parent]}
+      fourth: {members: [unmarried]}
+    households:
+      first: {members: [parent, separated], state_code: OR}
+      second: {members: [other_parent, unmarried], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [true, true, true, true]
+    basic_health_program: [8244.8334, 0, 8244.8334, 0]

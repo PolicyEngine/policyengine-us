@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    entered_values,
-)
+from policyengine_us.tools.own_entries import entered_values
 from policyengine_us.variables.gov.states.il.isbe.eligibility.il_isbe_was_teen_parent_at_first_birth import (
     teens_at_first_birth,
 )
@@ -66,12 +64,17 @@ class il_isbe_own_parent_was_teen_at_first_birth(Variable):
                 & ~relative
             )
             own_teen_parent |= (member >= 0) & teen[member] & (named | possible)
-        # An entered answer holds for the whole unit.
+        # An entered answer holds for the whole unit. Beside it, Core stores
+        # false for a unit without one, which keeps the calculated answer.
+        answer = spm_unit(unit_answer, period)
         whole_unit = ~spm_unit.any(teen)
         entries = entered_values(spm_unit, unit_answer, period)
         if entries is not None:
-            whole_unit |= np.array([value is not None for value in entries])
+            entered = np.array([value is not None for value in entries])
+            whole_unit |= entered
+            if entered.any():
+                answer = where(entered, answer, spm_unit.any(teen))
         # Nobody aged 12 or older takes a child's place. They keep the answer.
-        return person.spm_unit(unit_answer, period) & (
+        return spm_unit.project(answer) & (
             spm_unit.project(whole_unit) | (age >= PARENT_AGE_GAP) | own_teen_parent
         )

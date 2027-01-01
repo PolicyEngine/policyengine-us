@@ -413,3 +413,100 @@
     spm_units: {other: *other_spm, s: *joint_unit}
     tax_units: {other: *other_joint, t: *joint_tax}
   output: *no_preschool
+
+# The daughter of 23 counts the 4 and 2-year-old, and nobody at her home
+# says who is a child. 23 - 4 = 19 gives 50 points in preschool and 55 in
+# the Prevention Initiative, alone and beside another home's entry.
+- name: A home that enters is_child comes after a home without that entry
+  period: 2026
+  input:
+    people: &five_then_two
+      head: &head_of_two {<<: *head, employment_income: 23000, own_children_in_household: 2}
+      daughter: &mother_at_nineteen {<<: *mother_of_two, age: 23}
+      brother: *shared_parent
+      older: &aged_four {age: 4, person_id: 6}
+      younger: &aged_two {age: 2, person_id: 7}
+      adult: &neighbor {age: 40, person_id: 8, is_tax_unit_head: true}
+      pupil: &neighbor_child {age: 9, person_id: 9, is_child: true}
+    households: &homes_of_seven
+      h: &house_of_five {<<: *house, members: *five}
+      other: &house_of_two {<<: *house, members: &neighbors [adult, pupil]}
+    spm_units: &units_of_seven
+      s: &unit_of_five {<<: *unit, members: *five}
+      other: &unit_of_two {<<: *unit, members: *neighbors}
+    tax_units: &returns_of_seven
+      t: &tax_of_five {<<: *tax, members: *five}
+      other: &tax_of_two {<<: *tax, members: *neighbors}
+  output: &places_before_the_neighbors
+    il_pfae: [0, 0, 0, 8500, 0, 0, 0]
+    il_pfa: [0, 0, 0, 3900, 0, 0, 0]
+    il_pi: [0, 0, 0, 0, 13379, 0, 0]
+
+- name: A home that enters is_child comes before a home without that entry
+  period: 2026
+  input:
+    people: &two_then_five
+      adult: *neighbor
+      pupil: *neighbor_child
+      head: *head_of_two
+      daughter: *mother_at_nineteen
+      brother: *shared_parent
+      older: *aged_four
+      younger: *aged_two
+    households: {other: *house_of_two, h: *house_of_five}
+    spm_units: {other: *unit_of_two, s: *unit_of_five}
+    tax_units: &returns_of_seven_reversed {other: *tax_of_two, t: *tax_of_five}
+  output: &places_after_the_neighbors
+    il_pfae: [0, 0, 0, 0, 0, 8500, 0]
+    il_pfa: [0, 0, 0, 0, 0, 3900, 0]
+    il_pi: [0, 0, 0, 0, 0, 0, 13379]
+
+- name: The home's own entry that the four-year-old is no child stands
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      daughter: *mother_at_nineteen
+      brother: *shared_parent
+      older: {<<: *aged_four, is_child: false}
+  output:
+    # The oldest child left is 2, and 23 - 2 = 21. Preschool has 25 points
+    # and PI 45.
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pi: [0, 0, 0, 0, 0]
+
+- name: Another unit's entered no comes after a unit without an answer
+  period: 2026
+  input:
+    people: {<<: *five_then_two, pupil: &neighbor_without_entry {age: 9, person_id: 9}}
+    households: *homes_of_seven
+    spm_units:
+      s: *unit_of_five
+      other: &unit_with_a_no {<<: *unit_of_two, il_isbe_was_teen_parent_at_first_birth: false}
+    tax_units: *returns_of_seven
+  output: *places_before_the_neighbors
+
+- name: Another unit's entered no comes before a unit without an answer
+  period: 2026
+  input:
+    people: {<<: *two_then_five, pupil: *neighbor_without_entry}
+    households: {other: *house_of_two, h: *house_of_five}
+    spm_units: {other: *unit_with_a_no, s: *unit_of_five}
+    tax_units: *returns_of_seven_reversed
+  output: *places_after_the_neighbors
+
+- name: A seven-year-old without parent IDs leaves the mother's count too small
+  period: 2026
+  input:
+    <<: *with_brother
+    people:
+      <<: *five_people
+      head: {<<: *head_of_two, age: 44}
+      brother: {age: 7, person_id: 5}
+  output:
+    # 2 < 3 possible children for the mother of 22, and the grandmother's
+    # first birth was at 44 - 22 = 22. Only the income points are left.
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pi_priority_score: [0, 0, 0, 0, 45]
+    il_pi: [0, 0, 0, 0, 0]

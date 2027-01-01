@@ -131,8 +131,10 @@
       g: {members: [grandparent], filing_status: SINGLE}
       p: {<<: *tax, members: [parent, child]}
   output:
-    # $54,000 > $27,320. Only 47 - 30 = 17 qualifies, not 30 - 4 = 26.
-    il_pfae_secondary_priority_factor_count: [1, 1, 0]
+    # A grandparent's $33,000 isn't a parent's income, and $13,660 <
+    # $21,000 < $27,320 gives everybody one factor. Only 47 - 30 = 17
+    # qualifies, not 30 - 4 = 26, so the child has no second one.
+    il_pfae_secondary_priority_factor_count: [2, 2, 1]
     il_pfae: [0, 0, 0]
 
 - name: Income alone cannot qualify a grandchild

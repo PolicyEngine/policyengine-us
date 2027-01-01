@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_is_parent import (
     OwnEntries,
+    counted_parents,
+    own_entry,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -49,17 +55,19 @@ def count_may_mean_others(person, year, child):
     return where(unnamed > 0, unnamed <= others, young_parent)
 
 
-def is_parent_of_child_in_care(person, period):
+def applying_parents(person, period, *, prizes=False):
     """Whether each person is a parent of a child who gets the care.
 
     606 CMR 10.04(2)(a)3 counts the income of "the parents living with the child
-    receiving financial assistance". A child with parent ids belongs to the
-    residents they name. A child without ids belongs to a reported parent on the
-    same tax return, also if an is_parent entry in another household masks the
-    parent's child count. ma_ccfa_is_parent is broader: it also covers parents of
-    other residents and nonparent tax unit heads.
+    receiving financial assistance". Use the entered parent roster when supplied.
+    Otherwise count caregivers for wages, deductions, activity, size and fees,
+    except a dependent reported as the filer's or spouse's parent with exactly
+    one child. Prizes have a narrower rule.
     """
     year = period.this_year
+    if year.start.year < FIRST_MODELED_YEAR:
+        # The age limits for care have no earlier value.
+        return person("ma_ccfa_is_parent_in_month", period)
     # Only a child with days in care receives assistance. If no eligible child in
     # the family has days entered, any of them may be in care.
     child = person("ma_ccfa_eligible_child", period)
@@ -67,12 +75,78 @@ def is_parent_of_child_in_care(person, period):
     child = where(person.spm_unit.any(in_care), in_care, child)
     # Each person's own newest entry holds, as in ma_ccfa_is_parent.
     own = OwnEntries(person, year, period.start)
-    child_without_ids = child & ~has_parent_ids(own, year)
-    return (linked_child_count(own, year, child) > 0) | (
-        possible_parent(own, year)
-        & ~count_may_mean_others(own, year, child)
-        & (person.tax_unit.sum(child_without_ids) > 0)
+    direct = linked_child_count(own, year, child) > 0
+    count = own("own_children_in_household", year)
+    dependent = person("is_tax_unit_dependent", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    # The filer's parent can have just one child here, regardless of age.
+    other = dependent & person("is_parent_of_filer_or_spouse", year) & (count == 1)
+    excluded = other & ~direct & person.spm_unit.any(child)
+    parent = person("ma_ccfa_is_parent_in_month", period)
+    monthly = person.spm_unit.any(
+        reported(person, "ma_ccfa_is_parent_in_month", period)
     )
+    # A roster or monthly answer supplied elsewhere fills blank rows with False
+    # in Core.
+    roster, entered = own_entry(person, "ma_ccfa_is_parent", year, period.start)
+    supplied = person.spm_unit.any(entered)
+    if np.any(entered) or np.any(monthly):
+        parent = where(monthly, parent, counted_parents(person, year, period.start))
+
+    # 606 CMR 10.02 includes the spouse of a covered adult.
+    couple = person.marital_unit
+    together = (couple.nb_persons() == 2) & (couple.min(unit) == couple.max(unit))
+    spouse = together & ~dependent & couple.any(direct & ~dependent)
+    covered = direct | spouse | (parent & ~excluded)
+    if prizes:
+        child_without_ids = child & ~has_parent_ids(own, year)
+        inferred = (
+            possible_parent(own, year)
+            & ~count_may_mean_others(own, year, child)
+            & person.tax_unit.any(child_without_ids)
+        )
+        covered &= direct | spouse | inferred
+    return where(supplied, roster, covered)
+
+
+def person_income(person, period, parameters):
+    p = parameters(period).gov.states.ma.eec.ccfa.income.countable_income
+    gross = add(person, period, p.sources.earned + p.sources.unearned)
+    is_parent = applying_parents(person, period)
+    earned = add(person, period, p.sources.earned)
+    if p.exclusions.minor_earnings_in_effect:
+        minor = person("is_child", period.this_year)
+        gross = gross - where(minor, earned, 0)
+
+    lottery = person("ma_ccfa_lottery_income", period)
+    parent_lottery = lottery
+    if np.any(lottery > 0):
+        childs_parent = applying_parents(person, period, prizes=True)
+        parent_lottery = where(childs_parent, lottery, 0)
+    if p.only_parent_income_in_effect:
+        return where(is_parent, gross + parent_lottery, 0)
+
+    # Support paid is deducted from aggregated household income in
+    # ma_ccfa_countable_income, without capping it at the payer's income.
+    dependent = person("is_tax_unit_dependent", period.this_year)
+    dependent_income = where(dependent, max_(gross - earned + lottery, 0), 0)
+    # A dependent's own unearned income counts, also if they are a parent.
+    parent_income = gross + where(dependent, lottery, parent_lottery)
+    return where(is_parent, parent_income, dependent_income)
+
+
+def own_incomes(person, period, parameters):
+    """Each person's income this month, calculated for families that entered none.
+
+    Once one family enters an amount, Core stores a zero for everybody else.
+    """
+    name = "ma_ccfa_countable_income_person"
+    income = person(name, period)
+    entered = person.spm_unit.any(reported(person, name, period))
+    if np.any(entered) and not np.all(entered):
+        calculated = person_income(person, period, parameters)
+        income = where(entered, income, calculated.astype(income.dtype))
+    return income
 
 
 class ma_ccfa_countable_income_person(Variable):
@@ -90,26 +164,4 @@ class ma_ccfa_countable_income_person(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ma.eec.ccfa.income.countable_income
-        gross = add(person, period, p.sources.earned + p.sources.unearned)
-        is_parent = person("ma_ccfa_is_parent_in_month", period)
-        earned = add(person, period, p.sources.earned)
-        if p.exclusions.minor_earnings_in_effect:
-            minor = person("is_child", period.this_year)
-            gross = gross - where(minor, earned, 0)
-
-        lottery = person("ma_ccfa_lottery_income", period)
-        parent_lottery = lottery
-        if np.any(lottery > 0):
-            childs_parent = is_parent_of_child_in_care(person, period)
-            parent_lottery = where(childs_parent, lottery, 0)
-        if p.only_parent_income_in_effect:
-            return where(is_parent, gross + parent_lottery, 0)
-
-        # Support paid is deducted from aggregated household income in
-        # ma_ccfa_countable_income, without capping it at the payer's income.
-        dependent = person("is_tax_unit_dependent", period.this_year)
-        dependent_income = where(dependent, max_(gross - earned + lottery, 0), 0)
-        # A dependent's own unearned income counts, also if they are a parent.
-        parent_income = gross + where(dependent, lottery, parent_lottery)
-        return where(is_parent, parent_income, dependent_income)
+        return person_income(person, period, parameters)
