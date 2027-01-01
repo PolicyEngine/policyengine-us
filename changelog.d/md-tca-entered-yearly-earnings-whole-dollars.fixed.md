@@ -1,0 +1,1 @@
+Fixed Maryland Temporary Cash Assistance overpayments when yearly earnings entered as a total lost a dollar in the weekly calculation. In 2026, a parent with two children earning $12,584 now receives $0 instead of $2,340 a year, and a parent with one child earning $2,080 receives $6,192 instead of $6,228.
