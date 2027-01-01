@@ -456,7 +456,7 @@
   # size too, and 12 × 280 would be 3,360.
   output: {ga_tanf: 3_960}
 
-- name: A sister's count that leaves a child over makes the filer its parent
+- name: A sister's count of one leaves open whose the other child is
   period: 2026
   input:
     <<: *sisters
@@ -464,8 +464,10 @@
       <<: *claimed_sister
       aunt: {age: 40, disability_benefits: 3_600}
       sister: {age: 35, is_tax_unit_dependent: true, own_children_in_household: 1}
-  # Each sister has one of the children. 12 × (500 - 300) = 2,400.
-  output: {ga_tanf: 2_400}
+  # The entries don't say whose the other child is, so the aunt's pay stays out.
+  # 12 × 330 = 3,960. If it's hers, section 1205 makes a case for each sister,
+  # 12 × (235 + 356 - 300) = 3,492.
+  output: {ga_tanf: 3_960}
 
 - name: A grandfather's count of one is the grown parent without parent IDs
   period: 2026
@@ -577,3 +579,118 @@
       other: *others_home
   # As alone, 12 × 280 = 3,360: the parent of 30 stands between them in age.
   output: {ga_tanf: [3_360, 1_488]}
+
+- name: An aunt claims her sister and the children, and no entry names the parent
+  period: 2026
+  input: &unnamed
+    <<: *sisters
+    people: &unnamed_people
+      aunt: *aunt
+      sister: &silent {age: 35, is_tax_unit_dependent: true}
+      first: *older
+      second: *younger
+  # Either of them may be the parent. The aunt's pay stays out, 12 × 280.
+  # A father who claims the mother makes the same entries.
+  output: {ga_tanf: 3_360}
+
+- name: A grown son claims his mother and her two children
+  period: 2026
+  input:
+    <<: *unnamed
+    people:
+      <<: *unnamed_people
+      aunt: {age: 25, disability_benefits: 24_000}
+      sister: {<<: *silent, age: 45}
+  # The mother is 37 and 39 years older than the children. 12 × 280.
+  output: {ga_tanf: 3_360}
+
+- name: A younger aunt claims her sister, whose count of one may be the aunt
+  period: 2026
+  input:
+    people:
+      aunt: {age: 27, disability_benefits: 24_000}
+      sister: {<<: *silent, age: 42, own_children_in_household: 1}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      one: {members: [aunt]}
+      two: {members: [sister]}
+      three: {members: [child]}
+    tax_units: {return: {members: &three_people [aunt, sister, child]}}
+    spm_units: {unit: {members: *three_people, spm_unit_cash_assets: 500}}
+    households: {home: {members: *three_people, state_code: GA}}
+  # The sister is 15 years older, so the count doesn't show whose child it is.
+  # She is of a parent's age, and the pay stays out. The model counts three
+  # people, 12 × 280 = 3,360. By section 1205 it's 12 × 235 = 2,820.
+  output: {ga_tanf: 3_360}
+
+- name: A claimed adult 44 years older than the younger child may be the parent
+  period: 2026
+  input:
+    <<: *unnamed
+    people:
+      <<: *unnamed_people
+      aunt: {age: 30, disability_benefits: 3_600}
+      sister: {<<: *silent, age: 50}
+  # 50 - 8 and 50 - 6 are below 45. 12 × 280.
+  output: {ga_tanf: 3_360}
+
+- name: A claimed adult 45 years older than a child isn't taken for its parent
+  period: 2026
+  input:
+    <<: *unnamed
+    people:
+      <<: *unnamed_people
+      aunt: {age: 30, disability_benefits: 3_600}
+      sister: {<<: *silent, age: 51}
+  # 51 - 6 = 45, so the filer is the parent of the child of 6. 12 × (424 - 300).
+  output: {ga_tanf: 1_488}
+
+- name: A sister on her own return counts one of the children whom the aunt claims
+  period: 2026
+  input:
+    <<: *sisters
+    people:
+      aunt: *aunt
+      sister: {age: 35, own_children_in_household: 1}
+      first: *older
+      second: *younger
+    tax_units:
+      his: {members: [aunt, first, second]}
+      hers: {members: [sister]}
+  # One reported parent is enough, and the aunt's pay stays out. The model
+  # counts four people, 12 × 330 = 3,960. By section 1205 the sister and her
+  # child have a case of their own, 12 × 235 = 2,820.
+  output: {ga_tanf: 3_960}
+
+- name: An aunt and a sister without entries before a parent
+  period: 2026
+  input:
+    people:
+      <<: *unnamed_people
+      earner: *earner
+      third: {age: 8}
+      fourth: {age: 6}
+    marital_units: *all_single
+    tax_units: {return: *aunts, other: *others}
+    spm_units: {return: *aunts_unit, other: *others_unit}
+    households: {return: *aunts_home, other: *others_home}
+  # Each as alone.
+  output: {ga_tanf: [3_360, 1_488]}
+
+- name: A parent before an aunt and a sister without entries
+  period: 2026
+  input:
+    people:
+      earner: *earner
+      third: {age: 8}
+      fourth: {age: 6}
+      aunt: *aunt
+      sister: *silent
+      first: *older
+      second: *younger
+    marital_units: *all_single
+    tax_units: {other: *others, return: *aunts}
+    spm_units: {other: *others_unit, return: *aunts_unit}
+    households: {other: *others_home, return: *aunts_home}
+  # The reverse order changes only the order of the awards.
+  output: {ga_tanf: [1_488, 3_360]}

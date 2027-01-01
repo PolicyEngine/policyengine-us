@@ -533,10 +533,9 @@ NO_RAILROAD_INCOME = {
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
     _STATES + "tx/tdhca/ceap/vulnerable/disability_indicators.yaml": SIGNAL,
-    # Read both with the per-applicant income rules that
+    # Read it with the per-applicant income rules that
     # PolicyEngine/policyengine-us#12304 tracks.
     _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
-    _STATE_CODE + "wa/dcyf/eceap/wa_eceap_income_eligible.py": ECEAP,
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
@@ -576,6 +575,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "in/ihcda/eap/in_eap_separate_household.py": SIGNAL,
+    _STATE_CODE + "la/dcfs/fitap/eligibility/la_fitap_eligible.py": (
+        "The formula names Social Security only to exclude what an SSI recipient "
+        "receives. The income itself comes from the federal TANF cash income "
+        "list, which has no railroad benefits."
+    ),
     _STATE_CODE + "la/dcfs/fitap/income/la_fitap_countable_income.py": (
         "The formula names Social Security only to exclude what an SSI recipient "
         "receives. The income itself comes from the federal TANF cash income "
@@ -943,6 +947,7 @@ FEDERAL_GAPS = {
     "aca_ptc_before_filing_gate_by_month": (
         "Monthly credit before the return: California's premium subsidy"
     ),
+    "aca_ptc_for_marketplace_months": "Credit for Marketplace months: WA Cascade Care",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
@@ -954,7 +959,7 @@ FEDERAL_GAPS = {
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
     # The share reads which members are Marketplace enrollees.
     "marketplace_share_of_year_outside_family_medicaid": (
-        "Marketplace months after family Medicaid: Covered Connecticut"
+        "Marketplace months after family Medicaid: Covered Connecticut, WA Cascade Care"
     ),
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.
@@ -999,6 +1004,9 @@ NOT_A_GAP = {
     ),
     "enrolls_in_aca_marketplace": (
         "Marketplace enrollment: Covered Connecticut reads only an entered answer"
+    ),
+    "selected_marketplace_plan_premium_proxy": (
+        "Plan price: WA Cascade Care reads only an entered price"
     ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only

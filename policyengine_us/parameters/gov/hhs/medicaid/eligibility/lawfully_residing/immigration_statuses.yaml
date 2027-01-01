@@ -13,6 +13,10 @@ values:
     - CUBAN_HAITIAN_ENTRANT
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
+    # The state option continues to cover both groups under 8 U.S.C.
+    # 1641(c) without a wait (CMS SHO #26-001, table 1, pp. 25-26).
+    - QUALIFIED_BATTERED_NONCITIZEN
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
     - TPS
     - NONIMMIGRANT
 
@@ -21,6 +25,10 @@ metadata:
   period: year
   label: Medicaid and CHIP lawfully residing option immigration statuses
   reference:
+    - title: 8 U.S.C. 1641(c) - Battered noncitizens and T status or prima facie applications
+      href: https://uscode.house.gov/us/usc/t8/s1641/#c
+    - title: "CMS SHO #26-001, table 1, pages 25-26"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=25
     - title: 42 U.S.C. 1396b(v)(4)(A)
       href: https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A
     - title: Public Law 111-3, section 3(a)
