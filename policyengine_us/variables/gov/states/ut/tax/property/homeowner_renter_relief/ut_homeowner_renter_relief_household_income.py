@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     unrelated_gross_income,
 )
@@ -30,6 +31,14 @@ class ut_homeowner_renter_relief_household_income(Variable):
 
     def formula(household, period, parameters):
         person = household.members
+        if period.start.year == FIRST_MODELED_YEAR:
+            # Claimant selection needs prior-year parameters. Preserve the
+            # original household sum with only explicit ancestor exclusions.
+            member_income = person("ut_homeowner_renter_relief_member_income", period)
+            ancestor = person("is_parent_of_filer_or_spouse", period) | person(
+                "is_grandparent_of_filer_or_spouse", period
+            )
+            return household.sum(member_income * ~ancestor)
         income = person.tax_unit("ut_homeowner_renter_relief_candidate_income", period)
         # Most homes have a single return or the same total for every return.
         # They need no claimant ranking or prior-year calculations.
@@ -41,7 +50,7 @@ class ut_homeowner_renter_relief_household_income(Variable):
         flagged = person("is_parent_of_filer_or_spouse", period) | person(
             "is_grandparent_of_filer_or_spouse", period
         )
-        # Selection uses candidate income directly, never this report.
+        # Selection can use an entered total, never a calculated report.
         selected = person.tax_unit(
             "ut_homeowner_renter_relief_selected_claimant", period
         )

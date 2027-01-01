@@ -412,3 +412,35 @@
     ut_homeowner_renter_relief_candidate_income: [19_000.0000, 19_000.0000, 22_000.0000, 22_000.0000]
     ut_renters_credit: [1_245.0000, 0.0000, 0.0000, 0.0000]
     ut_homeowners_credit: [1_245.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Utah closing - household income at the first modeled year
+  period: 2015
+  input:
+    people:
+      claimant: {age: 70, employment_income: 27_000, rent: 11_000, parent_1_id: 2, ssi: 0}
+      parent: {age: 91, person_id: 2, employment_income: 24_000, ssi: 0}
+    tax_units:
+      a: {members: [claimant]}
+      b: {members: [parent]}
+    households:
+      home: {members: [claimant, parent], state_code: {2014: UT, 2015: UT}}
+  output:
+    # Preserve main's income of 27,000 + 24,000 = 51,000 without
+    # selecting a claimant. The 2015 schedule has not been checked.
+    ut_homeowner_renter_relief_household_income: 51_000.0000
+
+- name: Utah closing - selection resumes with a modeled prior year
+  period: 2016
+  input:
+    people:
+      claimant: {age: 70, employment_income: 27_000, rent: 11_000, parent_1_id: 2, ssi: 0}
+      parent: {age: 91, person_id: 2, employment_income: 24_000, ssi: 0}
+    tax_units:
+      a: {members: [claimant]}
+      b: {members: [parent]}
+    households:
+      home: {members: [claimant, parent], state_code: {2015: UT, 2016: UT}}
+  output:
+    # Under the modeled exclusion, 51,000 - 24,000 = 27,000.
+    # This checks selection without asserting a historical credit rate.
+    ut_homeowner_renter_relief_household_income: 27_000.0000
