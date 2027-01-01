@@ -2,11 +2,14 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
     adjusted_standards,
     current_family_rules,
+    family_members,
+    fee_ratio,
 )
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.dc_ccsp_eligible import (
     payment_children,
 )
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
+    caregiver_matches,
     child_rule,
 )
 
@@ -38,20 +41,63 @@ def _job_search_waiver(spm_unit, period, parameters):
     return waived
 
 
+def family_fees(spm_unit, period, parameters, fees):
+    """Apply manual §§5.1–5.2 to each identified family in the unit."""
+    person = spm_unit.members
+    year = period.this_year
+    caregiver = person("dc_ccsp_caregiver", period)
+    child = person("is_child", year)
+    reported = (
+        (child & person("is_enrolled_in_head_start", year))
+        | ((child | caregiver) & person("is_experiencing_domestic_violence", year))
+        | (caregiver & person("is_in_substance_use_treatment_program", period))
+    )
+    dependent_adult = person("is_tax_unit_dependent", period) & ~child & ~caregiver
+    separate = (person.spm_unit.sum(caregiver) > 1) | person.spm_unit.any(
+        dependent_adult
+    )
+    if not (reported | separate).any():
+        return fees
+    # Keep the existing family when the relationships cannot be separated.
+    members = family_members(spm_unit, period)
+    result = where(person.spm_unit.any(reported & members), 0, fees)
+    settled, _ = caregiver_matches(person, period, caregiver)
+    remaining = caregiver & separate & settled
+    if not remaining.any():
+        return result
+
+    paying = payment_children(person, period)
+    age = person("age_in_month", period)
+    days = person("childcare_attending_days_per_month", year)
+    full_time = person("dc_ccsp_is_full_time", period)
+    p = parameters(period).gov.states.dc.dhs.ccsp.copay
+    while remaining.any():
+        applicant = person.get_rank(person.spm_unit, age, remaining) == 0
+        family = family_members(spm_unit, period, applicant)
+        active = person.spm_unit.any(applicant)
+        remaining &= ~family
+        # Reuse the regular schedule when the applicant has the whole unit.
+        smaller = active & person.spm_unit.any(members & ~family)
+        if not smaller.any():
+            continue
+        ratio = fee_ratio(person, period, parameters, family)
+        rank = person.get_rank(person.spm_unit, age, paying & family)
+        amount = np.zeros(person.count)
+        for index, scale in enumerate((p.first_child, p.second_child)):
+            rate = where(
+                full_time, scale.full_time.calc(ratio), scale.part_time.calc(ratio)
+            )
+            amount += where(rank == index, rate * days, 0)
+        waived = person.spm_unit.any(reported & family)
+        result = where(smaller & family, where(waived, 0, amount), result)
+    return result
+
+
 def scheduled_copay(spm_unit, period, parameters):
     p = parameters(period).gov.states.dc.dhs.ccsp.copay
     person = spm_unit.members
     waived = child_rule(
         person, period, "dc_ccsp_qualified_need_eligible", "dc_ccsp_child_need"
-    )
-    year = period.this_year
-    waived = waived | person.tax_unit.any(
-        person("is_enrolled_in_head_start", year)
-        | person("is_experiencing_domestic_violence", year)
-        | (
-            person("dc_ccsp_caregiver", period)
-            & person("is_in_substance_use_treatment_program", period)
-        )
     )
     countable_income = spm_unit("dc_ccsp_countable_income", period)
     fpg = spm_unit("spm_unit_fpg", period)
@@ -63,14 +109,15 @@ def scheduled_copay(spm_unit, period, parameters):
             changed, annual < guideline * p.exempted_rate, income_eligible
         )
     job_search_exempt = _job_search_waiver(spm_unit, period, parameters)
-    exempted_eligible = income_eligible | job_search_exempt
-
     fees = person("dc_ccsp_first_child_copay", period) + person(
         "dc_ccsp_second_child_copay", period
     )
+    fees = where(spm_unit.project(income_eligible), 0, fees)
+    if current_family_rules(period):
+        fees = family_fees(spm_unit, period, parameters, fees)
     total_copay = spm_unit.sum(where(waived, 0, fees))
 
-    return where(exempted_eligible, 0, total_copay)
+    return where(job_search_exempt, 0, total_copay)
 
 
 def lowest_copay_since_approval(spm_unit, period, parameters):

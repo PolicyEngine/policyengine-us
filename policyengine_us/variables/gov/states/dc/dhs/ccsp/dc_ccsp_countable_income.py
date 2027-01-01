@@ -22,7 +22,7 @@ def current_family_rules(period):
     return period.start >= (2024, 10, 1)
 
 
-def family_members(spm_unit, period):
+def family_members(spm_unit, period, fee_applicant=None):
     """Determine the applicant's family under manual §2.5.5.
 
     A child whom an ID links to another adult at home and whom no applicant
@@ -34,13 +34,16 @@ def family_members(spm_unit, period):
         return np.ones(person.count, dtype=bool)
     year = period.this_year
     caregiver = person("dc_ccsp_caregiver", period)
-    settled, _ = caregiver_matches(person, period, caregiver)
+    selected = caregiver if fee_applicant is None else fee_applicant
+    settled, matched = caregiver_matches(person, period, selected)
     dependent = person("is_tax_unit_dependent", period)
     child = person("is_child", year) | dependent
     # The parents of the children in care, and an adult who may be the parent
     # that a child in care leaves blank.
-    applicants = caregiver | _spouse_of(person, period, caregiver)
-    possible = _may_be_the_unnamed_parent(person, period, child | applicants)
+    applicants = selected | _spouse_of(person, period, selected)
+    possible = _may_be_the_unnamed_parent(
+        person, period, child | applicants | caregiver
+    )
     applicants = applicants | possible | _spouse_of(person, period, possible)
 
     unit = spm_unit.members_entity_id
@@ -57,7 +60,14 @@ def family_members(spm_unit, period):
     # are not dependents of the applicant". A parent ID has to show it.
     filer = person("is_tax_unit_head_or_spouse", period)
     claimed = dependent & person.tax_unit.any(applicants & filer)
-    child = child & (applicants | theirs | claimed | ~named)
+    if fee_applicant is None:
+        child = child & (applicants | theirs | claimed | ~named)
+    else:
+        # Assess one applicant at a time. A dependent adult on the return
+        # need not be the applicant's child. Follow resident links below
+        # to include the other parent and siblings on separate returns.
+        unlinked = ~named & person("is_child", year) & ~children_in_care(person, period)
+        child = child & (theirs | matched | (unlinked & claimed))
 
     parents = applicants.copy()
     for parent, linked in links:
@@ -173,14 +183,15 @@ def adjusted_standards(spm_unit, period, parameters):
     return changed, annual, adjusted, size
 
 
-def fee_ratio(person, period, parameters):
+def fee_ratio(person, period, parameters, members=None):
     unit = person.spm_unit.reference_entity
     if not current_family_rules(period):
         income = unit("dc_ccsp_countable_income", period)
         return unit.project(income / unit("spm_unit_fpg", period))
 
     year = period.this_year
-    members = family_members(unit, period)
+    if members is None:
+        members = family_members(unit, period)
     guideline = unit("spm_unit_fpg", year)
     changed = unit.any(~members)
     if changed.any():

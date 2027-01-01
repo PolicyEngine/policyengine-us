@@ -345,3 +345,191 @@
     # child. $1,616.50 − $48.70 = $1,567.80.
     dc_ccsp_copay: {2026-01: 48.7000}
     dc_child_care_subsidies: {2026-01: 1567.8000}
+
+- name: Reported Head Start leaves the 2023 schedule unchanged
+  keywords: &waiver [family-waiver]
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 41019}, older: *pupil}
+  output:
+    # 165% × $24,860 = $41,019. The prior rule charges 10 × ($1.97 + $2.04).
+    dc_ccsp_copay: {2023-01: 40.1000}
+
+- name: Head Start first exempts the family in October 2024
+  keywords: *waiver
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 42603}, older: *pupil}
+  output:
+    # 165% × $25,820 = $42,603. Section 5.2 removes the $40.10 fee from October.
+    dc_ccsp_copay: {2024-09: 40.1000, 2024-10: 0.0000, 2024-11: 0.0000}
+
+- name: A separately filing parent in treatment exempts both children
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &separate
+    people: &parents
+      mother: {<<: *mother, employment_income: 24800}
+      father: &father {age: 32, person_id: 4, employment_income: 24800, is_in_substance_use_treatment_program: true}
+      baby: &young {<<: *baby, parent_2_id: 4}
+      older: &child {<<: *older, parent_2_id: 4}
+    tax_units:
+      first: {members: *three}
+      second: {members: [father]}
+    spm_units:
+      family: {<<: *family, members: &four [mother, father, baby, older]}
+    households:
+      home: {members: *four, state_code: DC}
+  output:
+    # $49,600 > 150% × $33,000. Section 5.2 waives 120 × ($1.85 + $1.92).
+    dc_ccsp_copay: {2026-01: 0.0000}
+
+- name: Domestic violence reported on the other return exempts both children
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people:
+      <<: *parents
+      father: {<<: *father, is_in_substance_use_treatment_program: false, is_experiencing_domestic_violence: true}
+  output:
+    # Section 5.2 waives the whole $37.70 monthly family fee.
+    dc_ccsp_copay: {2026-01: 0.0000}
+
+- name: Head Start waives the younger sibling's fee across returns
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &split
+    <<: *separate
+    people: &siblings
+      <<: *parents
+      father: {<<: *father, is_in_substance_use_treatment_program: false}
+      older: {<<: *child, is_enrolled_in_head_start: true}
+    tax_units:
+      first: {members: [mother, baby]}
+      second: {members: [father, older]}
+  output:
+    # Section 5.2 also waives 120 × $1.85 = $222 for the younger child.
+    dc_ccsp_copay: {2026-01: 0.0000}
+
+- name: Early Head Start waives the older sibling's fee across returns
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *split
+    people: {<<: *siblings, older: *child, baby: {<<: *young, is_enrolled_in_head_start: true}}
+  output:
+    # Section 5.2 also waives 120 × $1.92 = $230.40 for the older child.
+    dc_ccsp_copay: {2026-01: 0.0000}
+
+- name: A dependent aunt outside the caregiving family cannot waive its fee
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 55000}
+      aunt: {age: 30, person_id: 4, is_tax_unit_dependent: true, is_experiencing_domestic_violence: true}
+    tax_units:
+      return: {members: &relatives [mother, baby, older, aunt]}
+    spm_units:
+      unit: {<<: *family, members: *relatives}
+    households:
+      home: {members: *relatives, state_code: DC}
+  output:
+    # $55,000 / $27,320 = 201.3%. 10 × ($4.87 + $1.74) = $66.10.
+    dc_ccsp_copay: {2026-01: 66.1000}
+
+- name: The higher earning sister pays her own first child rate
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &shared
+    people: &shared_people
+      sister1: &low_parent {<<: *mother, employment_income: 22500}
+      pupil1: *pupil
+      sister2: &high_parent {age: 28, person_id: 4, employment_income: 64000}
+      baby2: &other_baby {<<: *baby, person_id: 5, parent_1_id: 4}
+    tax_units:
+      first: {members: [sister1, pupil1]}
+      second: {members: [sister2, baby2]}
+    spm_units:
+      unit: {<<: *family, members: *sisters}
+    households:
+      home: {members: *sisters, state_code: DC}
+  output:
+    # $64,000 / $21,640 = 295.7%. 10 × $10.43 = $104.30. Section 5.2 waives the other fee.
+    dc_ccsp_copay: {2026-01: 104.3000}
+
+- name: The higher earning sister still pays when listed first with the older child
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people:
+      sister2: *high_parent
+      baby2: {<<: *other_baby, age: 4}
+      sister1: *low_parent
+      pupil1: *pupil
+    tax_units:
+      second: {members: [sister2, baby2]}
+      first: {members: [sister1, pupil1]}
+    spm_units:
+      unit: {<<: *family, members: &reverse [sister2, baby2, sister1, pupil1]}
+    households:
+      home: {members: *reverse, state_code: DC}
+  output:
+    # Each family has one child. The paying family owes 120 × $10.43 / 12.
+    dc_ccsp_copay: {2026-01: 104.3000}
+
+- name: Ending treatment cannot raise the fee until redetermination
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people:
+      mother: {<<: *middle, is_in_substance_use_treatment_program: {2026-01: true, 2026-02: false, 2026-03: false}}
+      baby: {<<: *baby, dc_ccsp_child_in_approved_period: {2026-02: true, 2026-03: false}}
+      older: {<<: *older, dc_ccsp_child_in_approved_period: {2026-02: true, 2026-03: false}}
+  output:
+    # Sections 5.2–5.3 keep January's zero through February. March costs 10 × ($1.85 + $1.92).
+    dc_ccsp_copay: {2026-01: 0.0000, 2026-02: 0.0000, 2026-03: 37.7000}
+
+- name: Reversing the two families without changing ages preserves the fee
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {sister2: *high_parent, baby2: *other_baby, sister1: *low_parent, pupil1: *pupil}
+    tax_units:
+      second: {members: [sister2, baby2]}
+      first: {members: [sister1, pupil1]}
+    spm_units:
+      unit: {<<: *family, members: *reverse}
+    households:
+      home: {members: *reverse, state_code: DC}
+  output:
+    # $64,000 is still in the 291–300% row. The only fee is 10 × $10.43.
+    dc_ccsp_copay: {2026-01: 104.3000}
+
+- name: Removing Head Start from the low income family leaves the other fee alone
+  keywords: *waiver
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people: {<<: *shared_people, pupil1: *older}
+  output:
+    # $22,500 < 150% × $21,640. The second family still pays 10 × $10.43.
+    dc_ccsp_copay: {2026-01: 104.3000}
