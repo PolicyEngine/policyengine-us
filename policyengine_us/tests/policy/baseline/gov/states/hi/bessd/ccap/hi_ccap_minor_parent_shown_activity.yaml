@@ -1,0 +1,949 @@
+# HAR 17-798.3-9(b)(3)(A), (D), (E) and (I). At 30 x 52 / 12 = 130 hours,
+# each $7,200 / 12 = $600 bill fits the registered family rate ($600 at
+# age four, $650 at age one). $24,000 / 12 = $2,000 is below the Exhibit II
+# zero-fee ceiling of $2,468 for four people.
+- name: An out-of-school minor parent with no activity or TANF
+  period: 2026
+  input: &base
+    people: &people
+      g: &applicant {age: 45, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 24_000, weekly_hours_worked_before_lsr: 30}
+      m: &minor {age: 17, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT, is_in_k12_school: false}
+      o: &own
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        pre_subsidy_childcare_expenses: 7_200
+      b: &baby {<<: *own, age: 1, person_id: 4, parent_1_id: 2}
+    tax_units:
+      t: &family {members: [g, m, o, b]}
+    spm_units:
+      s: &unit {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 14_400, takes_up_tanf_if_eligible: false}
+    households:
+      h: &home {<<: *family, state_code: HI}
+  # Only the four-year-old qualifies, 12 x $600.
+  output: &one {hi_child_care_subsidies: 7_200.0000}
+
+- name: Four-year college attendance shows study
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &college {<<: *minor, four_year_college_student: true}}
+  # Study preserves both bills, 12 x $1,200.
+  output: &both {hi_child_care_subsidies: 14_400.0000}
+
+- name: Monthly hours show work
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, monthly_hours_worked: 130}}
+  # Work preserves both bills, 12 x $1,200.
+  output: *both
+
+- name: Hours last week show work
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, hours_worked_last_week: 30}}
+  # 30 hours of work cover both bills, 12 x $1,200.
+  output: *both
+
+- name: Explicit false college status and zero hours show no activity
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: {<<: *minor, four_year_college_student: false, monthly_hours_worked: 0, hours_worked_last_week: 0}
+  # Only the four-year-old qualifies, 12 x $600.
+  output: *one
+
+- name: First-to-Work is possible only in the six months with TANF
+  period: 2026
+  input:
+    <<: *base
+    spm_units:
+      s:
+        <<: &take {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 14_400, takes_up_tanf_if_eligible: true}
+        hi_ccap_tanf_income:
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  # $2,000 + $100 still has no fee. Pay 6 x $1,200 + 6 x $600.
+  output:
+    hi_child_care_subsidies: 10_800.0000
+    hi_ccap:
+      2026-06: 1_200.0000
+      2026-07: 600.0000
+
+- name: The idle minor parent's baby is the only child in care
+  period: 2026
+  input:
+    people: {g: *applicant, m: *minor, b: *baby}
+    tax_units:
+      t: {members: &three [g, m, b]}
+    spm_units:
+      s: {<<: *unit, members: *three, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      h: {<<: *home, members: *three}
+  # No eligible bill, 12 x $0.
+  output: {hi_child_care_subsidies: 0.0000}
+
+- name: Calculated Hawaii TANF allows for First-to-Work all year
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, g: &low {<<: *applicant, employment_income_before_lsr: 12_000}}
+    spm_units: {s: *take}
+  # $12,000 / 12 plus monthly TANF stays below $2,468. Pay 12 x $1,200.
+  output: *both
+
+- name: Full-time college student alone
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &student {<<: *minor, is_full_time_college_student: true}}
+  # Study preserves both bills, 12 x $1,200.
+  output: *both
+
+- name: Minor with wages alone
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &worker {<<: *minor, employment_income_before_lsr: 4_800}}
+  # ($24,000 + $4,800) / 12 = $2,400, so no fee on 12 x $1,200.
+  output: *both
+
+- name: College student before another home reporting full-time study
+  period: 2026
+  input: &first
+    people: {g: *applicant, m: *student, o: *own, b: *baby, x: &other_student {age: 30, is_full_time_student: true}}
+    tax_units: {t: *family, u: &other {members: [x]}}
+    spm_units: {s: *unit, v: &other_unit {<<: *other, takes_up_tanf_if_eligible: false}}
+    households: {h: *home, w: &other_home {<<: *other, state_code: HI}}
+  # The student keeps 12 x $1,200. The other home has no care bill.
+  output: &first_paid {hi_child_care_subsidies: [14_400.0000, 0.0000]}
+
+- name: College student after another home reporting full-time study
+  period: 2026
+  input: &last
+    people: {x: *other_student, g: *applicant, m: *student, o: *own, b: *baby}
+    tax_units: {u: *other, t: *family}
+    spm_units: {v: *other_unit, s: *unit}
+    households: {w: *other_home, h: *home}
+  # No bill first, then 12 x $1,200.
+  output: &last_paid {hi_child_care_subsidies: [0.0000, 14_400.0000]}
+
+- name: Working minor before another home entering employment income directly
+  period: 2026
+  input:
+    <<: *first
+    people: {g: *applicant, m: *worker, o: *own, b: *baby, x: &earner {age: 30, employment_income: 20_000}}
+  # The minor's wages still show work, 12 x $1,200 then $0.
+  output: *first_paid
+
+- name: Working minor after another home entering employment income directly
+  period: 2026
+  input:
+    <<: *last
+    people: {x: *earner, g: *applicant, m: *worker, o: *own, b: *baby}
+  # No bill first, then 12 x $1,200 for the working minor's home.
+  output: *last_paid
+
+- name: Idle minor, college student and TANF recipient together
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *minor
+      o: *own
+      b: *baby
+      g2: *applicant
+      m2: *college
+      o2: *own
+      b2: *baby
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+    tax_units:
+      t: *family
+      t2: &family2 {members: &second [g2, m2, o2, b2]}
+      t3: &family3 {members: &third [g3, m3, o3, b3]}
+    spm_units:
+      s: *unit
+      s2: &unit2 {<<: *unit, members: *second}
+      s3: &unit3 {<<: *take, members: *third}
+    households:
+      h: *home
+      h2: &home2 {<<: *home, members: *second}
+      h3: &home3 {<<: *home, members: *third}
+  # One, two and two bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000, 14_400.0000]}
+
+- name: TANF recipient, college student and idle minor together
+  period: 2026
+  input:
+    people:
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+      g2: *applicant
+      m2: *college
+      o2: *own
+      b2: *baby
+      g: *applicant
+      m: *minor
+      o: *own
+      b: *baby
+    tax_units: {t3: *family3, t2: *family2, t: *family}
+    spm_units: {s3: *unit3, s2: *unit2, s: *unit}
+    households: {h3: *home3, h2: *home2, h: *home}
+  # Two, two and one bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [14_400.0000, 14_400.0000, 7_200.0000]}
+
+# Section 17-798.3-9(b)(3)(E). $12,000 / 12 = $1,000, less 20% and $200, is
+# $600. Less 36% it is $384, under Hawaii TANF's $1,187 for four. $33,600 / 12
+# = $2,800 leaves $2,040, and less $734 it is $1,306, over $1,187. $2,800 is
+# under the poverty line of $37,950 / 12 = $3,162.50, so there is no fee.
+- name: TANF home and a home over the TANF limit before a home entering hi_tanf
+  period: 2026
+  input:
+    people:
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+      g2: &middle {<<: *applicant, employment_income_before_lsr: 33_600}
+      m2: *minor
+      o2: *own
+      b2: *baby
+      g: *low
+      m: *minor
+      o: *own
+      b: *baby
+    tax_units: {t3: *family3, t2: *family2, t: *family}
+    spm_units:
+      s3: *unit3
+      s2: &over {<<: *take, members: *second}
+      s: &paid
+        <<: *take
+        hi_tanf: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+    households: {h3: *home3, h2: *home2, h: *home}
+  # Two, one and two bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [14_400.0000, 7_200.0000, 14_400.0000]}
+
+- name: TANF home and a home over the TANF limit after a home entering hi_tanf
+  period: 2026
+  input:
+    people:
+      g: *low
+      m: *minor
+      o: *own
+      b: *baby
+      g2: *middle
+      m2: *minor
+      o2: *own
+      b2: *baby
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+    tax_units: {t: *family, t2: *family2, t3: *family3}
+    spm_units: {s: *paid, s2: *over, s3: *unit3}
+    households: {h: *home, h2: *home2, h3: *home3}
+  # Two, one and two bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [14_400.0000, 7_200.0000, 14_400.0000]}
+
+- name: TANF home before homes entering hi_tanf and a zero hi_ccap_tanf_income
+  period: 2026
+  input:
+    people:
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+      g: *low
+      m: *minor
+      o: *own
+      b: *baby
+      g2: *low
+      m2: *minor
+      o2: *own
+      b2: *baby
+    tax_units: {t3: *family3, t: *family, t2: *family2}
+    spm_units:
+      s3: *unit3
+      s: *paid
+      s2: &unpaid
+        <<: *over
+        hi_ccap_tanf_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    households: {h3: *home3, h: *home, h2: *home2}
+  # Two, two and one bills at 12 x $600 each. The entered zero counts.
+  output: {hi_child_care_subsidies: [14_400.0000, 14_400.0000, 7_200.0000]}
+
+- name: TANF home after homes entering a zero hi_ccap_tanf_income and hi_tanf
+  period: 2026
+  input:
+    people:
+      g2: *low
+      m2: *minor
+      o2: *own
+      b2: *baby
+      g: *low
+      m: *minor
+      o: *own
+      b: *baby
+      g3: *low
+      m3: *minor
+      o3: *own
+      b3: *baby
+    tax_units: {t2: *family2, t: *family, t3: *family3}
+    spm_units: {s2: *unpaid, s: *paid, s3: *unit3}
+    households: {h2: *home2, h: *home, h3: *home3}
+  # One, two and two bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000, 14_400.0000]}
+
+# Section 17-798.3-9(b)(3)(F) needs protective services and child care in the
+# court-ordered case plan.
+- name: The idle minor's baby alone in care under a court-ordered care plan
+  period: 2026
+  input:
+    people: {g: *applicant, m: *minor, b: &protected {<<: *baby, receives_or_needs_protective_services: true}}
+    tax_units:
+      t: {members: *three}
+    spm_units:
+      s: {<<: *unit, members: *three, spm_unit_pre_subsidy_childcare_expenses: 7_200, hi_ccap_has_court_ordered_child_care_plan: true}
+    households:
+      h: {<<: *home, members: *three}
+  # The baby's bill, 12 x $600.
+  output: {hi_child_care_subsidies: 7_200.0000}
+
+- name: Services with a care plan, services alone and a plan alone
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *minor
+      o: *own
+      b: *protected
+      g2: *applicant
+      m2: *minor
+      o2: *own
+      b2: *protected
+      g3: *applicant
+      m3: *minor
+      o3: *own
+      b3: *baby
+    tax_units: {t: *family, t2: *family2, t3: *family3}
+    spm_units:
+      s: &plan {<<: *unit, hi_ccap_has_court_ordered_child_care_plan: true}
+      s2: *unit2
+      s3: &plan3 {<<: *plan, members: *third}
+    households: {h: *home, h2: *home2, h3: *home3}
+  # Two, one and one bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [14_400.0000, 7_200.0000, 7_200.0000]}
+
+- name: Care plan before homes that answer for the baby itself
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *minor
+      o: *own
+      b: *protected
+      g2: *applicant
+      m2: *minor
+      o2: *own
+      b2: &covered {<<: *baby, hi_ccap_court_ordered_protective_care: true}
+      g3: *applicant
+      m3: *minor
+      o3: *own
+      b3: &uncovered {<<: *protected, hi_ccap_court_ordered_protective_care: false}
+    tax_units: {t: *family, t2: *family2, t3: *family3}
+    spm_units: {s: *plan, s2: *unit2, s3: *plan3}
+    households: {h: *home, h2: *home2, h3: *home3}
+  # Two, two and one bills at 12 x $600 each. The answer false counts.
+  output: {hi_child_care_subsidies: [14_400.0000, 14_400.0000, 7_200.0000]}
+
+- name: Care plan after homes that answer for the baby itself
+  period: 2026
+  input:
+    people:
+      g3: *applicant
+      m3: *minor
+      o3: *own
+      b3: *uncovered
+      g2: *applicant
+      m2: *minor
+      o2: *own
+      b2: *covered
+      g: *applicant
+      m: *minor
+      o: *own
+      b: *protected
+    tax_units: {t3: *family3, t2: *family2, t: *family}
+    spm_units: {s3: *plan3, s2: *unit2, s: *plan}
+    households: {h3: *home3, h2: *home2, h: *home}
+  # One, two and two bills at 12 x $600 each.
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000, 14_400.0000]}
+
+# HAR 17-798.3-9(b)(3)(D) and (I) count education or training without
+# a minimum number of hours. Under Exhibit I, 6 x 52 / 12 = 26 hours
+# gives a $362 cap for the baby. Both bills fit, with no family fee.
+- name: Reported activity through an employment training placement
+  period: 2026
+  input: &short_care
+    <<: *base
+    people: &short_people
+      <<: *people
+      m: &trainee {<<: *minor, is_snap_employment_training_student: true}
+      o: &older_bill {<<: *own, pre_subsidy_childcare_expenses: 5_400}
+      b: &baby_bill {<<: *baby, childcare_hours_per_week: 6, pre_subsidy_childcare_expenses: 3_000}
+    spm_units:
+      s: &short_unit {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # 12 x ($450 + $250).
+  output: &short_both {hi_child_care_subsidies: 8_400.0000}
+
+- name: Reported activity at a learning credit institution below half time
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m:
+        <<: *minor
+        attends_eligible_educational_institution_for_lifetime_learning_credit: true
+        medicaid_community_engagement_less_than_half_time_education_hours: 26
+  output: *short_both
+
+- name: Reported activity through weekly SNAP work program hours
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, weekly_snap_work_program_hours: 26}}
+  output: *short_both
+
+- name: Reported activity through part-time secondary study
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, hi_tanf_part_time_secondary_student: true}}
+  # Both full-time bills fit, 12 x ($600 + $600).
+  output: *both
+
+- name: Reported activity through weeks worked alone
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m: {<<: *minor, weeks_worked: 52}
+      b: {<<: *baby, childcare_hours_per_week: 24, pre_subsidy_childcare_expenses: 7_800}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 13_200}
+  # Work under (A). At 104 monthly hours the baby's cap is $650.
+  # 12 x ($450 + $650).
+  output: {hi_child_care_subsidies: 13_200.0000}
+
+- name: Reported activity through farm income alone
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, farm_income: 4_200}}
+  # As with other business income, retain both bills when work is possible.
+  output: *short_both
+
+- name: Reported activity fields all false or zero
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m:
+        <<: *minor
+        is_snap_employment_training_student: false
+        attends_eligible_educational_institution_for_lifetime_learning_credit: false
+        medicaid_community_engagement_less_than_half_time_education_hours: 0
+        weekly_snap_work_program_hours: 0
+        hi_tanf_part_time_secondary_student: false
+        weeks_worked: 0
+        farm_income: 0
+        farm_operations_income: 0
+        snap_work_requirement_weekly_hours: 0
+  # No activity under (I), only 12 x $450.
+  output: {hi_child_care_subsidies: 5_400.0000}
+
+- name: Reported activity in the first home only
+  period: 2026
+  input:
+    people:
+      <<: *short_people
+      g2: *applicant
+      m2: *minor
+      o2: *older_bill
+      b2: *baby_bill
+    tax_units: {t: *family, t2: *family2}
+    spm_units: {s: *short_unit, s2: &short_second {<<: *short_unit, members: *second}}
+    households: {h: *home, h2: *home2}
+  # Only the trainee's home adds 12 x $250 to 12 x $450.
+  output: {hi_child_care_subsidies: [8_400.0000, 5_400.0000]}
+
+- name: Reported activity in the second home only
+  period: 2026
+  input:
+    people:
+      g2: *applicant
+      m2: *minor
+      o2: *older_bill
+      b2: *baby_bill
+      g: *applicant
+      m: *trainee
+      o: *older_bill
+      b: *baby_bill
+    tax_units: {t2: *family2, t: *family}
+    spm_units: {s2: *short_second, s: *short_unit}
+    households: {h2: *home2, h: *home}
+  output: {hi_child_care_subsidies: [5_400.0000, 8_400.0000]}
+
+- name: Reported activity through training across the September 2021 change
+  period: 2021
+  input: *short_care
+  output:
+    hi_ccap:
+      # Both bills before the change and under (D) afterwards, $450 + $250.
+      2021-08: 700.0000
+      2021-09: 700.0000
+
+# Under (D), attendance or even one hour shows activity. Each home
+# keeps both bills, 12 x ($450 + $250).
+- name: Reported activity through attendance alone
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m: {<<: *minor, attends_eligible_educational_institution_for_lifetime_learning_credit: true}
+  output: *short_both
+
+- name: Reported activity through one monthly study hour
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m: {<<: *minor, medicaid_community_engagement_less_than_half_time_education_hours: 1}
+  output: *short_both
+
+- name: Reported activity through one weekly training hour
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, weekly_snap_work_program_hours: 1}}
+  output: *short_both
+
+# Each positive entry alone can indicate work under (A). Keep both
+# bills, 12 x ($450 + $250), when the months worked are unknown.
+- name: Reported activity through one weekly hour of SNAP work
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, snap_work_requirement_weekly_hours: 1}}
+  output: *short_both
+
+- name: Reported activity through one week worked
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, weeks_worked: 1}}
+  output: *short_both
+
+- name: Reported activity through one cent of farm operations income
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, farm_operations_income: 0.01}}
+  output: *short_both
+
+- name: Reported activity through one cent of farm income
+  period: 2026
+  input:
+    <<: *short_care
+    people: {<<: *short_people, m: {<<: *minor, farm_income: 0.01}}
+  output: *short_both
+
+- name: Reported activity fields below zero do not show participation
+  period: 2026
+  input:
+    <<: *short_care
+    people:
+      <<: *short_people
+      m:
+        <<: *minor
+        medicaid_community_engagement_less_than_half_time_education_hours: -1
+        weekly_snap_work_program_hours: -1
+        snap_work_requirement_weekly_hours: -1
+        weeks_worked: -1
+        farm_income: -0.01
+        farm_operations_income: -0.01
+  # Losses and invalid negative time do not establish activity, 12 x $450.
+  output: {hi_child_care_subsidies: 5_400.0000}
+
+# HAR 17-798.3-9(b)(3)(D) and (I). Each entry alone shows study, so
+# both bills qualify for 12 x ($600 + $600) with no family fee.
+- name: Postsecondary study through a SNAP work incentive program
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &incentive {<<: *minor, is_snap_work_incentive_student: true}}
+  output: *both
+
+- name: Postsecondary study through SNAP training or work incentive enrollment
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_snap_employment_training_or_work_incentive_student: true}}
+  output: *both
+
+- name: Postsecondary study reported for SNAP
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_snap_higher_ed_student: true}}
+  output: *both
+
+- name: Postsecondary study through federal work-study
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_federal_work_study_participant: true}}
+  output: *both
+
+- name: Postsecondary study through attendance for the American Opportunity Credit
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: {<<: *minor, attends_eligible_educational_institution_for_american_opportunity_credit: true}
+  output: *both
+
+- name: Postsecondary study through half-time enrollment for the American Opportunity Credit
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: {<<: *minor, is_enrolled_at_least_half_time_for_american_opportunity_credit: true}
+  output: *both
+
+- name: Postsecondary study shown by qualified tuition
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, qualified_tuition_expenses: 1_000}}
+  output: *both
+
+- name: Postsecondary study shown by one cent of qualified tuition
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, qualified_tuition_expenses: 0.01}}
+  output: *both
+
+- name: Postsecondary study entries all false or zero
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: &no_study
+        <<: *minor
+        is_snap_work_incentive_student: false
+        is_snap_employment_training_or_work_incentive_student: false
+        is_snap_higher_ed_student: false
+        is_federal_work_study_participant: false
+        attends_eligible_educational_institution_for_american_opportunity_credit: false
+        is_enrolled_at_least_half_time_for_american_opportunity_credit: false
+        qualified_tuition_expenses: 0
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Postsecondary study is not established by negative tuition
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, qualified_tuition_expenses: -0.01}}
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Postsecondary study through work incentive enrollment with unequal bills
+  period: 2026
+  input:
+    <<: *base
+    people:
+      g: {<<: *applicant, employment_income_before_lsr: 23_928}
+      m: *incentive
+      o: {<<: *own, pre_subsidy_childcare_expenses: 3_000}
+      b: {<<: *baby, pre_subsidy_childcare_expenses: 7_800}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+  # $23,928 / 12 = $1,994, no fee. Under (D), pay 12 x ($250 + $650).
+  output: {hi_child_care_subsidies: 10_800.0000}
+
+- name: Postsecondary study before a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *incentive
+      o: *own
+      b: *baby
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+    tax_units: {t: *family, t2: *family2}
+    spm_units: {s: *unit, s2: *unit2}
+    households: {h: *home, h2: *home2}
+  # Only the enrolled minor's home adds the baby's 12 x $600.
+  output: {hi_child_care_subsidies: [14_400.0000, 7_200.0000]}
+
+- name: Postsecondary study after a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+      g: *applicant
+      m: *incentive
+      o: *own
+      b: *baby
+    tax_units: {t2: *family2, t: *family}
+    spm_units: {s2: *unit2, s: *unit}
+    households: {h2: *home2, h: *home}
+  # 12 x $600 first, then 12 x ($600 + $600) under (D).
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000]}
+
+- name: Additional activity - Pell Grant school months
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &pell {<<: *minor, pell_grant_months_in_school: 12}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - a work program all year
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: &program {<<: *minor, is_in_work_program: true}}
+  # Training under (D) or First-to-Work under (E), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - a work program from January through June
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m: &half_year
+        <<: *minor
+        is_in_work_program:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  # Under (I) the baby qualifies for six months, 6 x $1,200 + 6 x $600.
+  output: {hi_child_care_subsidies: 10_800.0000}
+
+- name: Additional activity - all seven entries false or zero
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m:
+        <<: *minor
+        pell_grant_months_in_school: 0
+        cost_of_attending_college: 0
+        is_in_work_program: false
+        is_snap_work_program_participant: false
+        medicaid_community_engagement_work_program_hours: 0
+        is_pursuing_credential_for_american_opportunity_credit: false
+        is_in_k12_nonpublic_school: false
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Additional activity - college attendance costs
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, cost_of_attending_college: 5_000}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - SNAP work program participation
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_snap_work_program_participant: true}}
+  # Training under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - Medicaid work program hours
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, medicaid_community_engagement_work_program_hours: 40}}
+  # Training under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - pursuing a credential
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_pursuing_credential_for_american_opportunity_credit: true}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - nonpublic school enrollment
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, is_in_k12_nonpublic_school: true}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - Pell study before a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g: *applicant
+      m: *pell
+      o: *own
+      b: *baby
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+    tax_units: {t: *family, t2: *family2}
+    spm_units: {s: *unit, s2: *unit2}
+    households: {h: *home, h2: *home2}
+  # Under (D) and (I), 12 x $1,200 for the student and 12 x $600 otherwise.
+  output: {hi_child_care_subsidies: [14_400.0000, 7_200.0000]}
+
+- name: Additional activity - Pell study after a home denying SNAP enrollment
+  period: 2026
+  input:
+    people:
+      g2: *applicant
+      m2: *no_study
+      o2: *own
+      b2: *baby
+      g: *applicant
+      m: *pell
+      o: *own
+      b: *baby
+    tax_units: {t2: *family2, t: *family}
+    spm_units: {s2: *unit2, s: *unit}
+    households: {h2: *home2, h: *home}
+  # Under (I) and (D), 12 x $600 first, then 12 x $1,200.
+  output: {hi_child_care_subsidies: [7_200.0000, 14_400.0000]}
+
+- name: Additional activity - Pell study with unequal bills
+  period: 2026
+  input: &unequal
+    <<: *base
+    people: &unequal_people
+      g: {<<: *applicant, age: 43, employment_income_before_lsr: 21_600}
+      m: *pell
+      b: &infant {<<: *baby, person_id: 3, pre_subsidy_childcare_expenses: 7_800}
+      o: {<<: *own, person_id: 4, pre_subsidy_childcare_expenses: 3_840}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 11_640}
+  # $21,600 / 12 = $1,800, no fee. Under (D) and Exhibit I, 12 x ($320 + $650).
+  output: {hi_child_care_subsidies: 11_640.0000}
+
+- name: Additional activity - year-round work program with unequal bills
+  period: 2026
+  input:
+    <<: *unequal
+    people: {<<: *unequal_people, m: *program}
+  # Training or First-to-Work under (D) or (E), 12 x ($320 + $650).
+  output: {hi_child_care_subsidies: 11_640.0000}
+
+- name: Additional activity - six months of training with unequal bills
+  period: 2026
+  input:
+    <<: *unequal
+    people:
+      <<: *unequal_people
+      m: *half_year
+      b: {<<: *infant, pre_subsidy_childcare_expenses: 6_480}
+    spm_units:
+      s: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 10_320}
+  # Under (D) and (I), 6 x ($320 + $540) + 6 x $320.
+  output: {hi_child_care_subsidies: 7_080.0000}
+
+- name: Additional activity - negative entries do not show study or training
+  period: 2026
+  input:
+    <<: *base
+    people:
+      <<: *people
+      m:
+        <<: *minor
+        cost_of_attending_college: -0.01
+        medicaid_community_engagement_work_program_hours: -1
+        pell_grant_months_in_school: -1
+  # No activity under (I), only 12 x $600.
+  output: *one
+
+- name: Additional activity - one cent of college attendance costs
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, cost_of_attending_college: 0.01}}
+  # Study under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - one hour of work program training
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, medicaid_community_engagement_work_program_hours: 1}}
+  # No minimum hours under (D), 12 x ($600 + $600).
+  output: *both
+
+- name: Additional activity - one Pell school month without specific dates
+  period: 2026
+  input:
+    <<: *base
+    people: {<<: *people, m: {<<: *minor, pell_grant_months_in_school: 1}}
+  # Annual study evidence cannot identify idle months under (I), 12 x $1,200.
+  output: *both

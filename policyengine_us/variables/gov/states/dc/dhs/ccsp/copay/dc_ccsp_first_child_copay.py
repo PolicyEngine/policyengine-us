@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
+    fee_ratio,
+)
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
 )
@@ -15,9 +18,7 @@ class dc_ccsp_first_child_copay(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.ccsp.copay.first_child
-        countable_income = person.spm_unit("dc_ccsp_countable_income", period)
-        fpg = person.spm_unit("spm_unit_fpg", period)
-        income_to_fpg_ratio = countable_income / fpg
+        income_to_fpg_ratio = fee_ratio(person, period, parameters)
 
         is_full_time = person("dc_ccsp_is_full_time", period)
         copay_per_day = where(

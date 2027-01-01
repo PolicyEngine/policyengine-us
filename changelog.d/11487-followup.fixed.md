@@ -1,1 +1,0 @@
-Connecticut State Supplement now splits shelter costs equally when spouses are the only people at home. For a couple paying $550 monthly rent with a child in care for eight months, the 2026 payment rises from $2,761.20 to $4,361.20. A $7,440 annual mortgage now goes to the spouse at home during eight months of care, raising the owner's 2026 payment from $602.80 to $1,322.80.

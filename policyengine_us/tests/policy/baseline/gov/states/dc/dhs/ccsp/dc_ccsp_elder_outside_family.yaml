@@ -1,0 +1,164 @@
+# Policy manual 2.4: each resident parent has to meet a need category.
+# 2.4.2.6 covers an elder who has the day-to-day care of the child, and 2.5.5
+# leaves other adults out of the family. $98.65 is the daily toddler rate.
+- name: A grandmother of 66 outside the family doesn't waive the mother's activity
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 0}
+      grandmother:
+        age: {2026: 66}
+        person_id: {2026: 2}
+        taxable_private_pension_income: {2026: 90000}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    marital_units:
+      parents: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      toddler: {members: [toddler]}
+    tax_units:
+      parents: {members: [mother, toddler]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      family:
+        members: [mother, grandmother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, grandmother, toddler], state_code: {2026: DC}}
+  output:
+    # The mother has no work or school. The pension doesn't count, and neither
+    # does the grandmother's age.
+    dc_ccsp_qualified_need_eligible: false
+    dc_ccsp: 0
+
+- name: A working mother beside a grandmother of 66 pays her own fee
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 42000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      grandmother:
+        age: {2026: 66}
+        person_id: {2026: 2}
+        taxable_private_pension_income: {2026: 30000}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    marital_units:
+      parents: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      toddler: {members: [toddler]}
+    tax_units:
+      parents: {members: [mother, toddler]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      family:
+        members: [mother, grandmother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, grandmother, toddler], state_code: {2026: DC}}
+  output:
+    # 10 days x ($98.65 - $3.48) = $951.70.
+    dc_ccsp_qualified_need_eligible: false
+    dc_ccsp: 951.70
+
+- name: A grandmother of 66 doesn't waive the activity of the second parent
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 40000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      grandmother:
+        age: {2026: 66}
+        person_id: {2026: 2}
+        taxable_private_pension_income: {2026: 70000}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+      father:
+        age: {2026: 31}
+        person_id: {2026: 4}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 0}
+    marital_units:
+      parents: {members: [mother, father]}
+      grandmother: {members: [grandmother]}
+      toddler: {members: [toddler]}
+    tax_units:
+      parents: {members: [mother, father, toddler]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      family:
+        members: [mother, grandmother, toddler, father]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, grandmother, toddler, father], state_code: {2026: DC}}
+  output:
+    # The father has no work or school.
+    dc_ccsp: 0
+
+- name: A grandmother of 66 who is the entered guardian keeps the waiver
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        own_children_in_household: {2026: 1}
+        dc_ccsp_caregiver: false
+        employment_income: {2026: 0}
+      grandmother:
+        age: {2026: 66}
+        person_id: {2026: 2}
+        dc_ccsp_caregiver: true
+        taxable_private_pension_income: {2026: 24000}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        dc_ccsp_caregiver: false
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 10}
+    marital_units:
+      parents: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      toddler: {members: [toddler]}
+    tax_units:
+      parents: {members: [mother, toddler]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      family:
+        members: [mother, grandmother, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, grandmother, toddler], state_code: {2026: DC}}
+  output:
+    # 10 days x $98.65 = $986.50.
+    dc_ccsp_qualified_need_eligible: true
+    dc_ccsp: 986.50

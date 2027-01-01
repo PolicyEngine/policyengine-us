@@ -15,6 +15,8 @@ rules are off there: see ``has_two_families``.
 
 import numpy as np
 
+from policyengine_us.tools.general import has_input_for_period
+
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -450,6 +452,9 @@ def match_other_parents(person, period, p):
     can_join = person("ar_tea_immigration_status_eligible", period) & ~receives_ssi(
         person, period
     )
+    # Only such a child can have a parent to match. Most data name no parents at all.
+    if not (minor_with_one_id & can_join).any():
+        return
     elsewhere = parents_live_elsewhere(person, period)
     matched_first = (
         ~has_parent_ids(person, year)
@@ -958,7 +963,7 @@ def other_caretaker(person, period, p):
     return joins, candidate & ~joins & (count_in_shared_units(person, joins) > 0)
 
 
-def income_in_case(person, period, p):
+def income_in_case(person, period, p, wages_only=False):
     """What each person's income would add to the countable income as a member.
 
     A child's wages don't count (20 CAR § 502-510(a)(4)). A child's other income does.
@@ -967,24 +972,38 @@ def income_in_case(person, period, p):
     enrolled = person.spm_unit("is_tanf_enrolled", period)
     kept = (1 - work.expense_rate) * np.where(enrolled, 1 - work.incentive_rate, 1)
     earned = person("tanf_gross_earned_income", period).astype(float) * kept
+    minor = under_age_limit(person, period, p.eligibility.child_age_limit)
+    wages = np.where(minor, 0, earned)
+    if wages_only:
+        return wages
     unearned = person("tanf_gross_unearned_income", period).astype(float)
     protected = person("ar_tea_has_protected_ssi_medicaid", period)
-    minor = under_age_limit(person, period, p.eligibility.child_age_limit)
-    return np.where(minor, 0, earned) + np.where(protected, 0, np.maximum(unearned, 0))
+    return wages + np.where(protected, 0, np.maximum(unearned, 0))
 
 
-def keeps_tea_grant(spm_unit, period, parameters, savings, change):
+def keeps_tea_grant(
+    spm_unit, period, parameters, savings, change, possible_parent=False
+):
     """Whether TEA's limits hold if the unit has these savings and its income changes.
 
     ``change`` is 1 for a person who joins and -1 for one who leaves. The lists of wages
     and other income start in July 2010. Before that only the savings count.
     """
     p = parameters(period).gov.states.ar.dhs.tea
-    vehicles = np.maximum(spm_unit("ar_tea_countable_vehicle_value", period), 0)
-    keeps = np.round(savings + vehicles.astype(float), 2) <= p.resources.limit
+    # Equal vehicle values give the largest possible countable amount. For a
+    # possible parent, use only a supplied value, and only wages because a
+    # missing Medicaid protection entry looks the same as a negative answer.
+    vehicle_value = "ar_tea_countable_vehicle_value"
+    vehicles = 0
+    if not possible_parent or any(
+        has_input_for_period(spm_unit.simulation, vehicle_value, when)
+        for when in (period, period.this_year)
+    ):
+        vehicles = np.maximum(spm_unit(vehicle_value, period).astype(float), 0)
+    keeps = np.round(savings + vehicles, 2) <= p.resources.limit
     if period.start < (2010, 7, 1):
         return keeps
     income = spm_unit("ar_tea_countable_income", period).astype(float) + spm_unit.sum(
-        change * income_in_case(spm_unit.members, period, p)
+        change * income_in_case(spm_unit.members, period, p, wages_only=possible_parent)
     )
     return keeps & (np.round(income, 2) <= p.income.income_limit)

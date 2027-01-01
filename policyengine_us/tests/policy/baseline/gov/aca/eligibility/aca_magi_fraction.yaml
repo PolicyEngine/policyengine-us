@@ -884,3 +884,245 @@
     aca_magi: [138_049, 138_050, 220_879, 220_880]
   output:
     aca_magi_fraction: [2.49, 2.50, 3.99, 4.00]
+
+- name: TX joint filers with one child a cent below, at and a cent above 274% of poverty
+  # 2.74 x $27,320 = $74,856.80. The first two shares are $7,021.57
+  # and $7,044.02. $74,856.81 x 0.0941 = $7,044.025821, so the last
+  # credit is $12,000 - $7,044.03 = $4,955.97.
+  period: 2027
+  absolute_error_margin: 0.01
+  relative_error_margin: 0.000002
+  input:
+    people:
+      a1: &first3 {age: 40, employment_income: 39_160.51, is_aca_ptc_eligible: true}
+      a2: {age: 38, employment_income: 35_696.28, is_aca_ptc_eligible: true}
+      a3: {age: 12, is_aca_ptc_eligible: true}
+      b1: *first3
+      b2: {age: 38, employment_income: 35_696.29, is_aca_ptc_eligible: true}
+      b3: {age: 12, is_aca_ptc_eligible: true}
+      c1: *first3
+      c2: {age: 38, employment_income: 35_696.30, is_aca_ptc_eligible: true}
+      c3: {age: 12, is_aca_ptc_eligible: true}
+    marital_units:
+      below: {members: [a1, a2]}
+      at: {members: [b1, b2]}
+      above: {members: [c1, c2]}
+    tax_units:
+      below: &plan3
+        members: [a1, a2, a3]
+        tax_unit_is_filer: true
+        aca_ptc_slcsp: 12_000
+        aca_ptc_coverage_family_premium: 12_000
+        marketplace_share_of_year_outside_family_medicaid: 1
+      at: {<<: *plan3, members: [b1, b2, b3]}
+      above: {<<: *plan3, members: [c1, c2, c3]}
+    households:
+      below: {members: [a1, a2, a3], state_code: TX}
+      at: {members: [b1, b2, b3], state_code: TX}
+      above: {members: [c1, c2, c3], state_code: TX}
+  output:
+    aca_magi_fraction: [2.73, 2.74, 2.74]
+    aca_required_contribution_percentage: [0.0938, 0.0941, 0.0941]
+    used_aca_ptc: [4_978.43, 4_955.98, 4_955.97]
+
+- name: HI joint filers with five children a cent below, at and a cent above 133% of poverty
+  # 1.33 x $57,540 = $76,528.20. The share jumps from $1,645.36 to $2,471.86.
+  period: 2027
+  absolute_error_margin: 0.01
+  relative_error_margin: 0.000002
+  input:
+    people:
+      a1: &first7 {age: 40, employment_income: 9_069.35, is_aca_ptc_eligible: true}
+      a2: {age: 38, employment_income: 67_458.84, is_aca_ptc_eligible: true}
+      a3: {age: 12, is_aca_ptc_eligible: true}
+      a4: {age: 11, is_aca_ptc_eligible: true}
+      a5: {age: 10, is_aca_ptc_eligible: true}
+      a6: {age: 9, is_aca_ptc_eligible: true}
+      a7: {age: 8, is_aca_ptc_eligible: true}
+      b1: *first7
+      b2: {age: 38, employment_income: 67_458.85, is_aca_ptc_eligible: true}
+      b3: {age: 12, is_aca_ptc_eligible: true}
+      b4: {age: 11, is_aca_ptc_eligible: true}
+      b5: {age: 10, is_aca_ptc_eligible: true}
+      b6: {age: 9, is_aca_ptc_eligible: true}
+      b7: {age: 8, is_aca_ptc_eligible: true}
+      c1: *first7
+      c2: {age: 38, employment_income: 67_458.86, is_aca_ptc_eligible: true}
+      c3: {age: 12, is_aca_ptc_eligible: true}
+      c4: {age: 11, is_aca_ptc_eligible: true}
+      c5: {age: 10, is_aca_ptc_eligible: true}
+      c6: {age: 9, is_aca_ptc_eligible: true}
+      c7: {age: 8, is_aca_ptc_eligible: true}
+    marital_units:
+      below: {members: [a1, a2]}
+      at: {members: [b1, b2]}
+      above: {members: [c1, c2]}
+    tax_units:
+      below: &plan7
+        members: [a1, a2, a3, a4, a5, a6, a7]
+        tax_unit_is_filer: true
+        aca_ptc_slcsp: 24_000
+        aca_ptc_coverage_family_premium: 24_000
+        marketplace_share_of_year_outside_family_medicaid: 1
+      at: {<<: *plan7, members: [b1, b2, b3, b4, b5, b6, b7]}
+      above: {<<: *plan7, members: [c1, c2, c3, c4, c5, c6, c7]}
+    households:
+      below: {members: [a1, a2, a3, a4, a5, a6, a7], state_code: HI}
+      at: {members: [b1, b2, b3, b4, b5, b6, b7], state_code: HI}
+      above: {members: [c1, c2, c3, c4, c5, c6, c7], state_code: HI}
+  output:
+    aca_magi_fraction: [1.32, 1.33, 1.33]
+    aca_required_contribution_percentage: [0.0215, 0.0323, 0.0323]
+    used_aca_ptc: [22_354.64, 21_528.14, 21_528.14]
+
+- name: TX joint filers with wages and interest a cent below, at and a cent above 283% of poverty
+  # 2.83 x $21,640 = $61,241.20. Including interest gives shares of
+  # $5,915.90 below the line and $5,934.27 at and just above it.
+  period: 2027
+  absolute_error_margin: 0.01
+  relative_error_margin: 0.000002
+  input:
+    people:
+      a1: &first2 {age: 40, employment_income: 35_026.96, taxable_interest_income: 4_419.85, is_aca_ptc_eligible: true}
+      a2: {age: 38, employment_income: 21_794.38, is_aca_ptc_eligible: true}
+      b1: *first2
+      b2: {age: 38, employment_income: 21_794.39, is_aca_ptc_eligible: true}
+      c1: *first2
+      c2: {age: 38, employment_income: 21_794.40, is_aca_ptc_eligible: true}
+    marital_units:
+      below: {members: [a1, a2]}
+      at: {members: [b1, b2]}
+      above: {members: [c1, c2]}
+    tax_units:
+      below: &plan2
+        members: [a1, a2]
+        tax_unit_is_filer: true
+        aca_ptc_slcsp: 12_000
+        aca_ptc_coverage_family_premium: 12_000
+        marketplace_share_of_year_outside_family_medicaid: 1
+      at: {<<: *plan2, members: [b1, b2]}
+      above: {<<: *plan2, members: [c1, c2]}
+    households:
+      below: {members: [a1, a2], state_code: TX}
+      at: {members: [b1, b2], state_code: TX}
+      above: {members: [c1, c2], state_code: TX}
+  output:
+    aca_magi_fraction: [2.82, 2.83, 2.83]
+    aca_required_contribution_percentage: [0.0966, 0.0969, 0.0969]
+    used_aca_ptc: [6_084.10, 6_065.73, 6_065.73]
+
+- name: Supplied MAGI at 274% controls even when the wages total one cent less
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      head: {age: 40, employment_income: 39_160.51}
+      spouse: {age: 38, employment_income: 35_696.28}
+      child: {age: 12}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      family: {members: [head, spouse, child], aca_magi: 74_856.80}
+    households:
+      home: {members: [head, spouse, child], state_code: TX}
+  output:
+    aca_magi_fraction: 2.74
+
+- name: Only the return with two recoverable wages reaches 396% in Texas
+  # $36,580 x 3.96 = $144,856.80. The single wage and the sum are both
+  # stored as $144,856.796875. Only the separate wages establish the cent.
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 40, employment_income: 144_856.79}
+      b: {age: 40, employment_income: 72_428.40}
+      c: {age: 38, employment_income: 72_428.40}
+    marital_units:
+      single: {members: [a]}
+      couple: {members: [b, c]}
+    tax_units:
+      below: {members: [a], aca_tax_family_size: 5}
+      at: {members: [b, c], aca_tax_family_size: 5}
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b, c], state_code: TX}
+  output:
+    aca_magi_fraction: [3.95, 3.96]
+
+- name: HI family alone keeps the 132 percent contribution rate
+  # Assume Marketplace eligibility. $9,069.35 + $67,458.84 = $76,528.19,
+  # one cent below 1.33 x $57,540. $24,000 - 2.15% x $76,528.19 = $22,354.64.
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people: &hi_people
+      a1: {age: 40, employment_income: 9_069.35, is_aca_ptc_eligible: true}
+      a2: {age: 38, employment_income: 67_458.84, is_aca_ptc_eligible: true}
+      a3: {age: 12, is_aca_ptc_eligible: true}
+      a4: {age: 11, is_aca_ptc_eligible: true}
+      a5: {age: 10, is_aca_ptc_eligible: true}
+      a6: {age: 9, is_aca_ptc_eligible: true}
+      a7: {age: 8, is_aca_ptc_eligible: true}
+    marital_units:
+      hi: &couple {members: [a1, a2]}
+    tax_units:
+      hi: &hi_plan
+        members: &family [a1, a2, a3, a4, a5, a6, a7]
+        tax_unit_is_filer: true
+        aca_ptc_slcsp: 24_000
+        aca_ptc_coverage_family_premium: 24_000
+        marketplace_share_of_year_outside_family_medicaid: 1
+    households:
+      hi: &hi_home {members: *family, state_code: HI}
+  output:
+    aca_magi_fraction: 1.32
+    used_aca_ptc: 22_354.64
+
+- name: A Texas loss deduction affects only the Texas return
+  # ($40,000 - $3,000) / $15,960 truncates to 231%.
+  period: 2027
+  absolute_error_margin: 0.005
+  input: &paired
+    people:
+      <<: *hi_people
+      tx: &adult {age: 40, employment_income: 40_000, is_aca_ptc_eligible: false}
+    marital_units:
+      hi: *couple
+      tx: {members: [tx]}
+    tax_units:
+      hi: *hi_plan
+      tx: {members: [tx], tax_unit_is_filer: true, loss_ald: 3_000}
+    households:
+      hi: *hi_home
+      tx: {members: [tx], state_code: TX}
+  output:
+    aca_magi: [76_528.1953125, 37_000]  # Stored MAGI before cent recovery.
+    aca_magi_fraction: [1.32, 2.31]
+    used_aca_ptc: [22_354.64, 0]
+
+- name: An entered person loss on a Texas filer leaves Hawaii unchanged
+  # loss_ald_person is for dependents. The filer still has $40,000.
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    <<: *paired
+    people:
+      <<: *hi_people
+      tx: {<<: *adult, loss_ald_person: 3_000}
+    tax_units:
+      hi: *hi_plan
+      tx: {members: [tx], tax_unit_is_filer: true}
+  output: &no_loss_result
+    aca_magi_fraction: [1.32, 2.50]
+    used_aca_ptc: [22_354.64, 0]
+
+- name: Zero loss defaults leave the Hawaii and Texas returns unchanged
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    <<: *paired
+    tax_units:
+      hi: {<<: *hi_plan, loss_ald: 0}
+      tx: {members: [tx], tax_unit_is_filer: true, loss_ald: 0}
+  output: *no_loss_result

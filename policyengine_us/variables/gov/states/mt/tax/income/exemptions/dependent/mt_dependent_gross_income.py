@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
+)
 
 
 class mt_dependent_gross_income(Variable):
@@ -11,8 +14,9 @@ class mt_dependent_gross_income(Variable):
     IRC 61, excluding unemployment compensation. This starts from the federal
     dependent_gross_income, which counts gains but not losses and only the
     IRC 86 taxable part of Social Security (figured on the dependent's own
-    modified AGI, which includes unemployment compensation), and removes the
-    dependent's unemployment compensation.
+    modified AGI, which includes unemployment compensation). Montana removes
+    only compensation still in federal gross income after the 2020 IRC 85(c)
+    exclusion.
     """
     definition_period = YEAR
     reference = (
@@ -32,12 +36,13 @@ class mt_dependent_gross_income(Variable):
 
     def formula(person, period, parameters):
         federal_gross_income = person("dependent_gross_income", period)
-        # dependent_gross_income counts a dependent's unemployment
-        # compensation in full whenever it is a federal gross income source.
+        # Subtract only compensation still counted after IRC 85(c) in 2020.
         sources = parameters(period).gov.irs.gross_income.sources
         unemployment_compensation_counted = (
             "taxable_unemployment_compensation" in sources
-        ) * max_(0, person("total_unemployment_compensation", period))
+        ) * max_(
+            0, person("total_unemployment_compensation", period)
+        ) - dependent_uc_exclusion(person, period, parameters)
         # dependent_gross_income is zero for the head and spouse.
         is_dependent = ~person("is_tax_unit_head_or_spouse", period)
         return federal_gross_income - is_dependent * unemployment_compensation_counted

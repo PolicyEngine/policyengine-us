@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.eap.cooling.va_eap_cooling_balance import (
+    va_eap_cooling_bill,
+)
 from policyengine_us.variables.gov.states.va.dss.eap.va_eap_countable_income import (
     va_eap_income_after_deductions,
 )
@@ -13,6 +16,21 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_vulnerability_points
 from policyengine_us.variables.gov.states.va.dss.eap.va_eap_income_eligible import (
     va_eap_income_test,
 )
+
+
+def _wage_records(spm_unit, period, parameters, months):
+    person = spm_unit.members
+    wages = [person("va_eap_cooling_wages", month.offset(-1)) for month in months]
+    # A zero is an affirmative report. Never pool months across workers.
+    reported = np.asarray(wages) >= 0
+    adult = (
+        person("age", period)
+        >= parameters(period).gov.states.va.dss.eap.income.child_earnings_age_limit
+    )
+    provided = adult & reported.any(axis=0)
+    required = provided | (adult & (person("employment_income", period) > 0))
+    complete = spm_unit.any(provided) & ~spm_unit.any(required & ~reported.all(axis=0))
+    return complete, wages
 
 
 def _passes(spm_unit, period, parameters, month, **income_basis):
@@ -37,7 +55,15 @@ class va_eap_cooling_eligible(Variable):
     entity = SPMUnit
     definition_period = YEAR
     label = "Eligible for Virginia EAP cooling assistance electric bill payment"
-    documentation = "Virginia takes applications from June 15 to August 15, and a household may apply more than once. A household qualifies if it passes in June with the year's income, as the amounts are stored. Any other household has to pass in June or July with the year's income, and one application month has to pass by itself: all tests must pass in the same month, with the income of the month before in whole dollars. SSI in August alone doesn't count, because no entry gives the balance owed on the electric account."
+    documentation = (
+        "Manual A.9 and J.3–4 allow repeat applications June 15 through August 15. "
+        "With complete May through July gross wages, C.5.a uses the preceding "
+        "month's pay and SSI with that application's B.6.c deductions and "
+        "vulnerability. Other annual sources remain estimates. A positive balance "
+        "supports August. With neither a complete wage record nor a bill "
+        "report, retain the June and July annual income proxy and prior-month "
+        "test, including the existing June exception. J.7.g excludes paid accounts."
+    )
     reference = (
         # PDF page 15 (application period)
         "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=15",
@@ -60,6 +86,7 @@ class va_eap_cooling_eligible(Variable):
         # "in June and for an electric payment in August". The year's income
         # stands in for the month's, with June's deductions or July's.
         june, july = va_eap_cooling_months(period)
+        bill, outstanding = va_eap_cooling_bill(spm_unit, period)
         by_year = _passes(spm_unit, period, parameters, june) | _passes(
             spm_unit, period, parameters, july
         )
@@ -75,6 +102,30 @@ class va_eap_cooling_eligible(Variable):
         # A household that passes in June on the amounts as stored needs no more.
         passes_in_june = _passes(spm_unit, period, parameters, june, as_stored=True)
         eligible_in_window = passes_in_june | (by_year & by_month)
+        if outstanding.any():
+            august = july.offset(1)
+            eligible_in_window |= outstanding & _passes(
+                spm_unit, period, parameters, august, income_month=july
+            )
+        # The repository dates the C.5.a income sources to May 2025.
+        if period.start.year >= 2025:
+            months = (june, july, july.offset(1))
+            complete, wages = _wage_records(spm_unit, period, parameters, months)
+            if complete.any():
+                passes = spm_unit.filled_array(False)
+                for month, pay in zip(months, wages):
+                    qualifies = _passes(
+                        spm_unit,
+                        period,
+                        parameters,
+                        month,
+                        income_month=month.offset(-1),
+                        monthly_wages=pay,
+                    )
+                    if month == months[-1]:
+                        qualifies &= outstanding
+                    passes |= qualifies
+                eligible_in_window = where(complete, passes, eligible_in_window)
         # Manual J.3.f.1: households without a regular cooling expense
         # (living arrangements B and F) receive equipment only. Plan 3.3:
         # subsidized households whose cooling is in rent are not eligible.
@@ -86,8 +137,10 @@ class va_eap_cooling_eligible(Variable):
         # us-va:eap-cooling-subsidized-heat-in-rent.
         has_cooling_expense = spm_unit("has_cooling_expense", period)
         # Manual J.7.g: the application is denied "If the current balance is
-        # zero". The annual electricity bill stands in for the balance owed.
-        has_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
+        # zero". "The LDSS will not process any payments for $0.99 or less."
+        # Use the same cents as the payment calculation.
+        p = parameters(period).gov.states.va.dss.eap.cooling
+        has_electric_bill = bill > p.small_bill_limit
         # Manual J.3.f.2: shelter residents and homeless households receive
         # only a security deposit.
         homeless = spm_unit.household("is_homeless", period)

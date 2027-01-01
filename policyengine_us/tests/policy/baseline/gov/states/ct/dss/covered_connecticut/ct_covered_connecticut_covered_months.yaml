@@ -1,0 +1,299 @@
+# C.G.S. 19a-754c(b)(1) covers the premium of the Silver plan in which somebody
+# is enrolled. Months without that coverage and people who don't enroll get none.
+# Contribution rates in 2027 at 165% of poverty: 4.30% + 15/50 x 2.48% = 5.04%.
+- name: Three Marketplace months after nine months of family Medicaid.
+  # 5.04% x 35,706 = 1,799.58. The benchmark for the parent of 39 costs
+  # 645 x 1.6497 x 12 = 12,768.68.
+  # (1,799.58 + 0.20 x 12,768.68) x 3 / 12 = 1,088.33.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &family
+    people:
+      parent: &parent
+        age: 39
+        employment_income: 35_706
+        medicaid_transitional_coverage_months: 9
+      child: &child {age: 8}
+    tax_units:
+      family:
+        members: [parent, child]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+    households:
+      home: {members: [parent, child], state_code: CT}
+  output:
+    ct_covered_connecticut: 1_088.33
+    assigned_ct_covered_connecticut: 1_088.33
+
+- name: The same parent without family Medicaid gets twelve months.
+  # 1,799.58 + 0.20 x 12,768.68 = 4,353.32.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      parent: &no_medicaid
+        <<: *parent
+        medicaid_transitional_coverage_months: 0
+      child: *child
+  output:
+    ct_covered_connecticut: 4_353.32
+    assigned_ct_covered_connecticut: 4_353.32
+
+- name: Family Medicaid months also come off at the benchmark price.
+  # 1,799.58 x 3 / 12 = 449.90.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    tax_units:
+      family: {members: [parent, child]}
+  output:
+    ct_covered_connecticut: 449.90
+    assigned_ct_covered_connecticut: 449.90
+
+- name: Only the first family had family Medicaid.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &families
+    people:
+      parent: *parent
+      child: *child
+      other_parent: {age: 39, employment_income: 35_706}
+      other_child: *child
+    tax_units:
+      first:
+        members: [parent, child]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+      second:
+        members: [other_parent, other_child]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+    households:
+      one: {members: [parent, child], state_code: CT}
+      two: {members: [other_parent, other_child], state_code: CT}
+  output:
+    # 4,353.32 x 3 / 12 = 1,088.33, and twelve months.
+    assigned_ct_covered_connecticut: [1_088.33, 4_353.32]
+
+- name: Only the second family had family Medicaid.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *families
+    people:
+      parent: {age: 39, employment_income: 35_706}
+      child: *child
+      other_parent: *parent
+      other_child: *child
+  output:
+    # Twelve months, and 4,353.32 x 3 / 12 = 1,088.33.
+    assigned_ct_covered_connecticut: [4_353.32, 1_088.33]
+
+- name: A month without a premium and a month of family Medicaid come off once.
+  # 4.86% x 34,897 = 1,695.99. The benchmark entered is 11,160.
+  # (1,695.99 + 0.20 x 11,160) / 12 = 327.33.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *parent
+        employment_income: 34_897
+        medicaid_transitional_coverage_months: 11
+      child: *child
+    tax_units:
+      family:
+        members: [parent, child]
+        slcsp: 11_160
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        monthly_selected_marketplace_plan_premium_proxy: &december
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 1_116
+    households:
+      home: {members: [parent, child], state_code: CT}
+  output:
+    ct_covered_connecticut: 327.33
+    assigned_ct_covered_connecticut: 327.33
+
+- name: Coverage in December alone.
+  # 1,116 - (930 - 25,000 x 4.62% / 12) = 282.25.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &single
+    state_code: CT
+    age: 35
+    employment_income: 25_000
+    slcsp: 11_160
+    selected_marketplace_plan_benchmark_ratio: 1.2
+    monthly_selected_marketplace_plan_premium_proxy: *december
+  output:
+    ct_covered_connecticut: 282.25
+    assigned_ct_covered_connecticut: 282.25
+
+- name: Coverage from July through December.
+  # 1,026.25 / 930 = 1.1034946. 6 x (1,026.25 - 833.75) = 1,155.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 1.1034946
+    monthly_selected_marketplace_plan_premium_proxy:
+      <<: *december
+      2026-07: 1_026.25
+      2026-08: 1_026.25
+      2026-09: 1_026.25
+      2026-10: 1_026.25
+      2026-11: 1_026.25
+      2026-12: 1_026.25
+  output:
+    ct_covered_connecticut: 1_155
+    assigned_ct_covered_connecticut: 1_155
+
+- name: A premium in every month.
+  # 12 x (1,116 - 833.75) = 3,387.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    monthly_selected_marketplace_plan_premium_proxy:
+      2026-01: 1_116
+      2026-02: 1_116
+      2026-03: 1_116
+      2026-04: 1_116
+      2026-05: 1_116
+      2026-06: 1_116
+      2026-07: 1_116
+      2026-08: 1_116
+      2026-09: 1_116
+      2026-10: 1_116
+      2026-11: 1_116
+      2026-12: 1_116
+  output:
+    ct_covered_connecticut: 3_387
+    assigned_ct_covered_connecticut: 3_387
+
+- name: The benchmark estimate still counts twelve months.
+  # Without a ratio the model doesn't know the plan's price. 25,000 x 4.62% =
+  # 1,155. This is a known model limitation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    selected_marketplace_plan_benchmark_ratio: 1
+  output:
+    ct_covered_connecticut: 1_155
+    assigned_ct_covered_connecticut: 1_155
+
+- name: Only the first person enters months without a premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &people
+    people:
+      a: {age: 35, employment_income: 25_000}
+      b: {age: 35, employment_income: 25_000}
+    tax_units:
+      first: &one_month
+        members: [a]
+        slcsp: 11_160
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        monthly_selected_marketplace_plan_premium_proxy: *december
+      second: &full_year
+        members: [b]
+        slcsp: 11_160
+        selected_marketplace_plan_benchmark_ratio: 1.2
+    households:
+      one: {members: [a], state_code: CT}
+      two: {members: [b], state_code: CT}
+  output:
+    # 3,387 / 12 = 282.25, and 1,155 + 0.20 x 11,160 = 3,387.
+    assigned_ct_covered_connecticut: [282.25, 3_387]
+
+- name: Only the second person enters months without a premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *people
+    tax_units:
+      first:
+        <<: *full_year
+        members: [a]
+      second:
+        <<: *one_month
+        members: [b]
+  output:
+    # 1,155 + 0.20 x 11,160 = 3,387, and 3,387 / 12 = 282.25.
+    assigned_ct_covered_connecticut: [3_387, 282.25]
+
+- name: Somebody who enters no enrollment gets no payment.
+  # 5.04% x 26,334 = 1,327.23. The benchmark costs 645 x 1.8876 x 12 =
+  # 14,610.02. 1,327.23 + 0.20 x 14,610.02 = 4,249.24 is what the program would
+  # pay, but nothing is paid.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &declines
+    state_code: CT
+    age: 45
+    employment_income: 26_334
+    selected_marketplace_plan_benchmark_ratio: 1.2
+    enrolls_in_aca_marketplace: false
+  output:
+    ct_covered_connecticut: 4_249.24
+    assigned_ct_covered_connecticut: 0
+
+- name: Somebody who enters enrollment gets the payment.
+  # 1,327.23 + 0.20 x 14,610.02 = 4,249.24.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *declines
+    enrolls_in_aca_marketplace: true
+  output:
+    assigned_ct_covered_connecticut: 4_249.24
+
+- name: Only the first person enters no enrollment.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &neighbors
+    people:
+      a: {age: 45, employment_income: 26_334}
+      b: {age: 45, employment_income: 26_334}
+    tax_units:
+      first:
+        members: [a]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        enrolls_in_aca_marketplace: false
+      second:
+        members: [b]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+    households:
+      one: {members: [a], state_code: CT}
+      two: {members: [b], state_code: CT}
+  output:
+    # The second person entered nothing, so 1,327.23 + 0.20 x 14,610.02.
+    assigned_ct_covered_connecticut: [0, 4_249.24]
+
+- name: Only the second person enters no enrollment.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    tax_units:
+      first:
+        members: [a]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+      second:
+        members: [b]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        enrolls_in_aca_marketplace: false
+  output:
+    # The first person entered nothing, so 1,327.23 + 0.20 x 14,610.02.
+    assigned_ct_covered_connecticut: [4_249.24, 0]

@@ -1023,7 +1023,8 @@
 
 # One renter of 70: Social Security of 1,120 a month less the standard deduction (209,
 # then 217) is 911, then 903, and half is 455.50, then 451.50. Rent is 219.50, and one fuel
-# bill is 651. The maximum allotment is 298, then 306, and the minimum benefit is 24.
+# bill is 651. The maximum allotment is 298, then 306, and the minimum benefit is 24,
+# then 25 from October 2026.
 #                                        utilities  shelter   net   30%   SNAP
 #   January to September
 #     no utility bill counted                 0         0     911   274     24
@@ -1274,3 +1275,224 @@
     snap_actual_utility_expense: 330.03
     snap_excess_shelter_expense_deduction: 230.015
     snap: 105
+
+# Georgia SNAP Manual section 3617 allows the actual cost "when only one utility expense
+# is incurred other than heating and/or cooling", and lists "water/sewage" as one item.
+# A telephone bill alone gets the telephone standard ($47), and two bills, the telephone
+# among them, get the limited allowance ($358). Georgia applies these rules without the
+# entries Kentucky asks for (full_year_entries_required). An electricity bill without a
+# heating or cooling entry counts as one that pays for neither.
+# https://pamms.dhs.ga.gov/dfcs/snap/3617/
+- name: Georgia counts water and sewage as one bill and deducts the actual cost of a single utility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35, 35, 35, 35, 35]
+    employment_income_before_lsr: [18_000, 18_000, 18_000, 18_000, 18_000, 18_000, 18_000, 18_000]
+    weekly_hours_worked_before_lsr: [40, 40, 40, 40, 40, 40, 40, 40]
+    rent: [7_206, 7_206, 7_206, 7_206, 7_206, 7_206, 7_206, 7_206]
+    state_code: [GA, GA, GA, GA, GA, GA, GA, GA]
+    water_expense: [420, 420, 420, 0, 0, 0, 420, 0]
+    sewage_expense: [300, 300, 0, 0, 0, 0, 0, 0]
+    pre_subsidy_electricity_expense: [0, 600, 0, 1_800, 0, 0, 0, 0]
+    trash_expense: [0, 0, 240, 0, 0, 0, 0, 0]
+    cooking_fuel_expense: [0, 0, 0, 0, 360, 0, 0, 0]
+    phone_expense: [0, 0, 0, 0, 0, 600, 600, 0]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [IUA, LUA, LUA, IUA, IUA, IUA, LUA, NONE]
+    snap_utility_allowance:
+      2026-01: [0, 358, 358, 0, 0, 47, 358, 0]
+    # (420 + 300) / 12, 1,800 / 12 and 360 / 12.
+    snap_actual_utility_expense:
+      2026-01: [60, 0, 0, 150, 30, 0, 0, 0]
+
+# The model starts Georgia's limited allowance and the actual cost with fiscal year 2016,
+# the first one researched.
+- name: Georgia's actual cost of a single utility starts in October 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income_before_lsr: 18_000
+    weekly_hours_worked_before_lsr: 40
+    state_code: GA
+    water_expense: 420
+  output:
+    snap_utility_allowance_type:
+      2015-09: IUA
+      2015-10: IUA
+    snap_actual_utility_expense:
+      2015-09: 0
+      2015-10: 35
+
+# A recipient of disability benefits qualifies for the Georgia Power discount of $24
+# plus $9.50 a month, and pays the electricity bill of $150 less that discount.
+- name: Georgia deducts the electricity bill after the Georgia Power discount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    social_security_disability: 14_400
+    state_code: GA
+    pre_subsidy_electricity_expense: 1_800
+  output:
+    ga_power_iqd_spm_unit:
+      2026-01: 33.5
+    snap_utility_allowance_type:
+      2026-01: IUA
+    # 150 - 33.50
+    snap_actual_utility_expense:
+      2026-01: 116.5
+
+# Kentucky counts no bill in such a home (has_complete_utility_inputs). Georgia counts
+# the bill, and the shelter deduction leaves out the share of the member who can't get
+# SNAP. Section 3635, Step 6 divides only what that member pays or is billed for. The
+# worker pays the rent in both homes, and the water bill in the first one only.
+# https://pamms.dhs.ga.gov/dfcs/snap/3635/
+- name: Georgia counts a water bill by who pays it when a member can't get SNAP because of immigration status
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker_1: {age: 35, employment_income_before_lsr: 16_200, weekly_hours_worked_before_lsr: 40, rent: 7_206, share_of_spm_unit_bills_paid: 1}
+      spouse_1: {age: 35, employment_income_before_lsr: 2_400, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 5, share_of_spm_unit_bills_paid: 0}
+      worker_2: {age: 35, employment_income_before_lsr: 16_200, weekly_hours_worked_before_lsr: 40, rent: 7_206, share_of_spm_unit_bills_paid: 0}
+      spouse_2: {age: 35, employment_income_before_lsr: 2_400, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 5, share_of_spm_unit_bills_paid: 1}
+    marital_units:
+      marital_unit_1: {members: [worker_1, spouse_1]}
+      marital_unit_2: {members: [worker_2, spouse_2]}
+    families:
+      family_1: {members: [worker_1, spouse_1]}
+      family_2: {members: [worker_2, spouse_2]}
+    tax_units:
+      tax_unit_1: {members: [worker_1, spouse_1]}
+      tax_unit_2: {members: [worker_2, spouse_2]}
+    spm_units:
+      spm_unit_1: {members: [worker_1, spouse_1], water_expense: 420}
+      spm_unit_2: {members: [worker_2, spouse_2], water_expense: 420}
+    households:
+      household_1: {members: [worker_1, spouse_1], state_code: GA}
+      household_2: {members: [worker_2, spouse_2], state_code: GA}
+  output:
+    snap_utility_allowance_type:
+      2026-01: [IUA, IUA]
+    snap_actual_utility_expense:
+      2026-01: [35, 35]
+    # Wages of 1,350 and half of the spouse's 200, less 20% and the standard deduction of
+    # 209, leave 951. Rent 600.50 + 35 - 475.50, then rent 600.50 + 35 / 2 - 475.50.
+    snap_excess_shelter_expense_deduction:
+      2026-01: [160, 142.5]
+    # 298 - 238 (30% of 791 = 237.30, rounded up) and
+    # 298 - 243 (30% of 809 = 242.70, rounded up).
+    snap:
+      2026-01: [60, 55]
+
+# A utility can owe the household money. That credit can't be used for the telephone or
+# the water bill, so it doesn't lower the allowance for one or the cost of the other. The
+# first two renters have a credit on the electricity account, and the others on the gas
+# account.
+- name: Georgia doesn't take a credit on one utility account off the other bills
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40, 40]
+    social_security_disability: [14_400, 14_400, 14_400, 14_400]
+    state_code: [GA, GA, GA, GA]
+    rent: [7_206, 7_206, 7_206, 7_206]
+    pre_subsidy_electricity_expense: [-360, -360, 0, 0]
+    gas_expense: [0, 0, -150, -150]
+    phone_expense: [600, 0, 600, 0]
+    water_expense: [0, 420, 0, 420]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [IUA, IUA, IUA, IUA]
+    snap_utility_allowance:
+      2026-01: [47, 0, 47, 0]
+    snap_actual_utility_expense:
+      2026-01: [0, 35, 0, 35]
+    # 1,200 - 209 = 991. Rent 600.50 + 47 - 495.50 and rent 600.50 + 35 - 495.50.
+    snap_excess_shelter_expense_deduction:
+      2026-01: [152, 140, 152, 140]
+    # 298 - 252 (30% of 839 = 251.70, rounded up) and
+    # 298 - 256 (30% of 851 = 255.30, rounded up).
+    snap:
+      2026-01: [46, 42, 46, 42]
+
+# Cooking fuel is one utility, and water with sewage another, so the first two renters get
+# the limited allowance. The credit on the gas account doesn't hide the cooking fuel
+# bill. The third renter pays for cooking fuel alone.
+- name: Georgia counts a cooking fuel bill beside a credit on the gas account
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    social_security_disability: [14_400, 14_400, 14_400]
+    state_code: [GA, GA, GA]
+    rent: [7_206, 7_206, 7_206]
+    gas_expense: [-150, -150, -150]
+    cooking_fuel_expense: [120, 120, 120]
+    water_expense: [420, 420, 0]
+    sewage_expense: [300, 0, 0]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [LUA, LUA, IUA]
+    snap_utility_allowance:
+      2026-01: [358, 358, 0]
+    snap_actual_utility_expense:
+      2026-01: [0, 0, 10]
+    # Rent 600.50 + 358 - 495.50 and rent 600.50 + 10 - 495.50.
+    snap_excess_shelter_expense_deduction:
+      2026-01: [463, 463, 115]
+    # 298 - 159 (30% of 528 = 158.40, rounded up) and
+    # 298 - 263 (30% of 876 = 262.80, rounded up).
+    snap:
+      2026-01: [139, 139, 35]
+
+# Kentucky needs an answer on heating and on cooling beside a gas bill
+# (has_complete_utility_inputs). A credit of the same size on the electricity account
+# doesn't replace the answer on heating.
+- name: Kentucky still needs the heating entry for a gas bill beside an electricity credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    social_security_disability: 14_400
+    state_code: KY
+    rent: 7_206
+    gas_expense: 360
+    pre_subsidy_electricity_expense: -360
+    has_cooling_expense: false
+    has_snap_qualifying_energy_assistance: {2026: false}
+  output:
+    snap_actual_utility_expense:
+      2026-01: 0
+    # Rent 600.50 - 495.50 (half of 1,200 - 209).
+    snap_excess_shelter_expense_deduction:
+      2026-01: 105
+    # 298 - 266 (30% of 886 = 265.80, rounded up).
+    snap:
+      2026-01: 32
+
+- name: With both entries the same Kentucky renter deducts the gas bill in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    social_security_disability: 14_400
+    state_code: KY
+    rent: 7_206
+    gas_expense: 360
+    pre_subsidy_electricity_expense: -360
+    has_heating_expense: false
+    has_cooling_expense: false
+    has_snap_qualifying_energy_assistance: {2026: false}
+  output:
+    snap_actual_utility_expense:
+      2026-01: 30
+    # Rent 600.50 + 30 - 495.50.
+    snap_excess_shelter_expense_deduction:
+      2026-01: 135
+    # 298 - 257 (30% of 856 = 256.80, rounded up).
+    snap:
+      2026-01: 41

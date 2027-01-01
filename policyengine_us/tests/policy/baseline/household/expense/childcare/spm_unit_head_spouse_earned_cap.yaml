@@ -405,3 +405,100 @@
     spm_unit_head_spouse_earned_cap: 3_680.286
     # Work: 62 * 34.9945 = 2,169.659. 2,169.659 + min(6,000, 3,680.286).
     spm_unit_capped_work_childcare_expenses: 5_849.945
+
+# Miami-Dade, 2026. School-age care without hours costs the program
+# $16.75 × 17 × 12 = $3,417 before the earnings cap on family expenses.
+
+- name: Unpaid dependent co-parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 26663, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, person_id: 2}
+      child: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 17, person_id: 3, parent_1_id: 2, parent_2_id: 1}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 5316, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # min(5,316 - 3,417, 0) = 0.
+    fl_sr: 3417
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: Paid co-parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 26663, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 25, employment_income: 10000, person_id: 2}
+      child: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 5316, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 5,316 - 3,417 = 1,899 below both earnings.
+    fl_sr: 3417
+    spm_unit_capped_work_childcare_expenses: 1899
+
+- name: Entered head and partner
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 26663, weekly_hours_worked_before_lsr: 40, is_household_head: true, person_id: 1}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, is_unmarried_partner_of_household_head: true, person_id: 2}
+      child: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 5316, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # min(5,316 - 3,417, 0) = 0.
+    fl_sr: 3417
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: Partner flag alone
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 26663, weekly_hours_worked_before_lsr: 40}
+      adult: {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, is_unmarried_partner_of_household_head: true}
+      child: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 17}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 5316, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # min(5,316 - 3,417, 0) = 0.
+    fl_sr: 3417
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: A dependent mother alone is not the grandparent’s partner
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 45, employment_income: 30000, weekly_hours_worked_before_lsr: 32, person_id: 1, weeks_worked: 0}
+      adult: {age: 19, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, person_id: 2}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8, person_id: 3, parent_1_id: 2}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Only the filer counts, 30,000 - 0 weeks of work costs.
+    spm_unit_head_spouse_earned_cap: 30000

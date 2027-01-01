@@ -18,11 +18,11 @@ class has_gas_and_fuel_expense(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return (
-            add(
-                spm_unit,
-                period,
-                [
+        # A credit on one account doesn't offset the bill on another.
+        return np.any(
+            [
+                spm_unit(bill, period) > 0
+                for bill in [
                     "gas_expense",
                     "bottled_gas_expense",
                     "fuel_oil_expense",
@@ -30,7 +30,7 @@ class has_gas_and_fuel_expense(Variable):
                     "coal_expense",
                     "other_heating_fuel_expense",
                     "cooking_fuel_expense",
-                ],
-            )
-            > 0
+                ]
+            ],
+            axis=0,
         )

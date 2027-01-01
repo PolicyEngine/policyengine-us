@@ -1236,3 +1236,31 @@
         state_code: CO
   output:
     co_sales_tax_refund: [48, 65, 65, 74, 74, 88, 88, 95, 95, 153, 190]
+
+- name: A joint return with one qualified claimant uses the return's modified AGI
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        employment_income: 50_000
+        co_sales_tax_refund_person_eligible: true
+      spouse:
+        age: 17
+        tax_exempt_interest_income: 2_001
+        co_sales_tax_refund_person_eligible: false
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+        filing_status: JOINT
+        co_taxable_state_local_bond_interest: 2_001
+    households:
+      home:
+        members: [claimant, spouse]
+        state_code: CO
+  output:
+    # DR 0104 line 37 is the return's modified AGI: 50_000 + 2_001 = 52_001.
+    # One qualified filer gets the single filer's amount for it, $25 (2025
+    # Book 104, page 14, line 38).
+    co_modified_agi: 52_001
+    co_sales_tax_refund: 25

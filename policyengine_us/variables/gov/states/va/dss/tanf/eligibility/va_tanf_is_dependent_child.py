@@ -17,8 +17,8 @@ class va_tanf_is_dependent_child(Variable):
         "related to each other regardless of what is_related_to_head_or_spouse "
         "says about their relationship to the person claiming them. "
         "Supply va_tanf_authorized_placement for other known arrangements. "
-        "From age 18, enter is_full_time_student as well: the model assumes "
-        "full-time attendance only up to age 17. "
+        "The model assumes that a secondary school student attends full time "
+        "unless is_full_time_student is false. "
         "Supply dependent-child overrides for every person "
         "in the simulation for the month."
     )

@@ -17,6 +17,9 @@ class me_tanf_resources_eligible(Variable):
         p = parameters(period).gov.states.me.dhhs.tanf
         year = period.this_year
         cash = spm_unit("spm_unit_cash_assets", year).astype(float)
+        lump_sum = "me_tanf_workers_compensation_lump_sum"
+        if has_input_for_period(spm_unit.simulation, lump_sum, period):
+            cash = cash + spm_unit.sum(max_(spm_unit.members(lump_sum, period), 0))
         # Property that is rented out, for sale or out of reach doesn't count.
         # household_other_real_estate_equity can't tell, so without an entry for
         # the family (-1) no real estate counts.

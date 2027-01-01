@@ -11,6 +11,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 4
         is_tax_unit_dependent: true
@@ -34,6 +35,7 @@
   input:
     state_code: CO
     age: 4
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 1_000
     after_school_expenses: 1_200
@@ -49,6 +51,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 4
         is_tax_unit_dependent: true
@@ -75,6 +78,7 @@
   input:
     state_code: CO
     age: 4
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 12 * 1_000
     after_school_expenses: 12 * 1_200
@@ -93,6 +97,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -124,6 +129,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -155,6 +161,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -184,6 +191,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 4
         is_tax_unit_dependent: true
@@ -213,6 +221,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 4
         is_tax_unit_dependent: true
@@ -245,6 +254,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -306,7 +316,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       young:
         age: 3
         is_tax_unit_dependent: false
@@ -337,7 +347,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       young: {age: 3}
       teen: {age: 15}
     spm_units:
@@ -427,7 +437,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       child:
         age: 3
         is_tax_unit_dependent: false
@@ -483,7 +493,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent_a: {age: 30}
+      parent_a: {age: 30, is_full_time_college_student: true}
       young_a:
         age: 3
         is_tax_unit_dependent: true
@@ -494,7 +504,7 @@
         is_tax_unit_dependent: true
         pre_subsidy_childcare_expenses: 12_000
         co_ccap_child_has_authorized_care: {2026-09: true}
-      parent_b: {age: 30}
+      parent_b: {age: 30, is_full_time_college_student: true}
       young_b:
         age: 3
         is_tax_unit_dependent: true
@@ -525,6 +535,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
         monthly_age: {2026-01: 30}
       young:
         age: 3
@@ -640,3 +651,834 @@
       2026-12: [0, 990]
     # 6 x $990 and 12 x $990.
     co_child_care_subsidies: [5_940, 11_880]
+
+# A parent earning $1,000 a month owes floor($10 x 0.55) = $5.
+# Adams County Rate Plan, October 2025, Center, After School, tiers 1 and 2.
+# $22.95 x 16 = $367.20. Pay the lesser of that and the bill, less $5.
+- name: Adams after-school care below the ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $352 - $5.
+    co_ccap_subsidy: 347
+    co_ccap_charges_above_rate: 0
+    co_ccap_after_school_subsidy: 347
+
+- name: At the Adams after-school ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4406.4}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $367.20 - $5.
+    co_ccap_subsidy: 362.2
+    co_ccap_charges_above_rate: 0
+    co_ccap_after_school_subsidy: 362.2
+
+- name: Above the Adams after-school ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4800}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $400 - $367.20 stays with the provider as a write-off.
+    co_ccap_subsidy: 362.2
+    co_ccap_charges_above_rate: 32.8
+    co_ccap_after_school_subsidy: 362.2
+
+- name: Twelve months of Adams after-school care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income: {2026: 12_000}}
+      child:
+        age: {2026: 8}
+        childcare_hours_per_day: {2026: 3}
+        childcare_attending_days_per_month: {2026: 16}
+        co_quality_rating_of_child_care_facility: {2026: 1}
+        after_school_expenses: {2026: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: CO}
+        county: {2026: ADAMS_COUNTY_CO}
+  output:
+    # 12 x ($352 - $5).
+    co_ccap_subsidy: 4164
+    co_ccap_charges_above_rate: 0
+    co_ccap_after_school_subsidy: 4164
+
+- name: September still uses the regular part-time rate.
+  period: 2025-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $19.16 x 16 - $5.
+    co_ccap_subsidy: 301.56
+    co_ccap_charges_above_rate: 45.44
+
+- name: Denver keeps the regular part-time rate.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: DENVER_COUNTY_CO}
+  output:
+    # $21.26 x 16 - $5.
+    co_ccap_subsidy: 335.16
+    co_ccap_charges_above_rate: 11.84
+
+- name: Level 3 keeps the regular rate and discounted fee.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 3}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $23.67 x 16 covers $352. The fee falls to $5 x 0.8.
+    co_ccap_subsidy: 348
+    co_ccap_charges_above_rate: 0
+
+- name: Six hours keeps the full-time fee and the after-school ceiling.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 6}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $22.95 x 16 covers $352. The full fee is $10.
+    co_ccap_subsidy: 342
+    co_ccap_charges_above_rate: 0
+
+- name: An additional $10 regular charge keeps the regular rate.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 32}, employment_income: {2025: 12_000}}
+      child:
+        age: {2025: 8}
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 16}
+        co_quality_rating_of_child_care_facility: {2025: 1}
+        after_school_expenses: {2025: 4224}
+        pre_subsidy_childcare_expenses: {2025: 120}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: CO}
+        county: {2025: ADAMS_COUNTY_CO}
+  output:
+    # $20.53 x 16 - $5. The provider absorbs $362 - $328.48.
+    co_ccap_subsidy: 323.48
+    co_ccap_charges_above_rate: 33.52
+
+- name: A blank county keeps the regular ceiling alongside an identified Adams family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &worker {age: 32, employment_income: 12_000}
+      child_a: &pupil
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 16
+        co_quality_rating_of_child_care_facility: 1
+        after_school_expenses: 4_800
+      parent_b: *worker
+      child_b: *pupil
+    households:
+      blank: {members: &a [parent_a, child_a], state_code: CO}
+      adams: {members: &b [parent_b, child_b], state_code: CO, county: ADAMS_COUNTY_CO}
+    spm_units: &separate
+      first: {members: *a}
+      second: {members: *b}
+    families: *separate
+    tax_units: *separate
+    marital_units: &singles
+      one: {members: [parent_a]}
+      two: {members: [child_a]}
+      three: {members: [parent_b]}
+      four: {members: [child_b]}
+  output:
+    # Blank: $37.33 x 55% rounds to $20.53. 12 x ($20.53 x 16 - $5).
+    # Adams: 12 x ($22.95 x 16 - $5). Both ceilings bind below $400.
+    co_ccap_subsidy: [3_881.76, 4_346.40]
+
+- name: Adams five days weekly and twelve monthly across the October change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *worker
+      child_a: &weekly
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 5
+        after_school_expenses: 6_000
+      parent_b: *worker
+      child_b: &monthly
+        <<: *weekly
+        childcare_days_per_week: 0
+        childcare_attending_days_per_month: 12
+    households: &locations
+      first: {members: *a, state_code: CO, county_str: ADAMS_COUNTY_CO}
+      second: {members: *b, state_code: CO, county_fips: "08001"}
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    marital_units: *singles
+  output:
+    # (9 x $19.16 + 3 x $22.95) x (260/12 or 12 days) - 12 x $5.
+    co_ccap_subsidy: [5_167.95, 2_835.48]
+
+- name: Adams five days weekly and twelve monthly for a full year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *worker
+      child_a: *weekly
+      parent_b: *worker
+      child_b: *monthly
+    households: *locations
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    marital_units: *singles
+  output:
+    # $22.95 x (260 or 144 days) - 12 x $5.
+    co_ccap_subsidy: [5_907, 3_244.80]
+
+- name: Six-hour Adams days use the after-school ceiling with the full fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: {<<: *pupil, childcare_hours_per_day: 6}
+    households:
+      home: {members: [parent, child], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    # $37.33 x 16 would cover $400. Instead pay 12 x ($22.95 x 16 - $10).
+    co_ccap_subsidy: 4_286.40
+
+- name: Missing days cannot distinguish a five-day week from twelve days a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: {<<: *weekly, childcare_days_per_week: 0}
+    households:
+      home: {members: [parent, child], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    # Keep the regular estimate of $20.53 x 260 - 12 x $5. Applying
+    # $22.95 to 260 assumed days would widen the error for 144 days.
+    co_ccap_subsidy: 5_277.80
+
+# Adams tier 1 centers, 16 days. $367.20 = 16 x $22.95.
+# At $36,000 the full fee is $203 for nine months and $197 for three.
+# At 55% after dropping cents the fees are $111 and $108. A short
+# January alone adds $203 - $111 to the full-day payment.
+# At $12,000 the fee is $10 or $5. Approved disability ceilings of
+# 16 x $74.66 and 16 x $41.06 cover the $600 and $400 bills respectively.
+
+- name: Adams - Approved short days without hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &adams_earner {age: 32, employment_income: 36_000}
+      child: &adams_short
+        <<: &adams_schedule
+          age: 8
+          childcare_attending_days_per_month: 16
+          co_quality_rating_of_child_care_facility: 1
+          after_school_expenses: 5_400
+        co_ccap_adams_after_school_authorization: PART_TIME
+    households: &adams_center
+      home: {members: [parent, child], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    co_ccap_subsidy: 3_083.40
+
+- name: Adams - Missing hours and decision.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adams_earner
+      child: &adams_blank
+        <<: *adams_schedule
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 1_988.40
+
+- name: Adams - Annual default decision.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adams_earner
+      child: &adams_default
+        <<: *adams_schedule
+        co_ccap_adams_after_school_authorization: NOT_STATED
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 1_988.40
+
+- name: Adams - Approved full days without hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adams_earner
+      child: &adams_full
+        <<: *adams_schedule
+        co_ccap_adams_after_school_authorization: FULL_TIME
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 1_988.40
+
+- name: Adams - Four hours override a full day.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adams_earner
+      child: &adams_four
+        <<: *adams_schedule
+        childcare_hours_per_day: 4
+        co_ccap_adams_after_school_authorization: FULL_TIME
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 3_083.40
+
+- name: Adams - Five hours still count as part time.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adams_earner
+      child: &adams_five
+        <<: *adams_schedule
+        childcare_hours_per_day: 5
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 3_083.40
+
+- name: Adams - Six hours override a short day.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adams_earner
+      child: &adams_six
+        <<: *adams_schedule
+        childcare_hours_per_day: 6
+        co_ccap_adams_after_school_authorization: PART_TIME
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 1_988.40
+
+- name: Adams - A short day approved only in January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *adams_earner
+      child: &adams_january
+        <<: *adams_schedule
+        co_ccap_adams_after_school_authorization: {2026-01: PART_TIME}
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 2_080.40
+
+- name: Adams - Disability rate approved for six hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: &adams_long_special
+        <<: &adams_disability
+          <<: *adams_schedule
+          is_disabled: true
+          after_school_expenses: 7_200
+        childcare_hours_per_day: 6
+        co_ccap_adams_after_school_authorization: DISABILITY_FULL_TIME
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 7_080
+
+- name: Adams - Disability full day approved without hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: &adams_long_unknown
+        <<: *adams_disability
+        co_ccap_adams_after_school_authorization: DISABILITY_FULL_TIME
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 7_080
+
+- name: Adams - Disability without approval for six hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: &adams_long_standard
+        <<: *adams_disability
+        childcare_hours_per_day: 6
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 4_286.40
+
+- name: Adams - Disability rate approved for three hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: &adams_short_special
+        <<: *adams_disability
+        after_school_expenses: 4_800
+        childcare_hours_per_day: 3
+        co_ccap_adams_after_school_authorization: DISABILITY_PART_TIME
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 4_740
+
+- name: Adams - Disability without approval for three hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: &adams_short_standard
+        <<: *adams_disability
+        after_school_expenses: 4_800
+        childcare_hours_per_day: 3
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 4_346.40
+
+- name: Adams - A full-day disability approval does not cover three hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: &adams_mismatch
+        <<: *adams_disability
+        after_school_expenses: 4_800
+        childcare_hours_per_day: 3
+        co_ccap_adams_after_school_authorization: DISABILITY_FULL_TIME
+    households: *adams_center
+  output:
+    co_ccap_subsidy: 4_346.40
+
+- name: The Adams plan change starts in October 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: *adams_short_special
+    households: *adams_center
+  output:
+    # September pays 16 x $19.16 - $5. October covers the $400 bill.
+    co_ccap_subsidy: {2025-09: 301.56, 2025-10: 395}
+
+- name: Adams approvals and hours stay with each child when households run together.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_short: *adams_earner
+      child_short: *adams_short
+      parent_blank: *adams_earner
+      child_blank: *adams_blank
+      parent_default: *adams_earner
+      child_default: *adams_default
+      parent_full: *adams_earner
+      child_full: *adams_full
+      parent_four: *adams_earner
+      child_four: *adams_four
+      parent_five: *adams_earner
+      child_five: *adams_five
+      parent_six: *adams_earner
+      child_six: *adams_six
+      parent_january: *adams_earner
+      child_january: *adams_january
+      parent_long_special: *worker
+      child_long_special: *adams_long_special
+      parent_long_unknown: *worker
+      child_long_unknown: *adams_long_unknown
+      parent_long_standard: *worker
+      child_long_standard: *adams_long_standard
+      parent_short_special: *worker
+      child_short_special: *adams_short_special
+      parent_short_standard: *worker
+      child_short_standard: *adams_short_standard
+      parent_mismatch: *worker
+      child_mismatch: *adams_mismatch
+    households:
+      short: {members: &pair_short [parent_short, child_short], state_code: CO, county: ADAMS_COUNTY_CO}
+      blank: {members: &pair_blank [parent_blank, child_blank], state_code: CO, county: ADAMS_COUNTY_CO}
+      default: {members: &pair_default [parent_default, child_default], state_code: CO, county: ADAMS_COUNTY_CO}
+      full: {members: &pair_full [parent_full, child_full], state_code: CO, county: ADAMS_COUNTY_CO}
+      four: {members: &pair_four [parent_four, child_four], state_code: CO, county: ADAMS_COUNTY_CO}
+      five: {members: &pair_five [parent_five, child_five], state_code: CO, county: ADAMS_COUNTY_CO}
+      six: {members: &pair_six [parent_six, child_six], state_code: CO, county: ADAMS_COUNTY_CO}
+      january: {members: &pair_january [parent_january, child_january], state_code: CO, county: ADAMS_COUNTY_CO}
+      long_special: {members: &pair_long_special [parent_long_special, child_long_special], state_code: CO, county: ADAMS_COUNTY_CO}
+      long_unknown: {members: &pair_long_unknown [parent_long_unknown, child_long_unknown], state_code: CO, county: ADAMS_COUNTY_CO}
+      long_standard: {members: &pair_long_standard [parent_long_standard, child_long_standard], state_code: CO, county: ADAMS_COUNTY_CO}
+      short_special: {members: &pair_short_special [parent_short_special, child_short_special], state_code: CO, county: ADAMS_COUNTY_CO}
+      short_standard: {members: &pair_short_standard [parent_short_standard, child_short_standard], state_code: CO, county: ADAMS_COUNTY_CO}
+      mismatch: {members: &pair_mismatch [parent_mismatch, child_mismatch], state_code: CO, county: ADAMS_COUNTY_CO}
+    spm_units: &adams_units
+      short: {members: *pair_short}
+      blank: {members: *pair_blank}
+      default: {members: *pair_default}
+      full: {members: *pair_full}
+      four: {members: *pair_four}
+      five: {members: *pair_five}
+      six: {members: *pair_six}
+      january: {members: *pair_january}
+      long_special: {members: *pair_long_special}
+      long_unknown: {members: *pair_long_unknown}
+      long_standard: {members: *pair_long_standard}
+      short_special: {members: *pair_short_special}
+      short_standard: {members: *pair_short_standard}
+      mismatch: {members: *pair_mismatch}
+    families: *adams_units
+    tax_units: *adams_units
+  output:
+    co_ccap_subsidy: [
+      3_083.40,
+      1_988.40,
+      1_988.40,
+      1_988.40,
+      3_083.40,
+      3_083.40,
+      1_988.40,
+      2_080.40,
+      7_080,
+      7_080,
+      4_286.40,
+      4_740,
+      4_346.40,
+      4_346.40,
+    ]
+
+- name: One unit with a working and an inactive parent, beside a separate working family
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 30, person_id: 1, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      worker_child: {age: 3, person_id: 2, parent_1_id: 1, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      idle: {age: 30, person_id: 3}
+      idle_child: {age: 3, person_id: 4, parent_1_id: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 7_200}
+      neighbor: {age: 30, person_id: 5, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      neighbor_child_a: {age: 3, person_id: 6, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      neighbor_child_b: {age: 3, person_id: 7, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+    tax_units:
+      working: {members: [worker, worker_child]}
+      not_working: {members: [idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    spm_units:
+      shared: {members: [worker, worker_child, idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    households:
+      home: {members: [worker, worker_child, idle, idle_child], state_code: CO}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b], state_code: CO}
+  # The idle parent's child gets no care, so that child's $600 isn't paid and
+  # doesn't add the $15 fee for a second child in care. Both $800 bills are
+  # below the $958.53 county rate.
+  output:
+    co_ccap_child_eligible: [false, true, false, false, false, true, true]
+    co_ccap_children_in_care: [1, 2]
+    co_ccap_add_on_parent_fee: [0, 15]
+    co_ccap_reimbursement: [800, 1_600]
+
+- name: Unit eligibility does not qualify a child whose only caretaker is inactive
+  period: 2023
+  input:
+    people:
+      parent: {age: 30, co_ccap_work_hours: 0, co_ccap_business_hours: 0}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1_000
+        after_school_expenses: 1_200
+    spm_units:
+      family: {members: [parent, child], co_ccap_eligible: true, co_ccap_parent_fee: 800}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  # 3.111(B)(1) excludes all $2,200. No reimbursable charges remain.
+  output:
+    co_ccap_subsidy: 0
+
+- name: A child-only record leaves the caretaker unknown
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
+    pre_subsidy_childcare_expenses: 26_400
+    co_ccap_parent_fee: {2022-12: 800}
+    co_ccap_eligible: true
+  # No caretaker information to revise the estimate. $926.68 - $800.
+  output:
+    co_ccap_subsidy: {2022-12: 126.68}
+
+- name: A partnership loss reduces the fee without cancelling a qualifying wage job
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        partnership_income: -5_000
+        partnership_self_employment_net_earnings: -5_000
+      child: {age: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  # ($30,000 - $5,000) / 12 = $2,083.33. Drop cents from
+  # 1% x $2,083.33 + 14% x ($2,083.33 - $1,762.50) = $65.75.
+  # $1,000 - $65 = $935.
+  output:
+    co_ccap_subsidy: 935
+
+# 8 CCR 1403-1 §§3.105.2(C)(4), 3.112(N), 3.111(I)(7), 3.112(AAA)
+# and 45 CFR §98.21(a)(1)(ii)(C). A scheduled training break preserves
+# authorized care. Both homes have zero income and charges below the rate,
+# so each gets $7,200 / 12 - $0 fee = $600. The student qualifies at entry.
+- name: Training break beside an application in August 2023
+  period: 2023-08
+  input: &break_first
+    people:
+      parent: &on_break {age: &adult_age {2019: 30, 2020: 30, 2023: 30}}
+      child: &in_care
+        age: &child_age {2019: 4, 2020: 4, 2023: 4}
+        childcare_hours_per_day: &hours {2019: 8, 2020: 8, 2023: 8}
+        co_ccap_child_has_authorized_care: true
+      student: &studying
+        age: *adult_age
+        is_full_time_college_student: {2019: true, 2020: true, 2023: true}
+      other: &new_child {age: *child_age, childcare_hours_per_day: *hours}
+    spm_units:
+      one: &care_only
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: &bill {2019: 7_200, 2020: 7_200, 2023: 7_200}
+      two: {members: [student, other], spm_unit_pre_subsidy_childcare_expenses: *bill, co_ccap_is_in_entry_process: true}
+    tax_units: {one: &first_tax {members: [parent, child]}, two: {members: [student, other]}}
+    marital_units: {a: {members: [parent]}, b: {members: [child]}, c: {members: [student]}, d: {members: [other]}}
+    households:
+      one: &first_home
+        members: [parent, child]
+        state_code: {2019: CO, 2020: CO, 2023: CO}
+        county: {2019: DENVER_COUNTY_CO, 2020: DENVER_COUNTY_CO, 2023: DENVER_COUNTY_CO}
+      two: {<<: *first_home, members: [student, other]}
+  output: &both_paid {co_ccap_subsidy: [600.0000, 600.0000]}
+
+- name: Training break after the applicant in August 2023
+  period: 2023-08
+  input: &break_last
+    <<: *break_first
+    people: {parent: *studying, child: *new_child, student: *on_break, other: *in_care}
+    spm_units:
+      one: {<<: *care_only, co_ccap_is_in_entry_process: true}
+      two: &other_omitted {members: [student, other], spm_unit_pre_subsidy_childcare_expenses: *bill}
+  output: *both_paid
+
+- name: Training break alone in August 2023
+  period: 2023-08
+  input: &break_alone
+    people: {parent: *on_break, child: *in_care}
+    spm_units: {one: *care_only}
+    tax_units: {one: *first_tax}
+    households: {one: *first_home}
+  output: &care_paid {co_ccap_subsidy: 600.0000}
+
+- name: Training break beside an application in September 2023
+  period: 2023-09
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in September 2023
+  period: 2023-09
+  input: *break_last
+  output: *both_paid
+
+- name: Training break alone in September 2023
+  period: 2023-09
+  input: *break_alone
+  output: *care_paid
+
+- name: Training break beside an application in January 2020
+  period: 2020-01
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in January 2020
+  period: 2020-01
+  input: *break_last
+  output: *both_paid
+
+- name: Training break alone in January 2020
+  period: 2020-01
+  input: *break_alone
+  output: *care_paid
+
+- name: Training break beside a student without an application
+  period: 2023-08
+  input:
+    <<: *break_first
+    spm_units: {one: *care_only, two: *other_omitted}
+  output: *both_paid
+
+- name: Training break after a student without an application
+  period: 2023-08
+  input:
+    <<: *break_last
+    spm_units: {one: *care_only, two: *other_omitted}
+  output: *both_paid
+
+- name: Training break with the family's own application
+  period: 2023-08
+  input:
+    <<: *break_alone
+    spm_units:
+      one: {<<: *care_only, co_ccap_is_in_entry_process: true}
+  # A new application requires qualifying activity. The inactive parent
+  # fails that test, so none of the $600 is payable.
+  output: {co_ccap_subsidy: 0.0000}
+
+# The same $600 per home on either side of the first activity month
+# and after the first month of the continuing-care income ceiling.
+- name: Training break beside an application in December 2019
+  period: 2019-12
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in December 2019
+  period: 2019-12
+  input: *break_last
+  output: *both_paid
+
+- name: Training break beside an application in February 2020
+  period: 2020-02
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in February 2020
+  period: 2020-02
+  input: *break_last
+  output: *both_paid
+
+- name: Training break beside an application in October 2023
+  period: 2023-10
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in October 2023
+  period: 2023-10
+  input: *break_last
+  output: *both_paid

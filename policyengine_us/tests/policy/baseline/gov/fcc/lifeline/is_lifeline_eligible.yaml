@@ -172,3 +172,49 @@
     # SSI is on the list for every household (47 CFR 54.409(a)(2)), TANF only on
     # the Tribal list (54.409(b)).
     is_lifeline_eligible: [true, true, false, false]
+
+# $30,000 exceeds 135% of the guideline. Both residents keep the Alliance.
+# Only the SNAP recipient qualifies for min($600, 12 x $9.25) = $111.
+- name: DC Alliance alone and with one month of reported SNAP at zero allotment
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: [DC, DC]
+    age: [20, 20]
+    immigration_status: [DACA, DACA]
+    employment_income: [30000, 30000]
+    broadband_cost: [600, 600]
+    snap: [0, 0]
+    receives_snap:
+      2028-06: [false, true]
+      2028-07: [false, false]
+  output:
+    medicaid_enrolled: [true, true]
+    medicaid: [11099.23, 11099.23]
+    is_lifeline_income_eligible: [false, false]
+    is_lifeline_eligible: [false, true]
+    lifeline: [0, 111]
+
+# The enrolled citizen qualifies the first and third units. The third
+# receives only its actual costs, min($60, 12 x $9.25) = $60.
+- name: DC Alliance and citizen enrollment must be distinguished within each unit
+  period: 2028
+  input:
+    people:
+      local1: {age: 20, immigration_status: DACA, medicaid_enrolled: true}
+      citizen1: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: true}
+      local2: {age: 20, immigration_status: DACA, medicaid_enrolled: true}
+      citizen2: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: false}
+      local3: {age: 20, immigration_status: DACA, medicaid_enrolled: true}
+      citizen3: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: true}
+    households:
+      home1: {members: [local1, citizen1], state_code: DC}
+      home2: {members: [local2, citizen2], state_code: DC}
+      home3: {members: [local3, citizen3], state_code: DC}
+    spm_units:
+      unit1: {members: [local1, citizen1], fcc_fpg_ratio: 1.5, broadband_cost: 600, snap: 0}
+      unit2: {members: [local2, citizen2], fcc_fpg_ratio: 1.5, broadband_cost: 600, snap: 0}
+      unit3: {members: [local3, citizen3], fcc_fpg_ratio: 1.5, broadband_cost: 60, snap: 0}
+  output:
+    is_lifeline_eligible: [true, false, true]
+    lifeline: [111, 0, 60]

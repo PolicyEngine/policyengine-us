@@ -69,6 +69,7 @@ HOUSEHOLD_ONLY = {
     "ca_care": "utility bill discount",
     "ca_fera": "utility bill discount",
     "ca_la_ez_save": "utility bill discount",
+    "lifeline": "phone and internet bill discount",
     "ga_power_iqd": "utility bill discount",
     "ca_riv_share_payment": "utility bill credit",
     # The SPM values housing assistance at a capped amount of its own.
@@ -155,6 +156,9 @@ CASH_PAYMENTS = [
     ("ak_energy_relief", "person", "AK", 2026),
     ("ak_permanent_fund_dividend", "person", "AK", 2026),
     ("ca_capi", "spm_unit", "CA", 2026),
+    ("ca_sf_caap", "spm_unit", "CA", 2026),
+    ("ca_scc_general_assistance", "spm_unit", "CA", 2026),
+    ("ca_smc_general_assistance", "spm_unit", "CA", 2026),
     ("ca_la_expectant_parent_payment", "person", "CA", 2026),
     ("ca_la_infant_supplement", "household", "CA", 2026),
     ("co_denver_property_tax_relief", "spm_unit", "CO", 2026),
@@ -530,7 +534,7 @@ def list_in_force(path, year):
         if isinstance(members, list)
     )
     started = [members for date, members in blocks if date <= f"{year}-01-01"]
-    return set(started[-1] if started else blocks[0][1])
+    return started[-1] if started else blocks[0][1]
 
 
 def property_tax_credit_items(year):
@@ -542,7 +546,7 @@ def property_tax_credit_items(year):
 
 
 def property_tax_refunds(year):
-    return list_in_force(STATE_LISTS / "state_property_tax_refunds.yaml", year)
+    return set(list_in_force(STATE_LISTS / "state_property_tax_refunds.yaml", year))
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -558,7 +562,21 @@ def test_every_property_tax_credit_has_one_documented_route(year):
         if name in PROPERTY_TAX_CREDITS_IN_INCOME_TAX:
             path = PACKAGE / PROPERTY_TAX_CREDITS_IN_INCOME_TAX[name]
             if path.suffix == ".yaml":
-                assert name in list_in_force(path, year), f"{year}: {path}"
+                entries = list_in_force(path, year)
+                route = name
+                if name == "wv_homestead_excess_property_tax_credit":
+                    helper = "wv_property_tax_credits_applied"
+                    if year >= 2025:
+                        route = helper
+                        application = (
+                            PACKAGE
+                            / f"variables/gov/states/wv/tax/income/credits/{helper}.py"
+                        )
+                        assert f'"{name}"' in application.read_text(), application
+                        assert name not in entries, f"{year}: {path}"
+                    else:
+                        assert helper not in entries, f"{year}: {path}"
+                assert entries.count(route) == 1, f"{year}: {path}"
             else:
                 assert f'"{name}"' in path.read_text(), path
     outside = refunds - property_tax_credit_items(year)

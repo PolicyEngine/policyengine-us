@@ -1,5 +1,8 @@
-def _payment_decides(spm_unit, year, names, parameters):
-    """Whether the paid amount, and not the modeled status, shows receipt."""
+def _payment_decides(spm_unit, year, names, parameters, checked_by_month=()):
+    """Whether the paid amount, and not the modeled status, shows receipt.
+
+    The caller looks at the entries of the variables in `checked_by_month` itself.
+    """
     simulation = spm_unit.simulation
     if "tanf" in names:
         # Abolishing TANF ends the payment that tanf counts.
@@ -7,7 +10,7 @@ def _payment_decides(spm_unit, year, names, parameters):
             return True
     # A reform can also neutralize the payment.
     variables = simulation.tax_benefit_system.variables
-    if any(variables[name].is_neutralized for name in names):
+    if any(variables[name].is_neutralized for name in (*names, *checked_by_month)):
         return True
     # Core records each input by variable, branch and period. A value that a
     # formula calculated isn't recorded.

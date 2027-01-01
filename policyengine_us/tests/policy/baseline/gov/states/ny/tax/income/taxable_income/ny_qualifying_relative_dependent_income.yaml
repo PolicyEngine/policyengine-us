@@ -1,0 +1,169 @@
+- name: Only entered taxable care benefits count toward the relative income limit
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      blank: &parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 4_600
+        is_permanently_and_totally_disabled: true
+        sheltered_workshop_pay: 500
+      high: {<<: *parent, taxable_dependent_care_benefits_reported: 400}
+      low: {<<: *parent, taxable_dependent_care_benefits_reported: 100}
+      zero: {<<: *parent, taxable_dependent_care_benefits_reported: 0}
+    marital_units:
+      filer_unit: {members: [filer]}
+      blank_unit: {members: [blank]}
+      high_unit: {members: [high]}
+      low_unit: {members: [low]}
+      zero_unit: {members: [zero]}
+    tax_units:
+      unit: {members: [filer, blank, high, low, zero]}
+    households:
+      home: {members: [filer, blank, high, low, zero], state_code: NY}
+  output:
+    # 4,600 - 500 plus line 26 gives 4,100, 4,500, 4,200 and 4,100.
+    is_qualifying_relative_dependent: [false, true, false, true, true]
+    ny_qualifying_relative_dependent: [false, true, false, true, true]
+
+- name: No taxable care benefits entered
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 4_600
+        is_permanently_and_totally_disabled: true
+        sheltered_workshop_pay: 500
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, true]
+    ny_qualifying_relative_dependent: [false, true]
+
+- name: Minus one for everyone means no reported benefits
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, taxable_dependent_care_benefits_reported: -1}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 4_600
+        is_permanently_and_totally_disabled: true
+        sheltered_workshop_pay: 500
+        taxable_dependent_care_benefits_reported: -1
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, true]
+    ny_qualifying_relative_dependent: [false, true]
+
+- name: Directly supplied taxable benefits count as income
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 4_600
+        is_permanently_and_totally_disabled: true
+        sheltered_workshop_pay: 500
+        taxable_dependent_care_benefits: 400
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, false]
+    ny_qualifying_relative_dependent: [false, false]
+
+- name: A reported benefit affects only its own family
+  period: 2020
+  input:
+    people:
+      first: {age: 50, is_tax_unit_head: true}
+      blank: &relative
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 4_600
+        is_permanently_and_totally_disabled: true
+        sheltered_workshop_pay: 500
+      second: {age: 50, is_tax_unit_head: true}
+      reported: {<<: *relative, taxable_dependent_care_benefits_reported: 400}
+    tax_units:
+      one: {members: [first, blank]}
+      two: {members: [second, reported]}
+    households:
+      one: {members: [first, blank], state_code: NY}
+      two: {members: [second, reported], state_code: NY}
+  output:
+    is_qualifying_relative_dependent: [false, true, false, false]
+    ny_qualifying_relative_dependent: [false, true, false, false]
+
+- name: Only premiums taken from workshop wages reduce the workshop entry
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      workshop: &parent_premium
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5_100
+        pre_tax_health_insurance_premiums: 350
+        is_permanently_and_totally_disabled: true
+        sheltered_workshop_pay: 450
+      other: {<<: *parent_premium, sheltered_workshop_pay: 800}
+    marital_units:
+      filer_unit: {members: [filer]}
+      workshop_unit: {members: [workshop]}
+      other_unit: {members: [other]}
+    tax_units:
+      unit: {members: [filer, workshop, other]}
+    households:
+      home: {members: [filer, workshop, other], state_code: NY}
+  output:
+    # 4,750 - 450 = 4,300 fails. 4,750 - 800 = 3,950 passes.
+    is_qualifying_relative_dependent: [false, false, true]
+    ny_qualifying_relative_dependent: [false, false, true]
+
+- name: Restoring the gift brings New York income exactly to the limit
+  period: 2020
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      tie: &parent_gift
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 1_531.61
+        social_security_retirement: 22_327.12
+        tax_exempt_interest_income: 17_841.61
+        charitable_cash_donations_50_pct_orgs: 300
+      below: {<<: *parent_gift, employment_income: 1_531.60}
+    marital_units:
+      filer_unit: {members: [filer]}
+      tie_unit: {members: [tie]}
+      below_unit: {members: [below]}
+    tax_units:
+      unit: {members: [filer, tie, below]}
+    households:
+      home: {members: [filer, tie, below], state_code: NY}
+  output:
+    # IRC 86 gives 4,150 federally. NY adds 300 / 2, reaching 4,300.
+    is_qualifying_relative_dependent: [false, true, true]
+    ny_qualifying_relative_dependent: [false, false, true]

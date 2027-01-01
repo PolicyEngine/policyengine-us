@@ -1,0 +1,176 @@
+- name: Indiana HIP starts in February 2015
+  period: 2015
+  input: {state_code: IN, age: 40, employment_income: 15_000}
+  output:
+    in_hip_power_account_contribution: 275.0000  # 11 × (15,000 × 2% / 12)
+
+- name: Indiana HIP charges a full year of income shares in 2016
+  period: 2016
+  input: {state_code: IN, age: 40, employment_income: 15_000}
+  output:
+    in_hip_power_account_contribution: 300.0000  # 15,000 × 2%
+
+- name: Indiana HIP still charges a share in 2017
+  period: 2017
+  input: {state_code: IN, age: 40, employment_income: 15_000}
+  output:
+    in_hip_power_account_contribution: 300.0000  # 15,000 × 2%
+
+- name: Indiana HIP uses fixed tiers in 2018
+  period: 2018
+  input: {state_code: IN, age: 40, employment_income: 15_000}
+  output:
+    in_hip_power_account_contribution: 240.0000  # Top tier, 12 × 20
+
+- name: Indiana HIP retains fixed tiers in 2019
+  period: 2019
+  input: {state_code: IN, age: 40, employment_income: 15_000}
+  output:
+    in_hip_power_account_contribution: 240.0000  # Top tier, 12 × 20
+
+- name: Indiana HIP Plus member below poverty
+  period: 2016
+  input: {state_code: IN, age: 40, employment_income: 9_000}
+  output:
+    in_hip_power_account_contribution: 180.0000  # 9,000 × 2%
+
+- name: Indiana HIP member owes two dollars a month
+  period: 2016
+  input: {state_code: IN, age: 40, employment_income: 1_200}
+  output:
+    in_hip_power_account_contribution: 24.0000  # 1,200 × 2% = 12 × 2
+
+- name: Indiana HIP income share exactly equals the minimum
+  period: 2016
+  input: {state_code: IN, age: 40, employment_income: 600}
+  output:
+    in_hip_power_account_contribution: 12.0000  # 600 × 2% = 12 × 1
+
+- name: Indiana HIP member without income
+  period: 2016
+  input: {state_code: IN, age: 40, employment_income: 0}
+  output:
+    in_hip_power_account_contribution: 12.0000  # 12 × 1 minimum
+
+- name: Indiana HIP spouses share one income charge
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 20_000}
+      b: {age: 40, employment_income: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: 400.0000  # max(20,000 × 2%, 12 × 2)
+
+- name: Indiana HIP spouses each owe the minimum
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 0}
+      b: {age: 40, employment_income: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: 24.0000  # 12 × 2 × 1
+
+- name: Indiana spouses above the HIP limit
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000}
+      b: {age: 40, employment_income: 0}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: 0.0000  # Neither spouse qualifies
+
+- name: Indiana single adult above the HIP limit
+  period: 2016
+  input: {state_code: IN, age: 40, employment_income: 17_000}
+  output:
+    in_hip_power_account_contribution: 0.0000  # 17,000 exceeds 138% of 11,880
+
+- name: Indiana adult declines Medicaid
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    takes_up_medicaid_if_eligible: false
+  output:
+    in_hip_power_account_contribution: 0.0000  # No enrolled adult
+
+- name: Indiana adult aged 65 is outside HIP
+  period: 2016
+  input: {state_code: IN, age: 65, employment_income: 15_000}
+  output:
+    in_hip_power_account_contribution: 0.0000  # 65 exceeds the maximum age of 64
+
+- name: Ohio adult owes no Indiana HIP contribution
+  period: 2016
+  input: {state_code: OH, age: 40, employment_income: 15_000}
+  output:
+    in_hip_power_account_contribution: 0.0000  # Outside Indiana
+
+- name: Indiana HIP member followed by unrelated ineligible spouses
+  period: 2016
+  input:
+    people:
+      single: {age: 40, employment_income: 15_000}
+      a: {age: 40, employment_income: 100_000}
+      b: {age: 40, employment_income: 0}
+    marital_units:
+      alone: {members: [single]}
+      couple: {members: [a, b]}
+    families:
+      first: {members: [single]}
+      second: {members: [a, b]}
+    spm_units:
+      first: {members: [single]}
+      second: {members: [a, b]}
+    tax_units:
+      one: {members: [single]}
+      joint: {members: [a, b]}
+    households:
+      first: {members: [single], state_code: IN}
+      second: {members: [a, b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [300.0000, 0.0000]  # 15,000 × 2%, no members
+
+- name: Indiana ineligible spouses followed by an unrelated HIP member
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000}
+      b: {age: 40, employment_income: 0}
+      single: {age: 40, employment_income: 15_000}
+    marital_units:
+      couple: {members: [a, b]}
+      alone: {members: [single]}
+    families:
+      first: {members: [a, b]}
+      second: {members: [single]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [single]}
+    tax_units:
+      joint: {members: [a, b]}
+      one: {members: [single]}
+    households:
+      first: {members: [a, b], state_code: IN}
+      second: {members: [single], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 300.0000]  # No members, 15,000 × 2%
