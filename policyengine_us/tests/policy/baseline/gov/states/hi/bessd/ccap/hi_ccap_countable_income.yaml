@@ -398,3 +398,40 @@
     railroad_benefits_nonretroactive_lump_sum: 2_400
   output:
     hi_ccap_countable_income: 1_000
+
+- name: Qualifying summer break and siblings with different ages and enrollment
+  period: 2022-07
+  input:
+    people:
+      parent: &member
+        age: {2022: 40}
+        hi_ccap_is_family_unit_member: {2022: true}
+      vacation: &enrolled
+        <<: *member
+        age: {2022: 17}
+        employment_income: {2022: 3_600}
+        is_full_time_student: {2022: false}
+        hi_ccap_is_at_least_half_time_student: {2022-07: true}
+      adult: {<<: *enrolled, age: {2022: 18}}
+      below: {<<: *enrolled, hi_ccap_is_at_least_half_time_student: false, employment_income: {2022: 1_200}}
+      full: {<<: *enrolled, hi_ccap_is_at_least_half_time_student: false, is_full_time_student: {2022: true}}
+    spm_units:
+      unit: {members: [parent, vacation, adult, below, full], hi_ccap_tanf_income: 0}
+    households:
+      home: {members: [parent, vacation, adult, below, full], state_code: {2022: HI}}
+  output:
+    # Count the adult and the sibling below half time: (3,600 + 1,200) / 12.
+    hi_ccap_countable_income: 400
+
+- name: Earlier half-time exclusion before the September 2021 transition
+  period: 2021-08
+  input:
+    state_code: HI
+    age: 17
+    employment_income: 3_600
+    is_full_time_student: false
+    hi_ccap_is_at_least_half_time_student: true
+    hi_ccap_tanf_income: 0
+  output:
+    # Exclude all $300 of monthly earnings under HAR 17-798.2-11(8).
+    hi_ccap_countable_income: 0

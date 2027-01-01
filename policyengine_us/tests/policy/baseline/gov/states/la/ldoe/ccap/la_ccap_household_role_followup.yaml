@@ -1165,3 +1165,171 @@
       adult: {<<: *older, age: {2026: 51}}
   output:
     la_ccap: 8_316
+
+# LAC 28:CLXV.509.A.5.a counts full-time study. The college entry shows it, and
+# an entry of is_full_time_student in another home leaves it standing.
+- name: A student parent keeps the college entry beside another home's student entry.
+  period: 2026
+  input:
+    people:
+      mother: *filer
+      child: *both
+      adult: &college {<<: *younger, age: {2026: 25}, is_full_time_college_student: {2026: true}}
+      mother_b: &not_studying {<<: *filer, is_full_time_student: {2026: false}}
+      child_b: *four
+      mother_c: *filer
+      child_c: *both
+      adult_c: &entered_false {<<: *college, is_full_time_student: {2026: false}}
+    tax_units: &three_returns
+      a: {members: [mother, child, adult]}
+      b: {members: [mother_b, child_b]}
+      c: {members: [mother_c, child_c, adult_c]}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [adult]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+      h: {members: [adult_c]}
+    spm_units: *three_returns
+    households:
+      a: {members: [mother, child, adult], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      c: {members: [mother_c, child_c, adult_c], state_code: {2026: LA}}
+  output:
+    # 12 x 22 x $31.50 in the first two homes. In the third the adult enters
+    # false and has no work, below 20 hours.
+    la_ccap: [8_316, 8_316, 0]
+
+- name: The same homes in the other order.
+  period: 2026
+  input:
+    people:
+      mother_c: *filer
+      child_c: *both
+      adult_c: *entered_false
+      mother_b: *not_studying
+      child_b: *four
+      mother: *filer
+      child: *both
+      adult: *college
+    tax_units: &three_returns_reversed
+      c: {members: [mother_c, child_c, adult_c]}
+      b: {members: [mother_b, child_b]}
+      a: {members: [mother, child, adult]}
+    marital_units:
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+      h: {members: [adult_c]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [adult]}
+    spm_units: *three_returns_reversed
+    households:
+      c: {members: [mother_c, child_c, adult_c], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      a: {members: [mother, child, adult], state_code: {2026: LA}}
+  output:
+    # $0, $8,316 and $8,316, as above.
+    la_ccap: [0, 8_316, 8_316]
+
+# LAC 28:CLXV.103 counts children under 18, so a grown child is outside the
+# household. $56,760 / 12 = $4,730 is above the limits for two, $4,614 in
+# January 2026 and $4,727 from February. The third home has no income and no
+# fee: 12 x 22 x $31.50 = $8,316.
+- name: A daughter in college adds nobody beside another home's student entry.
+  period: 2026
+  input:
+    people:
+      mother: &paid_mother {<<: *paid, age: {2026: 43}}
+      child: *four
+      daughter_20: &in_college {age: {2026: 20}, is_full_time_college_student: {2026: true}}
+      mother_b: *not_studying
+      child_b: *four
+      mother_c: &student_mother {person_id: {2026: 1}, age: {2026: 30}, is_full_time_college_student: {2026: true}}
+      child_c: *four
+    tax_units: &college_returns
+      a: {members: [mother, child, daughter_20]}
+      b: {members: [mother_b, child_b]}
+      c: {members: [mother_c, child_c]}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [daughter_20]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+    spm_units: *college_returns
+    households:
+      a: {members: [mother, child, daughter_20], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      c: {members: [mother_c, child_c], state_code: {2026: LA}}
+  output:
+    la_ccap: [0, 8_316, 8_316]
+
+- name: The same homes with the daughter in college last.
+  period: 2026
+  input:
+    people:
+      mother_c: *student_mother
+      child_c: *four
+      mother_b: *not_studying
+      child_b: *four
+      mother: *paid_mother
+      child: *four
+      daughter_20: *in_college
+    tax_units: &college_returns_reversed
+      c: {members: [mother_c, child_c]}
+      b: {members: [mother_b, child_b]}
+      a: {members: [mother, child, daughter_20]}
+    marital_units:
+      f: {members: [mother_c]}
+      g: {members: [child_c]}
+      d: {members: [mother_b]}
+      e: {members: [child_b]}
+      a: {members: [mother]}
+      b: {members: [child]}
+      c: {members: [daughter_20]}
+    spm_units: *college_returns_reversed
+    households:
+      c: {members: [mother_c, child_c], state_code: {2026: LA}}
+      b: {members: [mother_b, child_b], state_code: {2026: LA}}
+      a: {members: [mother, child, daughter_20], state_code: {2026: LA}}
+  output:
+    la_ccap: [8_316, 8_316, 0]
+
+- name: The home with the daughter in college alone, without a student entry.
+  period: 2026
+  input:
+    <<: *partner_home
+    people: {mother: *paid_mother, child: *four, adult: *in_college}
+  output:
+    la_ccap: 0
+
+- name: The mother enters that she does not study, and the daughter is 23.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: &not_a_student {<<: *paid_mother, is_full_time_student: {2026: false}}
+      child: *four
+      adult: {<<: *in_college, age: {2026: 23}}
+  output:
+    la_ccap: 0
+
+- name: At 24 the other adult is a possible partner, who studies.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      mother: *not_a_student
+      child: *four
+      adult: {<<: *in_college, age: {2026: 24}}
+  output:
+    # $4,730 is below the limits for three. 264 x $31.50 less 22 x ($3 + 11 x $2).
+    la_ccap: 7_766

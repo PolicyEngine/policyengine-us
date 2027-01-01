@@ -1,0 +1,337 @@
+# Florida Statutes 414.095(2), (10) and 414.0252(8), (11).
+# Rent of $8,400 / 12 = $700 puts the family in the highest shelter tier.
+- name: An 18-year-old student parent with a child count in 2012
+  period: 2012-04
+  input: &counted_family
+    people:
+      student: &parent
+        age: {2012: 18, 2019: 18, 2026: 18}
+        is_in_secondary_school: {2012: true, 2019: true, 2026: true}
+        is_full_time_student: {2012: true, 2019: true, 2026: true}
+        pre_subsidy_rent: {2012: 8_400, 2019: 8_400, 2026: 8_400}
+        own_children_in_household: {2012: 1, 2019: 1, 2026: 1}
+      child: &six
+        age: {2012: 6, 2019: 6, 2026: 6}
+        is_full_time_student: {2012: false, 2019: false, 2026: false}
+    tax_units: &pair {unit: {members: [student, child]}}
+    spm_units: *pair
+    households:
+      home: {members: [student, child], state_code: {2012: FL, 2019: FL, 2026: FL}}
+  output:
+    fl_tca: 241  # The count shows a parent. Two people, $241 - $0.
+
+- name: The same student parent in 2019
+  period: 2019-04
+  input: *counted_family
+  output:
+    fl_tca: 241  # Two people, $241 - $0.
+
+- name: A child count shows a parent despite a 12-year age gap
+  period: 2026-04
+  input: *counted_family
+  output:
+    fl_tca: 241  # Two people, $241 - $0.
+
+- name: The child also names the student as a parent
+  period: 2026-04
+  input:
+    <<: *counted_family
+    people:
+      student: {<<: *parent, person_id: {2026: 1}}
+      child: {<<: *six, parent_1_id: {2026: 1}}
+  output:
+    fl_tca: 241  # One parent and child counted once, $241 - $0.
+
+- name: An 18-year-old student cares for a younger brother
+  period: 2026-04
+  input: &siblings
+    <<: *counted_family
+    people:
+      student: &adult
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        pre_subsidy_rent: {2026: 8_400}
+      child: &eight {age: {2026: 8}, is_full_time_student: {2026: false}}
+  output:
+    fl_tca: 241  # Adult caretaker and brother, $241 - $0.
+
+- name: An unrelated child and student explicitly outside the filing unit
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: {<<: *adult, fl_tca_is_in_filing_unit: false}
+      child: {<<: *eight, fl_tca_is_in_filing_unit: false}
+  output:
+    fl_tca: 0  # No filing unit members, $0.
+
+- name: A child count shows a 17-year-old parent of a five-year-old
+  period: 2026-04
+  input:
+    <<: *counted_family
+    people:
+      student: {<<: *parent, age: {2026: 17}}
+      child: {age: {2026: 5}, is_full_time_student: {2026: false}}
+  output:
+    fl_tca: 241  # Parent and child despite a 12-year gap, $241 - $0.
+
+- name: A 17-year-old parent and a four-year-old already meet the age gap
+  period: 2026-04
+  input:
+    <<: *counted_family
+    people:
+      student: {<<: *parent, age: {2026: 17}}
+      child: {age: {2026: 4}, is_full_time_student: {2026: false}}
+  output:
+    fl_tca: 241  # 17 - 4 = 13 years, two people, $241 - $0.
+
+- name: A 17-year-old student and younger brother
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: &teen {<<: *adult, age: {2026: 17}}
+      child: *eight
+  output:
+    fl_tca: 0  # No adult or parent, $0.
+
+- name: A student turns 18 in April and cares for a younger brother
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student:
+        <<: *teen
+        age: {2026: 17}
+        monthly_age: {2026-03: 17, 2026-04: 18}
+      child: *eight
+  output:
+    fl_tca:
+      2026-03: 0  # No adult in March, $0.
+      2026-04: 241  # Adult in April, two people, $241 - $0.
+
+- name: Twin students aged 18 alone
+  period: 2026-04
+  input:
+    <<: *siblings
+    people: {student: *adult, child: *adult}
+  output:
+    fl_tca: 0  # Neither lives with a child under 18, $0.
+
+- name: An 18-year-old student alone
+  period: 2026-04
+  input:
+    people: {student: *adult}
+    tax_units: {unit: {members: [student]}}
+    spm_units: {unit: {members: [student]}}
+    households: {home: {members: [student], state_code: {2026: FL}}}
+  output:
+    fl_tca: 0  # No other child, $0.
+
+- name: Two children alone aged ten and eight
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: &ten {age: {2026: 10}, is_full_time_student: {2026: false}}
+      child: *eight
+  output:
+    fl_tca: 0  # Neither a parent nor an adult, $0.
+
+- name: The adult student caretaker receives SSI
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: {<<: *adult, receives_ssi: true}
+      child: {<<: *eight, receives_ssi: false}
+  output:
+    fl_tca: 180  # SSI excludes the caretaker from payment. One person, $180 - $0.
+
+- name: Only the counted parent and adult sibling qualify in separate homes
+  period: 2026-04
+  input:
+    people:
+      older: *ten
+      younger: *eight
+      parent: *parent
+      child: *six
+      teen: *teen
+      brother: *eight
+      adult: *adult
+      sibling: *eight
+    tax_units: &forward
+      a: &children {members: [older, younger]}
+      b: &family {members: [parent, child]}
+      c: &minors {members: [teen, brother]}
+      d: &relatives {members: [adult, sibling]}
+    spm_units: *forward
+    households:
+      a: &home_a {<<: *children, state_code: {2026: FL}}
+      b: &home_b {<<: *family, state_code: {2026: FL}}
+      c: &home_c {<<: *minors, state_code: {2026: FL}}
+      d: &home_d {<<: *relatives, state_code: {2026: FL}}
+  output:
+    fl_tca: [0, 241, 0, 241]  # Homes b and d get $241 - $0. No caretaker in a or c.
+
+- name: Reversing the homes keeps each caretaker in the same family
+  period: 2026-04
+  input:
+    people:
+      adult: *adult
+      sibling: *eight
+      teen: *teen
+      brother: *eight
+      parent: *parent
+      child: *six
+      older: *ten
+      younger: *eight
+    tax_units: &reverse
+      d: *relatives
+      c: *minors
+      b: *family
+      a: *children
+    spm_units: *reverse
+    households: {d: *home_d, c: *home_c, b: *home_b, a: *home_a}
+  output:
+    fl_tca: [241, 0, 241, 0]  # Homes d and b get $241 - $0. No caretaker in c or a.
+
+- name: An 18-year-old student and an unrelated child
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: *adult
+      child: &unrelated {<<: *eight, is_related_to_head_or_spouse: {2026: false}}
+  output:
+    fl_tca: 0  # Section 414.0252(11) asks for a relative. Nobody to pay for, $0.
+
+- name: An 18-year-old student and a child entered as related
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: *adult
+      child: {<<: *eight, is_related_to_head_or_spouse: {2026: true}}
+  output:
+    fl_tca: 241  # Adult caretaker and relative, $241 - $0.
+
+- name: An 18-year-old student and an unrelated student of 17
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: *adult
+      child: {<<: *teen, is_related_to_head_or_spouse: {2026: false}}
+  output:
+    fl_tca: 0  # Two unrelated students, $0.
+
+- name: An 18-year-old student on SSI and an unrelated child
+  period: 2026-04
+  input:
+    <<: *siblings
+    people:
+      student: {<<: *adult, receives_ssi: true}
+      child: {<<: *unrelated, receives_ssi: false}
+  output:
+    fl_tca: 0  # No relative at home for the child, $0.
+
+- name: An unrelated child in the first home changes no other home
+  period: 2026-04
+  input:
+    people:
+      roommate: *adult
+      guest: *unrelated
+      adult: *adult
+      sibling: *eight
+      mother: &young_mother {<<: *parent, age: {2026: 17}}
+      baby: &five {age: {2026: 5}, is_full_time_student: {2026: false}}
+    tax_units: &unrelated_first
+      a: &guests {members: [roommate, guest]}
+      b: &related_pair {members: [adult, sibling]}
+      c: &counted_pair {members: [mother, baby]}
+    spm_units: *unrelated_first
+    households:
+      a: &guests_home {<<: *guests, state_code: {2026: FL}}
+      b: &related_home {<<: *related_pair, state_code: {2026: FL}}
+      c: &counted_home {<<: *counted_pair, state_code: {2026: FL}}
+  output:
+    fl_tca: [0, 241, 241]  # $0 for unrelated people. Homes b and c get $241 - $0.
+
+- name: An unrelated child in the last home changes no other home
+  period: 2026-04
+  input:
+    people:
+      mother: *young_mother
+      baby: *five
+      adult: *adult
+      sibling: *eight
+      roommate: *adult
+      guest: *unrelated
+    tax_units: &unrelated_last
+      c: *counted_pair
+      b: *related_pair
+      a: *guests
+    spm_units: *unrelated_last
+    households: {c: *counted_home, b: *related_home, a: *guests_home}
+  output:
+    fl_tca: [241, 241, 0]  # Homes c and b get $241 - $0. $0 for unrelated people.
+
+- name: Unmarried students heading separate tax units have no caretaker relative
+  period: 2026-04
+  input:
+    people: &couple
+      older: &older_student {<<: *adult, is_related_to_head_or_spouse: {2026: true}}
+      partner: &partner
+        age: {2026: 17}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        is_related_to_head_or_spouse: {2026: true}
+        is_unmarried_partner_of_household_head: {2026: true}
+    tax_units: &separate_returns
+      first: {members: [older]}
+      second: &partner_return {members: [partner]}
+    spm_units:
+      couple: &partners {members: [older, partner]}
+    households:
+      couple: &partners_home {<<: *partners, state_code: {2026: FL}}
+  output:
+    fl_tca: 0  # Section 414.0252(11) requires kinship by blood or marriage.
+
+- name: Unmarried students live with the older student's younger brother
+  period: 2026-04
+  input:
+    people: {<<: *couple, brother: *eight}
+    tax_units:
+      first: {members: [older, brother]}
+      second: *partner_return
+    spm_units:
+      family: &three {members: [older, partner, brother]}
+    households:
+      family: {<<: *three, state_code: {2026: FL}}
+  output:
+    fl_tca: 303  # The brother qualifies. Section 414.095(10), tier I for three, $303 - $0.
+
+- name: Unmarried students in the first home do not affect siblings in the second
+  period: 2026-04
+  input:
+    people: {older: *older_student, partner: *partner, adult: *adult, sibling: *eight}
+    tax_units: {<<: *separate_returns, siblings: *related_pair}
+    spm_units: {couple: *partners, siblings: *related_pair}
+    households: {couple: *partners_home, siblings: *related_home}
+  output:
+    fl_tca: [0, 241]  # Only the siblings qualify. Tier I for two, $241 - $0.
+
+- name: Unmarried students in the second home do not affect siblings in the first
+  period: 2026-04
+  input:
+    people: {adult: *adult, sibling: *eight, older: *older_student, partner: *partner}
+    tax_units:
+      siblings: *related_pair
+      first: {members: [older]}
+      second: *partner_return
+    spm_units: {siblings: *related_pair, couple: *partners}
+    households: {siblings: *related_home, couple: *partners_home}
+  output:
+    fl_tca: [241, 0]  # Tier I for the siblings, $241 - $0. No relative in the couple.

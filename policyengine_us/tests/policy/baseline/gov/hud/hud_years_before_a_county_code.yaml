@@ -1,0 +1,300 @@
+# HUD Section 8 AMI and one-person limits use the year's county row.
+# Under 24 CFR 982.505(b), subtract 30% of $12,000 = $3,600 from
+# the smaller of gross rent and the payment standard.
+- name: Western Connecticut uses its towns' rents and its own 2025 limits
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &tenant
+    age: 30
+    employment_income: 12_000
+    pre_subsidy_rent: 18_000
+    bedrooms: 1
+    state_code: CT
+    county_fips: "09190"
+  output:
+    # $1,880 x 12 exceeds $18,000, so aid is $18,000 - $3,600.
+    hud_fair_market_rent: 22_560.0000
+    ami: 148_900.0000
+    hud_extremely_low_income_limit: 31_300.0000
+    hud_very_low_income_limit: 52_150.0000
+    hud_low_income_limit: 75_500.0000
+    housing_assistance: 14_400.0000
+
+- name: Capitol Region uses its towns' rents and its own 2025 limits
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, county_fips: "09110"}
+  output:
+    # $1,306 x 12 = $15,672, less $3,600.
+    hud_fair_market_rent: 15_672.0000
+    ami: 126_600.0000
+    hud_extremely_low_income_limit: 26_600.0000
+    hud_very_low_income_limit: 44_350.0000
+    hud_low_income_limit: 70_950.0000
+    housing_assistance: 12_072.0000
+
+- name: Greater Bridgeport uses its own towns within Fairfield County
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, county_fips: "09120", pre_subsidy_rent: 24_000}
+  output:
+    # $1,572 x 12 = $18,864, less $3,600.
+    hud_fair_market_rent: 18_864.0000
+    ami: 148_900.0000
+    hud_extremely_low_income_limit: 26_850.0000
+    hud_very_low_income_limit: 44_750.0000
+    hud_low_income_limit: 71_650.0000
+    housing_assistance: 15_264.0000
+
+- name: Capitol Region uses Hartford County limits in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, county_fips: "09110"}
+  output:
+    # $1,319 x 12 = $15,828, less $3,600.
+    hud_fair_market_rent: 15_828.0000
+    ami: 121_800.0000
+    hud_extremely_low_income_limit: 25_600.0000
+    hud_very_low_income_limit: 42_650.0000
+    hud_low_income_limit: 68_250.0000
+    housing_assistance: 12_228.0000
+
+- name: Western Connecticut uses Fairfield County limits in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *tenant
+  output:
+    # $1,825 x 12 exceeds $18,000, so aid is $18,000 - $3,600.
+    hud_fair_market_rent: 21_900.0000
+    ami: 147_700.0000
+    hud_extremely_low_income_limit: 31_050.0000
+    hud_very_low_income_limit: 51_700.0000
+    hud_low_income_limit: 72_550.0000
+    housing_assistance: 14_400.0000
+
+- name: Chugach uses Valdez-Cordova in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &chugach {<<: *tenant, state_code: AK, county_fips: "02063"}
+  output:
+    # $987 x 12 = $11,844, less $3,600.
+    hud_fair_market_rent: 11_844.0000
+    ami: 110_200.0000
+    hud_extremely_low_income_limit: 23_150.0000
+    hud_very_low_income_limit: 38_600.0000
+    hud_low_income_limit: 61_750.0000
+    housing_assistance: 8_244.0000
+
+- name: Copper River uses Valdez-Cordova in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: {<<: *chugach, county_fips: "02066"}
+  output:
+    # $983 x 12 = $11,796, less $3,600.
+    hud_fair_market_rent: 11_796.0000
+    ami: 103_500.0000
+    hud_extremely_low_income_limit: 22_550.0000
+    hud_very_low_income_limit: 37_550.0000
+    hud_low_income_limit: 55_950.0000
+    housing_assistance: 8_196.0000
+
+- name: Chugach uses Valdez-Cordova in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *chugach
+  output:
+    # $1,090 x 12 = $13,080, less $3,600.
+    hud_fair_market_rent: 13_080.0000
+    ami: 113_200.0000
+    hud_extremely_low_income_limit: 23_700.0000
+    hud_very_low_income_limit: 39_500.0000
+    hud_low_income_limit: 54_950.0000
+    housing_assistance: 9_480.0000
+
+- name: Chugach uses Valdez-Cordova in the split year
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *chugach
+  output:
+    # $924 x 12 = $11,088, less $3,600.
+    hud_fair_market_rent: 11_088.0000
+    ami: 106_200.0000
+    hud_extremely_low_income_limit: 21_950.0000
+    hud_very_low_income_limit: 36_600.0000
+    hud_low_income_limit: 52_850.0000
+    housing_assistance: 7_488.0000
+
+- name: Kusilvak uses Wade Hampton in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: {<<: *chugach, county_fips: "02158"}
+  output:
+    # $760 x 12 = $9,120, less $3,600.
+    hud_fair_market_rent: 9_120.0000
+    ami: 43_400.0000
+    hud_extremely_low_income_limit: 16_450.0000
+    hud_very_low_income_limit: 27_450.0000
+    hud_low_income_limit: 43_900.0000
+    housing_assistance: 5_520.0000
+
+- name: Oglala Lakota uses Shannon in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, state_code: SD, county_fips: "46102"}
+  output:
+    # $485 x 12 = $5,820, less $3,600.
+    hud_fair_market_rent: 5_820.0000
+    ami: 27_300.0000
+    hud_extremely_low_income_limit: 13_250.0000
+    hud_very_low_income_limit: 22_050.0000
+    hud_low_income_limit: 35_250.0000
+    housing_assistance: 2_220.0000
+
+- name: Hartford County's one-person low income limit is inclusive
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, county_fips: "09110", employment_income: 68_250}
+  output:
+    # $68,250 <= $68,250.
+    is_eligible_for_housing_assistance: true
+
+- name: One cent above Hartford County's limit is ineligible
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, county_fips: "09110", employment_income: 68_250.01}
+  output:
+    # $68,250.01 > $68,250.
+    is_eligible_for_housing_assistance: false
+
+- name: Western Connecticut keeps its first published rents
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *tenant
+  output:
+    # $2,100 x 12.
+    hud_fair_market_rent: 25_200.0000
+
+- name: Chugach keeps its first published rents and AMI
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *chugach
+  output:
+    # $974 x 12 and the 2023 Chugach AMI.
+    hud_fair_market_rent: 11_688.0000
+    ami: 111_800.0000
+
+- name: Valdez-Cordova retains its own row
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {<<: *chugach, county_fips: "02261"}
+  output:
+    # $987 x 12.
+    hud_fair_market_rent: 11_844.0000
+
+- name: Fairfield County retains its last listed rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &fairfield {<<: *tenant, county_fips: "09001"}
+  output:
+    # $1,880 x 12.
+    hud_fair_market_rent: 22_560.0000
+
+- name: Fairfield County carries its last listed values forward
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *fairfield
+  output:
+    # 2025 rent of $1,880 x 12 and 2024 AMI.
+    hud_fair_market_rent: 22_560.0000
+    ami: 147_700.0000
+
+- name: Franklin County Ohio retains its own values
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &ohio {<<: *tenant, state_code: OH, county_fips: "39049"}
+  output:
+    # $829 x 12 = $9,948, less $3,600.
+    hud_fair_market_rent: 9_948.0000
+    ami: 96_100.0000
+    housing_assistance: 6_348.0000
+
+- name: Unknown county has no matching HUD rows
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {<<: *ohio, county_fips: "99999"}
+  output:
+    # No match gives $0 for both lookups.
+    hud_fair_market_rent: 0.0000
+    ami: 0.0000
+
+- name: Blank county has no matching HUD rows
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {<<: *ohio, county_fips: ""}
+  output:
+    # No match gives $0 for both lookups.
+    hud_fair_market_rent: 0.0000
+    ami: 0.0000
+
+- name: Chugach and Franklin County tenants calculate independently
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &person {age: 30, employment_income: 12_000, pre_subsidy_rent: 18_000}
+      b: *person
+    spm_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    households:
+      a: {members: [a], state_code: AK, county_fips: "02063", bedrooms: 1}
+      b: {members: [b], state_code: OH, county_fips: "39049", bedrooms: 1}
+  output:
+    # $987 and $829 x 12, each less its tenant's $3,600.
+    hud_fair_market_rent: [11_844.0000, 9_948.0000]
+    housing_assistance: [8_244.0000, 6_348.0000]
+
+- name: Franklin County and Chugach tenants calculate independently in reverse
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *person
+      b: *person
+    spm_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    households:
+      a: {members: [a], state_code: OH, county_fips: "39049", bedrooms: 1}
+      b: {members: [b], state_code: AK, county_fips: "02063", bedrooms: 1}
+  output:
+    # $829 and $987 x 12, each less its tenant's $3,600.
+    hud_fair_market_rent: [9_948.0000, 11_844.0000]
+    housing_assistance: [6_348.0000, 8_244.0000]
+
+- name: Western Connecticut before the tables uses 2017
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *tenant
+  output:
+    # $1,103 x 12 and Fairfield County's 2017 AMI.
+    hud_fair_market_rent: 13_236.0000
+    ami: 114_700.0000
+
+- name: Western Connecticut tenant enters the lower town rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, pre_subsidy_rent: 24_000, hud_fair_market_rent: 14_628}
+  output:
+    # Towns 08210 and 52630 have $1,219 x 12 = $14,628, less $3,600.
+    housing_assistance: 11_028.0000
+
+- name: Western Connecticut tenant without a town rent gets the regional median
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *tenant, pre_subsidy_rent: 24_000}
+  output:
+    # Two towns at $1,219, eight at $1,880 and eight at $2,172.
+    # $1,880 x 12 - $3,600 exceeds the two lower towns' aid by $7,932.
+    hud_fair_market_rent: 22_560.0000
+    housing_assistance: 18_960.0000

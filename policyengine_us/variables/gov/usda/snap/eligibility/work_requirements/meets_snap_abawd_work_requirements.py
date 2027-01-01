@@ -1,5 +1,70 @@
+from policyengine_core.periods import instant
+
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.is_in_snap_abawd_waived_area import (
+    in_listed_abawd_waiver_area,
+)
+
+
+def months_used_without_an_entry(person, year, parameters):
+    """Countable months used before January where the law settles them, else -1.
+
+    A month in which the time limit doesn't apply to a person never counts
+    (7 CFR 273.24(b)(1)). So somebody outside the limit in January who comes
+    under it later in the year has used none: P.L. 119-21 raised the age and
+    ended exemptions, a child grew too old, or an area waiver ended. Where a
+    waiver ended in the last three months of the year before, at most the
+    months since then are used.
+
+    Three exemptions in January settle nothing about the months before it:
+    - An age that the limit still covered in October, by the ages in force
+      then: through 52 from October 2023, through 54 from October 2024. So
+      somebody who turned 53 or 55 in the next January can have used three.
+    - One from work registration (7 U.S.C. 2015(o)(3)(D)), such as unemployment
+      pay, comes and goes, unless a child at home exempted the person anyway.
+    - Alaska's exemption window (7 U.S.C. 2015(o)(7)) opened after P.L. 119-21
+      had covered most adults in it from August to October 2025.
+    """
+    january = year.first_month
+    in_window = person("is_snap_abawd_in_good_faith_exemption_window", january)
+    in_waived_area = person("is_in_snap_abawd_waived_area", january)
+
+    def has_age_exemption(month, age):
+        p = parameters(month).gov.usda.snap.work_requirements.abawd
+        return p.age_threshold.exempted.calc(age) > 0
+
+    # One age holds for the year, so in October the person was a year younger.
+    age = person("age_in_month", january)
+    october = january.offset(-3, "month")
+    exempt_age = has_age_exemption(january, age)
+    has_exempt_age = exempt_age & has_age_exemption(october, age - 1)
+    # A child, veteran status and homelessness exempted the person then too.
+    child_at_home = person("has_snap_abawd_household_child", january)
+    only_age = exempt_age & ~(
+        child_at_home
+        | person("is_veteran", january)
+        | person.household("is_homeless", january)
+    )
+    registration_exempt = person("is_snap_work_registration_exempt_non_age", january)
+    unsettled = (
+        (in_window | (registration_exempt & ~child_at_home) | only_age)
+        & ~in_waived_area
+        & ~has_exempt_age
+    )
+    is_subject = person("is_subject_to_snap_abawd", january)
+    used = where(is_subject | unsettled, -1, 0)
+    state_code = person.household("state_code_str", year)
+    county = person.household("county_str", year)
+    # From October to December: the latest month with a waiver decides.
+    for months_since in (2, 1, 0):
+        month = january.offset(-1 - months_since, "month")
+        # The lists of waived areas start in January 2018.
+        listed = max(month.start, instant("2018-01-01"))
+        abawd = parameters(listed).gov.usda.snap.work_requirements.abawd
+        was_waived = in_listed_abawd_waiver_area(abawd, state_code, county)
+        used = where(was_waived & (used != 0), months_since, used)
+    return used
 
 
 def has_countable_months_left(person, period, parameters):
@@ -21,12 +86,13 @@ def has_countable_months_left(person, period, parameters):
         months = months[suspended[-1] + 1 :]
         known = np.ones(person.count, dtype=bool)
         used = np.zeros(person.count)
-    elif has_input_for_period(person.simulation, name, year):
-        entry = person(name, year)
-        known = entry >= 0
-        used = where(known, entry, 0)
     else:
-        return False
+        used = months_used_without_an_entry(person, year, parameters)
+        if has_input_for_period(person.simulation, name, year):
+            entry = person(name, year)
+            used = where(entry >= 0, entry, used)
+        known = used >= 0
+        used = max_(used, 0)
     if not known.any():
         return False
     # From January upward: each month then finds the earlier ones stored.
@@ -46,7 +112,10 @@ class meets_snap_abawd_work_requirements(Variable):
         "7 CFR 273.24(b), snap_abawd_countable_months_used gives the count "
         "before January in the State's 36-month period. The model adds "
         "countable months of SNAP receipt earlier in the year. A blank or "
-        "-1 assumes all three months are used. In July 2023 the count "
+        "-1 assumes all three months are used, except for somebody whom the "
+        "limit didn't cover in January or whose area waiver ended in the "
+        "three months before (see snap_abawd_countable_months_used). In July "
+        "2023 the count "
         "starts at zero for everyone under P.L. 116-127, section 2301(b). "
         "The work test compares average weekly hours "
         "(worked plus work program) times 52 / 12 with 80 hours a month, the "

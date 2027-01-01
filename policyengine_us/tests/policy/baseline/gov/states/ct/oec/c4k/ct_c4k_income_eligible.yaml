@@ -452,3 +452,63 @@
   output:
     # $153,091 / 12 rounds to $12,757.58. 85% rounds to $10,843.94.
     ct_c4k_income_eligible: {"2026-01": true, "2026-02": false}
+
+- name: October 2023 initial and continuing limits for four people
+  period: 2023
+  input:
+    people:
+      new: {age: {"2023": 35}}
+      continuing: {age: {"2023": 35}, is_enrolled_in_ccdf: {"2023": true}}
+    spm_units:
+      a:
+        members: [new]
+        spm_unit_size: 4
+        ct_c4k_countable_income: {"2023-10": 6659.19, "2023-11": 6659.20, "2023-12": 6659.21}
+      b:
+        members: [continuing]
+        spm_unit_size: 4
+        ct_c4k_countable_income: {"2023-10": 7214.13, "2023-11": 7214.14, "2023-12": 7214.15}
+    households:
+      a: {members: [new], state_code: {"2023": CT}}
+      b: {members: [continuing], state_code: {"2023": CT}}
+  output:
+    ct_c4k_smi: {"2023-09": [127443, 127443], "2023-10": [133184, 133184]}
+    # $11,098.67 monthly × 60% gives an exclusive $6,659.20.
+    # Under § 17b-749-05(a), continuing income must be below 65% of
+    # $11,098.67, or $7,214.14 a month.
+    ct_c4k_income_eligible:
+      "2023-10": [true, true]
+      "2023-11": [false, false]
+      "2023-12": [false, false]
+
+- name: Continuing ceiling changes from strict to inclusive in October 2024
+  period: 2024
+  input:
+    people:
+      below: {age: 35, is_enrolled_in_ccdf: true}
+      exact: {age: 35, is_enrolled_in_ccdf: true}
+      above: {age: 35, is_enrolled_in_ccdf: true}
+    spm_units:
+      a:
+        members: [below]
+        spm_unit_size: 4
+        ct_c4k_countable_income: {"2024-09": 7214.13, "2024-10": 10331.25}
+      b:
+        members: [exact]
+        spm_unit_size: 4
+        ct_c4k_countable_income: {"2024-09": 7214.14, "2024-10": 10331.26}
+      c:
+        members: [above]
+        spm_unit_size: 4
+        ct_c4k_countable_income: {"2024-09": 7214.15, "2024-10": 10331.27}
+    households:
+      a: {members: [below], state_code: CT}
+      b: {members: [exact], state_code: CT}
+      c: {members: [above], state_code: CT}
+  output:
+    # September excludes equality at 65% of $11,098.67 = $7,214.14.
+    # October includes equality at 85% of ($145,853 / 12 rounded to
+    # $12,154.42) = $10,331.26.
+    ct_c4k_income_eligible:
+      "2024-09": [true, false, false]
+      "2024-10": [true, true, false]
