@@ -1,5 +1,5 @@
 # 55 Pa. Code §§ 183.2, 183.12, 183.22, 183.31, 183.91 and 183.94.
-# Philadelphia is in county group 2. All outputs are annual grants.
+# Philadelphia is in county group 2. Every tanf output is an annual grant.
 - name: Ten weeks of unemployment starting in May
   period: 2026
   input: &three
