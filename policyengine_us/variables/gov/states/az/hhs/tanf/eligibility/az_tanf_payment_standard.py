@@ -13,10 +13,8 @@ class az_tanf_payment_standard(Variable):
     )
     defined_for = StateCode.AZ
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep fractional dollars until the final grant is floored.
-        self.dtype = np.float64
+    # Keep fractional dollars until the final grant is floored.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         annual = spm_unit("az_tanf_fpg_baseline", period.this_year).astype(np.float64)

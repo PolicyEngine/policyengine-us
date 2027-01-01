@@ -20,3 +20,25 @@
     state_code: MA
   output:
     ma_part_a_agi: 1_000
+
+- name: A dependent's short-term loss and collectibles stay out of Part A
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: 4_000
+        long_term_capital_gains: -6_000
+        dividend_income: 3_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -1_000
+        long_term_capital_gains_on_collectibles: 4_000
+    household:
+      state_code: MA
+  output:
+    # $7,000 less $4,000 of short-term gains and $2,000 of dividends.
+    ma_part_a_agi: 1_000

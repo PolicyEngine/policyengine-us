@@ -135,7 +135,9 @@ def calculator_output(person, period, parameters, output):
         # supplied source valuation used for baseline survivor recovery.
         through = max(
             year + 1,
-            int(record.valuation_month[:4]) if record.valuation_month else year,
+            month_number(record.valuation_month) // 12
+            if record.valuation_month
+            else year,
         )
         events = read_parameter_events(parameters, through)
         earnings, before_fra, lower, higher = {}, {}, {}, {}

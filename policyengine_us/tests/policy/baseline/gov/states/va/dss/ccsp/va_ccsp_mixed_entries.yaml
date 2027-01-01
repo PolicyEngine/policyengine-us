@@ -123,3 +123,59 @@
     # $3,500 passes and is 1.6267 times $25,820 / 12, a $60 copayment:
     # 20 x $30 - $60 = $540. $8,000 fails. The other family gets 20 x $30 = $600.
     va_ccsp: {2024-12: [540, 600, 0, 600]}
+
+- name: Income at the ordinary limit passes beside another family's entry.
+  period: 2024
+  input:
+    people:
+      entered: {age: 35, employment_income: 60_000}
+      child1: &child24 {age: 8, is_tax_unit_dependent: true}
+      at_limit: {age: 35, employment_income: 37_814}
+      child2: *child24
+      cent_above: {age: 35, employment_income: 37_814.01}
+      child3: *child24
+    tax_units:
+      entered: {members: [entered, child1]}
+      at_limit: {members: [at_limit, child2]}
+      cent_above: {members: [cent_above, child3]}
+    spm_units:
+      entered: &entered24 {members: [entered, child1], va_ccsp_countable_income: {2024-01: 3_000}}
+      at_limit: {members: [at_limit, child2]}
+      cent_above: {members: [cent_above, child3]}
+    households:
+      entered: &arlington24 {members: [entered, child1], state_code: VA, county: ARLINGTON_COUNTY_VA}
+      at_limit: {<<: *arlington24, members: [at_limit, child2]}
+      cent_above: {<<: *arlington24, members: [cent_above, child3]}
+  output:
+    # $20,440 x 185% = $37,814 a year. The entry of $3,000 is $36,000 a year.
+    # In February nobody has an entry, and $60,000 fails.
+    va_ccsp_income_eligible:
+      2024-01: [true, true, false]
+      2024-02: [false, true, false]
+
+- name: The same three families in the other order.
+  period: 2024
+  input:
+    people:
+      cent_above: {age: 35, employment_income: 37_814.01}
+      child3: *child24
+      at_limit: {age: 35, employment_income: 37_814}
+      child2: *child24
+      entered: {age: 35, employment_income: 60_000}
+      child1: *child24
+    tax_units:
+      cent_above: {members: [cent_above, child3]}
+      at_limit: {members: [at_limit, child2]}
+      entered: {members: [entered, child1]}
+    spm_units:
+      cent_above: {members: [cent_above, child3]}
+      at_limit: {members: [at_limit, child2]}
+      entered: *entered24
+    households:
+      cent_above: {<<: *arlington24, members: [cent_above, child3]}
+      at_limit: {<<: *arlington24, members: [at_limit, child2]}
+      entered: *arlington24
+  output:
+    va_ccsp_income_eligible:
+      2024-01: [false, true, true]
+      2024-02: [false, true, false]

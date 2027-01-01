@@ -1,7 +1,18 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ms.dhs.ccpp.ms_ccpp_countable_earned_income import (
+    countable_earned_income,
     sum_monthly_income,
 )
+from policyengine_us.variables.gov.states.ms.dhs.ccpp.ms_ccpp_countable_military_retirement_income import (
+    family_member,
+)
+
+
+def monthly_income(spm_unit, period):
+    income = spm_unit("ms_ccpp_countable_income", period).astype(np.float64)
+    if has_input_for_period(spm_unit.simulation, "ms_ccpp_countable_income", period):
+        return np.rint(income * 100) / 100
+    return income
 
 
 class ms_ccpp_countable_income(Variable):
@@ -13,16 +24,52 @@ class ms_ccpp_countable_income(Variable):
     defined_for = StateCode.MS
     reference = "https://www.mdhs.ms.gov/wp-content/uploads/2026/01/CCPP-Policy-Manual_Final_1142025.pdf#page=28"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep annual cents through aggregation at the monthly period.
-        self.dtype = np.dtype(np.float64)
+    # Keep annual cents through aggregation at the monthly period.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.income
         earned = add(spm_unit, period, ["ms_ccpp_countable_earned_income"])
         unearned = add(spm_unit, period, p.countable_income.unearned_sources)
         return (earned + unearned).astype(np.float32)
+
+    def formula_2021_11_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ms.dhs.ccpp.income
+        person = spm_unit.members
+        # Before October the earned-income variable prorates in single
+        # precision. Recover cents from its sources unless it was overridden.
+        source = "ms_ccpp_countable_earned_income"
+        earned = person(source, period)
+        if not (
+            has_input_for_period(person.simulation, source, period)
+            or has_input_for_period(person.simulation, source, period.this_year)
+            or reform_changed_variable(
+                person.simulation.tax_benefit_system, source, period
+            )
+        ):
+            earned = countable_earned_income(
+                person, period, parameters, sum_monthly_income
+            )
+        personal = []
+        unit_sources = []
+        shared = []
+        for name in p.countable_income.unearned_sources:
+            population = spm_unit.simulation.get_variable_population(name)
+            if population.entity.key == person.entity.key:
+                personal.append(name)
+            elif population.entity.key == spm_unit.entity.key:
+                unit_sources.append(name)
+            else:
+                shared.append(name)
+        unearned = sum_monthly_income(person, period, personal)
+        member = family_member(person, period)
+        cents = MONTHS_IN_YEAR * 100
+        total = spm_unit.sum(where(member, np.rint((earned + unearned) * cents), 0))
+        if unit_sources:
+            total += np.rint(sum_monthly_income(spm_unit, period, unit_sources) * cents)
+        if shared:
+            total += np.rint(add(spm_unit, period, shared).astype(np.float64) * cents)
+        return total / cents
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.income
@@ -47,7 +94,8 @@ class ms_ccpp_countable_income(Variable):
             if person_sources
             else np.zeros(spm_unit.members.count, dtype=np.float64)
         )
-        total = spm_unit.sum(earned + person_unearned)
+        member = family_member(spm_unit.members, period)
+        total = spm_unit.sum(where(member, earned + person_unearned, 0))
         if unit_sources:
             total = total + sum_monthly_income(spm_unit, period, unit_sources)
         if other_sources:

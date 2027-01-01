@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.ccsp.income.va_ccsp_countable_income import (
     annual_caretaker_income,
+    annual_income_cents,
     monthly_income,
     stored_cents,
 )
@@ -146,6 +147,29 @@ class va_ccsp_income_eligible(Variable):
         )
 
         income_test_passed = countable_income <= income_limit
+        # 8VAC20-790-40(C)(1) includes equality. Only replace the ordinary
+        # locality comparison when that limit governs the application.
+        if period.start.year >= 2023:
+            local = (
+                ~enrolled
+                & ~is_fairfax_alexandria
+                & ~caretaker_family
+                & ~(has_young_child & (young_child_limit > initial_limit))
+            )
+            if np.any(local):
+                annual_fpg = spm_unit("va_ccsp_fpg", period.this_year)
+                limit_cents = np.rint(annual_fpg.astype(np.float64) * fpg_rate * 100)
+                # Pass the stored amount, where a unit without an entry has
+                # zero. A calculated month would count as an entry there.
+                income_cents = annual_income_cents(
+                    spm_unit,
+                    period,
+                    parameters,
+                    spm_unit("va_ccsp_countable_income", period),
+                )
+                income_test_passed = where(
+                    local, income_cents <= limit_cents, income_test_passed
+                )
 
         # Guidance Manual pp. 56–57 and 8VAC20-790-40(F)(3).
         initial_caretaker = caretaker_family & ~enrolled & ~has_young_child

@@ -83,7 +83,7 @@
       2027-01: false
 
 # The annual result uses January. In January 2025 the pre-P.L. 119-21 SNAP list still includes refugees, who are exempt
-# from the waiting period by status (7 CFR 273.4(a)(6)(ii)(B)) -> true. The SNAP list drops refugees from July 2025.
+# from the waiting period by status (7 CFR 273.4(a)(6)(ii)(B)) -> true. The model drops refugees from August 2025.
 - name: Case 5, a newly arrived refugee is eligible for 2025 because January precedes the SNAP narrowing.
   period: 2025
   input:
@@ -101,4 +101,6 @@
     ok_liheap_immigration_eligible: true
     is_snap_immigration_status_eligible:
       2025-01: true
-      2025-07: false
+      # P.L. 119-21 took effect July 4, 2025, and monthly status is read at month start.
+      2025-07: true
+      2025-08: false
