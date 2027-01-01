@@ -1,1 +1,0 @@
-Washington Working Connections Child Care now counts approved activity hours for a second parent claimed as a dependent. For an Adams County family with $36,000 in wages, a $12,000 child care bill and 150 approved hours a month for that parent, annual aid rises from $0 to $11,103 in 2026.
