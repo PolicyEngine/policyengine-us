@@ -1,0 +1,10 @@
+description: Utah allows nursing home residents to keep this amount for personal needs under Medicaid.
+values:
+  2026-01-01: 45
+metadata:
+  unit: currency-USD
+  period: month
+  label: Utah Medicaid nursing home personal needs allowance
+  reference:
+    - title: Utah Admin. Code R414-304-11(13)
+      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11

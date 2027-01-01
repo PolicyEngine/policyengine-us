@@ -1,0 +1,655 @@
+# At 200% of poverty the monthly federal and state ceilings are
+# 688 - 180.348 = 507.652 and 688 - 140.448 = 547.552.
+- name: An explicit refusal of enrollment excludes the modeled premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: &adult {state_code: CA, age: 35, employment_income: 31920, slcsp: 8256}
+    enrolls_in_aca_marketplace: false
+  output:
+    used_aca_ptc: 0
+    ca_premium_subsidy: 478.8
+    marketplace_net_premium: 0
+
+- name: Stored false also covers a blank row but an entered plan still counts
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &worker {age: 35, employment_income: 31920}
+      b: *worker
+      c: *worker
+    tax_units:
+      a: {members: [a], slcsp: 8256, enrolls_in_aca_marketplace: false}
+      b: {members: [b], slcsp: 8256}
+      c: {members: [c], slcsp: 8256, selected_marketplace_plan_premium_proxy: 5400}
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+      c: {members: [c], state_code: CA}
+  output:
+    used_aca_ptc: [0, 0, 5400]
+    ca_premium_subsidy: [478.8, 478.8, 0]
+    marketplace_net_premium: [0, 0, 0]
+
+- name: A free family policy leaves a California estimate and the Texas annual cap intact
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 31920}
+      b: *worker
+      c: *worker
+    tax_units:
+      a: {members: [a], slcsp: 8256, aca_ptc_coverage_family_premium: 0}
+      b: {members: [b], slcsp: 8256}
+      c: {members: [c], slcsp: 8256}
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+      c: {members: [c], state_code: TX}
+  output:
+    used_aca_ptc: [0, 6091.82, 0]
+    ca_premium_subsidy: [0, 478.8, 0]
+    marketplace_net_premium: [0, 2164.18, 8256]
+
+- name: A January quote leaves other premiums alone
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 31920}
+      b: *worker
+      c: *worker
+    tax_units:
+      a: {members: [a], slcsp: 8256, monthly_selected_marketplace_plan_premium_proxy: {2027-01: 300}}
+      b: {members: [b], slcsp: 8256}
+      c: {members: [c], slcsp: 8256}
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+      c: {members: [c], state_code: CA}
+  output:
+    used_aca_ptc: [5884.17, 6091.82, 6091.82]
+    ca_premium_subsidy: [438.9, 478.8, 478.8]
+    marketplace_net_premium: [1983.83, 2164.18, 2164.18]
+
+- name: A yearly quote leaves the other California estimate and both health costs intact
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    families: &separate_units
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    spm_units: *separate_units
+    marital_units: *separate_units
+    people:
+      a: {age: 35, employment_income: 31920}
+      b: *worker
+      c: *worker
+    tax_units:
+      a: {members: [a], slcsp: 8256, selected_marketplace_plan_premium_proxy: 5400}
+      b: {members: [b], slcsp: 8256}
+      c: {members: [c], slcsp: 8256}
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+      c: {members: [c], state_code: TX}
+  output:
+    used_aca_ptc: [5400, 6091.82, 0]
+    ca_premium_subsidy: [0, 478.8, 0]
+    marketplace_net_premium: [0, 2164.18, 0]
+    households:
+      b: {household_net_income: 25853.95}
+      c: {household_net_income: 27895.72}
+
+- name: A family premium below the federal ceiling
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    aca_ptc_coverage_family_premium: 5400
+  output:
+    used_aca_ptc: 5400
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Free family coverage every month
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    monthly_enrolled_coverage_family_premium: 0
+  output:
+    used_aca_ptc: 0
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Free silver coverage
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_benchmark_ratio: 0
+  output:
+    used_aca_ptc: 0
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Six months with 1800 dollars of family premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: &half {2027-01: 688, 2027-02: 688, 2027-03: 688, 2027-04: 688, 2027-05: 688, 2027-06: 688, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+    aca_ptc_coverage_family_premium: 1800
+  output:
+    used_aca_ptc: 1800
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Six months with 1800 dollars of plan premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    selected_marketplace_plan_premium_proxy: 1800
+  output:
+    used_aca_ptc: 1800
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Six months with 1800 dollars of family premium and monthly plan prices
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    aca_ptc_coverage_family_premium: 1800
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 300, 2027-02: 300, 2027-03: 300, 2027-04: 300, 2027-05: 300, 2027-06: 300, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+  output:
+    used_aca_ptc: 1800
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Six months with 2700 dollars of family premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    aca_ptc_coverage_family_premium: 2700
+  output:
+    used_aca_ptc: 2700
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Six months with 2700 dollars of plan premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    selected_marketplace_plan_premium_proxy: 2700
+  output:
+    used_aca_ptc: 2700
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Six months with 2700 dollars of family premium and monthly plan prices
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    aca_ptc_coverage_family_premium: 2700
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 450, 2027-02: 450, 2027-03: 450, 2027-04: 450, 2027-05: 450, 2027-06: 450, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+  output:
+    used_aca_ptc: 2700
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0
+
+- name: Six months with 3120 dollars of family premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    aca_ptc_coverage_family_premium: 3120
+  output:
+    used_aca_ptc: 3045.91
+    ca_premium_subsidy: 74.09
+    marketplace_net_premium: 74.09
+
+- name: Six months with 3120 dollars of plan premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    selected_marketplace_plan_premium_proxy: 3120
+  output:
+    used_aca_ptc: 3045.91
+    ca_premium_subsidy: 74.09
+    marketplace_net_premium: 74.09
+
+- name: Six months with 3120 dollars of family premium and monthly plan prices
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    aca_ptc_coverage_family_premium: 3120
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 520, 2027-02: 520, 2027-03: 520, 2027-04: 520, 2027-05: 520, 2027-06: 520, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+  output:
+    used_aca_ptc: 3045.91
+    ca_premium_subsidy: 74.09
+    marketplace_net_premium: 74.09
+
+- name: Six months with 4128 dollars of family premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    aca_ptc_coverage_family_premium: 4128
+  output:
+    used_aca_ptc: 3045.91
+    ca_premium_subsidy: 239.4
+    marketplace_net_premium: 1082.09
+
+- name: Six months with 4128 dollars of plan premium
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    selected_marketplace_plan_premium_proxy: 4128
+  output:
+    used_aca_ptc: 3045.91
+    ca_premium_subsidy: 239.4
+    marketplace_net_premium: 1082.09
+
+- name: Six months with 4128 dollars of family premium and monthly plan prices
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    aca_ptc_coverage_family_premium: 4128
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 688, 2027-02: 688, 2027-03: 688, 2027-04: 688, 2027-05: 688, 2027-06: 688, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+  output:
+    used_aca_ptc: 3045.91
+    ca_premium_subsidy: 239.4
+    marketplace_net_premium: 1082.09
+
+- name: Alternating benchmarks and plan prices preserve the entered award
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: {2027-01: 300, 2027-02: 688, 2027-03: 300, 2027-04: 688, 2027-05: 300, 2027-06: 688, 2027-07: 300, 2027-08: 688, 2027-09: 300, 2027-10: 688, 2027-11: 300, 2027-12: 688}
+    monthly_selected_marketplace_plan_premium_proxy: &alternating {2027-01: 300, 2027-02: 740, 2027-03: 300, 2027-04: 740, 2027-05: 300, 2027-06: 740, 2027-07: 300, 2027-08: 740, 2027-09: 300, 2027-10: 740, 2027-11: 300, 2027-12: 740}
+    aca_ptc_coverage_family_premium: 6240
+    aca_ptc: 3763.824
+  output:
+    ca_premium_subsidy: 478.8
+
+- name: Only the six dearer months leave room for state help
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    monthly_selected_marketplace_plan_premium_proxy: *alternating
+    aca_ptc_coverage_family_premium: 6240
+  output:
+    used_aca_ptc: 4845.91
+    ca_premium_subsidy: 239.4
+
+- name: January costs 0 dollars and eleven months share the balance
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6240
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 0}
+  output:
+    used_aca_ptc: 5584.17
+    ca_premium_subsidy: 438.9
+    marketplace_net_premium: 655.83
+
+- name: January costs 300 dollars and eleven months share the balance
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6240
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 300}
+  output:
+    used_aca_ptc: 5884.17
+    ca_premium_subsidy: 355.83
+    marketplace_net_premium: 355.83
+
+- name: Complete family prices replace the annual plan estimate
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6240
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 0}
+    monthly_enrolled_coverage_family_premium: {2027-01: 0, 2027-02: 520, 2027-03: 520, 2027-04: 520, 2027-05: 520, 2027-06: 520, 2027-07: 520, 2027-08: 520, 2027-09: 520, 2027-10: 520, 2027-11: 520, 2027-12: 520}
+  output:
+    used_aca_ptc: 5584.17
+    ca_premium_subsidy: 135.83
+    marketplace_net_premium: 135.83
+
+- name: The five dollar minimum applies once to a 300 dollar January policy
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    <<: *adult
+    gov.contrib.aca.minimum_premium.in_effect: true
+    slcsp: {2027-01: 688, 2027-02: 0, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-06: 0, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 300}
+    aca_ptc_coverage_family_premium: 300
+    aca_ptc: 295
+  output:
+    used_aca_ptc: 295
+    ca_premium_subsidy: 5
+    marketplace_net_premium: 5
+    assigned_aca_ptc: 295
+
+- name: The five dollar minimum applies once to a 36 dollar January policy
+  period: 2027
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    <<: *adult
+    gov.contrib.aca.minimum_premium.in_effect: true
+    slcsp: {2027-01: 688, 2027-02: 0, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-06: 0, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+    monthly_selected_marketplace_plan_premium_proxy: {2027-01: 36}
+    aca_ptc_coverage_family_premium: 36
+    aca_ptc: 31
+  output:
+    used_aca_ptc: 31
+    ca_premium_subsidy: 5
+    marketplace_net_premium: 5
+    assigned_aca_ptc: 31
+
+- name: Six priced months and 6 months of family Medicaid
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    is_medicaid_eligible: false
+    medicaid_transitional_coverage_months: 6
+  output:
+    used_aca_ptc: 3045.91
+    ca_premium_subsidy: 239.4
+    marketplace_net_premium: 1082.09
+
+- name: Six priced months and 9 months of family Medicaid
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *half
+    is_medicaid_eligible: false
+    medicaid_transitional_coverage_months: 9
+  output:
+    used_aca_ptc: 1522.96
+    ca_premium_subsidy: 239.4
+    marketplace_net_premium: 541.04
+
+- name: Changing benchmarks with a stored draw of 0.44
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: &varying {2027-01: 100, 2027-02: 100, 2027-03: 100, 2027-04: 100, 2027-05: 100, 2027-06: 100, 2027-07: 688, 2027-08: 688, 2027-09: 688, 2027-10: 688, 2027-11: 688, 2027-12: 688}
+    aca_take_up_reference_probability: 0.60
+    aca_take_up_reference_net_premium_share: 0.0678
+    aca_take_up_reference_coshare: 0.2621337
+    aca_take_up_draw: 0.44
+  output:
+    effective_takes_up_aca: true
+
+- name: Changing benchmarks with a stored draw of 0.45
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *varying
+    aca_take_up_reference_probability: 0.60
+    aca_take_up_reference_net_premium_share: 0.0678
+    aca_take_up_reference_coshare: 0.2621337
+    aca_take_up_draw: 0.45
+  output:
+    effective_takes_up_aca: false
+
+- name: Changing benchmarks with a stored draw of 0.54
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: *varying
+    aca_take_up_reference_probability: 0.60
+    aca_take_up_reference_net_premium_share: 0.0678
+    aca_take_up_reference_coshare: 0.2621337
+    aca_take_up_draw: 0.54
+  output:
+    effective_takes_up_aca: false
+
+- name: Monthly price of $507.642 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6091.704
+  output:
+    used_aca_ptc: 6091.704
+    ca_premium_subsidy: 0.000
+
+- name: Monthly price of $507.65 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6091.800
+  output:
+    used_aca_ptc: 6091.800
+    ca_premium_subsidy: 0.000
+
+- name: Monthly price of $507.652 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6091.824
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 0.000
+
+- name: Monthly price of $507.66 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6091.920
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 0.096
+
+- name: Monthly price of $507.662 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6091.944
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 0.120
+
+- name: Monthly price of $547.542 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6570.504
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 478.680
+
+- name: Monthly price of $547.55 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6570.600
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 478.776
+
+- name: Monthly price of $547.552 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6570.624
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 478.800
+
+- name: Monthly price of $547.56 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6570.720
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 478.800
+
+- name: Monthly price of $547.562 near the federal and state ceilings
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 6570.744
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 478.800
+
+- name: Wages of $23939.99 near the California contribution boundaries
+  # Federal rate 0.0424, California rate 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    employment_income: 23939.99
+  output:
+    used_aca_ptc: 7240.944
+    ca_premium_subsidy: 1015.056
+
+- name: Wages of $23940 near the California contribution boundaries
+  # Federal rate 0.043, California rate 0.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    employment_income: 23940
+  output:
+    used_aca_ptc: 7226.580
+    ca_premium_subsidy: 1029.420
+
+- name: Wages of $23940.01 near the California contribution boundaries
+  # Federal rate 0.043, California rate 0.028.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    employment_income: 23940.01
+  output:
+    used_aca_ptc: 7226.580
+    ca_premium_subsidy: 359.100
+
+- name: Wages of $31919.99 near the California contribution boundaries
+  # Federal rate 0.0673, California rate 0.052304.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    employment_income: 31919.99
+  output:
+    used_aca_ptc: 6107.785
+    ca_premium_subsidy: 478.672
+
+- name: Wages of $31920 near the California contribution boundaries
+  # Federal rate 0.0678, California rate 0.0528.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    employment_income: 31920
+  output:
+    used_aca_ptc: 6091.824
+    ca_premium_subsidy: 478.800
+
+- name: Wages of $31920.01 near the California contribution boundaries
+  # Federal rate 0.0678, above the California income limit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    employment_income: 31920.01
+  output:
+    used_aca_ptc: 6091.823
+    ca_premium_subsidy: 0
+
+- name: Declining take-up leaves an unrelated adult's coverage intact
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *worker
+      b: *worker
+    tax_units:
+      a: {members: [a], slcsp: 8256, takes_up_aca_if_eligible: false}
+      b: {members: [b], slcsp: 8256}
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+  output:
+    used_aca_ptc: [0, 6091.824]
+    marketplace_gross_premium: [0, 8256]
+
+- name: A yearly family premium already excludes the six Medicaid months
+  # $2,700 / 6 = $450 per paid month, all covered by federal credit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    is_medicaid_eligible: false
+    medicaid_transitional_coverage_months: 6
+    aca_ptc_coverage_family_premium: 2700
+  output:
+    used_aca_ptc: 2700
+    marketplace_gross_premium: 2700
+    marketplace_net_premium: 0
+
+- name: A supplied free bronze price leaves no room for either credit
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    selected_marketplace_plan_category: BRONZE
+    lcbp: 0
+  output:
+    used_aca_ptc: 0
+    ca_premium_subsidy: 0
+    marketplace_net_premium: 0

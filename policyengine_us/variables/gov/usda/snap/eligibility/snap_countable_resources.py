@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_asset_test import (
     exact_amount,
-)
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
 )
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     own_entries,
@@ -19,8 +17,9 @@ class snap_countable_resources(Variable):
     label = "SNAP countable resources"
     documentation = (
         "SNAP excludes the resources of SSI and public assistance recipients "
-        "and of ineligible students, who are nonhousehold members. Resources "
-        "of members excluded solely for immigration status still count. "
+        "and of nonhousehold members: excluded institution residents and "
+        "ineligible students. Resources of members excluded solely for "
+        "immigration status still count. "
         "A student's savings still count if the student could be exempt as "
         "a caregiver of a child under six on someone else's return or, "
         "studying full time without a spouse at home, as the only parent "
@@ -41,15 +40,34 @@ class snap_countable_resources(Variable):
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
         student = person("is_snap_ineligible_student", period)
-        # One family's entry leaves false for everybody else. Count the savings
-        # of students whom only such a default makes ineligible, as before.
-        for name, when in (
+        # One family's entry leaves false for everybody else. Work out a missing
+        # answer from the person's own job, program, disability and age. TANF
+        # recipients' savings stay out either way (7 CFR 273.8(e)(17)).
+        answers = (
             ("meets_snap_non_parent_student_exception", period),
             ("meets_snap_work_exception", year),
             ("is_snap_employment_training_or_work_incentive_student", year),
-        ):
-            if has_input_for_period(person.simulation, name, when):
-                student = student & reported(person, name, when)
+        )
+        entered = [a for a in answers if has_input_for_period(person.simulation, *a)]
+        if entered:
+            # Not every benefit can be calculated before 2015. As before, the
+            # savings of a student without an answer count in those years.
+            exempt = np.ones(person.count, dtype=bool)
+            if period.start.year >= 2015:
+                p = parameters(period).gov.usda.snap.student
+                hours = person("weekly_hours_worked_before_lsr", year)
+                age = person("age_in_month", period)
+                exempt = (
+                    (hours >= p.working_hours_threshold)
+                    | person("is_federal_work_study_participant", year)
+                    | person("is_snap_employment_training_student", year)
+                    | person("is_snap_work_incentive_student", year)
+                    | person("is_disabled", year)
+                    | person("is_usda_disabled", year)
+                    | p.age_threshold.calc(age).astype(bool)
+                )
+            for name, when in entered:
+                student = student & (reported(person, name, when) | ~exempt)
         # Keep savings for a possible caregiver on someone else's return
         # (under six) or a possible sole parent studying full time without
         # a spouse at home (under twelve), unless parent links rule it out.
@@ -129,4 +147,6 @@ class snap_countable_resources(Variable):
             removed = spm_unit.sum(where(excluded, balances, 0))
             counted = where(supplied, exact_amount(total) - removed, included)
             resources = where(has_student, np.round(counted, 2), resources)
-        return where(spm_unit.all(excluded), 0, max_(resources, 0))
+        # Subtracting stored 32-bit amounts can leave a fraction of a cent.
+        counted = np.round(max_(resources, 0), 2)
+        return where(spm_unit.all(excluded), 0, counted)

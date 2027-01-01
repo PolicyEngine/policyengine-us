@@ -14,7 +14,7 @@ def filer_social_security_addition(tax_unit, period, dependent):
     return where(tax_unit.any(dependent), max_(0, amount - benefits), amount)
 
 
-def household_energy_relief(tax_unit, period, parameters, family):
+def household_energy_relief(tax_unit, period, parameters, family, outside):
     """The energy relief that magi_household_income leaves out for a tax family.
 
     It covers the people whose income is in that total: the filers, and each
@@ -24,13 +24,13 @@ def household_energy_relief(tax_unit, period, parameters, family):
     relief = one_time_energy_relief(person, period, parameters)
     # The ACA's own filer test completes a joint return whose spouses have no
     # entered roles, whatever their ages. Adjusted gross income also counts
-    # everyone who isn't a dependent, so their relief comes back too.
+    # nondependents. Keep that fallback unless the entry rules them out.
     counted = person("is_aca_filer", period) | ~person("is_tax_unit_dependent", period)
     dependent = magi_dependents(person, period)
     if (dependent & (relief > 0)).any():
         required = person("medicaid_person_is_required_to_file", period)
         counted = counted | (dependent & required & family)
-    return tax_unit.sum(counted * relief)
+    return tax_unit.sum((counted & ~outside) * relief)
 
 
 def signed_magi_household_income(
@@ -51,16 +51,18 @@ def signed_magi_household_income(
     total = total - tax_unit.sum(~person("is_tax_unit_dependent", period) * relief)
 
     if family is not None:
-        # Where roles disagree, the original ACA exclusion applies even
-        # if a reform changes the list of Medicaid additions.
+        # Where roles disagree, take out the interest only if the additions
+        # list has it, and the benefits if the list has any Social Security.
+        # The return's untaxed addition includes dependents' gross benefits.
+        # Leave taxable benefits and supplied AGI in the starting total.
         outside = ~person("is_aca_filer", period) & ~family & ~dependent
-        total = total - tax_unit.sum(
-            outside
-            * (
-                person("tax_exempt_interest_income", period)
-                + person("social_security", period)
-            )
-        )
+        excluded = 0
+        # Aggregate interest_income includes tax-exempt interest.
+        if "tax_exempt_interest_income" in additions or "interest_income" in additions:
+            excluded = person("tax_exempt_interest_income", period)
+        if any("social_security" in name for name in additions):
+            excluded = excluded + person("social_security", period)
+        total = total - tax_unit.sum(outside * excluded)
 
     if dependent.any():
         # Remove all agreeing dependents' additions before adding back

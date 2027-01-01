@@ -227,3 +227,125 @@
   output:
     # 20 - 5 is at least 12 years, so the student may be the caregiver.
     snap_countable_resources: 500
+
+# 7 CFR 273.11(d): one home's work or program answer doesn't make another
+# home's student a member of the SNAP household.
+- name: A student without a job beside a home that enters a work exception and a savings total
+  period: 2026
+  input: &work_entry
+    people:
+      worker: &no_savings {age: 44, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20}
+      student: &saver {age: 20, is_full_time_college_student: true, bank_account_assets: 6000}
+      neighbor: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, meets_snap_work_exception: true}
+    marital_units: {m1: {members: [worker]}, m2: {members: [student]}, m3: {members: [neighbor]}}
+    tax_units: {t1: {members: [worker]}, t2: {members: [student]}, t3: {members: [neighbor]}}
+    spm_units:
+      s1: {members: [worker, student]}
+      s2: {members: [neighbor], snap_assets: 1000}
+    households:
+      h1: {members: [worker, student], state_code: AR}
+      h2: {members: [neighbor], state_code: AR}
+  output:
+    # The $6,000 stays out, and the neighbor has $1,000. One person each:
+    # 9 x ($298 - $178) + 3 x ($306 - $175) = $1,473.
+    snap: [1473, 1473]
+
+- name: The home with both entries comes first
+  period: 2026
+  input:
+    <<: *work_entry
+    spm_units:
+      s2: {members: [neighbor], snap_assets: 1000}
+      s1: {members: [worker, student]}
+    households:
+      h2: {members: [neighbor], state_code: AR}
+      h1: {members: [worker, student], state_code: AR}
+    people:
+      neighbor: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, meets_snap_work_exception: true}
+      worker: *no_savings
+      student: *saver
+  output:
+    snap: [1473, 1473]
+
+- name: Students with and without work-study or a program beside a home that enters both exceptions
+  period: 2026
+  input:
+    people:
+      neighbor: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, meets_snap_work_exception: true, is_snap_employment_training_or_work_incentive_student: true}
+      worker1: *no_savings
+      student1: *saver
+      worker2: *no_savings
+      student2: {<<: *saver, is_federal_work_study_participant: true}
+      worker3: *no_savings
+      student3: {<<: *saver, is_snap_employment_training_student: true}
+    marital_units: {m0: {members: [neighbor]}, m1: {members: [worker1]}, m2: {members: [student1]}, m3: {members: [worker2]}, m4: {members: [student2]}, m5: {members: [worker3]}, m6: {members: [student3]}}
+    tax_units: {t0: {members: [neighbor]}, t1: {members: [worker1]}, t2: {members: [student1]}, t3: {members: [worker2]}, t4: {members: [student2]}, t5: {members: [worker3]}, t6: {members: [student3]}}
+    spm_units:
+      s0: {members: [neighbor], snap_assets: 1000}
+      s1: {members: [worker1, student1]}
+      s2: {members: [worker2, student2]}
+      s3: {members: [worker3, student3]}
+    households:
+      h0: {members: [neighbor], state_code: AR}
+      h1: {members: [worker1, student1], state_code: AR}
+      h2: {members: [worker2, student2], state_code: AR}
+      h3: {members: [worker3, student3], state_code: AR}
+  output:
+    # 7 CFR 273.5(b)(6) and (11) make the last two students members, so
+    # their $6,000 counts and exceeds $5,500.
+    snap_countable_resources: {2026-01: [1000, 0, 6000, 6000]}
+    snap: [1473, 1473, 0, 0]
+
+- name: Six students without an answer beside a home that enters the whole non-parent exception
+  period: 2026
+  input:
+    people:
+      neighbor: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, meets_snap_non_parent_student_exception: true}
+      worker1: *no_savings
+      student1: *saver
+      worker2: *no_savings
+      student2: {<<: *saver, weekly_hours_worked_before_lsr: 20}
+      worker3: *no_savings
+      student3: {<<: *saver, is_disabled: true}
+      worker4: *no_savings
+      student4: {<<: *saver, social_security_disability: 1200}
+      worker5: *no_savings
+      student5: {<<: *saver, age: 49}
+      worker6: *no_savings
+      student6: {<<: *saver, age: 50}
+    marital_units: {m0: {members: [neighbor]}, m1: {members: [worker1]}, m2: {members: [student1]}, m3: {members: [worker2]}, m4: {members: [student2]}, m5: {members: [worker3]}, m6: {members: [student3]}, m7: {members: [worker4]}, m8: {members: [student4]}, m9: {members: [worker5]}, m10: {members: [student5]}, m11: {members: [worker6]}, m12: {members: [student6]}}
+    tax_units: {t0: {members: [neighbor]}, t1: {members: [worker1]}, t2: {members: [student1]}, t3: {members: [worker2]}, t4: {members: [student2]}, t5: {members: [worker3]}, t6: {members: [student3]}, t7: {members: [worker4]}, t8: {members: [student4]}, t9: {members: [worker5]}, t10: {members: [student5]}, t11: {members: [worker6]}, t12: {members: [student6]}}
+    spm_units:
+      s0: {members: [neighbor], snap_assets: 1000}
+      s1: {members: [worker1, student1]}
+      s2: {members: [worker2, student2]}
+      s3: {members: [worker3, student3]}
+      s4: {members: [worker4, student4]}
+      s5: {members: [worker5, student5]}
+      s6: {members: [worker6, student6]}
+    households:
+      h0: {members: [neighbor], state_code: AR}
+      h1: {members: [worker1, student1], state_code: AR}
+      h2: {members: [worker2, student2], state_code: AR}
+      h3: {members: [worker3, student3], state_code: AR}
+      h4: {members: [worker4, student4], state_code: AR}
+      h5: {members: [worker5, student5], state_code: AR}
+      h6: {members: [worker6, student6], state_code: AR}
+  output:
+    # 7 CFR 273.5(b)(1), (2) and (5): 20 hours, a disability and the age of 50
+    # make a student a member, so the $6,000 counts.
+    snap_countable_resources: {2026-01: [1000, 0, 6000, 6000, 6000, 0, 6000]}
+
+- name: A missing exception in June 2009 leaves the savings in, as before
+  period: 2009-06
+  input:
+    people:
+      adult: {age: {2009: 40}, is_snap_resource_excluded_person: false, bank_account_assets: {2009: 100}}
+      student: {age: {2009: 20}, is_snap_ineligible_student: true, is_snap_resource_excluded_person: false, bank_account_assets: {2009: 400}}
+      neighbor: {age: {2009: 20}, is_snap_ineligible_student: false, meets_snap_non_parent_student_exception: true, is_snap_resource_excluded_person: false, bank_account_assets: {2009: 50}}
+    marital_units: {m1: {members: [adult]}, m2: {members: [student]}, m3: {members: [neighbor]}}
+    tax_units: {t1: {members: [adult]}, t2: {members: [student]}, t3: {members: [neighbor]}}
+    spm_units: {s1: {members: [adult, student]}, s2: {members: [neighbor]}}
+    households: {h1: {members: [adult, student], state_code: {2009: AR}}, h2: {members: [neighbor], state_code: {2009: AR}}}
+  output:
+    snap_countable_resources: [500, 50]

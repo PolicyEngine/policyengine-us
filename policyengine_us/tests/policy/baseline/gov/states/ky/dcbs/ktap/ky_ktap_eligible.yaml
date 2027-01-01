@@ -113,7 +113,8 @@
       baby: {age: 0}
     spm_units: {family: {members: [parent, baby]}}
     households: {home: {members: [parent, baby], state_code: KY}}
-  # The parent is no longer a child. Two members get min(460 x 55%, 225) = 225.
+  # No departure was reported, so the 17-year-old still counts as a child.
+  # Two members get min(460 x 55%, 225) = 225.
   output:
     ky_ktap_benefit_group_size: 2
     ky_ktap: 225
@@ -404,3 +405,70 @@
     # Only the parents and baby count. Four less one gives the $341 maximum.
     ky_ktap_benefit_group_member: [false, true, true, true]
     ky_ktap: 341
+
+- name: Three generations with missing links, two generations of links or a child count
+  period: 2026
+  input:
+    people:
+      unknown_grandma: {age: 50}
+      unknown_grandpa: {age: 52}
+      unknown_mother: {age: 22, employment_income_before_lsr: 24000}
+      unknown_baby: {age: 1}
+      linked_grandma: {age: 50, person_id: 1}
+      linked_grandpa: {age: 52, person_id: 2}
+      linked_mother: {age: 22, employment_income_before_lsr: 24000, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      linked_baby: {age: 1, person_id: 4, parent_1_id: 3}
+      count_grandma: {age: 50}
+      count_grandpa: {age: 52}
+      count_mother: {age: 22, employment_income_before_lsr: 24000, own_children_in_household: 1}
+      count_baby: {age: 1}
+    spm_units:
+      unknown: {members: [unknown_grandma, unknown_grandpa, unknown_mother, unknown_baby]}
+      linked: {members: [linked_grandma, linked_grandpa, linked_mother, linked_baby]}
+      count: {members: [count_grandma, count_grandpa, count_mother, count_baby]}
+    marital_units:
+      unknown_couple: {members: [unknown_grandma, unknown_grandpa]}
+      unknown_mother: {members: [unknown_mother]}
+      unknown_baby: {members: [unknown_baby]}
+      linked_couple: {members: [linked_grandma, linked_grandpa]}
+      linked_mother: {members: [linked_mother]}
+      linked_baby: {members: [linked_baby]}
+      count_couple: {members: [count_grandma, count_grandpa]}
+      count_mother: {members: [count_mother]}
+      count_baby: {members: [count_baby]}
+    households:
+      unknown: {members: [unknown_grandma, unknown_grandpa, unknown_mother, unknown_baby], state_code: {2026: KY}}
+      linked: {members: [linked_grandma, linked_grandpa, linked_mother, linked_baby], state_code: {2026: KY}}
+      count: {members: [count_grandma, count_grandpa, count_mother, count_baby], state_code: {2026: KY}}
+  output:
+    # The assumed couple and baby get 12 x $341. The mother earns $2,000,
+    # above both the two-person $1,021 and four-person $1,315 limits.
+    ky_ktap_benefit_group_size: {2026-01: [3, 2, 4]}
+    ky_ktap: [4092, 0, 0]
+
+- name: A high school student of 19 identified as the baby's second parent
+  period: 2026
+  input:
+    people:
+      unknown_adult: {age: 45}
+      unknown_student: {age: 19, is_in_secondary_school: true}
+      unknown_baby: {age: 1}
+      linked_adult: {age: 45, person_id: 5}
+      linked_student: {age: 19, is_in_secondary_school: true, person_id: 6}
+      linked_baby: {age: 1, person_id: 7, parent_1_id: 5, parent_2_id: 6}
+    spm_units:
+      unknown: {members: [unknown_adult, unknown_student, unknown_baby]}
+      linked: {members: [linked_adult, linked_student, linked_baby]}
+    marital_units:
+      unknown_adult: {members: [unknown_adult]}
+      unknown_student: {members: [unknown_student]}
+      unknown_baby: {members: [unknown_baby]}
+      linked_adult: {members: [linked_adult]}
+      linked_student: {members: [linked_student]}
+      linked_baby: {members: [linked_baby]}
+    households:
+      unknown: {members: [unknown_adult, unknown_student, unknown_baby], state_code: {2026: KY}}
+      linked: {members: [linked_adult, linked_student, linked_baby], state_code: {2026: KY}}
+  output:
+    # Two members get 12 x $293 and three get 12 x $341.
+    ky_ktap: [3516, 4092]
