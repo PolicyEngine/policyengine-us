@@ -26,7 +26,7 @@ class vt_ccfap_outside_family(Variable):
     entity = Person
     definition_period = MONTH
     defined_for = StateCode.VT
-    label = "Adult outside the Vermont CCFAP family"
+    label = "Person outside the Vermont CCFAP family"
     reference = (
         # PDF pages 4-5, 10
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=4",
@@ -90,4 +90,24 @@ class vt_ccfap_outside_family(Variable):
         # A minor caretaker may apply through a guardian.
         by_ids = shown & ~named_parent & ~person.spm_unit.any(minor_caretaker)
         outside = ~child & ~reported & ~dependent & ((excluded & ~stays) | by_ids)
+
+        # CDD.1110 A.1.c combines unmarried parents with a child in
+        # common. Separate families only when every child names both
+        # parents and exactly one lives here, with no spouse or guardian.
+        unit_members = person.spm_unit
+        uncertain = (child & ~(both_named & sole_parent)) | reported
+        uncertain |= named_parent & (has_spouse | child | dependent)
+        separate = (unit_members.sum(named_parent) > 1) & ~unit_members.any(uncertain)
+        if np.any(separate):
+            # A sibling at home still belongs to the parent seeking care.
+            # If multiple families use care, no single share identifies them.
+            attends = person("vt_ccfap_has_care_schedule", period) | (
+                person("vt_ccfap_child_bill", period) > 0
+            )
+            applicant = person.filled_array(False)
+            applicant[parent[separate & child & attends]] = True
+            one_family = separate & (unit_members.sum(applicant) == 1)
+            outside |= one_family & (
+                (named_parent & ~applicant) | (child & ~applicant[parent])
+            )
         return outside & person.spm_unit.any(~child & ~outside)

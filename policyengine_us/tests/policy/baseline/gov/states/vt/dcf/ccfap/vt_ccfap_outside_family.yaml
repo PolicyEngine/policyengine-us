@@ -119,3 +119,113 @@
   output:
     # As alone, weekly awards of 495, 320 and 0 times 52 / 12.
     vt_ccfap: [2145.0000, 1386.6667, 0.0000]
+
+- name: Unmarried parents of separate children with grandmother and only infant in care
+  period: 2026-04
+  input: &separate
+    people: &parents
+      mother: &mother {age: {2026: 32}, person_id: {2026: 1}, employment_income: {2026: 45_000}}
+      baby: &baby {<<: *infant, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      partner: &partner {age: {2026: 34}, person_id: {2026: 2}, employment_income: {2026: 65_000}}
+      child: &child {age: {2026: 7}, person_id: {2026: 4}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, parent_2_id: {2026: 92}}
+      grandmother: &grandmother {age: {2026: 65}, person_id: {2026: 5}}
+    tax_units: &filers
+      mother: {members: [mother, baby]}
+      partner: {members: [partner, child]}
+      grandmother: {members: [grandmother]}
+    marital_units: &unmarried
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      first: &first {members: [mother, baby, partner, child, grandmother], spm_unit_assets: {2026: 0}}
+    households:
+      first: &first_home {members: [mother, baby, partner, child, grandmother], state_code: {2026: VT}}
+  output:
+    # CDD.1110 A.1.c. Only mother and infant, 45,000 < 1.75 x 27,320.
+    # The monthly income is 45,000 / 12 and the payment is 495 x 52 / 12.
+    vt_ccfap_outside_family: [false, false, true, true, true]
+    vt_ccfap_countable_income: 3750.0000
+    vt_ccfap: 2145.0000
+
+- name: Unmarried parents sharing the schoolchild with only infant in care
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate
+    people:
+      <<: *parents
+      baby: &daily
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 91}
+        is_tax_unit_dependent: {2026: true}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        vt_ccfap_provider_type: LICENSED_CENTER
+      child: &shared {<<: *child, parent_2_id: {2026: 1}}
+  output:
+    # Four members. 110,000 / 33,000 = 3.33, (495 - 200) x 52 / 12.
+    vt_ccfap: 1278.3333
+
+- name: Parents of separate children before parents sharing the schoolchild
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input: &both
+    people:
+      <<: *parents
+      m: *mother
+      i: *daily
+      p: *partner
+      c: *shared
+      g: *grandmother
+    tax_units:
+      <<: *filers
+      m: {members: [m, i]}
+      p: {members: [p, c]}
+      g: {members: [g]}
+    marital_units:
+      <<: *unmarried
+      m: {members: [m]}
+      i: {members: [i]}
+      p: {members: [p]}
+      c: {members: [c]}
+      g: {members: [g]}
+    spm_units:
+      first: *first
+      second: &second {members: [m, i, p, c, g], spm_unit_assets: {2026: 0}}
+    households:
+      first: *first_home
+      second: &second_home {members: [m, i, p, c, g], state_code: {2026: VT}}
+  output:
+    # Weekly 495 and 295 times 52 / 12, as alone.
+    vt_ccfap: [2145.0000, 1278.3333]
+
+- name: Parents sharing the schoolchild before parents of separate children
+  period: 2026-04
+  absolute_error_margin: 0.001
+  input:
+    <<: *both
+    people:
+      m: *mother
+      i: *daily
+      p: *partner
+      c: *shared
+      g: *grandmother
+      mother: *mother
+      baby: *baby
+      partner: *partner
+      child: *child
+      grandmother: *grandmother
+    spm_units:
+      second: *second
+      first: *first
+    households:
+      second: *second_home
+      first: *first_home
+  output:
+    # Weekly 295 and 495 times 52 / 12, as alone.
+    vt_ccfap: [1278.3333, 2145.0000]
