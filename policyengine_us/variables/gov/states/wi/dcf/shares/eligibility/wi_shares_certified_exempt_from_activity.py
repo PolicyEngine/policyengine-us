@@ -8,9 +8,12 @@ class wi_shares_certified_exempt_from_activity(Variable):
     definition_period = MONTH
     defined_for = StateCode.WI
     documentation = (
-        "Whether a certified condition prevents this parent from both "
-        "participating in an approved activity and caring for the child. "
-        "The other parent must participate in an approved activity."
+        "Whether a doctor, physician assistant, nurse practitioner, psychiatrist "
+        "or psychologist has stated in writing that a condition keeps this parent "
+        "both from an approved activity and from caring for the child. Enter true "
+        "for the parent with the condition, for the year or for each month. "
+        "Without it the parent needs an activity. It counts from January 2026 and "
+        "only while another parent of the child at home is in an approved activity."
     )
     reference = (
         "https://docs.legis.wisconsin.gov/code/admin_code/dcf/201_252/201.pdf#page=5",

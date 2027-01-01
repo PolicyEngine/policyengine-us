@@ -4,6 +4,8 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
 
 
@@ -12,7 +14,7 @@ def _other_parent_active(person, period, active):
 
     The other parent is the husband or wife on the same return, or somebody
     whom an eligible child names as a parent beside this person. Another adult
-    at home, such as a grandparent, is not one.
+    at home, such as a grandparent or an aunt, is not one.
     """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
@@ -24,10 +26,19 @@ def _other_parent_active(person, period, active):
     # Spouses in two homes can't excuse each other: the child lives with one.
     filers = person.tax_unit.sum(filer)
     beside &= person.tax_unit.sum(filer * units) == filers * units
-    # A dependent whom the child names is the parent, not the couple.
-    for parent in (first, second):
-        idle = child & (parent >= 0) & ~filer[parent] & ~active[parent]
-        beside &= ~person.spm_unit.any(idle)
+    # Without entered roles, the model takes the two oldest adults of a return
+    # for a couple. Separate marital units say that they aren't married. Nor
+    # does a pair built from ages alone count if the children name one of the two.
+    spouse = "is_tax_unit_spouse"
+    entered = person.tax_unit("tax_unit_roles_supplied", year) | person.tax_unit.any(
+        reported(person, spouse, year) & person(spouse, year)
+    )
+    marriages = person.marital_unit.reference_entity.members_entity_id
+    apart = person.tax_unit.sum(filer * marriages) != filers * marriages
+    named = filer & (linked_child_count(person, year, child) > 0)
+    one_named = person.tax_unit.any(named) & person.tax_unit.any(filer & ~named)
+    guessed = person.marital_unit("is_couple_inferred_from_ages", year) & one_named
+    beside &= entered | ~(apart | guessed)
     # Without roles on a return, a parent and a grown child can look like a couple.
     returns = person.tax_unit.reference_entity.members_entity_id
     for parent in (first, second):
@@ -37,7 +48,12 @@ def _other_parent_active(person, period, active):
         pair = pair & (units[own] == units) & (units[other] == units)
         pair = pair & active[other]
         beside[own[pair]] = True
-    return beside
+    # A dependent with a child in care is that child's parent, not the couple.
+    # Without an activity or an active second parent, no care is due for the child.
+    in_care = child & (person("pre_subsidy_childcare_expenses", year) > 0)
+    parent = is_parent_of_child_in_spm_unit(person, year, in_care)
+    idle = parent & ~filer & ~active & ~beside
+    return beside & ~person.spm_unit.any(idle)
 
 
 class wi_shares_parent_in_approved_activity(Variable):
@@ -79,19 +95,16 @@ class wi_shares_parent_in_approved_activity(Variable):
         # Wis. Admin. Code DCF 201.039(4)(a), in these words since August 1, 2019,
         # and Handbook section 5.2: a parent is excused beside a parent in an
         # approved activity if a condition rules out both an activity and the care
-        # of the child. is_disabled doesn't show that. An only parent isn't excused.
+        # of the child. An only parent isn't excused.
         p = parameters(period).gov.states.wi.dcf.shares.eligibility
         if not p.medical_exemption_applies:
             return active
-        # Positive usual work hours already count as activity. Only infer an
-        # exemption for an inactive parent who did not report a decision.
+        # Only an entry excuses a parent. It stands for a statement from a doctor,
+        # physician assistant, nurse practitioner, psychiatrist or psychologist on
+        # both limits. No other entry shows both, is_incapable_of_self_care
+        # included. An entry counts for the month or the year that it names.
         certification = "wi_shares_certified_exempt_from_activity"
-        # Decides what a missing entry means: an inactive parent who can't care for
-        # themselves is excused. False would excuse nobody without an entry.
-        no_entry = person("is_incapable_of_self_care", period.this_year) & ~active
-        excused = where(
-            reported(person, certification, period),
-            person(certification, period),
-            no_entry,
+        excused = reported(person, certification, period) & person(
+            certification, period
         )
         return active | (excused & _other_parent_active(person, period, active))
