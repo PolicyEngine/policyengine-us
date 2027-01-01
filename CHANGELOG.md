@@ -1,3 +1,12 @@
+## [2.306.32] - 2027-01-01
+
+### Fixed
+
+- In Florida's cash assistance (TCA), a high school student of 18 now counts as the caretaker of a brother or sister entered as unrelated (`is_related_to_head_or_spouse: false`) if everybody in the SPM unit shares a parent ID with the student. If the student is the only adult there, two kinds of people no longer make the student a caretaker by themselves: a married person under 18 who isn't a full-time student, and a child less than 13 years younger who shares a parent ID with the household head's partner under 18, and not with the student. For 2026, with $700 of rent a month and no income, a student of 18 with a partner of 17 and the partner's brother of 8 by parent ID gets $0 instead of $3,636. If another household in the same calculation enters `age_in_month`, somebody of 18 or more who lives alone with unmarried younger people keeps the grant, unless one of them is entered as unrelated.
+- Texas child care aid counts the year's child care bill and the parent's fee only in the months with care when the new monthly input `tx_ccs_care_in_month` marks the months without it. A Dallas parent earning $30,000 with two children in care and a $2,000 bill for January through April 2027 then receives $1,546.94 instead of $640.83.
+- A parent aged 60 or older on cash aid whose youngest child is 14 to 17 no longer counts as following the cash aid work rule for SNAP's time limit in Illinois, New Hampshire, New York and Virginia because the state exempts that parent (from 62 in New Jersey and above 60 in D.C.). For example, a New Hampshire parent aged 62 with a child aged 15, $1,200 of cash aid, no other income and no months left under the time limit receives $3,600 in SNAP in 2026, down from $6,600. A time limit answer left blank next to one that another person enters is now calculated instead of counting as false.
+
+
 ## [2.306.31] - 2027-01-01
 
 ### Fixed
