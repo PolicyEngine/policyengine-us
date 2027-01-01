@@ -9,7 +9,9 @@ class de_wilmington_earned_income_tax(Variable):
     definition_period = YEAR
     defined_for = StateCode.DE
     reference = (
-        "https://wilmdebudget.org/wp-content/uploads/2024/03/fy25-tax-rates.pdf#page=1"
+        "https://wilmdebudget.org/wp-content/uploads/2024/03/fy25-tax-rates.pdf#page=1",
+        "https://delcode.delaware.gov/title22/c009/index.html#901",
+        "https://delcode.delaware.gov/title22/c009/index.html#903",
     )
 
     def formula(tax_unit, period, parameters):
@@ -18,9 +20,13 @@ class de_wilmington_earned_income_tax(Variable):
         # Residents are taxed on all earned income; nonresidents on their
         # Wilmington-source earnings (provided as an input).
         resident = tax_unit.household("in_wilmington", period)
+        # The city taxes net profit whatever the trade is, so the profit of a
+        # specified service trade counts too. A loss from it takes nothing
+        # off other earnings.
         earnings = max_(
             person("employment_income", period)
-            + person("self_employment_income", period),
+            + person("self_employment_income", period)
+            + max_(person("sstb_self_employment_income", period), 0),
             0,
         )
         resident_tax = where(resident, tax_unit.sum(earnings), 0) * rate

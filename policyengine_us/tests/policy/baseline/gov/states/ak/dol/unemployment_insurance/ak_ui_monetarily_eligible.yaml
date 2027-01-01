@@ -317,3 +317,27 @@
     # 2,499.996 reads as 2,500.00 and 2,499.994 as 2,499.99.
     ak_ui_monetarily_eligible: [true, false]
     ak_ui_weekly_benefit_amount: [56, 0]
+
+# In binary floating point, 100 times this amount is not a whole number of cents.
+- name: Wages equal to a reformed minimum in cents, and a cent less
+  period: 2026
+  input:
+    gov.states.ak.dol.unemployment_insurance.eligibility.min_base_period_wages: 2_500.01
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [2_500.01, 2_500]
+    ak_ui_high_quarter_wages: [1_250, 1_250]
+    ak_ui_quarters_with_wages: [3, 3]
+  output:
+    ak_ui_monetarily_eligible: [true, false]
+
+# A year with two schedules compares the minimum in another way.
+- name: Wages equal to a reformed minimum in cents in 2009, and a cent less
+  period: 2009
+  input:
+    gov.states.ak.dol.unemployment_insurance.eligibility.min_base_period_wages: 2_500.13
+    state_code: [AK, AK]
+    ak_ui_base_period_wages: [2_500.13, 2_500.12]
+    ak_ui_high_quarter_wages: [1_400, 1_400]
+    ak_ui_quarters_with_wages: [3, 3]
+  output:
+    ak_ui_monetarily_eligible: [true, false]
