@@ -1,0 +1,98 @@
+- name: A June-born pupil's wages are disregarded through May, with membership through June.
+  period: 2026
+  input:
+    people:
+      parent: &parent
+        age: {2026: 40}
+        is_household_head: true
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 0}
+      pupil: &pupil
+        age: {2026: 18}
+        social_security_birth_month: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_000}
+    families:
+      family: &family {members: [parent, pupil]}
+    tax_units:
+      return: *family
+    spm_units:
+      unit: &unit {members: [parent, pupil], child_care_subsidies: {2026: 0}, spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: &home {members: [parent, pupil], state_code: {2026: MS}}
+  output:
+    # Before June, disregard $6,000 / 12 = $500. Both income tests pass
+    # and min(60% * $460, $200 + $36) = $236 (manual pp. 369, 469, 969–970).
+    # June keeps the pupil in the case but counts $500 - $90 = $410.
+    # 60% * ($460 - $410) = $30. In July no child qualifies the parent.
+    ms_tanf_gross_earned_income: {2026-02: [0.0000, 0.0000], 2026-06: [0.0000, 500.0000]}
+    ms_tanf_countable_income: {2026-02: 0.0000, 2026-06: 410.0000}
+    ms_tanf: {2026-01: 236, 2026-02: 236, 2026-03: 236, 2026-04: 236, 2026-05: 236, 2026-06: 30, 2026-07: 0}
+
+- name: A pupil reported as 18 this month has countable wages despite a later birth month.
+  period: 2026-02
+  input:
+    people:
+      adult: *parent
+      student: &student
+        <<: *pupil
+        age_in_month: {2026-02: 18}
+    families:
+      other_family: &other_family {members: [adult, student]}
+    tax_units:
+      other_return: *other_family
+    spm_units:
+      other_unit: &other_unit {members: [adult, student], child_care_subsidies: {2026: 0}, spm_unit_cash_assets: {2026: 0}}
+    households:
+      other_home: &other_home {members: [adult, student], state_code: {2026: MS}}
+  output:
+    # The entered age controls wages. The existing membership rule keeps
+    # the pupil through June. 60% * ($460 - ($500 - $90)) = $30.
+    ms_tanf_gross_earned_income: [0.0000, 500.0000]
+    ms_tanf_countable_income: 410.0000
+    ms_tanf: 30
+
+- name: A June-born pupil precedes an unrelated pupil with an entered age of 18.
+  period: 2026-02
+  input:
+    people: {parent: *parent, pupil: *pupil, adult: *parent, student: *student}
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Only the second pupil counts $500 - $90 = $410, reducing $236 to $30.
+    ms_tanf_countable_income: [0.0000, 410.0000]
+    ms_tanf: [236, 30]
+
+- name: A pupil with an entered age of 18 precedes the unrelated June-born pupil.
+  period: 2026-02
+  input:
+    people: {adult: *parent, student: *student, parent: *parent, pupil: *pupil}
+    families: {other_family: *other_family, family: *family}
+    tax_units: {other_return: *other_family, return: *family}
+    spm_units: {other_unit: *other_unit, unit: *unit}
+    households: {other_home: *other_home, home: *home}
+  output:
+    # Only the first pupil counts $500 - $90 = $410, reducing $236 to $30.
+    ms_tanf_countable_income: [410.0000, 0.0000]
+    ms_tanf: [30, 236]
+
+- name: A pupil without a birth month stays past the limit beside one with an entered age.
+  period: 2026-02
+  input:
+    people:
+      parent: *parent
+      pupil: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 6_000}}
+      adult: *parent
+      student: *student
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Without a birth month the first family has no qualifying child.
+    # The second still receives 60% * ($460 - $410) = $30.
+    ms_tanf_meets_child_age_limit: [false, false, false, true]
+    ms_tanf: [0, 30]

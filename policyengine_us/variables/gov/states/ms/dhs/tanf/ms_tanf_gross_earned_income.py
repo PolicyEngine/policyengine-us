@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
+    under_student_age_limit,
+)
 
 
 class ms_tanf_gross_earned_income(Variable):
@@ -19,7 +22,7 @@ class ms_tanf_gross_earned_income(Variable):
         share = person("ms_tanf_income_share", period)
         # Half-time enrollment qualifies even for a full-time employee.
         dependent_student = (
-            (person("age_in_month", period) < p.student_disregard_age_limit)
+            under_student_age_limit(person, period, p.student_disregard_age_limit)
             & person("ms_tanf_attends_school_at_least_half_time", period)
             & ~person("ms_tanf_is_payee", period)
         )

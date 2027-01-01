@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
 )
 from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
     is_under_age_limit,
+    under_student_age_limit,
 )
 from policyengine_us.variables.gov.states.ms.dhs.tanf._child_support import (
     is_paid_child_support,
@@ -255,8 +256,8 @@ def stepparent_grants(person, period, parameters, related, belongs, step):
     p = parameters(period).gov.states.ms.dhs.tanf
     unit = person.spm_unit
     wages = person("tanf_gross_earned_income", period).astype(np.float64)
-    is_student = (
-        person("age_in_month", period) < p.income.deductions.student_disregard_age_limit
+    is_student = under_student_age_limit(
+        person, period, p.income.deductions.student_disregard_age_limit
     ) & person("ms_tanf_attends_school_at_least_half_time", period)
     is_entered = has_input_for_period(person.simulation, "ms_tanf_is_payee", period)
 

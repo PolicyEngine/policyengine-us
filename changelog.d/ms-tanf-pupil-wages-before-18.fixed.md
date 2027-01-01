@@ -1,0 +1,1 @@
+Mississippi TANF now disregards a qualifying student's wages before the known month of their 18th birthday. For a parent and a pupil earning $500 a month who turns 18 in June 2026, this raises aid by $206 a month from January through May, or $1,030 for the year.
