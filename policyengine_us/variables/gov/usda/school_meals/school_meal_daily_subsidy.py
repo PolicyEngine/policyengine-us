@@ -190,6 +190,21 @@ def _without_prior_approval(spm_unit, period):
     return entered & ~spm_unit(name, prior)
 
 
+def _share_before_reported_receipt(spm_unit, period):
+    """Return the share of the year before the first month of reported SNAP or
+    TANF, at most January through June.
+
+    A determination that rests on the receipt lasts through June, even if the
+    receipt ends earlier. The yearly categorical eligibility reads these flags
+    in December alone, so it misses receipt that ended before.
+    """
+    months = np.full(spm_unit.count, JANUARY_TO_JUNE)
+    for index, month in enumerate(period.get_subperiods(MONTH)[:JANUARY_TO_JUNE]):
+        received = add(spm_unit, month, ["receives_snap", "receives_tanf"]) > 0
+        months = where(received, min_(months, index), months)
+    return months / MONTHS_IN_YEAR
+
+
 def school_meal_last_year_limits_share(spm_unit, period, parameters):
     """Return the share of the year in which last year's income limits decide
     each SPM unit's tiers: January through June in the states where the limits
@@ -266,6 +281,9 @@ def school_meal_annual_daily_rate(
             rate,
         )
     if last_year_share is not None:
+        last_year_share = min_(
+            last_year_share, _share_before_reported_receipt(spm_unit, period)
+        )
         last_year_rate = school_meal_daily_rate(
             spm_unit,
             period,
@@ -292,7 +310,8 @@ class school_meal_daily_subsidy(Variable):
         "the tiers without it. In the states that "
         "states_with_income_limits_from_july lists, January through June count "
         "at the previous limits only with an explicit false prior-year "
-        "is_approved_for_free_or_reduced_price_school_meals input. Prior "
+        "is_approved_for_free_or_reduced_price_school_meals input, and only "
+        "before the first month of reported SNAP or TANF. Prior "
         "approval or an unknown answer retains the annual tiers, as does a "
         "supplied poverty guideline or ratio. "
         "Units without schoolchildren retain their "

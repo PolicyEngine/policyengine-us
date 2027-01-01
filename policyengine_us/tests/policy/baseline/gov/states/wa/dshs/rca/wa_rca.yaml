@@ -443,3 +443,22 @@
     # by its size: the standard for two people is $570.
     wa_tanf: 570
     wa_rca: 570
+
+- name: RCA issues whole dollars when care came after approval
+  period: 2026-10
+  input:
+    people:
+      worker:
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 9_852}
+        pre_subsidy_childcare_expenses: {2026: 1_200}
+    spm_units:
+      unit: {members: [worker], wa_cash_care_after_approval: true}
+    households:
+      home: {members: [worker], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0170(4) and 388-412-0005(4). No care comes off,
+    # so $450 - ($821 - $500) / 2 = $289.50 issues as $289.
+    wa_rca: 289

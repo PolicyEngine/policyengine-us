@@ -11,6 +11,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 4
         is_tax_unit_dependent: true
@@ -34,6 +35,7 @@
   input:
     state_code: CO
     age: 4
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 1_000
     after_school_expenses: 1_200
@@ -49,6 +51,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 4
         is_tax_unit_dependent: true
@@ -75,6 +78,7 @@
   input:
     state_code: CO
     age: 4
+    co_ccap_child_activity_eligible: true
     is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 12 * 1_000
     after_school_expenses: 12 * 1_200
@@ -93,6 +97,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -124,6 +129,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -155,6 +161,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -184,6 +191,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 4
         is_tax_unit_dependent: true
@@ -213,6 +221,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 4
         is_tax_unit_dependent: true
@@ -245,6 +254,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       young_child:
         age: 3
         is_tax_unit_dependent: true
@@ -306,7 +316,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       young:
         age: 3
         is_tax_unit_dependent: false
@@ -337,7 +347,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       young: {age: 3}
       teen: {age: 15}
     spm_units:
@@ -427,7 +437,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 30}
+      parent: {age: 30, is_full_time_college_student: true}
       child:
         age: 3
         is_tax_unit_dependent: false
@@ -483,7 +493,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent_a: {age: 30}
+      parent_a: {age: 30, is_full_time_college_student: true}
       young_a:
         age: 3
         is_tax_unit_dependent: true
@@ -494,7 +504,7 @@
         is_tax_unit_dependent: true
         pre_subsidy_childcare_expenses: 12_000
         co_ccap_child_has_authorized_care: {2026-09: true}
-      parent_b: {age: 30}
+      parent_b: {age: 30, is_full_time_college_student: true}
       young_b:
         age: 3
         is_tax_unit_dependent: true
@@ -525,6 +535,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
         monthly_age: {2026-01: 30}
       young:
         age: 3
@@ -1249,3 +1260,225 @@
       4_346.40,
       4_346.40,
     ]
+
+- name: One unit with a working and an inactive parent, beside a separate working family
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 30, person_id: 1, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      worker_child: {age: 3, person_id: 2, parent_1_id: 1, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      idle: {age: 30, person_id: 3}
+      idle_child: {age: 3, person_id: 4, parent_1_id: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 7_200}
+      neighbor: {age: 30, person_id: 5, employment_income: 40_000, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+      neighbor_child_a: {age: 3, person_id: 6, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+      neighbor_child_b: {age: 3, person_id: 7, parent_1_id: 5, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+    tax_units:
+      working: {members: [worker, worker_child]}
+      not_working: {members: [idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    spm_units:
+      shared: {members: [worker, worker_child, idle, idle_child]}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b]}
+    households:
+      home: {members: [worker, worker_child, idle, idle_child], state_code: CO}
+      next_door: {members: [neighbor, neighbor_child_a, neighbor_child_b], state_code: CO}
+  # The idle parent's child gets no care, so that child's $600 isn't paid and
+  # doesn't add the $15 fee for a second child in care. Both $800 bills are
+  # below the $958.53 county rate.
+  output:
+    co_ccap_child_eligible: [false, true, false, false, false, true, true]
+    co_ccap_children_in_care: [1, 2]
+    co_ccap_add_on_parent_fee: [0, 15]
+    co_ccap_reimbursement: [800, 1_600]
+
+- name: Unit eligibility does not qualify a child whose only caretaker is inactive
+  period: 2023
+  input:
+    people:
+      parent: {age: 30, co_ccap_work_hours: 0, co_ccap_business_hours: 0}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1_000
+        after_school_expenses: 1_200
+    spm_units:
+      family: {members: [parent, child], co_ccap_eligible: true, co_ccap_parent_fee: 800}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  # 3.111(B)(1) excludes all $2,200. No reimbursable charges remain.
+  output:
+    co_ccap_subsidy: 0
+
+- name: A child-only record leaves the caretaker unknown
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
+    pre_subsidy_childcare_expenses: 26_400
+    co_ccap_parent_fee: {2022-12: 800}
+    co_ccap_eligible: true
+  # No caretaker information to revise the estimate. $926.68 - $800.
+  output:
+    co_ccap_subsidy: {2022-12: 126.68}
+
+- name: A partnership loss reduces the fee without cancelling a qualifying wage job
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        partnership_income: -5_000
+        partnership_self_employment_net_earnings: -5_000
+      child: {age: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  # ($30,000 - $5,000) / 12 = $2,083.33. Drop cents from
+  # 1% x $2,083.33 + 14% x ($2,083.33 - $1,762.50) = $65.75.
+  # $1,000 - $65 = $935.
+  output:
+    co_ccap_subsidy: 935
+
+# 8 CCR 1403-1 §§3.105.2(C)(4), 3.112(N), 3.111(I)(7), 3.112(AAA)
+# and 45 CFR §98.21(a)(1)(ii)(C). A scheduled training break preserves
+# authorized care. Both homes have zero income and charges below the rate,
+# so each gets $7,200 / 12 - $0 fee = $600. The student qualifies at entry.
+- name: Training break beside an application in August 2023
+  period: 2023-08
+  input: &break_first
+    people:
+      parent: &on_break {age: &adult_age {2019: 30, 2020: 30, 2023: 30}}
+      child: &in_care
+        age: &child_age {2019: 4, 2020: 4, 2023: 4}
+        childcare_hours_per_day: &hours {2019: 8, 2020: 8, 2023: 8}
+        co_ccap_child_has_authorized_care: true
+      student: &studying
+        age: *adult_age
+        is_full_time_college_student: {2019: true, 2020: true, 2023: true}
+      other: &new_child {age: *child_age, childcare_hours_per_day: *hours}
+    spm_units:
+      one: &care_only
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: &bill {2019: 7_200, 2020: 7_200, 2023: 7_200}
+      two: {members: [student, other], spm_unit_pre_subsidy_childcare_expenses: *bill, co_ccap_is_in_entry_process: true}
+    tax_units: {one: &first_tax {members: [parent, child]}, two: {members: [student, other]}}
+    marital_units: {a: {members: [parent]}, b: {members: [child]}, c: {members: [student]}, d: {members: [other]}}
+    households:
+      one: &first_home
+        members: [parent, child]
+        state_code: {2019: CO, 2020: CO, 2023: CO}
+        county: {2019: DENVER_COUNTY_CO, 2020: DENVER_COUNTY_CO, 2023: DENVER_COUNTY_CO}
+      two: {<<: *first_home, members: [student, other]}
+  output: &both_paid {co_ccap_subsidy: [600.0000, 600.0000]}
+
+- name: Training break after the applicant in August 2023
+  period: 2023-08
+  input: &break_last
+    <<: *break_first
+    people: {parent: *studying, child: *new_child, student: *on_break, other: *in_care}
+    spm_units:
+      one: {<<: *care_only, co_ccap_is_in_entry_process: true}
+      two: &other_omitted {members: [student, other], spm_unit_pre_subsidy_childcare_expenses: *bill}
+  output: *both_paid
+
+- name: Training break alone in August 2023
+  period: 2023-08
+  input: &break_alone
+    people: {parent: *on_break, child: *in_care}
+    spm_units: {one: *care_only}
+    tax_units: {one: *first_tax}
+    households: {one: *first_home}
+  output: &care_paid {co_ccap_subsidy: 600.0000}
+
+- name: Training break beside an application in September 2023
+  period: 2023-09
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in September 2023
+  period: 2023-09
+  input: *break_last
+  output: *both_paid
+
+- name: Training break alone in September 2023
+  period: 2023-09
+  input: *break_alone
+  output: *care_paid
+
+- name: Training break beside an application in January 2020
+  period: 2020-01
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in January 2020
+  period: 2020-01
+  input: *break_last
+  output: *both_paid
+
+- name: Training break alone in January 2020
+  period: 2020-01
+  input: *break_alone
+  output: *care_paid
+
+- name: Training break beside a student without an application
+  period: 2023-08
+  input:
+    <<: *break_first
+    spm_units: {one: *care_only, two: *other_omitted}
+  output: *both_paid
+
+- name: Training break after a student without an application
+  period: 2023-08
+  input:
+    <<: *break_last
+    spm_units: {one: *care_only, two: *other_omitted}
+  output: *both_paid
+
+- name: Training break with the family's own application
+  period: 2023-08
+  input:
+    <<: *break_alone
+    spm_units:
+      one: {<<: *care_only, co_ccap_is_in_entry_process: true}
+  # A new application requires qualifying activity. The inactive parent
+  # fails that test, so none of the $600 is payable.
+  output: {co_ccap_subsidy: 0.0000}
+
+# The same $600 per home on either side of the first activity month
+# and after the first month of the continuing-care income ceiling.
+- name: Training break beside an application in December 2019
+  period: 2019-12
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in December 2019
+  period: 2019-12
+  input: *break_last
+  output: *both_paid
+
+- name: Training break beside an application in February 2020
+  period: 2020-02
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in February 2020
+  period: 2020-02
+  input: *break_last
+  output: *both_paid
+
+- name: Training break beside an application in October 2023
+  period: 2023-10
+  input: *break_first
+  output: *both_paid
+
+- name: Training break after the applicant in October 2023
+  period: 2023-10
+  input: *break_last
+  output: *both_paid
