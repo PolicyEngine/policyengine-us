@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     custodial_applicants,
     custodial_parent_indices,
     dependent_children,
+    earnings_and_profit,
     has_linked_child,
     qualified_applicants,
     other_parent_or_spouse,
@@ -26,8 +27,9 @@ def annual_cents(monthly):
     return np.rint(monthly.astype(np.float64) * MONTHS_IN_YEAR * 100)
 
 
-def source_cents(person, name, period):
-    monthly = person(name, period)
+def source_cents(person, name, period, monthly=None):
+    if monthly is None:
+        monthly = person(name, period)
     # Annual inputs can have fractional monthly cents. An amount entered
     # for this month instead has a whole-cent monthly basis.
     entered = reported_values(person, name, period)
@@ -51,7 +53,13 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
     unit_size = person.spm_unit("spm_unit_size", year)
     other_children = person.spm_unit.sum(children)[other]
     size = unit_size[parent] + 1 + other_children
-    earned = source_cents(person, "tanf_gross_earned_income", period)
+    # Match the unit's January 2011 start for business income.
+    if year.start.year >= 2011:
+        wages, profit = earnings_and_profit(person, period, parameters)
+        earned = source_cents(person, "tanf_gross_earned_income", period, wages)
+        earned += annual_cents(profit)
+    else:
+        earned = source_cents(person, "tanf_gross_earned_income", period)
     child_income = source_cents(
         person, "tanf_gross_unearned_income", period
     ) - source_cents(person, "child_support_received", period)

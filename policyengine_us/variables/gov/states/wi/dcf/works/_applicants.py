@@ -32,6 +32,18 @@ def reported_values(person, name, period):
     return np.tile(np.asarray(answers, dtype=object), person.count // len(people))
 
 
+def earnings_and_profit(person, period, parameters):
+    earnings = person("tanf_gross_earned_income", period)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+    own_total = np.abs(earnings - add(person, period, sources)) >= 0.01
+    # Manual 3.2.7.4 counts gross receipts. Use positive profits as proxies
+    # without offsetting one business's income with another's loss.
+    profit = max_(person("farm_operations_income", period), 0) + max_(
+        person("partnership_s_corp_income", period), 0
+    )
+    return earnings, where(own_total, 0, profit)
+
+
 def reported_false(person, name, period):
     return np.equal(reported_values(person, name, period), False)
 

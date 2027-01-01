@@ -29,3 +29,34 @@
     spm_units: *pair_units
   # Five false months x $653 when no additional hours are reported.
   output: {wi_works: 3265.0000}
+
+- name: Linked parent farming in another SPM unit
+  period: 2026
+  input: &split
+    people: &parents
+      a: &parent {age: 35, person_id: 1}
+      c: &linked {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 3}
+      b: {age: 36, person_id: 3, farm_operations_income: 48000}
+    marital_units: &separate
+      <<: *single
+      b: &b {members: [b]}
+    tax_units: &units
+      <<: *pair_units
+      b: *b
+    spm_units: *units
+    families:
+      f: &abc {members: [a, b, c]}
+    households:
+      h: {<<: *abc, state_code: WI}
+  # Manual 3.2.7.4 and 49.145(3). $48,000 exceeds both $30,647.50 and $31,418.
+  output: {wi_works: [0.0000, 0.0000]}
+
+- name: Linked parent's partnership income below both family limits
+  period: 2026
+  input:
+    <<: *split
+    people:
+      <<: *parents
+      b: &other {age: 36, person_id: 3, partnership_income: 30000}
+  # $30,000 < $30,647.50, so 12 x $653 for the parent living with the child.
+  output: {wi_works: [7836.0000, 0.0000]}
