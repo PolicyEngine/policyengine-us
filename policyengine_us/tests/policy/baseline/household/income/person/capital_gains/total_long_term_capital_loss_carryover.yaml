@@ -855,6 +855,29 @@
     # The gains of 2023 took up 5,000. The 2,000 of 2024 is another loss.
     total_long_term_capital_loss_carryover: 2_000
 
+- name: A trust's new loss isn't used up with the one before it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      heir:
+        age: {2024: 60, 2025: 61}
+        estate_or_trust_long_term_capital_loss_carryover: {2023: 5_000, 2024: 4_000}
+        long_term_capital_gains: {2023: 1_000, 2024: -4_000, 2025: 0}
+      spouse:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2025: 1_000}
+    marital_units:
+      couple: {members: [heir, spouse]}
+    tax_units:
+      couple: {members: [heir, spouse]}
+    households:
+      couple: {members: [heir, spouse]}
+  output:
+    # The gains of 2023 took up 5,000. The 4,000 is new, and the spouse entered
+    # 1,000 of it as left.
+    total_long_term_capital_loss_carryover: [3_000, 1_000]
+
 # 26 U.S.C. 1212(b)(1)(A) and (B) carry each holding period's loss over on its
 # own. When spouses file apart after a joint return, 26 CFR 1.1212-1(c)(1)(iv)
 # gives each the loss that came from their own. So zero says nothing about the
@@ -913,11 +936,18 @@
       owner:
         own_long_term_capital_loss_carryover: {2024: 10_000}
         long_term_capital_gains: {2024: -12_583.59, 2025: -8_832.60}
+      larger:
+        own_long_term_capital_loss_carryover: {2024: 40_000}
+        long_term_capital_gains: {2024: -50_334.41, 2025: -35_330.41}
+    tax_units:
+      owner: {members: [owner]}
+      larger: {members: [larger]}
     households:
       owner: {members: [owner]}
+      larger: {members: [larger]}
   output:
-    # 10,000 projects to 12,583.605.
-    total_long_term_capital_loss_carryover: 12_583.59
+    # 10,000 projects to 12,583.605, and 40,000 to 50,334.42.
+    total_long_term_capital_loss_carryover: [12_583.59, 50_334.41]
 
 # The model covers 2015 and later, so its index is flat before.
 - name: An entry for a year before the first one of the model projects
@@ -931,3 +961,58 @@
       owner: {members: [owner]}
   output:
     total_long_term_capital_loss_carryover: 3_000
+
+# 26 CFR 1.1212-1(c)(1)(iv) divides a joint loss by the spouses' own net losses
+# when they file apart afterwards. Arizona's credit needs each member's amount
+# too.
+- name: A joint loss goes to the spouse who had it
+  period: 2025
+  input:
+    people:
+      used_up:
+        age: {2024: 69, 2025: 70}
+        own_long_term_capital_loss_carryover: {2024: 5_000}
+        long_term_capital_gains: {2024: 1_000, 2025: -4_000}
+      unused:
+        age: {2024: 69, 2025: 70}
+        own_long_term_capital_loss_carryover: {2024: 5_000}
+        long_term_capital_gains: {2024: -6_000, 2025: 3_000}
+      small_loss:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 6_000}
+        long_term_capital_gains: {2024: -1_000, 2025: 0}
+      new_loss:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 1_000}
+        long_term_capital_gains: {2024: -3_000, 2025: 0}
+      larger_amount:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 3_000}
+        long_term_capital_gains: {2024: -1_000, 2025: 0}
+        short_term_capital_gains: {2024: -3_000, 2025: 0}
+      smaller_amount:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 2_000}
+        long_term_capital_gains: {2024: -1_000, 2025: 0}
+    marital_units:
+      first: {members: [used_up, unused]}
+      second: {members: [small_loss, new_loss]}
+      third: {members: [larger_amount, smaller_amount]}
+    tax_units:
+      first: {members: [used_up, unused]}
+      second: {members: [small_loss, new_loss]}
+      third: {members: [larger_amount, smaller_amount]}
+    households:
+      first: {members: [used_up, unused]}
+      second: {members: [small_loss, new_loss]}
+      third: {members: [larger_amount, smaller_amount]}
+  output:
+    # Gains took up the first spouse's 5,000, and the other spouse had all of
+    # the net loss. The second return has 4,000 of loss, 1,000 and 3,000. The
+    # 1,000 of new_loss projects to 1,258.36, and the 6,000 stands for the rest
+    # until the loss is entered. The last two have 1,000 of long-term loss each.
+    # What their projected 3,775.08 and 2,516.72 exceed it by, 4,291.80, stands
+    # for the 3,000 of short-term loss in proportion: 1,939.80 and 1,060.20.
+    total_long_term_capital_loss_carryover:
+      [0, 5_000, 2_741.64, 1_258.36, 2_939.80, 2_060.20]
+  absolute_error_margin: 0.01

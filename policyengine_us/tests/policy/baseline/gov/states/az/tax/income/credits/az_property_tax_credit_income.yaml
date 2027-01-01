@@ -1508,10 +1508,42 @@
       used_up_then_trust: {members: [used_up_then_trust], state_code: AZ}
       both_years: {members: [both_years], state_code: AZ}
   output:
-    # Line D: 1,200 + 500; 1,200 + 3,000.
+    # Line D: 1,200 + 500; 1,200 + 3,000. The second owner enters both trusts'
+    # losses in one input, so what is left of the 9,000 is missing until it is
+    # entered as their own. Line D is then at least 10,200, and the credit stays 0.
     az_property_tax_credit_capital_gains: [1_700, 4_200]
     # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0.
     az_property_tax_credit: [502, 0]
+
+- name: A joint loss that one spouse had counts for that spouse's gains
+  period: 2025
+  input:
+    people:
+      used_up:
+        age: {2024: 69, 2025: 70}
+        real_estate_taxes: {2025: 800}
+        own_long_term_capital_loss_carryover: {2024: 5_000}
+        long_term_capital_gains: {2024: 0, 2025: -4_000}
+      unused:
+        age: {2024: 69, 2025: 70}
+        own_long_term_capital_loss_carryover: {2024: 5_000}
+        long_term_capital_gains: {2024: -5_000, 2025: 3_000}
+    marital_units:
+      couple: {members: [used_up, unused]}
+    tax_units:
+      couple: {members: [used_up, unused]}
+    spm_units:
+      couple: {members: [used_up, unused]}
+    families:
+      couple: {members: [used_up, unused]}
+    households:
+      couple: {members: [used_up, unused], state_code: AZ}
+  output:
+    # A.A.C. R15-2C-502(C)(3) limits each member's loss to 1,500: line D is
+    # -1,500 and 3,000 + 5,000.
+    az_property_tax_credit_capital_gains: [-1_500, 8_000]
+    # Schedule 2 for a couple: 5,501 and up -> 0.
+    az_property_tax_credit: 0
 
 # 26 U.S.C. 1212(b): of the $7,500 net loss of 2024, $3,000 is deducted and
 # $4,500 is the person's own carryover for 2025. A year's net gain of zero after

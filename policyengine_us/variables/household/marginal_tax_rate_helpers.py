@@ -58,6 +58,10 @@ def user_set_variables(sim, period=None):
 # PRE_RESPONSE_INPUTS adds to its pre-response input. A perturbed branch holds
 # them at their values in the simulation.
 HELD_BEHAVIORAL_RESPONSE_VARIABLES = NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES
+CAPITAL_LOSS_CARRYOVERS = (
+    "total_long_term_capital_loss_carryover",
+    "total_short_term_capital_loss_carryover",
+)
 
 
 @dataclass
@@ -67,7 +71,8 @@ class Perturbation:
     Attributes:
         input_variables: Variables the branch keeps as inputs; it drops the
             rest and recalculates them.
-        responses: Behavioral responses to hold at their simulated values.
+        responses: Behavioral responses, and other facts that the raise doesn't
+            change, to hold at their simulated values.
         raised_values: The raised value of each raised input variable.
     """
 
@@ -111,6 +116,12 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
         responses["uses_entered_capital_gains"] = simulation.person(
             "uses_entered_capital_gains", period
         )
+    if any("capital_gains" in variable for variable in increments):
+        # The carryovers are losses of earlier years, so a raise of the year's
+        # gains leaves them as they are. Worked out again, they could take the
+        # raise for an entry.
+        for variable in CAPITAL_LOSS_CARRYOVERS:
+            responses[variable] = simulation.person(variable, period)
     return Perturbation(input_variables, responses, raised_values)
 
 

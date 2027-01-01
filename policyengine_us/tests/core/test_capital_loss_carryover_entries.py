@@ -1,7 +1,8 @@
 """Capital loss carryovers of earlier years in calculations that YAML can't state.
 
 The YAML cases of the two totals hold the rules. These are about who entered
-what: a calculation without a list of people, a chart, and a stored array.
+what: a calculation without a list of people, a chart, a stored array, and the
+branches that measure a marginal rate or a behavioral response.
 """
 
 import numpy as np
@@ -66,27 +67,40 @@ def test_an_array_over_typed_entries_counts_for_everyone():
     assert simulation.calculate(TOTAL, 2025).tolist() == [500, 900]
 
 
-def _raise_gains(simulation):
-    """What marginal_tax_rate_on_capital_gains does: a branch with higher gains."""
-    gains = "long_term_capital_gains_before_response"
-    raised = simulation.get_branch("raised")
-    raised.set_input(gains, 2025, simulation.calculate(gains, 2025) + 1_000)
-    return raised
-
-
 def test_stored_gains_of_the_year_are_an_entry():
-    # The total of 2024 doesn't project, so the loss counts only with an entry
-    # of gains for 2025. Then it keeps its 5,000.
-    people = {"owner": {OWN: {"2024": 5_000}, "capital_gains": {"2024": -5_000}}}
-    simulation = _owners(people)
+    # An Arizona owner aged 70 pays $800 of property tax. The total of 2024
+    # doesn't project, so the loss counts only with an entry of gains for 2025.
+    # Then it keeps its 5,000.
+    owner = {"age": {"2025": 70}, "real_estate_taxes": {"2025": 800}}
+    loss = {OWN: {"2024": 5_000}, "capital_gains": {"2024": -5_000}}
+    home = {"members": ["owner"], "state_code": {"2025": "AZ"}}
+    simulation = _owners({"owner": {**owner, **loss}}, households={"home": home})
     simulation.set_input(GAINS, 2025, np.array([1_200.0]))
-    for branch in (simulation, _raise_gains(simulation)):
-        assert branch.calculate(TOTAL, 2025) == [5_000]
+    assert simulation.calculate(TOTAL, 2025) == [5_000]
+    # Line D is 6,200, so there is no credit to lose to higher gains. Without the
+    # carryover a raise of 1,000 would leave 2,200, and a credit of $390. The
+    # raise stores gains on a branch, where it replaces the array.
+    assert simulation.calculate("marginal_tax_rate_on_capital_gains", 2025) == [0]
 
 
-def test_gains_raised_for_a_marginal_rate_are_no_entry():
-    # With an entry of gains for 2025 the loss would keep its 3,000. A raise
-    # isn't one, so the loss projects on both branches: 3,000 -> 3,775.08.
-    simulation = _owners({"owner": {OWN: {"2024": 3_000}, GAINS: {"2024": -3_000}}})
-    for branch in (simulation, _raise_gains(simulation)):
-        np.testing.assert_allclose(branch.calculate(TOTAL, 2025), [3_775.08], atol=0.01)
+def test_gains_that_a_branch_stores_are_no_entry():
+    # The branches that measure behavioral responses store the year's gains. With
+    # an entry of them for 2025 the loss would keep its 3,000. Without one, loss
+    # and carryover both project to 3,775.08.
+    loss = {OWN: {"2024": 3_000}, GAINS: {"2024": -3_000}}
+    simulation = _owners({"owner": loss})
+    branch = simulation.get_branch("measurement")
+    branch.set_input(GAINS, 2025, simulation.calculate(GAINS, 2025))
+    np.testing.assert_allclose(branch.calculate(TOTAL, 2025), [3_775.08], atol=0.01)
+
+
+def test_an_array_over_typed_gains_counts_for_everyone():
+    couple = {"u": {"members": ["head", "spouse"]}}
+    head = {"age": 70, OWN: {"2024": 5_000}, GAINS: {"2024": -5_000}}
+    people = {"head": head, "spouse": {"age": 70, GAINS: {"2025": 0}}}
+    groups = ("families", "spm_units", "marital_units", "tax_units", "households")
+    simulation = _owners(people, **{group: couple for group in groups})
+    # The spouse's typed zero sets the head's blank gains to zero. The array then
+    # gives the head 1,200.
+    simulation.set_input(GAINS, 2025, np.array([1_200.0, 0.0]))
+    assert simulation.calculate(TOTAL, 2025).tolist() == [5_000, 0]
