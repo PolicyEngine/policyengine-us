@@ -48,3 +48,53 @@
   output:
     # One versus twelve months at $826 - $223.
     ok_ccs: [603.0000, 7_236.0000]
+
+- name: A second child attends only in December alongside a year-round sibling.
+  period: 2027
+  input:
+    people:
+      p: *parent
+      c: &regular
+        <<: *child
+        ok_ccs_star_level: STAR_3
+      e: &december
+        <<: *regular
+        childcare_attending_days_per_month: {2027-01: 0, 2027-12: 20}
+    spm_units:
+      late: &late
+        <<: *renewing
+        members: [p, c, e]
+        ok_ccs_countable_income: 50_400
+        ok_ccs_enrolled: true
+    households:
+      first: &three {members: [p, c, e], state_code: OK}
+  output:
+    # C-4-B pays 20 * $31.50 per child. C-4 charges $276 once per month.
+    # 11 * ($630 - $276) + ($1,260 - $276) = $4,878.
+    ok_ccs: 4_878.0000
+
+- name: December-only care first leaves another family's annual attendance intact.
+  period: 2027
+  input:
+    people: {p: *parent, c: *regular, e: *december, q: *parent, d: *regular, f: *regular}
+    spm_units:
+      late: *late
+      both: &both
+        <<: *late
+        members: [q, d, f]
+    households:
+      first: *three
+      second: &other_three {members: [q, d, f], state_code: OK}
+  output:
+    # Two regular children receive 12 * ($1,260 - $276) = $11,808.
+    ok_ccs: [4_878.0000, 11_808.0000]
+
+- name: Two regular children first leave another child's December attendance intact.
+  period: 2027
+  input:
+    people: {q: *parent, d: *regular, f: *regular, p: *parent, c: *regular, e: *december}
+    spm_units: {both: *both, late: *late}
+    households: {second: *other_three, first: *three}
+  output:
+    # The second family receives eleven fewer $630 payments.
+    ok_ccs: [11_808.0000, 4_878.0000]

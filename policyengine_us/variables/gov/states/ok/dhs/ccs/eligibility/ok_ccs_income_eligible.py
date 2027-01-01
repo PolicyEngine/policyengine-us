@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.ok.dhs.ccs.ok_ccs import attendance_days
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -56,7 +57,7 @@ def _exempt_through_foster_care(person, month):
 
 def _has_care_on_income(person, month):
     """Return whether the child has days of care and the family's income counts."""
-    days = person("childcare_attending_days_per_month", month.this_year)
+    days = attendance_days(person, month)
     in_care = person("ok_ccs_eligible_child", month) & (days > 0)
     return in_care & ~_exempt_through_foster_care(person, month)
 
