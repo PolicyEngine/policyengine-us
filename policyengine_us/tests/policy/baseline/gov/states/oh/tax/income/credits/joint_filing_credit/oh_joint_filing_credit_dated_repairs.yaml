@@ -1,0 +1,43 @@
+# R.C. 5747.05(E)(1) requires $500 per spouse after excluding interest,
+# rent and royalties included in Ohio AGI.
+- name: Treasury interest and farm rent leave wages and a noninterest addition
+  period: 2022
+  input: &couple
+    people:
+      h: &high {age: 50, employment_income: 450_000}
+      s: &treasury
+        age: 48
+        employment_income: 499
+        farm_rent_income: 800
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+        oh_other_additions: 1
+    tax_units: {a: &a {members: [h, s]}}
+    households: {home: &home {members: [h, s], state_code: OH}}
+  output:
+    # 499 + 1 + 800 - 800 = 500. Even the top bracket alone gives
+    # (447,500 - 115,300) x 3.99% x 5% > 650.
+    oh_joint_filing_credit: 650.0000
+
+- name: Only the couple reporting exempt interest can add it back as interest
+  period: 2022
+  input:
+    people: &interest_pair
+      h: *high
+      s: *treasury
+      i: *high
+      t: {<<: *treasury, tax_exempt_interest_income: 1}
+    tax_units: {a: *a, b: &b {members: [i, t]}}
+    households: {home: *home, other: &other {members: [i, t], state_code: OH}}
+  output:
+    # Second spouse has 499 + 1 - 1 = 499.
+    oh_joint_filing_credit: [650.0000, 0.0000]
+
+- name: Couple with exempt interest first and Treasury interest alone second
+  period: 2022
+  input:
+    people: *interest_pair
+    tax_units: {b: *b, a: *a}
+    households: {other: *other, home: *home}
+  output:
+    oh_joint_filing_credit: [0.0000, 650.0000]

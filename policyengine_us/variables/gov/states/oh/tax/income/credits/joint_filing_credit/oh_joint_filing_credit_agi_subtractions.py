@@ -33,10 +33,11 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                 person("taxable_interest_income", period)
                 - person("us_govt_interest_person", period),
             )
-            # An unspecified addition may be interest too.
+            # Only federally exempt interest can enter through an addition.
+            # Treasury interest already subtracted cannot absorb it.
             additions = max_(0, person("oh_other_additions", period))
-            ohio_interest = min_(
-                person("interest_income", period), ohio_interest + additions
+            ohio_interest = ohio_interest + min_(
+                additions, max_(person("tax_exempt_interest_income", period), 0)
             )
 
         if deduct_losses and period.start.year >= 2021:
