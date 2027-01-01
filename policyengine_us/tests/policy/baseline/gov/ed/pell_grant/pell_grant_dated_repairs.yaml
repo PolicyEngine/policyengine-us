@@ -1,0 +1,67 @@
+# 2023-24 EFC Table C6 and 20 USC 1087qq(a)(3). Divide the rounded
+# contribution by the number in college before finding the payment column.
+- name: Separate filers with a preschooler, a college child, both or neither
+  period: 2023
+  input:
+    people:
+      preschool: &adult
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60000
+        pell_grant_head_allowances: 50000
+        is_full_time_college_student: true
+        pell_grant_months_in_school: 9
+        cost_of_attending_college: 20000
+      spouse1: &spouse {age: 44, is_tax_unit_head: true}
+      young1: &young {age: 4, is_tax_unit_dependent: true}
+      college: {<<: *adult, employment_income: 70000}
+      spouse2: *spouse
+      older2: &older {age: 19, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      both: {<<: *adult, employment_income: 75810, pell_grant_head_allowances: 46000}
+      young3: *young
+      spouse3: *spouse
+      older3: *older
+      neither: *adult
+      spouse4: *spouse
+    tax_units:
+      a: {members: [preschool], pell_grant_primary_income: 60000}
+      b: {members: [spouse1, young1]}
+      c: {members: [college], pell_grant_primary_income: 70000}
+      d: {members: [spouse2, older2]}
+      e: {members: [both, young3], pell_grant_primary_income: 75810}
+      f: {members: [spouse3, older3]}
+      g: {members: [neither], pell_grant_primary_income: 60000}
+      h: {members: [spouse4]}
+    marital_units:
+      a: {members: [preschool, spouse1]}
+      b: {members: [young1]}
+      c: {members: [college, spouse2]}
+      d: {members: [older2]}
+      e: {members: [both, spouse3]}
+      f: {members: [young3]}
+      g: {members: [older3]}
+      h: {members: [neither, spouse4]}
+    spm_units:
+      first: {members: &first [preschool, spouse1, young1]}
+      second: {members: &second [college, spouse2, older2], broadband_cost: 600}
+      third: {members: &third [both, young3, spouse3, older3]}
+      fourth: {members: &fourth [neither, spouse4]}
+    households:
+      first: {members: *first, state_code: TX}
+      second: {members: *second, state_code: TX}
+      third: {members: *third, state_code: TX}
+      fourth: {members: *fourth, state_code: TX}
+  output:
+    people:
+      # 10,000 x .22 = 2,200. 7,395 - 2,150 = 5,245.
+      preschool: {pell_grant_efc: 2200, pell_grant: 5245}
+      # (18,900 x .22 + 1,100 x .25) / 2 = 2,216.50. 7,395 - 2,250.
+      college: {pell_grant_efc: 2217, pell_grant: 5145}
+      # (4,158 + 1,225 + 1,392 + 1,210 x .34) rounds to 7,186.
+      # 7,186 / 2 = 3,593. 7,395 - 3,550 = 3,845.
+      both: {pell_grant_efc: 3593, pell_grant: 3845}
+      # Formula B uses 10,000 / 2 = 5,000. 7,395 - 4,950.
+      neither: {pell_grant_efc: 5000, pell_grant: 2445}
+    spm_units:
+      # Pell qualifies the family for 12 months at the $30 ACP cap.
+      second: {acp: 360}

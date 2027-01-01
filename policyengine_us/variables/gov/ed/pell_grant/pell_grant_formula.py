@@ -20,6 +20,12 @@ class pell_grant_formula(Variable):
         is_head = person("is_tax_unit_head", period)
         is_spouse = person("is_tax_unit_spouse", period)
         head_or_spouse = is_head | is_spouse
+        if not parameters(period).gov.ed.pell_grant.uses_sai:
+            # EFC Formula C includes dependents claimed by either spouse.
+            has_dependents = has_dependents | (
+                head_or_spouse
+                & person.marital_unit.any(head_or_spouse & has_dependents)
+            )
         return select(
             [
                 has_dependents & ~head_or_spouse,
