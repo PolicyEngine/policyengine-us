@@ -30,19 +30,23 @@ class ak_atap_assistance_unit_size(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
-        child, parent, incapacitated = _unit_roles(spm_unit, period, parameters)
+        child, parent, incapacitated, excluded = _unit_roles(
+            spm_unit, period, parameters
+        )
         children = spm_unit.sum(child)
         count_both_parents = (spm_unit.sum(parent) >= 2) & spm_unit.any(
             parent & incapacitated
         )
 
-        # Only a pregnant person living alone uses the size-one standards.
+        # A pregnant parent can be the sole assistance unit member even
+        # when an excluded 18-year-old pupil lives in the home.
         pregnant_alone = (spm_unit("spm_unit_size", year) == 1) & spm_unit.any(
             person("is_pregnant", period)
         )
+        pregnant_with_pupil = spm_unit.any(excluded) & (children == 0)
         adult_included = (children > 0) & spm_unit.any(~child)
         return where(
-            pregnant_alone,
+            pregnant_alone | pregnant_with_pupil,
             1,
             where(adult_included, children + 1 + count_both_parents, 0),
         )
@@ -111,7 +115,9 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     # home with such income keeps its size.
     counted_income = person.spm_unit.any(part_time_pupil & (own_income != 0))
     part_time_pupil = part_time_pupil & ~counted_income
-    child = child & ~(part_time_pupil & person.spm_unit.any(child & ~part_time_pupil))
+    other_member = (child & ~part_time_pupil) | (~child & person("is_pregnant", period))
+    excluded = part_time_pupil & person.spm_unit.any(other_member)
+    child = child & ~excluded
     # Identify parents of qualifying children across the SPM unit, keeping
     # unlinked parents when a qualifying child has an omitted parent slot.
     open_child = child & has_open_parent_slot
@@ -139,4 +145,4 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     incapacitated = person("is_incapable_of_self_care", year) | person(
         "is_permanently_and_totally_disabled", year
     )
-    return child, parent, incapacitated
+    return child, parent, incapacitated, excluded

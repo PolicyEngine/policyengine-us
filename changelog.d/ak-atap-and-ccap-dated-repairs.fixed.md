@@ -1,1 +1,1 @@
-Keep Alaska Temporary Assistance for families with a part-time pupil aged 18 while a sibling still meets the monthly age limit.
+Keep Alaska Temporary Assistance for families with a part-time pupil aged 18 while a sibling still meets the monthly age limit. Apply the pregnancy payment when the pupil is the pregnant parent's only child.

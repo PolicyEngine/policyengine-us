@@ -54,3 +54,48 @@
     households: {hb: *hb, ha: *ha}
   output:
     ak_atap: [0, 9_031]  # No qualifying child and 11 × 821.
+
+- name: Pregnant parent with only a part-time pupil of 18
+  period: 2026
+  input: &pregnancy
+    people:
+      parent: &pregnant {<<: *parent, is_pregnant: true}
+      pupil: *part
+    tax_units: &one
+      c: &c {members: [parent, pupil]}
+    spm_units: *one
+    households: {hc: &hc {<<: *c, state_code: AK}}
+  output:
+    # 7 AAC 45.523 and 45.525. 12 × min(514, floor(1,192 × 821 / 1,908)).
+    ak_atap_assistance_unit_size: {2026-01: 1}
+    ak_atap: 6_144
+
+- name: Pregnant parent with a pupil of 18 whose attendance is unspecified
+  period: 2026
+  input:
+    <<: *pregnancy
+    people:
+      parent: *pregnant
+      pupil: &blank {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+  output:
+    ak_atap: 9_852  # Assume full time, 12 × 821.
+
+- name: Pregnant parents with part-time and unspecified attendance respectively
+  period: 2026
+  input:
+    people: {parent: *pregnant, pupil: *part, adult: *pregnant, student: *blank}
+    tax_units: &cd {c: *c, d: &d {members: [adult, student]}}
+    spm_units: *cd
+    households: {hc: *hc, hd: &hd {<<: *d, state_code: AK}}
+  output:
+    ak_atap: [6_144, 9_852]  # 12 × 512 and 12 × 821.
+
+- name: Pregnant parents with unspecified and part-time attendance respectively
+  period: 2026
+  input:
+    people: {adult: *pregnant, student: *blank, parent: *pregnant, pupil: *part}
+    tax_units: &dc {d: *d, c: *c}
+    spm_units: *dc
+    households: {hd: *hd, hc: *hc}
+  output:
+    ak_atap: [9_852, 6_144]  # 12 × 821 and 12 × 512.
