@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -32,6 +35,31 @@ class medicaid_home_equity_limit_family_exception(Variable):
         related = person("is_related_to_head_or_spouse", period) & qualifying
         has_related_child = person.household.sum(related) > related
         has_own_child = linked_child_count(person, period, qualifying) > 0
+        # A count alone establishes the exception only if every possible
+        # unlinked child in the home qualifies.
+        unnamed = person("own_children_in_household", period) > linked_child_count(
+            person, period
+        )
+        if np.any(unnamed):
+            own_index = np.arange(person.count)
+            age = person("age", period)
+            first, second = co_resident_parent_indices(person, period)
+            open_id = (person("parent_1_id", period) == 0) | (
+                person("parent_2_id", period) == 0
+            )
+            has_candidate = np.zeros(person.count, dtype=bool)
+            has_nonqualifying = np.zeros(person.count, dtype=bool)
+            for member in household_member_indices(person):
+                candidate = (
+                    (member >= 0)
+                    & (age - age[member] >= PARENT_AGE_GAP)
+                    & open_id[member]
+                    & (first[member] != own_index)
+                    & (second[member] != own_index)
+                )
+                has_candidate |= candidate
+                has_nonqualifying |= candidate & ~qualifying[member]
+            has_own_child |= unnamed & has_candidate & ~has_nonqualifying
         return receives_long_term_care & (
             has_resident_spouse
             | (is_head_or_spouse & has_related_child)

@@ -206,3 +206,52 @@
   output:
     is_medicaid_long_term_care_home_equity_eligible: [true, true]
     state_code: [GU, TX]
+
+# 42 USC 1396p(f)(2). Only the first owner reports a child at home.
+# The only possible child is 12. Without the exception, $900,000 is
+# $148,000 over the Texas limit. People outside long-term care pass.
+- name: Annual home screen with a reported child on a partner's return
+  period: 2026
+  input:
+    people:
+      partner: &claimant {age: 38, person_id: 1, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      owner: &parent_owner
+        age: 35
+        person_id: 2
+        tax_unit_role_input: DEPENDENT
+        own_children_in_household: 1
+        receives_medicaid_long_term_care_services: true
+        home_equity: 900_000
+      child: &unlinked_child {age: 12, person_id: 3, tax_unit_role_input: DEPENDENT}
+      partner_2: *claimant
+      owner_2: &other_owner {<<: *parent_owner, own_children_in_household: 0}
+      partners_child: *unlinked_child
+    tax_units:
+      a: &with_child {members: [partner, owner, child]}
+      b: &without_child {members: [partner_2, owner_2, partners_child]}
+    households:
+      a: {<<: *with_child, state_code: TX}
+      b: {<<: *without_child, state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true, true, false, true]
+
+- name: Annual home screen with the partner's child first
+  period: 2026
+  input:
+    people:
+      partner_2: *claimant
+      owner_2: *other_owner
+      partners_child: *unlinked_child
+      partner: *claimant
+      owner: *parent_owner
+      child: *unlinked_child
+    tax_units:
+      b: *without_child
+      a: *with_child
+    households:
+      b: {<<: *without_child, state_code: TX}
+      a: {<<: *with_child, state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false, true, true, true, true]
