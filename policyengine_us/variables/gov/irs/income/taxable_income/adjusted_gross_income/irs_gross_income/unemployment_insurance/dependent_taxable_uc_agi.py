@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
-    amount_in_whole_cents,
     dependent_income_and_deductions,
+    reconstructed_amount,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
     care_benefits_are_open,
@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 
 class dependent_taxable_uc_agi(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = (
         "Dependent's adjusted gross income for the unemployment compensation exclusion"
@@ -52,7 +53,7 @@ class dependent_taxable_uc_agi(Variable):
             # IRC 85(c)(2)(B): without regard to section 85, so without the
             # compensation (worksheet line 2 leaves out Schedule 1, line 7).
             compensation = (
-                amount_in_whole_cents(
+                reconstructed_amount(
                     person, period, parameters, "total_unemployment_compensation"
                 )
                 if with_line_1e
@@ -61,22 +62,18 @@ class dependent_taxable_uc_agi(Variable):
             income -= max_(0, compensation)
             # IRC 85(c)(2)(A): after section 86 (worksheet line 1 includes Form
             # 1040, line 6b).
-            income += person("dependent_taxable_social_security", period)
-            return income - add(person, period, deductions)
+            taxable_ss = person("dependent_taxable_social_security", period)
+            deducted = add(person, period, deductions)
+            agi = income + taxable_ss - deducted
+            # IRC 85(c)(1) requires strictly less than $150,000. Preserve
+            # the entered amounts through the comparison. When a calculated
+            # amount was already stored in float32, retain the original
+            # precision rather than interpreting its residue as income.
+            calculated = (taxable_ss != 0) | (deducted != 0)
+            return where(calculated, agi.astype(np.float32), np.round(agi, 9))
 
         agi = exclusion_agi(with_line_1e=True)
         is_open = care_benefits_are_open(person, period, parameters)
         if is_open.any():
             agi = where(is_open, exclusion_agi(with_line_1e=False), agi)
-        # The result is stored in 32 bits, which can round an income just below the
-        # cutoff up to it (IRC 85(c)(1): "less than $150,000"). Keep such an income
-        # below. Social Security and the deductions were stored in 32 bits before,
-        # so a gap of a quarter of a cent or less can be noise and stays as it was.
-        p = parameters(period).gov.irs.unemployment_compensation.exemption
-        lives_with_spouse = person("dependent_lives_with_spouse", period)
-        cutoff = where(lives_with_spouse, p.cutoff["SEPARATE"], p.cutoff["SINGLE"])
-        cutoff = cutoff.astype(np.float32)
-        rounds_up = (cutoff - np.float64(agi) > 0.0025) & (
-            np.float64(agi).astype(np.float32) >= cutoff
-        )
-        return where(rounds_up, np.nextafter(cutoff, np.float32(0)), agi)
+        return agi

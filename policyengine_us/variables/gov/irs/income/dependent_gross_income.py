@@ -93,6 +93,17 @@ def dependent_uc_exclusion(person, period, parameters):
     return eligible * min_(received, exemption.amount)
 
 
+def relative_unemployment_compensation(person, period, parameters, received):
+    # The relative test subtracts the exclusion in whole cents. Match that
+    # precision only for the excluded part so it cancels exactly. IRC 86
+    # and the exclusion's own AGI calculation still use full compensation.
+    excluded = dependent_uc_exclusion(person, period, parameters)
+    fully_excluded = (excluded > 0) & (
+        excluded == person("total_unemployment_compensation", period)
+    )
+    return where(fully_excluded, np.round(np.float64(excluded), 2), received)
+
+
 def dependent_gross_income_amount(person, period, parameters, taxable_social_security):
     """A dependent's gross income with this much taxable Social Security."""
     sources = parameters(period).gov.irs.gross_income.sources
